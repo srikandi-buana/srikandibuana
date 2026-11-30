@@ -10,7 +10,9 @@ import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Kontak",
-  description: "Alamat organisasi Srikandi Buana yang tercatat pada registry.",
+  description: "Temukan informasi sekretariat, alamat organisasi, kanal komunikasi resmi yang dipublikasikan, serta jalur permintaan informasi dan minat bergabung Srikandi Buana.",
+  alternates: { canonical: "/kontak" },
+  openGraph: { url: "/kontak" },
 };
 
 interface PublicContact {
