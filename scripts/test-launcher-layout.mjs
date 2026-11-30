@@ -24,9 +24,10 @@ const scope={db,identity:{organizationId:org,userId:user,roleKey:'organization_a
 const dbUrl=url(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(s,...v)=>{const f=globalThis.__launcherFixture;f.queries++;if(f.fail)throw Error('Fixture unavailable');return(await f.db.query(s.reduce((a,b,i)=>a+(i?'$'+i:'')+b,''),v)).rows;};`);
 const sessionUrl=url(`export async function requireRoles(roles){const f=globalThis.__launcherFixture;if(!roles.includes(f.identity.roleKey))throw Error('Forbidden');return f.identity;}`);
 const cacheUrl=url(`export function revalidatePath(path){globalThis.__launcherFixture.paths.push(path);}`);
+const ttlCacheUrl=url(read('../src/lib/ttl-cache.ts'));
 const actionSource=read('../src/app/actions/launcher-layout.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl));
 const {saveLauncherLayout}=await import(url(actionSource));
-const {getLauncherLayout}=await import(url(read('../src/lib/launcher-layout.ts').replace("import 'server-only';",'').replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl))));
+const {getLauncherLayout}=await import(url(read('../src/lib/launcher-layout.ts').replace("import 'server-only';",'').replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl))));
 function form(revision=0,keys=order,columns=2){const f=new FormData();f.set('revision',String(revision));f.set('layout_json',JSON.stringify({order:keys,columns}));return f;}
 const save=f=>saveLauncherLayout({ok:false,message:''},f);
 const row=async()=>((await db.query("SELECT setting_value FROM v9.system_settings WHERE organization_id=$1 AND setting_key='launcher_layout'",[org])).rows[0]?.setting_value);
