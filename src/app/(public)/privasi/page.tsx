@@ -1,14 +1,13 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { Card, CardHeader, Notice, PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/privasi",
   title: "Kebijakan Privasi",
   description: "Penjelasan pemrosesan data pada formulir minat bergabung Srikandi Buana.",
-  alternates: { canonical: "/privasi" },
-  openGraph: { url: "/privasi" },
-};
+});
 
 export default function PrivasiPage() {
   return (
