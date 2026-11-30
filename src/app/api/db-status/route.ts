@@ -80,7 +80,7 @@ export async function GET() {
       const r = rowsFromResult(await sql`select 2 as b`);
       return JSON.stringify(r);
     })(),
-    10000,
+    6000,
     "seq2",
   );
   lines.push(`seq2 ok=${seqR.ok} ${seqR.ms}ms ${seqR.detail}`);
@@ -92,7 +92,7 @@ export async function GET() {
       const rs = await Promise.all([sql`select 1 as a`, sql`select 2 as b`, sql`select 3 as c`, sql`select 4 as d`]);
       return JSON.stringify(rs.map(rowsFromResult));
     })(),
-    10000,
+    6000,
     "par4-6543",
   );
   lines.push(`par4-6543 ok=${parR.ok} ${parR.ms}ms ${parR.detail}`);
@@ -110,26 +110,10 @@ export async function GET() {
         await s.end({ timeout: 5 });
       }
     })(),
-    10000,
+    6000,
     "par4-5432",
   );
   lines.push(`par4-5432 ok=${par5432R.ok} ${par5432R.ms}ms ${par5432R.detail}`);
-
-  // Self-fetch an RSC page from inside this lambda to observe real status/timing.
-  const origin = process.env.APP_URL || "https://srikandibuana.vercel.app";
-  for (const path of ["/faq"]) {
-    const pageR = await withTimeout(
-      (async () => {
-        const start = Date.now();
-        const res = await fetch(`${origin}${path}`, { signal: AbortSignal.timeout(8000), cache: "no-store" });
-        const text = await res.text();
-        return `status=${res.status} total=${Date.now() - start}ms size=${text.length} head=${text.slice(0, 120).replace(/\s+/g, " ")}`;
-      })(),
-      10000,
-      `page${path}`,
-    );
-    lines.push(`page${path} ok=${pageR.ok} ${pageR.ms}ms ${pageR.detail}`);
-  }
 
   return new NextResponse(lines.join("\n"), { status: 200, headers: { "content-type": "text/plain" } });
 }
