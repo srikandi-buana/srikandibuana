@@ -14,6 +14,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Pelatihan",
   description: "Jadwal pelatihan dan kelas keterampilan yang secara resmi dibuka oleh KWT Srikandi Buana.",
+  alternates: { canonical: "/pelatihan" },
+  openGraph: { url: "/pelatihan" },
 };
 
 interface PublicTrainingSession {
