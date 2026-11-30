@@ -7,10 +7,10 @@ import { useEffect, useState } from "react";
  *
  * Structure and copy are the old site's: a centred vertical lock-up of the
  * wordmark, a thin 110px progress rule, and "Menyiapkan ruang tumbuh Anda…".
- * The old build held it until the client hydrated; here it is a short,
- * deterministic reveal (~1.1s) that ends on its own, is skipped when the user
- * prefers reduced motion, and never blocks interaction — a demo must not feel
- * like it is stuck behind a splash screen.
+ * The old build held it until the client hydrated; here it is a brief,
+ * non-blocking brand glimpse (~0.6 s, pointer-events off so the page is
+ * never covered from input), skipped when the user prefers reduced motion,
+ * and shown only on the first page view of the session.
  */
 export function BrandStage() {
   const [phase, setPhase] = useState<"hidden" | "shown" | "leaving">("hidden");
@@ -23,8 +23,8 @@ export function BrandStage() {
     sessionStorage.setItem("sb_stage_seen", "1");
 
     setPhase("shown");
-    const t1 = setTimeout(() => setPhase("leaving"), 950);
-    const t2 = setTimeout(() => setPhase("hidden"), 1420);
+    const t1 = setTimeout(() => setPhase("leaving"), 280);
+    const t2 = setTimeout(() => setPhase("hidden"), 620);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
@@ -32,8 +32,8 @@ export function BrandStage() {
 
   return (
     <div
-      className={`brand-stage ${phase === "leaving" ? "brand-stage-leaving pointer-events-none" : ""}`}
-      // Decorative: the page behind it is already interactive.
+      className={`brand-stage ${phase === "leaving" ? "brand-stage-leaving" : ""}`}
+      // Decorative and non-blocking: the page is interactive underneath.
       aria-hidden="true"
     >
       <div className="brand-stage-content">

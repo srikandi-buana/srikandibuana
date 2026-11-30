@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { clearTtlCache } from "@/lib/ttl-cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
 import { normalizePublicPolicySettings, type PublicPolicySettings } from "@/lib/public-policies";
@@ -117,6 +118,7 @@ export async function savePublicPolicies(
     return { ok: false, message: "Kebijakan belum dapat disimpan. Data sebelumnya tetap digunakan." };
   }
 
+  clearTtlCache("public-policies");
   revalidatePath("/", "layout");
   revalidatePath("/kebijakan");
   revalidatePath("/studio/website");

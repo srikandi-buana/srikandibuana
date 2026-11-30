@@ -518,7 +518,8 @@ body {
   display: grid;
   place-items: center;
   background: #fafaf9;
-  transition: opacity 420ms ease, visibility 420ms ease;
+  pointer-events: none;
+  transition: opacity 340ms ease, visibility 340ms ease;
 }
 .brand-stage-leaving { opacity: 0; visibility: hidden; }
 .brand-stage-content {
@@ -532,9 +533,9 @@ body {
 .brand-wordmark {
   width: clamp(150px, 26vw, 190px);
   height: auto;
-  animation: brand-reveal 1.15s cubic-bezier(0.22, 0.7, 0.2, 1) both;
+  animation: brand-reveal 500ms cubic-bezier(0.22, 0.7, 0.2, 1) both;
 }
-.brand-reveal { animation: brand-fade 700ms ease both; }
+.brand-reveal { animation: brand-fade 300ms ease both; }
 .brand-progress {
   display: block;
   width: 110px;

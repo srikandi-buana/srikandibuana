@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { clearTtlCache } from "@/lib/ttl-cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { normalizePublicSiteSettings, type PublicSiteSettings, type SiteMenuGroup, type SiteFooterGroup } from "@/lib/site-settings-schema";
@@ -185,6 +186,7 @@ export async function savePublicSiteSettings(
     return { ok: false, message: "Pengaturan situs belum dapat disimpan. Data sebelumnya tetap digunakan." };
   }
 
+  clearTtlCache("public-site-settings");
   revalidatePath("/", "layout");
   revalidatePath("/api/public-site/banner");
   revalidatePath("/profil");

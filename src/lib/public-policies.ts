@@ -1,6 +1,8 @@
 import "server-only";
 
+import { cache } from "react";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
+import { ttlCached } from "@/lib/ttl-cache";
 
 export type PolicyStatus = "draft" | "published" | "inactive";
 export interface PolicySection { id: string; heading: string; body: string; }
@@ -138,7 +140,7 @@ export function normalizePublicPolicySettings(input: unknown): PublicPolicySetti
   };
 }
 
-export async function getPublicPolicySettings(): Promise<PublicPolicySettings> {
+async function loadPublicPolicySettings(): Promise<PublicPolicySettings> {
   try {
     const sql = getV9Sql();
     const result = await sql`SELECT setting_value
@@ -159,3 +161,8 @@ export async function getPublicPolicySettings(): Promise<PublicPolicySettings> {
     return { ...DEFAULT_PUBLIC_POLICY_SETTINGS, enabled: false };
   }
 }
+
+/** See getPublicSiteSettings: request-level + 30 s cross-request cache. */
+export const getPublicPolicySettings = cache((): Promise<PublicPolicySettings> =>
+  ttlCached("public-policies", 30_000, loadPublicPolicySettings),
+);
