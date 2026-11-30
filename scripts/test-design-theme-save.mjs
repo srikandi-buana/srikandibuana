@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import ts from 'typescript';
 import {PGlite} from '@electric-sql/pglite';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const url=s=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
+const tempDir=mkdtempSync(join(dirname(fileURLToPath(import.meta.url)),'.design-theme-test-'));
+let moduleSequence=0;
+const url=s=>{
+ const path=join(tempDir,`${moduleSequence++}.mjs`);
+ const output=ts.transpileModule(s,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+ writeFileSync(path,output,{encoding:'utf8',flag:'wx'});
+ return pathToFileURL(path).href;
+};
 const schema=url(read('../src/lib/design-theme-schema.ts'));
 const {DEFAULT_DESIGN_THEME}=await import(schema);
 const db=new PGlite(),org='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002',user='20000000-0000-4000-8000-000000000001';
@@ -35,4 +44,4 @@ try{
  const audit=(await db.query('SELECT * FROM v9.audit_events ORDER BY id DESC LIMIT 1')).rows[0];assert.equal(audit.organization_id,org);assert.equal(audit.actor_user_id,user);assert.deepEqual(audit.before_state,audit.after_state);
  await db.query("DELETE FROM v9.system_settings WHERE organization_id=$1",[org]);assert.equal((await save(form(second.version))).ok,false);
  console.log('Design theme save PASS: real SQL version CAS, first insert, deleted/stale rejection, tenant/role guards, microsecond round trip, audit rollback. Local PGlite, not remote UAT.');
-}finally{delete globalThis.__themeTest;await db.close()}
+}finally{delete globalThis.__themeTest;await db.close();rmSync(tempDir,{recursive:true,force:true});}
