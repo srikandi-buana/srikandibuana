@@ -6,6 +6,8 @@ import { Card, CardHeader, Notice, PageHeader } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description: "Penjelasan pemrosesan data pada formulir minat bergabung Srikandi Buana.",
+  alternates: { canonical: "/privasi" },
+  openGraph: { url: "/privasi" },
 };
 
 export default function PrivasiPage() {
