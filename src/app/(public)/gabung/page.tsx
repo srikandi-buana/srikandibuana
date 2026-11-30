@@ -1,16 +1,15 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import Link from "next/link";
 import { JoinForm } from "@/components/join-form";
 import { Card, CardHeader, Notice } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/gabung",
   title: "Minat Bergabung",
   description: "Formulir minat bergabung dengan KWT Srikandi Buana. Pendaftaran minat diproses oleh Bidang Organisasi & Keanggotaan.",
-  alternates: { canonical: "/gabung" },
-  openGraph: { url: "/gabung" },
-};
+});
 
 export default async function GabungPage() {
   const siteSettings = await getPublicSiteSettings();
