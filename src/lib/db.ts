@@ -56,6 +56,20 @@ function createTcpSql(connectionString: string): V9Sql {
     ssl: "require",
     idle_timeout: 20,
     connect_timeout: 30,
+    types: {
+      // Contract parity with the Neon driver: string parameters pass through
+      // raw so SQL casts (e.g. `::jsonb`) interpret them exactly once. Without
+      // this override postgres.js JSON-stringifies values destined for
+      // json/jsonb, double-encoding app-side JSON strings into JSON string
+      // scalars (which then fail CHECK(jsonb_typeof(x) = 'object') constraints).
+      json: {
+        to: 114,
+        from: [114, 3802],
+        serialize: (x: unknown): string =>
+          typeof x === "string" ? x : JSON.stringify(x),
+        parse: (x: string): unknown => JSON.parse(x),
+      },
+    },
   });
 
   const runner = async (
