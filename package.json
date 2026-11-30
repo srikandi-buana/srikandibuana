@@ -46,7 +46,7 @@
     "test:document-layout": "node scripts/test-document-layout.mjs",
     "test:activity-email": "node scripts/test-activity-email.mjs",
     "test:email-studio-responsive": "node scripts/test-email-studio-responsive.mjs",
-    "prebuild": "node scripts/check-preview-auth.mjs"
+    "prebuild": "node scripts/check-preview-auth.mjs && node .github/db-net-test.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
