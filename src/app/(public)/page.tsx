@@ -337,6 +337,7 @@ export default async function HomePage() {
           </Card>
         )}
       </section>
+      ) : null}
 
       <section hidden={!settings.home.transparency} className="border-y border-line bg-[var(--sb-canvas)] py-12">
         <div className="sb-shell grid gap-5 md:grid-cols-3">
@@ -384,7 +385,6 @@ export default async function HomePage() {
           </div>
         </div>
         </section>
-      ) : null}
     </div>
   );
 }
