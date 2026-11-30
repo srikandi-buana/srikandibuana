@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { CalendarDays, MapPin } from "lucide-react";
@@ -10,10 +10,11 @@ import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 import { formatDateFull, relativeID } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/kegiatan",
   title: "Agenda Kegiatan",
-  description: "Kegiatan Srikandi Buana yang secara eksplisit dibuka untuk publik.",
-};
+  description: "Lihat agenda dan dokumentasi kegiatan Srikandi Buana yang telah ditandai terbuka untuk publik, termasuk waktu, lokasi, bidang pelaksana, dan status kegiatan.",
+});
 
 interface PublicActivity {
   id: string;

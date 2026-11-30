@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import ts from 'typescript';
 import {PGlite} from '@electric-sql/pglite';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const url=source=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
+const tempDir=mkdtempSync(join(dirname(fileURLToPath(import.meta.url)),'.workspace-density-test-'));
+let moduleSequence=0;
+const url=source=>{
+ const path=join(tempDir,`${moduleSequence++}.mjs`);
+ const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+ writeFileSync(path,output,{encoding:'utf8',flag:'wx'});
+ return pathToFileURL(path).href;
+};
 const schemaUrl=url(read('../src/lib/workspace-density-schema.ts'));
 const {DENSITY_APPS,normalizeWorkspaceDensity,densityAppForPath}=await import(schemaUrl);
 assert.equal(normalizeWorkspaceDensity(null).apps.studio,'standard');
@@ -16,9 +25,10 @@ const scope={db,identity:{organizationId:org,userId:user,roleKey:'organization_a
 const dbUrl=url(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(s,...v)=>{const f=globalThis.__densityFixture;f.queries++;if(f.fail)throw Error('Fixture unavailable');return(await f.db.query(s.reduce((a,b,i)=>a+(i?'$'+i:'')+b,''),v)).rows;};`);
 const sessionUrl=url(`export async function requireRoles(roles){const f=globalThis.__densityFixture;if(!roles.includes(f.identity.roleKey))throw Error('Forbidden');return f.identity;}`);
 const cacheUrl=url(`export function revalidatePath(path){globalThis.__densityFixture.paths.push(path);}`);
-const actionSource=read('../src/app/actions/workspace-density.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl));
+const ttlCacheUrl=url(read('../src/lib/ttl-cache.ts'));
+const actionSource=read('../src/app/actions/workspace-density.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl));
 const {saveWorkspaceDensity}=await import(url(actionSource));
-const settingsSource=read('../src/lib/workspace-density.ts').replace("import 'server-only';",'').replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl));
+const settingsSource=read('../src/lib/workspace-density.ts').replace("import 'server-only';",'').replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl));
 const {getWorkspaceDensity}=await import(url(settingsSource));
 function form(revision=0,density='compact'){const f=new FormData();f.set('revision',String(revision));for(const [key]of DENSITY_APPS)f.set('density_'+key,density);return f;}
 const save=f=>saveWorkspaceDensity({ok:false,message:''},f);
@@ -49,4 +59,4 @@ try{
  assert.ok(scope.paths.includes('/app')&&scope.paths.includes('/studio'));
  scope.fail=true;assert.equal((await save(form(3))).ok,false);const unavailable=await getWorkspaceDensity(org);assert.equal(unavailable.available,false);assert.equal(unavailable.settings.apps.studio,'standard');
  console.log('Workspace density PASS: schema normalization, route boundaries, actual action SQL, admin-only/tenant guards, create/update/reset, optimistic conflict checks, atomic audit rollback and unavailable-service fallback. PGlite; no remote writes.');
-}finally{delete globalThis.__densityFixture;await db.close();}
+}finally{delete globalThis.__densityFixture;await db.close();rmSync(tempDir,{recursive:true,force:true});}

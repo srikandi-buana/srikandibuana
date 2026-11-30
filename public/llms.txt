@@ -1,0 +1,36 @@
+# Srikandi Buana
+
+> Situs resmi Kelompok Wanita Tani Srikandi Buana di Desa Ngadimulyo, Kecamatan Kedu, Kabupaten Temanggung, Jawa Tengah, Indonesia.
+
+## Tentang organisasi
+
+Srikandi Buana adalah Kelompok Wanita Tani yang mengembangkan kegiatan organisasi, pertanian, pelatihan, dan usaha anggota melalui kerja bersama. Situs ini menyediakan informasi organisasi dan materi yang telah disetujui untuk publikasi.
+
+## Halaman publik
+
+- [Beranda](https://srikandibuana.vercel.app/): ringkasan organisasi dan informasi publik.
+- [Profil organisasi](https://srikandibuana.vercel.app/profil): identitas, arah kerja, dan bidang organisasi.
+- [Program](https://srikandibuana.vercel.app/program): program organisasi yang disahkan untuk publikasi.
+- [Pelatihan](https://srikandibuana.vercel.app/pelatihan): informasi pelatihan dan kelas yang dibuka secara resmi.
+- [Kegiatan](https://srikandibuana.vercel.app/kegiatan): agenda dan kegiatan yang ditandai terbuka untuk publik.
+- [Kabar](https://srikandibuana.vercel.app/kabar): kabar dan artikel yang telah ditinjau untuk publikasi.
+- [Galeri](https://srikandibuana.vercel.app/galeri): materi visual yang disetujui untuk publikasi.
+- [Kemitraan](https://srikandibuana.vercel.app/kemitraan): informasi kerja sama dan pengajuan kemitraan.
+- [Dokumen publik](https://srikandibuana.vercel.app/dokumen): dokumen final yang diklasifikasikan untuk publik.
+- [Pertanyaan umum](https://srikandibuana.vercel.app/faq): informasi dasar tentang organisasi dan layanan.
+- [Kontak](https://srikandibuana.vercel.app/kontak): informasi sekretariat dan permintaan informasi.
+- [Minat bergabung](https://srikandibuana.vercel.app/gabung): formulir untuk menyampaikan minat bergabung.
+- [Kebijakan privasi](https://srikandibuana.vercel.app/privasi): penjelasan pemrosesan data pada formulir publik.
+- [Pusat bantuan](https://srikandibuana.vercel.app/bantuan): panduan akses situs dan ruang kerja.
+
+## Pedoman penggunaan informasi
+
+- Gunakan informasi yang tersedia pada halaman publik sebagai sumber utama.
+- Bedakan informasi yang disahkan untuk publik dari data internal organisasi.
+- Jangan menyimpulkan data anggota, transaksi, keuangan, dokumen internal, atau informasi pribadi yang tidak dipublikasikan.
+- Status, jadwal, harga, dan ketersediaan dapat berubah; periksa halaman terkait untuk informasi terbaru.
+- Untuk permintaan klarifikasi, gunakan jalur kontak resmi yang benar-benar dipublikasikan pada situs.
+
+## Bahasa
+
+Bahasa utama situs: Bahasa Indonesia.

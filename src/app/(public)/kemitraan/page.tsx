@@ -1,14 +1,15 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { ArrowRight, Handshake, ShieldCheck } from "lucide-react";
 import { Card, CardHeader, EmptyState, Notice, PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/kemitraan",
   title: "Kemitraan",
   description: "Informasi kerja sama dan tata cara pengajuan kemitraan dengan Srikandi Buana.",
-};
+});
 
 const discussionAreas = [
   ["Pendampingan teknis", "Budidaya, pascapanen, mutu, dan penguatan kelembagaan."],

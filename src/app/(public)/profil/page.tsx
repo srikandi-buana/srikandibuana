@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { Building2, Network, ArrowUpRight, Sprout } from "lucide-react";
 import { Badge, Card, CardHeader, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -8,10 +8,11 @@ import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/profil",
   title: "Profil Organisasi",
-  description: "Identitas organisasi dan bidang yang terdaftar pada Srikandi Buana.",
-};
+  description: "Kenali identitas, sejarah, arah kerja, struktur pengurus, dan bidang organisasi Kelompok Wanita Tani Srikandi Buana di Desa Ngadimulyo, Kedu, Temanggung.",
+});
 
 interface PublicOrganization {
   legal_name: string;

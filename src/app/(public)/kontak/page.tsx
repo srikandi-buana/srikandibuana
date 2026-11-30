@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { MapPin, FileText, UserPlus } from "lucide-react";
 import { Card, CardHeader, EmptyState, Notice, PageHeader } from "@/components/ui";
@@ -8,10 +8,11 @@ import { loadPublicData } from "@/lib/public-data";
 import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/kontak",
   title: "Kontak",
-  description: "Alamat organisasi Srikandi Buana yang tercatat pada registry.",
-};
+  description: "Temukan informasi sekretariat, alamat organisasi, kanal komunikasi resmi yang dipublikasikan, serta jalur permintaan informasi dan minat bergabung Srikandi Buana.",
+});
 
 interface PublicContact {
   legal_name: string;

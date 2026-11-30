@@ -1,13 +1,14 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { Card } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/faq",
   title: "FAQ",
   description: "Informasi dasar keanggotaan, program, data, dan layanan Srikandi Buana.",
-};
+});
 
 const FAQ_ITEMS = [
   {

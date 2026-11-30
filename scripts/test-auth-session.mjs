@@ -2,11 +2,22 @@
 // This is not a live Neon RLS policy test; each protected SQL statement must
 // carry its own transaction-local context, including pooled HTTP queries.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import ts from 'typescript';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const moduleUrl=source=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
+// Use real file URLs so Node can resolve package imports such as "react".
+// Bare package imports cannot be resolved from data: URLs under Node 22.
+const tempDir=mkdtempSync(join(dirname(fileURLToPath(import.meta.url)),'.auth-session-test-'));
+let moduleSequence=0;
+const moduleUrl=source=>{
+ const path=join(tempDir,`${moduleSequence++}.mjs`);
+ const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+ writeFileSync(path,output,{encoding:'utf8',flag:'wx'});
+ return pathToFileURL(path).href;
+};
 const fixture={mode:'ok',queries:[],cookie:null,options:null,deleted:0,queriesFail:false,token:null};
 globalThis.__authFixture=fixture;
 const account={id:'20000000-0000-4000-8000-000000000001',password_hash:'fixture-modern-hash',status:'active',email_verified_at:'2026-01-01',legacy_auth_eligible:false};
@@ -66,4 +77,5 @@ try {
  if(oldPepper===undefined)delete process.env.V9_HASH_PEPPER;else process.env.V9_HASH_PEPPER=oldPepper;
  if(oldNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldNode;
  delete globalThis.__authFixture;
+ rmSync(tempDir,{recursive:true,force:true});
 }

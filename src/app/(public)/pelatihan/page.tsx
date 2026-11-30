@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { CalendarDays, MapPin, UsersRound } from "lucide-react";
@@ -11,10 +11,11 @@ import { formatDateID } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/pelatihan",
   title: "Pelatihan",
   description: "Jadwal pelatihan dan kelas keterampilan yang secara resmi dibuka oleh KWT Srikandi Buana.",
-};
+});
 
 interface PublicTrainingSession {
   id: string;
