@@ -14,6 +14,8 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Dokumen Publik",
   description: "Dokumen publik KWT Srikandi Buana yang telah difinalkan dan disetujui untuk diakses.",
+  alternates: { canonical: "/dokumen" },
+  openGraph: { url: "/dokumen" },
 };
 
 interface PublicDocument {
