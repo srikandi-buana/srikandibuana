@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import ts from 'typescript';
 import {PGlite} from '@electric-sql/pglite';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const url=source=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
+const tempDir=mkdtempSync(join(dirname(fileURLToPath(import.meta.url)),'.launcher-layout-test-'));
+let moduleSequence=0;
+const url=source=>{
+ const path=join(tempDir,`${moduleSequence++}.mjs`);
+ const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+ writeFileSync(path,output,{encoding:'utf8',flag:'wx'});
+ return pathToFileURL(path).href;
+};
 const schemaUrl=url(read('../src/lib/launcher-layout-schema.ts'));
 const {LAUNCHER_WIDGETS,normalizeLauncherLayout,validLauncherOrder}=await import(schemaUrl);
 const order=LAUNCHER_WIDGETS.map(([key])=>key),reverse=[...order].reverse();
@@ -39,4 +48,4 @@ try{
  scope.fail=true;assert.equal((await save(form(3))).ok,false);assert.equal((await getLauncherLayout(org)).available,false);
  const page=read('../src/app/app/(launcher)/page.tsx');assert.match(page,/getLauncherLayout\(identity.organizationId\)/);assert.match(page,/fields: \(canReadAnyField \?/);assert.match(page,/approvals: \(canReadAnyApprovals \?/);assert.match(page,/app\.comingSoon \?/);
  console.log('Launcher layout PASS: allowlisted complete widget permutation, columns, role/tenant guards, real SQL CAS/update/reset, audit rollback, safe fallback and unchanged server permission guards. PGlite, not remote UAT.');
-}finally{delete globalThis.__launcherFixture;await db.close();}
+}finally{delete globalThis.__launcherFixture;await db.close();rmSync(tempDir,{recursive:true,force:true});}
