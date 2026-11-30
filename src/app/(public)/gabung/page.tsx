@@ -8,6 +8,8 @@ import { Card, CardHeader, Notice } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Minat Bergabung",
   description: "Formulir minat bergabung dengan KWT Srikandi Buana. Pendaftaran minat diproses oleh Bidang Organisasi & Keanggotaan.",
+  alternates: { canonical: "/gabung" },
+  openGraph: { url: "/gabung" },
 };
 
 export default async function GabungPage() {
