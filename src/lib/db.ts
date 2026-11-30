@@ -51,7 +51,9 @@ function isNeonHost(connectionString: string): boolean {
 
 function createTcpSql(connectionString: string): V9Sql {
   const client = postgres(connectionString, {
-    max: 1,
+    // Parallel callers (Promise.all in pages) must not serialise on one
+    // socket: a pooled connection each lets independent queries overlap.
+    max: 4,
     prepare: false,
     ssl: "require",
     // Warm functions keep one session open across request bursts; closing it

@@ -12,9 +12,9 @@ name: Keep Supabase Awake
 
 on:
   schedule:
-    # Four times a day, off the top of the hour to avoid GitHub's
-    # congested scheduled-workflow windows.
-    - cron: "17 */6 * * *"
+    # Hourly, off the top of the hour — keeps functions and the database
+    # warm for daytime operations and prevents Supabase auto-pause.
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
