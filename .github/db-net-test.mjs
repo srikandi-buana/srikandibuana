@@ -15,7 +15,7 @@ try {
   const u = new URL(url);
   directHost = u.hostname;
   user = decodeURIComponent(u.username);
-  ref = directHost.split('.')[0];
+  ref = directHost.split('.')[1];
 } catch {
   console.log('[db-net-test] V9_DATABASE_URL unparseable');
   process.exit(0);
