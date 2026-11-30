@@ -21,12 +21,13 @@ try {
   process.exit(0);
 }
 
-const poolerHost = `aws-0-ap-southeast-1.pooler.supabase.co`;
+const poolerHost = 'aws-0-ap-southeast-1.pooler.supabase.com';
 const password = decodeURIComponent(new URL(url).password);
 const variants = [
   ['direct', url],
-  ['pooler-role.ref', `postgresql://${user}.${ref}:${encodeURIComponent(password)}@${poolerHost}:6543/postgres?sslmode=require`],
-  ['pooler-plain-role', `postgresql://${user}:${encodeURIComponent(password)}@${poolerHost}:6543/postgres?sslmode=require`],
+  ['pooler-6543-role.ref', `postgresql://${user}.${ref}:${encodeURIComponent(password)}@${poolerHost}:6543/postgres?sslmode=require`],
+  ['pooler-6543-plain-role', `postgresql://${user}:${encodeURIComponent(password)}@${poolerHost}:6543/postgres?sslmode=require`],
+  ['pooler-5432-role.ref', `postgresql://${user}.${ref}:${encodeURIComponent(password)}@${poolerHost}:5432/postgres?sslmode=require`],
 ];
 
 for (const [label, testUrl] of variants) {
