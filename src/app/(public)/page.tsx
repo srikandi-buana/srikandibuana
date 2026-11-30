@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import {
   ArrowRight, CalendarDays, FileCheck2, GraduationCap, LayoutGrid,
   Package, ShieldCheck, Sprout, Store, Users, Wallet,
@@ -15,12 +15,11 @@ import { PublicHomeHero } from "@/components/public-home-hero";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/",
   title: "Beranda",
   description: "Kenali Kelompok Wanita Tani Srikandi Buana di Desa Ngadimulyo, Kedu, Temanggung melalui profil organisasi, program pemberdayaan, kegiatan, dan informasi resmi.",
-  alternates: { canonical: "/" },
-  openGraph: { url: "/" },
-};
+});
 
 interface PublicOrganization {
   legal_name: string;
