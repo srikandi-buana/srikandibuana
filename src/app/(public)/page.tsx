@@ -17,7 +17,9 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Beranda",
+  description: "Kenali Kelompok Wanita Tani Srikandi Buana di Desa Ngadimulyo, Kedu, Temanggung melalui profil organisasi, program pemberdayaan, kegiatan, dan informasi resmi.",
   alternates: { canonical: "/" },
+  openGraph: { url: "/" },
 };
 
 interface PublicOrganization {
@@ -303,7 +305,8 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section hidden={!settings.home.products || !settings.features.productCatalogue} className="sb-shell py-14">
+      {settings.home.products && settings.features.productCatalogue ? (
+        <section className="sb-shell py-14">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="sb-label mb-2">Produk publik</div>
@@ -380,7 +383,8 @@ export default async function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+        </section>
+      ) : null}
     </div>
   );
 }
