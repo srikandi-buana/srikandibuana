@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -93,7 +94,7 @@ function homeFor(roleKey: string, fieldKey: string | null): string {
 }
 
 /** Resolve the current account from a hash of the opaque session cookie. */
-export async function getIdentity(): Promise<AppIdentity | null> {
+async function resolveIdentity(): Promise<AppIdentity | null> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -191,6 +192,13 @@ export async function getIdentity(): Promise<AppIdentity | null> {
     note: `Hak akses ${roleLabel.toLowerCase()} pada lingkup ${scope.toLowerCase()}.`,
   };
 }
+
+/**
+ * Request-scoped cache: app layouts, pages and metadata all call
+ * `requireIdentity`/`getIdentity` in one render; this resolves the session
+ * query once per request instead of once per call.
+ */
+export const getIdentity = cache(resolveIdentity);
 
 /** Require a signed-in account and, when supplied, an effective permission. */
 export async function requireIdentity(permission?: string): Promise<AppIdentity> {

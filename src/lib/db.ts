@@ -54,8 +54,11 @@ function createTcpSql(connectionString: string): V9Sql {
     max: 1,
     prepare: false,
     ssl: "require",
-    idle_timeout: 20,
-    connect_timeout: 30,
+    // Warm functions keep one session open across request bursts; closing it
+    // after 20 s forced a fresh TLS handshake (≈½ s to the Singapore region)
+    // on every quiet gap between visitors.
+    idle_timeout: 120,
+    connect_timeout: 10,
     types: {
       // Contract parity with the Neon driver: string parameters pass through
       // raw so SQL casts (e.g. `::jsonb`) interpret them exactly once. Without
