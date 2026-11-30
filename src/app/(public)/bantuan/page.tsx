@@ -1,15 +1,14 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { Card, CardHeader, Notice } from "@/components/ui";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { isSitePathEnabled } from "@/lib/site-settings-schema";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/bantuan",
   title: "Pusat Bantuan",
   description: "Panduan akses dan penggunaan situs serta ruang kerja Srikandi Buana.",
-  alternates: { canonical: "/bantuan" },
-  openGraph: { url: "/bantuan" },
-};
+});
 
 export default async function BantuanPage() {
   const siteSettings = await getPublicSiteSettings();
