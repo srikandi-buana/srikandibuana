@@ -9,6 +9,9 @@ import { requireRoles } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Portal Eksternal", robots: { index: false } };
 
+// Halaman portal memuat data per permintaan; jangan diprarender statis.
+export const dynamic = "force-dynamic";
+
 interface OrganizationLabel {
   legal_name: string;
   short_name: string;
