@@ -8,6 +8,8 @@ import { Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Program",
   description: "Informasi program organisasi Srikandi Buana yang telah disahkan untuk publikasi.",
+  alternates: { canonical: "/program" },
+  openGraph: { url: "/program" },
 };
 
 export default async function ProgramPage() {
