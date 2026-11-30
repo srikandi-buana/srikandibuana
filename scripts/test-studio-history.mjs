@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {dirname, join} from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import ts from 'typescript';
 import {PGlite} from '@electric-sql/pglite';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
-const url=source=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
+const tempDir=mkdtempSync(join(dirname(fileURLToPath(import.meta.url)),'.studio-history-test-'));
+let moduleSequence=0;
+const url=source=>{
+ const path=join(tempDir,`${moduleSequence++}.mjs`);
+ const output=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
+ writeFileSync(path,output,{encoding:'utf8',flag:'wx'});
+ return pathToFileURL(path).href;
+};
 const schemaUrl=url(read('../src/lib/studio-history-schema.ts'));
 const {parseHistoryFilter,historyHref}=await import(schemaUrl);
 const csvUrl=url(read('../src/lib/studio-history-csv.ts').replace("'@/lib/studio-history-schema'",JSON.stringify(schemaUrl)));
@@ -71,4 +80,4 @@ try{
  const unavailable=await GET(new Request('https://example.invalid/studio/rilis/ekspor?'+new URLSearchParams(exportParams)));assert.equal(unavailable.status,503);assert.match(unavailable.headers.get('cache-control'),/no-store/);assert.ok(!(await unavailable.text()).includes('fixture-sensitive-error'));
  assert.doesNotMatch(source,/SELECT[\s\S]*?(?:audit\.before_state|audit\.after_state|account\.email)/);
  console.log('Studio history PASS: actual SQL, admin/tenant guard, action+entity allowlist, 56 tied-timestamp records without pagination gaps/duplicates, WIB bounds, input validation, metadata-only and unavailable state. PGlite, not remote UAT.');
-}finally{delete globalThis.__historyFixture;await db.close();}
+}finally{delete globalThis.__historyFixture;await db.close();rmSync(tempDir,{recursive:true,force:true});}
