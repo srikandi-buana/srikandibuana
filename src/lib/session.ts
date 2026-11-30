@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { getV9Sql, rowsFromResult } from "@/lib/db";
+import { getV9Sql, rowsFromResult, withConnectRetry } from "@/lib/db";
 import { SESSION_COOKIE, can, type AppIdentity } from "@/lib/identity";
 
 export { SESSION_COOKIE, DEMO_ACCOUNTS, ACCOUNT_BY_KEY, can, FIELD_APP_STATUS_LABEL } from "@/lib/identity";
@@ -101,7 +101,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
 
   const tokenHash = createHash("sha256").update(token).digest("hex");
   const sql = getV9Sql();
-  const result = await sql`
+  const result = await withConnectRetry(() => sql`
     WITH request_context AS MATERIALIZED (
       SELECT set_config('v9.session_token_hash', ${tokenHash}, true)
     )
@@ -165,7 +165,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       END,
       assignment.created_at
     LIMIT 1
-  `;
+  `);
 
   const row = rowsFromResult<IdentityRow>(result)[0];
   if (!row) return null;
