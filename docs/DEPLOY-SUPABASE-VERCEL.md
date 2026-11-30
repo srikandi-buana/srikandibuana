@@ -40,7 +40,7 @@ database dan host yang berbeda.
 
    | Variabel | Nilai |
    | --- | --- |
-   | `V9_DATABASE_URL` | `postgresql://v9_app.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?sslmode=require` |
+   | `V9_DATABASE_URL` | `postgresql://v9_app.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require` |
    | `V9_HASH_PEPPER` | acak minimal 32 karakter |
    | `CRON_SECRET` | acak (otorisasi `/api/cron/activity-email`) |
    | `APP_URL` | `https://<domain-produksi>` |
@@ -63,9 +63,12 @@ database dan host yang berbeda.
   hanya punya catatan DNS IPv6 dan tidak dapat dijangkau dari jaringan Vercel
   (`ENETUNREACH`). Host pooler ber-IPv4 dan mendukung keduanya.
 - Format username pooler: `<role>.<project_ref>` (contoh `v9_app.oscfapuuaeddqslahfme`);
-  tanpa suffix `.ref`, Supavisor menolak dengan `ENOIDENTIFIER`. Port 6543 =
-  transaction pooling (cocok untuk query tunggal aplikasi ini dengan
-  `prepare: false`); port 5432 = session mode.
+  tanpa suffix `.ref`, Supavisor menolak dengan `ENOIDENTIFIER`.
+- **Gunakan port 5432 (session mode)**, bukan 6543 (transaction pooling).
+  Transaction pooling menangani query tunggal dengan baik, tetapi koneksi yang
+  mengirim beberapa query concurrently (pola render Next.js dengan postgres.js)
+  dapat menggantung tanpa balasan. Session mode memberi semantik sesi penuh dan
+  aman untuk pola query aplikasi ini.
 - Supabase free plan menjeda project setelah tidak aktif; matikan "Pause
   on inactivity" atau jalankan query berkala bila site harus selalu hidup.
 - `vercel.json` memasang cron harian `/api/cron/activity-email` (01:00 UTC)
