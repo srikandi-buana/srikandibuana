@@ -25,7 +25,7 @@ const dbUrl=url(`export const rowsFromResult=x=>x;export const getV9Sql=()=>asyn
 const sessionUrl=url(`export async function requireRoles(roles){const f=globalThis.__launcherFixture;if(!roles.includes(f.identity.roleKey))throw Error('Forbidden');return f.identity;}`);
 const cacheUrl=url(`export function revalidatePath(path){globalThis.__launcherFixture.paths.push(path);}`);
 const ttlCacheUrl=url(read('../src/lib/ttl-cache.ts'));
-const actionSource=read('../src/app/actions/launcher-layout.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl));
+const actionSource=read('../src/app/actions/launcher-layout.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl));
 const {saveLauncherLayout}=await import(url(actionSource));
 const {getLauncherLayout}=await import(url(read('../src/lib/launcher-layout.ts').replace("import 'server-only';",'').replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl))));
 function form(revision=0,keys=order,columns=2){const f=new FormData();f.set('revision',String(revision));f.set('layout_json',JSON.stringify({order:keys,columns}));return f;}
