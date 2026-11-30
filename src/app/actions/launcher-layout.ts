@@ -1,5 +1,6 @@
 'use server';
 import {revalidatePath} from 'next/cache';
+import {clearTtlCache} from '@/lib/ttl-cache';
 import {requireRoles} from '@/lib/session';
 import {getV9Sql,rowsFromResult} from '@/lib/db';
 import {validLauncherOrder} from '@/lib/launcher-layout-schema';
@@ -38,6 +39,6 @@ export async function saveLauncherLayout(_previous:SaveLauncherLayoutState,form:
   console.warn('[launcher-layout] Save unavailable');
   return {ok:false,message:'Pengaturan belum tersimpan. Pilihan Anda tetap ada; coba kembali setelah layanan pulih.'};
  }
- revalidatePath('/app','layout');revalidatePath('/studio','layout');
+ clearTtlCache();revalidatePath('/app','layout');revalidatePath('/studio','layout');
  return {ok:true,message:'Layout Beranda tersimpan untuk organisasi ini.',revision:settings.revision};
 }

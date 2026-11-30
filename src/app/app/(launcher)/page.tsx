@@ -91,12 +91,11 @@ export default async function AppHome() {
   const canReadPrograms = canReadOrganization || Boolean(fieldScope);
   const agendaScope = canReadOrganization ? "organization" : fieldScope ? "field" : memberScope ? "public" : null;
 
-  let tasks: TaskRow[] = [];
-  let tasksUnavailable = false;
-  if (taskScope) {
+  const tasksPromise = (async (): Promise<{ rows: TaskRow[]; unavailable: boolean }> => {
+    if (!taskScope) return { rows: [], unavailable: false };
     try {
       const sql = getV9Sql();
-      tasks = rowsFromResult<TaskRow>(await sql`
+      const rows = rowsFromResult<TaskRow>(await sql`
         WITH scoped_tasks AS (
           SELECT
             task.id::text AS id,
@@ -130,19 +129,19 @@ export default async function AppHome() {
         ORDER BY is_overdue DESC, due_date ASC NULLS LAST, title ASC
         LIMIT 8
       `);
+      return { rows, unavailable: false };
     } catch (reason) {
-      tasksUnavailable = true;
       console.warn("[launcher-tasks] Source unavailable", safeErrorType(reason));
+      return { rows: [], unavailable: true };
     }
-  }
+  })();
 
-  let fields: FieldApplicationRow[] = [];
-  let fieldsUnavailable = false;
   const canReadAnyField = canReadOrganization || Boolean(fieldScope);
-  if (canReadAnyField) {
+  const fieldsPromise = (async (): Promise<{ rows: FieldApplicationRow[]; unavailable: boolean }> => {
+    if (!canReadAnyField) return { rows: [], unavailable: false };
     try {
       const sql = getV9Sql();
-      fields = rowsFromResult<FieldApplicationRow>(await sql`
+      const rows = rowsFromResult<FieldApplicationRow>(await sql`
         SELECT
           application.field_key,
           application.name,
@@ -159,21 +158,18 @@ export default async function AppHome() {
           AND (${canReadOrganization} = true OR application.field_key = ${fieldScope})
         ORDER BY application.display_order, application.name
       `);
+      return { rows, unavailable: false };
     } catch (reason) {
-      fieldsUnavailable = true;
       console.warn("[launcher-fields] Registry unavailable", safeErrorType(reason));
+      return { rows: [], unavailable: true };
     }
-  }
-  const accessibleFields = fields.filter((row) =>
-    row.is_enabled && APPS.some((app) => app.key === row.field_key && canAccessApp(identity, app.key)),
-  );
+  })();
 
-  let programs: ProgramCountRow | null = null;
-  let programsUnavailable = false;
-  if (canReadPrograms) {
+  const programsPromise = (async (): Promise<{ row: ProgramCountRow | null; unavailable: boolean }> => {
+    if (!canReadPrograms) return { row: null, unavailable: false };
     try {
       const sql = getV9Sql();
-      programs = rowsFromResult<ProgramCountRow>(await sql`
+      const row = rowsFromResult<ProgramCountRow>(await sql`
         SELECT
           count(*) FILTER (WHERE status = 'active')::int AS active_count,
           count(*)::int AS total_count
@@ -181,18 +177,18 @@ export default async function AppHome() {
         WHERE organization_id = ${identity.organizationId}
           AND (${fieldScope}::text IS NULL OR field_key = ${fieldScope})
       `)[0] ?? { active_count: 0, total_count: 0 };
+      return { row, unavailable: false };
     } catch (reason) {
-      programsUnavailable = true;
       console.warn("[launcher-programs] Source unavailable", safeErrorType(reason));
+      return { row: null, unavailable: true };
     }
-  }
+  })();
 
-  let agenda: AgendaRow[] = [];
-  let agendaUnavailable = false;
-  if (agendaScope) {
+  const agendaPromise = (async (): Promise<{ rows: AgendaRow[]; unavailable: boolean }> => {
+    if (!agendaScope) return { rows: [], unavailable: false };
     try {
       const sql = getV9Sql();
-      agenda = rowsFromResult<AgendaRow>(await sql`
+      const rows = rowsFromResult<AgendaRow>(await sql`
         SELECT *
         FROM (
           SELECT
@@ -231,20 +227,20 @@ export default async function AppHome() {
         ORDER BY event_date ASC, time_label ASC NULLS LAST
         LIMIT 8
       `);
+      return { rows, unavailable: false };
     } catch (reason) {
-      agendaUnavailable = true;
       console.warn("[launcher-agenda] Source unavailable", safeErrorType(reason));
+      return { rows: [], unavailable: true };
     }
-  }
+  })();
 
   const canReadFinanceApprovals = can(identity, "approval:read") || can(identity, "finance:journal:approve");
   const canReadMembershipApprovals = can(identity, "field:organisasi:review");
   const canReadWorkplanApprovals = can(identity, "approval:read") || can(identity, "organization:team:approve");
   const canReadAnyApprovals = canReadFinanceApprovals || canReadMembershipApprovals || canReadWorkplanApprovals;
-  const approvalSources: ApprovalSource[] = [];
-  let approvalsUnavailable = false;
-
-  if (canReadAnyApprovals) {
+  const approvalsPromise = (async (): Promise<{ sources: ApprovalSource[]; unavailable: boolean }> => {
+    const sources: ApprovalSource[] = [];
+    if (!canReadAnyApprovals) return { sources, unavailable: false };
     try {
       const sql = getV9Sql();
       const jobs: { key: string; label: string; href: string; query: Promise<unknown> }[] = [];
@@ -275,13 +271,38 @@ export default async function AppHome() {
       const results = await Promise.all(jobs.map((job) => job.query));
       for (let index = 0; index < jobs.length; index += 1) {
         const count = rowsFromResult<CountRow>(results[index])[0]?.count ?? 0;
-        approvalSources.push({ key: jobs[index].key, label: jobs[index].label, href: jobs[index].href, count: Number(count) });
+        sources.push({ key: jobs[index].key, label: jobs[index].label, href: jobs[index].href, count: Number(count) });
       }
+      return { sources, unavailable: false };
     } catch (reason) {
-      approvalsUnavailable = true;
       console.warn("[launcher-approvals] Queues unavailable", safeErrorType(reason));
+      return { sources: [], unavailable: true };
     }
-  }
+  })();
+
+  // All section queries depend only on identity and the scope values above,
+  // so they run together: one wait instead of one database round trip each.
+  const [tasksResult, fieldsResult, programsResult, agendaResult, approvalsResult, launcherLayout] = await Promise.all([
+    tasksPromise,
+    fieldsPromise,
+    programsPromise,
+    agendaPromise,
+    approvalsPromise,
+    getLauncherLayout(identity.organizationId),
+  ]);
+  const tasks = tasksResult.rows;
+  const tasksUnavailable = tasksResult.unavailable;
+  const fields = fieldsResult.rows;
+  const fieldsUnavailable = fieldsResult.unavailable;
+  const programs = programsResult.row;
+  const programsUnavailable = programsResult.unavailable;
+  const agenda = agendaResult.rows;
+  const agendaUnavailable = agendaResult.unavailable;
+  const approvalSources = approvalsResult.sources;
+  const approvalsUnavailable = approvalsResult.unavailable;
+  const accessibleFields = fields.filter((row) =>
+    row.is_enabled && APPS.some((app) => app.key === row.field_key && canAccessApp(identity, app.key)),
+  );
 
   const accessibleApps = APPS.filter((app) =>
     app.group !== "bidang" && app.key !== "launcher" && canAccessApp(identity, app.key),
@@ -312,8 +333,6 @@ export default async function AppHome() {
     ...(canReadPrograms && !programsUnavailable && programs ? [Number(programs.active_count) + " program aktif"] : []),
     (accessibleAppCount + accessibleFields.length) + " aplikasi dapat diakses",
   ];
-
-  const launcherLayout = await getLauncherLayout(identity.organizationId);
 
   return (
     <div className="pb-10">
