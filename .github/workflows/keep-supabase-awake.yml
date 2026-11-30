@@ -33,11 +33,14 @@ jobs:
     steps:
       - name: Warm the public site (generates database activity)
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          fail=0
           for path in /api/healthz / /profil /masuk; do
-            curl -fsS --max-time 60 -o /dev/null "https://srikandibuana.vercel.app${path}"
-            echo "ok ${path}"
+            code=$(curl -sS --max-time 60 -o /tmp/warm-body -w "%{http_code}" "https://srikandibuana.vercel.app${path}" || echo curl-error)
+            echo "${path} -> ${code} $(head -c 160 /tmp/warm-body | tr '\n' ' ')"
+            if [ "${code}" != "200" ]; then fail=1; fi
           done
+          exit ${fail}
 
       - name: Ping the database directly (skipped without SUPABASE_DB_URL secret)
         run: |
