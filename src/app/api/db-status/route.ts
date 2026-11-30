@@ -74,15 +74,15 @@ export async function GET() {
 
   // Self-fetch an RSC page from inside this lambda to observe real status/timing.
   const origin = process.env.APP_URL || "https://srikandibuana.vercel.app";
-  for (const path of ["/faq", "/"]) {
+  for (const path of ["/faq"]) {
     const pageR = await withTimeout(
       (async () => {
         const start = Date.now();
-        const res = await fetch(`${origin}${path}`, { signal: AbortSignal.timeout(25000), cache: "no-store" });
+        const res = await fetch(`${origin}${path}`, { signal: AbortSignal.timeout(8000), cache: "no-store" });
         const text = await res.text();
         return `status=${res.status} total=${Date.now() - start}ms size=${text.length} head=${text.slice(0, 120).replace(/\s+/g, " ")}`;
       })(),
-      30000,
+      10000,
       `page${path}`,
     );
     lines.push(`page${path} ok=${pageR.ok} ${pageR.ms}ms ${pageR.detail}`);
