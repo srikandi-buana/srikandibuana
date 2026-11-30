@@ -34,7 +34,7 @@ jobs:
       - name: Warm the public site (generates database activity)
         run: |
           set -euo pipefail
-          for path in / /profil /masuk; do
+          for path in /api/healthz / /profil /masuk; do
             curl -fsS --max-time 60 -o /dev/null "https://srikandibuana.vercel.app${path}"
             echo "ok ${path}"
           done
