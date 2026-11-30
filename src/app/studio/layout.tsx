@@ -4,6 +4,9 @@ import { CoreShell } from "@/components/core-shell";
 import { getWorkspaceDensity } from "@/lib/workspace-density";
 import { WorkspaceDensityBoundary } from "@/components/workspace-density-boundary";
 
+// Studio memuat data dan identitas per permintaan; jangan diprarender statis.
+export const dynamic = "force-dynamic";
+
 const STUDIO_NAV = [
   { label: "Studio Pengelola", items: [
 
