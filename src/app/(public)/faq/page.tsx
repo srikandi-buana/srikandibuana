@@ -7,6 +7,8 @@ import { Card } from "@/components/ui";
 export const metadata: Metadata = {
   title: "FAQ",
   description: "Informasi dasar keanggotaan, program, data, dan layanan Srikandi Buana.",
+  alternates: { canonical: "/faq" },
+  openGraph: { url: "/faq" },
 };
 
 const FAQ_ITEMS = [
