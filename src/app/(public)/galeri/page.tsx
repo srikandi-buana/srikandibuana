@@ -7,6 +7,8 @@ import { Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Galeri",
   description: "Galeri publik Srikandi Buana setelah materi visual disetujui untuk publikasi.",
+  alternates: { canonical: "/galeri" },
+  openGraph: { url: "/galeri" },
 };
 
 export default async function GaleriPage() {
