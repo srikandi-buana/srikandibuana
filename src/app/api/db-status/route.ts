@@ -72,6 +72,49 @@ export async function GET() {
   );
   lines.push(`query ok=${queryR.ok} ${queryR.ms}ms ${queryR.detail}`);
 
+  // Two sequential queries on one shared client.
+  const seqR = await withTimeout(
+    (async () => {
+      const sql = getV9Sql();
+      await sql`select 1 as a`;
+      const r = rowsFromResult(await sql`select 2 as b`);
+      return JSON.stringify(r);
+    })(),
+    10000,
+    "seq2",
+  );
+  lines.push(`seq2 ok=${seqR.ok} ${seqR.ms}ms ${seqR.detail}`);
+
+  // Four parallel queries on one shared client (matches page render pattern).
+  const parR = await withTimeout(
+    (async () => {
+      const sql = getV9Sql();
+      const rs = await Promise.all([sql`select 1 as a`, sql`select 2 as b`, sql`select 3 as c`, sql`select 4 as d`]);
+      return JSON.stringify(rs.map(rowsFromResult));
+    })(),
+    10000,
+    "par4-6543",
+  );
+  lines.push(`par4-6543 ok=${parR.ok} ${parR.ms}ms ${parR.detail}`);
+
+  // Four parallel queries on a fresh session-mode (5432) client.
+  const { default: postgres } = await import("postgres");
+  const sessionUrl = url.replace(`:${u.port || 6543}/`, ":5432/");
+  const par5432R = await withTimeout(
+    (async () => {
+      const s = postgres(sessionUrl, { max: 1, prepare: false, ssl: "require", idle_timeout: 20, connect_timeout: 15 });
+      try {
+        const rs = await Promise.all([s`select 1 as a`, s`select 2 as b`, s`select 3 as c`, s`select 4 as d`]);
+        return JSON.stringify(rs.map((r) => [...r]));
+      } finally {
+        await s.end({ timeout: 5 });
+      }
+    })(),
+    10000,
+    "par4-5432",
+  );
+  lines.push(`par4-5432 ok=${par5432R.ok} ${par5432R.ms}ms ${par5432R.detail}`);
+
   // Self-fetch an RSC page from inside this lambda to observe real status/timing.
   const origin = process.env.APP_URL || "https://srikandibuana.vercel.app";
   for (const path of ["/faq"]) {
