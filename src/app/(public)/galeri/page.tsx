@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { Camera } from "lucide-react";
 import { Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/galeri",
   title: "Galeri",
   description: "Galeri publik Srikandi Buana setelah materi visual disetujui untuk publikasi.",
-  alternates: { canonical: "/galeri" },
-  openGraph: { url: "/galeri" },
-};
+});
 
 export default async function GaleriPage() {
   const siteSettings = await getPublicSiteSettings();
