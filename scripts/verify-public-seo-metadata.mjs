@@ -20,7 +20,7 @@ const publicRoutes = [
   { file: "../src/app/(public)/bantuan/page.tsx", path: "/bantuan" },
 ];
 
-const [layout, robots, sitemap, publicLayout, home, nextConfig, llms] = await Promise.all([
+const [layout, robots, sitemap, publicLayout, home, nextConfig, llms, publicMetadata] = await Promise.all([
   readFile(new URL("../src/app/layout.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/robots.ts", import.meta.url), "utf8"),
   readFile(new URL("../src/app/sitemap.ts", import.meta.url), "utf8"),
@@ -28,6 +28,7 @@ const [layout, robots, sitemap, publicLayout, home, nextConfig, llms] = await Pr
   readFile(new URL("../src/app/(public)/page.tsx", import.meta.url), "utf8"),
   readFile(new URL("../next.config.ts", import.meta.url), "utf8"),
   readFile(new URL("../public/llms.txt", import.meta.url), "utf8"),
+  readFile(new URL("../src/lib/public-metadata.ts", import.meta.url), "utf8"),
 ]);
 const routeMetadata = await Promise.all(
   publicRoutes.map(({ file }) => readFile(new URL(file, import.meta.url), "utf8")),
@@ -59,14 +60,19 @@ assert.ok(
   !home.includes('hidden={!settings.home.products || !settings.features.productCatalogue}'),
   "A disabled product section must not leave hidden dead links in the HTML.",
 );
+assert.ok(publicMetadata.includes("alternates: { canonical: path }"), "Shared page metadata must emit canonical URLs.");
+assert.ok(publicMetadata.includes("url: path"), "Shared page metadata must emit each route's Open Graph URL.");
+assert.ok(publicMetadata.includes("siteName: \"Srikandi Buana\""), "Open Graph data must identify the site.");
+assert.ok(publicMetadata.includes("images:"), "Open Graph data must retain a share image.");
+assert.ok(publicMetadata.includes("description,"), "Open Graph data must retain the page description.");
 for (const [index, route] of publicRoutes.entries()) {
   assert.ok(
-    routeMetadata[index].includes(`canonical: "${route.path}"`),
-    `Missing canonical URL on public route ${route.path}.`,
+    routeMetadata[index].includes("publicPageMetadata({"),
+    `Public route ${route.path} must use the shared metadata contract.`,
   );
   assert.ok(
-    routeMetadata[index].includes(`url: "${route.path}"`),
-    `Missing Open Graph URL on public route ${route.path}.`,
+    routeMetadata[index].includes(`path: "${route.path}"`),
+    `Missing canonical/share path on public route ${route.path}.`,
   );
 }
 assert.ok(llms.startsWith("# Srikandi Buana"), "The public llms.txt guide must be present.");
