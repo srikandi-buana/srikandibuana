@@ -9,6 +9,7 @@ const PUBLIC_DESCRIPTION =
   "Kenali Kelompok Wanita Tani Srikandi Buana di Desa Ngadimulyo, Kedu, Temanggung melalui profil organisasi, program pemberdayaan, kegiatan, dan informasi resmi.";
 
 function safePublicUrl(value: string, siteOrigin: string): string | undefined {
+  if (!value.trim()) return undefined;
   try {
     const url = new URL(value, siteOrigin);
     return url.protocol === "https:" ? url.toString() : undefined;
