@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { Newspaper } from "lucide-react";
 import { Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/kabar",
   title: "Kabar & Artikel",
   description: "Kabar dan artikel resmi Srikandi Buana yang telah ditinjau dan dipublikasikan.",
-  alternates: { canonical: "/kabar" },
-  openGraph: { url: "/kabar" },
-};
+});
 
 export default async function KabarPage() {
   const siteSettings = await getPublicSiteSettings();
