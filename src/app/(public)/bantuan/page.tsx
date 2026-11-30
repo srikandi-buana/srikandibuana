@@ -7,6 +7,8 @@ import { isSitePathEnabled } from "@/lib/site-settings-schema";
 export const metadata: Metadata = {
   title: "Pusat Bantuan",
   description: "Panduan akses dan penggunaan situs serta ruang kerja Srikandi Buana.",
+  alternates: { canonical: "/bantuan" },
+  openGraph: { url: "/bantuan" },
 };
 
 export default async function BantuanPage() {
