@@ -10,7 +10,9 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Profil Organisasi",
-  description: "Identitas organisasi dan bidang yang terdaftar pada Srikandi Buana.",
+  description: "Kenali identitas, sejarah, arah kerja, struktur pengurus, dan bidang organisasi Kelompok Wanita Tani Srikandi Buana di Desa Ngadimulyo, Kedu, Temanggung.",
+  alternates: { canonical: "/profil" },
+  openGraph: { url: "/profil" },
 };
 
 interface PublicOrganization {
