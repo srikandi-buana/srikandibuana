@@ -7,6 +7,8 @@ import { Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Kabar & Artikel",
   description: "Kabar dan artikel resmi Srikandi Buana yang telah ditinjau dan dipublikasikan.",
+  alternates: { canonical: "/kabar" },
+  openGraph: { url: "/kabar" },
 };
 
 export default async function KabarPage() {
