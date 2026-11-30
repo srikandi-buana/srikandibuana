@@ -3,14 +3,35 @@ import { readFile } from "node:fs/promises";
 
 const origin = "https://srikandibuana.vercel.app";
 const staleOrigin = "https://srikandi-buana.vercel.app";
+const publicRoutes = [
+  { file: "../src/app/(public)/page.tsx", path: "/" },
+  { file: "../src/app/(public)/profil/page.tsx", path: "/profil" },
+  { file: "../src/app/(public)/program/page.tsx", path: "/program" },
+  { file: "../src/app/(public)/pelatihan/page.tsx", path: "/pelatihan" },
+  { file: "../src/app/(public)/kegiatan/page.tsx", path: "/kegiatan" },
+  { file: "../src/app/(public)/kabar/page.tsx", path: "/kabar" },
+  { file: "../src/app/(public)/galeri/page.tsx", path: "/galeri" },
+  { file: "../src/app/(public)/kemitraan/page.tsx", path: "/kemitraan" },
+  { file: "../src/app/(public)/dokumen/page.tsx", path: "/dokumen" },
+  { file: "../src/app/(public)/faq/page.tsx", path: "/faq" },
+  { file: "../src/app/(public)/kontak/page.tsx", path: "/kontak" },
+  { file: "../src/app/(public)/gabung/page.tsx", path: "/gabung" },
+  { file: "../src/app/(public)/privasi/page.tsx", path: "/privasi" },
+  { file: "../src/app/(public)/bantuan/page.tsx", path: "/bantuan" },
+];
 
-const [layout, robots, sitemap, publicLayout, home] = await Promise.all([
+const [layout, robots, sitemap, publicLayout, home, nextConfig, llms] = await Promise.all([
   readFile(new URL("../src/app/layout.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/robots.ts", import.meta.url), "utf8"),
   readFile(new URL("../src/app/sitemap.ts", import.meta.url), "utf8"),
   readFile(new URL("../src/app/(public)/layout.tsx", import.meta.url), "utf8"),
   readFile(new URL("../src/app/(public)/page.tsx", import.meta.url), "utf8"),
+  readFile(new URL("../next.config.ts", import.meta.url), "utf8"),
+  readFile(new URL("../public/llms.txt", import.meta.url), "utf8"),
 ]);
+const routeMetadata = await Promise.all(
+  publicRoutes.map(({ file }) => readFile(new URL(file, import.meta.url), "utf8")),
+);
 
 assert.ok(
   layout.includes(`metadataBase: new URL(process.env.APP_URL || "${origin}")`),
@@ -38,5 +59,18 @@ assert.ok(
   !home.includes('hidden={!settings.home.products || !settings.features.productCatalogue}'),
   "A disabled product section must not leave hidden dead links in the HTML.",
 );
+for (const [index, route] of publicRoutes.entries()) {
+  assert.ok(
+    routeMetadata[index].includes(`canonical: "${route.path}"`),
+    `Missing canonical URL on public route ${route.path}.`,
+  );
+  assert.ok(
+    routeMetadata[index].includes(`url: "${route.path}"`),
+    `Missing Open Graph URL on public route ${route.path}.`,
+  );
+}
+assert.ok(llms.startsWith("# Srikandi Buana"), "The public llms.txt guide must be present.");
+assert.ok(nextConfig.includes("Content-Security-Policy"), "The application must publish a CSP header.");
+assert.ok(nextConfig.includes("Permissions-Policy"), "The application must publish a Permissions-Policy header.");
 
-console.log("Public SEO metadata and public-route visibility contract passed.");
+console.log("Public SEO metadata, structured data, security headers and route visibility contracts passed.");
