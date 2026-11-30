@@ -105,28 +105,41 @@ export function rowsFromResult<T>(result: unknown): T[] {
 
 const CONNECT_ERROR_CODES = new Set([
   "ECONNRESET",
+  "ECONNABORTED",
+  "EPIPE",
+  "ECONNREFUSED",
+  "ETIMEDOUT",
+  "EAI_AGAIN",
   "CONNECTION_CLOSED",
+  "CONNECTION_ERROR",
   "CONNECT_TIMEOUT",
   "CONNECT_ERROR",
-  "ETIMEDOUT",
-  "ECONNREFUSED",
-  "EPIPE",
+  "SOCKET_ERROR",
+  "UND_ERR_SOCKET",
+  "UND_ERR_CONNECT_TIMEOUT",
 ]);
 
 /**
  * The Supabase pooler occasionally resets fresh connections (observed as
- * sporadic ECONNRESET while connecting). One immediate retry turns those blips
- * into a few extra milliseconds instead of a failed page. Only wrap read-only
- * work: a retried write could apply twice.
+ * sporadic ECONNRESET while connecting, sometimes in short bursts). A few
+ * immediate retries with tiny backoff turn those blips into milliseconds
+ * instead of a failed page. Only wrap read-only work: a retried write could
+ * apply twice.
  */
 export async function withConnectRetry<T>(run: () => Promise<T>): Promise<T> {
-  try {
-    return await run();
-  } catch (error) {
-    const code = (error as { code?: string }).code;
-    if (code && CONNECT_ERROR_CODES.has(code)) {
-      return run();
+  const delays = [0, 60, 240];
+  for (let attempt = 0; attempt < delays.length; attempt += 1) {
+    if (delays[attempt] > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delays[attempt]));
     }
-    throw error;
+    try {
+      return await run();
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (!code || !CONNECT_ERROR_CODES.has(code) || attempt === delays.length - 1) {
+        throw error;
+      }
+    }
   }
+  throw new Error("unreachable");
 }
