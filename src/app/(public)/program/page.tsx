@@ -1,16 +1,15 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { ArrowRight, ClipboardList } from "lucide-react";
 import { Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/program",
   title: "Program",
   description: "Informasi program organisasi Srikandi Buana yang telah disahkan untuk publikasi.",
-  alternates: { canonical: "/program" },
-  openGraph: { url: "/program" },
-};
+});
 
 export default async function ProgramPage() {
   const siteSettings = await getPublicSiteSettings();
