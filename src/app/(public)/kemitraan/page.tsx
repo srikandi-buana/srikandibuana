@@ -8,6 +8,8 @@ import { Card, CardHeader, EmptyState, Notice, PageHeader } from "@/components/u
 export const metadata: Metadata = {
   title: "Kemitraan",
   description: "Informasi kerja sama dan tata cara pengajuan kemitraan dengan Srikandi Buana.",
+  alternates: { canonical: "/kemitraan" },
+  openGraph: { url: "/kemitraan" },
 };
 
 const discussionAreas = [
