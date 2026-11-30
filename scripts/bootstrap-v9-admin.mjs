@@ -1,5 +1,6 @@
 import { randomBytes, scryptSync } from "node:crypto";
 import { neon } from "@neondatabase/serverless";
+import postgres from "postgres";
 
 const connectionString = process.env.V9_DATABASE_URL?.trim();
 const fullName = process.env.V9_BOOTSTRAP_NAME?.trim().replace(/\s+/g, " ");
@@ -50,7 +51,17 @@ const passwordHash = [
 // A competing bootstrap fails its unique insert and rolls back ALL its writes.
 // It grants only organization_admin, writes an audit event, then marks completion.
 // If any dependent step fails, PostgreSQL rolls the entire statement back.
-const sql = neon(connectionString);
+// Neon hosts keep the SQL-over-HTTP driver; other PostgreSQL hosts (e.g.
+// Supabase) run the same stateless single-statement query over TCP.
+function makeSql(url) {
+  if (/\.neon\.tech$/i.test(new URL(url).hostname)) return neon(url);
+  const client = postgres(url, { max: 1, prepare: false, ssl: "require" });
+  return (strings, ...values) =>
+    typeof strings === "string"
+      ? client.unsafe(strings, values, { prepare: false })
+      : client(strings, ...values);
+}
+const sql = makeSql(connectionString);
 const rows = await sql`
   WITH claim AS (
     SELECT 1

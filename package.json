@@ -53,6 +53,7 @@
     "lucide-react": "^0.545.0",
     "next": "^16.4.6",
     "nodemailer": "^10.6.1",
+    "postgres": "^4.2.0",
     "qrcode": "^1.5.4",
     "react": "19.2.0",
     "react-dom": "19.2.0"
