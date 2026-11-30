@@ -12,7 +12,9 @@ import { formatDateFull, relativeID } from "@/lib/format";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Agenda Kegiatan",
-  description: "Kegiatan Srikandi Buana yang secara eksplisit dibuka untuk publik.",
+  description: "Lihat agenda dan dokumentasi kegiatan Srikandi Buana yang telah ditandai terbuka untuk publik, termasuk waktu, lokasi, bidang pelaksana, dan status kegiatan.",
+  alternates: { canonical: "/kegiatan" },
+  openGraph: { url: "/kegiatan" },
 };
 
 interface PublicActivity {
