@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/public-metadata";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { Download, FileCheck2, FileText } from "lucide-react";
@@ -11,12 +11,11 @@ import { Badge, Card, CardHeader, EmptyState, Notice } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
+export const metadata = publicPageMetadata({
+  path: "/dokumen",
   title: "Dokumen Publik",
   description: "Dokumen publik KWT Srikandi Buana yang telah difinalkan dan disetujui untuk diakses.",
-  alternates: { canonical: "/dokumen" },
-  openGraph: { url: "/dokumen" },
-};
+});
 
 interface PublicDocument {
   id: string;
