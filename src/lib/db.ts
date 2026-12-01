@@ -1,7 +1,7 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
 import postgres from "postgres";
-import { CONNECT_ERROR_CODES, shouldRetryQuery } from "@/lib/db-errors";
+import { CONNECT_ERROR_CODES, isGuardTimeout, shouldRetryQuery } from "@/lib/db-errors";
 
 type V9Sql = ReturnType<typeof neon>;
 
@@ -61,8 +61,9 @@ function createTcpSql(connectionString: string): V9Sql {
     ssl: "require",
     // Warm functions keep one session open across request bursts; closing it
     // too eagerly forced a fresh TLS handshake on every quiet gap between
-    // visitors, but idle yang terlalu lama menahan soket pooler.
-    idle_timeout: 30,
+    // visitors, but idle yang terlalu lama menahan soket pooler (dan soket
+    // yang dipotong pooler di sisi server berubah jadi lubang hitam 20 detik).
+    idle_timeout: 15,
     connect_timeout: 10,
     // Soket yang terlalu tua memicu CONNECTION_CLOSED dari pooler; buang
     // sebelum pooler yang menutup agar tidak ada kueri yang menulis ke soket
@@ -86,7 +87,10 @@ function createTcpSql(connectionString: string): V9Sql {
 
   // Bunuh koneksi/pool yang macet dan bangun ulang — kueri yang menggantung
   // tanpa batas akan mengunci soket tunggal selamanya tanpa guard ini.
-  const QUERY_TIMEOUT_MS = 20_000;
+  const QUERY_TIMEOUT_MS = 15_000;
+  // Anggaran total per panggilan kueri (termasuk seluruh retry): mencegah
+  // halaman menunggu 40-60 detik saat pooler sedang buruk (layar putih).
+  const QUERY_BUDGET_MS = 24_000;
   const recycle = (): void => {
     try {
       void (client as unknown as { end: (o: { timeout: number }) => Promise<void> }).end({ timeout: 1 });
@@ -97,7 +101,7 @@ function createTcpSql(connectionString: string): V9Sql {
       max: 1,
       prepare: false,
       ssl: "require",
-      idle_timeout: 30,
+      idle_timeout: 15,
       connect_timeout: 10,
       max_lifetime: 60,
       types: {
@@ -113,48 +117,64 @@ function createTcpSql(connectionString: string): V9Sql {
   };
 
   const RETRY_DELAYS_MS = [0, 60, 240];
+  // Eksekusi kueri diantrekan serial di sini (bukan hanya di postgres.js):
+  // guard dihitung sejak kueri benar-benar berjalan, bukan sejak dipanggil —
+  // dan recycle saat timeout hanya menyentuh kueri yang sedang berjalan tanpa
+  // membunuh kueri saudara (badai guard-retry pada burst Promise.all adalah
+  // penyebab "sumber tidak tersedia" masal & layar putih 47 detik).
+  let queueTail: Promise<unknown> = Promise.resolve();
   const runner = async (
     queryOrStrings: TemplateStringsArray | string,
     ...values: unknown[]
   ): Promise<Record<string, unknown>[]> => {
     const queryText = typeof queryOrStrings === "string" ? queryOrStrings : queryOrStrings[0];
-    for (let attempt = 0; ; attempt += 1) {
-      const execute = async (): Promise<Record<string, unknown>[]> => {
-        const result =
-          typeof queryOrStrings === "string"
-            ? await client.unsafe(queryOrStrings, values as never[], { prepare: false })
-            : await client(queryOrStrings, ...(values as never[]));
-        return result as unknown as Record<string, unknown>[];
-      };
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const guard = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => {
-          recycle();
-          const error = new Error(`Query timed out after ${QUERY_TIMEOUT_MS}ms; pool recycled.`) as Error & { code?: string };
+    const executeChain = async (): Promise<Record<string, unknown>[]> => {
+      const startedAt = Date.now();
+      for (let attempt = 0; ; attempt += 1) {
+        const remainingBudget = QUERY_BUDGET_MS - (Date.now() - startedAt);
+        if (remainingBudget <= 0) {
+          const error = new Error(`Query budget exceeded after ${QUERY_BUDGET_MS}ms.`) as Error & { code?: string };
           error.code = "CONNECT_TIMEOUT";
-          reject(error);
-        }, QUERY_TIMEOUT_MS);
-      });
-      try {
-        return await Promise.race([execute(), guard]);
-      } catch (error) {
-        // Kueri baca yang gagal karena soket koneksi mati/timeout aman diulang
-        // — baca idempoten. JANGAN recycle di sini: mematikan pool akan
-        // membunuh kueri saudara yang sedang antre pada soket yang sama
-        // (badai retry, penyebab "sumber tidak tersedia" masal). postgres.js
-        // membuang soket matinya sendiri; retry cukup memakai soket berikutnya.
-        // Kueri tulis tidak pernah diulang otomatis (risiko ganda).
-        if (attempt < RETRY_DELAYS_MS.length - 1 && shouldRetryQuery(error, queryText)) {
-          if (RETRY_DELAYS_MS[attempt + 1] > 0) {
-            await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt + 1]));
-          }
-          continue;
+          throw error;
         }
-        throw error;
-      } finally {
-        clearTimeout(timer);
+        const execute = async (): Promise<Record<string, unknown>[]> => {
+          const result =
+            typeof queryOrStrings === "string"
+              ? await client.unsafe(queryOrStrings, values as never[], { prepare: false })
+              : await client(queryOrStrings, ...(values as never[]));
+          return result as unknown as Record<string, unknown>[];
+        };
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const guard = new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            recycle();
+            const error = new Error(`Query timed out after ${QUERY_TIMEOUT_MS}ms; pool recycled.`) as Error & { code?: string };
+            error.code = "CONNECT_TIMEOUT";
+            reject(error);
+          }, Math.min(QUERY_TIMEOUT_MS, remainingBudget));
+        });
+        try {
+          return await Promise.race([execute(), guard]);
+        } catch (error) {
+          // Kueri baca yang gagal karena soket mati/timeout aman diulang
+          // (idempoten); kueri tulis tidak pernah diulang otomatis (risiko
+          // ganda). Retry TANPA mematikan pool — recycle hanya terjadi di
+          // guard, saat tidak ada kueri lain yang sedang berjalan.
+          if (attempt < RETRY_DELAYS_MS.length - 1 && shouldRetryQuery(error, queryText)) {
+            if (RETRY_DELAYS_MS[attempt + 1] > 0) {
+              await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt + 1]));
+            }
+            continue;
+          }
+          throw error;
+        } finally {
+          clearTimeout(timer);
+        }
       }
-    }
+    };
+    const task = queueTail.then(() => executeChain());
+    queueTail = task.catch(() => undefined);
+    return task;
   };
 
   return runner as unknown as V9Sql;
@@ -192,7 +212,10 @@ export async function withConnectRetry<T>(run: () => Promise<T>): Promise<T> {
       return await run();
     } catch (error) {
       const code = (error as { code?: string }).code;
-      if (!code || !CONNECT_ERROR_CODES.has(code) || attempt === delays.length - 1) {
+      // Timeout stall (guard/anggaran) sudah dihitung dalam anggaran kueri —
+      // jangan diulang lagi oleh pembungkus ini (melipatgandakan waktu tunggu
+      // menjadi 40-60 detik = layar putih).
+      if (!code || !CONNECT_ERROR_CODES.has(code) || isGuardTimeout(error) || attempt === delays.length - 1) {
         throw error;
       }
     }

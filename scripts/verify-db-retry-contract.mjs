@@ -6,7 +6,7 @@
  *  2. src/lib/db.ts harus memakai klasifikator itu (retry + recycle) dan
  *     CONNECTION_DESTROYED harus ada dalam daftar kode koneksi.
  */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
 
@@ -87,6 +87,30 @@ if (String(pkg.scripts?.["test:core-shell-contract"] ?? "").includes("verify-db-
   pass("verify-db-retry-contract.mjs terhubung ke test:core-shell-contract");
 } else {
   fail("verify-db-retry-contract.mjs belum terhubung ke test:core-shell-contract");
+}
+
+if (dbSource.includes("queueTail") && dbSource.includes("QUERY_BUDGET_MS")) {
+  pass("runner memakai antrean serial + anggaran total per panggilan kueri");
+} else {
+  fail("runner harus mengantre kueri secara serial dengan anggaran total (anti badai guard-retry)");
+}
+
+if (dbSource.includes("isGuardTimeout(error)")) {
+  pass("withConnectRetry tidak mengulang timeout stall (guard/anggaran sudah dihitung)");
+} else {
+  fail("withConnectRetry harus melewati timeout stall agar waktu tunggu tidak terlipat ganda");
+}
+
+const masukLoadingPath = join(root, "src/app/masuk/loading.tsx");
+if (!existsSync(masukLoadingPath)) {
+  fail("src/app/masuk/loading.tsx wajib ada (fallback streaming, bukan layar putih)");
+} else {
+  const masukLoading = readFileSync(masukLoadingPath, "utf8");
+  if (masukLoading.includes("bg-[#0b2417]")) {
+    pass("loading halaman masuk gelap bermerek (bukan halaman putih kosong)");
+  } else {
+    fail("loading halaman masuk harus memakai latar gelap bermerek");
+  }
 }
 
 if (failed > 0) {

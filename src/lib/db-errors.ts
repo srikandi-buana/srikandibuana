@@ -38,9 +38,17 @@ export function errorCodeOf(error: unknown): string | null {
   return typeof code === "string" ? code : null;
 }
 
-/** Penanda timeout kueri buatan sendiri (guard 20 detik di runner). */
+/**
+ * Penanda timeout buatan sendiri: guard per percobaan ("Query timed out
+ * after ...") atau anggaran total kueri ("Query budget exceeded ...").
+ * Keduanya dihitung dalam anggaran kueri — jangan dilipatgandakan oleh
+ * pembungkus retry luar.
+ */
 export function isGuardTimeout(error: unknown): boolean {
-  return error instanceof Error && error.message.startsWith("Query timed out after");
+  return (
+    error instanceof Error &&
+    (error.message.startsWith("Query timed out after") || error.message.startsWith("Query budget exceeded"))
+  );
 }
 
 export function isConnectionError(error: unknown): boolean {
