@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { createHash } from 'node:crypto';
 import { getV9Sql, rowsFromResult } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -27,7 +28,8 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
   } else {
     try {
       const sql = getV9Sql();
-      const tokenHash = token;
+      // DB menyimpan SHA-256(token); URL membawa token mentah — cocokkan lewat hash.
+      const tokenHash = createHash('sha256').update(token).digest('hex');
       const rows = rowsFromResult<{ reference_no: string; applicant_name: string; email_verified_at: string }>(await sql`
         WITH consumed AS (
           UPDATE v9.membership_interests
