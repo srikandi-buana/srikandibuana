@@ -40,9 +40,24 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           WHERE email_token_hash = ${tokenHash}
             AND email_verified_at IS NULL
             AND email_token_expires_at > now()
-          RETURNING reference_no, applicant_name, to_char(email_verified_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS email_verified_at
+          RETURNING reference_no, applicant_name, phone, email, organization_id, email_verified_at
+        ),
+        propagated AS (
+          UPDATE v9.people AS person
+          SET email = consumed.email,
+              email_verified_at = consumed.email_verified_at,
+              updated_at = now()
+          FROM consumed
+          WHERE lower(person.full_name) = lower(consumed.applicant_name)
+            AND person.phone = consumed.phone
+            AND EXISTS (
+              SELECT 1 FROM v9.memberships AS membership
+              WHERE membership.person_id = person.id
+                AND membership.organization_id = consumed.organization_id
+            )
+          RETURNING person.id
         )
-        SELECT reference_no, applicant_name, email_verified_at FROM consumed
+        SELECT reference_no, applicant_name, to_char(email_verified_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS email_verified_at FROM consumed
       `);
       verified = rows[0];
       if (!verified) failed = 'not-found';
@@ -72,7 +87,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Diterbitkan oleh {ISSUER_SECRETARIAT}. Butuh bantuan? Hubungi Sekretariat organisasi Anda.
           </p>
-          <p className="mt-5"><Link href="/publik/pendaftaran" className="text-primary-700 underline">Kembali ke halaman pendaftaran</Link></p>
+          <p className="mt-5"><Link href="/gabung" className="text-primary-700 underline">Kembali ke halaman pendaftaran</Link></p>
         </>
       ) : (
         <>
@@ -87,7 +102,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           <p className="mt-4 text-sm leading-relaxed text-muted">
             Jika tautan Anda kedaluwarsa, kirim ulang pengajuan melalui formulir pendaftaran atau hubungi {ISSUER_SECRETARIAT} untuk verifikasi manual. Jangan anggap pendaftaran gagal hanya karena halaman ini.
           </p>
-          <p className="mt-5"><Link href="/publik/pendaftaran" className="text-primary-700 underline">Kembali ke halaman pendaftaran</Link></p>
+          <p className="mt-5"><Link href="/gabung" className="text-primary-700 underline">Kembali ke halaman pendaftaran</Link></p>
         </>
       )}
     </main>

@@ -20,8 +20,8 @@ export function JoinForm() {
           Nomor pengajuan: <span className="font-mono font-semibold text-ink2">{state.ref}</span> · Status:{" "}
           <span className="font-semibold text-[var(--sb-warning)]">Menunggu verifikasi</span>
         </div>
-        <ol className="mt-5 space-y-2 text-sm text-ink2"><li>1. Simpan nomor pengajuan ini untuk komunikasi dengan petugas.</li><li>2. Tunggu verifikasi dan keputusan Bidang Organisasi.</li><li>3. Jika diterima, Sekretariat mengaktifkan keanggotaan dan memeriksa alamat email Anda.</li><li>4. Setelah petugas mengirim undangan, buka email aktivasi, verifikasi melalui tautannya, dan buat kata sandi sendiri.</li></ol>
-        <p className="mt-4 text-xs text-muted">Pengajuan ini belum menjadi akun. Email aktivasi dikirim setelah anggota aktif dan petugas membuat undangan. Periksa Inbox/Spam; jangan mengirim pengajuan berulang hanya karena belum memiliki kata sandi.</p>
+        <ol className="mt-5 space-y-2 text-sm text-ink2"><li>1. Simpan nomor pengajuan ini untuk komunikasi dengan petugas.</li><li>2. Buka tautan verifikasi yang kami kirim ke email Anda (berlaku 48 jam, sekali pakai).</li><li>3. Tunggu keputusan Bidang Organisasi &amp; Keanggotaan; kelengkapan data ditinjau petugas.</li><li>4. Jika diterima dan keanggotaan diaktifkan, undangan pembuatan akun dikirim otomatis ke email yang sama — buat kata sandi sendiri.</li></ol>
+        <p className="mt-4 text-xs text-muted">Pengajuan ini belum menjadi akun. Verifikasi email lebih dulu melalui tautan yang kami kirim; undangan aktivasi akun menyusul otomatis setelah keanggotaan aktif. Periksa Inbox/Spam; jangan mengirim pengajuan berulang hanya karena belum memiliki kata sandi.</p>
         <Link href="/kontak" className="sb-btn sb-btn-outline mt-4 min-h-11">Hubungi organisasi</Link>
       </div>
     );
@@ -53,6 +53,11 @@ export function JoinForm() {
         <div>
           <label htmlFor="telepon" className="mb-1 block text-[12px] font-semibold text-ink2">Nomor WhatsApp <span className="text-[var(--sb-danger)]">*</span></label>
           <input id="telepon" name="telepon" type="tel" required minLength={8} maxLength={20} className="sb-input" placeholder="08xx-xxxx-xxxx" inputMode="tel" autoComplete="tel" />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="email" className="mb-1 block text-[12px] font-semibold text-ink2">Email <span className="text-[var(--sb-danger)]">*</span></label>
+          <input id="email" name="email" type="email" required maxLength={254} className="sb-input" placeholder="nama@email.com" autoComplete="email" />
+          <p className="mt-1 text-[11px] text-muted2">Tautan verifikasi dikirim ke email ini. Verifikasi email wajib sebelum pengajuan ditindaklanjuti.</p>
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="alamat" className="mb-1 block text-[12px] font-semibold text-ink2">Alamat / dusun <span className="text-[var(--sb-danger)]">*</span></label>

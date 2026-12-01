@@ -6,30 +6,29 @@ import { getV9Sql, rowsFromResult } from '@/lib/db';
 import { requireIdentity } from '@/lib/session';
 import { hashPassword } from '@/lib/password';
 import { memberMailConfiguration, sendMemberActivationEmail } from '@/lib/member-activation-email';
+import { sendMemberRegistrationEmail } from '@/lib/member-registration-email';
 
-export interface MemberInvitationState { ok: boolean; message: string; path?: string; }
+export interface MemberInvitationState { ok: boolean; message: string; }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+/**
+ * Undangan portal anggota TANPA input petugas: email diambil dari data pendaftaran
+ * yang sudah diverifikasi pemiliknya (people.email + people.email_verified_at).
+ * Petugas cukup mengklik — tidak ada kolom yang diketik, tidak ada konfirmasi manual.
+ */
 export async function inviteMemberPortal(_previous: MemberInvitationState, form: FormData): Promise<MemberInvitationState> {
   const identity = await requireIdentity('membership:activate');
   const membershipId = String(form.get('membership_id') ?? '');
-  const email = String(form.get('email') ?? '').trim().toLowerCase();
-  if (!uuid.test(membershipId) || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || form.get('verified') !== 'yes')
-    return { ok: false, message: 'Periksa email dan konfirmasi pencocokan identitas anggota.' };
-  const delivery = String(form.get('delivery') ?? 'email');
-  if (!['email','manual'].includes(delivery) || (delivery === 'manual' && form.get('manual_email_verified') !== 'yes'))
-    return { ok: false, message: 'Pilih metode pengiriman. Untuk jalur manual, petugas wajib memverifikasi kepemilikan email secara terpisah.' };
-  if (delivery === 'email') {
-    try { memberMailConfiguration(); }
-    catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada environment server. Link lama tidak diubah; tidak beralih ke manual secara diam-diam.' }; }
-  }
+  if (!uuid.test(membershipId)) return { ok: false, message: 'Permintaan undangan tidak valid.' };
+  try { memberMailConfiguration(); }
+  catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada environment server.' }; }
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   try {
     const sql = getV9Sql();
     const result = await sql`
       WITH member AS MATERIALIZED (
-        SELECT membership.id, membership.organization_id, membership.person_id
+        SELECT membership.id, membership.organization_id, membership.person_id, person.email
         FROM v9.memberships AS membership JOIN v9.people AS person ON person.id = membership.person_id
         JOIN v9.organizations AS organization ON organization.id = membership.organization_id
         WHERE membership.id = ${membershipId}::uuid AND membership.organization_id = ${identity.organizationId}
@@ -37,7 +36,8 @@ export async function inviteMemberPortal(_previous: MemberInvitationState, form:
           AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
           AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
           AND person.status = 'active' AND organization.status = 'active'
-          AND NOT EXISTS (SELECT 1 FROM v9.user_accounts WHERE person_id = membership.person_id OR lower(email) = ${email})
+          AND person.email IS NOT NULL AND person.email_verified_at IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM v9.user_accounts WHERE person_id = membership.person_id OR lower(email) = lower(person.email))
         FOR UPDATE OF membership
       ), revoked AS (
         UPDATE v9.member_portal_invitations SET revoked_at = now()
@@ -45,51 +45,100 @@ export async function inviteMemberPortal(_previous: MemberInvitationState, form:
         RETURNING id
       ), invitation AS (
         INSERT INTO v9.member_portal_invitations(organization_id,membership_id,email,token_hash,created_by,delivery_method)
-        SELECT organization_id,id,${email},${tokenHash},${identity.userId},${delivery} FROM member
+        SELECT organization_id,id,email,${tokenHash},${identity.userId},'email' FROM member
         WHERE (SELECT count(*) FROM revoked) >= 0
-        RETURNING id,organization_id
+        RETURNING id,organization_id,email
       ), audit AS (
         INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
         SELECT organization_id,${identity.userId},'member.portal.invited','membership',${membershipId},
-          jsonb_build_object('invitation_id',id,'identity_checked_by_staff',true,'delivery_method',${delivery}::text) FROM invitation RETURNING id
-      ) SELECT invitation.id FROM invitation JOIN audit ON true
+          jsonb_build_object('invitation_id',id,'email_from_registration',true,'delivery_method','email') FROM invitation RETURNING id
+      ) SELECT invitation.id, invitation.email FROM invitation JOIN audit ON true
     `;
-    if (!rowsFromResult(result).length) return { ok: false, message: 'Undangan tidak dibuat. Anggota harus aktif dan belum memiliki akun. Jika akun sudah ada, gunakan proses akses akun yang sudah terdaftar, bukan membuat ulang.' };
-    if (delivery === 'email') {
-      const accepted = await sendMemberActivationEmail(email, token);
-      if (!accepted) {
-        await sql`
-          WITH revoked AS (
-            UPDATE v9.member_portal_invitations SET revoked_at = now()
-            WHERE token_hash = ${tokenHash} AND organization_id = ${identity.organizationId}
-              AND consumed_at IS NULL AND revoked_at IS NULL RETURNING id,organization_id
-          ), audit AS (
-            INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
-            SELECT organization_id,${identity.userId},'member.portal.email_failed','member_invitation',id::text,
-              jsonb_build_object('smtp_accepted',false) FROM revoked RETURNING id
-          ) SELECT id FROM audit
-        `;
-        return { ok: false, message: 'SMTP tidak mengonfirmasi penerimaan email. Undangan baru dinonaktifkan. Periksa App Password/koneksi, lalu buat undangan baru; tidak ada klaim email berhasil masuk.' };
-      }
-      const recorded = await sql`
-        WITH delivered AS (
-          UPDATE v9.member_portal_invitations SET smtp_accepted_at = now()
+    const rows = rowsFromResult<{ id: string; email: string }>(result);
+    if (!rows.length) return { ok: false, message: 'Undangan tidak dibuat. Syaratnya: keanggotaan aktif, email pendaftaran sudah diverifikasi pemiliknya, dan akun belum ada. Jika email belum diverifikasi, kirim ulang tautan verifikasi; jika belum tercatat, arahkan anggota ke formulir pendaftaran.' };
+    const accepted = await sendMemberActivationEmail(rows[0].email, token);
+    if (!accepted) {
+      await sql`
+        WITH revoked AS (
+          UPDATE v9.member_portal_invitations SET revoked_at = now()
           WHERE token_hash = ${tokenHash} AND organization_id = ${identity.organizationId}
-            AND delivery_method = 'email' AND revoked_at IS NULL AND consumed_at IS NULL AND expires_at > now()
-          RETURNING id,organization_id
+            AND consumed_at IS NULL AND revoked_at IS NULL RETURNING id,organization_id
         ), audit AS (
           INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
-          SELECT organization_id,${identity.userId},'member.portal.email_accepted','member_invitation',id::text,
-            jsonb_build_object('smtp_accepted',true) FROM delivered RETURNING id
+          SELECT organization_id,${identity.userId},'member.portal.email_failed','member_invitation',id::text,
+            jsonb_build_object('smtp_accepted',false) FROM revoked RETURNING id
         ) SELECT id FROM audit
       `;
-      if (!rowsFromResult(recorded).length) return { ok: false, message: 'Email sempat diterima SMTP tetapi undangan sudah berubah/tidak aktif. Buat undangan baru; jangan gunakan link lama.' };
-      return { ok: true, message: 'Server email menerima pesan aktivasi untuk dikirim ke alamat anggota. Minta anggota memeriksa Inbox/Spam. Ini belum membuktikan pesan masuk kotak penerima. Link berlaku 48 jam, sekali pakai; pemilik email membuat kata sandi sendiri.' };
+      return { ok: false, message: 'SMTP tidak mengonfirmasi penerimaan email. Undangan baru dinonaktifkan. Periksa App Password/koneksi, lalu kirim ulang; tidak ada klaim email berhasil masuk.' };
     }
-    return { ok: true, message: 'Undangan berlaku 48 jam, sekali pakai. Link lama dibatalkan. Kirim secara pribadi hanya kepada pemilik email terverifikasi; sistem tidak mengirim email/WhatsApp otomatis.', path: `/aktivasi-anggota/${token}` };
+    const recorded = await sql`
+      WITH delivered AS (
+        UPDATE v9.member_portal_invitations SET smtp_accepted_at = now()
+        WHERE token_hash = ${tokenHash} AND organization_id = ${identity.organizationId}
+          AND delivery_method = 'email' AND revoked_at IS NULL AND consumed_at IS NULL AND expires_at > now()
+        RETURNING id,organization_id
+      ), audit AS (
+        INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
+        SELECT organization_id,${identity.userId},'member.portal.email_accepted','member_invitation',id::text,
+          jsonb_build_object('smtp_accepted',true) FROM delivered RETURNING id
+      ) SELECT id FROM audit
+    `;
+    if (!rowsFromResult(recorded).length) return { ok: false, message: 'Email sempat diterima SMTP tetapi undangan sudah berubah/tidak aktif. Kirim ulang undangan; jangan gunakan link lama.' };
+    return { ok: true, message: 'Server email menerima pesan aktivasi untuk dikirim ke alamat pendaftaran anggota yang terverifikasi. Minta anggota memeriksa Inbox/Spam. Ini belum membuktikan pesan masuk kotak penerima. Link berlaku 48 jam, sekali pakai; pemilik email membuat kata sandi sendiri.' };
   } catch {
     console.warn('[member-onboarding] Invitation or email processing failed');
-    return { ok: false, message: 'Pembuatan/pengiriman undangan belum tuntas. Periksa koneksi dan migrasi 0046/0047. Jika email sempat tiba, link mungkin belum aktif; ulangi dari petugas.' };
+    return { ok: false, message: 'Pembuatan/pengiriman undangan belum tuntas. Periksa koneksi dan migrasi 0046/0047/0053. Jika email sempat tiba, link mungkin belum aktif; ulangi dari petugas.' };
+  }
+}
+
+/**
+ * Kirim ulang tautan verifikasi email pendaftaran (satu klik, tanpa input).
+ * Tautan baru menggantikan yang lama; setelah pemilik memverifikasi, tombol
+ * undangan portal aktif otomatis.
+ */
+export async function resendMemberEmailVerification(_previous: MemberInvitationState, form: FormData): Promise<MemberInvitationState> {
+  const identity = await requireIdentity('membership:activate');
+  const membershipId = String(form.get('membership_id') ?? '');
+  if (!uuid.test(membershipId)) return { ok: false, message: 'Permintaan tidak valid.' };
+  try { memberMailConfiguration(); }
+  catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada environment server.' }; }
+  const token = randomBytes(32).toString('hex');
+  const tokenHash = createHash('sha256').update(token).digest('hex');
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ email: string }>(await sql`
+      WITH member AS MATERIALIZED (
+        SELECT person.full_name, person.phone, membership.organization_id
+        FROM v9.memberships AS membership JOIN v9.people AS person ON person.id = membership.person_id
+        WHERE membership.id = ${membershipId}::uuid AND membership.organization_id = ${identity.organizationId}
+          AND person.status = 'active'
+      ), target AS (
+        SELECT interest.id
+        FROM v9.membership_interests AS interest, member
+        WHERE interest.organization_id = member.organization_id
+          AND lower(interest.applicant_name) = lower(member.full_name)
+          AND interest.phone = member.phone
+          AND interest.email IS NOT NULL
+          AND interest.email_verified_at IS NULL
+        ORDER BY interest.created_at DESC
+        LIMIT 1
+      ), rotated AS (
+        UPDATE v9.membership_interests AS interest
+        SET email_token_hash = ${tokenHash}, email_token_expires_at = now() + interval '48 hours', updated_at = now()
+        FROM target
+        WHERE interest.id = target.id
+        RETURNING interest.email
+      )
+      SELECT email FROM rotated
+    `);
+    if (!rows.length) return { ok: false, message: 'Tidak ada pendaftaran dengan email yang menunggu verifikasi untuk anggota ini. Jika email belum tercatat, arahkan anggota ke formulir pendaftaran.' };
+    const accepted = await sendMemberRegistrationEmail(rows[0].email, token);
+    return accepted
+      ? { ok: true, message: 'Tautan verifikasi dikirim ulang ke email pendaftaran anggota. Berlaku 48 jam, sekali pakai; tautan lama tidak berlaku. Setelah anggota memverifikasi, tombol undangan portal aktif otomatis.' }
+      : { ok: false, message: 'SMTP tidak mengonfirmasi penerimaan. Tidak ada klaim email berhasil masuk; ulangi beberapa saat lagi.' };
+  } catch {
+    console.warn('[member-onboarding] Resend verification failed');
+    return { ok: false, message: 'Pengiriman ulang belum tuntas. Periksa koneksi; tidak ada perubahan yang dicatat.' };
   }
 }
 

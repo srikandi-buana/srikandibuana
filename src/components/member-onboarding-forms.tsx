@@ -1,29 +1,38 @@
 "use client";
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
-import { inviteMemberPortal, activateMemberPortal, type MemberInvitationState } from '@/app/actions/member-onboarding';
+import { useActionState } from 'react';
+import { inviteMemberPortal, resendMemberEmailVerification, activateMemberPortal, type MemberInvitationState } from '@/app/actions/member-onboarding';
 const initial: MemberInvitationState = { ok: false, message: '' };
 
-export function MemberInvitationForm({ membershipId }: { membershipId: string }) {
-  const [state, action, pending] = useActionState(inviteMemberPortal, initial);
-  const [copied, setCopied] = useState(false);
-  const [delivery, setDelivery] = useState('email');
-  const url = state.path && typeof window !== 'undefined' ? new URL(state.path, window.location.origin).href : '';
-  return <form action={action} onSubmit={()=>setCopied(false)} className="space-y-4">
-    <input type="hidden" name="membership_id" value={membershipId} />
-    <label className="block text-sm font-semibold">Email anggota<input type="email" required maxLength={254} name="email" autoComplete="off" className="sb-input mt-2 w-full" /></label>
-    <label className="block text-sm font-semibold">Metode pengiriman<select aria-label="Metode pengiriman" name="delivery" value={delivery} onChange={e=>setDelivery(e.target.value)} className="sb-input mt-2 w-full"><option value="email">Email otomatis — Gmail SMTP / App Password</option><option value="manual">Cadangan manual — kontak diverifikasi petugas</option></select></label>
-    <label className="flex items-start gap-3 text-sm leading-relaxed"><input type="checkbox" name="verified" value="yes" required className="mt-1" /><span>Saya telah mencocokkan identitas anggota dengan buku induk dan memastikan alamat email yang diminta sesuai data yang disampaikan anggota.</span></label>
-    {delivery === 'manual' ? <label className="flex items-start gap-3 text-sm leading-relaxed"><input type="checkbox" name="manual_email_verified" value="yes" required className="mt-1" /><span>Khusus cadangan manual: saya sudah memverifikasi kepemilikan email secara terpisah dan menyerahkan link secara pribadi kepada pemiliknya. Ini bukan verifikasi melalui email otomatis.</span></label> : <p className="text-xs leading-relaxed text-muted">Pemilik email membuka tautan sekali pakai untuk verifikasi dan membuat kata sandi. Kata sandi tidak dikirim melalui email. Tidak ada pengiriman WhatsApp.</p>}
-    <button disabled={pending} className="sb-btn sb-btn-primary min-h-11">{pending ? 'Memproses undangan…' : delivery === 'email' ? 'Kirim email aktivasi 48 jam' : 'Buat / ganti undangan 48 jam'}</button>
-    {state.message ? <p role="status" className="rounded-xl border border-line bg-paper p-3 text-sm">{state.message}</p> : null}
-    {url ? <div className="space-y-3 rounded-xl border border-amber-300 bg-amber-50 p-4">
-      <p className="text-xs font-semibold">Link rahasia: hanya ditampilkan saat dibuat. Jangan bagikan di grup atau unggah tangkapan layarnya.</p>
-      <label className="block text-xs">Link aktivasi<input readOnly value={url} onFocus={e=>e.currentTarget.select()} className="sb-input mt-1 w-full" /></label>
-      <button type="button" onClick={async()=>{try { await navigator.clipboard.writeText(url); setCopied(true); } catch { setCopied(false); }}} className="sb-btn sb-btn-outline min-h-11">{copied ? 'Tersalin' : 'Salin link aktivasi'}</button>
-    </div> : null}
-  </form>;
+/**
+ * Panel undangan portal TANPA isian — email diambil dari data pendaftaran anggota
+ * yang sudah diverifikasi pemiliknya. Petugas cukup mengklik; tidak ada kolom
+ * email, pilihan metode, atau konfirmasi manual yang harus diisi.
+ */
+export function MemberPortalInvitePanel({ membershipId, email, emailVerified }: { membershipId: string; email: string; emailVerified: boolean }) {
+  const [state, action, pending] = useActionState(emailVerified ? inviteMemberPortal : resendMemberEmailVerification, initial);
+  return <div className="space-y-4">
+    <div className="rounded-[13px] border border-line bg-white p-4">
+      <h2 className="text-[13px] font-semibold text-ink">{emailVerified ? 'Undangan portal anggota' : 'Email pendaftaran belum diverifikasi'}</h2>
+      <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
+        ✉ <span className="font-semibold text-ink2">{email}</span>
+        {emailVerified
+          ? ' — terverifikasi dari form pendaftaran. Undangan dikirim otomatis ke alamat ini; petugas tidak perlu menginput apa pun.'
+          : ' — tercatat dari form pendaftaran, tetapi pemiliknya belum mengklik tautan verifikasi.'}
+      </p>
+    </div>
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="membership_id" value={membershipId} />
+      {emailVerified ? (
+        <p className="text-xs leading-relaxed text-muted">Tautan berlaku 48 jam, sekali pakai; pemilik membuat kata sandi sendiri. Tidak ada pengiriman WhatsApp dan kata sandi tidak dikirim lewat email.</p>
+      ) : (
+        <p className="text-xs leading-relaxed text-muted">Kirim ulang tautan verifikasi ke email di atas (berlaku 48 jam, sekali pakai; tautan lama tidak berlaku). Setelah anggota memverifikasi, tombol undangan portal muncul otomatis di halaman ini.</p>
+      )}
+      <button disabled={pending} className="sb-btn sb-btn-primary min-h-11">{pending ? 'Memproses…' : emailVerified ? 'Kirim email aktivasi 48 jam' : 'Kirim ulang tautan verifikasi'}</button>
+      {state.message ? <p role="status" className="rounded-xl border border-line bg-paper p-3 text-sm">{state.message}</p> : null}
+    </form>
+  </div>;
 }
 
 export function MemberActivationForm({ token }: { token: string }) {

@@ -82,6 +82,37 @@ const onboarding = read('src/app/actions/member-onboarding.ts');
 if (!onboarding.includes('email_verified_at') || !onboarding.includes('must_change_password')) fail('aktivasi portal wajib tetap memuat verifikasi email + wajib ganti sandi');
 else ok('aktivasi portal tetap: email diverifikasi + wajib ganti sandi');
 
+// 9. Alur tanpa input petugas: email digerakkan dari form pendaftaran (pesan "Pengurus tidak menginput").
+const migration53 = read('db/migrations/0053_people_email_verification.sql');
+if (!migration53.includes('email_verified_at')) fail('migrasi 0053 wajib memuat email_verified_at pada people');
+else ok('migrasi 0053 memuat email_verified_at pada people');
+if (!migration53.includes('GRANT') || !migration53.includes('TO v9_app') || !migration53.includes('schema_migrations')) fail('migrasi 0053 wajib GRANT v9_app + mencatat schema_migrations');
+else ok('migrasi 0053: GRANT v9_app + schema_migrations');
+const joinForm = read('src/components/join-form.tsx');
+if (!joinForm.includes('name="email"')) fail('form pendaftaran publik (/gabung) wajib memuat kolom email');
+else ok('form pendaftaran publik memuat kolom email');
+const membership = read('src/app/actions/membership.ts');
+if (!membership.includes('INSERT INTO v9.people (full_name, phone, address, email') || !membership.includes('email_verified_at = COALESCE')) fail('decideMembershipInterest wajib membawa email pendaftaran ke people');
+else ok('keputusan pengajuan membawa email pendaftaran ke people');
+if (onboarding.includes("form.get('email')") || onboarding.includes('manual_email_verified') || onboarding.includes("form.get('delivery')")) fail('inviteMemberPortal tidak boleh lagi membaca isian email/delivery petugas');
+else ok('undangan portal tanpa isian email/delivery petugas');
+if (!onboarding.includes('person.email_verified_at IS NOT NULL')) fail('undangan portal wajib memakai email terverifikasi dari people');
+else ok('undangan portal memakai email terverifikasi pendaftaran');
+if (!onboarding.includes('resendMemberEmailVerification')) fail('aksi kirim ulang tautan verifikasi wajib ada');
+else ok('aksi kirim ulang tautan verifikasi tersedia (satu klik, tanpa input)');
+const onboardingForms = read('src/components/member-onboarding-forms.tsx');
+if (onboardingForms.includes('name="email"') || onboardingForms.includes('type="email"')) fail('panel undangan tidak boleh memuat kolom email input');
+else ok('panel undangan portal tanpa kolom email input');
+if (!onboardingForms.includes('Kirim email aktivasi') || !onboardingForms.includes('Kirim ulang tautan verifikasi')) fail('panel undangan wajib memuat tombol kirim undangan + kirim ulang verifikasi');
+else ok('panel undangan: tombol kirim undangan + kirim ulang verifikasi');
+const aksesPage = read('src/app/app/(area)/sekretariat/anggota/akses/page.tsx');
+if (!aksesPage.includes('Email belum tercatat') || !aksesPage.includes('/gabung')) fail('halaman akses wajib memuat status email tidak tercatat + arahan /gabung');
+else ok('halaman akses: status email tidak tercatat + arahan /gabung');
+if (!verifyPage.includes('UPDATE v9.people')) fail('halaman verifikasi wajib mempropagasi verifikasi ke people');
+else ok('halaman verifikasi mempropagasi verifikasi ke people');
+if (verifyPage.includes('/publik/pendaftaran')) fail('tautan lama /publik/pendaftaran wajib diganti /gabung');
+else ok('tautan halaman verifikasi mengarah ke /gabung');
+
 if (process.exitCode) {
   console.error('verify-member-flow-contract: FAIL');
 } else {

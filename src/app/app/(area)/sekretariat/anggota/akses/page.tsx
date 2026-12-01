@@ -1,19 +1,20 @@
 import Link from 'next/link';
 import { can, requireIdentity } from '@/lib/session';
 import { getV9Sql, rowsFromResult } from '@/lib/db';
-import { MemberInvitationForm } from '@/components/member-onboarding-forms';
+import { MemberPortalInvitePanel } from '@/components/member-onboarding-forms';
 import { Notice, PageHeader, Card } from '@/components/ui';
 export const metadata = { title: 'Akses Portal Anggota' };
 
 export default async function MemberAccess({ searchParams }: { searchParams: Promise<{ membership_id?: string }> }) {
   const identity = await requireIdentity('membership:activate');
   const { membership_id: id = '' } = await searchParams;
-  let member: { name: string; status: string; account_status: string | null; account_id: string | null } | undefined;
+  let member: { name: string; status: string; account_status: string | null; account_id: string | null; email: string | null; email_verified: boolean } | undefined;
   try {
     if (/^[0-9a-f-]{36}$/i.test(id)) {
       const sql = getV9Sql();
-      member = rowsFromResult<{ name: string; status: string; account_status: string | null; account_id: string | null }>(await sql`
-        SELECT person.full_name AS name, membership.status, account.status AS account_status, account.id::text AS account_id
+      member = rowsFromResult<{ name: string; status: string; account_status: string | null; account_id: string | null; email: string | null; email_verified: boolean }>(await sql`
+        SELECT person.full_name AS name, membership.status, account.status AS account_status, account.id::text AS account_id,
+          person.email, (person.email_verified_at IS NOT NULL) AS email_verified
         FROM v9.memberships AS membership JOIN v9.people AS person ON person.id = membership.person_id
         LEFT JOIN v9.user_accounts AS account ON account.person_id = person.id
         WHERE membership.id = ${id}::uuid AND membership.organization_id = ${identity.organizationId} LIMIT 1
@@ -34,6 +35,10 @@ export default async function MemberAccess({ searchParams }: { searchParams: Pro
           </div>
         ) : null}
       </>
-    ) : member.status !== 'active' ? <Notice tone="warning" title="Keanggotaan belum aktif">Aktifkan keanggotaan melalui buku induk setelah verifikasi sebelum mengundang ke portal.</Notice> : <MemberInvitationForm membershipId={id} />}</Card>
+    ) : member.status !== 'active' ? <Notice tone="warning" title="Keanggotaan belum aktif">Aktifkan keanggotaan melalui buku induk setelah verifikasi sebelum mengundang ke portal.</Notice> : member.email ? (
+      <MemberPortalInvitePanel membershipId={id} email={member.email} emailVerified={member.email_verified} />
+    ) : (
+      <Notice tone="warning" title="Email belum tercatat">Anggota belum pernah mendaftar dengan email. Arahkan anggota mengisi formulir pendaftaran di <Link href="/gabung" className="font-semibold underline">/gabung</Link> — email diverifikasi lewat tautan otomatis dan petugas tidak perlu menginput. Setelah pendaftaran diverifikasi dan disetujui, undangan portal dapat dikirim dari halaman ini.</Notice>
+    )}</Card>
   </div>;
 }
