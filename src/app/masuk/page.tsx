@@ -17,9 +17,9 @@ export const metadata: Metadata = {
  * is behind its own step.
  */
 export default async function MasukPage() {
-  const identity = await getIdentity();
+  // Dua sumber data berjalan paralel: waktu muat = yang terlambat, bukan jumlah.
+  const [identity, content] = await Promise.all([getIdentity(), getLoginPageContent()]);
   if (identity) redirect(identity.home);
-  const content = await getLoginPageContent();
 
   return (
     <div className="relative min-h-dvh bg-[#0b2417] [@media(min-height:520px)]:h-dvh [@media(min-height:520px)]:overflow-hidden">
