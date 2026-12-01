@@ -1,6 +1,7 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
 import postgres from "postgres";
+import { CONNECT_ERROR_CODES, isConnectionError, shouldRetryQuery } from "@/lib/db-errors";
 
 type V9Sql = ReturnType<typeof neon>;
 
@@ -111,30 +112,51 @@ function createTcpSql(connectionString: string): V9Sql {
     });
   };
 
+  const RETRY_DELAYS_MS = [0, 60, 240];
   const runner = async (
     queryOrStrings: TemplateStringsArray | string,
     ...values: unknown[]
   ): Promise<Record<string, unknown>[]> => {
-    const execute = async (): Promise<Record<string, unknown>[]> => {
-      const result =
-        typeof queryOrStrings === "string"
-          ? await client.unsafe(queryOrStrings, values as never[], { prepare: false })
-          : await client(queryOrStrings, ...(values as never[]));
-      return result as unknown as Record<string, unknown>[];
-    };
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const guard = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        recycle();
-        const error = new Error(`Query timed out after ${QUERY_TIMEOUT_MS}ms; pool recycled.`) as Error & { code?: string };
-        error.code = "CONNECT_TIMEOUT";
-        reject(error);
-      }, QUERY_TIMEOUT_MS);
-    });
-    try {
-      return await Promise.race([execute(), guard]);
-    } finally {
-      clearTimeout(timer);
+    const queryText = typeof queryOrStrings === "string" ? queryOrStrings : queryOrStrings[0];
+    for (let attempt = 0; ; attempt += 1) {
+      const execute = async (): Promise<Record<string, unknown>[]> => {
+        const result =
+          typeof queryOrStrings === "string"
+            ? await client.unsafe(queryOrStrings, values as never[], { prepare: false })
+            : await client(queryOrStrings, ...(values as never[]));
+        return result as unknown as Record<string, unknown>[];
+      };
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const guard = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          recycle();
+          const error = new Error(`Query timed out after ${QUERY_TIMEOUT_MS}ms; pool recycled.`) as Error & { code?: string };
+          error.code = "CONNECT_TIMEOUT";
+          reject(error);
+        }, QUERY_TIMEOUT_MS);
+      });
+      try {
+        return await Promise.race([execute(), guard]);
+      } catch (error) {
+        // Kueri baca yang gagal karena soket koneksi mati (mis. write
+        // CONNECTION_DESTROYED dari Supavisor) aman diulang — baca idempoten
+        // dan kueri tersebut tidak pernah terkirim ke server. Kueri tulis
+        // tidak pernah diulang otomatis (risiko ganda); soket mati tetap
+        // dibuang agar panggilan berikutnya mulai bersih.
+        if (attempt < RETRY_DELAYS_MS.length - 1 && shouldRetryQuery(error, queryText)) {
+          recycle();
+          if (RETRY_DELAYS_MS[attempt + 1] > 0) {
+            await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt + 1]));
+          }
+          continue;
+        }
+        if (isConnectionError(error)) {
+          recycle();
+        }
+        throw error;
+      } finally {
+        clearTimeout(timer);
+      }
     }
   };
 
@@ -153,21 +175,8 @@ export function rowsFromResult<T>(result: unknown): T[] {
   return [];
 }
 
-const CONNECT_ERROR_CODES = new Set([
-  "ECONNRESET",
-  "ECONNABORTED",
-  "EPIPE",
-  "ECONNREFUSED",
-  "ETIMEDOUT",
-  "EAI_AGAIN",
-  "CONNECTION_CLOSED",
-  "CONNECTION_ERROR",
-  "CONNECT_TIMEOUT",
-  "CONNECT_ERROR",
-  "SOCKET_ERROR",
-  "UND_ERR_SOCKET",
-  "UND_ERR_CONNECT_TIMEOUT",
-]);
+// Daftar kode koneksi dipusatkan di src/lib/db-errors.ts (CONNECTION_DESTROYED
+// termasuk — penyebab insiden 500 intermiten 2026-12-01).
 
 /**
  * The Supabase pooler occasionally resets fresh connections (observed as
