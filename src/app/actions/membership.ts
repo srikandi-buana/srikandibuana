@@ -55,6 +55,8 @@ export async function decideMembershipInterest(formData: FormData): Promise<void
         target.applicant_name,
         target.phone,
         target.address,
+        target.email,
+        target.email_verified_at,
         matched.id AS person_id
       FROM target
       LEFT JOIN LATERAL (
@@ -68,12 +70,31 @@ export async function decideMembershipInterest(formData: FormData): Promise<void
       ) AS matched ON true
     ),
     inserted_person AS (
-      INSERT INTO v9.people (full_name, phone, address, status)
-      SELECT applicant_name, phone, address, 'active'
+      INSERT INTO v9.people (full_name, phone, address, email, email_verified_at, status)
+      SELECT applicant_name, phone, address, email, email_verified_at, 'active'
       FROM matched_person
       WHERE person_id IS NULL
         AND ${decision} = 'approved'
       RETURNING id
+    ),
+    -- Email pendaftaran dibawa ke profil orang: verifikasi menang; email mentah hanya
+    -- mengisi bila belum ada. Undangan portal memakai email ini tanpa input petugas.
+    updated_person AS (
+      UPDATE v9.people AS person
+      SET
+        email = CASE
+          WHEN matched.email IS NOT NULL AND (matched.email_verified_at IS NOT NULL OR person.email IS NULL)
+            THEN matched.email
+          ELSE person.email
+        END,
+        email_verified_at = COALESCE(matched.email_verified_at, person.email_verified_at),
+        updated_at = now()
+      FROM matched_person AS matched
+      WHERE person.id = matched.person_id
+        AND matched.person_id IS NOT NULL
+        AND ${decision} = 'approved'
+        AND matched.email IS NOT NULL
+      RETURNING person.id
     ),
     resolved_person AS (
       SELECT person_id AS id

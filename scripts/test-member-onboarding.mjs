@@ -17,18 +17,26 @@ const {hashPassword,verifyPassword}=await import(`data:text/javascript;base64,${
 const passwordHash=await hashPassword('KataSandi-Uji-2026!');assert.ok(await verifyPassword('KataSandi-Uji-2026!',passwordHash));assert.equal(await verifyPassword('salah',passwordHash),false);
 let n=0,org,other,user;
 async function member(status='active') {
- const person=(await db.query("INSERT INTO v9.people(full_name) VALUES($1) RETURNING id::text",['Anggota Uji '+(++n)])).rows[0].id;
+ const email=`member${++n}@example.test`;
+ const person=(await db.query("INSERT INTO v9.people(full_name,email,email_verified_at) VALUES($1,$2,now()) RETURNING id::text",['Anggota Uji '+n,email])).rows[0].id;
  const id=(await db.query('INSERT INTO v9.memberships(organization_id,person_id,status) VALUES($1,$2,$3) RETURNING id::text',[org,person,status])).rows[0].id;
- return {id,person,email:`member${n}@example.test`};
+ return {id,person,email};
 }
-function invite(m,token,overrides={}) {return query('../src/app/actions/member-onboarding.ts','inviteMemberPortal',{'identity.organizationId':org,'identity.userId':user,membershipId:m.id,email:m.email,tokenHash:digest(token),delivery:'manual',...overrides});}
+async function invite(m,token,overrides={}) {
+ const result=await query('../src/app/actions/member-onboarding.ts','inviteMemberPortal',{'identity.organizationId':org,'identity.userId':user,membershipId:m.id,tokenHash:digest(token),...overrides});
+ if (result.rows.length) await db.query("UPDATE v9.member_portal_invitations SET smtp_accepted_at=now() WHERE membership_id=$1 AND consumed_at IS NULL AND revoked_at IS NULL",[m.id]);
+ return result;
+}
 function activate(token) {return query('../src/app/actions/member-onboarding.ts','activateMemberPortal',{tokenHash:digest(token),passwordHash},1);}
 try {
+ await db.exec("CREATE ROLE v9_app");
  await db.exec(read('../db/migrations/0001_v9_identity_and_membership.sql'));
  await db.exec(read('../db/migrations/0002_membership_interest_context.sql'));
  await db.exec(read('../db/migrations/0004_membership_interest_org_scope.sql'));
  await db.exec(read('../db/migrations/0046_member_portal_invitations.sql'));
  await db.exec(read('../db/migrations/0047_member_invitation_email_delivery.sql'));
+ await db.exec(read('../db/migrations/0052_membership_interest_email.sql'));
+ await db.exec(read('../db/migrations/0053_people_email_verification.sql'));
  org=(await db.query("SELECT id FROM v9.organizations WHERE slug='srikandi-buana'")).rows[0].id;
  other=(await db.query("INSERT INTO v9.organizations(slug,legal_name,short_name) VALUES('other','Other','Other') RETURNING id")).rows[0].id;
  user=(await db.query("INSERT INTO v9.user_accounts(email,password_hash,status) VALUES('staff@example.test',$1,'active') RETURNING id",[passwordHash])).rows[0].id;
@@ -61,7 +69,7 @@ try {
  assert.equal((await db.query('SELECT consumed_at FROM v9.member_portal_invitations WHERE membership_id=$1',[rollback.id])).rows[0].consumed_at,null);
  await db.exec('ALTER TABLE v9.audit_events DROP CONSTRAINT reject_activation');assert.equal((await activate(rollbackToken)).rows.length,1);
 
- const joinContext={ratePhone:'628123456789',rateName:'pendaftar uji',nama:'Pendaftar Uji',telepon:'08123456789',alamat:'Desa Uji RT 1',kegiatan:'pertanian',pengalaman:'baru',catatan:'',CONSENT_VERSION:'test'};
+ const joinContext={ratePhone:'628123456789',rateName:'pendaftar uji',nama:'Pendaftar Uji',telepon:'08123456789',alamat:'Desa Uji RT 1',kegiatan:'pertanian',pengalaman:'baru',catatan:'',email:'pendaftar@example.test',verificationHash:digest(randomBytes(32).toString('hex')),CONSENT_VERSION:'test'};
  const join=()=>query('../src/app/actions/forms.ts','submitJoinInterest',joinContext);
  assert.ok((await join()).rows[0].reference_no);assert.equal((await join()).rows[0].rate_limited,true);
  await db.query("INSERT INTO v9.system_settings(organization_id,setting_key,setting_value,visibility) VALUES($1,'public_site','{\"features\":{\"membershipInterest\":false}}','public')",[org]);
@@ -72,7 +80,8 @@ try {
  const interest=(await db.query('SELECT id FROM v9.membership_interests LIMIT 1')).rows[0].id;
  const review=await query('../src/app/actions/membership.ts','decideMembershipInterest',{'identity.organizationId':org,'identity.userId':user,id:interest,decision:'approved',reviewNote:'Sudah diverifikasi'});
  const accepted=(await db.query('SELECT person_id,status FROM v9.memberships WHERE id=$1',[review.rows[0].membership_id])).rows[0];assert.notEqual(accepted.person_id,foreign);assert.equal(accepted.status,'pending');
+ const personRow=(await db.query('SELECT email,email_verified_at FROM v9.people WHERE id=$1',[accepted.person_id])).rows[0];assert.equal(personRow.email,'pendaftar@example.test','Email pendaftaran dibawa ke people');assert.equal(personRow.email_verified_at,null,'Email mentah dibawa tanpa status verifikasi');
  const audit=JSON.stringify((await db.query("SELECT after_state FROM v9.audit_events WHERE action LIKE 'member.portal.%'")).rows);
  assert.ok(!audit.includes(token)&&!audit.includes(passwordHash));
- console.log('Member onboarding PASS: actual identity/invitation migrations, staff tenant guard, rotation, hash-only tokens, expiry/replay, active membership recheck, scrypt password, member-only role, atomic audit rollback, public registration rate limit/feature gate and tenant-safe review.');
+ console.log('Member onboarding PASS: identity/invitation migrations 0046–0053, tenant guard, rotation, hash-only tokens, expiry/replay, active membership recheck, scrypt password, member-only role, atomic audit rollback, registration email carried to people without staff input, rate limit/feature gate and tenant-safe review.');
 } finally {await db.close();}
