@@ -42,7 +42,6 @@ assert.match(launcher, /app\.comingSoon \?/);
 assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
-  ["Website Studio", website, "CMS & revisi halaman"],
   ["Dashboard Studio", dashboard, "Widget Layout"],
   ["Data Studio", data, "Form Builder"],
   ["Module Studio", modules, "Toggle submodul"],
@@ -55,7 +54,12 @@ for (const [name, source, marker] of [
   assert.match(source, /ComingSoonBadge/, name + " must show a coming-soon marker");
   assert.ok(source.includes(marker), name + " must identify the unfinished capability");
 }
-assert.match(studio, /comingSoon: "CMS halaman & revisi"/);
+// Website Studio: CMS & revisi halaman kini aktif — badge "Segera Hadir" dihapus.
+assert.ok(!/ComingSoonBadge label="CMS & revisi halaman"/.test(website), "Website Studio must no longer mark CMS as coming soon");
+assert.ok(website.includes("CMS & revisi halaman"), "Website Studio must keep the CMS & revision section");
+assert.ok(website.includes('id="cms"'), "Website Studio must expose the CMS section anchor");
+assert.ok(!/comingSoon: "CMS halaman & revisi"/.test(studio), "Studio registry must no longer list CMS as coming soon");
+assert.ok(studio.includes("CMS halaman & revisi konten sudah tersedia"), "Studio registry must report CMS as available");
 assert.match(studio, /comingSoon: "Widget Layout"/);
 assert.match(studio, /comingSoon: "Workflow Editor"/);
 assert.match(studio, /status: "Theme Manager aktif"/);

@@ -103,7 +103,7 @@ export async function createBusinessCustomer(formData: FormData): Promise<void> 
         SELECT organization_id, ${identity.userId}, 'business_customer.created',
           'business_customer', id::text,
           jsonb_build_object('field_key', field_key, 'reference_no', reference_no,
-            'customer_name', customer_name, 'customer_type', customer_type, 'status', status)
+            'customer_name', customer_name, 'customer_type', customer_type, 'status', status))
         FROM inserted
         RETURNING id
       )
@@ -317,7 +317,7 @@ export async function createBusinessOrder(formData: FormData): Promise<void> {
           id::text,
           jsonb_build_object('field_key', field_key, 'reference_no', reference_no,
             'customer_id', customer_id, 'status', status,
-            'subtotal', subtotal, 'total_amount', total_amount)
+            'subtotal', subtotal, 'total_amount', total_amount))
         FROM totals
         RETURNING id
       )
@@ -491,7 +491,7 @@ export async function confirmBusinessOrder(formData: FormData): Promise<void> {
         SELECT organization_id, ${identity.userId}, 'business_order.confirmed',
           'business_order', id::text,
           jsonb_build_object('field_key', field_key, 'reference_no', reference_no,
-            'customer_id', customer_id, 'status', status, 'total_amount', total_amount)
+            'customer_id', customer_id, 'status', status, 'total_amount', total_amount))
         FROM changed
         RETURNING id
       )
@@ -545,7 +545,7 @@ export async function advanceBusinessOrder(formData: FormData): Promise<void> {
         SELECT organization_id, ${identity.userId}, 'business_order.status.' || status,
           'business_order', id::text,
           jsonb_build_object('field_key', field_key, 'reference_no', reference_no,
-            'customer_id', customer_id, 'status', status, 'total_amount', total_amount)
+            'customer_id', customer_id, 'status', status, 'total_amount', total_amount))
         FROM updated RETURNING id
       )
       SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
@@ -740,7 +740,7 @@ export async function fulfillBusinessOrder(formData: FormData): Promise<void> {
         SELECT organization_id,${identity.userId},'business_order.fulfilled',
           'business_order',id::text,
           jsonb_build_object('field_key',field_key,'reference_no',reference_no,
-            'customer_id',customer_id,'status',status,'total_amount',total_amount)
+            'customer_id',customer_id,'status',status,'total_amount',total_amount))
         FROM changed_order RETURNING id
       )
       SELECT changed_order.id::text AS id FROM changed_order INNER JOIN audit ON true
@@ -880,7 +880,7 @@ export async function cancelBusinessOrder(formData: FormData): Promise<void> {
         SELECT organization_id,${identity.userId},'business_order.cancelled',
           'business_order',id::text,
           jsonb_build_object('field_key',field_key,'reference_no',reference_no,
-            'customer_id',customer_id,'status',status,'total_amount',total_amount,'reason',${reason})
+            'customer_id',customer_id,'status',status,'total_amount',total_amount,'reason',${reason}::text))
         FROM changed RETURNING id
       )
       SELECT changed.id::text AS id FROM changed INNER JOIN audit ON true
@@ -1006,7 +1006,7 @@ export async function recordBusinessOrderPayment(formData: FormData): Promise<vo
             'amount', amount,
             'cash_account_id', cash_account_id,
             'payment_date', payment_date
-          )
+          ))
         FROM inserted
         RETURNING id
       )

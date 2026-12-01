@@ -81,10 +81,10 @@ export async function createRoleAssignment(formData: FormData): Promise<void> {
           ${identity.organizationId}, target.id, ${roleKey}, ${scopeKind},
           CASE WHEN ${scopeKind} = 'unit' THEN NULLIF(${scopeUnitId}, '')::uuid ELSE NULL END,
           jsonb_build_object(
-            'sk_nomor', ${skNomor},
-            'sk_tanggal', ${skTanggal},
+            'sk_nomor', ${skNomor}::text,
+            'sk_tanggal', ${skTanggal}::text,
             'catatan', NULLIF(${note}, '')
-          ),
+          )),
           true, ${validFrom}::date, NULLIF(${validUntil}, '')::date
         FROM target
         RETURNING id
@@ -94,11 +94,11 @@ export async function createRoleAssignment(formData: FormData): Promise<void> {
         SELECT ${identity.organizationId}, ${identity.userId}, 'role_assignment.created',
           'role_assignment', inserted.id::text,
           jsonb_build_object(
-            'user_id', ${userId}, 'role_key', ${roleKey}, 'scope_kind', ${scopeKind},
+            'user_id', ${userId}::text, 'role_key', ${roleKey}::text, 'scope_kind', ${scopeKind}::text,
             'scope_unit_id', NULLIF(${scopeUnitId}, ''),
-            'valid_from', ${validFrom}, 'valid_until', NULLIF(${validUntil}, ''),
-            'sk_nomor', ${skNomor}, 'sk_tanggal', ${skTanggal}, 'catatan', NULLIF(${note}, '')
-          )
+            'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
+            'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${note}, '')
+          ))
         FROM inserted
         RETURNING id
       )
@@ -129,7 +129,7 @@ export async function endRoleAssignment(formData: FormData): Promise<void> {
         UPDATE v9.role_assignments AS assignment
         SET is_active = false,
             valid_until = LEAST(COALESCE(assignment.valid_until, current_date), current_date),
-            conditions = assignment.conditions || jsonb_build_object('alasan_berakhir', ${reason})
+            conditions = assignment.conditions || jsonb_build_object('alasan_berakhir', ${reason}::text))
         WHERE assignment.id = ${assignmentId}::uuid
           AND assignment.organization_id = ${identity.organizationId}
           AND assignment.is_active = true
@@ -139,7 +139,7 @@ export async function endRoleAssignment(formData: FormData): Promise<void> {
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT ${identity.organizationId}, ${identity.userId}, 'role_assignment.ended',
           'role_assignment', ended.id::text,
-          jsonb_build_object('alasan_berakhir', ${reason})
+          jsonb_build_object('alasan_berakhir', ${reason}::text))
         FROM ended
         RETURNING id
       )
@@ -285,9 +285,9 @@ export async function appointOfficer(formData: FormData): Promise<void> {
           membership.organization_id, existing_account.id, ${roleKey}, ${scopeKind},
           CASE WHEN ${scopeKind} = 'unit' THEN NULLIF(${scopeUnitId}, '')::uuid ELSE NULL END,
           jsonb_build_object(
-            'sk_nomor', ${skNomor}, 'sk_tanggal', ${skTanggal},
+            'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text,
             'catatan', NULLIF(${catatan}, ''), 'appointed_via', 'officer_direct'
-          ),
+          )),
           true, ${validFrom}::date, NULLIF(${validUntil}, '')::date
         FROM membership CROSS JOIN existing_account
         WHERE NOT EXISTS (
@@ -308,11 +308,11 @@ export async function appointOfficer(formData: FormData): Promise<void> {
         SELECT
           membership.organization_id, membership.id, lower(btrim(${email})), ${tokenHash}, ${identity.userId}, 'email',
           jsonb_build_object(
-            'role_key', ${roleKey}, 'scope_kind', ${scopeKind},
+            'role_key', ${roleKey}::text, 'scope_kind', ${scopeKind}::text,
             'scope_unit_id', NULLIF(${scopeUnitId}, ''),
-            'valid_from', ${validFrom}, 'valid_until', NULLIF(${validUntil}, ''),
-            'sk_nomor', ${skNomor}, 'sk_tanggal', ${skTanggal}, 'catatan', NULLIF(${catatan}, '')
-          )
+            'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
+            'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, '')
+          ))
         FROM membership
         WHERE NOT EXISTS (SELECT 1 FROM existing_account)
           AND (SELECT count(*) FROM revoked) >= 0
@@ -323,12 +323,12 @@ export async function appointOfficer(formData: FormData): Promise<void> {
           direct_assignment.id::text,
           jsonb_build_object(
             'user_id', existing_account.id, 'person_id', membership.person_id,
-            'email', lower(btrim(${email})), 'role_key', ${roleKey}, 'scope_kind', ${scopeKind},
-            'scope_unit_id', NULLIF(${scopeUnitId}, ''), 'valid_from', ${validFrom},
-            'valid_until', NULLIF(${validUntil}, ''), 'sk_nomor', ${skNomor},
-            'sk_tanggal', ${skTanggal}, 'catatan', NULLIF(${catatan}, ''),
+            'email', lower(btrim(${email})), 'role_key', ${roleKey}::text, 'scope_kind', ${scopeKind}::text,
+            'scope_unit_id', NULLIF(${scopeUnitId}, ''), 'valid_from', ${validFrom}::text,
+            'valid_until', NULLIF(${validUntil}, ''), 'sk_nomor', ${skNomor}::text,
+            'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, ''),
             'appointed_via', 'officer_direct'
-          )
+          ))
         FROM direct_assignment
         CROSS JOIN membership CROSS JOIN existing_account
         RETURNING id
@@ -338,11 +338,11 @@ export async function appointOfficer(formData: FormData): Promise<void> {
           membership.id::text,
           jsonb_build_object(
             'person_id', membership.person_id, 'email', lower(btrim(${email})),
-            'role_key', ${roleKey}, 'scope_kind', ${scopeKind}, 'scope_unit_id', NULLIF(${scopeUnitId}, ''),
-            'valid_from', ${validFrom}, 'valid_until', NULLIF(${validUntil}, ''),
-            'sk_nomor', ${skNomor}, 'sk_tanggal', ${skTanggal}, 'catatan', NULLIF(${catatan}, ''),
+            'role_key', ${roleKey}::text, 'scope_kind', ${scopeKind}::text, 'scope_unit_id', NULLIF(${scopeUnitId}, ''),
+            'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
+            'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, ''),
             'appointed_via', 'officer_invitation'
-          )
+          ))
         FROM invitation CROSS JOIN membership
         RETURNING id
       )
@@ -375,7 +375,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
         ), audit AS (
           INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
           SELECT organization_id,${identity.userId},'member.portal.email_failed','member_invitation',id::text,
-            jsonb_build_object('smtp_accepted',false) FROM revoked RETURNING id
+            jsonb_build_object('smtp_accepted',false)) FROM revoked RETURNING id
         ) SELECT id FROM audit
       `;
       failPenugasan("officer-email-failed");
@@ -389,7 +389,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
       ), audit AS (
         INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
         SELECT organization_id,${identity.userId},'member.portal.email_accepted','member_invitation',id::text,
-          jsonb_build_object('smtp_accepted',true) FROM delivered RETURNING id
+          jsonb_build_object('smtp_accepted',true)) FROM delivered RETURNING id
       ) SELECT id FROM audit
     `;
     if (!rowsFromResult(recorded).length) failPenugasan("officer-email-failed");
