@@ -352,7 +352,6 @@ export async function approveFieldWorkplan(formData: FormData): Promise<void> {
       updated AS (
         UPDATE v9.field_workplans AS workplan
         SET status = 'approved', approved_at = now(), approved_by = ${identity.userId},
-            reviewed_at = now(), reviewed_by = ${identity.userId}, review_note = ${reviewNote},
             updated_by = ${identity.userId}, updated_at = now()
         FROM current_workplan
         WHERE workplan.id = current_workplan.id
@@ -371,7 +370,7 @@ export async function approveFieldWorkplan(formData: FormData): Promise<void> {
             'field_key', current_workplan.field_key, 'title', current_workplan.title, 'status', current_workplan.status),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
             'title', updated.title, 'status', updated.status, 'approved_at', updated.approved_at,
-            'review_note', updated.review_note)
+            'review_note', NULLIF(${reviewNote}, ''))
         FROM updated
         INNER JOIN current_workplan ON current_workplan.id = updated.id
         RETURNING id

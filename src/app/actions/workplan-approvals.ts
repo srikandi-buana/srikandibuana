@@ -37,9 +37,6 @@ export async function approveSubmittedWorkplan(formData: FormData): Promise<void
           status = 'approved',
           approved_by = ${identity.userId},
           approved_at = now(),
-          reviewed_by = ${identity.userId},
-          reviewed_at = now(),
-          review_note = ${note},
           updated_by = ${identity.userId},
           updated_at = now()
         WHERE id = ${id}
