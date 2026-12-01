@@ -1,6 +1,8 @@
 "use server";
 
+import { randomBytes, createHash } from "node:crypto";
 import { getV9Sql } from "@/lib/db";
+import { sendMemberRegistrationEmail } from "@/lib/member-registration-email";
 
 export interface JoinState {
   ok: boolean;
@@ -44,6 +46,7 @@ export async function submitJoinInterest(
   const kegiatan = String(formData.get("kegiatan") ?? "").trim();
   const pengalaman = String(formData.get("pengalaman") ?? "").trim();
   const catatan = String(formData.get("catatan") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const setuju = formData.get("setuju") === "on" || formData.get("setuju") === "true";
   const website = String(formData.get("website") ?? "").trim();
   const ratePhone = phoneRateKey(telepon);
@@ -70,11 +73,17 @@ export async function submitJoinInterest(
   if (catatan.length > 1000) {
     return { ok: false, message: "Catatan maksimal 1.000 karakter." };
   }
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) || email.length > 254) {
+    return { ok: false, message: "Alamat email tidak valid." };
+  }
   if (!setuju) {
     return { ok: false, message: "Persetujuan pemrosesan data wajib dicentang." };
   }
 
   try {
+    // Tautan verifikasi email: sekali pakai, 48 jam, hash disimpan (token mentah tidak pernah dicatat).
+    const verificationToken = randomBytes(32).toString("hex");
+    const verificationHash = createHash("sha256").update(verificationToken).digest("hex");
     const sql = getV9Sql();
     const queryResult = await sql`
       WITH organization AS MATERIALIZED (
@@ -127,7 +136,10 @@ export async function submitJoinInterest(
           status,
           consent_version,
           consented_at,
-          source
+          source,
+          email,
+          email_token_hash,
+          email_token_expires_at
         )
         SELECT
           organization.id,
@@ -140,7 +152,10 @@ export async function submitJoinInterest(
           'submitted',
           ${CONSENT_VERSION},
           now(),
-          'website'
+          'website',
+          ${email},
+          ${verificationHash},
+          now() + interval '48 hours'
         FROM organization
         CROSS JOIN recent_submission
         WHERE recent_submission.rate_limited = false
@@ -188,12 +203,22 @@ export async function submitJoinInterest(
       throw new Error("Membership interest insert returned no reference.");
     }
 
+    // Kirim tautan verifikasi email. Kegagalan SMTP TIDAK menghapus pengajuan —
+    // pesan disesuaikan secara jujur, petugas dapat memverifikasi manual.
+    let emailSent = false;
+    try {
+      emailSent = await sendMemberRegistrationEmail(email, verificationToken);
+    } catch {
+      emailSent = false;
+    }
+
     return {
       ok: true,
       name: nama.split(" ")[0],
       ref: submission.reference_no,
-      message:
-        "Minat bergabung Anda telah tersimpan. Bidang Organisasi & Keanggotaan akan menghubungi Anda untuk proses verifikasi.",
+      message: emailSent
+        ? `Minat bergabung Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — email harus diverifikasi sebelum pengajuan ditindaklanjuti. Verifikasi email tidak menjadikan Anda anggota aktif.`
+        : `Minat bergabung Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim otomatis. Hubungi Sekretariat untuk verifikasi email. Verifikasi email tidak menjadikan Anda anggota aktif.`,
     };
   } catch (error) {
     console.error(

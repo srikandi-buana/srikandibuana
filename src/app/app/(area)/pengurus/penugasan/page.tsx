@@ -61,9 +61,11 @@ const RESULT_LABEL: Record<string, string> = {
 export default async function PenugasanPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ result?: string }>;
+  searchParams?: Promise<{ result?: string; user?: string }>;
 }) {
   const search = await searchParams;
+  // Pintasan dari daftar anggota: ?user=<akun_id> memprapilih personel pada form SK.
+  const preselectedUser = search?.user && /^[0-9a-f-]{36}$/i.test(search.user) ? search.user : "";
   const identity = await requireIdentity("organization:read");
   const canManage = can(identity, "organization:tasks:write");
 
@@ -201,7 +203,7 @@ export default async function PenugasanPage({
           <form action={createRoleAssignment} className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
             <label className="block text-[11px] font-semibold text-ink2">
               Personel (akun)
-              <select name="user_id" required className="sb-input mt-1 !h-9 text-[11px]">
+              <select name="user_id" required defaultValue={preselectedUser} className="sb-input mt-1 !h-9 text-[11px]">
                 <option value="">— pilih akun —</option>
                 {accounts.map((account) => (
                   <option key={account.id} value={account.id}>{account.label}</option>
