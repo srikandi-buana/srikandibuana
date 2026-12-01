@@ -65,11 +65,24 @@ export async function GET(request: Request): Promise<NextResponse> {
       report.burst = burst;
 
       try {
+        const timing: Record<string, number | string> = {};
+        const { getV9Sql } = await import("@/lib/db");
+        const sql = getV9Sql();
+        const t1 = Date.now();
+        await sql`SELECT count(*)::int AS c FROM v9.role_assignments WHERE organization_id = ${org}`;
+        timing.single_ms = Date.now() - t1;
+        const t2 = Date.now();
+        await Promise.all([sql`SELECT 1 AS x`, sql`SELECT 2 AS x`, sql`SELECT 3 AS x`]);
+        timing.triple_ms = Date.now() - t2;
+        const t3 = Date.now();
         const { default: PenugasanPage } = await import("@/app/app/(area)/pengurus/penugasan/page");
+        const t4 = Date.now();
         const element = await PenugasanPage({ searchParams: Promise.resolve({}) } as never);
-        const { renderToStaticMarkup } = await import("react-dom/server");
-        const html = renderToStaticMarkup(element as never);
-        report.penugasan = `ok html=${html.length}`;
+        const t5 = Date.now();
+        timing.import_ms = t4 - t3;
+        timing.call_ms = t5 - t4;
+        timing.element_type = typeof element;
+        report.penugasan_timing = timing;
       } catch (error) {
         report.penugasan = {
           name: (error as Error)?.name ?? "unknown",
