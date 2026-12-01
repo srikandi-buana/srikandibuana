@@ -102,7 +102,7 @@ assert.ok(
   actions.includes("export async function updateFieldWorkplan") &&
   actions.includes("export async function approveFieldWorkplan") &&
   actions.includes("export async function changeFieldWorkplanStatus") &&
-  actions.includes("requireRoles(['platform_admin', 'organization_admin', 'chair'])") &&
+  actions.includes('can(identity, "organization:team:approve")') &&
   actions.includes("'field_workplan.approved'") &&
   actions.includes("current_workplan.created_by IS DISTINCT FROM") &&
   actions.includes("'field_workplan.status.' || updated.status"),

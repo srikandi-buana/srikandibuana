@@ -3,6 +3,28 @@ import type { FieldAppStatus } from "@/config/fields";
 /** Opaque cookie containing a random V9 session token (never an account key). */
 export const SESSION_COOKIE = "sb_v9_session";
 
+/**
+ * Cookie holding the selected role-binding (context) for accounts that hold
+ * several active appointments. It is only a selector: the server validates it
+ * against the account's own active assignments on every request, so tampering
+ * can at most pick a context the account already holds.
+ */
+export const CONTEXT_COOKIE = "sb_v9_ctx";
+
+/** One active role binding ("context") of the signed-in account. */
+export interface IdentityContext {
+  assignmentId: string;
+  roleKey: string;
+  /** Display label of the role. */
+  role: string;
+  /** Display label of the data scope. */
+  scope: string;
+  /** Field slug when the binding is scoped to a field unit. */
+  field?: string;
+  /** Home route of this context. */
+  home: string;
+}
+
 export interface AppIdentity {
   userId: string;
   organizationId: string;
@@ -15,6 +37,10 @@ export interface AppIdentity {
   field?: string;
   permissions: string[];
   note: string;
+  /** Role binding currently in effect (context switcher). */
+  assignmentId?: string;
+  /** Every active role binding of this account, each bounded by its own permissions and validity period. */
+  contexts?: IdentityContext[];
 }
 
 /** Kept as a temporary compatibility alias while UI components are migrated. */

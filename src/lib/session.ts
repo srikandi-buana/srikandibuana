@@ -5,12 +5,13 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getV9Sql, rowsFromResult, withConnectRetry } from "@/lib/db";
-import { SESSION_COOKIE, can, type AppIdentity } from "@/lib/identity";
+import { SESSION_COOKIE, CONTEXT_COOKIE, can, type AppIdentity, type IdentityContext } from "@/lib/identity";
 
-export { SESSION_COOKIE, DEMO_ACCOUNTS, ACCOUNT_BY_KEY, can, FIELD_APP_STATUS_LABEL } from "@/lib/identity";
-export type { AppIdentity, DemoIdentity } from "@/lib/identity";
+export { SESSION_COOKIE, CONTEXT_COOKIE, DEMO_ACCOUNTS, ACCOUNT_BY_KEY, can, FIELD_APP_STATUS_LABEL } from "@/lib/identity";
+export type { AppIdentity, DemoIdentity, IdentityContext } from "@/lib/identity";
 
 interface IdentityRow {
+  assignment_id: string;
   user_id: string;
   organization_id: string;
   name: string;
@@ -54,9 +55,38 @@ const ROLE_HOME: Record<string, string> = {
 function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
   switch (roleKey) {
     case "platform_admin":
+      // Pengelola Sistem: platform & website only. No business data —
+      // no finance, membership, secretariat, organization approvals or field
+      // operations (principle P6 / Blueprint 20: platform admin does not
+      // automatically obtain full business access).
+      return [
+        "cms:publish", "files:manage", "files:upload", "files:read", "files:share",
+        "portal:read", "catalog:read", "member:self",
+      ];
     case "organization_admin":
+      // Admin Organisasi: operational administration. Keeps running the
+      // organization's systems but NOT the approval powers reserved for the
+      // Ketua (principle P5 / Gap G1). No wildcard on "organization:*" so that
+      // organization:team:approve stays exclusively with the chair.
+      return [
+        "organization:read", "organization:tasks:write",
+        "secretariat:*", "documents:*", "files:*", "cms:publish",
+        "membership:activate", "member:self", "member:community:moderate",
+        "approval:read", "field:read", "finance:read",
+        "catalog:read", "portal:read",
+      ];
     case "chair":
-      return ["*"];
+      // Ketua: supervision + decisions. Approves across modules and reads
+      // every scope, but does not perform daily operational writes (P5).
+      return [
+        "organization:read", "organization:tasks:write", "organization:team:approve",
+        "secretariat:read", "documents:read", "documents:publish",
+        "finance:read", "finance:journal:approve", "finance:accounts:approve",
+        "finance:budget:approve", "finance:period:close",
+        "approval:read", "field:read",
+        "files:upload", "files:read", "files:share",
+        "member:self", "catalog:read", "portal:read",
+      ];
     case "secretary":
       return [
         "secretariat:*", "documents:*", "files:*", "cms:publish",
@@ -64,7 +94,13 @@ function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
         "member:community:moderate",
       ];
     case "treasurer":
-      return ["finance:*", "files:upload", "files:read", "files:share", "approval:read", "organization:read"];
+      // Maker + posting for finance records; the approve keys are held by the
+      // chair so the maker never approves their own work (P3).
+      return [
+        "finance:read", "finance:accounts:write", "finance:journal:write", "finance:journal:post",
+        "finance:budget:write", "finance:period:write", "finance:period:close", "finance:request",
+        "files:upload", "files:read", "files:share", "approval:read", "organization:read",
+      ];
     case "field_coordinator":
       return fieldKey
         ? [`field:${fieldKey}:*`, "files:upload", "files:read", "files:share", "approval:submit", "finance:request"]
@@ -100,12 +136,14 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
   if (!token) return null;
 
   const tokenHash = createHash("sha256").update(token).digest("hex");
+  const requestedContext = jar.get(CONTEXT_COOKIE)?.value;
   const sql = getV9Sql();
   const result = await withConnectRetry(() => sql`
     WITH request_context AS MATERIALIZED (
       SELECT set_config('v9.session_token_hash', ${tokenHash}, true)
     )
     SELECT
+      assignment.id AS assignment_id,
       account.id AS user_id,
       organization.id AS organization_id,
       COALESCE(person.full_name, account.email) AS name,
@@ -164,19 +202,35 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
         ELSE 10
       END,
       assignment.created_at
-    LIMIT 1
   `);
 
-  const row = rowsFromResult<IdentityRow>(result)[0];
-  if (!row) return null;
+  const rows = rowsFromResult<IdentityRow>(result);
+  if (!rows.length) return null;
 
-  const roleLabel = ROLE_LABEL[row.role_key] ?? "Pengguna";
-  const scope =
+  const describeScope = (row: IdentityRow): string =>
     row.scope_kind === "self"
       ? "Data pribadi"
       : row.scope_kind === "unit"
         ? row.unit_name ?? "Unit organisasi"
         : "Organisasi";
+
+  const contexts: IdentityContext[] = rows.map((row) => ({
+    assignmentId: row.assignment_id,
+    roleKey: row.role_key,
+    role: ROLE_LABEL[row.role_key] ?? "Pengguna",
+    scope: describeScope(row),
+    field: row.field_key ?? undefined,
+    home: homeFor(row.role_key, row.field_key),
+  }));
+
+  // Context switcher (Blueprint 13.2): one account, many role bindings; the
+  // active context is bounded by its own permissions and validity period. The
+  // selector cookie only chooses among the account's own active bindings — an
+  // unknown or expired value falls back to the highest-precedence binding.
+  const row = rows.find((candidate) => candidate.assignment_id === requestedContext) ?? rows[0];
+
+  const roleLabel = ROLE_LABEL[row.role_key] ?? "Pengguna";
+  const scope = describeScope(row);
 
   return {
     userId: row.user_id,
@@ -190,6 +244,8 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
     field: row.field_key ?? undefined,
     permissions: permissionsFor(row.role_key, row.field_key),
     note: `Hak akses ${roleLabel.toLowerCase()} pada lingkup ${scope.toLowerCase()}.`,
+    assignmentId: row.assignment_id,
+    contexts,
   };
 }
 
@@ -243,5 +299,6 @@ export async function revokeCurrentSession(): Promise<void> {
     console.error("[auth] Session revocation failed", errorType);
   } finally {
     jar.delete(SESSION_COOKIE);
+    jar.delete(CONTEXT_COOKIE);
   }
 }

@@ -5,8 +5,8 @@ import { headers, cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { hashPassword, isLegacyPasswordHash, verifyPasswordOrDummy } from "@/lib/password";
-import { SESSION_COOKIE } from "@/lib/identity";
-import { revokeCurrentSession } from "@/lib/session";
+import { SESSION_COOKIE, CONTEXT_COOKIE } from "@/lib/identity";
+import { revokeCurrentSession, requireIdentity } from "@/lib/session";
 
 export interface LoginState {
   error?: string;
@@ -306,4 +306,30 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 export async function logout(): Promise<void> {
   await revokeCurrentSession();
   redirect("/masuk");
+}
+
+/**
+ * Switch the active role binding ("context") of the current account.
+ *
+ * Blueprint 13.2: one account may hold several appointments; the active
+ * context is bounded by that binding's own permissions and validity period.
+ * The selector cookie is validated against the account's own active bindings,
+ * so it cannot be used to obtain a context the account does not hold.
+ */
+export async function switchIdentityContext(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  const target = String(formData.get("assignment_id") ?? "").trim();
+  const match = (identity.contexts ?? []).find((ctx) => ctx.assignmentId === target);
+  if (!match) redirect("/app");
+
+  const jar = await cookies();
+  jar.set(CONTEXT_COOKIE, match.assignmentId, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 60 * 8,
+  });
+
+  redirect(match.home);
 }

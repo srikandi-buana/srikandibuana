@@ -335,8 +335,16 @@ function Inner({ data }: { data: ApprovalQueueData }) {
                       </p>
                     </div>
                     {data.canApproveWorkplans ? (
-                      <form action={approveSubmittedWorkplan} className="flex items-center gap-2">
+                      <form action={approveSubmittedWorkplan} className="flex flex-wrap items-center gap-2">
                         <input type="hidden" name="workplan_id" value={row.id} />
+                        <input
+                          name="review_note"
+                          required
+                          minLength={3}
+                          maxLength={1000}
+                          className="sb-input !h-8 w-[190px] text-[10.5px]"
+                          placeholder="Alasan persetujuan (wajib)"
+                        />
                         <Btn type="submit" size="sm" variant="primary" icon={<Check size={13} />}>Setujui rencana</Btn>
                       </form>
                     ) : null}
@@ -345,7 +353,7 @@ function Inner({ data }: { data: ApprovalQueueData }) {
                   <Link href={`/app/bidang/${row.field_key}/rencana`} className="mt-2 inline-block text-[10.5px] font-semibold text-primary-700 hover:underline">
                     Lihat rencana bidang
                   </Link>
-                  {!data.canApproveWorkplans ? <p className="mt-2 text-[10.5px] text-muted2">Akun Anda dapat melihat antrean, tetapi keputusan rencana kerja dilakukan Ketua/Admin Organisasi.</p> : null}
+                  {!data.canApproveWorkplans ? <p className="mt-2 text-[10.5px] text-muted2">Akun Anda dapat melihat antrean, tetapi keputusan rencana kerja dilakukan Ketua atau pejabat berwenang.</p> : null}
                 </article>
               ))}
             </div>
