@@ -2,7 +2,7 @@ import { ServiceActionDirectory } from "@/components/service-action-directory";
 import { getServiceActions } from "@/lib/service-actions";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PageHeader, Notice } from "@/components/ui";
+import { PageHeader, Notice, InfoTip } from "@/components/ui";
 import { BuatCepatPanel, type QuickCreateField, type QuickCreateOption } from "./buat-panel";
 import { getIdentity, can } from "@/lib/session";
 import { canAccessApp } from "@/lib/app-access";
@@ -137,7 +137,21 @@ export default async function CepatPage({
       <PageHeader
         eyebrow="Workspace"
         title="Tambah & kelola layanan"
-        description="Formulir cepat dan akses modul operasional sesuai kewenangan akun. Tersedia di ponsel, tablet, dan desktop."
+        actions={
+          <span className="inline-flex items-center gap-1.5 text-[11.5px] text-muted">
+            Data tersimpan pada database organisasi
+            <InfoTip id="cepat-storage-tip" label="Tentang penyimpanan data">
+              <div className="space-y-1">
+                <div>
+                  <span className="font-semibold text-ink2">Sumber data:</span> database organisasi (bidang, sekretariat, dan pengajuan anggota).
+                </div>
+                <div>
+                  Pengajuan anggota tetap menunggu proses verifikasi dan tidak otomatis menjadi akun aktif.
+                </div>
+              </div>
+            </InfoTip>
+          </span>
+        }
       />
       {registryUnavailable ? (
         <div className="mb-4">
@@ -146,25 +160,20 @@ export default async function CepatPage({
           </Notice>
         </div>
       ) : null}
-      <div className="mb-4">
-        <Notice tone="info" title="Data tersimpan pada sumber resmi">
-          Pencatatan bidang, sekretariat, dan pengajuan anggota disimpan pada database organisasi. Pengajuan anggota tetap menunggu proses verifikasi dan tidak otomatis menjadi akun aktif.
-        </Notice>
-      </div>
       {inactiveFields.length ? <div className="mb-4"><Notice tone="warning" title="Layanan bidang nonaktif">
         {inactiveFields.map(field => field.short_name || field.name).join(', ')} belum diaktifkan pada registri organisasi.
         Pintasan penambahan untuk bidang tersebut tidak ditawarkan; hubungi pengurus untuk penetapan aktivasi.
       </Notice></div> : null}
-      <h2 className="mb-3 text-lg font-bold text-ink">Formulir cepat</h2>
       <BuatCepatPanel options={options} fields={fields} initialKind={initialKind} />
       <ServiceActionDirectory actions={serviceActions} />
-      <div className="mt-6">
-        <Notice tone="info" title="Batas layanan dan tindakan hapus">
+      <details className="mt-5 rounded-xl border border-line bg-card px-4 py-3">
+        <summary className="cursor-pointer text-[11.5px] font-semibold text-ink2">Batas layanan &amp; catatan penghapusan data</summary>
+        <p className="mt-2 text-[11px] leading-relaxed text-muted">
           Pintasan bukan bukti seluruh layanan sudah aktif. Form Builder, rekonsiliasi bank, invoice, refund/posting otomatis POS,
           dan grant dataset eksternal belum tersedia. Data berjejak audit tidak selalu dapat dihapus;
           gunakan arsip, pembatalan, atau pembalikan yang disediakan modul. Tidak ada tombol hapus massal lintas layanan.
-        </Notice>
-      </div>
+        </p>
+      </details>
     </div>
   );
 }
