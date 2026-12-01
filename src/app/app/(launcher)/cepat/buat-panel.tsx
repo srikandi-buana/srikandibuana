@@ -62,218 +62,215 @@ function Field({ label, required, children }: { label: string; required?: boolea
 function Grid({ children }: { children: React.ReactNode }) {
   return <div className="grid gap-x-3 gap-y-2.5 sm:grid-cols-2">{children}</div>;
 }
-function Submit({ children = "Simpan" }: { children?: React.ReactNode }) {
+function Footer({ children = "Simpan" }: { children?: React.ReactNode }) {
   const { pending } = useFormStatus();
   return (
-    <button
-      type="submit"
-      disabled={pending}
-      aria-live="polite"
-      className="inline-flex h-9 items-center justify-center rounded-lg bg-primary-700 px-4 text-[12px] font-semibold text-white shadow-sm transition hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/30 disabled:cursor-wait disabled:opacity-60"
-    >
-      {pending ? "Menyimpan…" : children}
-    </button>
-  );
-}
-function Footer({ children = "Simpan" }: { children?: React.ReactNode }) {
-  return (
     <div className="mt-3.5 flex items-center justify-end border-t border-line pt-3">
-      <Submit>{children}</Submit>
+      <button
+        type="submit"
+        disabled={pending}
+        aria-live="polite"
+        className="inline-flex h-9 items-center justify-center rounded-lg bg-primary-700 px-4 text-[12px] font-semibold text-white shadow-sm transition hover:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/30 disabled:cursor-wait disabled:opacity-60"
+      >
+        {pending ? "Menyimpan…" : children}
+      </button>
     </div>
   );
 }
 
 /**
- * Meja kerja formulir cepat: rail jenis di kiri, formulir langsung terbuka di
- * kanan — satu layar, tanpa gulir antara pemilih dan formulir.
+ * Formulir cepat: kartu pemilih jenis (gaya asli) berperilaku tab — memilih
+ * kartu langsung menukar formulir di sebelahnya (otomatis terbuka, minim gulir).
  */
 export function BuatCepatPanel({ options, fields, initialKind }: Props) {
   const [active, setActive] = useState<Kind | null>(initialKind ?? options[0]?.kind ?? null);
-  const [joinState, joinAction, joinPending] = useActionState(submitJoinInterest, INITIAL_JOIN);
+  const [joinState, joinAction] = useActionState(submitJoinInterest, INITIAL_JOIN);
   const activeOption = options.find((option) => option.kind === active);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-card">
-      <div className="flex flex-col lg:flex-row">
-        {/* Rail pemilih jenis — ringkas (ikon + label), berjalan di atas pada ponsel. */}
-        <div className="flex gap-1.5 overflow-x-auto border-b border-line p-2.5 lg:w-[218px] lg:shrink-0 lg:flex-col lg:overflow-visible lg:border-b-0 lg:border-r">
-          {options.map((option) => {
-            const Icon = ICONS[option.kind];
-            const selected = active === option.kind;
-            return (
-              <button
-                key={option.kind}
-                type="button"
-                onClick={() => setActive(option.kind)}
-                aria-pressed={selected}
-                title={option.description}
-                className={`flex shrink-0 items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[12px] font-semibold transition ${
-                  selected
-                    ? "bg-primary-700 text-white shadow-sm"
-                    : "text-ink2 hover:bg-primary-50/60 hover:text-primary-800"
-                }`}
-              >
-                <Icon size={15} className="shrink-0" />
-                <span className="whitespace-nowrap lg:whitespace-normal">{option.label}</span>
-              </button>
-            );
-          })}
-          {!options.length ? (
-            <p className="px-1.5 py-2 text-[11.5px] text-muted">Belum ada tindakan yang tersedia untuk akun ini.</p>
-          ) : null}
-        </div>
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(280px,340px)_1fr]">
+      {/* Kartu pemilih jenis — gaya asli, satu kolom di desktop (tab vertikal). */}
+      <div className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-1" role="tablist" aria-label="Jenis pencatatan">
+        {options.map((option) => {
+          const Icon = ICONS[option.kind];
+          const selected = active === option.kind;
+          return (
+            <button
+              key={option.kind}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setActive(option.kind)}
+              className={`group flex min-h-[94px] items-start gap-3 rounded-xl border p-4 text-left transition hover:border-primary-300 hover:bg-primary-50/30 ${selected ? "border-primary-400 bg-primary-50/50 ring-1 ring-primary-200" : "border-line bg-card"}`}
+            >
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary-50 text-primary-700">
+                <Icon size={17} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-semibold text-ink group-hover:text-primary-800">{option.label}</span>
+                <span className="mt-1 block text-[11.5px] leading-relaxed text-muted">{option.description}</span>
+              </span>
+            </button>
+          );
+        })}
+        {!options.length ? (
+          <div className="rounded-xl border border-dashed border-line px-4 py-5 text-center">
+            <p className="text-[12.5px] font-semibold text-ink">Belum ada tindakan Buat yang tersedia</p>
+            <p className="mt-1 text-[11px] text-muted">Tindakan akan muncul sesuai hak akses akun Anda.</p>
+          </div>
+        ) : null}
+      </div>
 
-        {/* Formulir aktif — selalu terbuka; ganti jenis lewat rail. */}
-        <div className="min-w-0 flex-1 p-4 sm:p-5">
-          {activeOption ? (
-            <section aria-label={`Formulir ${activeOption.label}`}>
-              <div className="mb-3">
-                <h2 className="text-[14px] font-semibold text-ink">{activeOption.label}</h2>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{activeOption.description}</p>
-              </div>
-
-              {active === "anggota" ? (
-                <form action={joinAction}>
-                  <p className="mb-2.5 text-[11px] leading-relaxed text-muted">
-                    Formulir ini mencatat <strong className="font-semibold text-ink2">pengajuan minat bergabung</strong>, bukan membuat anggota aktif atau akun login. Verifikasi dilakukan Bidang Organisasi &amp; Keanggotaan dan Sekretariat.
-                  </p>
-                  {joinState.message ? (
-                    <div role="status" className={`mb-3 rounded-lg border px-3 py-2.5 text-[12px] ${joinState.ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-900"}`}>
-                      {joinState.message}
-                      {joinState.ref ? <div className="mt-1 font-semibold">Nomor pengajuan: {joinState.ref}</div> : null}
-                    </div>
-                  ) : null}
-                  <Grid>
-                    <Field label="Nama lengkap" required><input name="nama" required minLength={3} maxLength={160} autoComplete="name" className={inputClass()} placeholder="Nama sesuai identitas"/></Field>
-                    <Field label="Nomor WhatsApp" required><input name="telepon" required inputMode="tel" autoComplete="tel" maxLength={20} className={inputClass()} placeholder="08xxxxxxxxxx"/></Field>
-                    <Field label="Alamat lengkap" required><input name="alamat" required minLength={5} maxLength={500} className={inputClass()} placeholder="Dusun, desa, kecamatan"/></Field>
-                    <Field label="Minat bidang" required>
-                      <select name="kegiatan" required defaultValue="" className={inputClass()}>
-                        <option value="" disabled>Pilih bidang</option>
-                        <option value="organisasi">Organisasi &amp; Keanggotaan</option>
-                        <option value="pertanian">Pertanian &amp; Produksi</option>
-                        <option value="pelatihan">Pemberdayaan &amp; Pelatihan</option>
-                        <option value="usaha">Usaha &amp; Kemitraan</option>
-                      </select>
-                    </Field>
-                    <Field label="Pengalaman" required>
-                      <select name="pengalaman" required defaultValue="" className={inputClass()}>
-                        <option value="" disabled>Pilih pengalaman</option>
-                        <option value="baru">Baru mulai</option>
-                        <option value="1-3">1–3 tahun</option>
-                        <option value="4-10">4–10 tahun</option>
-                        <option value="10+">Lebih dari 10 tahun</option>
-                      </select>
-                    </Field>
-                    <Field label="Catatan tambahan"><input name="catatan" maxLength={1000} className={inputClass()} placeholder="Opsional"/></Field>
-                  </Grid>
-                  <label className="mt-2.5 flex items-start gap-2 text-[11px] leading-relaxed text-muted">
-                    <input name="setuju" type="checkbox" required className="mt-0.5 h-4 w-4 rounded border-line text-primary-700"/>
-                    <span>Saya menyatakan data ini benar dan menyetujui pemrosesan data untuk proses pengajuan keanggotaan.</span>
-                  </label>
-                  <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden"/>
-                  <Footer>Kirim pengajuan</Footer>
-                </form>
-              ) : null}
-
-              {active === "lahan" ? (
-                <form action={createAgriculturePlot}>
-                  <Grid>
-                    <Field label="Kode petak" required><input name="plot_code" required minLength={2} maxLength={60} className={inputClass()} placeholder="Mis. PRT-001"/></Field>
-                    <Field label="Nama pemilik/pengelola" required><input name="owner_label" required minLength={2} maxLength={160} className={inputClass()} placeholder="Nama pemilik lahan"/></Field>
-                    <Field label="Dusun"><input name="hamlet" maxLength={120} className={inputClass()} placeholder="Nama dusun"/></Field>
-                    <Field label="Desa" required><input name="village" required minLength={2} maxLength={120} defaultValue="Ngadimulyo" className={inputClass()}/></Field>
-                    <Field label="Komoditas" required><input name="commodity" required minLength={2} maxLength={120} className={inputClass()} placeholder="Kopi, cabai, sayuran…"/></Field>
-                    <Field label="Penggunaan lahan"><input name="land_use" maxLength={120} className={inputClass()} placeholder="Kebun, tegalan, pekarangan…"/></Field>
-                    <Field label="Luas (hektare)" required><input name="area_ha" required type="number" min="0.0001" max="100000" step="0.0001" className={inputClass()} placeholder="0,25"/></Field>
-                    <Field label="Catatan lokasi"><input name="location_note" maxLength={1000} className={inputClass()} placeholder="Patokan atau catatan lokasi"/></Field>
-                  </Grid>
-                  <Footer>Simpan petak</Footer>
-                </form>
-              ) : null}
-
-              {active === "agenda" ? (
-                <form action={createFieldActivity}>
-                  <Grid>
-                    <Field label="Bidang" required>
-                      <select name="field_key" required defaultValue={fields.find((field) => field.canActivity)?.slug ?? ""} className={inputClass()}>
-                        {fields.filter((field) => field.canActivity).map((field) => <option key={field.slug} value={field.slug}>{field.label}</option>)}
-                      </select>
-                    </Field>
-                    <Field label="Nama kegiatan" required><input name="title" required minLength={3} maxLength={300} className={inputClass()} placeholder="Nama agenda/kegiatan"/></Field>
-                    <Field label="Tanggal" required><input name="activity_date" required type="date" defaultValue={TODAY} className={inputClass()}/></Field>
-                    <Field label="Penanggung jawab"><input name="responsible_label" maxLength={160} className={inputClass()} placeholder="Nama penanggung jawab"/></Field>
-                    <Field label="Waktu mulai"><input name="start_time" type="time" className={inputClass()}/></Field>
-                    <Field label="Waktu selesai"><input name="end_time" type="time" className={inputClass()}/></Field>
-                    <Field label="Lokasi"><input name="location" maxLength={300} className={inputClass()} placeholder="Lokasi kegiatan"/></Field>
-                    <Field label="Program terkait"><input name="program_id" className={inputClass()} placeholder="ID program (opsional)"/></Field>
-                  </Grid>
-                  <div className="mt-2.5">
-                    <Field label="Deskripsi"><textarea name="description" maxLength={5000} className={textAreaClass()} placeholder="Tujuan, catatan, atau kebutuhan kegiatan"/></Field>
-                  </div>
-                  <label className="mt-2.5 flex items-center gap-2 text-[11px] text-muted"><input name="open_to_public" type="checkbox" className="h-4 w-4 rounded border-line text-primary-700"/>Tampilkan pada agenda publik (sesuai kebijakan publikasi)</label>
-                  <Footer>Simpan agenda</Footer>
-                </form>
-              ) : null}
-
-              {active === "surat" ? (
-                <form action={registerSecretariatLetter}>
-                  <Grid>
-                    <Field label="Jenis surat" required>
-                      <select name="direction" required defaultValue="masuk" className={inputClass()}><option value="masuk">Surat masuk</option><option value="keluar">Surat keluar</option></select>
-                    </Field>
-                    <Field label="Nomor surat resmi"><input name="number" maxLength={100} className={inputClass()} placeholder="Nomor dari pihak penerbit (opsional)"/></Field>
-                    <Field label="Perihal" required><input name="subject" required minLength={3} maxLength={300} className={inputClass()} placeholder="Perihal surat"/></Field>
-                    <Field label="Pengirim/penerima" required><input name="counterpart" required minLength={2} maxLength={200} className={inputClass()} placeholder="Instansi atau nama pihak"/></Field>
-                    <Field label="Penanggung jawab" required><input name="assignee" required minLength={2} maxLength={120} className={inputClass()} placeholder="Nama petugas Sekretariat"/></Field>
-                  </Grid>
-                  <p className="mt-2.5 text-[10.5px] leading-relaxed text-muted">Nomor registrasi internal dibuat oleh sistem. Nomor surat resmi tidak akan dibuat-buat.</p>
-                  <Footer>Registrasikan surat</Footer>
-                </form>
-              ) : null}
-
-              {active === "program" ? (
-                <form action={createFieldProgram}>
-                  <Grid>
-                    <Field label="Bidang" required>
-                      <select name="field_key" required defaultValue={fields.find((field) => field.canProgram)?.slug ?? ""} className={inputClass()}>
-                        {fields.filter((field) => field.canProgram).map((field) => <option key={field.slug} value={field.slug}>{field.label}</option>)}
-                      </select>
-                    </Field>
-                    <Field label="Nama program" required><input name="title" required minLength={3} maxLength={300} className={inputClass()} placeholder="Nama program kerja"/></Field>
-                    <Field label="Mulai"><input name="period_start" type="date" className={inputClass()}/></Field>
-                    <Field label="Selesai"><input name="period_end" type="date" className={inputClass()}/></Field>
-                    <Field label="Usulan anggaran (Rp)"><input name="budget_request" type="number" min="0" step="1" className={inputClass()} placeholder="Opsional"/></Field>
-                  </Grid>
-                  <div className="mt-2.5"><Field label="Tujuan program"><textarea name="objective" maxLength={5000} className={textAreaClass()} placeholder="Tujuan, hasil yang diharapkan, dan sasaran"/></Field></div>
-                  <Footer>Simpan program</Footer>
-                </form>
-              ) : null}
-
-              {active === "tugas" ? (
-                <form action={createFieldTask}>
-                  <Grid>
-                    <Field label="Bidang" required>
-                      <select name="field_key" required defaultValue={fields.find((field) => field.canTask)?.slug ?? ""} className={inputClass()}>
-                        {fields.filter((field) => field.canTask).map((field) => <option key={field.slug} value={field.slug}>{field.label}</option>)}
-                      </select>
-                    </Field>
-                    <Field label="Judul tugas" required><input name="title" required minLength={3} maxLength={300} className={inputClass()} placeholder="Judul pekerjaan"/></Field>
-                    <Field label="Penanggung jawab"><input name="assignee_label" maxLength={160} className={inputClass()} placeholder="Nama pelaksana"/></Field>
-                    <Field label="Tenggat"><input name="due_date" type="date" className={inputClass()}/></Field>
-                    <Field label="Prioritas" required><select name="priority" defaultValue="sedang" className={inputClass()}><option value="tinggi">Tinggi</option><option value="sedang">Sedang</option><option value="rendah">Rendah</option></select></Field>
-                  </Grid>
-                  <div className="mt-2.5"><Field label="Deskripsi"><textarea name="description" maxLength={5000} className={textAreaClass()} placeholder="Uraian dan keluaran yang diharapkan"/></Field></div>
-                  <Footer>Simpan tugas</Footer>
-                </form>
-              ) : null}
-            </section>
-          ) : (
-            <div className="flex min-h-[120px] items-center justify-center">
-              <p className="text-[12px] text-muted">Pilih jenis pencatatan pada daftar di samping.</p>
+      {/* Formulir aktif — selalu terbuka; ganti jenis dengan memilih kartu. */}
+      <div className="rounded-xl border border-line bg-card p-4 sm:p-5" role="tabpanel">
+        {activeOption ? (
+          <section aria-label={`Formulir ${activeOption.label}`}>
+            <div className="mb-3">
+              <h2 className="text-[14px] font-semibold text-ink">{activeOption.label}</h2>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-muted">{activeOption.description}</p>
             </div>
-          )}
-        </div>
+
+            {active === "anggota" ? (
+              <form action={joinAction}>
+                <p className="mb-2.5 text-[11px] leading-relaxed text-muted">
+                  Formulir ini mencatat <strong className="font-semibold text-ink2">pengajuan minat bergabung</strong>, bukan membuat anggota aktif atau akun login. Verifikasi dilakukan Bidang Organisasi &amp; Keanggotaan dan Sekretariat.
+                </p>
+                {joinState.message ? (
+                  <div role="status" className={`mb-3 rounded-lg border px-3 py-2.5 text-[12px] ${joinState.ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-900"}`}>
+                    {joinState.message}
+                    {joinState.ref ? <div className="mt-1 font-semibold">Nomor pengajuan: {joinState.ref}</div> : null}
+                  </div>
+                ) : null}
+                <Grid>
+                  <Field label="Nama lengkap" required><input name="nama" required minLength={3} maxLength={160} autoComplete="name" className={inputClass()} placeholder="Nama sesuai identitas"/></Field>
+                  <Field label="Nomor WhatsApp" required><input name="telepon" required inputMode="tel" autoComplete="tel" maxLength={20} className={inputClass()} placeholder="08xxxxxxxxxx"/></Field>
+                  <Field label="Alamat lengkap" required><input name="alamat" required minLength={5} maxLength={500} className={inputClass()} placeholder="Dusun, desa, kecamatan"/></Field>
+                  <Field label="Minat bidang" required>
+                    <select name="kegiatan" required defaultValue="" className={inputClass()}>
+                      <option value="" disabled>Pilih bidang</option>
+                      <option value="organisasi">Organisasi &amp; Keanggotaan</option>
+                      <option value="pertanian">Pertanian &amp; Produksi</option>
+                      <option value="pelatihan">Pemberdayaan &amp; Pelatihan</option>
+                      <option value="usaha">Usaha &amp; Kemitraan</option>
+                    </select>
+                  </Field>
+                  <Field label="Pengalaman" required>
+                    <select name="pengalaman" required defaultValue="" className={inputClass()}>
+                      <option value="" disabled>Pilih pengalaman</option>
+                      <option value="baru">Baru mulai</option>
+                      <option value="1-3">1–3 tahun</option>
+                      <option value="4-10">4–10 tahun</option>
+                      <option value="10+">Lebih dari 10 tahun</option>
+                    </select>
+                  </Field>
+                  <Field label="Catatan tambahan"><input name="catatan" maxLength={1000} className={inputClass()} placeholder="Opsional"/></Field>
+                </Grid>
+                <label className="mt-2.5 flex items-start gap-2 text-[11px] leading-relaxed text-muted">
+                  <input name="setuju" type="checkbox" required className="mt-0.5 h-4 w-4 rounded border-line text-primary-700"/>
+                  <span>Saya menyatakan data ini benar dan menyetujui pemrosesan data untuk proses pengajuan keanggotaan.</span>
+                </label>
+                <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden"/>
+                <Footer>Kirim pengajuan</Footer>
+              </form>
+            ) : null}
+
+            {active === "lahan" ? (
+              <form action={createAgriculturePlot}>
+                <Grid>
+                  <Field label="Kode petak" required><input name="plot_code" required minLength={2} maxLength={60} className={inputClass()} placeholder="Mis. PRT-001"/></Field>
+                  <Field label="Nama pemilik/pengelola" required><input name="owner_label" required minLength={2} maxLength={160} className={inputClass()} placeholder="Nama pemilik lahan"/></Field>
+                  <Field label="Dusun"><input name="hamlet" maxLength={120} className={inputClass()} placeholder="Nama dusun"/></Field>
+                  <Field label="Desa" required><input name="village" required minLength={2} maxLength={120} defaultValue="Ngadimulyo" className={inputClass()}/></Field>
+                  <Field label="Komoditas" required><input name="commodity" required minLength={2} maxLength={120} className={inputClass()} placeholder="Kopi, cabai, sayuran…"/></Field>
+                  <Field label="Penggunaan lahan"><input name="land_use" maxLength={120} className={inputClass()} placeholder="Kebun, tegalan, pekarangan…"/></Field>
+                  <Field label="Luas (hektare)" required><input name="area_ha" required type="number" min="0.0001" max="100000" step="0.0001" className={inputClass()} placeholder="0,25"/></Field>
+                  <Field label="Catatan lokasi"><input name="location_note" maxLength={1000} className={inputClass()} placeholder="Patokan atau catatan lokasi"/></Field>
+                </Grid>
+                <Footer>Simpan petak</Footer>
+              </form>
+            ) : null}
+
+            {active === "agenda" ? (
+              <form action={createFieldActivity}>
+                <Grid>
+                  <Field label="Bidang" required>
+                    <select name="field_key" required defaultValue={fields.find((field) => field.canActivity)?.slug ?? ""} className={inputClass()}>
+                      {fields.filter((field) => field.canActivity).map((field) => <option key={field.slug} value={field.slug}>{field.label}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Nama kegiatan" required><input name="title" required minLength={3} maxLength={300} className={inputClass()} placeholder="Nama agenda/kegiatan"/></Field>
+                  <Field label="Tanggal" required><input name="activity_date" required type="date" defaultValue={TODAY} className={inputClass()}/></Field>
+                  <Field label="Penanggung jawab"><input name="responsible_label" maxLength={160} className={inputClass()} placeholder="Nama penanggung jawab"/></Field>
+                  <Field label="Waktu mulai"><input name="start_time" type="time" className={inputClass()}/></Field>
+                  <Field label="Waktu selesai"><input name="end_time" type="time" className={inputClass()}/></Field>
+                  <Field label="Lokasi"><input name="location" maxLength={300} className={inputClass()} placeholder="Lokasi kegiatan"/></Field>
+                  <Field label="Program terkait"><input name="program_id" className={inputClass()} placeholder="ID program (opsional)"/></Field>
+                </Grid>
+                <div className="mt-2.5">
+                  <Field label="Deskripsi"><textarea name="description" maxLength={5000} className={textAreaClass()} placeholder="Tujuan, catatan, atau kebutuhan kegiatan"/></Field>
+                </div>
+                <label className="mt-2.5 flex items-center gap-2 text-[11px] text-muted"><input name="open_to_public" type="checkbox" className="h-4 w-4 rounded border-line text-primary-700"/>Tampilkan pada agenda publik (sesuai kebijakan publikasi)</label>
+                <Footer>Simpan agenda</Footer>
+              </form>
+            ) : null}
+
+            {active === "surat" ? (
+              <form action={registerSecretariatLetter}>
+                <Grid>
+                  <Field label="Jenis surat" required>
+                    <select name="direction" required defaultValue="masuk" className={inputClass()}><option value="masuk">Surat masuk</option><option value="keluar">Surat keluar</option></select>
+                  </Field>
+                  <Field label="Nomor surat resmi"><input name="number" maxLength={100} className={inputClass()} placeholder="Nomor dari pihak penerbit (opsional)"/></Field>
+                  <Field label="Perihal" required><input name="subject" required minLength={3} maxLength={300} className={inputClass()} placeholder="Perihal surat"/></Field>
+                  <Field label="Pengirim/penerima" required><input name="counterpart" required minLength={2} maxLength={200} className={inputClass()} placeholder="Instansi atau nama pihak"/></Field>
+                  <Field label="Penanggung jawab" required><input name="assignee" required minLength={2} maxLength={120} className={inputClass()} placeholder="Nama petugas Sekretariat"/></Field>
+                </Grid>
+                <p className="mt-2.5 text-[10.5px] leading-relaxed text-muted">Nomor registrasi internal dibuat oleh sistem. Nomor surat resmi tidak akan dibuat-buat.</p>
+                <Footer>Registrasikan surat</Footer>
+              </form>
+            ) : null}
+
+            {active === "program" ? (
+              <form action={createFieldProgram}>
+                <Grid>
+                  <Field label="Bidang" required>
+                    <select name="field_key" required defaultValue={fields.find((field) => field.canProgram)?.slug ?? ""} className={inputClass()}>
+                      {fields.filter((field) => field.canProgram).map((field) => <option key={field.slug} value={field.slug}>{field.label}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Nama program" required><input name="title" required minLength={3} maxLength={300} className={inputClass()} placeholder="Nama program kerja"/></Field>
+                  <Field label="Mulai"><input name="period_start" type="date" className={inputClass()}/></Field>
+                  <Field label="Selesai"><input name="period_end" type="date" className={inputClass()}/></Field>
+                  <Field label="Usulan anggaran (Rp)"><input name="budget_request" type="number" min="0" step="1" className={inputClass()} placeholder="Opsional"/></Field>
+                </Grid>
+                <div className="mt-2.5"><Field label="Tujuan program"><textarea name="objective" maxLength={5000} className={textAreaClass()} placeholder="Tujuan, hasil yang diharapkan, dan sasaran"/></Field></div>
+                <Footer>Simpan program</Footer>
+              </form>
+            ) : null}
+
+            {active === "tugas" ? (
+              <form action={createFieldTask}>
+                <Grid>
+                  <Field label="Bidang" required>
+                    <select name="field_key" required defaultValue={fields.find((field) => field.canTask)?.slug ?? ""} className={inputClass()}>
+                      {fields.filter((field) => field.canTask).map((field) => <option key={field.slug} value={field.slug}>{field.label}</option>)}
+                    </select>
+                  </Field>
+                  <Field label="Judul tugas" required><input name="title" required minLength={3} maxLength={300} className={inputClass()} placeholder="Judul pekerjaan"/></Field>
+                  <Field label="Penanggung jawab"><input name="assignee_label" maxLength={160} className={inputClass()} placeholder="Nama pelaksana"/></Field>
+                  <Field label="Tenggat"><input name="due_date" type="date" className={inputClass()}/></Field>
+                  <Field label="Prioritas" required><select name="priority" defaultValue="sedang" className={inputClass()}><option value="tinggi">Tinggi</option><option value="sedang">Sedang</option><option value="rendah">Rendah</option></select></Field>
+                </Grid>
+                <div className="mt-2.5"><Field label="Deskripsi"><textarea name="description" maxLength={5000} className={textAreaClass()} placeholder="Uraian dan keluaran yang diharapkan"/></Field></div>
+                <Footer>Simpan tugas</Footer>
+              </form>
+            ) : null}
+          </section>
+        ) : (
+          <div className="flex min-h-[120px] items-center justify-center">
+            <p className="text-[12px] text-muted">Pilih jenis pencatatan pada kartu di samping.</p>
+          </div>
+        )}
       </div>
     </div>
   );
