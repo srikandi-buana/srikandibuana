@@ -20,6 +20,7 @@ interface IdentityRow {
   scope_kind: "organization" | "unit" | "self";
   unit_name: string | null;
   field_key: string | null;
+  delegated_powers: string[] | null;
 }
 
 const ROLE_LABEL: Record<string, string> = {
@@ -151,7 +152,8 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       assignment.role_key,
       assignment.scope_kind,
       unit.name AS unit_name,
-      field_app.field_key
+      field_app.field_key,
+      delegation.powers AS delegated_powers
     FROM v9.sessions AS session
     CROSS JOIN request_context
     INNER JOIN v9.user_accounts AS account
@@ -179,6 +181,15 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       ORDER BY member.created_at DESC
       LIMIT 1
     ) AS membership ON true
+    LEFT JOIN LATERAL (
+      SELECT COALESCE(array_agg(DISTINCT power), '{}'::text[]) AS powers
+      FROM v9.approval_delegations AS delegation,
+           unnest(delegation.powers) AS power
+      WHERE delegation.delegate_user_id = account.id
+        AND delegation.revoked_at IS NULL
+        AND delegation.valid_from <= now()
+        AND delegation.valid_until > now()
+    ) AS delegation ON true
     WHERE session.token_hash = ${tokenHash}
       AND session.revoked_at IS NULL
       AND session.expires_at > now()
@@ -232,6 +243,13 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
   const roleLabel = ROLE_LABEL[row.role_key] ?? "Pengguna";
   const scope = describeScope(row);
 
+  // Delegasi persetujuan tercatat (Blueprint 7.4): kekuasaan yang
+  // didelegasikan menyatu ke izin konteks aktif, selama rentang waktunya
+  // berlaku. Guard "pengaju ≠ penyetuju" tetap berjalan di SQL tiap aksi.
+  const permissions = permissionsFor(row.role_key, row.field_key);
+  const delegated = (row.delegated_powers ?? []).filter((power) => !permissions.includes(power));
+  permissions.push(...delegated);
+
   return {
     userId: row.user_id,
     organizationId: row.organization_id,
@@ -242,8 +260,9 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
     scope,
     home: homeFor(row.role_key, row.field_key),
     field: row.field_key ?? undefined,
-    permissions: permissionsFor(row.role_key, row.field_key),
-    note: `Hak akses ${roleLabel.toLowerCase()} pada lingkup ${scope.toLowerCase()}.`,
+    permissions,
+    note: `Hak akses ${roleLabel.toLowerCase()} pada lingkup ${scope.toLowerCase()}.` +
+      (delegated.length ? " Termasuk kekuasaan persetujuan atas dasar delegasi tercatat." : ""),
     assignmentId: row.assignment_id,
     contexts,
   };

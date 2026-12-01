@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { FIELDS_BY_SLUG } from "@/config/fields";
+import { Card, CardHeader, Notice } from "@/components/ui";
+import {
+  createApprovalDelegation,
+  revokeApprovalDelegation,
+} from "@/app/actions/approval-delegations";
+import { DELEGATABLE_POWERS } from "@/lib/governance";
 import { PersetujuanClient, type ApprovalQueueData } from "./persetujuan-client";
 
 export const metadata: Metadata = { title: "Persetujuan" };
@@ -43,6 +49,22 @@ interface WorkplanApprovalRow {
   period_end: string;
   creator_name: string | null;
   created_at: string;
+}
+
+interface DelegationRow {
+  id: string;
+  delegator_name: string;
+  delegate_name: string;
+  powers: string[];
+  reason: string;
+  valid_from: string;
+  valid_until: string;
+  revoked: boolean;
+}
+
+interface DelegationAccountRow {
+  id: string;
+  label: string;
 }
 
 function warnSource(area: string, reason: unknown): void {
@@ -183,5 +205,146 @@ export default async function PersetujuanPage() {
   }
 
   await Promise.all(jobs);
-  return <PersetujuanClient data={data} />;
+
+  // Delegasi persetujuan (Blueprint 7.4) — dicatat oleh Admin/Ketua.
+  const canManageDelegations = can(identity, "organization:tasks:write");
+  let delegations: DelegationRow[] = [];
+  let delegationAccounts: DelegationAccountRow[] = [];
+  if (canManageDelegations) {
+    try {
+      const rows = rowsFromResult<DelegationRow>(await sql!`
+        SELECT
+          delegation.id::text AS id,
+          COALESCE(p1.full_name, a1.email) AS delegator_name,
+          COALESCE(p2.full_name, a2.email) AS delegate_name,
+          delegation.powers,
+          delegation.reason,
+          to_char(delegation.valid_from, 'YYYY-MM-DD HH24:MI') AS valid_from,
+          to_char(delegation.valid_until, 'YYYY-MM-DD HH24:MI') AS valid_until,
+          delegation.revoked_at IS NOT NULL AS revoked
+        FROM v9.approval_delegations AS delegation
+        INNER JOIN v9.user_accounts AS a1 ON a1.id = delegation.delegator_user_id
+        INNER JOIN v9.user_accounts AS a2 ON a2.id = delegation.delegate_user_id
+        LEFT JOIN v9.people AS p1 ON p1.id = a1.person_id
+        LEFT JOIN v9.people AS p2 ON p2.id = a2.person_id
+        WHERE delegation.organization_id = ${identity.organizationId}
+        ORDER BY delegation.revoked_at IS NOT NULL, delegation.valid_until DESC
+        LIMIT 50
+      `);
+      delegations = rows;
+      delegationAccounts = rowsFromResult<DelegationAccountRow>(await sql!`
+        SELECT account.id::text AS id,
+          CONCAT(COALESCE(person.full_name, account.email), ' — ', account.email) AS label
+        FROM v9.user_accounts AS account
+        LEFT JOIN v9.people AS person ON person.id = account.person_id
+        WHERE account.status = 'active'
+        ORDER BY label
+        LIMIT 200
+      `);
+    } catch (reason) {
+      warnSource("approval-delegations", reason);
+    }
+  }
+
+  return (
+    <>
+      <PersetujuanClient data={data} />
+      {canManageDelegations ? (
+        <div className="mt-5 space-y-5">
+          <Card>
+            <CardHeader
+              title="Delegasi persetujuan"
+              subtitle="Tercatat, beralasan, dan dibatasi rentang waktu (Blueprint 7.4). Delegasi tidak menghapus aturan pengaju ≠ penyetuju."
+            />
+            {delegations.length ? (
+              <div className="sb-scroll">
+                <table className="sb-table min-w-[720px]">
+                  <thead>
+                    <tr><th>Dari</th><th>Kepada</th><th>Kekuasaan</th><th>Alasan</th><th>Berlaku</th><th>Status</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody>
+                    {delegations.map((row) => (
+                      <tr key={row.id}>
+                        <td className="font-medium text-ink">{row.delegator_name}</td>
+                        <td className="text-ink2">{row.delegate_name}</td>
+                        <td className="text-[10.5px] text-muted">{row.powers.join(", ")}</td>
+                        <td className="text-[10.5px] text-muted">{row.reason}</td>
+                        <td className="whitespace-nowrap text-[10.5px] text-muted">{row.valid_from} – {row.valid_until}</td>
+                        <td>
+                          {row.revoked
+                            ? <span className="rounded-full bg-surface2 px-2 py-0.5 text-[10px] font-semibold text-muted">Dicabut</span>
+                            : <span className="rounded-full bg-[var(--sb-success-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sb-success)]">Berlaku</span>}
+                        </td>
+                        <td>
+                          {!row.revoked ? (
+                            <form action={revokeApprovalDelegation} className="space-y-1">
+                              <input type="hidden" name="delegation_id" value={row.id} />
+                              <input name="reason" required minLength={3} maxLength={500} className="sb-input !h-7 w-[150px] text-[10px]" placeholder="Alasan pencabutan (wajib)" />
+                              <button type="submit" className="sb-btn sb-btn-outline !h-7 !px-2 text-[10px]">Cabut</button>
+                            </form>
+                          ) : null}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="px-4 py-6 text-[11.5px] text-muted">Belum ada delegasi tercatat.</p>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader title="Catat delegasi baru" subtitle="Semua isian wajib; kekuasaan dibatasi daftar persetujuan resmi" />
+            <form action={createApprovalDelegation} className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+              <label className="block text-[11px] font-semibold text-ink2">
+                Dari (pemegang kewenangan)
+                <select name="delegator_user_id" required className="sb-input mt-1 !h-9 text-[11px]">
+                  <option value="">— pilih —</option>
+                  {delegationAccounts.map((account) => (
+                    <option key={account.id} value={account.id}>{account.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-[11px] font-semibold text-ink2">
+                Kepada (penerima delegasi)
+                <select name="delegate_user_id" required className="sb-input mt-1 !h-9 text-[11px]">
+                  <option value="">— pilih —</option>
+                  {delegationAccounts.map((account) => (
+                    <option key={account.id} value={account.id}>{account.label}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-[11px] font-semibold text-ink2">
+                Mulai berlaku
+                <input type="datetime-local" name="valid_from" required className="sb-input mt-1 !h-9 text-[11px]" />
+              </label>
+              <label className="block text-[11px] font-semibold text-ink2">
+                Berakhir
+                <input type="datetime-local" name="valid_until" required className="sb-input mt-1 !h-9 text-[11px]" />
+              </label>
+              <fieldset className="sm:col-span-2">
+                <legend className="text-[11px] font-semibold text-ink2">Kekuasaan yang didelegasikan</legend>
+                <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1.5">
+                  {DELEGATABLE_POWERS.map((power) => (
+                    <label key={power} className="flex items-center gap-1.5 text-[10.5px] text-ink2">
+                      <input type="checkbox" name="powers" value={power} />
+                      {power}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="block text-[11px] font-semibold text-ink2 sm:col-span-2">
+                Alasan delegasi (wajib)
+                <input name="reason" required minLength={3} maxLength={500} className="sb-input mt-1 !h-9 text-[11px]" placeholder="mis. Ketua dinas luar kota pada tanggal …" />
+              </label>
+              <div className="sm:col-span-2">
+                <button type="submit" className="sb-btn sb-btn-primary !h-9 !px-4 text-[11px]">Catat delegasi</button>
+              </div>
+            </form>
+          </Card>
+        </div>
+      ) : null}
+    </>
+  );
 }

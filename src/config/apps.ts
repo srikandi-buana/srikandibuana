@@ -193,6 +193,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
   pengurus: [
     { label: "Dashboard Pengurus", href: "/app/pengurus" },
     { label: "Struktur & Kepengurusan", href: "/app/pengurus/struktur" },
+    { label: "Penugasan Peran (SK)", href: "/app/pengurus/penugasan" },
     { label: "Anggota & Keanggotaan", href: "/app/pengurus/anggota" },
     { label: "Bidang & Tim", href: "/app/pengurus/bidang" },
     { label: "Program & Rencana Kerja", href: "/app/pengurus/program" },
