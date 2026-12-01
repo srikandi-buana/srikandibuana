@@ -259,7 +259,10 @@ export async function updateFieldWorkplan(formData: FormData): Promise<void> {
 }
 
 export async function rejectFieldWorkplan(formData: FormData): Promise<void> {
-  const identity = await requireRoles(['platform_admin', 'organization_admin', 'chair']);
+  // Unified decision authority (Gap G1/G3): the organization-wide approval
+  // power — never the requester (created_by guard below enforces it).
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:team:approve")) redirect("/app");
   const fieldKey = getFieldKey(formData);
   const workplanId = String(formData.get('workplan_id') ?? '').trim();
   const reviewNote = String(formData.get('review_note') ?? '').trim();
@@ -321,11 +324,17 @@ export async function rejectFieldWorkplan(formData: FormData): Promise<void> {
   redirect('/app/pengurus/program?result=workplan-rejected');
 }
 export async function approveFieldWorkplan(formData: FormData): Promise<void> {
-  const identity = await requireRoles(['platform_admin', 'organization_admin', 'chair']);
+  // Unified decision authority (Gap G1/G3) — never the requester.
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:team:approve")) redirect("/app");
   const fieldKey = getFieldKey(formData);
   const workplanId = String(formData.get('workplan_id') ?? '').trim();
+  const reviewNote = String(formData.get('review_note') ?? '').trim();
   if (!FIELDS_BY_SLUG[fieldKey]) redirect('/app/bidang');
-  if (!validUuid(workplanId)) redirect('/app/pengurus/program?result=invalid');
+  // Every approval must carry a reason (Blueprint 7.4 / Matriks Bagian 4).
+  if (!validUuid(workplanId) || reviewNote.length < 3 || reviewNote.length > 1000) {
+    redirect('/app/pengurus/program?result=invalid');
+  }
 
   let approved = false;
   try {
@@ -343,12 +352,14 @@ export async function approveFieldWorkplan(formData: FormData): Promise<void> {
       updated AS (
         UPDATE v9.field_workplans AS workplan
         SET status = 'approved', approved_at = now(), approved_by = ${identity.userId},
+            reviewed_at = now(), reviewed_by = ${identity.userId}, review_note = ${reviewNote},
             updated_by = ${identity.userId}, updated_at = now()
         FROM current_workplan
         WHERE workplan.id = current_workplan.id
           AND current_workplan.created_by IS DISTINCT FROM ${identity.userId}
         RETURNING workplan.id, workplan.organization_id, workplan.field_key,
-          workplan.reference_no, workplan.title, workplan.status, workplan.approved_at
+          workplan.reference_no, workplan.title, workplan.status, workplan.approved_at,
+          workplan.review_note
       ),
       audit AS (
         INSERT INTO v9.audit_events (
@@ -359,7 +370,8 @@ export async function approveFieldWorkplan(formData: FormData): Promise<void> {
           jsonb_build_object('reference_no', current_workplan.reference_no,
             'field_key', current_workplan.field_key, 'title', current_workplan.title, 'status', current_workplan.status),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
-            'title', updated.title, 'status', updated.status, 'approved_at', updated.approved_at)
+            'title', updated.title, 'status', updated.status, 'approved_at', updated.approved_at,
+            'review_note', updated.review_note)
         FROM updated
         INNER JOIN current_workplan ON current_workplan.id = updated.id
         RETURNING id

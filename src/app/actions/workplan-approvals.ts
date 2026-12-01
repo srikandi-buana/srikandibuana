@@ -22,7 +22,8 @@ export async function approveSubmittedWorkplan(formData: FormData): Promise<void
 
   const id = String(formData.get("workplan_id") ?? "").trim();
   const note = String(formData.get("review_note") ?? "").trim();
-  if (!validUuid(id) || note.length > 1000) {
+  // Every approval must carry a reason (Blueprint 7.4 / Matriks Bagian 4).
+  if (!validUuid(id) || note.length < 3 || note.length > 1000) {
     redirect("/app/pengurus/persetujuan?result=workplan-invalid");
   }
 
@@ -36,11 +37,15 @@ export async function approveSubmittedWorkplan(formData: FormData): Promise<void
           status = 'approved',
           approved_by = ${identity.userId},
           approved_at = now(),
+          reviewed_by = ${identity.userId},
+          reviewed_at = now(),
+          review_note = ${note},
           updated_by = ${identity.userId},
           updated_at = now()
         WHERE id = ${id}
           AND organization_id = ${identity.organizationId}
           AND status = 'submitted'
+          AND created_by IS DISTINCT FROM ${identity.userId}
         RETURNING id, organization_id, field_key, reference_no, title, status,
           approved_by, approved_at
       ),

@@ -12,7 +12,7 @@ import {
 } from "@/components/ui";
 import { FIELDS } from "@/config/fields";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
-import { requireIdentity } from "@/lib/session";
+import { can, requireIdentity } from "@/lib/session";
 import { approveFieldWorkplan, rejectFieldWorkplan } from "@/app/actions/field-operations";
 import { formatDateID, formatIDR } from "@/lib/format";
 
@@ -116,7 +116,7 @@ export default async function ProgramPengurusPage({
 } = {}) {
   const search = await searchParams;
   const identity = await requireIdentity("organization:read");
-  const canApproveWorkplans = ["platform_admin", "organization_admin", "chair"].includes(identity.roleKey);
+  const canApproveWorkplans = can(identity, "organization:team:approve");
   let programs: ProgramRow[] = [];
   let indicators: IndicatorRow[] = [];
   let pendingWorkplans: WorkplanReviewRow[] = [];
@@ -308,10 +308,23 @@ export default async function ProgramPengurusPage({
                     </div>
                     {canApproveWorkplans && workplan.created_by !== identity.userId ? (
                       <div className="w-full max-w-[300px] shrink-0 space-y-2">
-                        <form action={approveFieldWorkplan}>
+                        <form action={approveFieldWorkplan} className="space-y-2 rounded-[9px] border border-line bg-paper/60 p-2.5">
                           <input type="hidden" name="field_key" value={workplan.field_key} />
                           <input type="hidden" name="workplan_id" value={workplan.id} />
-                          <button type="submit" className="sb-btn sb-btn-primary !h-9 !w-full !px-3 text-[11px]">Setujui rencana</button>
+                          <label htmlFor={`workplan-approve-note-${workplan.id}`} className="block text-[10.5px] font-semibold text-ink2">
+                            Alasan persetujuan (wajib)
+                          </label>
+                          <textarea
+                            id={`workplan-approve-note-${workplan.id}`}
+                            name="review_note"
+                            required
+                            minLength={3}
+                            maxLength={1000}
+                            rows={2}
+                            className="sb-input !h-auto resize-y py-2 text-[11px]"
+                            placeholder="Jelaskan pertimbangan persetujuan."
+                          />
+                          <button type="submit" className="sb-btn sb-btn-primary !h-8 !w-full !px-3 text-[10.5px]">Setujui rencana</button>
                         </form>
                         <form action={rejectFieldWorkplan} className="space-y-2 rounded-[9px] border border-line bg-paper/60 p-2.5">
                           <input type="hidden" name="field_key" value={workplan.field_key} />

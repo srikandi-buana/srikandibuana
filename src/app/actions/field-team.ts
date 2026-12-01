@@ -170,6 +170,7 @@ export async function approveFieldTeamAssignment(formData: FormData): Promise<vo
           AND assignment.organization_id = ${identity.organizationId}
           AND assignment.field_key = ${fieldKey}
           AND assignment.status = 'proposed'
+          AND assignment.created_by IS DISTINCT FROM ${identity.userId}
           AND application.field_key = assignment.field_key
           AND application.organization_id = assignment.organization_id
           AND application.is_enabled = true

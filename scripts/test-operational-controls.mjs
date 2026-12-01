@@ -70,9 +70,10 @@ try {
   await db.exec("ALTER TABLE v9.audit_events ADD CHECK (action <> 'field.settings.updated') NOT VALID");
   await assert.rejects(save({ ...settings, version: nextVersion, name: 'Must roll back' }));
   assert.equal((await db.query('SELECT name FROM v9.field_applications')).rows[0].name, 'Updated name');
-  // Authorization happens before SQL; ensure new endpoint retains its explicit leadership guard.
+  // Authorization happens before SQL; ensure new endpoint retains its explicit leadership guard
+  // (Matriks 2.4: "Ketua/Admin Organisasi saja" — Gap G1 removes platform_admin).
   const action = read('../src/app/actions/field-settings.ts');
-  assert.match(action, /\["platform_admin", "organization_admin", "chair"\]\.includes\(identity.roleKey\)/);
+  assert.match(action, /\["organization_admin", "chair"\]\.includes\(identity\.roleKey\)/);
   assert.ok(action.indexOf('includes(identity.roleKey)') < action.indexOf('getV9Sql();'));
   console.log('Operational controls PostgreSQL integration: PASS (period lifecycle, date locks, separation, tenant scope, optimistic versions, atomic audit)');
 } finally {
