@@ -36,3 +36,5 @@ CREATE INDEX IF NOT EXISTS approval_delegations_delegate_window_idx
   WHERE revoked_at IS NULL;
 CREATE INDEX IF NOT EXISTS approval_delegations_org_created_idx
   ON v9.approval_delegations (organization_id, created_at DESC);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON v9.approval_delegations TO v9_app;
