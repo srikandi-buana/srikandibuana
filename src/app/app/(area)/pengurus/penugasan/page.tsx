@@ -3,7 +3,7 @@ import { Card, CardHeader, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
-import { createRoleAssignment, endRoleAssignment } from "@/app/actions/management-assignments";
+import { createRoleAssignment, endRoleAssignment, appointOfficer } from "@/app/actions/management-assignments";
 import { ASSIGNMENT_ROLE_KEYS } from "@/lib/governance";
 
 export const metadata: Metadata = { title: "Penugasan Peran (SK)" };
@@ -49,9 +49,23 @@ interface UnitRow {
   name: string;
 }
 
+interface PendingOfficerRow {
+  id: string;
+  email: string;
+  person_name: string;
+  role_key: string | null;
+  sk_nomor: string | null;
+  expires_at: string;
+  email_sent: boolean;
+}
+
 const RESULT_LABEL: Record<string, string> = {
   "assignment-created": "Penugasan berhasil dicatat dan langsung aktif sesuai masa berlakunya.",
   "assignment-ended": "Penugasan diakhiri. Akses terkait otomatis tidak berlaku.",
+  "officer-assigned": "Pengurus berhasil ditambahkan — penugasan langsung aktif mengikuti masa tugas SK.",
+  "officer-invited": "Email aktivasi dikirim ke alamat yang dimasukkan. Setelah yang bersangkutan membuka tautan dan membuat kata sandi, jabatan aktif otomatis sesuai SK.",
+  "officer-email-failed": "Gagal: SMTP tidak mengonfirmasi penerimaan email aktivasi. Undangan dinonaktifkan; ulangi penambahan setelah email siap. Tidak ada klaim email berhasil masuk.",
+  "officer-mail-unconfigured": "Gagal: email otomatis belum dikonfigurasi pada environment server. Tautan tidak dibuat — hubungi pengelola sistem.",
   "sk-required": "Gagal: nomor dan tanggal SK wajib dicatat — tanpa SK tercatat, penugasan tidak boleh diaktifkan (Matriks Bagian 1.4).",
   invalid: "Gagal: isian tidak valid. Periksa kembali formulir.",
   stale: "Gagal: data berubah atau sudah tidak tersedia. Muat ulang halaman.",
@@ -72,11 +86,12 @@ export default async function PenugasanPage({
   let assignments: AssignmentRow[] = [];
   let accounts: AccountRow[] = [];
   let units: UnitRow[] = [];
+  let pendingOfficers: PendingOfficerRow[] = [];
   let unavailable = false;
 
   try {
     const sql = getV9Sql();
-    const [assignmentResult, accountResult, unitResult] = await Promise.all([
+    const [assignmentResult, accountResult, unitResult, pendingResult] = await Promise.all([
       sql`
         SELECT
           assignment.id::text AS id,
@@ -117,10 +132,29 @@ export default async function PenugasanPage({
         WHERE unit.organization_id = ${identity.organizationId} AND unit.is_active = true
         ORDER BY unit.sort_order, unit.name
       `,
+      sql`
+        SELECT
+          invite.id::text AS id,
+          invite.email,
+          person.full_name AS person_name,
+          invite.pending_assignment->>'role_key' AS role_key,
+          invite.pending_assignment->>'sk_nomor' AS sk_nomor,
+          to_char(invite.expires_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS expires_at,
+          (invite.smtp_accepted_at IS NOT NULL) AS email_sent
+        FROM v9.member_portal_invitations AS invite
+        JOIN v9.memberships AS membership ON membership.id = invite.membership_id
+        JOIN v9.people AS person ON person.id = membership.person_id
+        WHERE invite.organization_id = ${identity.organizationId}
+          AND invite.pending_assignment IS NOT NULL
+          AND invite.consumed_at IS NULL AND invite.revoked_at IS NULL
+        ORDER BY invite.created_at DESC
+        LIMIT 50
+      `,
     ]);
     assignments = rowsFromResult<AssignmentRow>(assignmentResult);
     accounts = rowsFromResult<AccountRow>(accountResult);
     units = rowsFromResult<UnitRow>(unitResult);
+    pendingOfficers = rowsFromResult<PendingOfficerRow>(pendingResult);
   } catch (reason) {
     const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
     console.warn("[penugasan-page] Source unavailable", errorType);
@@ -195,6 +229,90 @@ export default async function PenugasanPage({
       </Card>
 
       {canManage ? (
+        <>
+        <Card>
+          <CardHeader
+            title="Tambah pengurus (ketua, sekretaris, dan lainnya)"
+            subtitle="Masukkan nama + email + isian SK. Sudah berakun → penugasan langsung aktif; belum → email aktivasi 48 jam dikirim dan jabatan aktif otomatis setelah yang bersangkutan membuat kata sandi."
+          />
+          <form action={appointOfficer} className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
+            <label className="block text-[11px] font-semibold text-ink2">
+              Nama lengkap (wajib)
+              <input name="nama" required minLength={3} maxLength={160} className="sb-input mt-1 !h-9 text-[11px]" placeholder="Sesuai identitas" />
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Email (wajib)
+              <input name="email" required type="email" maxLength={254} className="sb-input mt-1 !h-9 text-[11px]" placeholder="nama@email.com" />
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Nomor WhatsApp
+              <input name="telepon" maxLength={20} className="sb-input mt-1 !h-9 text-[11px]" placeholder="Opsional — untuk pencocokan data" />
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Jabatan (role)
+              <select name="role_key" required className="sb-input mt-1 !h-9 text-[11px]">
+                {ASSIGNMENT_ROLE_KEYS.map((key) => (
+                  <option key={key} value={key}>{ROLE_LABEL[key] ?? key}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Lingkup data
+              <select name="scope_kind" required className="sb-input mt-1 !h-9 text-[11px]">
+                <option value="organization">Organisasi</option>
+                <option value="unit">Unit/Bidang</option>
+                <option value="self">Data pribadi</option>
+              </select>
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Unit/Bidang (bila lingkup unit)
+              <select name="scope_unit_id" className="sb-input mt-1 !h-9 text-[11px]">
+                <option value="">—</option>
+                {units.map((unit) => (
+                  <option key={unit.id} value={unit.id}>{unit.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Masa tugas mulai (wajib)
+              <input type="date" name="valid_from" required className="sb-input mt-1 !h-9 text-[11px]" />
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Masa tugas berakhir
+              <input type="date" name="valid_until" className="sb-input mt-1 !h-9 text-[11px]" />
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Nomor SK (wajib)
+              <input name="sk_nomor" required minLength={3} maxLength={100} className="sb-input mt-1 !h-9 text-[11px]" placeholder="mis. 01/SK-KWT/I/2027" />
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Tanggal SK (wajib)
+              <input type="date" name="sk_tanggal" required className="sb-input mt-1 !h-9 text-[11px]" />
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2 sm:col-span-2">
+              Catatan
+              <input name="catatan" maxLength={1000} className="sb-input mt-1 !h-9 text-[11px]" placeholder="Opsional — kewenangan khusus dsb." />
+            </label>
+            <div className="sm:col-span-2">
+              <button type="submit" className="sb-btn sb-btn-primary !h-9 !px-4 text-[11px]">Tambah pengurus</button>
+            </div>
+          </form>
+          {pendingOfficers.length ? (
+            <div className="border-t border-line px-4 py-4">
+              <h3 className="text-[12px] font-semibold text-ink2">Menunggu aktivasi akun</h3>
+              <p className="mt-1 text-[11px] text-muted">Tautan aktivasi berlaku 48 jam. Jabatan beserta isian SK aktif otomatis saat yang bersangkutan membuka tautan dan membuat kata sandi sendiri.</p>
+              <ul className="mt-2.5 space-y-2">
+                {pendingOfficers.map((row) => (
+                  <li key={row.id} className="rounded-[11px] border border-line bg-paper px-3 py-2 text-[11px]">
+                    <span className="font-semibold text-ink">{row.person_name}</span>
+                    <span className="text-muted"> — {row.email} · {ROLE_LABEL[row.role_key ?? ""] ?? row.role_key} · SK {row.sk_nomor ?? "—"}</span>
+                    <div className="mt-0.5 text-[10.5px] text-muted2">Tautan s.d. {row.expires_at} WIB · {row.email_sent ? "diterima SMTP (belum terbukti masuk kotak)" : "belum ada konfirmasi SMTP"}</div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </Card>
         <Card>
           <CardHeader
             title="Catat penugasan baru"
@@ -260,10 +378,11 @@ export default async function PenugasanPage({
             </div>
           </form>
         </Card>
+        </>
       ) : null}
 
       {search?.result ? (
-        <Notice tone={search.result.includes("created") || search.result.includes("ended") ? "success" : "warning"} title="Hasil penyimpanan">
+        <Notice tone={search.result.includes("created") || search.result.includes("ended") || search.result.includes("assigned") || search.result.includes("invited") ? "success" : "warning"} title="Hasil penyimpanan">
           {RESULT_LABEL[search.result] ?? "Proses selesai."}
         </Notice>
       ) : null}

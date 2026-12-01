@@ -113,6 +113,23 @@ else ok('halaman verifikasi mempropagasi verifikasi ke people');
 if (verifyPage.includes('/publik/pendaftaran')) fail('tautan lama /publik/pendaftaran wajib diganti /gabung');
 else ok('tautan halaman verifikasi mengarah ke /gabung');
 
+// 10. Tambah pengurus via email + SK: undangan membawa payload penugasan, aktif otomatis.
+const migration54 = read('db/migrations/0054_member_pending_assignment.sql');
+if (!migration54.includes('pending_assignment')) fail('migrasi 0054 wajib memuat pending_assignment');
+else ok('migrasi 0054 memuat payload penugasan pada undangan');
+if (!migration54.includes('GRANT') || !migration54.includes('TO v9_app') || !migration54.includes('schema_migrations')) fail('migrasi 0054 wajib GRANT v9_app + mencatat schema_migrations');
+else ok('migrasi 0054: GRANT v9_app + schema_migrations');
+const mgmtAll = read('src/app/actions/management-assignments.ts');
+if (!mgmtAll.includes('appointOfficer')) fail('aksi appointOfficer (tambah pengurus via email) wajib ada');
+else ok('aksi appointOfficer tersedia (tambah pengurus via email)');
+if (!mgmtAll.includes('pending_assignment') || !mgmtAll.includes('sendMemberActivationEmail')) fail('appointOfficer wajib membawa payload penugasan + mengirim email aktivasi');
+else ok('appointOfficer membawa payload penugasan + email aktivasi');
+if (!onboarding.includes('pending_assignment') || !onboarding.includes('officer_invitation')) fail('aktivasi akun wajib mematerialisasi penugasan dari payload undangan');
+else ok('aktivasi akun mematerialisasi penugasan SK dari undangan');
+const penugasanPage = read('src/app/app/(area)/pengurus/penugasan/page.tsx');
+if (!penugasanPage.includes('Tambah pengurus') || !penugasanPage.includes('Menunggu aktivasi')) fail('halaman penugasan wajib memuat form tambah pengurus + status menunggu aktivasi');
+else ok('halaman penugasan: form tambah pengurus + status menunggu aktivasi');
+
 if (process.exitCode) {
   console.error('verify-member-flow-contract: FAIL');
 } else {

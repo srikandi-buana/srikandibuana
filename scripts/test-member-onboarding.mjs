@@ -37,6 +37,7 @@ try {
  await db.exec(read('../db/migrations/0047_member_invitation_email_delivery.sql'));
  await db.exec(read('../db/migrations/0052_membership_interest_email.sql'));
  await db.exec(read('../db/migrations/0053_people_email_verification.sql'));
+ await db.exec(read('../db/migrations/0054_member_pending_assignment.sql'));
  org=(await db.query("SELECT id FROM v9.organizations WHERE slug='srikandi-buana'")).rows[0].id;
  other=(await db.query("INSERT INTO v9.organizations(slug,legal_name,short_name) VALUES('other','Other','Other') RETURNING id")).rows[0].id;
  user=(await db.query("INSERT INTO v9.user_accounts(email,password_hash,status) VALUES('staff@example.test',$1,'active') RETURNING id",[passwordHash])).rows[0].id;
@@ -57,6 +58,14 @@ try {
  const account=(await db.query('SELECT * FROM v9.user_accounts WHERE person_id=$1',[m.person])).rows[0];
  assert.equal(account.email,m.email);assert.equal(account.status,'active');assert.ok(account.email_verified_at);assert.equal(account.must_change_password,false);assert.equal(account.password_hash,passwordHash);
  const roles=(await db.query('SELECT role_key,scope_kind FROM v9.role_assignments WHERE user_id=$1',[account.id])).rows;assert.deepEqual(roles,[{role_key:'member',scope_kind:'self'}]);
+ // Penambahan pengurus via email: payload penugasan + SK pada undangan → aktif otomatis saat aktivasi.
+ const officer=await member(),officerToken=randomBytes(32).toString('hex');
+ await invite(officer,officerToken);
+ await db.query("UPDATE v9.member_portal_invitations SET pending_assignment=jsonb_build_object('role_key','chair','scope_kind','organization','valid_from','2026-01-01','valid_until','2027-12-31','sk_nomor','01/SK-KWT/I/2026','sk_tanggal','2026-01-01') WHERE membership_id=$1 AND consumed_at IS NULL AND revoked_at IS NULL",[officer.id]);
+ assert.equal((await activate(officerToken)).rows.length,1,'Officer activation succeeds');
+ const officerAccount=(await db.query('SELECT id FROM v9.user_accounts WHERE person_id=$1',[officer.person])).rows[0].id;
+ const officerRoles=(await db.query("SELECT role_key,scope_kind,conditions->>'sk_nomor' AS sk FROM v9.role_assignments WHERE user_id=$1 ORDER BY role_key",[officerAccount])).rows;
+ assert.deepEqual(officerRoles,[{role_key:'chair',scope_kind:'organization',sk:'01/SK-KWT/I/2026'},{role_key:'member',scope_kind:'self',sk:null}],'SK role materialized with SK conditions at activation');
  assert.equal((await invite(m,randomBytes(32).toString('hex'))).rows.length,0,'Cannot overwrite an existing account');
  const expiry=await member(),expired=randomBytes(32).toString('hex');await invite(expiry,expired);
  await db.query("UPDATE v9.member_portal_invitations SET created_at=now()-interval '3 days',expires_at=now()-interval '1 day' WHERE membership_id=$1",[expiry.id]);
