@@ -325,7 +325,7 @@ export async function moderateMemberCommunityTopic(formData: FormData): Promise<
           'member_community_topic.' || updated.status,
           'member_community_topic', updated.id::text,
           jsonb_build_object('status', before_row.status, 'title', before_row.title),
-          jsonb_build_object('status', updated.status, 'title', updated.title, 'moderation_note', ${note})
+          jsonb_build_object('status', updated.status, 'title', updated.title, 'moderation_note', ${note}::text)
         FROM updated
         INNER JOIN before_row ON before_row.id = updated.id
         RETURNING id
@@ -391,7 +391,7 @@ export async function moderateMemberCommunityReply(formData: FormData): Promise<
           'member_community_reply.' || updated.status,
           'member_community_reply', updated.id::text,
           jsonb_build_object('status', before_row.status, 'topic_id', before_row.topic_id),
-          jsonb_build_object('status', updated.status, 'topic_id', updated.topic_id, 'moderation_note', ${note})
+          jsonb_build_object('status', updated.status, 'topic_id', updated.topic_id, 'moderation_note', ${note}::text)
         FROM updated
         INNER JOIN before_row ON before_row.id = updated.id
         RETURNING id
@@ -454,7 +454,7 @@ export async function resolveMemberCommunityReport(formData: FormData): Promise<
           'member_community_report.' || updated.status,
           'member_community_report', updated.id::text,
           jsonb_build_object('status', before_row.status, 'reason', before_row.reason),
-          jsonb_build_object('status', updated.status, 'reason', updated.reason, 'review_note', ${note})
+          jsonb_build_object('status', updated.status, 'reason', updated.reason, 'review_note', ${note}::text)
         FROM updated
         INNER JOIN before_row ON before_row.id = updated.id
         RETURNING id

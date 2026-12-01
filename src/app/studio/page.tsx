@@ -13,9 +13,9 @@ const BUILDERS = [
   {
     name: "Website Studio",
     href: "/studio/website",
-    description: "Editor identitas, Hero, banner, fitur publik, navigasi, footer, dan kebijakan sudah tersimpan. CMS halaman dan revisi konten masih disiapkan.",
-    status: "Editor aktif",
-    comingSoon: "CMS halaman & revisi",
+    description: "Editor identitas, Hero, banner, fitur publik, navigasi, footer, kebijakan, CMS halaman & revisi konten sudah tersedia.",
+    status: "CMS aktif",
+    comingSoon: "",
     icon: <Blocks size={16} />,
   },
   {
