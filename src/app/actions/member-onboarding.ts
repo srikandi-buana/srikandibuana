@@ -158,7 +158,7 @@ export async function activateMemberPortal(_previous: MemberInvitationState, for
     const passwordHash = await hashPassword(password);
     const result = await sql`
       WITH invitation AS MATERIALIZED (
-        SELECT invite.id,invite.email,invite.organization_id,invite.delivery_method,member.person_id
+        SELECT invite.id,invite.email,invite.organization_id,invite.delivery_method,invite.pending_assignment,member.person_id
         FROM v9.member_portal_invitations AS invite
         JOIN v9.memberships AS member ON member.id = invite.membership_id AND member.organization_id = invite.organization_id
         JOIN v9.people AS person ON person.id = member.person_id
@@ -178,6 +178,44 @@ export async function activateMemberPortal(_previous: MemberInvitationState, for
       ), assignment AS (
         INSERT INTO v9.role_assignments(organization_id,user_id,role_key,scope_kind)
         SELECT invitation.organization_id,account.id,'member','self' FROM invitation CROSS JOIN account RETURNING id
+      ), officer_assignment AS (
+        INSERT INTO v9.role_assignments (
+          organization_id, user_id, role_key, scope_kind, scope_unit_id,
+          conditions, is_active, valid_from, valid_until
+        )
+        SELECT
+          invitation.organization_id, account.id,
+          invitation.pending_assignment->>'role_key',
+          invitation.pending_assignment->>'scope_kind',
+          NULLIF(invitation.pending_assignment->>'scope_unit_id','')::uuid,
+          jsonb_build_object(
+            'sk_nomor', invitation.pending_assignment->>'sk_nomor',
+            'sk_tanggal', invitation.pending_assignment->>'sk_tanggal',
+            'catatan', invitation.pending_assignment->>'catatan',
+            'appointed_via', 'officer_invitation'
+          ),
+          true,
+          (invitation.pending_assignment->>'valid_from')::date,
+          NULLIF(invitation.pending_assignment->>'valid_until','')::date
+        FROM invitation CROSS JOIN account
+        WHERE invitation.pending_assignment IS NOT NULL
+          AND invitation.pending_assignment ? 'role_key'
+          AND invitation.pending_assignment->>'valid_from' IS NOT NULL
+          AND invitation.pending_assignment->>'sk_nomor' IS NOT NULL
+        RETURNING id
+      ), officer_audit AS (
+        INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
+        SELECT invitation.organization_id,account.id,'role_assignment.created','role_assignment',officer_assignment.id::text,
+          jsonb_build_object(
+            'user_id',account.id,
+            'role_key',invitation.pending_assignment->>'role_key',
+            'sk_nomor',invitation.pending_assignment->>'sk_nomor',
+            'sk_tanggal',invitation.pending_assignment->>'sk_tanggal',
+            'appointed_via','officer_invitation',
+            'invitation_id',invitation.id
+          )
+        FROM invitation CROSS JOIN account CROSS JOIN officer_assignment
+        RETURNING id
       ), consumed AS (
         UPDATE v9.member_portal_invitations AS invite SET consumed_at = now()
         FROM invitation,assignment WHERE invite.id = invitation.id RETURNING invite.id
