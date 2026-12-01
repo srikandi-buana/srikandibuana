@@ -11,7 +11,10 @@ import { FIELDS_BY_SLUG } from "@/config/fields";
 import { AppIcon, FieldMark } from "@/components/brand";
 import { AppBanner } from "@/components/dash-kit";
 import { APP_IDENTITY } from "@/config/app-identity";
-import { Badge, Card, CardHeader, StatCard, StatusBadge, Notice, ComingSoonBadge } from "@/components/ui";
+import { Badge, Card, CardHeader, StatusBadge, Notice, ComingSoonBadge } from "@/components/ui";
+import { DashboardAudience } from "@/components/dashboard-audience";
+import { dashboardFor } from "@/lib/dashboard-spec";
+import { fetchAudienceWidgets } from "@/lib/dashboard-data";
 import { formatDateID } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Beranda Aplikasi" };
@@ -327,10 +330,11 @@ export default async function AppHome() {
     ? "/app/bidang/" + fieldScope + "/program"
     : "/app/pengurus/program";
 
+  // Dashboard 9.12: angka ringkas TANPA metadata dekoratif dihapus; ringkasan
+  // angka kini tampil pada DashboardAudience dengan sumber/definisi/izin.
+  const dashSpec = dashboardFor(identity.roleKey);
+  const audienceWidgets = await fetchAudienceWidgets(identity, dashSpec);
   const facts = [
-    ...(taskScope && !tasksUnavailable ? [activeTaskCount + " tugas terbuka"] : []),
-    ...(canReadAnyApprovals && !approvalsUnavailable ? [pendingApprovalCount + " persetujuan menunggu"] : []),
-    ...(canReadPrograms && !programsUnavailable && programs ? [Number(programs.active_count) + " program aktif"] : []),
     (accessibleAppCount + accessibleFields.length) + " aplikasi dapat diakses",
   ];
 
@@ -355,52 +359,7 @@ export default async function AppHome() {
 
       {!launcherLayout.available ? <div className="mb-4"><Notice tone="warning" title="Susunan bawaan dipakai sementara">Pengaturan layout belum dapat dimuat. Ini tidak mengubah hak akses; sumber data tiap widget tetap diperiksa secara terpisah.</Notice></div> : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {taskScope ? (
-          <StatCard
-            label="Tugas terbuka"
-            value={tasksUnavailable ? "—" : String(activeTaskCount)}
-            note={tasksUnavailable ? "Sumber data belum tersedia" : String(overdueTaskCount) + " terlambat"}
-            tone="warning"
-            href={taskHref}
-          />
-        ) : null}
-        {canReadAnyApprovals ? (
-          <StatCard
-            label="Persetujuan menunggu"
-            value={approvalsUnavailable ? "—" : String(pendingApprovalCount)}
-            note={approvalsUnavailable ? "Antrean belum dapat dimuat" : "Antrean sesuai hak akses"}
-            tone="accent"
-            href="/app/pengurus/persetujuan"
-          />
-        ) : null}
-        {canReadPrograms ? (
-          <StatCard
-            label="Program berjalan"
-            value={programsUnavailable ? "—" : String(programs?.active_count ?? 0)}
-            note={programsUnavailable ? "Sumber data belum tersedia" : String(programs?.total_count ?? 0) + " program tercatat"}
-            tone="success"
-            href={programHref}
-          />
-        ) : null}
-        {agendaScope ? (
-          <StatCard
-            label="Agenda mendatang"
-            value={agendaUnavailable ? "—" : String(agenda.length)}
-            note={agendaUnavailable ? "Sumber data belum tersedia" : "Agenda sesuai lingkup akses"}
-            tone="info"
-            href={agendaHref}
-          />
-        ) : null}
-        {!taskScope && !canReadAnyApprovals && !canReadPrograms && !agendaScope ? (
-          <StatCard
-            label="Aplikasi tersedia"
-            value={String(accessibleAppCount + accessibleFields.length)}
-            note="Akses mengikuti peran dan lingkup akun"
-            tone="success"
-          />
-        ) : null}
-      </div>
+      <DashboardAudience spec={dashSpec} widgets={audienceWidgets} scopeNote={dashSpec.scopeNote} />
 
       <LauncherWidgetGrid settings={launcherLayout.settings} widgets={{
         directory: (<Card>
