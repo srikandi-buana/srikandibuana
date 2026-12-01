@@ -1,7 +1,7 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
 import postgres from "postgres";
-import { CONNECT_ERROR_CODES, isConnectionError, shouldRetryQuery } from "@/lib/db-errors";
+import { CONNECT_ERROR_CODES, shouldRetryQuery } from "@/lib/db-errors";
 
 type V9Sql = ReturnType<typeof neon>;
 
@@ -138,20 +138,17 @@ function createTcpSql(connectionString: string): V9Sql {
       try {
         return await Promise.race([execute(), guard]);
       } catch (error) {
-        // Kueri baca yang gagal karena soket koneksi mati (mis. write
-        // CONNECTION_DESTROYED dari Supavisor) aman diulang — baca idempoten
-        // dan kueri tersebut tidak pernah terkirim ke server. Kueri tulis
-        // tidak pernah diulang otomatis (risiko ganda); soket mati tetap
-        // dibuang agar panggilan berikutnya mulai bersih.
+        // Kueri baca yang gagal karena soket koneksi mati/timeout aman diulang
+        // — baca idempoten. JANGAN recycle di sini: mematikan pool akan
+        // membunuh kueri saudara yang sedang antre pada soket yang sama
+        // (badai retry, penyebab "sumber tidak tersedia" masal). postgres.js
+        // membuang soket matinya sendiri; retry cukup memakai soket berikutnya.
+        // Kueri tulis tidak pernah diulang otomatis (risiko ganda).
         if (attempt < RETRY_DELAYS_MS.length - 1 && shouldRetryQuery(error, queryText)) {
-          recycle();
           if (RETRY_DELAYS_MS[attempt + 1] > 0) {
             await new Promise((resolve) => setTimeout(resolve, RETRY_DELAYS_MS[attempt + 1]));
           }
           continue;
-        }
-        if (isConnectionError(error)) {
-          recycle();
         }
         throw error;
       } finally {
