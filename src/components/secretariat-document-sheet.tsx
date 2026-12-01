@@ -2,10 +2,20 @@ import type { GeneratedDocumentContent } from "@/lib/secretariat-templates";
 import { documentFields, documentOrganization } from "@/lib/document-presentation";
 import { formatDateID } from "@/lib/format";
 
-export function SecretariatDocumentSheet({ content: generated, number, date, reference, revision, draft, endorsement }: {
+export interface DocumentSheetChainEntry {
+  role: "chair" | "secretary";
+  roleLabel: string;
+  stageLabel: string;
+  name: string;
+  signedAt: string;
+  id: string;
+}
+
+export function SecretariatDocumentSheet({ content: generated, number, date, reference, revision, draft, signatories, endorsement }: {
   content: GeneratedDocumentContent; number: string | null; date: string;
   reference: string; revision: number; draft: boolean;
-  endorsement?: { name: string; role: string; signedAt: string; id: string; qr: string; url: string; hash: string };
+  signatories?: { compiler: string | null; approver: string | null };
+  endorsement?: { qr: string; url: string; hash: string; chain: DocumentSheetChainEntry[] };
 }) {
   const organization = documentOrganization(generated.organization);
   const fields = documentFields(generated);
@@ -17,17 +27,43 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
   // Brand only the matching organization snapshot, never another tenant's invitation.
   const brandedInvitation = code === 'TPL-UND' && [organization.shortName, organization.legalName].some(name =>
     ['srikandi buana', 'kelompok wanita tani srikandi buana'].includes((name || '').trim().replace(/\s+/g, ' ').toLowerCase()));
-  const signName = value('penandatangan') || value('penyusun');
-  const signRole = value('jabatan_penandatangan') || value('jabatan_penyusun');
   const paragraph = (text: string) => <p className="doc-prose">{text}</p>;
   const eventTable = (rows: Array<[string, string]>) => <dl className="doc-facts">{rows.filter(([, text]) => text).map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>;
-  const signatures = endorsement ? [[endorsement.role, endorsement.name]] : code === 'TPL-NOT'
-    ? [['Notulis', value('notulis')], ['Pimpinan rapat', value('pimpinan_rapat')]]
-    : [[signRole || 'Penandatangan / penyusun', signName]];
+  const stamp = (text: string) => /^\d{4}-\d{2}-\d{2}/.test(text)
+    ? `${dateLabel(text.slice(0, 10))} ${new Date(text).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).replace('.', ':')} WIB`
+    : text;
+  // Nama pejabat otomatis dari akun yang perannya diatur di Struktur organisasi → Peran akun.
+  const compilerName = signatories?.compiler || '';
+  const approverName = signatories?.approver || '';
+  const chainEntry = (role: 'chair' | 'secretary') => endorsement?.chain.find(entry => entry.role === role);
+  const compilerMark = chainEntry('secretary');
+  const approverMark = chainEntry('chair');
+  const signBlock = (caption: string, roleLabel: string, name: string, mark?: DocumentSheetChainEntry) => (
+    <div className="doc-signature">
+      {code === 'TPL-SK' && caption === 'Penanggung Jawab,' ? <p>Ditetapkan di {value('ditetapkan_di') || 'Belum diisi'}</p> : null}
+      {!letter || code === 'TPL-SK' ? <p>{dateLabel(date)}</p> : null}
+      <p>{caption}</p>
+      <p>{roleLabel}</p>
+      {mark ? (
+        <div className="doc-digital-mark" aria-label={`Tanda tangan digital ${mark.name}`}>
+          <strong>{mark.name}</strong>
+          <span>Ditandatangani secara digital</span>
+          <span>{stamp(mark.signedAt)}</span>
+        </div>
+      ) : (
+        <>
+          <div className="doc-signature-space" aria-label="Ruang tanda tangan digital" />
+          <p className="doc-sign-name">{name || 'Nama belum ditetapkan'}</p>
+        </>
+      )}
+      {!mark && name ? <p className="doc-sign-role-label">{roleLabel} — otomatis dari Peran akun</p> : null}
+    </div>
+  );
   return <article id="sb-generated-document-print" className="doc-sheet">
     {draft ? <p className="doc-draft">DRAF — BELUM DISAHKAN</p> : null}
-    <header className={`doc-letterhead${brandedInvitation ? ' doc-letterhead-branded' : ''}`}>
-      {brandedInvitation ? <img className="doc-brand-logo" src="/brand/mark.png" width={80} height={80} alt="Logo Srikandi Buana" /> : null}
+    <header className={`doc-letterhead${brandedInvitation ? ' doc-letterhead-branded-accent' : ''}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="doc-logo-full" src="/brand/logo-srikandi-buana.png" width={1200} height={430} alt="Logo Srikandi Buana" />
       <div className="doc-letterhead-identity">
         <p className="doc-kicker">Kelompok Wanita Tani</p>
         <h1>{organization.shortName || organization.legalName || 'Identitas organisasi belum tersedia'}</h1>
@@ -35,7 +71,6 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
         {brandedInvitation ? <p className="doc-brand-tagline">Perempuan tani. Penggerak kemandirian.</p> : null}
         {organization.address ? <p className="doc-address">{organization.address}</p> : null}
       </div>
-      {brandedInvitation ? <span aria-hidden="true" className="doc-brand-balance" /> : null}
     </header>
     {letter ? <>
       <p className="doc-date">{dateLabel(date)}</p>
@@ -75,27 +110,27 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
         </section>;
       })}
     </div>
-    {endorsement ? <footer className="doc-endorsement">
+    {/* Ruang tanda tangan digital ganda: Penyusun (Sekretaris) di kiri, Penanggung Jawab (Ketua) di kanan. */}
+    <footer className="doc-signatures">
+      {signBlock('Penyusun,', 'Sekretaris', compilerName, compilerMark)}
+      {signBlock('Penanggung Jawab,', 'Ketua', approverName, approverMark)}
+    </footer>
+    {endorsement ? <div className="doc-endorsement">
       {/* QR is generated locally, not fetched from a third-party service. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={endorsement.qr} width={112} height={112} alt="QR verifikasi pengesahan surat" />
       <div className="doc-endorsement-details">
-        <p>Disahkan melalui akun organisasi oleh {endorsement.role}</p>
-        <p className="doc-signer">{endorsement.name}</p>
-        <p>{new Date(endorsement.signedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB · ID: {endorsement.id}</p>
+        <p>Disusun melalui akun organisasi oleh Penyusun — Sekretaris; disahkan oleh Penanggung Jawab — Ketua.</p>
+        {endorsement.chain.map(entry => <p key={entry.id}>
+          <span className="doc-signer">{entry.name}</span> — {entry.roleLabel} ({entry.stageLabel}) · {stamp(entry.signedAt)} · ID: {entry.id}
+        </p>)}
         <p>Verifikasi: <a href={endorsement.url}>{endorsement.url}</a></p>
         <p>SHA-256 revisi sumber: {endorsement.hash}</p>
+        <p>Dokumen ini diterbitkan sebagai tanggapan resmi Sekretariat Srikandi Buana atas pengajuan anggota: disusun oleh Sekretaris dan disahkan oleh Ketua. Pindai QR untuk memastikan keaslian dokumen ini.</p>
         <p>Bukan tanda tangan elektronik tersertifikasi atau bukti penerimaan surat.</p>
       </div>
-    </footer> : <footer className="doc-signatures">
-      {signatures.map(([role, name], index) => <div className="doc-signature" key={index}>
-        {code === 'TPL-SK' ? <p>Ditetapkan di {value('ditetapkan_di') || 'Belum diisi'}</p> : null}
-        {!letter || code === 'TPL-SK' ? <p>{dateLabel(date)}</p> : null}
-        <p>{role}</p><div className="doc-signature-space" aria-label="Ruang tanda tangan manual" />
-        <p className="doc-signer">{name || 'Nama belum diisi'}</p>
-      </div>)}
-    </footer>}
-    <p className="doc-trace" style={endorsement ? { marginTop: "4mm" } : undefined}>{reference} · Revisi {revision} · {draft ? 'Draf untuk pemeriksaan' : 'Status register: final'} · {endorsement ? 'Pengesahan QR terikat revisi ini.' : 'Ruang tanda tangan bukan tanda tangan elektronik.'}
+    </div> : null}
+    <p className="doc-trace" style={endorsement ? { marginTop: "4mm" } : undefined}>{reference} · Revisi {revision} · {draft ? 'Draf untuk pemeriksaan' : 'Status register: final'} · {endorsement ? 'Pengesahan QR terikat revisi ini.' : 'Dokumen sah setelah ditandatangani digital oleh Sekretaris (Penyusun) dan Ketua (Penanggung Jawab).'}
       {generated.source ? <span> · {generated.source.kind === "field_activity" ? "Kegiatan bidang" : generated.source.kind === "field_program" ? "Program bidang" : "Sumber operasional"}: {generated.source.reference || "Referensi internal"}</span> : null}
     </p>
   </article>;

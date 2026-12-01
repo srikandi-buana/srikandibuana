@@ -2,14 +2,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileEdit, LockKeyhole } from "lucide-react";
 import { Badge, Card, Notice } from "@/components/ui";
-import { SecretariatDocumentSheet } from "@/components/secretariat-document-sheet";
+import { SecretariatDocumentSheet, type DocumentSheetChainEntry } from "@/components/secretariat-document-sheet";
 import { DocumentPrintButton, EndorseDocumentButton } from "@/components/secretariat-document-print-actions";
 import { endorseSecretariatDocument } from "@/app/actions/document-endorsements";
-import { canEndorseDocument, ENDORSEMENT_ROLE_LABELS } from "@/lib/document-endorsement-policy";
-import { getDocumentEndorsement, documentEndorsementQr, documentVerificationUrl } from "@/lib/document-endorsements";
+import {
+  getActiveSigningRoles,
+  getDocumentEndorsementChain,
+  getDocumentSignatories,
+  documentEndorsementQr,
+  documentVerificationUrl,
+  type DocumentEndorsementChainEntry,
+} from "@/lib/document-endorsements";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
-import { formatDateID } from "@/lib/format";
 import type { GeneratedDocumentContent } from "@/lib/secretariat-templates";
 
 export const metadata = { title: "Dokumen Hasil Generator" };
@@ -92,30 +97,53 @@ export default async function SecretariatGeneratedDocumentPage({
 
   const generated = document.content_json;
   const canWrite = can(identity, "secretariat:documents:write");
-  const maySign = document.visibility !== "publik" && canEndorseDocument(identity.roleKey, document.template_code, "routine");
+  // Nama pejabat & wewenang menandatangani dari akun yang perannya diatur di
+  // Struktur organisasi → Peran akun. Izin administratif tidak memberi wewenang ini.
+  const [signatories, activeSigningRoles] = await Promise.all([
+    getDocumentSignatories(identity.organizationId),
+    getActiveSigningRoles(identity.organizationId, identity.userId),
+  ]);
+  const letterKind = ["TPL-UND", "TPL-KEL"].includes(document.template_code) ? "routine" : "strategic";
+  const toSheetEntry = (entry: DocumentEndorsementChainEntry): DocumentSheetChainEntry => ({
+    role: entry.signer_role,
+    roleLabel: entry.signer_role_label,
+    stageLabel: entry.stage_label,
+    name: entry.signer_name,
+    signedAt: entry.signed_at,
+    id: entry.id,
+  });
   let endorsement;
   let endorsementUnavailable = false;
   let verificationOrigin = "";
+  let compilerEntry: DocumentEndorsementChainEntry | undefined;
+  let approverEntry: DocumentEndorsementChainEntry | undefined;
   try {
     verificationOrigin = new URL(documentVerificationUrl("0".repeat(64))).origin;
-    const receipts = rowsFromResult<{ verification_token: string }>(await sql`
-      SELECT verification_token FROM v9.secretariat_document_endorsements
+    const { chain } = await getDocumentEndorsementChain(document.id);
+    compilerEntry = chain.find((entry) => entry.signer_role === "secretary" && entry.generation_id === document.generation_id);
+    approverEntry = chain.find((entry) => entry.signer_role === "chair" && entry.generation_id === document.generation_id);
+    const receipts = rowsFromResult<{ verification_token: string; content_sha256: string }>(await sql`
+      SELECT verification_token, content_sha256 FROM v9.secretariat_document_endorsements
       WHERE document_id = ${document.id} AND organization_id = ${identity.organizationId}
       ORDER BY signed_at DESC LIMIT 1
     `);
-    const receipt = receipts[0] ? await getDocumentEndorsement(receipts[0].verification_token) : null;
-    if (receipt?.is_current && document.status === "final" && receipt.generation_id === document.generation_id &&
-        receipt.revision_no === document.revision_no && document.finalized_at &&
-        document.finalized_at === receipt.signed_at) endorsement = {
-      name: receipt.signer_name, role: ENDORSEMENT_ROLE_LABELS[receipt.signer_role],
-      signedAt: receipt.signed_at, id: receipt.id,
-      qr: await documentEndorsementQr(receipt.verification_token),
-      url: documentVerificationUrl(receipt.verification_token),
-      hash: receipt.content_sha256.trim(),
+    if (receipts[0] && document.status === "final" && approverEntry?.is_current &&
+        approverEntry.generation_id === document.generation_id &&
+        approverEntry.revision_no === document.revision_no && document.finalized_at &&
+        document.finalized_at === approverEntry.signed_at) endorsement = {
+      qr: await documentEndorsementQr(receipts[0].verification_token),
+      url: documentVerificationUrl(receipts[0].verification_token),
+      hash: receipts[0].content_sha256.trim(),
+      chain: chain.filter((entry) => entry.is_current).map(toSheetEntry),
     };
   } catch { endorsementUnavailable = true; }
+  const maySignCompiler = document.visibility !== "publik" && document.status === "draft" &&
+    activeSigningRoles.includes("secretary") && !compilerEntry && !endorsementUnavailable;
+  const maySignApprover = document.visibility !== "publik" && document.status === "draft" &&
+    activeSigningRoles.includes("chair") && Boolean(compilerEntry) && !approverEntry && !endorsementUnavailable;
   const notices: Record<string, string> = {
     endorsed: "Dokumen disahkan oleh akun pejabat berwenang. QR verifikasi disertakan pada hasil cetak.",
+    "signed-compiler": "Tanda tangan Penyusun (Sekretaris) tercatat. Selanjutnya Ketua mengesahkan sebagai Penanggung Jawab.",
     created: "Draf hasil generator berhasil dibuat dan disimpan pada Register Dokumen.",
     revised: "Revisi isi tersimpan sebagai versi baru. Dokumen kembali ke status draf untuk pemeriksaan ulang.",
   };
@@ -171,26 +199,52 @@ export default async function SecretariatGeneratedDocumentPage({
         </div></Card>
       </div>
       {endorsementUnavailable ? <div className="mb-4 print:hidden"><Notice tone="danger" title="Pengesahan belum dapat diperiksa">Jangan menerbitkan salinan ini sebagai surat sah. Periksa migrasi 0045 dan koneksi verifikasi lalu muat ulang.</Notice></div> : null}
-      {document.status === "final" && !endorsement ? <div className="mb-4 print:hidden"><Notice tone="warning" title="Belum ada pengesahan QR yang berlaku">Status final lama bukan pengesahan berbasis akun. Buat revisi draf dan ajukan kepada Ketua/Sekretaris yang berwenang.</Notice></div> : null}
+      {document.status === "final" && !endorsement ? <div className="mb-4 print:hidden"><Notice tone="warning" title="Belum ada pengesahan QR yang berlaku">Status final lama bukan pengesahan berbasis akun. Buat revisi draf lalu lengkapi tanda tangan digital Penyusun (Sekretaris) dan Penanggung Jawab (Ketua).</Notice></div> : null}
       <SecretariatDocumentSheet content={generated} number={document.number} date={document.document_date}
-        reference={document.reference_no} revision={document.revision_no} draft={!endorsement} endorsement={endorsement} />
+        reference={document.reference_no} revision={document.revision_no} draft={!endorsement}
+        signatories={signatories} endorsement={endorsement} />
 
       {document.status === "draft" ? (
-        <Card className="mt-4 print:hidden"><div className="space-y-3 p-4">
-          <h2 className="text-sm font-semibold">Pengesahan surat melalui akun pejabat</h2>
-          <p className="text-xs leading-relaxed text-muted">Ketua dapat mengesahkan dokumen. Sekretaris hanya undangan dan surat keluar administratif rutin; keputusan, mandat, perjanjian, dan surat strategis harus oleh Ketua. Nomor resmi wajib diisi. Pengesahan generator tersedia untuk dokumen internal/terbatas; publikasi file website adalah proses terpisah. Pengesahan mengikat revisi yang sedang diperiksa, bukan tanda tangan tersertifikasi atau pengiriman otomatis.</p>
-          {verificationOrigin ? <p className="text-xs text-muted">Domain verifikasi QR: {verificationOrigin}. Endpoint tersebut harus memakai database yang sama dengan aplikasi pengesahan.</p> : null}
-          {maySign ? <form action={endorseSecretariatDocument} className="space-y-3">
-            <input type="hidden" name="document_id" value={document.id} />
-            <input type="hidden" name="generation_id" value={document.generation_id} />
-            <input type="hidden" name="version" value={document.version} />
-            <label className="block text-sm">Jenis kewenangan surat<select name="letter_kind" defaultValue={document.template_code === "TPL-UND" ? "routine" : "strategic"} className="sb-input mt-1 w-full">
-              <option value="strategic">Strategis / keputusan / mandat / perjanjian — Ketua</option>
-              {['TPL-UND', 'TPL-KEL'].includes(document.template_code) ? <option value="routine">Undangan / administrasi rutin — Ketua atau Sekretaris</option> : null}
-            </select></label>
-            <label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /><span>Saya, {identity.name} ({ENDORSEMENT_ROLE_LABELS[identity.roleKey]}), telah memeriksa isi, nomor, penerima, dan klasifikasi surat ini; saya berwenang serta menyetujui pengesahan revisi {document.revision_no}.</span></label>
-            <EndorseDocumentButton disabled={!document.number || endorsementUnavailable} />
-          </form> : <p className="text-sm font-semibold">Minta Ketua atau Sekretaris yang berwenang membuka halaman ini dengan akunnya sendiri. Administrator tidak dapat menandatangani sebagai pejabat. Jika visibilitas publik, siapkan dahulu sebagai internal/terbatas; pengesahan generator tidak otomatis menerbitkan berkas di website.</p>}
+        <Card className="mt-4 print:hidden"><div className="space-y-4 p-4">
+          <div>
+            <h2 className="text-sm font-semibold">Pengesahan digital dua tahap</h2>
+            <p className="text-xs leading-relaxed text-muted">Setiap dokumen resmi ditandatangani berurutan: <strong>1) Sekretaris sebagai Penyusun</strong>, lalu <strong>2) Ketua sebagai Penanggung Jawab</strong> sekaligus menerbitkan QR verifikasi. Nama pada ruang tanda tangan terisi otomatis dari akun yang perannya diatur melalui Struktur organisasi → Peran akun. Ketika anggota mengajukan kebutuhan surat/dokumen, tanggapan resmi diterbitkan melalui alur ini; QR pada hasil cetak menjadi bukti alur yang terverifikasi.</p>
+            {verificationOrigin ? <p className="mt-1 text-xs text-muted">Domain verifikasi QR: {verificationOrigin}. Endpoint tersebut harus memakai database yang sama dengan aplikasi pengesahan.</p> : null}
+          </div>
+
+          <div className="rounded-xl border p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold">1. Penyusun — Sekretaris {signatories.compiler ? `· ${signatories.compiler}` : ""}</p>
+              {compilerEntry ? <Badge tone="success">Ditandatangani {compilerEntry.signer_name}</Badge> : null}
+            </div>
+            {maySignCompiler ? <form action={endorseSecretariatDocument} className="mt-3 space-y-3">
+              <input type="hidden" name="document_id" value={document.id} />
+              <input type="hidden" name="generation_id" value={document.generation_id} />
+              <input type="hidden" name="version" value={document.version} />
+              <input type="hidden" name="letter_kind" value={letterKind} />
+              <input type="hidden" name="stage" value="penyusun" />
+              <label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /><span>Saya, {identity.name}, telah memeriksa isi, nomor, penerima, dan klasifikasi surat ini; saya berwenang sebagai Sekretaris (Penyusun) dan menyetujui penandatanganan revisi {document.revision_no}.</span></label>
+              <EndorseDocumentButton disabled={!document.number} label="Tanda tangani sebagai Penyusun" pendingLabel="Menandatangani…" />
+            </form> : !compilerEntry ? <p className="mt-2 text-xs leading-relaxed text-muted">Tahap ini hanya dapat dilakukan oleh akun yang memegang peran Sekretaris. Atur melalui Struktur organisasi → Peran akun.</p> : null}
+          </div>
+
+          <div className="rounded-xl border p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold">2. Penanggung Jawab — Ketua {signatories.approver ? `· ${signatories.approver}` : ""}</p>
+              {approverEntry ? <Badge tone="success">Disahkan {approverEntry.signer_name}</Badge> : null}
+            </div>
+            {maySignApprover ? <form action={endorseSecretariatDocument} className="mt-3 space-y-3">
+              <input type="hidden" name="document_id" value={document.id} />
+              <input type="hidden" name="generation_id" value={document.generation_id} />
+              <input type="hidden" name="version" value={document.version} />
+              <input type="hidden" name="letter_kind" value={letterKind} />
+              <input type="hidden" name="stage" value="penanggung_jawab" />
+              <label className="flex items-start gap-2 text-xs leading-relaxed"><input type="checkbox" name="confirm" value="yes" required className="mt-1" /><span>Saya, {identity.name}, telah memeriksa isi, nomor, penerima, dan klasifikasi surat ini; saya berwenang sebagai Ketua (Penanggung Jawab), menyetujui pengesahan revisi {document.revision_no}, dan menerbitkan QR verifikasi.</span></label>
+              <EndorseDocumentButton disabled={!document.number || !compilerEntry} label="Sahkan sebagai Penanggung Jawab & buat QR" />
+            </form> : !approverEntry ? <p className="mt-2 text-xs leading-relaxed text-muted">{compilerEntry ? "Tahap ini hanya dapat dilakukan oleh akun yang memegang peran Ketua." : "Menunggu tanda tangan Penyusun (Sekretaris) pada tahap 1."}</p> : null}
+          </div>
+
+          {!activeSigningRoles.length ? <p className="text-sm font-semibold">Belum ada peran Ketua/Sekretaris pada akun Anda. Administrator tidak dapat menandatangani sebagai pejabat — atur akun pejabat melalui Struktur organisasi → Peran akun. Jika visibilitas publik, siapkan dahulu sebagai internal/terbatas; pengesahan generator tidak otomatis menerbitkan berkas di website.</p> : null}
         </div></Card>
       ) : null}
 
