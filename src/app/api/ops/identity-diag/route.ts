@@ -63,6 +63,20 @@ export async function GET(request: Request): Promise<NextResponse> {
         }),
       );
       report.burst = burst;
+
+      try {
+        const { default: PenugasanPage } = await import("@/app/app/(area)/pengurus/penugasan/page");
+        const element = await PenugasanPage({ searchParams: Promise.resolve({}) } as never);
+        const { renderToStaticMarkup } = await import("react-dom/server");
+        const html = renderToStaticMarkup(element as never);
+        report.penugasan = `ok html=${html.length}`;
+      } catch (error) {
+        report.penugasan = {
+          name: (error as Error)?.name ?? "unknown",
+          message: String((error as Error)?.message ?? error).slice(0, 300),
+          stack: String((error as Error)?.stack ?? "").split("\n").slice(0, 10),
+        };
+      }
     }
   } catch (error) {
     report.identity_error = {
