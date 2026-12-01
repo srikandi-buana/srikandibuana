@@ -42,3 +42,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS secretariat_documents_active_source_field_acti
 CREATE UNIQUE INDEX IF NOT EXISTS secretariat_documents_active_source_field_program_uq
   ON v9.secretariat_documents(source_field_program_id)
   WHERE source_field_program_id IS NOT NULL AND status <> 'arsip';
+
+INSERT INTO v9.schema_migrations(name,checksum) VALUES('0042_secretariat_field_report_sources.sql','sha256:secretariat-field-report-sources-v1') ON CONFLICT DO NOTHING;
