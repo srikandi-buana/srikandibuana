@@ -19,7 +19,7 @@ export function DocumentPrintButton() {
   );
 }
 
-export function EndorseDocumentButton({ disabled }: { disabled?: boolean }) {
+export function EndorseDocumentButton({ disabled, label, pendingLabel }: { disabled?: boolean; label?: string; pendingLabel?: string }) {
   const { pending } = useFormStatus();
-  return <button type="submit" disabled={disabled || pending} className="sb-btn sb-btn-primary min-h-11" aria-live="polite"><FileCheck2 size={14} />{pending ? "Mengesahkan…" : "Sahkan & buat QR verifikasi"}</button>;
+  return <button type="submit" disabled={disabled || pending} className="sb-btn sb-btn-primary min-h-11" aria-live="polite"><FileCheck2 size={14} />{pending ? (pendingLabel ?? "Mengesahkan…") : (label ?? "Sahkan & buat QR verifikasi")}</button>;
 }

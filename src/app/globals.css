@@ -723,6 +723,23 @@ body {
 .doc-endorsement > img { width: 30mm; height: 30mm; max-width: none; }
 .doc-endorsement-details { min-width: 0; font: 8pt/1.45 Arial, sans-serif; overflow-wrap: anywhere; }
 .doc-endorsement-details .doc-signer { font-size: 10pt; margin: 1mm 0; }
+
+/* Pesan 8: kop berlogo, blok tanda tangan digital ganda, dan jejak verifikasi QR. */
+.doc-logo-full { display: block; width: 54mm; height: auto; max-width: 80%; margin: 0 auto 3mm; object-fit: contain; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.doc-letterhead-branded-accent { border-bottom: 3px double #174e34; position: relative; }
+.doc-letterhead-branded-accent::after { content: ""; position: absolute; height: 1px; background: #b58b32; bottom: -5px; left: 0; right: 0; }
+.doc-letterhead-branded-accent h1 { color: #174e34; }
+.doc-digital-mark { display: inline-block; min-width: 52mm; margin: 2mm auto 0; padding: 2mm 3mm; border: 1px solid #174e34; border-radius: 2mm; color: #174e34; text-align: left; font: 8pt/1.5 Arial, sans-serif; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.doc-digital-mark strong { display: block; font-size: 9.5pt; }
+.doc-digital-mark span { display: block; }
+.doc-sign-name { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; margin-top: 1mm; }
+.doc-sign-role-label { font: 7.5pt/1.4 Arial, sans-serif; color: #555; }
+@media screen and (max-width: 639px) {
+  .doc-logo-full { width: 44mm; }
+}
+@media print {
+  .doc-logo-full, .doc-digital-mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
 @media screen and (max-width: 399px) {
   .doc-endorsement { grid-template-columns: 30mm minmax(0, 1fr); gap: 2mm; }
 }
