@@ -50,7 +50,7 @@ function isNeonHost(connectionString: string): boolean {
 }
 
 function createTcpSql(connectionString: string): V9Sql {
-  const client = postgres(connectionString, {
+  let client = postgres(connectionString, {
     // Supabase Supavisor (transaction pooler) membatasi klien; tiap fungsi
     // serverless sebaiknya memegang segelintir soket saja. max:1 menghindari
     // stampede koneksi antar-lambda yang menyebabkan antrean pool macet
@@ -63,6 +63,10 @@ function createTcpSql(connectionString: string): V9Sql {
     // visitors, but idle yang terlalu lama menahan soket pooler.
     idle_timeout: 30,
     connect_timeout: 10,
+    // Soket yang terlalu tua memicu CONNECTION_CLOSED dari pooler; buang
+    // sebelum pooler yang menutup agar tidak ada kueri yang menulis ke soket
+    // mati.
+    max_lifetime: 60,
     types: {
       // Contract parity with the Neon driver: string parameters pass through
       // raw so SQL casts (e.g. `::jsonb`) interpret them exactly once. Without
@@ -79,15 +83,59 @@ function createTcpSql(connectionString: string): V9Sql {
     },
   });
 
+  // Bunuh koneksi/pool yang macet dan bangun ulang — kueri yang menggantung
+  // tanpa batas akan mengunci soket tunggal selamanya tanpa guard ini.
+  const QUERY_TIMEOUT_MS = 20_000;
+  const recycle = (): void => {
+    try {
+      void (client as unknown as { end: (o: { timeout: number }) => Promise<void> }).end({ timeout: 1 });
+    } catch {
+      // diamkan
+    }
+    client = postgres(connectionString, {
+      max: 1,
+      prepare: false,
+      ssl: "require",
+      idle_timeout: 30,
+      connect_timeout: 10,
+      max_lifetime: 60,
+      types: {
+        json: {
+          to: 114,
+          from: [114, 3802],
+          serialize: (x: unknown): string =>
+            typeof x === "string" ? x : JSON.stringify(x),
+          parse: (x: string): unknown => JSON.parse(x),
+        },
+      },
+    });
+  };
+
   const runner = async (
     queryOrStrings: TemplateStringsArray | string,
     ...values: unknown[]
   ): Promise<Record<string, unknown>[]> => {
-    const result =
-      typeof queryOrStrings === "string"
-        ? await client.unsafe(queryOrStrings, values as never[], { prepare: false })
-        : await client(queryOrStrings, ...(values as never[]));
-    return result as unknown as Record<string, unknown>[];
+    const execute = async (): Promise<Record<string, unknown>[]> => {
+      const result =
+        typeof queryOrStrings === "string"
+          ? await client.unsafe(queryOrStrings, values as never[], { prepare: false })
+          : await client(queryOrStrings, ...(values as never[]));
+      return result as unknown as Record<string, unknown>[];
+    };
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const guard = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        recycle();
+        const error = new Error(`Query timed out after ${QUERY_TIMEOUT_MS}ms; pool recycled.`) as Error & { code?: string };
+        error.code = "CONNECT_TIMEOUT";
+        reject(error);
+      }, QUERY_TIMEOUT_MS);
+    });
+    try {
+      return await Promise.race([execute(), guard]);
+    } finally {
+      clearTimeout(timer);
+    }
   };
 
   return runner as unknown as V9Sql;
