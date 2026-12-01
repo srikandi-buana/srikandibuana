@@ -26,7 +26,10 @@ export const CONNECT_ERROR_CODES = new Set([
 ]);
 
 /** Awal kueri yang idempoten (aman diulang tanpa efek samping). */
-const READ_VERB = /^\s*(?:SELECT|SHOW|EXPLAIN|TABLE)\b/i;
+const READ_VERB = /^\s*(?:SELECT|SHOW|EXPLAIN|TABLE|WITH)\b/i;
+
+/** Kata kunci DML/DDL — bila muncul, kueri dianggap tulis (konservatif). */
+const WRITE_KEYWORD = /\b(?:INSERT|UPDATE|DELETE|MERGE|TRUNCATE|CREATE|ALTER|DROP|GRANT|REVOKE|CALL|DO)\b/i;
 
 const SOCKET_MESSAGE = /\b(?:ECONNRESET|ECONNABORTED|EPIPE|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|CONNECTION_DESTROYED|CONNECTION_CLOSED)\b/;
 
@@ -46,17 +49,20 @@ export function isConnectionError(error: unknown): boolean {
   return error instanceof Error && SOCKET_MESSAGE.test(error.message);
 }
 
-/** Hanya kueri baca (idempoten) yang boleh diulang otomatis. */
+/**
+ * Hanya kueri baca (idempoten) yang boleh diulang otomatis. `WITH` dihitung
+ * baca selama tidak memuat kata kunci DML/DDL (CTE modifikasi data dianggap
+ * tulis). Kata kunci di literal teks → klasifikasi tulis → aman (tanpa retry).
+ */
 export function isReadOnlyQuery(queryText: string): boolean {
-  return READ_VERB.test(queryText);
+  return READ_VERB.test(queryText) && !WRITE_KEYWORD.test(queryText);
 }
 
 /**
- * Retry otomatis hanya untuk: kueri BACA + error koneksi + bukan timeout
- * guard. Kueri tulis tidak pernah diulang otomatis (risiko terpakai dua kali);
- * WITH dianggap tulis karena dapat memuat CTE modifikasi data.
+ * Retry otomatis hanya untuk kueri BACA + error koneksi (termasuk timeout
+ * guard — baca idempoten). Kueri tulis tidak pernah diulang otomatis (risiko
+ * terpakai dua kali).
  */
 export function shouldRetryQuery(error: unknown, queryText: string): boolean {
-  if (isGuardTimeout(error)) return false;
   return isReadOnlyQuery(queryText) && isConnectionError(error);
 }

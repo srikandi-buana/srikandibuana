@@ -43,12 +43,15 @@ const cases = [
   ["UPDATE + ECONNRESET → TIDAK retry", shouldRetryQuery(closedRead, "UPDATE v9.sessions SET revoked_at = now()"), false],
   ["SELECT + ECONNRESET → retry", shouldRetryQuery(closedRead, "\n  SELECT count(*) FROM v9.field_tasks\n"), true],
   ["WITH (CTE tulis) + error soket → TIDAK retry", shouldRetryQuery(destroyed, "WITH gone AS (DELETE FROM v9.sessions RETURNING id) SELECT * FROM gone"), false],
-  ["SELECT + timeout guard → TIDAK retry", shouldRetryQuery(guardTimeout, "SELECT 1"), false],
+  ["WITH (CTE baca, grafik) + error soket → retry", shouldRetryQuery(destroyed, "WITH days AS (SELECT generate_series((now()::date - 29)::timestamp, now()::date::timestamp, interval '1 day')::date AS day) SELECT to_char(days.day, 'YYYY-MM-DD') FROM days"), true],
+  ["SELECT + timeout guard → retry (baca idempoten)", shouldRetryQuery(guardTimeout, "SELECT 1"), true],
+  ["INSERT + timeout guard → TIDAK retry", shouldRetryQuery(guardTimeout, "INSERT INTO v9.finance_journals (organization_id) VALUES ('x')"), false],
   ["SELECT + error non-koneksi → TIDAK retry", shouldRetryQuery(serverError, "SELECT 1"), false],
   ["CONNECTION_DESTROYED terdaftar", CONNECT_ERROR_CODES.has("CONNECTION_DESTROYED"), true],
   ["CONNECTION_CLOSED terdaftar", CONNECT_ERROR_CODES.has("CONNECTION_CLOSED"), true],
   ["isReadOnlyQuery SELECT", isReadOnlyQuery("select 1"), true],
   ["isReadOnlyQuery INSERT", isReadOnlyQuery("INSERT INTO t VALUES (1)"), false],
+  ["isReadOnlyQuery SELECT FOR UPDATE dianggap tulis", isReadOnlyQuery("SELECT * FROM t FOR UPDATE"), false],
   ["isGuardTimeout", isGuardTimeout(guardTimeout), true],
 ];
 for (const [label, actual, expected] of cases) {
@@ -58,15 +61,15 @@ for (const [label, actual, expected] of cases) {
 
 // --- 2. db.ts memakai klasifikator + retry + recycle -------------------------
 const dbSource = stripComments(readFileSync(join(root, "src/lib/db.ts"), "utf8"));
-if (dbSource.includes("shouldRetryQuery") && dbSource.includes("isConnectionError")) {
+if (dbSource.includes("shouldRetryQuery")) {
   pass("db.ts memakai klasifikator db-errors");
 } else {
-  fail("db.ts harus memakai shouldRetryQuery/isConnectionError dari src/lib/db-errors.ts");
+  fail("db.ts harus memakai shouldRetryQuery dari src/lib/db-errors.ts");
 }
 if (dbSource.includes("recycle()")) {
-  pass("db.ts membuang soket mati (recycle) pada jalur error");
+  pass("db.ts membuang soket mati (recycle) pada timeout guard");
 } else {
-  fail("db.ts harus memanggil recycle() pada error koneksi");
+  fail("db.ts harus memanggil recycle() pada timeout guard");
 }
 if (!/["']use server["']/.test(dbSource) && dbSource.includes('import "server-only"')) {
   pass("db.ts tetap server-only");
