@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { TONE_STYLES, toneForStatus, type Tone } from "@/lib/tone";
-import { LockKeyhole } from "lucide-react";
+import { Info, Inbox, LockKeyhole } from "lucide-react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <div className={`sb-card ${className}`}>{children}</div>;
@@ -17,10 +17,10 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
+    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-5 py-3.5 sm:px-6">
       <div className="min-w-0">
-        <div className="text-[14.5px] font-semibold text-ink">{title}</div>
-        {subtitle ? <div className="mt-0.5 text-[12.5px] text-muted">{subtitle}</div> : null}
+        <div className="text-[14.5px] font-semibold text-ink 2xl:text-[15.5px]">{title}</div>
+        {subtitle ? <div className="mt-0.5 text-[12.5px] text-muted 2xl:text-[13.5px]">{subtitle}</div> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -125,20 +125,84 @@ export function PageHeader({
   );
 }
 
+/**
+ * Tooltip metadata teknis (sumber data, definisi, izin, …) di balik ikon (i):
+ * muncul saat hover ATAU fokus keyboard; terbaca pembaca layar lewat
+ * aria-describedby meski tak terlihat. Tanpa JavaScript.
+ */
+export function InfoTip({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <span className="group relative inline-flex">
+      <span
+        tabIndex={0}
+        role="note"
+        aria-label={label}
+        aria-describedby={id}
+        className="inline-flex h-6 w-6 cursor-help items-center justify-center rounded-full text-muted2 transition hover:bg-surface2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--sb-primary-600)]"
+      >
+        <Info size={13} aria-hidden />
+      </span>
+      <span
+        id={id}
+        role="tooltip"
+        className="pointer-events-none absolute right-0 top-full z-40 mt-1.5 w-[min(86vw,300px)] translate-y-1 rounded-[12px] border border-line bg-white p-3 text-left text-[10.5px] leading-relaxed text-[var(--sb-muted)] opacity-0 shadow-[var(--sb-shadow-lg)] transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
+
+/** Grafik mini untuk kartu KPI — hanya dirender dari data seri yang nyata. */
+export function Sparkline({ points, label }: { points: number[]; label: string }) {
+  const n = points.length;
+  if (n < 2) return null;
+  const W = 132, H = 34, PAD = 3;
+  const min = Math.min(...points), max = Math.max(...points);
+  const span = max - min || 1;
+  const x = (i: number) => PAD + (i * (W - PAD * 2)) / (n - 1);
+  const y = (v: number) => PAD + (1 - (v - min) / span) * (H - PAD * 2);
+  const line = points.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const area = `${line} L${x(n - 1).toFixed(1)},${H - PAD} L${x(0).toFixed(1)},${H - PAD} Z`;
+  const rising = points[n - 1] >= points[0];
+  const color = rising ? "#127e2f" : "#b54708";
+  return (
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="h-[34px] w-[132px] shrink-0"
+      role="img"
+      aria-label={`${label}. Nilai ${points.join(", ")}`}
+    >
+      <path d={area} fill={color} opacity="0.10" />
+      <path d={line} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={x(n - 1)} cy={y(points[n - 1])} r="2.4" fill={color} />
+    </svg>
+  );
+}
+
 export function EmptyState({
   title,
   body,
   icon,
+  action,
 }: {
   title: string;
   body: string;
   icon?: ReactNode;
+  action?: { href: string; label: string };
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-sb-sm border border-dashed border-line-strong bg-paper px-6 py-10 text-center">
-      {icon ? <div className="mb-2 text-muted2">{icon}</div> : null}
-      <div className="font-display text-[16px] font-semibold text-ink">{title}</div>
-      <p className="mt-1 max-w-sm text-[12.5px] text-muted">{body}</p>
+    <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-line-strong bg-[#f6faf6] px-6 py-9 text-center">
+      <div className="mb-2.5 grid h-12 w-12 place-items-center rounded-full bg-white text-[var(--sb-primary-600)] shadow-[var(--sb-shadow)]">
+        {icon ?? <Inbox size={20} aria-hidden />}
+      </div>
+      <div className="font-display text-[15px] font-semibold text-ink">{title}</div>
+      <p className="mt-1 max-w-sm text-[12.5px] leading-relaxed text-muted">{body}</p>
+      {action ? (
+        <Link href={action.href} className="sb-btn sb-btn-primary mt-3.5 !h-9 px-4 text-[12px]">
+          {action.label}
+        </Link>
+      ) : null}
     </div>
   );
 }

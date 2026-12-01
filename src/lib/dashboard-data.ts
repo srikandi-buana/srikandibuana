@@ -16,6 +16,10 @@ export interface WidgetData {
   detail?: string;
   rows?: WidgetRow[];
   unavailable: boolean;
+  /** Seri 6 bulan terakhir untuk sparkline — HANYA dari data nyata dengan
+      definisi yang sama dengan nilai widget (bukan angka dekoratif). */
+  trend?: number[];
+  trendLabel?: string;
 }
 
 function safeErrorType(reason: unknown): string {
@@ -35,6 +39,9 @@ export function widgetAllowed(identity: AppIdentity, permission: string): boolea
 
 const countValue = (row: { c?: number | string } | undefined): string =>
   String(Number(row?.c ?? 0));
+
+const trendFromRows = (rows: { m: string; c: number | string }[]): number[] =>
+  rows.map((row) => Number(row.c ?? 0));
 
 async function fetchWidget(identity: AppIdentity, spec: WidgetSpec): Promise<WidgetData> {
   const sql = getV9Sql();
@@ -57,10 +64,33 @@ async function fetchWidget(identity: AppIdentity, spec: WidgetSpec): Promise<Wid
         `,
       )[0];
       const total = (row?.finance ?? 0) + (row?.minat ?? 0) + (row?.rencana ?? 0);
+      const trendRows = rowsFromResult<{ m: string; c: number | string }>(
+        await sql`
+          SELECT to_char(bucket, 'YYYY-MM') AS m, COALESCE(sum(counts.c), 0)::text AS c
+          FROM generate_series(
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date - interval '5 months',
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date,
+            interval '1 month'
+          ) AS bucket
+          LEFT JOIN (
+            SELECT to_char(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM') AS k, count(*)::int AS c
+            FROM v9.finance_journals WHERE organization_id = ${org} GROUP BY 1
+            UNION ALL
+            SELECT to_char(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM') AS k, count(*)::int AS c
+            FROM v9.membership_interests WHERE organization_id = ${org} GROUP BY 1
+            UNION ALL
+            SELECT to_char(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM') AS k, count(*)::int AS c
+            FROM v9.field_workplans WHERE organization_id = ${org} GROUP BY 1
+          ) AS counts ON counts.k = to_char(bucket, 'YYYY-MM')
+          GROUP BY bucket ORDER BY bucket
+        `,
+      );
       return {
         ...base,
         value: String(total),
         detail: `Keuangan ${row?.finance ?? 0} · Keanggotaan ${row?.minat ?? 0} · Rencana kerja ${row?.rencana ?? 0}`,
+        trend: trendFromRows(trendRows),
+        trendLabel: "Enam bulan terakhir · pengajuan yang masuk per bulan (keuangan, keanggotaan, rencana kerja)",
       };
     }
     case "program-berjalan":
@@ -131,10 +161,29 @@ async function fetchWidget(identity: AppIdentity, spec: WidgetSpec): Promise<Wid
             AND journal_date >= (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date
         `,
       )[0];
+      const trendRows = rowsFromResult<{ m: string; c: number | string }>(
+        await sql`
+          SELECT to_char(bucket, 'YYYY-MM') AS m, COALESCE(sum(counts.c), 0)::text AS c
+          FROM generate_series(
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date - interval '5 months',
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date,
+            interval '1 month'
+          ) AS bucket
+          LEFT JOIN (
+            SELECT to_char(journal_date, 'YYYY-MM') AS k, sum(total_debit) AS c
+            FROM v9.finance_journals
+            WHERE organization_id = ${org} AND status = 'posted'
+            GROUP BY 1
+          ) AS counts ON counts.k = to_char(bucket, 'YYYY-MM')
+          GROUP BY bucket ORDER BY bucket
+        `,
+      );
       return {
         ...base,
         value: `Rp ${Number(row?.nilai ?? 0).toLocaleString("id-ID")}`,
         detail: `${row?.c ?? 0} jurnal terposting bulan berjalan`,
+        trend: trendFromRows(trendRows),
+        trendLabel: "Enam bulan terakhir · nilai jurnal terposting per bulan",
       };
     }
     case "agenda-terdekat": {
@@ -175,10 +224,27 @@ async function fetchWidget(identity: AppIdentity, spec: WidgetSpec): Promise<Wid
             AND created_at >= (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date
         `,
       )[0];
+      const trendRows = rowsFromResult<{ m: string; c: number | string }>(
+        await sql`
+          SELECT to_char(bucket, 'YYYY-MM') AS m, COALESCE(sum(counts.c), 0)::text AS c
+          FROM generate_series(
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date - interval '5 months',
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date,
+            interval '1 month'
+          ) AS bucket
+          LEFT JOIN (
+            SELECT to_char(created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM') AS k, count(*)::int AS c
+            FROM v9.secretariat_documents WHERE organization_id = ${org} GROUP BY 1
+          ) AS counts ON counts.k = to_char(bucket, 'YYYY-MM')
+          GROUP BY bucket ORDER BY bucket
+        `,
+      );
       return {
         ...base,
         value: countValue(row),
         detail: `${row?.draf ?? 0} masih draf`,
+        trend: trendFromRows(trendRows),
+        trendLabel: "Enam bulan terakhir · dokumen masuk per bulan",
       };
     }
     case "rapat-mendatang": {
@@ -326,7 +392,26 @@ async function fetchWidget(identity: AppIdentity, spec: WidgetSpec): Promise<Wid
             AND (${field}::text IS NULL OR field_key = ${field})
         `,
       )[0];
-      return { ...base, value: countValue(row) };
+      const trendRows = rowsFromResult<{ m: string; c: number | string }>(
+        await sql`
+          SELECT to_char(bucket, 'YYYY-MM') AS m, COALESCE(sum(counts.c), 0)::text AS c
+          FROM generate_series(
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date - interval '5 months',
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date,
+            interval '1 month'
+          ) AS bucket
+          LEFT JOIN (
+            SELECT to_char(activity_date, 'YYYY-MM') AS k, count(*)::int AS c
+            FROM v9.field_activities
+            WHERE organization_id = ${org}
+              AND status IN ('scheduled','in_progress')
+              AND (${field}::text IS NULL OR field_key = ${field})
+            GROUP BY 1
+          ) AS counts ON counts.k = to_char(bucket, 'YYYY-MM')
+          GROUP BY bucket ORDER BY bucket
+        `,
+      );
+      return { ...base, value: countValue(row), trend: trendFromRows(trendRows), trendLabel: "Enam bulan terakhir · kegiatan terjadwal per bulan" };
     }
     case "rencana-kerja": {
       const rows = rowsFromResult<{ title: string; status: string; period_start: string | null }>(
@@ -492,7 +577,22 @@ async function fetchWidget(identity: AppIdentity, spec: WidgetSpec): Promise<Wid
             AND order_date >= (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date
         `,
       )[0];
-      return { ...base, value: countValue(row) };
+      const trendRows = rowsFromResult<{ m: string; c: number | string }>(
+        await sql`
+          SELECT to_char(bucket, 'YYYY-MM') AS m, COALESCE(sum(counts.c), 0)::text AS c
+          FROM generate_series(
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date - interval '5 months',
+            (date_trunc('month', now() AT TIME ZONE 'Asia/Jakarta'))::date,
+            interval '1 month'
+          ) AS bucket
+          LEFT JOIN (
+            SELECT to_char(order_date, 'YYYY-MM') AS k, count(*)::int AS c
+            FROM v9.business_orders WHERE organization_id = ${org} GROUP BY 1
+          ) AS counts ON counts.k = to_char(bucket, 'YYYY-MM')
+          GROUP BY bucket ORDER BY bucket
+        `,
+      );
+      return { ...base, value: countValue(row), trend: trendFromRows(trendRows), trendLabel: "Enam bulan terakhir · pesanan per bulan" };
     }
     case "pesanan-hari-ini": {
       const row = rowsFromResult<{ c: number }>(

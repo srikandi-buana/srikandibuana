@@ -11,7 +11,7 @@ import { FIELDS_BY_SLUG } from "@/config/fields";
 import { AppIcon, FieldMark } from "@/components/brand";
 import { AppBanner } from "@/components/dash-kit";
 import { APP_IDENTITY } from "@/config/app-identity";
-import { Badge, Card, CardHeader, StatusBadge, Notice, ComingSoonBadge } from "@/components/ui";
+import { Badge, Card, CardHeader, StatusBadge, Notice, ComingSoonBadge, EmptyState } from "@/components/ui";
 import { DashboardAudience } from "@/components/dashboard-audience";
 import { dashboardFor } from "@/lib/dashboard-spec";
 import { fetchAudienceWidgets } from "@/lib/dashboard-data";
@@ -339,7 +339,7 @@ export default async function AppHome() {
   ];
 
   return (
-    <div className="pb-10">
+    <div className="pb-12">
       <AppBanner
         {...APP_IDENTITY.launcher}
         eyebrow={"Beranda Aplikasi · Selamat datang, " + identity.name.split(" ")[0]}
@@ -368,7 +368,7 @@ export default async function AppHome() {
               subtitle="Aplikasi ditampilkan sesuai kewenangan akun"
               action={<Link href="/app/bidang" className="text-[12px] font-semibold text-primary-700">Peta bidang →</Link>}
             />
-            <div className="grid gap-2 p-3 sm:grid-cols-2">
+            <div className="grid gap-2.5 p-4 sm:grid-cols-2">
               {accessibleApps.length ? accessibleApps.map((app) => app.comingSoon ? (
                 <div
                   key={app.key}
@@ -401,7 +401,12 @@ export default async function AppHome() {
                   </span>
                 </Link>
               )) : (
-                <p className="px-2 py-4 text-sm text-muted">Belum ada aplikasi lain yang diberikan kepada akun ini.</p>
+                <div className="sm:col-span-2">
+                  <EmptyState
+                    title="Belum ada aplikasi tambahan"
+                    body="Aplikasi lain akan muncul di sini saat organisasi memberikannya kepada akun Anda."
+                  />
+                </div>
               )}
             </div>
           </Card>),
@@ -409,7 +414,7 @@ export default async function AppHome() {
             <Card>
               <CardHeader title="Aplikasi bidang" subtitle="Registry bidang dan status aktif dibaca dari organisasi" />
               {fieldsUnavailable ? (
-                <div className="p-4"><Notice tone="danger" title="Registry bidang belum dapat dimuat">Status aplikasi bidang tidak ditampilkan sebagai data aktif.</Notice></div>
+                <div className="p-4"><Notice tone="danger" title="Bidang belum termuat">Status aplikasi bidang akan tampil setelah berhasil dibaca dari server. Coba lagi beberapa saat lagi.</Notice></div>
               ) : accessibleFields.length ? (
                 <div className="grid gap-2 p-3 sm:grid-cols-2">
                   {accessibleFields.map((field) => {
@@ -427,18 +432,23 @@ export default async function AppHome() {
                   })}
                 </div>
               ) : (
-                <p className="p-4 text-sm text-muted">Belum ada aplikasi bidang aktif yang dapat diakses akun ini.</p>
+                <div className="p-4">
+                  <EmptyState
+                    title="Belum ada bidang yang aktif"
+                    body="Aplikasi bidang akan muncul setelah diaktifkan organisasi dan diberikan kepada akun Anda."
+                  />
+                </div>
               )}
             </Card>
           ) : null),
         tasks: (<Card>
             <CardHeader title="Tugas yang dapat Anda lihat" subtitle="Data tugas tersimpan pada layanan organisasi" />
             {tasksUnavailable ? (
-              <div className="p-4"><Notice tone="danger" title="Data tugas belum tersedia">Daftar tugas tidak ditampilkan sebagai daftar kosong palsu.</Notice></div>
+              <div className="p-4"><Notice tone="danger" title="Tugas belum termuat">Kami menahan daftar ini sampai data berhasil dibaca, agar Anda tidak melihat informasi yang keliru. Coba lagi beberapa saat lagi.</Notice></div>
             ) : tasks.length ? (
               <ul className="divide-y divide-line">
                 {tasks.map((task) => (
-                  <li key={task.id} className="flex items-start gap-2.5 px-4 py-2.5">
+                  <li key={task.id} className="flex items-start gap-2.5 px-5 py-3">
                     <span className={"mt-1.5 h-2 w-2 shrink-0 rounded-full " + (task.is_overdue ? "bg-[var(--sb-danger)]" : task.priority === "tinggi" ? "bg-accent" : "bg-primary-400")} />
                     <div className="min-w-0 flex-1">
                       <div className="text-[12.5px] font-medium leading-snug text-ink">{task.title}</div>
@@ -452,18 +462,24 @@ export default async function AppHome() {
                 ))}
               </ul>
             ) : (
-              <p className="px-4 py-4 text-sm text-muted">Tidak ada tugas terbuka pada lingkup akun ini.</p>
+              <div className="p-4">
+                <EmptyState
+                  title="Belum ada tugas terbuka"
+                  body="Semua tugas di lingkup akun ini sudah selesai atau belum ada yang ditugaskan kepada Anda."
+                  action={taskScope ? { href: taskHref, label: "Buka daftar tugas" } : { href: "/app/cepat", label: "Buat tugas" }}
+                />
+              </div>
             )}
-            {taskScope ? <div className="border-t border-line px-4 py-2.5"><Link href={taskHref} className="text-[11.5px] font-semibold text-primary-700">Buka daftar tugas →</Link></div> : null}
+            {taskScope ? <div className="border-t border-line px-5 py-3"><Link href={taskHref} className="text-[11.5px] font-semibold text-primary-700">Buka daftar tugas →</Link></div> : null}
           </Card>),
         agenda: (<Card>
             <CardHeader title="Agenda terdekat" action={agendaScope ? <Link href={agendaHref} className="text-[11.5px] font-semibold text-primary-700">Kalender</Link> : undefined} />
             {agendaUnavailable ? (
-              <div className="p-4"><Notice tone="danger" title="Agenda belum dapat dimuat">Agenda tidak ditampilkan sebagai data kosong palsu.</Notice></div>
+              <div className="p-4"><Notice tone="danger" title="Agenda belum termuat">Agenda akan tampil setelah berhasil dibaca dari server. Coba lagi beberapa saat lagi.</Notice></div>
             ) : agenda.length ? (
               <ul className="divide-y divide-line">
                 {agenda.map((item) => (
-                  <li key={item.kind + item.id} className="px-4 py-2.5">
+                  <li key={item.kind + item.id} className="px-5 py-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="text-[12px] font-medium text-ink">{item.title}</div>
                       <span className="shrink-0 text-[10.5px] font-semibold text-accent-700">{formatDateID(item.event_date, "short")}</span>
@@ -475,27 +491,39 @@ export default async function AppHome() {
                 ))}
               </ul>
             ) : (
-              <p className="px-4 py-4 text-sm text-muted">Belum ada agenda mendatang pada lingkup akun ini.</p>
+              <div className="p-4">
+                <EmptyState
+                  title="Belum ada agenda mendatang"
+                  body="Rapat dan kegiatan yang akan datang akan muncul di sini."
+                  action={agendaScope ? { href: agendaHref, label: "Buka kalender" } : { href: "/app", label: "Kembali ke beranda" }}
+                />
+              </div>
             )}
           </Card>),
         approvals: (canReadAnyApprovals ? (
             <Card>
               <CardHeader title="Persetujuan" subtitle="Antrean domain yang memang dapat Anda tinjau" />
               {approvalsUnavailable ? (
-                <div className="p-4"><Notice tone="danger" title="Antrean belum dapat dimuat">Jumlah persetujuan tidak ditampilkan sebagai nol.</Notice></div>
+                <div className="p-4"><Notice tone="danger" title="Antrean belum termuat">Kami menahan angka ini sampai berhasil dibaca, agar Anda tidak mengambil keputusan dari data yang keliru.</Notice></div>
               ) : approvalSources.length ? (
                 <ul className="divide-y divide-line">
                   {approvalSources.map((source) => (
-                    <li key={source.key} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                    <li key={source.key} className="flex items-center justify-between gap-3 px-5 py-3">
                       <Link href={source.href} className="text-[12px] font-medium text-ink hover:text-primary-700">{source.label}</Link>
                       <Badge tone={source.count > 0 ? "warning" : "neutral"}>{source.count}</Badge>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="px-4 py-4 text-sm text-muted">Tidak ada persetujuan yang menunggu.</p>
+                <div className="p-4">
+                  <EmptyState
+                    title="Tidak ada yang menunggu"
+                    body="Semua pengajuan yang menjadi kewenangan Anda sudah diputuskan."
+                    action={{ href: "/app/pengurus/persetujuan", label: "Buka kotak persetujuan" }}
+                  />
+                </div>
               )}
-              <div className="border-t border-line px-4 py-2.5"><Link href="/app/pengurus/persetujuan" className="text-[11.5px] font-semibold text-primary-700">Buka kotak persetujuan →</Link></div>
+              <div className="border-t border-line px-5 py-3"><Link href="/app/pengurus/persetujuan" className="text-[11.5px] font-semibold text-primary-700">Buka kotak persetujuan →</Link></div>
             </Card>
           ) : null),
         notifications: (<Notice tone="info" title="Notifikasi tugas">

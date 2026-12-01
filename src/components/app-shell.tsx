@@ -112,7 +112,7 @@ export function AppShell({
           <Link
             href="/app"
             aria-label="Srikandi Buana — beranda aplikasi"
-            className="inline-flex shrink-0 items-center rounded-md transition hover:opacity-90"
+            className="inline-flex shrink-0 items-center rounded-md transition hover:opacity-90 lg:w-[264px]"
           >
             {/* Transparent lock-up: the gold emblem keeps its colour, the
                 green serif is recoloured white for the dark bar. One image at

@@ -625,7 +625,7 @@ export function AppBanner({
       <div className="absolute inset-x-0 bottom-0 h-px bg-white/10" aria-hidden />
 
       <div
-        className={`relative flex flex-col ${compact ? "px-5 py-5 sm:px-6" : "px-5 py-5 sm:px-7 sm:py-6"}`}
+        className={`relative flex flex-col ${compact ? "px-5 py-5 sm:px-6" : "px-5 py-6 sm:px-6"}`}
         data-contrast-bg="#0b2b18"
       >
         <div className="min-w-0 max-w-[58ch]">
