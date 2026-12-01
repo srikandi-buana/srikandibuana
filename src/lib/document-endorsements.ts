@@ -124,7 +124,7 @@ export async function getDocumentEndorsementChain(documentId: string): Promise<C
     FROM v9.secretariat_document_endorsements AS endorsement
     INNER JOIN v9.secretariat_document_generations AS generation ON generation.id = endorsement.generation_id
     INNER JOIN v9.secretariat_documents AS document ON document.id = endorsement.document_id
-    WHERE endorsement.document_id = ${documentId} AND endorsement.is_current = true
+    WHERE endorsement.document_id = ${documentId}
     ORDER BY endorsement.signed_at ASC
   `;
   const latestResult = await sql`

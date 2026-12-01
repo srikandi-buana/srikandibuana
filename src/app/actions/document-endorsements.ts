@@ -70,7 +70,7 @@ export async function endorseSecretariatDocument(form: FormData): Promise<void> 
         WHERE generation.id = ${generationId}::uuid
           AND NOT EXISTS (SELECT 1 FROM v9.secretariat_document_endorsements AS prior
             WHERE prior.document_id = locked.id AND prior.generation_id = generation.id
-              AND prior.signer_role = 'secretary' AND prior.is_current)
+              AND prior.signer_role = 'secretary')
       ), receipt AS (
         INSERT INTO v9.secretariat_document_endorsements
           (organization_id, document_id, generation_id, revision_no, content_sha256, verification_token,
@@ -110,10 +110,10 @@ export async function endorseSecretariatDocument(form: FormData): Promise<void> 
         WHERE generation.id = ${generationId}::uuid
           AND EXISTS (SELECT 1 FROM v9.secretariat_document_endorsements AS compiler
             WHERE compiler.document_id = locked.id AND compiler.generation_id = generation.id
-              AND compiler.signer_role = 'secretary' AND compiler.is_current)
+              AND compiler.signer_role = 'secretary')
           AND NOT EXISTS (SELECT 1 FROM v9.secretariat_document_endorsements AS prior
             WHERE prior.document_id = locked.id AND prior.generation_id = generation.id
-              AND prior.signer_role = 'chair' AND prior.is_current)
+              AND prior.signer_role = 'chair')
       ), approved AS (
         UPDATE v9.secretariat_documents AS document
         SET status = 'final', finalized_by = ${identity.userId}, finalized_at = clock_timestamp(),
