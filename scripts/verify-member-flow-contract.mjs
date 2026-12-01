@@ -39,6 +39,8 @@ else ok('email verifikasi: 48 jam, sekali pakai');
 
 // 4. Halaman verifikasi: token dikonsumsi sekali pakai + pesan jujur.
 const verifyPage = read('src/app/verifikasi-email/[token]/page.tsx');
+if (!verifyPage.includes("createHash('sha256')") && !verifyPage.includes('createHash("sha256")')) fail('halaman verifikasi wajib mencocokkan token lewat SHA-256 (bukan perbandingan mentah)');
+else ok('halaman verifikasi mencocokkan token lewat SHA-256');
 if (!verifyPage.includes('email_token_hash = NULL')) fail('halaman verifikasi wajib mengonsumsi token (single-use)');
 else ok('halaman verifikasi mengonsumsi token sekali pakai');
 if (!verifyPage.includes('tidak menjadikan Anda anggota aktif') && !verifyPage.includes('tidak menjadikan Anda anggota aktif')) fail('halaman verifikasi wajib menyatakan verifikasi bukan keanggotaan aktif');
