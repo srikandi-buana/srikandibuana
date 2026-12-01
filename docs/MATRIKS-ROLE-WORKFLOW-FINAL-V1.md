@@ -18,6 +18,7 @@ Dokumen ini **tidak dibuat dari asumsi**. Sumber yang dipakai:
 
 | Sumber | Isi yang dipakai |
 |---|---|
+| **MASTER BLUEPRINT V9.1** (`MASTER_BLUEPRINT_SRIKANDI_BUANA_V9_1_NUMBERING_CORRECTED.md`) | Spesifikasi induk & tata kelola produk: bab 1.3–1.4 (bidang resmi & siklus kerja wajib), bab 7 (workflow & aturan persetujuan), bab 8 (struktur formal, registry bidang), bab 9.12 (dashboard per audience), bab 13 (identitas, role binding, RBAC + scope), bab 20–20.1 (keamanan & separation of duties), bab 21.3 (document generator), bab 25 (roadmap implementasi), bab 27 (instruksi wajib developer), bab 28 (keputusan yang belum ditetapkan) |
 | Keputusan pemilik proyek (2026-11-30) | Baseline matriks kewenangan (Bagian 2.1), 7 prinsip yang tidak boleh dilanggar, urutan pekerjaan 1–6 |
 | Basis data produksi `v9.organization_units` & `v9.field_applications` (seed struktural yang disahkan) | Registry 7 unit organisasi + 4 bidang dengan **mandat resmi** masing-masing (Lampiran B) |
 | `db/migrations/0001_v9_identity_and_membership.sql` | Registry 12 peran aplikasi resmi (`role_key`), kontrak penugasan (`scope_kind`, `valid_from/valid_until`, `conditions`) |
@@ -27,7 +28,19 @@ Dokumen ini **tidak dibuat dari asumsi**. Sumber yang dipakai:
 | `docs/standards/SOP-PENGEMBANGAN-PENGELOLAAN-WEBSITE.md` | Prinsip minim akses, klasifikasi data, perubahan terkontrol |
 | Fitur tanda tangan digital dua tahap (migrasi 0045 + 0050) | Contoh pola "pengaju ≠ penyetuju" yang sudah berjalan (Sekretaris Penyusun → Ketua Penanggung Jawab) |
 
-**Catatan sumber:** berkas `MASTER_BLUEPRINT_SRIKANDI_BUANA_V9_1_NUMBERING_[CORRECTED].md` tidak tersedia di ruang kerja saat penyusunan. Dokumen ini memakai fondasi V9.1 yang terdokumentasi di repositori di atas. Bila penomoran bab blueprint perlu dijadikan acuan resmi, lampirkan berkasnya dan kami selaraskan penomoran tanpa mengubah subtansi.
+**Peta penomoran dokumen ini ↔ Blueprint V9.1:**
+
+| Dokumen ini | Blueprint V9.1 |
+|---|---|
+| Bagian 1 — Registry jabatan & penugasan | Bab 1.3, 8.1–8.3 (Approved Field Registry, effective dating), Bab 13.1 (Appointment, role binding) |
+| Bagian 2 — Matriks role, permission, data scope | Bab 13.2–13.5 (konteks ganda, RBAC + scope, akses eksternal), Bab 9.12, Bab 20 (klasifikasi data) |
+| Bagian 3 — Rantai kerja | Bab 7.1–7.4 (elemen & aturan workflow), Bab 1.4 (siklus kerja wajib bidang) |
+| Bagian 4 — Persetujuan & eskalasi | Bab 20.1 (separation of duties), Bab 7.4 (alasan + timestamp, delegasi tercatat) |
+| Bagian 5 — Pilot uji | Bab 25 (Phase 3–5), Bab 26 (acceptance tests), Bab 27 (instruksi wajib) |
+| Bagian 6 — Peta penerapan | Bab 25 (roadmap bertahap), Bab 9.12 (dashboard = tahap akhir) |
+| Bagian 1.5 — Keputusan belum ditetapkan | Bab 28 (wajib berstatus "Belum ditetapkan") |
+
+Dokumen organisasi yang telah diserahkan pengguna **dinyatakan telah disahkan/disepakati** (Bab 8.3, klarifikasi 22 November 2026); atribut yang tidak tercantum ditandai "belum tercatat" **tanpa** menurunkan status pengesahannya.
 
 ---
 
@@ -37,13 +50,13 @@ Tujuh prinsip berikut mengikat seluruh Bagian 2–6. Kolom kanan menunjukkan mek
 
 | # | Prinsip | Dijalankan oleh |
 |---|---|---|
-| P1 | **Satu orang = satu akun**, meskipun memegang beberapa jabatan/penugasan | `v9.user_accounts` per `person_id`; penugasan ganda = banyak baris `v9.role_assignments` pada satu akun. ⚠️ *Saat ini resolusi identitas memilih satu peran per sesi (lihat Gap G2) — aturan resmi tetap: satu akun, penugasan jamak.* |
-| P2 | **Hak akses mengikuti penugasan dan masa berlaku**, bukan pilihan pengguna | `role_assignments.is_active`, `valid_from`, `valid_until` — sudah dijalankan saat login (`session.ts`); `conditions` (jsonb) untuk syarat tambahan |
-| P3 | **Pengaju tidak otomatis menjadi penyetuju pekerjaannya sendiri** | Dipetakan per alur di Bagian 3–4; contoh yang sudah berjalan: TTD digital dua tahap (Penyusun ≠ Penanggung Jawab), maker-checker jurnal keuangan |
-| P4 | **Koordinator hanya mengendalikan bidangnya** | `scope_kind='unit'` + `scope_unit_id` → `field_key`; izin `field:{bidang}:*` hanya untuk bidangnya |
-| P5 | **Ketua mengawasi tanpa mengerjakan seluruh operasional** | Ketua = penyetuju lintas bidang & pengawas (bukan pelaksana default). ⚠️ *Gap G1: saat ini Ketua memegang `*` semua izin.* |
-| P6 | **Pengelola sistem tidak otomatis memperoleh akses data rahasia organisasi** | ⚠️ *Gap G1: `platform_admin` saat ini memegang `*` — harus dipisah menjadi administrasi sistem tanpa baca data operasional rahasia* |
-| P7 | **Semua tindakan penting mempunyai histori dan penanggung jawab** | `v9.audit_events`, `v9.activity_events`, receipt TTD digital, jurnal tak-terhapuskan (koreksi via pembalikan) |
+| P1 | **Satu orang = satu akun**, meskipun memegang beberapa jabatan/penugasan | `v9.user_accounts` per `person_id`; penugasan ganda = banyak baris `v9.role_assignments` (role binding) pada satu akun, masing-masing dengan Appointment & periode (Blueprint 13.1–13.2). ⚠️ *Saat ini resolusi identitas memilih satu peran per sesi — perbaikannya mengikuti model **context switcher** (Gap G2).* |
+| P2 | **Hak akses mengikuti penugasan dan masa berlaku**, bukan pilihan pengguna | `role_assignments.is_active`, `valid_from`, `valid_until` — sudah dijalankan saat login (`session.ts`); `conditions` (jsonb) untuk syarat tambahan; effective dating (Blueprint 8.3) |
+| P3 | **Pengaju tidak otomatis menjadi penyetuju pekerjaannya sendiri** | Blueprint 7.4 & 20.1; dipetakan per alur di Bagian 3–4; contoh berjalan: TTD digital dua tahap (Penyusun ≠ Penanggung Jawab), maker-checker jurnal keuangan |
+| P4 | **Koordinator hanya mengendalikan bidangnya** | `scope_kind='unit'` + `scope_unit_id` → `field_key`; izin `field:{bidang}:*` hanya untuk bidangnya (Blueprint 13.3: *scope membatasi data*) |
+| P5 | **Ketua mengawasi tanpa mengerjakan seluruh operasional** | Ketua = penyetuju lintas bidang & pengawas (bukan pelaksana default) — Blueprint 8.2 & 9.12. ⚠️ *Gap G1: saat ini Ketua memegang `*` semua izin.* |
+| P6 | **Pengelola sistem tidak otomatis memperoleh akses data rahasia organisasi** | Blueprint 20: *"Platform admin tidak otomatis memperoleh akses bisnis penuh."* ⚠️ *Gap G1: `platform_admin` saat ini memegang `*` — harus dipisah.* |
+| P7 | **Semua tindakan penting mempunyai histori dan penanggung jawab** | Blueprint 7.1 & 20 (audit per aksi); `v9.audit_events`, `v9.activity_events`, receipt TTD digital, jurnal tak-terhapuskan (koreksi via pembalikan) |
 
 ---
 
@@ -52,6 +65,8 @@ Tujuh prinsip berikut mengikat seluruh Bagian 2–6. Kolom kanan menunjukkan mek
 ## 1.1 Struktur organisasi (terkunci)
 
 Struktur di bawah adalah **seed struktural yang disahkan di dalam sistem** (tabel `v9.organization_units` + `v9.field_applications`, dengan mandat masing-masing bidang). Tidak ada jabatan lain yang diakui aplikasi di luar daftar ini tanpa revisi dokumen ini.
+
+Sesuai Blueprint 8.1–8.2: kerangka Pengurus Harian = Ketua, Wakil Ketua *(jika ditetapkan)*, Sekretaris, Bendahara; setiap bidang = Koordinator Bidang, wakil/sekretaris bidang *(jika diperlukan)*, anggota tim; **Tim Ad Hoc** = tim sementara dengan tanggal mulai/selesai. **Bidang ≠ jabatan dan ≠ tim ad hoc** — bidang adalah unit kerja berkelanjutan. Posisi bertanda *"jika ada/ditetapkan"* **tidak boleh dianggap disahkan** (Blueprint 8.1) — statusnya dicatat di Bagian 1.5.
 
 | No | Unit | Kunci | Jenis | Mandat |
 |---|---|---|---|---|
@@ -91,11 +106,13 @@ Setiap penjabat dicatat dalam `v9.role_assignments` dengan kontrak:
 | `user_id` | Akun orangnya | Satu orang satu akun (P1) — jabatan ganda = penugasan ganda pada akun yang sama |
 | `role_key` | Jabatan (tabel 1.2) | Wajib dari daftar resmi |
 | `scope_kind` + `scope_unit_id` | Batas data: `organization` / `unit` / `self` | Koordinator & Anggota Tim wajib `unit` + `scope_unit_id` bidangnya (P4) |
-| `conditions` | Syarat tambahan (jsonb) | Untuk pembatasan khusus yang disebut SK |
+| `conditions` | Syarat tambahan (jsonb) | Untuk pembatasan khusus yang disebut SK (mis. ambang nilai persetujuan) |
 | `valid_from`, `valid_until` | **Masa tugas** | Wajib diisi dari SK; sistem otomatis menolak akses di luar masa berlaku (P2) |
 | `is_active` | Status aktif | Dinonaktifkan saat berhenti/tanpa SK |
 
 **Satu penugasan = satu baris.** Seorang Sekretaris yang juga Koordinator Pelatihan memegang DUA baris penugasan pada SATU akun.
+
+**Kontrak registry bidang (Blueprint 1.3 & 8.3 — wajib):** setiap bidang resmi memiliki `field_id` permanen, nama resmi persis dokumen pengesahan, kode, mandat, **dasar keputusan (jenis, nomor, tanggal, tautan dokumen)**, tanggal efektif, status (`draft` / `menunggu pengesahan` / `aktif` / `dibekukan` / `berakhir` / `diarsipkan`), koordinator & susunan tim. Nama bidang di seluruh aplikasi, dashboard, laporan, dan dokumen **bersumber dari registry tunggal**. Penggabungan/pemecahan/perubahan nama/mandat/penutupan memerlukan dasar keputusan baru; perubahan **tidak menghapus** histori transaksi/program/dokumen — record lama tetap terhubung ke identitas & periode yang berlaku saat itu (effective dating).
 
 ## 1.4 Status data penempatan — MENUNGGU DOKUMEN YANG DISAHKAN
 
@@ -103,6 +120,24 @@ Sesuai prinsip *"jabatan tidak boleh dibuat dari asumsi"*, **registry penjabat (
 
 - Isi: Nama → `people.full_name` + akunnya; Jabatan → `role_key`; Unit/Bidang → `scope_unit_id`; Masa tugas → `valid_from`/`valid_until`; Nomor & tanggal SK → dokumen di Register Dokumen (generator TPL-SK) lalu dikutip pada `conditions`.
 - Yang mewajibkan: **tanpa SK tercatat, sebuah penugasan tidak boleh diaktifkan.** Aplikasi akan menolak akses di luar masa berlaku secara otomatis.
+
+## 1.5 Keputusan resmi yang BELUM ditetapkan (wajib berstatus "Belum ditetapkan")
+
+Sesuai Blueprint Bab 28, hal-hal berikut **tidak boleh diasumsikan** oleh pengembang — aplikasi menyediakan tempat pengisian, dan menampilkan status **"Belum ditetapkan"** sampai keputusan resmi tersedia:
+
+| # | Keputusan yang belum ditetapkan | Dampak ke dokumen ini |
+|---|---|---|
+| 1 | Daftar jabatan & masa kepengurusan resmi | Bagian 1.4 (registry penjabat kosong menunggu SK) |
+| 2 | Prosedur persetujuan kegiatan & penggunaan dana | Bagian 4 = **baseline operasional** yang wajib diratifikasi |
+| 3 | Iuran/kontribusi anggota & status kewajibannya | Modul Keuangan (iuran) |
+| 4 | Data pribadi yang boleh diakses pemerintah/NGO/mitra | Bagian 2.3 & Gap G6 |
+| 5 | Status legalitas & dokumen publik yang boleh diterbitkan | Rantai 3.6 (publikasi) |
+| 6 | Produk/komoditas yang benar-benar dijual | Rantai 3.5 |
+| 7 | Kebijakan harga, stok, retur, metode pembayaran | Rantai 3.5 & POS |
+| 8 | Indikator & laporan yang disepakati tiap program/mitra | Bagian 5 (laporan pilot) |
+| 9 | Retensi data, persetujuan publikasi foto, pengelolaan data anggota | Kebijakan data (Blueprint 20) |
+
+**Aturan main:** sediakan konfigurasi dan tempat pengisian; jangan mengarang kebijakan organisasi (Blueprint 27.18). Status bidang yang telah disahkan **tidak boleh diturunkan** hanya karena suatu kolom belum tercatat (Blueprint 8.3).
 
 ---
 
@@ -142,6 +177,8 @@ Diambil dari `permissionsFor()` (`src/lib/session.ts`) — ini yang benar-benar 
 | `member` | `member:self`, `files:upload`, `files:read`, `files:share` | Data pribadi + tugas yang dialokasikan |
 | `government_viewer`, `ngo_viewer`, `partner_viewer` | `portal:read`, `documents:read` | Dokumen berstatus publik saja |
 
+Dua aturan mutlak model izin (Blueprint 13.4): (1) pola RBAC + **scope-aware authorization** — penamaan kunci saat ini (mis. `secretariat:read`) dipetakan ke pola Blueprint (`members.view.organization` dsb.) saat implementasi G1–G3; (2) **izin diperiksa di server** untuk setiap halaman, server action, API, ekspor, akses berkas, dan pekerjaan latar — *menyembunyikan tombol di UI hanyalah kenyamanan tampilan, bukan mekanisme keamanan.*
+
 ## 2.3 Batas data (data scope)
 
 | Lingkup | Isi | Siapa |
@@ -151,7 +188,7 @@ Diambil dari `permissionsFor()` (`src/lib/session.ts`) — ini yang benar-benar 
 | **Dirinya** (`scope_kind='self'`) | Profil, tugas yang dialokasikan, komunitas | Anggota KWT, Mitra (akun terbatas) |
 | **Publik** | Website, katalog produk, dokumen berstatus `publik` | Siapa saja (tanpa akun) |
 
-Aturan tambahan: data keuangan bersifat **rahasia organisasi** — hanya `finance:*`, `finance:read`, dan Ketua yang boleh membaca; Mitra/Pengelola Sistem tidak termasuk (P6). Dokumen `terbatas` hanya untuk Ketua/Admin/Sekretaris (sudah berjalan di Register Dokumen).
+Aturan tambahan: data keuangan bersifat **rahasia organisasi** — hanya `finance:*`, `finance:read`, dan Ketua yang boleh membaca; Mitra/Pengelola Sistem tidak termasuk (P6). Dokumen `terbatas` hanya untuk Ketua/Admin/Sekretaris (sudah berjalan di Register Dokumen). **Klasifikasi data resmi (Blueprint 20):** `public` · `internal` · `confidential` · `restricted` — ekspor/unduh massal memerlukan izin khusus.
 
 ## 2.4 Matriks akses menu/aplikasi (ringkas)
 
@@ -181,11 +218,11 @@ Dari katalog `service-actions.ts` (izin baca → boleh melihat; izin tulis → b
 | ID | Celah | Pelanggaran | Tindakan yang diusulkan |
 |---|---|---|---|
 | **G1** | `platform_admin`, `organization_admin`, `chair` = izin `*` | P5, P6 | Pecah: `platform_admin` → administrasi sistem tanpa `finance:*`/`membership:*`/dokumen terbatas; `chair` → `approval:*` + baca lintas bidang, bukan tulis operasional harian; `organization_admin` tetap operasional tapi tanpa izin persetujuan Ketua |
-| **G2** | Satu sesi = satu peran (LIMIT 1 precedence) | P1 | Resolusi identitas menggabungkan (union) izin seluruh penugasan aktif yang sah, masing-masing tetap terikat `scope`-nya |
+| **G2** | Satu sesi kini memilih **satu peran** (LIMIT 1 precedence) | P1 | Terapkan model **context switcher** (Blueprint 13.2): satu akun memegang banyak role binding; pengguna **berpindah konteks** (mis. "Koordinator Pertanian" ↔ "Anggota Tim Pelatihan"), dan setiap konteks tetap dibatasi permission + periode penugasannya masing-masing. Bukan penggabungan izin sekaligus |
 | **G3** | "Pengaju ≠ penyetuju" belum berlaku seragam | P3 | Tambahkan guard di alur kegiatan & keuangan: pelaku pembuat tidak dapat menyetujui tahap berikutnya (sudah berjalan untuk dokumen & jurnal) |
 | **G4** | Dashboard masih berbasis menu/role | Rencana tahap 6 | Setelah pilot: dashboard menampilkan **tanggung jawab & pekerjaan berjalan** pengguna, bukan sekadar menu berbeda |
 | **G5** | Penjabat & masa tugas belum terdata | P2 | Isi registry penugasan dari SK (Bagian 1.4, Lampiran C) |
-| **G6** | Skala akses Mitra belum rinci | P6 | Definisikan dokumen/produk mana yang `publik` per mitra sebelum akun mitra dibuat |
+| **G6** | Skala akses Mitra belum rinci | P6 | Ikuti Blueprint 13.5: akses eksternal = **explicit share grants** + scope + masa berlaku (expiry) + audit log; **default = tidak ada akses**. Definisikan dataset/dokumen yang dibagikan per mitra sebelum akun mitra dibuat |
 
 ---
 
@@ -199,33 +236,41 @@ Dari katalog `service-actions.ts` (izin baca → boleh melihat; izin tulis → b
 
 ## 3.1 Rantai kerja Kegiatan Bidang — *alur pilot (rincian di Bagian 5)*
 
+Siklus kerja **wajib** setiap aplikasi bidang (Blueprint 1.4): **rencana → penugasan → pelaksanaan → pencatatan bukti → pemeriksaan → pelaporan → evaluasi → tindak lanjut.** Alur persetujuan mengikuti Blueprint 7.2.
+
 ```mermaid
 flowchart LR
-  A[Koordinator Bidang<br/>Rencana kerja] --> B[Koordinator Bidang<br/>Program & kegiatan]
-  B --> C[Koordinator Bidang<br/>Penugasan tim & tugas]
-  C --> D[Anggota Tim<br/>Pelaksanaan + bukti]
-  D --> E[Anggota Tim<br/>Laporan pekerjaan]
-  E --> F[Koordinator Bidang<br/>Memeriksa hasil tim]
-  F --> G{Dalam mandat bidang?}
-  G -- ya --> H[Koordinator<br/>Menyetujui & menutup kegiatan]
-  G -- tidak/lintas bidang --> I[Ketua<br/>Menyetujui sesuai mandat]
-  I --> H
-  H --> J[Sekretariat<br/>Dokumentasi & arsip]
-  H --> K[Bendahara<br/>Pertanggungjawaban keuangan]
+  A[Koordinator Bidang<br/>Rencana kegiatan] --> B[Validasi otomatis<br/>kelengkapan]
+  B --> C{Lengkap?}
+  C -- tidak --> A
+  C -- ya --> D[Ajukan ke<br/>Pengurus Harian]
+  D --> E[Ketua / pejabat berwenang<br/>meninjau]
+  E --> F{Keputusan}
+  F -- revisi --> A
+  F -- tolak --> G[Tolak + alasan + arsip]
+  F -- setujui --> H[Jadwalkan &<br/>buat penugasan/tugas]
+  H --> I[Anggota Tim:<br/>pelaksanaan + bukti]
+  I --> J[Anggota Tim:<br/>laporan kegiatan]
+  J --> K[Koordinator:<br/>pemeriksaan hasil tim]
+  K --> L[Evaluasi & tindak lanjut]
+  L --> M[Koordinator:<br/>tutup kegiatan]
+  M --> N[Sekretariat: arsip<br/>Bendahara: pertanggungjawaban]
 ```
 
-| Tahap | Pelaku | Aksi (izin) | Artefak / bukti | Penerima kerja |
+| Tahap (siklus 1.4) | Pelaku | Aksi (izin) | Artefak / bukti | Penerima kerja |
 |---|---|---|---|---|
-| 1. Perencanaan | Koordinator Bidang | Rencana kerja (`field:b:workplan:write`) | Rencana kerja bidang | Koordinator (tahap 2) |
-| 2. Program | Koordinator Bidang | Program & kegiatan (`field:b:program:write`) | Program + indikator | Koordinator (tahap 3) |
-| 3. Penugasan | Koordinator Bidang | Tugas (`task:write`) & Penugasan tim (`team:write`) | Daftar tugas + tim | Anggota Tim |
-| 4. Pelaksanaan | Anggota Tim | Kerjakan tugas, unggah bukti (`files:upload`) | Status tugas + berkas bukti | Anggota Tim (tahap 5) |
-| 5. Pelaporan | Anggota Tim | Laporan pekerjaan/kegiatan (`field:b:activity:write`) | Laporan kegiatan | Koordinator Bidang |
-| 6. Pemeriksaan | Koordinator Bidang | Periksa hasil tim (2.1) | Catatan pemeriksaan | Koordinator / Ketua |
-| 7. Persetujuan | Koordinator (dalam mandat) / **Ketua** (lintas/di luar mandat) | Setujui (`approval:submit` → persetujuan) | Persetujuan + histori | Koordinator (tahap 8) |
-| 8. Penutupan | Koordinator Bidang | Tutup kegiatan | Status final kegiatan | Sekretariat + Bendahara |
-| 9. Dokumentasi | Sekretariat | Surat/dokumen resmi bila perlu (`secretariat:documents:write` + TTD dua tahap) | Dokumen ber-QR | Arsip |
-| 10. Pertanggungjawaban | Bendahara | Catat biaya/penerimaan (`finance:journal:write`) | Jurnal terposting | Laporan keuangan |
+| Rencana | Koordinator Bidang | Rencana kerja & usulan kegiatan (`field:b:workplan/program:write`) | Rencana + indikator | Validasi otomatis |
+| Pengajuan | Koordinator Bidang | Ajukan ke Pengurus Harian | Status "menunggu peninjauan" | Ketua / pejabat berwenang |
+| Peninjauan | **Ketua / pejabat berwenang** (dapat didelegasikan — tercatat + berjangka) | Setujui / revisi / tolak **+ alasan & timestamp** | Keputusan tercatat | Koordinator |
+| Penugasan | Koordinator Bidang | Tugas (`task:write`) & Penugasan tim (`team:write`) + jadwal | Daftar tugas + tim | Anggota Tim |
+| Pelaksanaan | Anggota Tim | Kerjakan tugas (`field:b:activity:write`) | Status tugas | Anggota Tim (bukti) |
+| Pencatatan bukti | Anggota Tim | Unggah bukti (`files:upload`), catat data teknis bidang | Berkas + data lapangan | Anggota Tim (laporan) |
+| Pelaporan | Anggota Tim | Laporan pekerjaan/kegiatan | Laporan kegiatan | Koordinator Bidang |
+| Pemeriksaan | Koordinator Bidang | Periksa hasil tim | Catatan pemeriksaan | Koordinator |
+| Evaluasi & tindak lanjut | Koordinator / Ketua (lintas bidang) | Evaluasi capaian indikator, tindak lanjut | Catatan evaluasi | Koordinator |
+| Penutupan | Koordinator Bidang | Tutup kegiatan | Status final + histori | Sekretariat + Bendahara |
+| Dokumentasi | Sekretariat | Surat/dokumen resmi (TTD dua tahap + QR, Bagian 3.3) | Dokumen ber-QR | Arsip |
+| Pertanggungjawaban | Bendahara | Catat biaya/penerimaan (`finance:journal:write`) | Jurnal terposting | Laporan keuangan |
 
 ## 3.2 Rantai kerja Keuangan
 
@@ -235,7 +280,7 @@ Titik kendali: jurnal terposting **tidak dapat dihapus** — koreksi hanya melal
 
 ## 3.3 Rantai kerja Sekretariat & Dokumen
 
-- **Surat masuk:** `[Sekretariat] terima & daftar` → `[Ketua] disposisi` → `[Pelaku terkait] tindak lanjut` → `[Sekretariat] jawaban + arsip`.
+- **Surat masuk:** `[Sekretariat] terima & daftar` → `[Ketua] disposisi` → `[Pelaku terkait] tindak lanjut` → `[Sekretariat] jawaban & arsip`.
 - **Surat/dokumen keluar:** `[Sekretariat] susun draf` → `[Sekretaris] TTD digital sebagai Penyusun` → `[Ketua] TTD digital sebagai Penanggung Jawab + terbitkan QR` → `[Sekretariat] distribusi & arsip`. *(Dua tahap ini sudah berjalan — migrasi 0050.)*
 - **Rapat:** `[Sekretariat] agendakan` → `[Ketua/pimpinan] sidang` → `[Notulis] notulen & presensi` → keputusan menjadi penugasan (masuk rantai 3.1).
 
@@ -250,7 +295,7 @@ Titik kendali: jurnal terposting **tidak dapat dihapus** — koreksi hanya melal
 
 ## 3.6 Rantai kerja Publikasi & Komunitas
 
-- **Konten website:** `[Sekretariat/Bidang] draf` → `[Sekretariat] moderasi (cms:publish)` → terbit. Konten operasional tidak dianggap sah tanpa dokumen pendukung (mis. hasil kegiatan wajib punya laporan pada rantai 3.1).
+- **Konten website:** `[Sekretariat/Bidang] draf` → `[Sekretariat] review konten` → `review dokumen/otoritas` → `approved` → `scheduled` → `published` → `archived` (alur persis Blueprint 7.3; moderasi `cms:publish`). Konten operasional tidak dianggap sah tanpa dokumen pendukung (mis. hasil kegiatan wajib punya laporan pada rantai 3.1).
 - **Komunitas anggota:** `[Anggota] topik/balasan` → `[Sekretariat] moderasi (member:community:moderate)`.
 
 ---
@@ -262,7 +307,7 @@ Titik kendali: jurnal terposting **tidak dapat dihapus** — koreksi hanya melal
 | Jenis pekerjaan | Pengaju | Pemeriksa | Penyetuju | Pelaksana | Penutup | Bukti yang wajib ada |
 |---|---|---|---|---|---|---|
 | Rencana kerja bidang | Koordinator Bidang | — | Ketua (bila lintas/strategis) | Koordinator | Koordinator | Rencana kerja + histori |
-| Program & kegiatan | Koordinator / usulan Anggota Tim | Koordinator | Koordinator (dalam mandat) / Ketua (di luar mandat) | Tim bidang | Koordinator | Program, indikator, tugas |
+| Program & kegiatan | Koordinator / usulan Anggota Tim | Koordinator | **Ketua / pejabat berwenang** (Blueprint 7.2) | Tim bidang | Koordinator | Program, indikator, tugas |
 | Penugasan tim | Koordinator | — | Koordinator (dalam mandat) | Anggota Tim | — | Baris `team`/`task` tercatat |
 | Laporan kegiatan | Anggota Tim | Koordinator | Koordinator (harian) / Ketua (periode & lintas bidang) | — | Koordinator | Laporan + bukti berkas |
 | Surat/dokumen resmi | Sekretariat | — | **Sekretaris (Penyusun) + Ketua (Penanggung Jawab)** — dua TTD | Sekretariat | Sekretariat | 2 receipt TTD + QR |
@@ -274,6 +319,15 @@ Titik kendali: jurnal terposting **tidak dapat dihapus** — koreksi hanya melal
 | Penutupan kegiatan | Koordinator | — | Koordinator (dalam mandat) / Ketua (lintas) | — | Koordinator | Status final + ringkasan |
 
 **Aturan mutlak:** pengaju **tidak pernah** menjadi penyetuju tahap berikutnya atas pekerjaannya sendiri (P3). Sistem harus menolak transisi tersebut (Gap G3).
+
+**Separation of duties (Blueprint 20.1)** — setidaknya dipisahkan: **pengaju transaksi · pemeriksa dokumen · penyetuju · pencatat pembayaran · auditor/reviewer.** Kebutuhan pemisahan dapat dikonfigurasi berdasarkan kebijakan resmi dan **ambang nilai** (dicatat pada `conditions` penugasan).
+
+**Aturan workflow (Blueprint 7.4) yang mengikat seluruh alur:**
+1. Setiap persetujuan wajib memuat **alasan dan timestamp**.
+2. Penggantian penyetuju/**delegasi tercatat** dan memiliki **rentang waktu** (mulai–berakhir).
+3. **Status tidak boleh diubah bebas** melalui form biasa — hanya melalui aksi workflow berizin.
+4. Perubahan alur (workflow) harus **berversi dan diuji simulasi** sebelum diterbitkan.
+5. Keputusan organisasi yang memerlukan musyawarah/tanda tangan tetap mengikuti **tata aturan resmi**, tidak digantikan otomatisasi aplikasi.
 
 ## 4.2 Batas kewenangan
 
@@ -290,6 +344,7 @@ Titik kendali: jurnal terposting **tidak dapat dihapus** — koreksi hanya melal
 | Keputusan di luar kewenangan Ketua | **Rapat Pengurus** | Agenda terdekat |
 | Pelanggaran akses / data | Admin Organisasi (isolasi akun) → Ketua | Segera |
 | Kegiatan darurat (bencana, dsb.) | Ketua menetapkan penugasan darurat (tercatat sebagai `conditions`) | Segera, dengan rekaman histori |
+| Penyetuju berhalangan | **Delegasi tercatat** dengan rentang waktu (Blueprint 7.4) | Sesuai masa delegasi |
 
 ## 4.4 Bukti dan histori (prinsip P7)
 
@@ -323,11 +378,11 @@ Sebelum pola ini diterapkan ke seluruh sistem, **satu alur diuji nyata** (keputu
 |---|---|---|---|
 | 1 | Koordinator | Buat **Rencana kerja** Pertanian 2026 (`/app/bidang/pertanian/rencana`) | Hanya Koordinator Pertanian yang bisa; Koordinator bidang lain **ditolak** |
 | 2 | Koordinator | Buat **Program & kegiatan** panen cabai (`/kegiatan`) | Program terlihat hanya di bidangnya |
-| 3 | Koordinator | **Tugas** & **Penugasan tim** → Anggota A & B (`/tugas`, `/tim`) | Anggota A menerima tampil di "Tugas saya" |
-| 4 | Anggota A | Catat **kunjungan lapangan & panen** (`/data`) + unggah bukti | Anggota B dapat menambah, tidak dapat mengubah rencana/program |
-| 5 | Anggota A | **Laporan pekerjaan/kegiatan** | Koordinator menerima sebagai bahan pemeriksaan |
-| 6 | Koordinator | **Periksa** hasil tim, setujui (dalam mandat) | Anggota **tidak** dapat menyetujui laporannya sendiri |
-| 7 | Koordinator | **Tutup kegiatan** | Status final + histori lengkap |
+| 3 | Koordinator | Ajukan ke **Pengurus Harian** → Ketua meninjau (setujui/revisi/tolak + alasan) | Pengaju tidak dapat menyetujui sendiri |
+| 4 | Koordinator | **Tugas** & **Penugasan tim** → Anggota A & B (`/tugas`, `/tim`) | Anggota A menerima tampil di "Tugas saya" |
+| 5 | Anggota A | Catat **kunjungan lapangan & panen** (`/data`) + unggah bukti | Anggota B dapat menambah, tidak dapat mengubah rencana/program |
+| 6 | Anggota A | **Laporan pekerjaan/kegiatan** | Koordinator menerima sebagai bahan pemeriksaan |
+| 7 | Koordinator | **Periksa** hasil tim, evaluasi & tindak lanjut, tutup kegiatan | Anggota **tidak** dapat menyetujui laporannya sendiri |
 | 8 | Sekretaris | Terbitkan **surat laporan kegiatan** (generator TPL-LAP) → TTD Penyusun → Ketua TTD Penanggung Jawab + QR | Dua receipt tercatat; halaman verifikasi menampilkan "Dokumen terverifikasi" |
 | 9 | Bendahara | Catat biaya sarana → jurnal draf → persetujuan → posting | Pembuat jurnal ≠ penyetuju; jurnal terkunci dari penghapusan |
 | 10 | Ketua | Lihat **lintas bidang** (pengawasan) | Ketua melihat tanpa mengerjakan operasional |
@@ -336,8 +391,8 @@ Sebelum pola ini diterapkan ke seluruh sistem, **satu alur diuji nyata** (keputu
 ## 5.4 Kriteria keberhasilan
 
 1. Tidak ada pelaku yang dapat melewati kewenangan tahap lain (uji negatif tiap langkah).
-2. Rantai menghasilkan artefak lengkap: rencana → program → tugas → bukti → laporan → persetujuan → dokumen ber-QR → jurnal.
-3. Semua transisi berhistori (pelaku + waktu).
+2. Rantai menghasilkan artefak lengkap: rencana → pengajuan/persetujuan → tugas → bukti → laporan → pemeriksaan → evaluasi → dokumen ber-QR → jurnal.
+3. Semua transisi berhistori (pelaku + waktu + alasan pada keputusan).
 4. Setiap peran melihat **hanya** lingkup datanya (uji dengan 6 akun berbeda).
 5. Alur selesai **tanpa intervensi basis data manual**.
 
@@ -346,7 +401,11 @@ Sebelum pola ini diterapkan ke seluruh sistem, **satu alur diuji nyata** (keputu
 - [ ] G1 (pecahan izin Ketua/Admin) — minimal untuk akun uji
 - [ ] G5 — SK sementara/penugasan uji untuk 6 akun di atas (dibuat via aplikasi, bukan SQL)
 - [ ] Dokumen v1.0 ini ditetapkan Pengurus (Lampiran D)
-- [ ] Data kegiatan bidang uji dibuat di lingkungan produksi yang bersih (boleh ditandai `uji` dan diarsipkan setelahnya)
+- [ ] Data kegiatan bidang uji dibuat dengan **label `uji` yang jelas** — dilarang membuat data produksi fiktif (Blueprint 27.11); demo/seed hanya di environment terpisah yang berlabel
+- [ ] Rencana uji mencakup **uji tiap role, scope, dan penolakan akses** (Blueprint 27.12) — bukan hanya jalur sukses
+- [ ] Sediakan release notes, catatan perubahan, rencana pemulihan (rollback), dan dokumentasi pemakai (Blueprint 27.13)
+
+Aturan pilot dari Blueprint 27: implementasikan **satu vertical slice sampai end-to-end selesai** sebelum memperbanyak halaman (27.8); setiap kontrol UI harus punya aksi nyata atau dinyatakan disabled dengan alasan (27.9); jangan menandai "production-ready" sebelum acceptance criteria terpenuhi (27.14).
 
 ---
 
@@ -357,11 +416,15 @@ Aplikasi **tidak dibangun ulang** dan arsitektur **tidak diganti** — hanya atu
 | Urutan | Pekerjaan | Menyentuh | Keluaran |
 |---|---|---|---|
 | 1 | Struktur & registry jabatan dari SK | `role_assignments`, halaman Pengurus | Penjabat + masa tugas terisi (G5) |
-| 2 | Terapkan matriks izin (G1, G2, G3) | `session.ts` (`permissionsFor`, union penugasan), guard persetujuan per modul | Akses = matriks Bagian 2 |
+| 2 | Terapkan matriks izin (G1, G2, G3) | `session.ts` (`permissionsFor`, context switcher), guard persetujuan per modul | Akses = matriks Bagian 2 |
 | 3 | Terapkan rantai kerja & matriks persetujuan | Aksi server modul kegiatan, keuangan, dokumen | Tahap tidak dapat dilompati |
 | 4 | Uji pilot Bagian 5 | — | Laporan uji + daftar temuan |
 | 5 | Tutup temuan pilot | Modul terkait | Matriks v1.1 bila ada perubahan |
-| 6 | **Dashboard berbasis tanggung jawab** | Halaman `/app` per peran | Dashboard menampilkan **pekerjaan menunggu, tugas berjalan, dan persetujuan** pengguna — bukan sekadar menu berbeda |
+| 6 | **Dashboard berbasis tanggung jawab** | Halaman `/app` per peran | Dashboard = halaman awal sesuai konteks & tanggung jawab (Blueprint 9.12) |
+
+Peta ke Blueprint Bab 25 (roadmap): pekerjaan dokumen & pilot ini berada pada **Phase 3 (Organization and operations)** dan menjadi prasyarat **Phase 5 (Bidang and domain operations)**; dashboard menyusul sesuai tahap 6 di atas — bukan sebaliknya.
+
+**Aturan dashboard tahap 6 (Blueprint 9.12):** dashboard adalah halaman awal sesuai konteks dan tanggung jawab — **bukan kumpulan angka dekoratif**; setiap widget wajib mempunyai sumber data, definisi, permission, rentang waktu, dan tujuan tindak lanjut. Isi per audience mengikuti matriks 9.12 (Ketua: pengajuan menunggu keputusan & status bidang; Sekretariat: surat/rapat/notulen/dokumen tindak lanjut; Keuangan: transaksi draf & rekonsiliasi; Koordinator: target, tugas terlambat, laporan belum dikirim; Anggota Tim: tugas saya; Anggota KWT: keanggotaan & data sendiri; dst.).
 
 ---
 
