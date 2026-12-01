@@ -22,3 +22,5 @@ CREATE UNIQUE INDEX IF NOT EXISTS secretariat_documents_active_source_minutes_uq
 CREATE UNIQUE INDEX IF NOT EXISTS secretariat_documents_active_source_letter_uq
   ON v9.secretariat_documents(source_letter_id)
   WHERE source_letter_id IS NOT NULL AND status <> 'arsip';
+
+INSERT INTO v9.schema_migrations(name,checksum) VALUES('0041_secretariat_document_source_links.sql','sha256:secretariat-document-source-links-v1') ON CONFLICT DO NOTHING;
