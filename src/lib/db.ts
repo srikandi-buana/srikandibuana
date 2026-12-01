@@ -51,15 +51,17 @@ function isNeonHost(connectionString: string): boolean {
 
 function createTcpSql(connectionString: string): V9Sql {
   const client = postgres(connectionString, {
-    // Parallel callers (Promise.all in pages) must not serialise on one
-    // socket: a pooled connection each lets independent queries overlap.
-    max: 4,
+    // Supabase Supavisor (transaction pooler) membatasi klien; tiap fungsi
+    // serverless sebaiknya memegang segelintir soket saja. max:1 menghindari
+    // stampede koneksi antar-lambda yang menyebabkan antrean pool macet
+    // (kueri paralel di halaman tetap berjalan, hanya berbagi satu soket).
+    max: 1,
     prepare: false,
     ssl: "require",
     // Warm functions keep one session open across request bursts; closing it
-    // after 20 s forced a fresh TLS handshake (≈½ s to the Singapore region)
-    // on every quiet gap between visitors.
-    idle_timeout: 120,
+    // too eagerly forced a fresh TLS handshake on every quiet gap between
+    // visitors, but idle yang terlalu lama menahan soket pooler.
+    idle_timeout: 30,
     connect_timeout: 10,
     types: {
       // Contract parity with the Neon driver: string parameters pass through
