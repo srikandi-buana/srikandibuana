@@ -63,7 +63,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           <section className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
             <h2 className="font-semibold text-emerald-900">Alamat email untuk pengajuan Anda sudah diverifikasi</h2>
             <p className="mt-2 text-sm leading-relaxed text-emerald-900">
-              Pendaftar: <strong>{verified.applicant_name}</strong> — nomor pengajuan <strong>{verified.reference_no}</strong>, diverifikasi pada {stamp(verified.email_verified_at)} WIB.
+              Pendaftar: <strong>{verified.applicant_name}</strong> — nomor pengajuan <strong>{verified.reference_no}</strong>, diverifikasi pada {stamp(verified.email_verified_at)}.
             </p>
           </section>
           <p className="mt-4 text-sm leading-relaxed">
@@ -85,7 +85,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
             </p>
           </section>
           <p className="mt-4 text-sm leading-relaxed text-muted">
-            Jika tautan Anda kedaluwarsa, kirim ulang pengajuan melalui formulir pendaftaran atau hubungi Sekretariat {ISSUER_SECRETARIAT} untuk verifikasi manual. Jangan anggap pendaftaran gagal hanya karena halaman ini.
+            Jika tautan Anda kedaluwarsa, kirim ulang pengajuan melalui formulir pendaftaran atau hubungi {ISSUER_SECRETARIAT} untuk verifikasi manual. Jangan anggap pendaftaran gagal hanya karena halaman ini.
           </p>
           <p className="mt-5"><Link href="/publik/pendaftaran" className="text-primary-700 underline">Kembali ke halaman pendaftaran</Link></p>
         </>
