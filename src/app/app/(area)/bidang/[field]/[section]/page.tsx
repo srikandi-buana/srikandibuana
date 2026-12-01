@@ -37,6 +37,8 @@ interface MembershipInterestRow {
   created_at: string;
   reviewed_at: string | null;
   review_note: string | null;
+  email: string | null;
+  email_verified_at: string | null;
 }
 
 const statusLabel: Record<MembershipInterestRow["status"], string> = {
@@ -85,6 +87,8 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
       experience_level,
       message,
       status,
+      email,
+      to_char(email_verified_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS email_verified_at,
       created_at,
       reviewed_at,
       review_note
@@ -190,6 +194,12 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                           <Phone size={12} />
                           {row.phone}
                         </div>
+                        <div className="mt-1 text-[10.5px] text-muted2">✉ {row.email ?? "tanpa email"}</div>
+                        {row.email && row.email_verified_at ? (
+                          <div className="mt-1 text-[10px] font-semibold text-emerald-700">Email terverifikasi {row.email_verified_at}</div>
+                        ) : row.email ? (
+                          <div className="mt-1 text-[10px] font-semibold text-amber-700">Email belum diverifikasi</div>
+                        ) : null}
                         <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-muted2">
                           <CalendarDays size={11} />
                           {formatDate(row.created_at)}
@@ -276,6 +286,12 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                       <Phone size={12} />
                       {row.phone}
                     </div>
+                    <div className="mt-1 text-[10.5px] text-muted2">✉ {row.email ?? "tanpa email"}</div>
+                    {row.email && row.email_verified_at ? (
+                      <div className="mt-1 text-[10px] font-semibold text-emerald-700">Email terverifikasi {row.email_verified_at}</div>
+                    ) : row.email ? (
+                      <div className="mt-1 text-[10px] font-semibold text-amber-700">Email belum diverifikasi</div>
+                    ) : null}
                   </div>
                   <span className="max-w-[170px] rounded-full bg-paper px-2.5 py-1 text-[10px] font-semibold text-ink2">
                     {statusLabel[row.status]}

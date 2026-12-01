@@ -26,6 +26,8 @@ interface ApplicationRow {
   created_at: string;
   reviewed_at: string | null;
   review_note: string | null;
+  email: string | null;
+  email_verified_at: string | null;
 }
 
 const statusLabel: Record<ApplicationRow["status"], string> = {
@@ -83,6 +85,8 @@ export default async function VerifikasiPage() {
         interest_area,
         experience_level,
         status,
+        email,
+        to_char(email_verified_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS email_verified_at,
         created_at,
         reviewed_at,
         review_note
@@ -139,6 +143,12 @@ export default async function VerifikasiPage() {
                       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
                         <span className="inline-flex items-center gap-1.5"><Phone size={11} />{row.phone}</span>
                         <span className="inline-flex items-center gap-1.5"><CalendarDays size={11} />{formatDate(row.created_at)}</span>
+                        <span className="inline-flex items-center gap-1.5">✉ {row.email ?? "tanpa email"}</span>
+                        {row.email && row.email_verified_at ? (
+                          <Badge tone="success">Email terverifikasi {row.email_verified_at}</Badge>
+                        ) : row.email ? (
+                          <Badge tone="warning">Email belum diverifikasi</Badge>
+                        ) : null}
                       </div>
                     </div>
                     <Badge tone={

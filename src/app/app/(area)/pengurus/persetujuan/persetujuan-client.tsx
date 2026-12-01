@@ -34,6 +34,8 @@ export interface MembershipApprovalItem {
   message: string | null;
   status: "submitted" | "under_review";
   created_at: string;
+  email: string | null;
+  email_verified_at: string | null;
 }
 
 export interface WorkplanApprovalItem {
@@ -123,7 +125,7 @@ function Inner({ data }: { data: ApprovalQueueData }) {
   );
   const membershipRows = useMemo(
     () => data.memberships.filter((row) => match(
-      `${row.reference_no} ${row.applicant_name} ${row.phone} ${row.address} ${row.interest_area ?? ""}`,
+      `${row.reference_no} ${row.applicant_name} ${row.phone} ${row.address} ${row.interest_area ?? ""} ${row.email ?? ""}`,
       q,
     )),
     [data.memberships, q],
@@ -274,6 +276,14 @@ function Inner({ data }: { data: ApprovalQueueData }) {
                       </div>
                       <h3 className="mt-1 text-[13px] font-semibold text-ink">{row.applicant_name}</h3>
                       <p className="mt-0.5 text-[11px] text-muted">{row.phone} · {row.address}</p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10.5px] text-muted2">✉ {row.email ?? "tanpa email"}</span>
+                        {row.email && row.email_verified_at ? (
+                          <Badge tone="success">Email terverifikasi {row.email_verified_at}</Badge>
+                        ) : row.email ? (
+                          <Badge tone="warning">Email belum diverifikasi</Badge>
+                        ) : null}
+                      </div>
                       <p className="mt-1 text-[10.5px] text-muted2">
                         Minat: {row.interest_area ?? "Belum dipilih"} · Pengalaman: {row.experience_level ?? "Belum dicatat"} · {row.created_at}
                       </p>

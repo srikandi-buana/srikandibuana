@@ -36,6 +36,8 @@ interface MembershipApprovalRow {
   message: string | null;
   status: "submitted" | "under_review";
   created_at: string;
+  email: string | null;
+  email_verified_at: string | null;
 }
 
 interface WorkplanApprovalRow {
@@ -155,6 +157,8 @@ export default async function PersetujuanPage() {
             interest.experience_level,
             interest.message,
             interest.status,
+            interest.email,
+            to_char(interest.email_verified_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS email_verified_at,
             to_char(interest.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS created_at
           FROM v9.membership_interests AS interest
           WHERE interest.organization_id = ${identity.organizationId}
