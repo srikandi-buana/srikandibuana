@@ -70,10 +70,11 @@
   --sb-shadow-lg: 0 2px 6px rgb(15 26 43 / 0.05), 0 28px 60px -24px rgb(15 26 43 / 0.20);
 
   /* ---------- the one container (header · hero · body · footer · credit) ----
-     1440 - 2*24 = 1392 max content width. The same value drives the public
-     header, the public footer, the dashboard topbar, the dashboard main
-     column and the login page, so no two surfaces can drift apart. */
-  --sb-shell-max: 1392px;
+     Max content width — the same value drives the public header, the public
+     footer, the dashboard topbar, the dashboard main column and the login
+     page, so no two surfaces can drift apart. 1728px keeps the layout
+     comfortable up to 4K displays (typography scales via 2xl: utilities). */
+  --sb-shell-max: 1728px;
   --sb-gutter: 16px;   /* < 640px  */
   --sb-gutter-lg: 24px; /* >= 640px */
   --sb-shell: min(var(--sb-shell-max), 100% - var(--sb-gutter) * 2);

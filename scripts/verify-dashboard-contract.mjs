@@ -145,6 +145,30 @@ if (dataSource.includes("Sumber tidak tersedia") && dataSource.includes("catch")
   fail("kegagalan kueri widget harus ditangani per widget");
 }
 
+// --- 3b. UI/UX: metadata teknis di tooltip, sparkline jujur, empty state ramah
+const uiSource = stripComments(readFileSync(join(root, "src/components/ui.tsx"), "utf8"));
+if (audienceSource.includes("InfoTip") && uiSource.includes('role="tooltip"')) {
+  pass("metadata teknis kartu widget tampil lewat tooltip (InfoTip)");
+} else {
+  fail("metadata teknis harus dipindah ke tooltip InfoTip, bukan blok teks terbuka");
+}
+if (audienceSource.includes("Sparkline") && dataSource.includes("trendLabel") && dataSource.includes("trend:")) {
+  pass("sparkline hanya dari seri data nyata (trend/trendLabel)");
+} else {
+  fail("sparkline wajib memakai data trend nyata dari dashboard-data");
+}
+const launcherSource = stripComments(readFileSync(join(root, "src/app/app/(launcher)/page.tsx"), "utf8"));
+if (launcherSource.includes("EmptyState") && launcherSource.includes("action=")) {
+  pass("beranda memakai empty state ramah dengan tombol aksi");
+} else {
+  fail("bagian kosong beranda harus memakai EmptyState dengan tombol aksi");
+}
+if (!launcherSource.includes("daftar kosong palsu") && !launcherSource.includes("tidak ditampilkan sebagai")) {
+  pass("pesan kosong di beranda tidak teknis");
+} else {
+  fail("hindari pesan teknis seperti 'daftar kosong palsu' pada empty state");
+}
+
 // --- 4. Rantai kontrak ------------------------------------------------------
 const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
 if (String(pkg.scripts?.["test:core-shell-contract"] ?? "").includes("verify-dashboard-contract.mjs")) {
