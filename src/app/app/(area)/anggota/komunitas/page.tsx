@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import {
   Badge,
   Card,
@@ -113,9 +112,9 @@ const notices: Record<string, { tone: "success" | "warning" | "danger"; text: st
   "report-invalid": { tone: "warning", text: "Jenis laporan atau data yang dikirim tidak valid." },
   "moderation-invalid": { tone: "warning", text: "Keputusan moderasi tidak valid. Penolakan atau penyembunyian wajib disertai alasan." },
   "report-review-invalid": { tone: "warning", text: "Keputusan penanganan laporan tidak valid." },
-  "topic-rate-or-membership-blocked": { tone: "warning", text: "Topik tidak dibuat. Pastikan keanggotaan aktif dan batas pengiriman topik per jam tidak terlampaui." },
-  "reply-rate-or-topic-blocked": { tone: "warning", text: "Balasan tidak dibuat. Pastikan topik sudah terbit, keanggotaan aktif, dan batas pengiriman tidak terlampaui." },
-  "report-duplicate": { tone: "warning", text: "Anda sudah melaporkan konten tersebut. Satu anggota hanya dapat membuat satu laporan per konten." },
+  "topic-rate-or-membership-blocked": { tone: "warning", text: "Topik tidak dibuat. Akun Anda harus aktif dan batas pengiriman topik per jam tidak boleh terlampaui." },
+  "reply-rate-or-topic-blocked": { tone: "warning", text: "Balasan tidak dibuat. Pastikan topik sudah terbit, akun Anda aktif, dan batas pengiriman tidak terlampaui." },
+  "report-duplicate": { tone: "warning", text: "Anda sudah melaporkan konten tersebut. Satu akun hanya dapat membuat satu laporan per konten." },
   "topic-blocked": { tone: "danger", text: "Topik tidak dapat disimpan. Muat ulang dan periksa kembali data." },
   "reply-blocked": { tone: "danger", text: "Balasan tidak dapat disimpan. Muat ulang dan periksa kembali data." },
   "report-blocked": { tone: "warning", text: "Laporan tidak dapat dibuat. Hanya konten terbit milik anggota lain yang dapat dilaporkan." },
@@ -176,15 +175,12 @@ export default async function KomunitasPage({
   searchParams?: Promise<{ result?: string }>;
 }) {
   const identity = await requireIdentity();
-  const canReadMemberArea = can(identity, "member:self");
   const canModerate = can(identity, "member:community:moderate");
-  if (!canReadMemberArea && !canModerate) redirect("/app");
 
   const params = searchParams ? await searchParams : {};
   const notice = params.result ? notices[params.result] : undefined;
   const sql = getV9Sql();
 
-  let activeMembershipId: string | null = null;
   let topics: TopicRow[] = [];
   let replies: ReplyRow[] = [];
   let moderationTopics: TopicRow[] = [];
@@ -193,26 +189,6 @@ export default async function KomunitasPage({
   let unavailable = false;
 
   try {
-    if (canReadMemberArea) {
-      const membershipResult = await sql`
-        SELECT membership.id::text AS id
-        FROM v9.user_accounts AS account
-        INNER JOIN v9.memberships AS membership
-          ON membership.person_id = account.person_id
-          AND membership.organization_id = ${identity.organizationId}
-        INNER JOIN v9.people AS person
-          ON person.id = membership.person_id
-          AND person.status = 'active'
-        WHERE account.id = ${identity.userId}
-          AND account.status = 'active'
-          AND membership.status = 'active'
-          AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
-          AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
-        ORDER BY membership.created_at DESC
-        LIMIT 1
-      `;
-      activeMembershipId = rowsFromResult<{ id: string }>(membershipResult)[0]?.id ?? null;
-    }
 
     const [topicResult, replyResult] = await Promise.all([
       sql`
@@ -382,28 +358,20 @@ export default async function KomunitasPage({
     list.push(reply);
     repliesByTopic.set(reply.topic_id, list);
   }
-  const canPost = !!activeMembershipId && !unavailable;
+  const canPost = !unavailable;
 
   return (
     <div className="pb-10">
       <PageHeader
         eyebrow="Portal Anggota"
         title="Komunitas & ruang diskusi"
-        description="Ruang diskusi anggota dengan peninjauan konten, pelaporan, dan riwayat moderasi yang tercatat."
+        description="Ruang diskusi terbuka untuk seluruh pengguna terdaftar, dengan peninjauan konten, pelaporan, dan riwayat moderasi yang tercatat."
         actions={<Badge tone={unavailable ? "warning" : "success"}>{unavailable ? "Sumber tidak tersedia" : "Moderasi aktif"}</Badge>}
       />
 
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan komunitas">{notice.text}</Notice></div> : null}
       {unavailable ? (
         <div className="mb-4"><Notice tone="warning" title="Layanan komunitas belum dapat dimuat">Daftar topik dan balasan disembunyikan sampai koneksi pulih.</Notice></div>
-      ) : null}
-
-      {canReadMemberArea && !canModerate && !activeMembershipId ? (
-        <div className="mb-4">
-          <Notice tone="warning" title="Keanggotaan belum aktif">
-            Anda dapat membaca topik yang telah diterbitkan, tetapi mengirim topik, membalas, atau melaporkan konten memerlukan keanggotaan aktif dan terverifikasi.
-          </Notice>
-        </div>
       ) : null}
 
       {canModerate ? (

@@ -115,9 +115,9 @@ export default async function KeanggotaanPage() {
                 <MessagesSquare size={17} aria-hidden="true" />
               </span>
               <div>
-                <h2 className="text-[13px] font-semibold text-ink">Ruang komunitas anggota</h2>
+                <h2 className="text-[13px] font-semibold text-ink">Ruang komunitas</h2>
                 <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
-                  Diskusi antaranggota berlangsung di Ruang komunitas. Anda dapat memantau percakapan dan menindaklanjuti laporan anggota dari sana.
+                  Diskusi terbuka untuk seluruh pengguna terdaftar berlangsung di Ruang komunitas. Anda dapat memantau percakapan dan menindaklanjuti laporan dari sana.
                 </p>
               </div>
             </div>

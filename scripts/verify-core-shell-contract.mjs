@@ -616,9 +616,9 @@ assert.ok(
     "resolveMemberCommunityReport",
   ].every((name) => memberCommunityActions.includes(`export async function ${name}`)) &&
   memberCommunityActions.includes('can(identity, "member:community:moderate")') &&
-  memberCommunityActions.includes('requireIdentity("member:self")') &&
+  memberCommunityActions.includes('requireIdentity()') &&
   memberCommunityActions.includes("pg_advisory_xact_lock"),
-  "Community member actions must enforce active-member access, role-based moderation and per-author rate controls.",
+  "Community member actions must enforce registered-account access, role-based moderation and per-author rate controls.",
 );
 
 assert.ok(
@@ -640,6 +640,17 @@ assert.ok(
   memberCommunityMigration.includes("CREATE TRIGGER member_community_topics_guard") &&
   memberCommunityMigration.includes("CREATE TRIGGER member_community_reports_guard"),
   "The community database migration must retain records and enforce active membership, publication and report constraints.",
+);
+
+const memberCommunityOpenMigration = read("db/migrations/0056_member_community_open_participation.sql");
+assert.ok(
+  memberCommunityOpenMigration.includes("ALTER COLUMN membership_id DROP NOT NULL") &&
+  memberCommunityOpenMigration.includes("ALTER COLUMN reporter_membership_id DROP NOT NULL") &&
+  memberCommunityOpenMigration.includes("Only a registered account may create a community topic.") &&
+  memberCommunityOpenMigration.includes("Only a registered account may reply to a published community topic.") &&
+  memberCommunityOpenMigration.includes("Only a registered account may report community content.") &&
+  memberCommunityOpenMigration.includes("A registered user may report published content from another author only."),
+  "Community participation must be open to every registered account with optional membership context.",
 );
 
 assert.ok(
@@ -878,7 +889,7 @@ for (const [path, feature] of [
   ["src/app/(public)/kegiatan/page.tsx", "activities"],
   ["src/app/(public)/kemitraan/page.tsx", "partnerships"],
   ["src/app/(public)/dokumen/page.tsx", "documents"],
-  ["src/app/(public)/gabung/page.tsx", "membershipInterest"],
+  ["src/app/gabung/page.tsx", "membershipInterest"],
   ["src/app/(public)/galeri/page.tsx", "gallery"],
   ["src/app/(public)/kabar/page.tsx", "news"],
   ["src/app/(public)/faq/page.tsx", "faq"],
