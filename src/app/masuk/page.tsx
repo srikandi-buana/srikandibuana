@@ -41,7 +41,7 @@ export default async function MasukPage() {
       />
 
       {/* flex column pinned to the viewport: header row, the panel, the demo line */}
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col px-4 py-4 sm:px-6 sm:py-6 [@media(min-height:520px)]:h-full [@media(min-height:520px)]:min-h-0">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[min(2200px,92vw)] flex-col px-4 py-4 sm:px-6 sm:py-6 [@media(min-height:520px)]:h-full [@media(min-height:520px)]:min-h-0">
         <div className="flex shrink-0 items-center justify-between gap-3">
           {/* Transparent lock-up — the previous white tile read as a sticker
               pasted on the photograph. */}
@@ -76,7 +76,7 @@ export default async function MasukPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#7ddc93]" />
               {content.leftEyebrow}
             </span>
-            <h1 className="mt-5 whitespace-pre-line font-display text-[40px] leading-[1.06] font-extrabold tracking-[-0.03em] text-white xl:text-[46px]">
+            <h1 className="mt-5 whitespace-pre-line font-display text-[40px] leading-[1.06] font-extrabold tracking-[-0.03em] text-white xl:text-[46px] min-[2560px]:text-[58px] min-[3840px]:text-[66px]">
               {content.leftTitle}
             </h1>
             <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[#cfe3d3]">
