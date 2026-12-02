@@ -49,7 +49,7 @@ export async function submitRegistration(
 
   let stage = "init";
   try {
-    // Hash dilakan setelah validasi murah lolos (scrypt mahal).
+    // Hash dilakukan setelah validasi murah lolos (scrypt mahal).
     stage = "hash";
     const passwordHash = await hashPassword(password);
     const sql = getV9Sql();
@@ -111,7 +111,7 @@ export async function submitRegistration(
       audit AS (
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT organization.id, account.id, 'user_account.created', 'user_account', account.id::text,
-          jsonb_build_object('email', ${email}, 'registered_via', 'public_registration', 'role_key', 'member')
+          jsonb_build_object('email', ${email}::text, 'registered_via', 'public_registration', 'role_key', 'member')
         FROM organization CROSS JOIN account
         RETURNING id
       )
@@ -153,9 +153,7 @@ export async function submitRegistration(
       error instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error.name)
         ? error.name
         : "UnknownError";
-    console.error("[register] Registration service failed", errorType, error);
-    // SEMENTARA: instrumentasi galat untuk diagnosis (hapus setelah beres).
-    const detail = error instanceof Error ? error.message : String(error);
-    return { ok: false, message: `DBG[${stage}] ${errorType}: ${detail.slice(0, 160)}` };
+    console.error("[register] Registration service failed", errorType, "stage:", stage);
+    return { ok: false, message: "Layanan pendaftaran sedang tidak tersedia. Coba kembali beberapa saat lagi." };
   }
 }
