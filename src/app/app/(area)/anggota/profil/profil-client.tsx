@@ -334,7 +334,7 @@ export function ProfilClient({
 
           <div className="rounded-sb-sm border border-[var(--sb-info)]/25 bg-[var(--sb-info-bg)] px-3.5 py-3 text-[12px] text-[var(--sb-info)]">
             <div className="mb-0.5 flex items-center gap-1.5 font-semibold"><ShieldCheck size={14} /> Pemisahan data</div>
-            Anda dapat mengubah nama tampilan, kontak, desa, dan preferensi minat. Data legal dan keputusan keanggotaan hanya berubah melalui peran yang berwenang.
+            Anda dapat mengubah nama tampilan, kontak, desa, dan minat kegiatan. Data resmi dan keputusan keanggotaan hanya berubah melalui peran yang berwenang.
           </div>
 
           <div id="keamanan" className="scroll-mt-24"><AccountSecurityCard /></div>

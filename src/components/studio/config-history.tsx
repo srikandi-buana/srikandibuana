@@ -9,7 +9,7 @@ export function ConfigHistory({result}:{result:ConfigHistoryResult}){
  const exportDates=defaultHistoryExportDates(filter);
  return <section id="riwayat-konfigurasi" className="mt-5 scroll-mt-24 rounded-xl border border-line bg-white p-4 sm:p-5" aria-labelledby="history-heading">
   <h2 id="history-heading" className="text-base font-semibold">Riwayat perubahan konfigurasi</h2>
-  <p className="mt-2 text-sm text-muted">Catatan audit organisasi ini untuk pengaturan situs, profil, kebijakan, teks masuk, tema, kepadatan, dan layout Beranda. Hanya metadata ditampilkan; bukan isi konfigurasi, kredensial, snapshot pemulihan, atau bukti deployment. Waktu dalam WIB.</p>
+  <p className="mt-2 text-sm text-muted">Riwayat perubahan pengaturan situs, profil, kebijakan, halaman login, tema, kepadatan, dan layout Beranda. Hanya metadata ditampilkan; bukan isi konfigurasi, kredensial, snapshot pemulihan, atau bukti deployment. Waktu dalam WIB.</p>
   <form method="get" action="/studio/rilis#riwayat-konfigurasi" className="mt-4 flex min-w-0 flex-wrap items-end gap-3">
    <label className="min-w-0 flex-1 text-sm">Jenis konfigurasi<select aria-label="Jenis konfigurasi" name="kind" className="sb-input mt-1" defaultValue={filter.kind}><option value="all">Semua konfigurasi</option>{CONFIG_HISTORY_KINDS.map(item=><option key={item.key} value={item.key}>{item.label}</option>)}</select></label>
    <label className="min-w-0 text-sm">Dari tanggal<input className="sb-input mt-1" type="date" name="from" defaultValue={filter.from} min="1900-01-01" max="2199-12-31"/></label>
@@ -22,7 +22,7 @@ export function ConfigHistory({result}:{result:ConfigHistoryResult}){
     <div className="flex flex-wrap justify-between gap-2"><strong>{configHistoryLabel(event.action)}</strong><time dateTime={event.occurred_at} className="text-xs text-muted">{event.display_time} WIB</time></div>
     <p className="mt-1 break-words text-xs text-muted">{event.actor_ref?'Referensi akun …'+event.actor_ref:'Akun tidak tercatat / sudah dihapus'} · Referensi audit <code>{event.id}</code></p>
    </li>)}</ol>
-  </>:<p className="mt-4 text-sm text-muted">{isPage?'Tidak ada catatan berikutnya untuk filter ini.':'Belum ada catatan konfigurasi yang cocok dengan filter. Ini tidak berarti aplikasi belum pernah di-deploy.'}</p>}
+  </>:<p className="mt-4 text-sm text-muted">{isPage?'Tidak ada catatan berikutnya untuk filter ini.':'Belum ada catatan yang cocok dengan filter ini. Ini bukan berarti belum pernah ada perubahan.'}</p>}
   {!error&&!unavailable&&(isPage||nextCursor)?<nav aria-label="Paginasi riwayat konfigurasi" className="mt-4 flex flex-wrap gap-2">{isPage?<Link className="sb-btn sb-btn-outline" href={historyHref(filter)}>Kembali ke awal</Link>:null}{nextCursor?<Link className="sb-btn sb-btn-outline" href={historyHref(filter,nextCursor)}>Catatan lebih lama</Link>:null}</nav>:null}
   <ConfigHistoryExport kind={filter.kind} from={exportDates.from} to={exportDates.to} unavailable={unavailable} />
  </section>;

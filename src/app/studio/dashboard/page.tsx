@@ -46,7 +46,7 @@ export default async function DashboardStudio() {
         <CardHeader
           title="Dashboard yang tersedia"
           subtitle="Tautan ke halaman aktif, bukan daftar widget contoh"
-          action={<div className="flex items-center gap-2"><ComingSoonBadge label="Widget Layout" /><ChartNoAxesCombined size={16} className="text-muted2" /></div>}
+          action={<div className="flex items-center gap-2"><ComingSoonBadge label="Tata Letak Beranda" /><ChartNoAxesCombined size={16} className="text-muted2" /></div>}
         />
         <div className="divide-y divide-line">
           {dashboards.map((dashboard) => (

@@ -332,7 +332,7 @@ function Inner({
         </div>
       </Card>
 
-      <Modal open={editing !== null} onClose={() => setEditing(null)} title="Koreksi register surat" description="Perubahan memerlukan alasan dan dicatat pada audit.">
+      <Modal open={editing !== null} onClose={() => setEditing(null)} title="Koreksi register surat" description="Perubahan memerlukan alasan dan tercatat dalam riwayat.">
         {editing ? <SecretariatLetterCorrection key={editing.id + editing.version} letter={editing} /> : null}
       </Modal>
       <Modal
@@ -395,7 +395,7 @@ function Inner({
           <Field label="Tanggal surat" hint="Kosongkan untuk tanggal lokal organisasi hari ini; tanggal pencatatan sistem tetap tersimpan terpisah.">
             {(id) => <TextInput id={id} type="date" name="letter_date" min="1900-01-01" />}
           </Field>
-          <p className="text-[11px] text-muted2">Setiap pencatatan dan perubahan status masuk ke jejak audit. Status selesai bukan bukti surat telah diterima tujuan; catat bukti penyerahan melalui prosedur organisasi.</p>
+          <p className="text-[11px] text-muted2">Setiap pencatatan dan perubahan status masuk ke riwayat perubahan. Status selesai bukan bukti surat telah diterima tujuan; catat bukti penyerahan melalui prosedur organisasi.</p>
           <LetterSubmitButton>Simpan registrasi</LetterSubmitButton>
         </form>
       </Modal>

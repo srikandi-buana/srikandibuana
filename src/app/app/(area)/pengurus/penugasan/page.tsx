@@ -65,7 +65,7 @@ const RESULT_LABEL: Record<string, string> = {
   "officer-assigned": "Pengurus berhasil ditambahkan — penugasan langsung aktif mengikuti masa tugas SK.",
   "officer-invited": "Email aktivasi dikirim ke alamat yang dimasukkan. Setelah yang bersangkutan membuka tautan dan membuat kata sandi, jabatan aktif otomatis sesuai SK.",
   "officer-email-failed": "Gagal: SMTP tidak mengonfirmasi penerimaan email aktivasi. Undangan dinonaktifkan; ulangi penambahan setelah email siap. Tidak ada klaim email berhasil masuk.",
-  "officer-mail-unconfigured": "Gagal: email otomatis belum dikonfigurasi pada environment server. Tautan tidak dibuat — hubungi pengelola sistem.",
+  "officer-mail-unconfigured": "Gagal: email otomatis belum dikonfigurasi pada pengaturan server. Tautan tidak dibuat — hubungi pengelola sistem.",
   "sk-required": "Gagal: nomor dan tanggal SK wajib dicatat — tanpa SK tercatat, penugasan tidak boleh diaktifkan (Matriks Bagian 1.4).",
   invalid: "Gagal: isian tidak valid. Periksa kembali formulir.",
   stale: "Gagal: data berubah atau sudah tidak tersedia. Muat ulang halaman.",

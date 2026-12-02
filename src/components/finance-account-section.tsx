@@ -123,7 +123,7 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Bagan akun"
         description="Daftar akun organisasi untuk pencatatan berpasangan. Rancangan awal harus ditinjau dan diaktifkan sebelum digunakan dalam jurnal."
       />

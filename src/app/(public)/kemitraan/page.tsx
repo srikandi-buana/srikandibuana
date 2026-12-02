@@ -59,7 +59,7 @@ export default async function KemitraanPage() {
             </ol>
           </Card>
           <Notice tone="warning" title="Daftar mitra belum dibuka untuk publik">
-            Registry mitra internal belum memiliki atribut persetujuan publikasi atau data-sharing consent. Nama mitra, kontak, milestone, dan rincian hubungan tidak ditampilkan pada halaman ini sampai mekanisme publikasinya tersedia.
+            Daftar mitra belum dapat ditampilkan di halaman ini karena aturan publikasinya belum tersedia. Nama mitra, kontak, dan rincian kerja sama baru akan tampil setelah persetujuan publikasi disiapkan.
           </Notice>
         </div>
       </div>

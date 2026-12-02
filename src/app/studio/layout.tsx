@@ -15,7 +15,7 @@ const STUDIO_NAV = [
     { label: "Application Studio", href: "/studio/aplikasi" },
     { label: "Data & Form Builder", href: "/studio/data" },
     { label: "Dashboard Builder", href: "/studio/dashboard" },
-    { label: "Workflow Builder", href: "/studio/workflow" },
+    { label: "Pembuat Alur Kerja", href: "/studio/workflow" },
   ] },
   { label: "Tata kelola", items: [
     { label: "Organization Studio", href: "/studio/organisasi" },

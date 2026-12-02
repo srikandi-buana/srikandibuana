@@ -39,6 +39,6 @@ export async function runEmailSelfTest(organizationId:string,userId:string):Prom
    UPDATE v9.activity_email_tests SET state=${accepted?'accepted':'failed'} WHERE organization_id=${organizationId} AND user_id=${userId} RETURNING organization_id,user_id
    ) INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id)
    SELECT organization_id,user_id,${accepted?'email.test.accepted':'email.test.failed'},'system_setting','activity_email' FROM marked`;
-  return {ok:accepted,message:accepted?'Email uji diterima SMTP untuk alamat akun Anda. Periksa Inbox/Spam; ini bukan bukti sudah sampai.':'SMTP belum mengonfirmasi email uji. Periksa konfigurasi pengirim dan coba setelah 5 menit.'};
+  return {ok:accepted,message:accepted?'Email uji diterima SMTP untuk alamat akun Anda. Periksa Kotak Masuk/Spam; ini bukan bukti sudah sampai.':'SMTP belum mengonfirmasi email uji. Periksa konfigurasi pengirim dan coba setelah 5 menit.'};
  }catch{return {ok:false,message:'Email uji belum tuntas. Periksa konfigurasi server dan migrasi. Jika proses terputus setelah SMTP menerima, pesan mungkin tetap tiba; periksa Inbox sebelum mengulang.'};}
 }

@@ -154,7 +154,7 @@ export async function restoreWebsitePageRevision(_previous: WebsitePagesState, f
     revalidatePath("/studio/website");
     return { ok: true, message: `Revisi #${revision} dipulihkan sebagai revisi #${rows[0].revision}.` };
   } catch {
-    return { ok: false, message: "Pemulihan revisi gagal. Halaman tidak berubah." };
+    return { ok: false, message: "Versi sebelumnya tidak dapat dikembalikan. Halaman tidak berubah." };
   }
 }
 

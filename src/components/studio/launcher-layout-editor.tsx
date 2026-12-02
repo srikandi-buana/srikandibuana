@@ -30,6 +30,6 @@ export function LauncherLayoutEditor({settings,available}:{settings:LauncherLayo
    {state.ok?<button type="button" className="sb-btn sb-btn-outline !whitespace-normal" onClick={()=>window.location.reload()}>Muat ulang untuk menyunting lagi</button>:null}
   </form>
   <div className="mt-4 border-t border-line pt-3"><h3 className="text-sm font-semibold">Pratinjau susunan — tanpa data pengguna</h3><ol aria-label="Pratinjau layout Beranda" className={'mt-3 grid gap-3 '+(layout.columns===2?'lg:grid-cols-2':'grid-cols-1')}>{layout.order.map(key=><li key={key} className="min-w-0 rounded-xl border border-dashed border-line bg-paper p-4 text-sm">{LAUNCHER_WIDGETS.find(([id])=>id===key)![1]}</li>)}</ol></div>
-  <p className="mt-3 text-xs text-muted">Ini composer widget Beranda yang sudah terpasang, bukan pembuat widget/query bebas atau layout per peran untuk semua dashboard. Tidak menyembunyikan banner, ringkasan, atau mencabut/mengaktifkan aplikasi.</p>
+  <p className="mt-3 text-xs text-muted">Di sini Anda mengatur urutan kartu yang sudah terpasang di Beranda, bukan membuat kartu baru untuk semua dashboard. Tidak menyembunyikan banner, ringkasan, atau mencabut/mengaktifkan aplikasi.</p>
  </section>;
 }

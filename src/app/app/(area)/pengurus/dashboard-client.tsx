@@ -432,7 +432,7 @@ export function PengurusDashboardClient() {
           </div>
           <p className="mt-2 text-[11.5px] leading-relaxed text-ink2">
             Pengurus melihat ringkasan dan memutuskan pengajuan; menulis ke domain bidang tetap
-            dilakukan pemilik proses. Setiap keputusan tercatat di jejak audit beserta nama dan perannya.
+            dilakukan pemilik proses. Setiap keputusan tercatat di riwayat perubahan beserta nama dan perannya.
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <Link href="/app/pengurus/persetujuan" className="sb-chip hover:!border-primary-400">Kotak persetujuan</Link>
@@ -475,7 +475,7 @@ export function PengurusDashboardClient() {
                 (debit Beban Pelatihan, kredit Kas). Surplus dan neraca saldo di halaman ini langsung berubah.
               </div>
             ) : null}
-            <Field label={decision === "disetujui" ? "Catatan persetujuan" : "Alasan (wajib untuk penolakan/revisi)"} required={decision !== "disetujui"} hint="Tersimpan permanen di jejak audit.">
+            <Field label={decision === "disetujui" ? "Catatan persetujuan" : "Alasan (wajib untuk penolakan/perbaikan)"} required={decision !== "disetujui"} hint="Tersimpan permanen di riwayat perubahan.">
               {(id) => (
                 <TextArea
                   id={id}

@@ -236,7 +236,7 @@ export default async function IuranPage({
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan · Sub-ledger Kontribusi"
+        eyebrow="Keuangan · Rincian Kontribusi"
         title="Iuran & kontribusi anggota"
         description="Telusuri kontribusi sukarela yang sudah terposting dan alokasikan nilainya ke riwayat keanggotaan tanpa membuat tagihan atau kewajiban."
         actions={<Badge tone={unavailable ? "warning" : "success"}>{unavailable ? "Sumber data tidak tersedia" : "Terhubung ke jurnal"}</Badge>}

@@ -340,7 +340,7 @@ export async function FieldBusinessSection({
       <PageHeader
         eyebrow={field.name}
         title="Usaha & kemitraan"
-        description="Kelola mitra, peluang pasar, proposal, perjanjian, dan tindak lanjut kerja sama dengan jejak audit."
+        description="Kelola mitra, peluang pasar, proposal, perjanjian, dan tindak lanjut kerja sama dengan riwayat perubahan."
       />
 
       {notice ? (

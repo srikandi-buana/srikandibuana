@@ -24,7 +24,7 @@ export async function saveEmailControls(_:EmailControlState,form:FormData):Promi
    RETURNING id
   ) SELECT id FROM audit`);
   if(!saved.length)return {ok:false,message:'Pengaturan sudah berubah di sesi lain. Muat ulang halaman sebelum menyimpan.'};
-  revalidatePath('/studio/email');return {ok:true,message:'Pengaturan email tersimpan. Berlaku pada pengiriman berikutnya; jadwal pemanggilan worker tetap dikelola di deployment.'};
+  revalidatePath('/studio/email');return {ok:true,message:'Pengaturan email tersimpan. Berlaku pada pengiriman berikutnya; jadwal pengiriman otomatis tetap dikelola sistem di deployment.'};
  }catch{return {ok:false,message:'Pengaturan gagal disimpan. Periksa koneksi database dan migrasi 0049.'};}
 }
 export async function retryFailedEmail(_:EmailControlState,form:FormData):Promise<EmailControlState>{

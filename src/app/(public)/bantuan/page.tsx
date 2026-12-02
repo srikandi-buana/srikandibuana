@@ -25,16 +25,16 @@ export default async function BantuanPage() {
       <div className="sb-label mb-2">Pusat bantuan</div>
       <h1 className="font-display text-[34px] leading-tight font-semibold text-ink sm:text-[40px]">Panduan per peran.</h1>
       <p className="mt-2 max-w-2xl text-[13.5px] text-muted">
-        Gunakan akun yang diberikan setelah verifikasi dan penetapan penugasan. Menu serta cakupan
-        akses mengikuti peran dan lingkup akun pada organisasi.
+        Gunakan akun yang diberikan pengurus setelah pendaftaran Anda disetujui. Menu yang tampil
+        mengikuti peran Anda di organisasi.
       </p>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
         <Card>
-          <CardHeader title="Akses akun" subtitle="Diberikan setelah verifikasi dan penetapan penugasan." />
+          <CardHeader title="Akses akun" subtitle="Diberikan setelah pendaftaran Anda disetujui." />
           <div className="space-y-3 px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-            <p>Gunakan email dan kata sandi yang diberikan oleh pengurus. Akun hanya dapat masuk setelah status aktif dan verifikasi email terpenuhi.</p>
-            <p>Hak akses mengikuti peran serta lingkup penugasan. Tidak semua pengguna dapat membuka seluruh aplikasi atau data organisasi.</p>
+            <p>Gunakan email dan kata sandi yang diberikan oleh pengurus. Akun hanya dapat masuk setelah diaktifkan pengurus dan email Anda diverifikasi.</p>
+            <p>Setiap orang hanya dapat membuka menu dan data yang menjadi tugasnya — tidak semua orang melihat hal yang sama.</p>
           </div>
           <div className="px-5 py-3"><Link href="/masuk" className="sb-btn sb-btn-primary !py-2 text-[12.5px]">Masuk ke ruang kerja</Link></div>
         </Card>
@@ -86,9 +86,9 @@ export default async function BantuanPage() {
           </div>
           <div id="penyimpanan" className="pointer-events-none absolute -top-px h-px w-px scroll-mt-24" aria-hidden />
           <div className="mt-4 border-t border-line px-5 py-4">
-            <h2 className="font-display text-[16px] font-semibold text-ink">Cookie &amp; penyimpanan</h2>
+            <h2 className="font-display text-[16px] font-semibold text-ink">Cookie &amp; data perangkat</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink2">
-              Sesi masuk memakai cookie HttpOnly dengan masa berlaku terbatas dan dicabut ketika
+              Saat Anda masuk, browser menyimpan cookie yang berlaku sementara dan dihapus ketika
               pengguna keluar. Pengaturan situs disimpan pada database organisasi agar perubahan
               yang disahkan berlaku konsisten bagi pengunjung.
             </p>

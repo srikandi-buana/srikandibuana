@@ -10,7 +10,7 @@ import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Kontak",
-  description: "Alamat organisasi Srikandi Buana yang tercatat pada registry.",
+  description: "Alamat resmi organisasi Srikandi Buana.",
 };
 
 interface PublicContact {
@@ -51,7 +51,7 @@ export default async function KontakPage({
   if (loaded.unavailable) {
     return (
       <div className="sb-shell py-12">
-        <PageHeader eyebrow="Kontak" title="Informasi sekretariat" description="Alamat yang tercatat pada registry organisasi." />
+        <PageHeader eyebrow="Kontak" title="Informasi sekretariat" description="Alamat resmi organisasi." />
         <PublicDataUnavailable resource="Informasi kontak" retryHref="/kontak" />
       </div>
     );

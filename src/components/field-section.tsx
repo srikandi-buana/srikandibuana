@@ -296,7 +296,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
                     : "Informasi status aplikasi bidang. Pengaturan struktural dan akses dikelola melalui proses organisasi."
         }
         actions={
-          section === "formulir" ? <ComingSoonBadge label="Form Builder" /> :
+          section === "formulir" ? <ComingSoonBadge label="Pembuat Formulir" /> :
           section === "dokumen" ? <ComingSoonBadge label="Relasi dokumen bidang" /> :
           section === "anggaran" ? <ComingSoonBadge label="Anggaran formal & realisasi" /> :
           section === "pengaturan" ? <Badge tone="success">Editor profil bidang</Badge> :

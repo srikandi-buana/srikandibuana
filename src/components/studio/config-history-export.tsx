@@ -22,7 +22,7 @@ export function ConfigHistoryExport({kind,from,to,unavailable}:{kind:string;from
   try{
    const response=await fetch('/studio/rilis/ekspor?'+params.toString(),{signal:controller.signal,credentials:'same-origin',cache:'no-store',headers:{Accept:'text/csv'}});
    if(controller.signal.aborted)return;
-   if(response.redirected){setNotice({error:true,text:'Sesi atau kewenangan perlu diperiksa kembali. Buka ulang halaman masuk; pilihan ekspor Anda belum diubah.'});return;}
+   if(response.redirected){setNotice({error:true,text:'Sesi Anda sudah berakhir. Silakan masuk kembali; pilihan ekspor Anda tidak berubah.'});return;}
    if(!response.ok){
     const messages:Record<number,string>={400:'Filter ekspor tidak valid. Periksa tanggal dan jenis konfigurasi.',401:'Sesi berakhir. Masuk kembali sebelum mengunduh.',403:'Akun ini tidak diizinkan mengekspor riwayat.',422:'Lebih dari 500 catatan cocok. Persempit rentang tanggal atau jenis konfigurasi; tidak ada CSV parsial yang dibuat.',503:'Layanan ekspor belum tersedia. Coba kembali setelah layanan pulih.'};
     // Do not render arbitrary provider/HTML/JSON error bodies in the client.
@@ -47,7 +47,7 @@ export function ConfigHistoryExport({kind,from,to,unavailable}:{kind:string;from
    if(active.current===controller){active.current=null;setPending(false);}
   }
  }
- function cancel(){const controller=active.current;if(!controller)return;controller.abort();active.current=null;setPending(false);setNotice({error:false,text:'Permintaan unduhan dibatalkan di browser. File tidak disiapkan oleh halaman ini; query server mungkin sudah sempat diproses.'});}
+ function cancel(){const controller=active.current;if(!controller)return;controller.abort();active.current=null;setPending(false);setNotice({error:false,text:'Unduhan dibatalkan di browser. Berkas tidak disiapkan; permintaan mungkin sudah terlanjur diproses.'});}
  return <section className="mt-5 border-t border-line pt-4" aria-labelledby="history-export-heading">
   <h3 id="history-export-heading" className="font-semibold">Ekspor metadata CSV</h3>
   <p id="history-export-help" className="mt-2 text-xs text-muted">Pilih maksimal 31 hari dan 500 catatan. Jika melebihi batas, ekspor ditolak—bukan dipotong diam-diam. Rentang awal tujuh hari terakhir memakai WIB. File tidak berisi nilai konfigurasi, email atau rahasia. Unduhan berisi data internal; simpan dan bagikan hanya sesuai kewenangan.</p>

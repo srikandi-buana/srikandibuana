@@ -44,7 +44,7 @@ export function AnggotaHomeClient({
       <AppBanner
         {...APP_IDENTITY.anggota}
         title={`Halo, ${firstName}.`}
-        lead="Ringkasan keanggotaan, agenda, pelatihan, dan penugasan yang terhubung langsung dengan akun Anda."
+        lead="Ringkasan keanggotaan, agenda, pelatihan, dan tugas yang diberikan kepada Anda."
         badge={
           <span className="rounded-full bg-[#e6c56a]/18 px-2.5 py-1 text-[10px] font-bold text-[#f2dda2] ring-1 ring-inset ring-[#e6c56a]/30">
             {memberActive ? "Anggota aktif" : profile ? "Status perlu ditinjau" : "Profil belum terhubung"}
@@ -125,7 +125,7 @@ export function AnggotaHomeClient({
         <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="sb-label">Mulai dari sini</p><h2 className="mt-1 font-display text-xl font-semibold">Portal yang mengikuti kegiatan Anda.</h2></div><Badge tone={memberActive ? "success" : "warning"}>{data.errors.includes("profile") ? "Status belum dapat dibaca" : memberActive ? "Keanggotaan aktif" : "Perlu pemeriksaan Sekretariat"}</Badge></div>
         <p className="mt-2 text-xs leading-relaxed text-muted">Lengkapi profil, ikuti agenda, dan pantau tindak lanjut. Status keanggotaan dan nomor induk tetap dikelola Sekretariat; portal ini bukan direktori data pribadi anggota lain.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {[["Profil & keamanan", "/app/anggota/profil", "Perbarui kontak, desa, minat, dan kata sandi."], ["Agenda & pelatihan", "/app/anggota/agenda", "Lihat kegiatan yang dibagikan dan pendaftaran pelatihan."], ["Tugas saya", "/app/anggota/tugas", "Kerjakan dan laporkan penugasan yang terkait akun Anda."], ["Kontribusi saya", "/app/anggota/kontribusi", "Periksa catatan kontribusi yang tercatat pada organisasi."], ["Ruang komunitas", "/app/anggota/komunitas", "Diskusi anggota mengikuti moderasi organisasi."], ["Pusat notifikasi", "/app/notifikasi", "Periksa penugasan aktif dan tandai pemberitahuan dibaca."]].map(([title,href,description])=><Link key={href} href={href} className="group min-w-0 rounded-xl border border-line bg-paper/50 p-4 transition hover:border-primary-500"><h3 className="text-sm font-semibold text-ink group-hover:text-primary-700">{title} <span aria-hidden="true">↗</span></h3><p className="mt-1 text-xs leading-relaxed text-muted">{description}</p></Link>)}
+          {[["Profil & keamanan", "/app/anggota/profil", "Perbarui kontak, desa, minat, dan kata sandi."], ["Agenda & pelatihan", "/app/anggota/agenda", "Lihat kegiatan yang dibagikan dan pendaftaran pelatihan."], ["Tugas saya", "/app/anggota/tugas", "Kerjakan dan laporkan tugas yang diberikan kepada Anda."], ["Kontribusi saya", "/app/anggota/kontribusi", "Periksa catatan kontribusi yang tercatat pada organisasi."], ["Ruang komunitas", "/app/anggota/komunitas", "Diskusi anggota dikelola pengurus."], ["Pusat notifikasi", "/app/notifikasi", "Periksa penugasan aktif dan tandai pemberitahuan dibaca."]].map(([title,href,description])=><Link key={href} href={href} className="group min-w-0 rounded-xl border border-line bg-paper/50 p-4 transition hover:border-primary-500"><h3 className="text-sm font-semibold text-ink group-hover:text-primary-700">{title} <span aria-hidden="true">↗</span></h3><p className="mt-1 text-xs leading-relaxed text-muted">{description}</p></Link>)}
         </div>
       </section>
 

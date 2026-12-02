@@ -20,8 +20,8 @@ function validateSettings(settings: PublicSiteSettings): string | null {
     ["Nama situs", settings.identity.siteName, 100],
     ["Tagline", settings.identity.tagline, 180],
     ["Eyebrow beranda", settings.hero.eyebrow, 100],
-    ["URL foto Hero", settings.hero.imageUrl, 500],
-    ["Teks alternatif foto Hero", settings.hero.imageAlt, 180],
+    ["URL foto banner", settings.hero.imageUrl, 500],
+    ["Teks alternatif foto banner", settings.hero.imageAlt, 180],
     ["Label tombol utama", settings.hero.primaryLabel, 80],
     ["Label tombol kedua", settings.hero.secondaryLabel, 80],
     ["Logo", settings.identity.logoUrl, 500],
@@ -60,9 +60,9 @@ function validateSettings(settings: PublicSiteSettings): string | null {
     return "Pengaturan tampilan situs tidak valid.";
   }
   if (!validHref(settings.identity.logoUrl)) return "Alamat logo harus berupa path situs atau URL HTTPS.";
-  if (!(["cinematic", "split", "editorial", "minimal"] as string[]).includes(settings.hero.variant)) return "Gaya Hero tidak valid.";
-  if (!(settings.hero.imageUrl.startsWith("/") && !settings.hero.imageUrl.startsWith("//")) && !/^https:\/\/[^\s]+$/i.test(settings.hero.imageUrl)) return "Foto Hero harus berupa path situs atau URL HTTPS.";
-  if (settings.hero.imageAssetId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(settings.hero.imageAssetId)) return "Referensi foto Hero tidak valid.";
+  if (!(["cinematic", "split", "editorial", "minimal"] as string[]).includes(settings.hero.variant)) return "Gaya banner tidak valid.";
+  if (!(settings.hero.imageUrl.startsWith("/") && !settings.hero.imageUrl.startsWith("//")) && !/^https:\/\/[^\s]+$/i.test(settings.hero.imageUrl)) return "Foto banner harus berupa lokasi di situs ini atau URL HTTPS.";
+  if (settings.hero.imageAssetId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(settings.hero.imageAssetId)) return "Referensi foto banner tidak valid.";
   if (settings.contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.contact.email)) return "Format email situs tidak valid.";
   if (!validHref(settings.hero.primaryHref) || !validHref(settings.hero.secondaryHref)) return "Tautan tombol beranda tidak valid.";
   if (!Array.isArray(settings.navigation.groups) || settings.navigation.groups.length > 16) return "Jumlah kelompok menu tidak valid.";

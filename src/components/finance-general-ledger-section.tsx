@@ -94,7 +94,7 @@ export async function FinanceGeneralLedgerSection({
   if (!selected) {
     return (
       <div className="pb-10">
-        <PageHeader eyebrow="Keuangan Native" title="Buku Besar" description="Mutasi dan saldo berjalan setiap akun dari jurnal terposting." />
+        <PageHeader eyebrow="Keuangan" title="Buku Besar" description="Mutasi dan saldo berjalan setiap akun dari jurnal terposting." />
         <Card className="px-5 py-10">
           <EmptyState title="Belum ada akun aktif" body="Tinjau dan aktifkan bagan akun terlebih dahulu. Draf jurnal tidak memengaruhi buku besar." />
         </Card>
@@ -105,7 +105,7 @@ export async function FinanceGeneralLedgerSection({
   if (!dateRangeValid) {
     return (
       <div className="pb-10">
-        <PageHeader eyebrow="Keuangan Native" title="Buku Besar" description="Mutasi dan saldo berjalan setiap akun dari jurnal terposting." />
+        <PageHeader eyebrow="Keuangan" title="Buku Besar" description="Mutasi dan saldo berjalan setiap akun dari jurnal terposting." />
         <Card className="p-4 text-[12px] text-amber-700">Tanggal awal tidak boleh melewati tanggal akhir.</Card>
       </div>
     );
@@ -234,7 +234,7 @@ export async function FinanceGeneralLedgerSection({
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Buku Besar"
         description="Saldo berjalan dihitung dari jurnal berstatus terposting. Draf, jurnal menunggu, dan jurnal ditolak tidak masuk ke laporan."
         actions={<Badge tone="neutral">Baca dari jurnal terposting</Badge>}

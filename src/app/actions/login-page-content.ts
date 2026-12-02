@@ -94,15 +94,15 @@ export async function saveLoginPageContent(
       FROM saved CROSS JOIN audited
     `;
     if (!rowsFromResult<{ id: string }>(result).length) {
-      return { ok: false, message: "Teks halaman masuk belum tersimpan. Muat ulang dan coba kembali." };
+      return { ok: false, message: "Pengaturan belum tersimpan. Muat ulang halaman dan coba lagi." };
     }
   } catch (reason) {
     const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
     console.error("[login-page-content] Save failed", errorType);
-    return { ok: false, message: "Teks halaman masuk belum dapat disimpan. Data sebelumnya tetap digunakan." };
+    return { ok: false, message: "Perubahan belum dapat disimpan. Tampilan lama tetap dipakai." };
   }
 
   revalidatePath("/masuk");
   revalidatePath("/studio/website");
-  return { ok: true, message: "Teks halaman masuk tersimpan. Perubahan berlaku pada halaman masuk setelah diperbarui." };
+  return { ok: true, message: "Perubahan tersimpan dan langsung tampil di halaman login." };
 }

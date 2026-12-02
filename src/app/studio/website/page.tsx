@@ -28,26 +28,26 @@ export default async function WebsiteStudio() {
       <PageHeader
         eyebrow="Website Studio"
         title="Pengaturan situs publik"
-        description="Kelola identitas, konten utama, fitur publik, navigasi, footer, dan kanal komunikasi organisasi dari satu tempat."
+        description="Kelola identitas, konten utama, menu, halaman, dan cara orang menghubungi organisasi — semuanya dari satu tempat."
         actions={<div className="flex flex-wrap items-center gap-2"><Link href="/studio/website?baru=1#cms" className="sb-btn sb-btn-primary">Halaman baru <FileText size={13} /></Link><Link href="/" className="sb-btn sb-btn-outline">Lihat website <ArrowUpRight size={13} /></Link></div>}
       />
       <nav aria-label="Bagian Website Studio" className="mb-4 flex flex-wrap gap-2">
-        {[["konfigurasi", "Identitas & navigasi"], ["cms", "CMS & revisi halaman"], ["halaman-masuk", "Halaman masuk"], ["kebijakan", "Dokumen & kebijakan"]].map(([id, label]) => <a key={id} href={`#${id}`} className="sb-btn sb-btn-outline min-h-11">{label}</a>)}
+        {[["konfigurasi", "Identitas & Menu"], ["cms", "Halaman Website"], ["halaman-masuk", "Halaman Login"], ["kebijakan", "Dokumen & kebijakan"]].map(([id, label]) => <a key={id} href={`#${id}`} className="sb-btn sb-btn-outline min-h-11">{label}</a>)}
       </nav>
-      <p className="mb-4 text-xs leading-relaxed text-muted">Data editor mengikuti organisasi akun aktif. Simpan pada masing-masing bagian untuk menerbitkan perubahan; belum ada tahap draf atau pratinjau terpisah. Tautan website membuka situs publik utama, bukan pratinjau organisasi lain.</p>
+      <p className="mb-4 text-xs leading-relaxed text-muted">Pengaturan di halaman ini mengikuti organisasi Anda. Tekan simpan di tiap bagian untuk langsung menerapkan perubahan. Tautan lihat website membuka situs publik organisasi Anda sendiri.</p>
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
         <StatCard label="Fitur publik aktif" value={activeFeatures} note="Dari seluruh kontrol fitur" tone="success" icon={<ToggleLeft size={16} />} />
         <StatCard label="Kelompok navigasi" value={menuCount} note="Header / mega-menu" tone="info" icon={<Menu size={16} />} />
         <StatCard label="Kelompok footer" value={footerCount} note="Tautan ringkas di footer" tone="neutral" icon={<PanelsTopLeft size={16} />} />
       </div>
       <section id="konfigurasi" className="scroll-mt-24"><Card>
-        <CardHeader title="Konfigurasi website" subtitle="Perubahan tersimpan bersama untuk organisasi dan dicatat pada jejak audit." action={<Badge tone={savedKeys.includes("public_site") ? "success" : "warning"}>{storageLabel("public_site")}</Badge>} />
+        <CardHeader title="Konfigurasi website" subtitle="Perubahan tersimpan bersama untuk organisasi dan dicatat pada riwayat perubahan." action={<Badge tone={savedKeys.includes("public_site") ? "success" : "warning"}>{storageLabel("public_site")}</Badge>} />
         <div className="p-3 sm:p-4">
           <PublicSiteSettingsEditor initialSettings={settings} />
         </div>
       </Card></section>
       <section id="cms" className="scroll-mt-24"><Card className="mt-4">
-        <CardHeader title="CMS & revisi halaman" subtitle="Kelola halaman khusus situs publik beserta riwayat revisinya. Halaman terbit dapat dibaca di /alamat-halaman; halaman draf hanya tampil di sini." action={<Badge tone={pages ? "success" : "warning"}>{pages ? `${pages.length} halaman` : "Data tidak tersedia"}</Badge>} />
+        <CardHeader title="Halaman Website" subtitle="Buat dan ubah halaman untuk situs publik. Setiap perubahan tersimpan dalam riwayat yang bisa dikembalikan. Halaman yang sudah tayang dapat dibuka semua orang, yang belum tayang hanya tampil di sini." action={<Badge tone={pages ? "success" : "warning"}>{pages ? `${pages.length} halaman` : "Data tidak tersedia"}</Badge>} />
         <div className="p-3 sm:p-4">
           {pages ? (
             <Suspense fallback={null}><WebsitePagesManager pages={pages} /></Suspense>
@@ -57,7 +57,7 @@ export default async function WebsiteStudio() {
         </div>
       </Card></section>
       <section id="halaman-masuk" className="scroll-mt-24"><Card className="mt-4">
-        <CardHeader title="Teks halaman masuk" subtitle="Kelola judul, pengantar, label formulir, catatan keamanan, dan poin manfaat pada halaman /masuk. Perubahan tidak mengubah mekanisme autentikasi." action={<Badge tone={savedKeys.includes("login_page_content") ? "success" : "warning"}>{storageLabel("login_page_content")}</Badge>} />
+        <CardHeader title="Tampilan Halaman Login" subtitle="Atur judul, sapaan, gambar, dan teks pada halaman login. Perubahan hanya soal tampilan — cara masuk dan keamanan akun tetap sama." action={<Badge tone={savedKeys.includes("login_page_content") ? "success" : "warning"}>{storageLabel("login_page_content")}</Badge>} />
         <div className="p-3 sm:p-4">
           <LoginPageContentEditor initialContent={loginContent} />
         </div>

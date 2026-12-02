@@ -113,8 +113,8 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
   const notices: Record<string, string> = {
     under_review: "Pengajuan ditandai sedang ditinjau.",
     approved:
-      "Pengajuan disetujui dan data keanggotaan dibuat/dihubungkan dalam status menunggu verifikasi.",
-    rejected: "Pengajuan ditolak dan keputusan dicatat dalam audit.",
+      "Pengajuan disetujui. Data keanggotaan dibuat dan menunggu verifikasi.",
+    rejected: "Pengajuan ditolak dan keputusan tercatat dalam riwayat.",
     stale: "Status pengajuan sudah berubah atau pengajuan tidak ditemukan. Muat ulang daftar.",
     invalid: "Keputusan tidak valid. Periksa kembali formulir.",
   };

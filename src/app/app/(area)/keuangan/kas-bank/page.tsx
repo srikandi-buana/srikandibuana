@@ -183,7 +183,7 @@ export default async function KasBankPage({
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Kas & bank"
         description="Kelola pemetaan rekening kas, bank, dan dompet digital ke akun buku besar. Saldo hanya dihitung dari jurnal yang sudah terposting."
         actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Terhubung ke buku besar</Badge><ComingSoonBadge label="Rekonsiliasi bank" /></div>}

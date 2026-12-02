@@ -193,7 +193,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
     {tab === "umum" ? <div className="grid gap-4 xl:grid-cols-2">
       <section className="rounded-xl border border-line bg-white p-4">
         <h2 className="text-[13px] font-bold text-ink">Identitas & branding</h2>
-        <p className="mb-4 mt-1 text-[10.5px] text-muted">Nama dan identitas situs pada header, footer, dan metadata.</p>
+        <p className="mb-4 mt-1 text-[10.5px] text-muted">Nama dan identitas situs yang tampil di halaman dan hasil pencarian.</p>
         <div className="grid gap-3">
           <Field label="Nama situs" value={settings.identity.siteName} onChange={(siteName) => patchIdentity({ siteName })} maxLength={100} />
           <Field label="Tagline" value={settings.identity.tagline} onChange={(tagline) => patchIdentity({ tagline })} maxLength={180} />
@@ -203,11 +203,11 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
         </div>
       </section>
       <section className="rounded-xl border border-line bg-white p-4">
-        <h2 className="text-[13px] font-bold text-ink">Konten & visual Hero beranda</h2>
-        <p className="mb-4 mt-1 text-[10.5px] text-muted">Pilih satu dari empat komposisi Hero. Gaya sinematik tetap menjadi standar awal; pilihan baru tersimpan sebagai konfigurasi situs.</p>
+        <h2 className="text-[13px] font-bold text-ink">Konten & visual banner beranda</h2>
+        <p className="mb-4 mt-1 text-[10.5px] text-muted">Pilih satu dari empat gaya banner. Gaya sinematik tetap menjadi standar awal; pilihan baru tersimpan sebagai konfigurasi situs.</p>
         <div className="grid gap-3">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold text-ink2">Gaya Hero</span>
+            <span className="mb-1 block text-[11px] font-semibold text-ink2">Gaya banner</span>
             <select value={settings.hero.variant} onChange={(event) => patchHero({ variant: event.target.value as PublicSiteSettings["hero"]["variant"] })} className="sb-input w-full">
               <option value="cinematic">01 · Cinematic — foto latar penuh (default)</option>
               <option value="split">02 · Split — teks dan foto berdampingan</option>
@@ -221,7 +221,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={settings.hero.imageAssetId ? `/api/files/${settings.hero.imageAssetId}?disposition=inline` : settings.hero.imageUrl} alt={settings.hero.imageAlt} className="h-full w-full object-cover" style={{ objectPosition: settings.hero.imagePositionX + "% " + settings.hero.imagePositionY + "%" }} />
               <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent" />
-              <div className="absolute bottom-2 left-3 text-[10px] font-semibold text-white">Pratinjau foto Hero</div>
+              <div className="absolute bottom-2 left-3 text-[10px] font-semibold text-white">Pratinjau foto banner</div>
             </div>
             <FileUploadField name="hero_banner_asset_id" label="Ganti foto banner (JPG, PNG, atau WebP)" scopeKind="organization" category="public-site-banner" accept="image/jpeg,image/png,image/webp" onUploaded={(assetId) => patchHero({ imageAssetId: assetId })} />
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -307,7 +307,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Pengantar galeri</span>
             <textarea value={settings.profileContent.galleryIntro} onChange={(event) => patchProfileContent({ galleryIntro: event.target.value })} maxLength={600} rows={3} className="sb-input h-auto w-full resize-y py-2" /></label>
           <Field label="URL peta (HTTPS)" type="url" value={settings.profileContent.mapUrl} onChange={(mapUrl) => patchProfileContent({ mapUrl })} maxLength={1000} placeholder="https://maps.google.com/..." />
-          <Field label="Keterangan visual hero" value={settings.profileContent.heroCredit} onChange={(heroCredit) => patchProfileContent({ heroCredit })} maxLength={180} />
+          <Field label="Keterangan foto banner" value={settings.profileContent.heroCredit} onChange={(heroCredit) => patchProfileContent({ heroCredit })} maxLength={180} />
         </div>
       </section>
       <section className="rounded-xl border border-line bg-white p-4">

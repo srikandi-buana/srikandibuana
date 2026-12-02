@@ -221,7 +221,7 @@ export default async function LaporanPage({
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Laporan keuangan"
         description="Ringkasan pendapatan, beban, dan posisi saldo dari jurnal yang sudah terposting. Angka dihitung ulang berdasarkan periode yang dipilih."
         actions={<Badge tone="warning">Draf · perlu pengesahan</Badge>}

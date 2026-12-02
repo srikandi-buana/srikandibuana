@@ -212,7 +212,7 @@ export default async function PembayaranPage() {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Pembayaran & pengeluaran"
         description="Daftar jurnal yang mengkredit akun kas atau bank organisasi. Realisasi pengeluaran hanya dihitung dari jurnal yang telah disetujui dan diposting."
         actions={<Badge tone="neutral">Baca dari buku jurnal</Badge>}

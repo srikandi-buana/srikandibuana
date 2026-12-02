@@ -30,7 +30,7 @@ export interface BlockDef {
 export const BLOCK_REGISTRY: BlockDef[] = [
   {
     key: "hero-editorial",
-    name: "Hero Editorial",
+    name: "Banner Editorial",
     group: "pembuka",
     description: "Judul besar, tagline, gambar utama, dan dua ajakan bertindak.",
     fields: [
@@ -56,7 +56,7 @@ export const BLOCK_REGISTRY: BlockDef[] = [
     key: "field-cards",
     name: "Kartu Bidang Resmi",
     group: "data",
-    description: "Menampilkan bidang resmi dari Approved Field Registry.",
+    description: "Menampilkan bidang resmi organisasi.",
     fields: [{ name: "source", type: "text", required: true }],
   },
   {
@@ -140,8 +140,8 @@ export const BLOCK_REGISTRY: BlockDef[] = [
 /** Pages currently composed from registered blocks (demo composition). */
 export const PAGE_COMPOSITIONS: Record<string, { block: BlockKey; note: string }[]> = {
   "/": [
-    { block: "hero-editorial", note: "Dikomposisi di Website Studio" },
-    { block: "stat-strip", note: "Sumber: registry anggota & panen" },
+    { block: "hero-editorial", note: "Disusun di Studio Website" },
+    { block: "stat-strip", note: "Sumber: data anggota & panen" },
     { block: "field-cards", note: "Sumber: Approved Field Registry" },
     { block: "program-list", note: "Hanya program berstatus disetujui" },
     { block: "story-quote", note: "Persetujuan publikasi tercatat" },

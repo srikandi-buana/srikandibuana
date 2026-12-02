@@ -16,12 +16,12 @@ export interface ServiceAction {
  */
 export function getServiceActions(identity: AppIdentity, enabledFields: readonly string[]): ServiceAction[] {
   const actions: ServiceAction[] = [];
-  function add(key: string, group: string, label: string, href: string, read: string, write?: string | string[], note = "Pilih catatan di modul untuk melihat dan mengubah sesuai status serta kewenangan.", allowCreate = true) {
+  function add(key: string, group: string, label: string, href: string, read: string, write?: string | string[], note = "Pilih catatan untuk melihat atau mengubah sesuai hak akses Anda.", allowCreate = true) {
     if (!can(identity, read)) return;
     const writable = Boolean(write && (Array.isArray(write) ? write.every(permission => can(identity, permission)) : can(identity, write)));
     actions.push({ key, group, label, href, create: allowCreate && writable, manage: writable, note });
   }
-  add('members', 'Organisasi', 'Keanggotaan', '/app/pengurus/anggota', 'organization:read', undefined, 'Verifikasi dan aktivasi diproses pada catatan anggota; bukan membuat akun secara otomatis.');
+  add('members', 'Organisasi', 'Keanggotaan', '/app/pengurus/anggota', 'organization:read', undefined, 'Periksa dan aktifkan data anggota; akun tidak dibuat otomatis.');
   add('management-tasks', 'Organisasi', 'Penugasan pengurus', '/app/pengurus/tugas', 'organization:read', 'organization:tasks:write');
   add('letters', 'Sekretariat', 'Surat masuk & keluar', '/app/sekretariat/surat', 'secretariat:read', 'secretariat:letters:write');
   add('meetings', 'Sekretariat', 'Rapat', '/app/sekretariat/rapat', 'secretariat:read', 'secretariat:meetings:write');
@@ -33,7 +33,7 @@ export function getServiceActions(identity: AppIdentity, enabledFields: readonly
   add('journals', 'Keuangan', 'Jurnal', '/app/keuangan/jurnal', 'finance:read', 'finance:journal:write', 'Buat draf, pilih catatan untuk koreksi. Jurnal posted tidak dihapus; koreksi melalui pembalikan.');
   add('budget', 'Keuangan', 'Anggaran', '/app/keuangan/anggaran', 'finance:read', 'finance:budget:write');
   add('periods', 'Keuangan', 'Periode & penguncian', '/app/keuangan/pengaturan', 'finance:read', 'finance:period:write', 'Buat periode; tutup/buka kembali melalui petugas berwenang yang berbeda. Periode tidak dihapus.');
-  add('receipts', 'Keuangan', 'Penerimaan & bukti pembayaran', '/app/keuangan/penerimaan', 'finance:read', undefined, 'Telusuri penerimaan dan hubungkan pembayaran dengan jurnal terposting sesuai kewenangan.');
+  add('receipts', 'Keuangan', 'Penerimaan & bukti pembayaran', '/app/keuangan/penerimaan', 'finance:read', undefined, 'Cari penerimaan lalu cocokkan dengan catatan pembayarannya.');
   add('payments', 'Keuangan', 'Pengeluaran', '/app/keuangan/pembayaran', 'finance:read');
   add('contributions', 'Keuangan', 'Iuran & alokasi kontribusi', '/app/keuangan/iuran', 'finance:read', 'finance:journal:write', 'Alokasi dan koreksi dipilih dari penerimaan yang sudah tercatat; tidak membuat penerimaan fiktif.', false);
   add('reports', 'Keuangan', 'Laporan & buku besar', '/app/keuangan/laporan', 'finance:read');
@@ -51,10 +51,10 @@ export function getServiceActions(identity: AppIdentity, enabledFields: readonly
     ]) add(`${field}-${key}`, group, label, `${base}/${section}`, read, `field:${field}:${write}`);
     // Activities have their own permission, distinct from program creation.
     if (can(identity, read) && can(identity, `field:${field}:activity:write`)) {
-      actions.push({ key: `${field}-activities`, group, label: 'Tambah kegiatan', href: `${base}/kegiatan`, create: true, manage: true, note: 'Gunakan form kegiatan di modul; tidak memerlukan izin membuat program.' });
+      actions.push({ key: `${field}-activities`, group, label: 'Tambah kegiatan', href: `${base}/kegiatan`, create: true, manage: true, note: 'Gunakan formulir kegiatan di modul; tidak perlu izin membuat program.' });
     }
     if (can(identity, read) && ['super_admin', 'platform_admin', 'organization_admin', 'chair'].includes(identity.roleKey)) {
-      actions.push({ key: `${field}-settings`, group, label: 'Nama & mandat bidang', href: `${base}/pengaturan`, create: false, manage: true, note: 'Editor profil bidang dengan pemeriksaan versi dan audit.' });
+      actions.push({ key: `${field}-settings`, group, label: 'Nama & mandat bidang', href: `${base}/pengaturan`, create: false, manage: true, note: 'Ubah profil bidang; setiap perubahan tercatat dalam riwayat.' });
     }
   }
   if (enabledFields.includes('pertanian')) add('agriculture', 'Bidang pertanian', 'Lahan, siklus, kunjungan & panen', '/app/bidang/pertanian/data', 'field:pertanian:read', ['field:pertanian:manage', 'field:pertanian:data:write']);
@@ -69,12 +69,12 @@ export function getServiceActions(identity: AppIdentity, enabledFields: readonly
   add('files', 'Berkas', 'Unggah & kelola berkas', '/app/berkas', 'files:read', 'files:upload', 'Unggah, lihat, unduh, dan bagikan sesuai lingkup serta izin. Penghapusan massal tidak tersedia.');
   add('profile', 'Akun anggota', 'Profil pribadi', '/app/anggota/profil', 'member:self', 'member:self', 'Ubah profil sendiri melalui modul anggota.', false);
   add('own-tasks', 'Akun anggota', 'Tugas saya', '/app/anggota/tugas', 'member:self', 'member:self', 'Lihat dan perbarui status tugas yang dialokasikan kepada akun Anda.', false);
-  add('community', 'Akun anggota', 'Komunitas', '/app/anggota/komunitas', 'member:self', 'member:self', 'Topik dan balasan mengikuti aturan moderasi; lampiran belum tersedia.');
+  add('community', 'Akun anggota', 'Komunitas', '/app/anggota/komunitas', 'member:self', 'member:self', 'Topik dan balasan diperiksa pengurus; lampiran belum tersedia.');
   if (['super_admin', 'platform_admin', 'organization_admin'].includes(identity.roleKey) || identity.roleKey === 'secretary') {
-    actions.push({ key: 'website', group: 'Studio', label: 'Konten & pengaturan website', href: '/studio/website', create: false, manage: true, note: 'Kelola pengaturan dan konten yang tersedia; bukan CMS halaman bebas.' });
+    actions.push({ key: 'website', group: 'Studio', label: 'Konten & pengaturan website', href: '/studio/website', create: false, manage: true, note: 'Kelola pengaturan dan konten yang tersedia.' });
   }
   if (['super_admin', 'platform_admin', 'organization_admin'].includes(identity.roleKey)) {
-    actions.push({ key: 'theme', group: 'Studio', label: 'Tema & identitas visual', href: '/studio/tema', create: false, manage: true, note: 'Ubah tema melalui editor yang tersimpan di server.' });
+    actions.push({ key: 'theme', group: 'Studio', label: 'Tema & identitas visual', href: '/studio/tema', create: false, manage: true, note: 'Ubah warna dan tampilan aplikasi.' });
   }
   const createAnchors: Record<string, string> = {
     meetings: 'meeting-title', documents: 'document-title', journals: 'journal-date',

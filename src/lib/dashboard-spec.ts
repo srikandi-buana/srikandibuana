@@ -113,10 +113,10 @@ export const DASHBOARDS: DashboardSpec[] = [
       },
       {
         key: "laporan-tertunda",
-        title: "Laporan & revisi tertunda",
+        title: "Laporan yang perlu diperbaiki",
         kind: "stat",
         definition:
-          "Rencana kerja berstatus draf/menunggu revisi dan notulen rapat yang belum final.",
+          "Rencana kerja yang masih draf dan notulen rapat yang belum selesai.",
         source: "v9.field_workplans + v9.secretariat_minutes",
         window: "semua yang belum tuntas",
         followUp: "Minta penyelesaian laporan kepada pelaksana bidang.",
@@ -214,7 +214,7 @@ export const DASHBOARDS: DashboardSpec[] = [
     audienceLabel: "Keuangan",
     title: "Dashboard Keuangan",
     roles: ["treasurer"],
-    scopeNote: "Finance scope; keputusan/approval mengikuti pemisahan tugas.",
+    scopeNote: "Lingkup keuangan; persetujuan mengikuti pembagian tugas.",
     widgets: [
       {
         key: "jurnal-draf",
@@ -328,7 +328,7 @@ export const DASHBOARDS: DashboardSpec[] = [
         definition: "Penugasan tim bidang berstatus aktif.",
         source: "v9.field_team_assignments (status = active)",
         window: "saat ini",
-        followUp: "Perbarui penugasan melalui usulan tim (disetujui Ketua).",
+        followUp: "Perbarui pembagian tugas melalui usulan tim (disetujui Ketua).",
         permission: "field:read",
       },
     ],
@@ -442,7 +442,7 @@ export const DASHBOARDS: DashboardSpec[] = [
     audienceLabel: "Pemerintah / PPL",
     title: "Dashboard Pemerintah / PPL",
     roles: ["government_viewer"],
-    scopeNote: "Hanya dataset yang dibagikan secara eksplisit.",
+    scopeNote: "Hanya data yang dibagikan khusus untuk portal ini.",
     widgets: [
       {
         key: "profil-kelompok",
@@ -587,7 +587,7 @@ export const DASHBOARDS: DashboardSpec[] = [
     audienceLabel: "Pengelola Sistem",
     title: "Dashboard Pengelola Sistem",
     roles: ["platform_admin"],
-    scopeNote: "Platform & website only — tanpa data operasional organisasi.",
+    scopeNote: "Hanya tampilan publik — tanpa data operasional organisasi.",
     widgets: [
       PUBLISHED_PRODUCT_WIDGET,
       {

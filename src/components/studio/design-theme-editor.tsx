@@ -150,7 +150,7 @@ export function DesignThemeEditor({
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
         <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
           <div className="text-[13px] font-semibold text-ink">Palet warna organisasi</div>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">Gunakan pemilih warna untuk mengubah token secara langsung. Nilai disimpan sebagai HEX enam digit dan diterapkan pada tampilan publik serta dashboard.</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted">Gunakan pemilih warna untuk mengubah warna dasar secara langsung. Nilai disimpan sebagai HEX enam digit dan diterapkan pada tampilan publik serta dashboard.</p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {COLOR_FIELDS.map((field) => (
               <ColorControl
@@ -165,7 +165,7 @@ export function DesignThemeEditor({
 
           <div className="mt-5 border-t border-line pt-4">
             <div className="text-[12px] font-semibold text-ink">Karakter sudut komponen</div>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-muted">Mengatur radius kartu dan kontrol melalui token global, bukan sekadar contoh di halaman editor.</p>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-muted">Mengatur sudut membulat kartu dan tombol untuk seluruh tampilan, bukan hanya contoh di halaman ini.</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {RADIUS_OPTIONS.map((option) => (
                 <button
@@ -220,7 +220,7 @@ export function DesignThemeEditor({
               <ShieldCheck size={15} className="text-success" /> Pemeriksaan aksesibilitas
             </div>
             <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
-              Server memeriksa kontras teks utama dan sekunder pada latar serta kontras tombol utama terhadap teks putih. Kombinasi yang tidak memenuhi rasio WCAG AA 4,5:1 ditolak sebelum tersimpan.
+              Sistem memeriksa kontras teks utama dan sekunder pada latar serta kontras tombol utama terhadap teks putih. Kombinasi yang tidak memenuhi rasio WCAG AA 4,5:1 ditolak sebelum tersimpan.
             </p>
           </div>
         </section>
@@ -232,7 +232,7 @@ export function DesignThemeEditor({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="text-[13px] font-semibold text-ink">Terapkan sistem desain</div>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-muted">Simpan hanya setelah memeriksa pratinjau. Setiap perubahan dicatat pada audit organisasi dan dapat ditelusuri.</p>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-muted">Simpan hanya setelah memeriksa pratinjau. Setiap perubahan tercatat dalam riwayat organisasi dan dapat ditelusuri.</p>
           </div>
           <button type="submit" disabled={pending} className="sb-btn sb-btn-primary disabled:cursor-not-allowed disabled:opacity-60">
             {pending ? <span className="animate-pulse">Menyimpan…</span> : <><Save size={14} /> Simpan dan terapkan</>}
@@ -250,7 +250,7 @@ export function DesignThemeEditor({
         <div className="flex items-center gap-2 text-[13px] font-semibold text-ink">
           <History size={15} /> Riwayat perubahan tema
         </div>
-        <p className="mt-1 text-[10.5px] text-muted">Delapan perubahan terakhir dari jejak audit organisasi.</p>
+        <p className="mt-1 text-[10.5px] text-muted">Delapan perubahan terakhir pada tema Anda.</p>
         {history.length ? (
           <div className="mt-3 divide-y divide-line">
             {history.map((item, index) => (

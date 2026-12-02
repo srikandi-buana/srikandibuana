@@ -75,7 +75,7 @@ export function LoginPageContentEditor({ initialContent }: { initialContent: Log
         <section className="space-y-3 rounded-xl border border-line bg-white p-4">
           <div>
             <h3 className="text-[13px] font-bold text-ink">Kartu formulir masuk</h3>
-            <p className="mt-1 text-[10.5px] text-muted">Atur pesan di atas formulir dan label kolom autentikasi.</p>
+            <p className="mt-1 text-[10.5px] text-muted">Atur pesan di atas formulir dan label kolom login.</p>
           </div>
           <TextField label="Label kecil kartu" value={content.cardEyebrow} onChange={(value) => patch("cardEyebrow", value)} maxLength={80} />
           <TextField label="Judul kartu" value={content.cardTitle} onChange={(value) => patch("cardTitle", value)} maxLength={120} />
@@ -114,11 +114,11 @@ export function LoginPageContentEditor({ initialContent }: { initialContent: Log
 
         <section className="space-y-3 rounded-xl border border-line bg-white p-4">
           <h3 className="text-[13px] font-bold text-ink">Catatan keamanan</h3>
-          <TextArea label="Keterangan sesi dan hak akses" value={content.securityNote} onChange={(value) => patch("securityNote", value)} maxLength={300} rows={4} />
+          <TextArea label="Keterangan keamanan" value={content.securityNote} onChange={(value) => patch("securityNote", value)} maxLength={300} rows={4} />
         </section>
         <section className="space-y-3 rounded-xl border border-line bg-white p-4">
           <h3 className="text-[13px] font-bold text-ink">Catatan bawah halaman</h3>
-          <TextArea label="Keterangan akses pengguna" value={content.footerNote} onChange={(value) => patch("footerNote", value)} maxLength={180} rows={4} />
+          <TextArea label="Keterangan penutup" value={content.footerNote} onChange={(value) => patch("footerNote", value)} maxLength={180} rows={4} />
         </section>
       </div>
 

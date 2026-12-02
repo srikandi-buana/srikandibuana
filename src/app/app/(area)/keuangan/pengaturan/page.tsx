@@ -41,14 +41,14 @@ const implementedControls = [
   },
   {
     title: "Jejak audit",
-    detail: "Server action jurnal menulis peristiwa audit bersama perubahan status, termasuk aktor, referensi, nilai, dan keputusan yang relevan.",
+    detail: "Setiap perubahan status jurnal tercatat otomatis bersama perubahan status, termasuk aktor, referensi, nilai, dan keputusan yang relevan.",
   },
 ];
 
 const pendingControls = [
   "Jurnal penutup tahunan dan pengesahan laporan formal (terpisah dari penguncian periode).",
   "Anggaran yang disahkan, komitmen belanja, serta dimensi program/sumber dana pada jurnal.",
-  "Sub-ledger invoice, piutang/utang per pihak, termin, dan umur tagihan.",
+  "Rincian Faktur, piutang/utang per pihak, termin, dan umur tagihan.",
   "Import mutasi bank, pencocokan rekening koran, dan status rekonsiliasi.",
   "Alur lampiran bukti transaksi dan persetujuan laporan keuangan formal.",
   "Pengembalian dana, pembalikan penerimaan, dan sengketa transaksi POS.",
@@ -64,10 +64,10 @@ export default async function KeuanganPengaturanPage({ searchParams }: {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Kontrol akuntansi"
-        description="Ringkasan mekanisme yang benar-benar ditegakkan pada server dan database, beserta bagian yang belum diaktifkan."
-        actions={<Badge tone="success">Aturan server & database</Badge>}
+        description="Ringkasan aturan yang benar-benar dijalankan sistem, beserta bagian yang belum diaktifkan."
+        actions={<Badge tone="success">Aturan sistem</Badge>}
       />
 
       <FinancePeriodControls identity={identity} result={search?.result} />
@@ -76,7 +76,7 @@ export default async function KeuanganPengaturanPage({ searchParams }: {
         <Card>
           <CardHeader
             title="Kontrol yang sudah diterapkan"
-            subtitle="Ditegakkan melalui server action, constraint, dan trigger database"
+            subtitle="Dijalankan dan dijaga langsung oleh sistem"
             action={<ShieldCheck size={16} className="text-[var(--sb-success)]" />}
           />
           <div className="divide-y divide-line">
@@ -132,7 +132,7 @@ export default async function KeuanganPengaturanPage({ searchParams }: {
       </div>
 
       <div className="mt-4">
-        <Notice tone="warning" title="Status implementasi bukan pengesahan kebijakan organisasi">
+        <Notice tone="warning" title="Status teknis ini bukan pengesahan kebijakan organisasi">
           Kontrol teknis ini menjaga integritas jurnal. Kontrol tersebut tidak menggantikan keputusan organisasi
           tentang bagan akun final, pengakuan pendapatan/beban, periode fiskal, dana terbatas, perpajakan,
           atau pengesahan laporan.

@@ -42,27 +42,27 @@ assert.match(launcher, /app\.comingSoon \?/);
 assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
-  ["Dashboard Studio", dashboard, "Widget Layout"],
-  ["Data Studio", data, "Form Builder"],
-  ["Module Studio", modules, "Toggle submodul"],
-  ["Application Studio", applications, "Template & cloning"],
+  ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
+  ["Data Studio", data, "Pembuat Formulir"],
+  ["Module Studio", modules, "Pengatur Fitur Bidang"],
+  ["Application Studio", applications, "Template & Duplikasi"],
   ["Organization Studio", organization, "Editor tata kelola"],
-  ["Workflow Studio", workflow, "Workflow Builder"],
-  ["Release Studio", release, "Approval & rollback"],
+  ["Workflow Studio", workflow, "Pembuat Alur Kerja"],
+  ["Release Studio", release, "Persetujuan & Pengembalian Perubahan"],
 
 ]) {
   assert.match(source, /ComingSoonBadge/, name + " must show a coming-soon marker");
   assert.ok(source.includes(marker), name + " must identify the unfinished capability");
 }
-// Website Studio: CMS & revisi halaman kini aktif — badge "Segera Hadir" dihapus.
-assert.ok(!/ComingSoonBadge label="CMS & revisi halaman"/.test(website), "Website Studio must no longer mark CMS as coming soon");
-assert.ok(website.includes("CMS & revisi halaman"), "Website Studio must keep the CMS & revision section");
-assert.ok(website.includes('id="cms"'), "Website Studio must expose the CMS section anchor");
-assert.ok(!/comingSoon: "CMS halaman & revisi"/.test(studio), "Studio registry must no longer list CMS as coming soon");
-assert.ok(studio.includes("CMS halaman & revisi konten sudah tersedia"), "Studio registry must report CMS as available");
-assert.match(studio, /comingSoon: "Widget Layout"/);
-assert.match(studio, /comingSoon: "Workflow Editor"/);
-assert.match(studio, /status: "Theme Manager aktif"/);
+// Website Studio: halaman website kini aktif — badge "Segera Hadir" dihapus.
+assert.ok(!/ComingSoonBadge label="Halaman Website"/.test(website), "Website Studio must no longer mark pages as coming soon");
+assert.ok(website.includes("Halaman Website"), "Website Studio must keep the pages & history section");
+assert.ok(website.includes('id="cms"'), "Website Studio must expose the pages section anchor");
+assert.ok(!/comingSoon: "CMS halaman & revisi"/.test(studio), "Studio registry must no longer list pages as coming soon");
+assert.ok(studio.includes("Halaman website dan riwayat perubahannya sudah tersedia"), "Studio registry must report pages as available");
+assert.match(studio, /comingSoon: "Tata Letak Beranda"/);
+assert.match(studio, /comingSoon: "Pengatur Alur Kerja"/);
+assert.match(studio, /status: "Tema aktif"/);
 assert.match(theme, /WorkspaceDensityEditor/);
 assert.match(theme, /getWorkspaceDensity\(identity.organizationId\)/);
 assert.doesNotMatch(theme, /ComingSoonBadge/);
@@ -70,15 +70,15 @@ assert.doesNotMatch(studio, /comingSoon: "Density per aplikasi"/);
 assert.doesNotMatch(studio, /Editor preset dan penyimpanan tema belum aktif/);
 
 assert.match(portal, /ComingSoonBadge/);
-assert.match(portal, /Dataset eksternal masih terkunci/);
+assert.match(portal, /Berbagi data eksternal belum dibuka/);
 assert.match(portal, /if \(!siteSettings\.features\.externalPortal\) notFound\(\)/);
-assert.match(portal, /Registri grant berbagi data/);
+assert.match(portal, /Aturan berbagi data/);
 
 assert.doesNotMatch(notifications, /ComingSoonBadge|Notifikasi operasional belum diaktifkan/);
 assert.match(notifications, /NotificationReadButton/);
 assert.match(notifications, /Notifikasi gagal dimuat/);
 
-for (const marker of ["Form Builder", "Relasi dokumen bidang", "Anggaran formal & realisasi"]) {
+for (const marker of ["Pembuat Formulir", "Relasi dokumen bidang", "Anggaran formal & realisasi"]) {
   assert.ok(fieldNav.includes(marker), "Field navigation must identify " + marker);
   assert.ok(fieldSection.includes(marker), "Field section must show " + marker);
 }
@@ -88,12 +88,12 @@ assert.match(cashBank, /ComingSoonBadge/);
 assert.match(cashBank, /Rekonsiliasi bank/);
 assert.match(cashBank, /belum mencocokkan mutasi rekening koran/);
 assert.match(receivables, /ComingSoonBadge/);
-assert.match(receivables, /Sub-ledger invoice/);
-assert.match(receivables, /belum mencatat invoice/);
+assert.match(receivables, /Rincian Faktur/);
+assert.match(receivables, /belum mencatat faktur/);
 assert.match(accountingSettings, /ComingSoonBadge/);
 for (const feature of [
   "Import mutasi bank",
-  "Sub-ledger invoice",
+  "Rincian Faktur",
   "Pengembalian dana",
   "Posting jurnal penjualan POS",
 ]) {

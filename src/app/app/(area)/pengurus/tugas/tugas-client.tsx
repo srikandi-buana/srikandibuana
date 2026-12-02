@@ -196,7 +196,7 @@ function Inner({
             <div className="sb-label mb-1.5">Pengurus Harian</div>
             <h1 className="font-display text-[24px] leading-tight font-semibold text-ink sm:text-[27px]">Tugas pengurus</h1>
             <p className="mt-1.5 max-w-2xl text-[13.5px] text-muted">
-              Penugasan lintas bidang yang tersimpan di database organisasi dan tercatat pada jejak audit.
+              Penugasan lintas bidang yang tersimpan di database organisasi dan tercatat pada riwayat perubahan.
             </p>
           </div>
         </header>
@@ -215,7 +215,7 @@ function Inner({
           <div className="sb-label mb-1.5">Pengurus Harian</div>
           <h1 className="font-display text-[24px] leading-tight font-semibold text-ink sm:text-[27px]">Tugas pengurus</h1>
           <p className="mt-1.5 max-w-2xl text-[13.5px] text-muted">
-            Penugasan lintas bidang yang tersimpan di database organisasi dan tercatat pada jejak audit.
+            Penugasan lintas bidang yang tersimpan di database organisasi dan tercatat pada riwayat perubahan.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

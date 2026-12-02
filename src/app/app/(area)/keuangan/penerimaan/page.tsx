@@ -344,7 +344,7 @@ export default async function PenerimaanPage({
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Penerimaan"
         description="Daftar jurnal yang mendebit akun kas atau bank organisasi. Nilai penerimaan yang diakui sebagai realisasi hanya berasal dari jurnal terposting."
         actions={<Badge tone="neutral">Baca dari buku jurnal</Badge>}

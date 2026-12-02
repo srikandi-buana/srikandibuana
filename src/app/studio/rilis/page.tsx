@@ -31,7 +31,7 @@ export default async function RilisStudio({searchParams}:{searchParams:Promise<R
         eyebrow="Release Manager"
         title="Rilis, pratinjau & riwayat"
         description="Status build dan deployment diperiksa pada pipeline rilis. Halaman ini tidak menampilkan riwayat rilis contoh atau mengklaim publikasi yang belum dikonfirmasi."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Integrasi CI/CD</Badge><ComingSoonBadge label="Approval & rollback" /></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Integrasi CI/CD</Badge><ComingSoonBadge label="Persetujuan & Pengembalian Perubahan" /></div>}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -71,7 +71,7 @@ export default async function RilisStudio({searchParams}:{searchParams:Promise<R
         </Card>
 
         <div className="space-y-4">
-          <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Approval & rollback" /> Approval dan rollback belum dikelola Studio</span>}>
+          <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Persetujuan & Pengembalian Perubahan" /> Approval dan rollback belum dikelola Studio</span>}>
             Riwayat perubahan konfigurasi ditampilkan dari audit di bawah. Persetujuan rilis, rollback konfigurasi, dan riwayat deployment belum dikelola oleh Studio. Riwayat commit dan deployment tetap diperiksa pada GitHub dan Vercel; catatan konfigurasi bukan bukti rilis.
           </Notice>
           <Notice tone="info" title="Rollback berbeda dari migrasi data">

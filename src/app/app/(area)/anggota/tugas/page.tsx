@@ -32,7 +32,7 @@ export default async function TugasAnggotaPage() {
 
       {data.errors.includes("tasks") ? (
         <Notice tone="danger" title="Daftar tugas belum dapat dimuat">
-          Layanan data penugasan belum tersedia. Daftar tidak ditampilkan sebagai kosong ketika sumber data gagal dibaca.
+          Data tugas belum dapat dimuat. Daftar tidak ditampilkan sebagai kosong ketika sumber data gagal dibaca.
           Muat ulang setelah layanan pulih.
         </Notice>
       ) : null}
@@ -44,7 +44,7 @@ export default async function TugasAnggotaPage() {
       </div>
 
       <Card className="mt-4">
-        <CardHeader title="Daftar penugasan" subtitle="Perubahan status dicatat pada audit organisasi" action={<Badge tone="neutral">{data.errors.includes("tasks") ? "Data tidak tersedia" : `${data.tasks.length} tugas`}</Badge>} />
+        <CardHeader title="Daftar penugasan" subtitle="Perubahan status tercatat dalam riwayat" action={<Badge tone="neutral">{data.errors.includes("tasks") ? "Data tidak tersedia" : `${data.tasks.length} tugas`}</Badge>} />
         {data.tasks.length ? (
           <div className="divide-y divide-line">
             {data.tasks.map((task) => (

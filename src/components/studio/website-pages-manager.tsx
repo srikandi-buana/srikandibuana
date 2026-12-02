@@ -148,7 +148,7 @@ export function WebsitePagesManager({ pages }: { pages: WebsitePageRow[] }) {
         open={mode !== null}
         onClose={() => { setMode(null); setEditing(null); }}
         title={mode === "edit" ? "Ubah halaman" : "Halaman baru"}
-        description={mode === "edit" ? "Penyimpanan menciptakan revisi baru dari isi halaman ini." : "Lengkapi judul, alamat, dan isi halaman. Revisi #1 tercatat saat disimpan."}
+        description={mode === "edit" ? "Setiap kali disimpan, versi baru halaman ini tercatat dalam riwayat." : "Lengkapi judul, alamat, dan isi halaman. Versi pertama tercatat saat Anda menyimpan."}
         width={640}
       >
         <form key={editing?.id ?? "baru"} action={saveAction} className="grid gap-3 sm:grid-cols-2">

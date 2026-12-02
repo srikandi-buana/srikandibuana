@@ -429,7 +429,7 @@ export default async function PengurusDashboard() {
                 icon={<Activity size={16} />}
               />
 
-              <RecentCard items={recentItems} href="/app/pengurus/laporan" linkLabel="Lihat jejak audit" />
+              <RecentCard items={recentItems} href="/app/pengurus/laporan" linkLabel="Lihat riwayat perubahan" />
 
               <Card>
                 <CardHeader
@@ -565,7 +565,7 @@ export default async function PengurusDashboard() {
               <div className="space-y-2 p-4">
                 <p className="text-[11.5px] leading-relaxed text-muted">
                   Dashboard ini hanya membaca ringkasan dari modul sumber. Pengesahan anggota, rencana kerja,
-                  jurnal, dan perubahan data tetap dilakukan pada modul pemiliknya serta dicatat pada jejak audit.
+                  jurnal, dan perubahan data tetap dilakukan pada modul pemiliknya serta dicatat pada riwayat perubahan.
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   <Badge tone="success">Terbatas per organisasi</Badge>

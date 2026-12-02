@@ -92,7 +92,7 @@ export async function FinanceTrialBalanceSection({ asOf }: { asOf?: string }) {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Neraca saldo"
         description="Saldo per akun sampai tanggal laporan, hanya dari jurnal yang telah disetujui dan diposting."
         actions={<Badge tone={balanced ? "success" : "warning"}>{balanced ? "Seimbang" : "Perlu pemeriksaan"}</Badge>}
