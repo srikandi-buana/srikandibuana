@@ -233,7 +233,7 @@ export function ProfilClient({
         <Card>
           <CardHeader
             title="Data yang dapat Anda ubah"
-            subtitle="Disimpan pada basis data organisasi"
+            subtitle="Disimpan pada database organisasi"
             action={dirty ? <Badge tone="warning">Belum disimpan</Badge> : <Badge tone="success">Tersimpan</Badge>}
           />
           <div className="space-y-3 p-4">

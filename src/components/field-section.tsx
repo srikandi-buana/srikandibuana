@@ -284,7 +284,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
           section === "profil-mandat"
             ? "Identitas aplikasi dan mandat yang tersimpan pada registri organisasi."
             : section === "data"
-              ? "Daftar keanggotaan aktif dan pengajuan yang menunggu verifikasi dari basis data organisasi."
+              ? "Daftar keanggotaan aktif dan pengajuan yang menunggu verifikasi dari database organisasi."
               : section === "formulir"
               ? "Akses pendataan melalui modul operasional yang sudah terhubung ke penyimpanan organisasi. Form Builder generik belum tersedia."
               : section === "dokumen"

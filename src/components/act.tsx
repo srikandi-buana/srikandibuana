@@ -304,7 +304,7 @@ export function DemoStateChip({ compact = false, tone = "light" }: { compact?: b
           <span aria-hidden className={sep}>·</span>
           <span>{pending} menunggu</span>
           <span aria-hidden className={sep}>·</span>
-          <span>tersimpan di peramban</span>
+          <span>tersimpan di browser</span>
         </>
       ) : null}
     </span>

@@ -104,7 +104,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const password = String(formData.get("password") ?? "");
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-    return { error: "Masukkan alamat surel yang valid." };
+    return { error: "Masukkan alamat email yang valid." };
   }
   if (!password || password.length > 256) {
     return { error: "Masukkan kata sandi akun." };

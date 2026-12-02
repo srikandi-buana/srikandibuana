@@ -564,7 +564,7 @@ export default async function PengurusDashboard() {
               <CardHeader title="Kontrol organisasi" action={<ShieldCheck size={16} className="text-muted2" />} />
               <div className="space-y-2 p-4">
                 <p className="text-[11.5px] leading-relaxed text-muted">
-                  Dasbor ini hanya membaca ringkasan dari modul sumber. Pengesahan anggota, rencana kerja,
+                  Dashboard ini hanya membaca ringkasan dari modul sumber. Pengesahan anggota, rencana kerja,
                   jurnal, dan perubahan data tetap dilakukan pada modul pemiliknya serta dicatat pada jejak audit.
                 </p>
                 <div className="flex flex-wrap gap-1.5">

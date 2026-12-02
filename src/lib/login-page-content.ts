@@ -40,7 +40,7 @@ export const DEFAULT_LOGIN_PAGE_CONTENT: LoginPageContent = {
   ],
   cardEyebrow: "Masuk ke ekosistem",
   cardTitle: "Selamat datang kembali.",
-  cardDescription: "Masukkan surel akun Anda. Hak akses ditentukan dari penugasan organisasi.",
+  cardDescription: "Masukkan email akun Anda. Hak akses ditentukan dari penugasan organisasi.",
   emailLabel: "Surel akun",
   emailPlaceholder: "nama@organisasi.id",
   passwordLabel: "Kata sandi",
