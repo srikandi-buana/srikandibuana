@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CalendarDays, UsersRound } from "lucide-react";
+import { CalendarDays, MessagesSquare, UsersRound } from "lucide-react";
 import { Badge, Card, CardHeader, PageHeader, StatCard } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -105,6 +105,27 @@ export default async function KeanggotaanPage() {
         <StatCard label="Menunggu verifikasi" value={summary.pending_count} note="Perlu keputusan Sekretariat" tone="warning" href="/app/sekretariat/anggota?status=menunggu" />
         <StatCard label="Nonaktif" value={summary.inactive_count} note="Riwayat tetap tersimpan" tone="neutral" />
         <StatCard label="Aplikasi Bidang" value={summary.field_count} note="Terdaftar pada organisasi" tone="info" href="/app/pengurus/bidang" />
+      </div>
+
+      <div className="mt-5">
+        <Card>
+          <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface2 text-primary">
+                <MessagesSquare size={17} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="text-[13px] font-semibold text-ink">Ruang komunitas anggota</h2>
+                <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+                  Diskusi antaranggota berlangsung di Ruang komunitas. Anda dapat memantau percakapan dan menindaklanjuti laporan anggota dari sana.
+                </p>
+              </div>
+            </div>
+            <Link href="/app/anggota/komunitas" className="sb-btn sb-btn-primary !h-8.5 shrink-0 px-3.5 text-[11.5px]">
+              Buka Ruang komunitas
+            </Link>
+          </div>
+        </Card>
       </div>
 
       <div className="mt-5">

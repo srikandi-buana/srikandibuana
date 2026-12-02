@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Activity, ArrowRight, BarChart3, CalendarDays, Check, FileText,
-  Handshake, Landmark, Sprout, Users, Wallet, ClipboardCheck,
+  Handshake, Landmark, MessagesSquare, Sprout, Users, Wallet, ClipboardCheck,
   Store, GraduationCap, ShieldCheck,
 } from "lucide-react";
 import { FIELDS } from "@/config/fields";
@@ -521,6 +521,7 @@ export default async function PengurusDashboard() {
                 items={[
                   { label: "Persetujuan", href: "/app/pengurus/persetujuan", icon: <ClipboardCheck size={14} />, tone: "green" },
                   { label: "Anggota", href: "/app/pengurus/anggota", icon: <Users size={14} />, tone: "blue" },
+                  { label: "Komunitas", href: "/app/anggota/komunitas", icon: <MessagesSquare size={14} />, tone: "violet" },
                   { label: "Laporan", href: "/app/keuangan/laporan", icon: <BarChart3 size={14} />, tone: "violet" },
                   { label: "Keuangan", href: "/app/keuangan", icon: <Wallet size={14} />, tone: "orange" },
                   { label: "Kemitraan", href: "/app/bidang/usaha/mitra", icon: <Handshake size={14} />, tone: "teal" },

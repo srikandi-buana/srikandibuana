@@ -142,6 +142,7 @@ export const DASHBOARDS: DashboardSpec[] = [
       { label: "Program & rencana", href: "/app/pengurus/program", permission: "organization:read" },
       { label: "Catat penugasan", href: "/app/pengurus/penugasan", permission: "organization:tasks:write" },
       { label: "Buka rapat", href: "/app/pengurus/rapat", permission: "organization:read" },
+      { label: "Komunitas", href: "/app/anggota/komunitas", permission: "member:self" },
     ],
   },
   {
@@ -207,6 +208,7 @@ export const DASHBOARDS: DashboardSpec[] = [
       { label: "Kelola agenda", href: "/app/sekretariat/agenda", permission: "secretariat:read" },
       { label: "Verifikasi anggota", href: "/app/pengurus/anggota", permission: "membership:activate" },
       { label: "Buka Berkas", href: "/app/berkas", permission: "files:read" },
+      { label: "Komunitas", href: "/app/anggota/komunitas", permission: "member:self" },
     ],
   },
   {
