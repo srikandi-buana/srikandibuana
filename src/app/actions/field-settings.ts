@@ -9,8 +9,9 @@ export async function saveFieldSettings(_state: { message: string }, formData: F
   const identity = await requireIdentity();
   // Structural settings belong to organization leadership (Matriks 2.4:
   // "Ketua/Admin Organisasi saja"), not field:* holders and not the platform
-  // administrator (Gap G1 — no business data for platform admin).
-  if (!["organization_admin", "chair"].includes(identity.roleKey)) {
+  // administrator (Gap G1 — no business data for platform admin). Super user
+  // (pendiri) termasuk leadership — kunci super_admin dibuka lewat migrasi.
+  if (!["super_admin", "organization_admin", "chair"].includes(identity.roleKey)) {
     return { message: "Hanya pengurus organisasi berwenang yang dapat mengubah registri bidang." };
   }
   const field = String(formData.get("field_key") ?? "");

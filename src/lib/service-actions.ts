@@ -53,7 +53,7 @@ export function getServiceActions(identity: AppIdentity, enabledFields: readonly
     if (can(identity, read) && can(identity, `field:${field}:activity:write`)) {
       actions.push({ key: `${field}-activities`, group, label: 'Tambah kegiatan', href: `${base}/kegiatan`, create: true, manage: true, note: 'Gunakan form kegiatan di modul; tidak memerlukan izin membuat program.' });
     }
-    if (can(identity, read) && ['platform_admin', 'organization_admin', 'chair'].includes(identity.roleKey)) {
+    if (can(identity, read) && ['super_admin', 'platform_admin', 'organization_admin', 'chair'].includes(identity.roleKey)) {
       actions.push({ key: `${field}-settings`, group, label: 'Nama & mandat bidang', href: `${base}/pengaturan`, create: false, manage: true, note: 'Editor profil bidang dengan pemeriksaan versi dan audit.' });
     }
   }
@@ -70,10 +70,10 @@ export function getServiceActions(identity: AppIdentity, enabledFields: readonly
   add('profile', 'Akun anggota', 'Profil pribadi', '/app/anggota/profil', 'member:self', 'member:self', 'Ubah profil sendiri melalui modul anggota.', false);
   add('own-tasks', 'Akun anggota', 'Tugas saya', '/app/anggota/tugas', 'member:self', 'member:self', 'Lihat dan perbarui status tugas yang dialokasikan kepada akun Anda.', false);
   add('community', 'Akun anggota', 'Komunitas', '/app/anggota/komunitas', 'member:self', 'member:self', 'Topik dan balasan mengikuti aturan moderasi; lampiran belum tersedia.');
-  if (['platform_admin', 'organization_admin'].includes(identity.roleKey) || identity.roleKey === 'secretary') {
+  if (['super_admin', 'platform_admin', 'organization_admin'].includes(identity.roleKey) || identity.roleKey === 'secretary') {
     actions.push({ key: 'website', group: 'Studio', label: 'Konten & pengaturan website', href: '/studio/website', create: false, manage: true, note: 'Kelola pengaturan dan konten yang tersedia; bukan CMS halaman bebas.' });
   }
-  if (['platform_admin', 'organization_admin'].includes(identity.roleKey)) {
+  if (['super_admin', 'platform_admin', 'organization_admin'].includes(identity.roleKey)) {
     actions.push({ key: 'theme', group: 'Studio', label: 'Tema & identitas visual', href: '/studio/tema', create: false, manage: true, note: 'Ubah tema melalui editor yang tersimpan di server.' });
   }
   const createAnchors: Record<string, string> = {

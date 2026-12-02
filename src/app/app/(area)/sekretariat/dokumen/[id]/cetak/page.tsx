@@ -91,7 +91,7 @@ export default async function SecretariatGeneratedDocumentPage({
   if (!document) notFound();
 
   if (document.visibility === "terbatas" &&
-      !["platform_admin", "organization_admin", "chair", "secretary"].includes(identity.roleKey)) {
+      !["super_admin", "platform_admin", "organization_admin", "chair", "secretary"].includes(identity.roleKey)) {
     notFound();
   }
 

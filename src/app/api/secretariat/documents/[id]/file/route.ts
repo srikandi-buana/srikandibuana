@@ -64,7 +64,7 @@ export async function GET(
       }
       if (
         metadata.visibility === "terbatas" &&
-        !["platform_admin", "organization_admin", "chair", "secretary"].includes(identity.roleKey)
+        !["super_admin", "platform_admin", "organization_admin", "chair", "secretary"].includes(identity.roleKey)
       ) {
         return missing();
       }

@@ -20,6 +20,10 @@ const fieldOperations = read("src/app/actions/field-operations.ts");
 const fieldTeam = read("src/app/actions/field-team.ts");
 const fieldSettings = read("src/app/actions/field-settings.ts");
 const financeSource = read("src/app/actions/finance.ts");
+const governanceSource = read("src/lib/governance.ts");
+const appAccessSource = read("src/lib/app-access.ts");
+const serviceActionsSource = read("src/lib/service-actions.ts");
+const studioLayoutSource = read("src/app/studio/layout.tsx");
 
 const block = (source, from, to) => {
   const start = source.indexOf(from);
@@ -38,11 +42,21 @@ const organizationAdmin = stripComments(block(permissionsFor, 'case "organizatio
 const chair = stripComments(block(permissionsFor, 'case "chair":', 'case "secretary":'));
 const treasurer = stripComments(block(permissionsFor, 'case "treasurer":', 'case "field_coordinator":'));
 
-// ── G1: no wildcard superuser remains in the permission matrix ──
-assert.doesNotMatch(
-  stripComments(permissionsFor),
+// ── G1: the "*" superuser wildcard belongs to super_admin alone ──
+// Amandemen sadar (peran super user pendiri, Msg-25): wildcard "*" hanya
+// boleh dipegang kunci super_admin — dan kunci itu tidak dapat diangkat
+// lewat form penugasan (lihat asersi ASSIGNMENT_ROLE_KEYS di bawah). Semua
+// peran lain tetap pada daftar izin berbatas.
+const superAdmin = stripComments(block(permissionsFor, 'case "super_admin":', 'case "platform_admin":'));
+assert.match(
+  superAdmin,
   /\[\s*"\*"\s*\]/,
-  "G1: permissionsFor must not grant the \"*\" superuser wildcard to any role.",
+  "G1: super_admin (pendiri) is the wildcard holder — expected [\"*\"].",
+);
+assert.equal(
+  (stripComments(permissionsFor).match(/\[\s*"\*"\s*\]/g) ?? []).length,
+  1,
+  "G1: the \"*\" wildcard may appear exactly once — only in the super_admin case.",
 );
 
 assert.doesNotMatch(
@@ -76,6 +90,24 @@ assert.doesNotMatch(
 );
 assert.match(treasurer, /finance:journal:write/, "G1: treasurer keeps journal writes.");
 assert.match(treasurer, /finance:journal:post/, "G1: treasurer keeps posting.");
+
+// ── Super user (pendiri): membuka semua fitur tanpa menjadi jalur SK ──
+const assignmentKeys = block(governanceSource, "ASSIGNMENT_ROLE_KEYS = [", "] as const");
+assert.doesNotMatch(
+  assignmentKeys,
+  /"super_admin"/,
+  "G1: super_admin must not be assignable through the role-assignment form (ASSIGNMENT_ROLE_KEYS).",
+);
+const requireRolesBlock = block(sessionSource, "export async function requireRoles", "export async function revokeCurrentSession");
+assert.match(
+  requireRolesBlock,
+  /can\(identity, "\*"\)/,
+  "G1: requireRoles must admit the super user (can(identity, \"*\") fallback).",
+);
+assert.match(appAccessSource, /can\(identity, "\*"\)/, "G1: studio app access must admit the super user.");
+assert.match(studioLayoutSource, /"super_admin"/, "G1: studio layout must admit the super user.");
+assert.match(serviceActionsSource, /["']super_admin["']/, "G1: service-action surfaces must admit the super user.");
+assert.match(fieldSettings, /"super_admin"/, "G1: field registry settings stay with leadership incl. the founder.");
 
 // ── G2: context switcher model (Blueprint 13.2) ──
 assert.match(identitySource, /CONTEXT_COOKIE/, "G2: context selector cookie must exist.");
