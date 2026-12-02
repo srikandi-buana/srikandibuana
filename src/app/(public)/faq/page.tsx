@@ -5,7 +5,7 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { Card } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Tanya Jawab",
+  title: "FAQ",
   description: "Informasi dasar keanggotaan, program, data, dan layanan Srikandi Buana.",
 };
 
@@ -16,22 +16,22 @@ const FAQ_ITEMS = [
   },
   {
     question: "Apakah anggota otomatis mendapat akun untuk masuk ke aplikasi?",
-    answer: "Tidak. Status keanggotaan dan akun masuk merupakan dua hal berbeda. Pemberian akses dilakukan setelah verifikasi dan penugasan yang sesuai.",
+    answer: "Tidak. Status keanggotaan dan akun login merupakan dua hal berbeda. Pemberian akses dilakukan setelah verifikasi dan penugasan yang sesuai.",
   },
   {
     question: "Bagaimana cara melihat produk yang tersedia?",
     answer: "Halaman produk hanya menampilkan produk yang sudah diaktifkan dan disetujui untuk publikasi. Harga, ketersediaan, dan cara pemesanan perlu dikonfirmasi melalui pengelola usaha.",
   },
   {
-    question: "Apakah pembayaran pesanan dapat dilakukan di situs web?",
-    answer: "Belum. Situs web belum menerima pembayaran otomatis. Pemesanan atau permintaan produk perlu dikonfirmasi oleh pengelola sebelum pembayaran dilakukan melalui instruksi resmi.",
+    question: "Apakah pembayaran pesanan dapat dilakukan di website?",
+    answer: "Belum. Website belum menerima pembayaran otomatis. Pemesanan atau permintaan produk perlu dikonfirmasi oleh pengelola sebelum pembayaran dilakukan melalui instruksi resmi.",
   },
   {
     question: "Apakah ada iuran wajib anggota?",
-    answer: "Besaran dan ketentuan iuran belum ditetapkan melalui kebijakan organisasi yang tercatat. Situs web tidak menerbitkan tagihan atau tunggakan anggota.",
+    answer: "Besaran dan ketentuan iuran belum ditetapkan melalui kebijakan organisasi yang tercatat. Website tidak menerbitkan tagihan atau tunggakan anggota.",
   },
   {
-    question: "Mengapa laporan dan kegiatan tertentu tidak terlihat di situs web?",
+    question: "Mengapa laporan dan kegiatan tertentu tidak terlihat di website?",
     answer: "Data internal tidak otomatis menjadi data publik. Dokumen, kegiatan, foto, informasi anggota, dan kemitraan hanya dapat ditampilkan setelah klasifikasi akses dan persetujuan publikasinya sesuai.",
   },
 ];

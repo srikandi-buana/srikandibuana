@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Kontrol Akuntansi" };
 const implementedControls = [
   {
     title: "Validasi jurnal berpasangan",
-    detail: "Saat pengajuan dan posting, basis data memeriksa minimal dua baris, akun aktif dan dapat diposting, total debit-kredit seimbang dan positif, serta total header cocok dengan rincian jurnal.",
+    detail: "Saat pengajuan dan posting, database memeriksa minimal dua baris, akun aktif dan dapat diposting, total debit-kredit seimbang dan positif, serta total header cocok dengan rincian jurnal.",
   },
   {
     title: "Pemisahan pembuat dan pemeriksa",
@@ -33,7 +33,7 @@ const implementedControls = [
   },
   {
     title: "Idempotensi dan presisi nominal",
-    detail: "Idempotency key unik per organisasi disimpan di basis data. Kolom nominal memakai numeric(18,2), bukan floating-point.",
+    detail: "Idempotency key unik per organisasi disimpan di database. Kolom nominal memakai numeric(18,2), bukan floating-point.",
   },
   {
     title: "Perlindungan bagan akun",
@@ -48,11 +48,11 @@ const implementedControls = [
 const pendingControls = [
   "Jurnal penutup tahunan dan pengesahan laporan formal (terpisah dari penguncian periode).",
   "Anggaran yang disahkan, komitmen belanja, serta dimensi program/sumber dana pada jurnal.",
-  "Buku besar pembantu faktur, piutang/utang per pihak, termin, dan umur tagihan.",
-  "Impor mutasi bank, pencocokan rekening koran, dan status rekonsiliasi.",
+  "Sub-ledger invoice, piutang/utang per pihak, termin, dan umur tagihan.",
+  "Import mutasi bank, pencocokan rekening koran, dan status rekonsiliasi.",
   "Alur lampiran bukti transaksi dan persetujuan laporan keuangan formal.",
   "Pengembalian dana, pembalikan penerimaan, dan sengketa transaksi POS.",
-  "Pembukuan jurnal penjualan POS secara otomatis setelah pembayaran disahkan.",
+  "Posting jurnal penjualan POS secara otomatis setelah pembayaran disahkan.",
 ];
 
 export default async function KeuanganPengaturanPage({ searchParams }: {
@@ -66,7 +66,7 @@ export default async function KeuanganPengaturanPage({ searchParams }: {
       <PageHeader
         eyebrow="Keuangan Native"
         title="Kontrol akuntansi"
-        description="Ringkasan mekanisme yang benar-benar ditegakkan pada server dan basis data, beserta bagian yang belum diaktifkan."
+        description="Ringkasan mekanisme yang benar-benar ditegakkan pada server dan database, beserta bagian yang belum diaktifkan."
         actions={<Badge tone="success">Aturan server & database</Badge>}
       />
 
@@ -76,7 +76,7 @@ export default async function KeuanganPengaturanPage({ searchParams }: {
         <Card>
           <CardHeader
             title="Kontrol yang sudah diterapkan"
-            subtitle="Ditegakkan melalui server action, constraint, dan pemicu basis data"
+            subtitle="Ditegakkan melalui server action, constraint, dan trigger database"
             action={<ShieldCheck size={16} className="text-[var(--sb-success)]" />}
           />
           <div className="divide-y divide-line">

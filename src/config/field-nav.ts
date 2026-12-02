@@ -6,7 +6,7 @@ export interface FieldNavGroup {
 }
 
 const SECTIONS: { key: string; label: string; group: string; comingSoon?: string }[] = [
-  { key: "", label: "Dasbor Bidang", group: "Ringkasan" },
+  { key: "", label: "Dashboard Bidang", group: "Ringkasan" },
   { key: "profil-mandat", label: "Profil & Mandat", group: "Ringkasan" },
   { key: "rencana", label: "Rencana Kerja", group: "Perencanaan" },
   { key: "kegiatan", label: "Program & Kegiatan", group: "Program & Kegiatan" },
@@ -16,7 +16,7 @@ const SECTIONS: { key: string; label: string; group: string; comingSoon?: string
   { key: "katalog", label: "Produk", group: "Produk & Persediaan" },
   { key: "persediaan", label: "Gudang & Persediaan", group: "Produk & Persediaan" },
   { key: "pesanan", label: "Pelanggan & Pesanan", group: "Penjualan" },
-  { key: "formulir", label: "Formulir & Pendataan", group: "Formulir", comingSoon: "Penyusun Formulir" },
+  { key: "formulir", label: "Formulir & Pendataan", group: "Formulir", comingSoon: "Form Builder" },
   { key: "pengajuan", label: "Pengajuan Keanggotaan", group: "Formulir" },
   { key: "dokumen", label: "Dokumen & Bukti", group: "Dokumen", comingSoon: "Relasi dokumen bidang" },
   { key: "anggaran", label: "Anggaran & Realisasi", group: "Anggaran", comingSoon: "Anggaran formal & realisasi" },

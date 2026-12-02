@@ -9,16 +9,16 @@ import { APP_IDENTITY } from "@/config/app-identity";
 
 import { requireRoles } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Penyusun Dasbor" };
+export const metadata: Metadata = { title: "Dashboard Builder" };
 
 const dashboards = [
-  { name: "Dasbor Pengurus", audience: "Pengurus harian", href: "/app/pengurus", description: "Ringkasan organisasi, program, keuangan sesuai izin, tugas dan audit." },
-  { name: "Dasbor Sekretariat", audience: "Sekretaris dan staf", href: "/app/sekretariat", description: "Surat, dokumen, notulen dan agenda organisasi." },
-  { name: "Dasbor Keuangan", audience: "Bendahara dan pemeriksa", href: "/app/keuangan", description: "Jurnal, buku besar, kas/bank dan laporan dari data terposting." },
+  { name: "Dashboard Pengurus", audience: "Pengurus harian", href: "/app/pengurus", description: "Ringkasan organisasi, program, keuangan sesuai izin, tugas dan audit." },
+  { name: "Dashboard Sekretariat", audience: "Sekretaris dan staf", href: "/app/sekretariat", description: "Surat, dokumen, notulen dan agenda organisasi." },
+  { name: "Dashboard Keuangan", audience: "Bendahara dan pemeriksa", href: "/app/keuangan", description: "Jurnal, buku besar, kas/bank dan laporan dari data terposting." },
   { name: "Portal Anggota", audience: "Anggota", href: "/app/anggota", description: "Profil, agenda, tugas dan informasi anggota." },
-  { name: "Dasbor Pertanian", audience: "Bidang Pertanian", href: "/app/bidang/pertanian", description: "Lahan, kegiatan, produksi dan catatan lapangan." },
-  { name: "Dasbor Pelatihan", audience: "Bidang Pelatihan", href: "/app/bidang/pelatihan", description: "Sesi, pendaftaran, pelaksanaan dan evaluasi pelatihan." },
-  { name: "Dasbor Usaha", audience: "Bidang Usaha", href: "/app/bidang/usaha", description: "Produk, persediaan, pesanan dan kemitraan." },
+  { name: "Dashboard Pertanian", audience: "Bidang Pertanian", href: "/app/bidang/pertanian", description: "Lahan, kegiatan, produksi dan catatan lapangan." },
+  { name: "Dashboard Pelatihan", audience: "Bidang Pelatihan", href: "/app/bidang/pelatihan", description: "Sesi, pendaftaran, pelaksanaan dan evaluasi pelatihan." },
+  { name: "Dashboard Usaha", audience: "Bidang Usaha", href: "/app/bidang/usaha", description: "Produk, persediaan, pesanan dan kemitraan." },
 ];
 
 export default async function DashboardStudio() {
@@ -28,9 +28,9 @@ export default async function DashboardStudio() {
     <div className="pb-10">
       <AppBanner
         {...APP_IDENTITY.studio}
-        eyebrow="Studio Pengelola · Penyusun Dasbor"
-        title="Dasbor organisasi"
-        lead="Atur urutan kartu dan kolom Beranda Aplikasi organisasi. Dasbor domain lain tetap mengikuti kode dan kewenangan masing-masing; konfigurasi per peran belum tersedia."
+        eyebrow="Studio Pengelola · Dashboard Builder"
+        title="Dashboard organisasi"
+        lead="Atur urutan widget dan kolom Beranda Aplikasi organisasi. Dashboard domain lain tetap mengikuti kode dan kewenangan masing-masing; konfigurasi per peran belum tersedia."
         facts={[
           `${dashboards.length} dashboard terdaftar`,
           "Akses mengikuti kewenangan akun",
@@ -44,9 +44,9 @@ export default async function DashboardStudio() {
       <LauncherLayoutEditor key={layout.settings.revision} settings={layout.settings} available={layout.available} />
       <Card>
         <CardHeader
-          title="Dasbor yang tersedia"
-          subtitle="Tautan ke halaman aktif, bukan daftar kartu contoh"
-          action={<div className="flex items-center gap-2"><ComingSoonBadge label="Tata Letak Kartu" /><ChartNoAxesCombined size={16} className="text-muted2" /></div>}
+          title="Dashboard yang tersedia"
+          subtitle="Tautan ke halaman aktif, bukan daftar widget contoh"
+          action={<div className="flex items-center gap-2"><ComingSoonBadge label="Widget Layout" /><ChartNoAxesCombined size={16} className="text-muted2" /></div>}
         />
         <div className="divide-y divide-line">
           {dashboards.map((dashboard) => (
@@ -62,16 +62,16 @@ export default async function DashboardStudio() {
       </Card>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Penyusun Dasbor" /> Kartu bebas & tata letak per peran belum tersedia</span>}>
-          Penyusun Beranda hanya mengatur urutan enam kartu terpasang dan jumlah kolom, memakai system_settings dan audit. Tidak menyediakan widget/query bebas, filter data baru, audience per widget, atau layout dashboard domain lain. Query dan pembatasan akses tetap ditetapkan pada server.
+        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Dashboard Builder" /> Widget bebas & layout per peran belum tersedia</span>}>
+          Composer Beranda hanya mengatur urutan enam widget terpasang dan jumlah kolom, memakai system_settings dan audit. Tidak menyediakan widget/query bebas, filter data baru, audience per widget, atau layout dashboard domain lain. Query dan pembatasan akses tetap ditetapkan pada server.
         </Notice>
         <Card className="p-4">
           <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
             <LayoutDashboard size={15} className="text-muted2" />
-            Prinsip keamanan dasbor
+            Prinsip keamanan dashboard
           </div>
           <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-            Kartu keuangan dan data pribadi tidak boleh dibagikan hanya karena sebuah kartu ditambahkan ke tata letak. Setiap kueri tetap wajib memeriksa permission dan lingkup organisasi.
+            Widget keuangan dan data pribadi tidak boleh dibagikan hanya karena sebuah kartu ditambahkan ke layout. Setiap query tetap wajib memeriksa permission dan lingkup organisasi.
           </p>
         </Card>
       </div>

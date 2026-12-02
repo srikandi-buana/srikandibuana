@@ -55,7 +55,7 @@ const statusTone: Record<FinanceAccountRow["status"], "warning" | "success" | "n
 
 const resultMessages: Record<string, { tone: "success" | "warning" | "danger"; text: string }> = {
   "template-loaded": { tone: "success", text: "Rancangan COA awal berhasil dimuat sebagai akun draf. Belum ada akun yang diaktifkan." },
-  "accounts-already-exist": { tone: "warning", text: "Organisasi sudah memiliki akun. Templat awal tidak ditambahkan agar tidak menduplikasi bagan akun." },
+  "accounts-already-exist": { tone: "warning", text: "Organisasi sudah memiliki akun. Template awal tidak ditambahkan agar tidak menduplikasi bagan akun." },
   "account-created": { tone: "success", text: "Akun baru disimpan sebagai draf untuk ditinjau." },
   "account-updated": { tone: "success", text: "Akun draf berhasil diperbarui." },
   "account-status-updated": { tone: "success", text: "Status akun berhasil diperbarui." },
@@ -167,7 +167,7 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
                     <div className="flex flex-wrap items-center gap-2">
                       {canWrite && account.status === "draft" ? (
                         <details className="relative">
-                          <summary className="sb-btn sb-btn-outline !h-8 cursor-pointer !px-3 text-[10px]">Ubah draf</summary>
+                          <summary className="sb-btn sb-btn-outline !h-8 cursor-pointer !px-3 text-[10px]">Edit draf</summary>
                           <div className="absolute right-0 z-20 mt-2 w-[min(88vw,340px)] rounded-xl border border-line bg-white p-3 shadow-lg">
                             <form action={updateDraftFinanceAccount} className="grid gap-2.5">
                               <input type="hidden" name="account_id" value={account.id} />
@@ -219,7 +219,7 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
             </div>
           ) : (
             <div className="px-5 py-10">
-              <EmptyState title="Bagan akun belum tersedia" body="Muat templat COA sebagai draf atau buat akun sesuai kebutuhan yang telah ditinjau pengurus." />
+              <EmptyState title="Bagan akun belum tersedia" body="Muat template COA sebagai draf atau buat akun sesuai kebutuhan yang telah ditinjau pengurus." />
             </div>
           )}
           {canWrite && summary.account_count === 0 ? (
@@ -227,7 +227,7 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
               <form action={loadFinanceAccountTemplate}>
                 <button type="submit" className="sb-btn sb-btn-primary !h-9 text-[11px]"><BookOpen size={14} /> Muat rancangan COA awal</button>
               </form>
-              <p className="mt-2 text-[10.5px] text-muted2">Akun templat akan berstatus draf. Nama bank dan struktur final wajib ditinjau sebelum aktivasi.</p>
+              <p className="mt-2 text-[10.5px] text-muted2">Akun template akan berstatus draf. Nama bank dan struktur final wajib ditinjau sebelum aktivasi.</p>
             </div>
           ) : null}
         </Card>

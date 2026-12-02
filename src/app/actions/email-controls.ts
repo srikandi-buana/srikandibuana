@@ -24,8 +24,8 @@ export async function saveEmailControls(_:EmailControlState,form:FormData):Promi
    RETURNING id
   ) SELECT id FROM audit`);
   if(!saved.length)return {ok:false,message:'Pengaturan sudah berubah di sesi lain. Muat ulang halaman sebelum menyimpan.'};
-  revalidatePath('/studio/email');return {ok:true,message:'Pengaturan surel tersimpan. Berlaku pada pengiriman berikutnya; jadwal pemanggilan pekerja tetap dikelola di penerapan.'};
- }catch{return {ok:false,message:'Pengaturan gagal disimpan. Periksa koneksi basis data dan migrasi 0049.'};}
+  revalidatePath('/studio/email');return {ok:true,message:'Pengaturan email tersimpan. Berlaku pada pengiriman berikutnya; jadwal pemanggilan worker tetap dikelola di deployment.'};
+ }catch{return {ok:false,message:'Pengaturan gagal disimpan. Periksa koneksi database dan migrasi 0049.'};}
 }
 export async function retryFailedEmail(_:EmailControlState,form:FormData):Promise<EmailControlState>{
  const identity=await requireRoles(roles);const id=String(form.get('id')||'');const reason=String(form.get('reason')||'').trim();

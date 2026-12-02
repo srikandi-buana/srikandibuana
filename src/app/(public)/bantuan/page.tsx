@@ -15,7 +15,7 @@ export default async function BantuanPage() {
     ["Beranda", "/"], ["Profil", "/profil"], ["Program", "/program"],
     ["Pelatihan", "/pelatihan"], ["Kegiatan", "/kegiatan"], ["Kabar", "/kabar"],
     ["Galeri", "/galeri"], ["Produk", "/produk"], ["Pemesanan", "/produk/pemesanan"],
-    ["Kemitraan", "/kemitraan"], ["Dokumen", "/dokumen"], ["Tanya Jawab", "/faq"],
+    ["Kemitraan", "/kemitraan"], ["Dokumen", "/dokumen"], ["FAQ", "/faq"],
     ["Kontak", "/kontak"], ["Minat bergabung", "/gabung"], ["Portal mitra", "/portal"],
     ["Masuk", "/masuk"],
   ].filter((entry) => isSitePathEnabled(entry[1], siteSettings));
@@ -52,11 +52,11 @@ export default async function BantuanPage() {
               <li><Link href="/app/bidang/organisasi" className="font-semibold text-primary-700 hover:underline">Bidang Organisasi</Link> — anggota, usulan, partisipasi.</li>
               <li><Link href="/app/anggota" className="font-semibold text-primary-700 hover:underline">Portal Anggota</Link> — profil, agenda, tugas.</li>
               <li><Link href="/app/pos" className="font-semibold text-primary-700 hover:underline">POS</Link> — kasir dan transaksi lapangan.</li>
-              <li><Link href="/studio" className="font-semibold text-primary-700 hover:underline">Studio Pengelola</Link> — situs web, aplikasi, tema.</li>
+              <li><Link href="/studio" className="font-semibold text-primary-700 hover:underline">Studio Pengelola</Link> — website, aplikasi, tema.</li>
             </ul>
           </Card>
           <Notice tone="info" title="Pengelolaan informasi">
-            Informasi pada situs web ditampilkan sesuai klasifikasi publikasi. Data operasional internal
+            Informasi pada website ditampilkan sesuai klasifikasi publikasi. Data operasional internal
             dikelola melalui aplikasi organisasi dan hanya tersedia bagi akun dengan kewenangan yang sesuai.
           </Notice>
         </div>
@@ -80,15 +80,15 @@ export default async function BantuanPage() {
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink2">
               Formulir minat bergabung mengumpulkan nama, nomor WhatsApp, alamat, minat kegiatan,
               pengalaman tani, dan catatan opsional setelah persetujuan diberikan. Data disimpan
-              pada basis data V9 untuk verifikasi keanggotaan dan hanya boleh diakses petugas yang
+              pada database V9 untuk verifikasi keanggotaan dan hanya boleh diakses petugas yang
               berwenang. Pengajuan minat belum berarti seseorang telah menjadi anggota.
             </p>
           </div>
           <div id="penyimpanan" className="pointer-events-none absolute -top-px h-px w-px scroll-mt-24" aria-hidden />
           <div className="mt-4 border-t border-line px-5 py-4">
-            <h2 className="font-display text-[16px] font-semibold text-ink">Kukis &amp; penyimpanan</h2>
+            <h2 className="font-display text-[16px] font-semibold text-ink">Cookie &amp; penyimpanan</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink2">
-              Sesi masuk memakai kukis (cookie) HttpOnly dengan masa berlaku terbatas dan dicabut ketika
+              Sesi masuk memakai cookie HttpOnly dengan masa berlaku terbatas dan dicabut ketika
               pengguna keluar. Pengaturan situs disimpan pada basis data organisasi agar perubahan
               yang disahkan berlaku konsisten bagi pengunjung.
             </p>

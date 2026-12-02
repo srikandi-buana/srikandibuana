@@ -30,7 +30,7 @@ export function SekretariatDashboardClient() {
         badge={<DemoStateChip tone="dark" />}
         actions={[
           { href: "/app/sekretariat/surat", label: "Registrasi surat", primary: true },
-          { href: "/studio/website", label: "Studio Situs Web" },
+          { href: "/studio/website", label: "Website Studio" },
         ]}
       />
 
@@ -97,7 +97,7 @@ export function SekretariatDashboardClient() {
 
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Publikasi situs web" subtitle="Konten publik dikelola dari Studio Situs Web" />
+            <CardHeader title="Publikasi website" subtitle="Konten publik dikelola dari Website Studio" />
             <ul className="divide-y divide-line">
               {STUDIO_PAGES.slice(0, 4).map((p) => (
                 <li key={p.path} className="flex items-center justify-between gap-2 px-4 py-2.5">

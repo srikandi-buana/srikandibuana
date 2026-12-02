@@ -301,14 +301,14 @@ export async function FieldBusinessCatalogSection({
         <PageHeader
           eyebrow={field.name}
           title="Produk"
-          description="Kelola identitas produk, produsen, satuan, harga jual, HPP internal, dan status publikasi. Produk hanya tampil di situs web setelah disetujui."
+          description="Kelola identitas produk, produsen, satuan, harga jual, HPP internal, dan status publikasi. Produk hanya tampil di website setelah disetujui."
           actions={<Link href="/app/bidang/usaha/persediaan" className="sb-btn sb-btn-outline"><Warehouse size={14} /> Gudang & persediaan</Link>}
         />
         {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan produk">{notice.text}</Notice></div> : null}
 
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard label="Produk tercatat" value={summary.product_count} note={`${summary.active_count} aktif`} tone="info" />
-          <StatCard label="Tayang di situs web" value={summary.published_count} note="Produk aktif yang disetujui" tone="success" />
+          <StatCard label="Tayang di website" value={summary.published_count} note="Produk aktif yang disetujui" tone="success" />
           <StatCard label="Draf produk" value={summary.draft_count} note="Belum aktif untuk penjualan" tone="warning" />
           <StatCard label="Kategori" value={summary.category_count} note="Kategori dengan data produk" tone="neutral" />
         </div>
@@ -404,7 +404,7 @@ export async function FieldBusinessCatalogSection({
             <div className="px-5 py-10"><EmptyState title="Belum ada produk" body="Daftarkan produk yang benar-benar diproduksi atau dipasarkan oleh anggota. Produk baru akan tetap privat sampai diaktifkan dan disetujui untuk publikasi." /></div>
           )}
         </Card>
-        <div className="mt-4"><Notice tone="info" title="Harga dan publikasi">Harga pokok / estimasi biaya hanya terlihat untuk pengelola internal. Produk hanya muncul pada situs web jika aktif, memiliki harga jual di atas nol, dan publikasinya disetujui pengurus.</Notice></div>
+        <div className="mt-4"><Notice tone="info" title="Harga dan publikasi">Harga pokok / estimasi biaya hanya terlihat untuk pengelola internal. Produk hanya muncul pada website jika aktif, memiliki harga jual di atas nol, dan publikasinya disetujui pengurus.</Notice></div>
       </div>
     );
   }

@@ -50,8 +50,8 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
     eyebrow: "Aplikasi Sekretariat",
     title: "Administrasi organisasi",
     lead:
-      "Surat masuk dan keluar, notulen, agenda, dokumen, dan publikasi situs web. Publikasi tetap melalui alur draf → tinjau → terbit.",
-    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Slogan organisasi" },
+      "Surat masuk dan keluar, notulen, agenda, dokumen, dan publikasi website. Publikasi tetap melalui alur draf → review → terbit.",
+    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Tagline organisasi" },
     image: "/images/komunitas.jpg",
     imageAlt: "Lima perempuan Srikandi Buana duduk bersama membahas catatan dan laptop di beranda bambu",
   },
@@ -62,7 +62,7 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
     title: "Ringkasan keuangan organisasi",
     lead:
       "Mesin akuntansi milik Srikandi Buana sendiri — tanpa aplikasi akuntansi eksternal. Seluruh saldo dihitung dari jurnal berstatus diposting.",
-    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Slogan organisasi" },
+    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Tagline organisasi" },
     image: "/images/galeri-bazar.jpg",
     imageAlt: "Mangkuk keripik pisang hasil olahan usaha anggota Srikandi Buana di atas meja batu",
   },
@@ -117,7 +117,7 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
     title: "Bidang Pertanian & Produksi",
     lead:
       "Petak, komoditas, panen, dan mutu produksi. Angka luas dan hasil dihitung dari catatan petak yang terdaftar, bukan perkiraan.",
-    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Slogan organisasi" },
+    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Tagline organisasi" },
     image: "/images/hero-kebun.jpg",
     imageAlt: "Dua perempuan tani memetik kopi di terasering Ngadimulyo dengan gunung di kejauhan",
   },
@@ -128,7 +128,7 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
     title: "Bidang Pemberdayaan & Pelatihan",
     lead:
       "Rencana pelatihan, peserta, kehadiran, asesmen, dan evaluasi. Kursi peserta tidak pernah dijual melebihi kapasitas yang tercatat.",
-    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Slogan organisasi" },
+    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Tagline organisasi" },
     image: "/images/galeri-pelatihan.jpg",
     imageAlt: "Dua anggota Srikandi Buana menjemur kopi di rumah jemur bambu",
   },
@@ -139,7 +139,7 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
     title: "Bidang Usaha & Kemitraan",
     lead:
       "Produk, HPP, persediaan, pesanan, mitra, dan kanal penjualan. Harga jual dan biaya dihitung dari data produk yang terdaftar.",
-    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Slogan organisasi" },
+    quote: { text: "Perempuan tani. Penggerak kemandirian.", source: "Tagline organisasi" },
     image: "/images/rumah-jemur.jpg",
     imageAlt: "Dua anggota Srikandi Buana menjemur biji kopi di rumah jemur",
   },
@@ -159,7 +159,7 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
     eyebrow: "Studio Pengelola",
     title: "Studio pengelola",
     lead:
-      "Studio Situs Web, Studio Aplikasi, Penyusun Data & Formulir, Penyusun Dasbor, Penyusun Alur Kerja, Studio Organisasi, dan Rilis & Riwayat.",
+      "Website Studio, Application Studio, Data & Form Builder, Dashboard Builder, Workflow Builder, Organization Studio, dan Rilis & Riwayat.",
     image: "/images/hero-dasbor.jpg",
     imageAlt: "Anggota Srikandi Buana di kebun kopi Ngadimulyo",
   },

@@ -8,7 +8,7 @@ import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireRoles } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Studio Organisasi" };
+export const metadata: Metadata = { title: "Organization Studio" };
 
 interface OrganizationRow {
   legal_name: string;
@@ -216,10 +216,10 @@ export default async function OrganisasiStudio() {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Studio Organisasi"
+        eyebrow="Organization Studio"
         title="Registry unit & struktur organisasi"
         description="Sumber data organisasi, unit resmi, keanggotaan aktif, dan penugasan bidang yang telah dicatat. Halaman ini bersifat baca-saja; keputusan pengangkatan tetap mengikuti dokumen organisasi."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Registri aktif</Badge><ComingSoonBadge label="Editor tata kelola" /></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Registry live</Badge><ComingSoonBadge label="Editor tata kelola" /></div>}
       />
 
       {unavailable ? (
@@ -300,7 +300,7 @@ export default async function OrganisasiStudio() {
 
             <div className="space-y-4">
               <Card>
-                <CardHeader title="Penugasan tim bidang" subtitle="Status berasal dari alur penugasan resmi, bukan posisi masuk" />
+                <CardHeader title="Penugasan tim bidang" subtitle="Status berasal dari alur penugasan resmi, bukan posisi login" />
                 {assignments.length ? (
                   <div className="divide-y divide-line">
                     {assignments.map((item) => (

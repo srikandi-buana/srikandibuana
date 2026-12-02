@@ -192,9 +192,9 @@ function resultNotice(result?: string): { tone: "success" | "warning" | "danger"
     "agreement-created": { tone: "success", text: "Draf perjanjian berhasil dibuat." },
     "agreement-updated": { tone: "success", text: "Status perjanjian berhasil diperbarui." },
     "agreement-transition-blocked": { tone: "warning", text: "Perubahan status perjanjian tidak dapat dilakukan dari status saat ini." },
-    "milestone-created": { tone: "success", text: "Tonggak kerja sama berhasil dicatat." },
-    "milestone-updated": { tone: "success", text: "Status tonggak berhasil diperbarui." },
-    "milestone-transition-blocked": { tone: "warning", text: "Perubahan status tonggak tidak sesuai dengan alurnya." },
+    "milestone-created": { tone: "success", text: "Milestone kerja sama berhasil dicatat." },
+    "milestone-updated": { tone: "success", text: "Status milestone berhasil diperbarui." },
+    "milestone-transition-blocked": { tone: "warning", text: "Perubahan status milestone tidak sesuai dengan alurnya." },
     "invalid": { tone: "warning", text: "Periksa kembali data yang diisi. Ada nilai yang belum valid." },
     "duplicate": { tone: "warning", text: "Catatan dengan identitas yang sama sudah terdaftar." },
     "error": { tone: "danger", text: "Sistem tidak dapat menyimpan perubahan. Periksa koneksi atau hubungi administrator." },
@@ -353,7 +353,7 @@ export async function FieldBusinessSection({
         <StatCard label="Mitra tercatat" value={summary.partner_count} note={`${summary.active_partner_count} aktif · ${summary.prospect_partner_count} penjajakan`} tone="info" />
         <StatCard label="Peluang terbuka" value={summary.open_opportunity_count} note={`${summary.won_opportunity_count} berhasil`} tone="success" />
         <StatCard label="Perjanjian aktif" value={summary.active_agreement_count} note="Status perjanjian yang telah disahkan" tone="neutral" />
-        <StatCard label="Tonggak terlambat" value={summary.overdue_milestone_count} note="Perlu tindak lanjut" tone={summary.overdue_milestone_count > 0 ? "warning" : "success"} />
+        <StatCard label="Milestone terlambat" value={summary.overdue_milestone_count} note="Perlu tindak lanjut" tone={summary.overdue_milestone_count > 0 ? "warning" : "success"} />
       </div>
 
       <div className="mt-5 grid gap-3 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">
@@ -424,7 +424,7 @@ export async function FieldBusinessSection({
               </div>
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                 <div><label htmlFor="partner-phone" className="mb-1 block text-[11px] font-semibold text-ink2">Telepon</label><input id="partner-phone" name="phone" maxLength={60} className="sb-input" /></div>
-                <div><label htmlFor="partner-email" className="mb-1 block text-[11px] font-semibold text-ink2">Surel</label><input id="partner-email" name="email" type="email" maxLength={254} className="sb-input" /></div>
+                <div><label htmlFor="partner-email" className="mb-1 block text-[11px] font-semibold text-ink2">Email</label><input id="partner-email" name="email" type="email" maxLength={254} className="sb-input" /></div>
               </div>
               <div><label htmlFor="partner-summary" className="mb-1 block text-[11px] font-semibold text-ink2">Bentuk hubungan / catatan</label><textarea id="partner-summary" name="relationship_summary" rows={3} maxLength={5000} className="sb-input !h-auto resize-y py-2" /></div>
               <div><label htmlFor="partner-owner" className="mb-1 block text-[11px] font-semibold text-ink2">Penanggung jawab internal</label><input id="partner-owner" name="owner_label" maxLength={160} className="sb-input" /></div>
@@ -560,7 +560,7 @@ export async function FieldBusinessSection({
       </div>
 
       <Card className="mt-5">
-        <CardHeader title="Tonggak & tindak lanjut" subtitle={`${milestones.length} catatan · urut berdasarkan status dan tenggat`} action={<Milestone size={16} className="text-muted" />} />
+        <CardHeader title="Milestone & tindak lanjut" subtitle={`${milestones.length} catatan · urut berdasarkan status dan tenggat`} action={<Milestone size={16} className="text-muted" />} />
         {milestones.length ? (
           <div className="divide-y divide-line">
             {milestones.map((milestone) => (

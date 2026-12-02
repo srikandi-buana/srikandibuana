@@ -5,7 +5,7 @@ import { Card, CardHeader, EmptyState, Notice, PageHeader, ComingSoonBadge } fro
 
 import { requireRoles } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Penyusun Data & Formulir" };
+export const metadata: Metadata = { title: "Data & Form Builder" };
 
 const operationalModules = [
   { label: "Buku Induk Anggota", description: "Data keanggotaan aktif dan status verifikasi", href: "/app/bidang/organisasi/data" },
@@ -22,10 +22,10 @@ export default async function DataStudio() {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Penyusun Data & Formulir"
+        eyebrow="Data & Form Builder"
         title="Struktur data & formulir"
         description="Modul pendataan per domain tetap dapat digunakan. Pembuat formulir generik belum aktif karena registry, versi skema, validasi, dan penyimpanan jawabannya belum tersedia."
-        actions={<ComingSoonBadge label="Penyusun Formulir" />}
+        actions={<ComingSoonBadge label="Form Builder" />}
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
@@ -49,7 +49,7 @@ export default async function DataStudio() {
         </Card>
 
         <div className="space-y-4">
-          <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Penyusun Formulir" /> Penyusun Formulir generik belum diaktifkan</span>}>
+          <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Form Builder" /> Form Builder generik belum diaktifkan</span>}>
             Belum ada registry form, versi form, skema jawaban, aturan validasi konfiguratif, atau ekspor dinamis yang tersimpan per organisasi. Data operasional yang tersedia tetap menggunakan form domain dengan validasi server.
           </Notice>
           <Card className="p-4">
@@ -60,7 +60,7 @@ export default async function DataStudio() {
             <ul className="mt-3 space-y-2 text-[11.5px] text-muted">
               <li>Perubahan label dan tampilan form domain mengikuti rilis kode yang direview.</li>
               <li>Penambahan tabel, relasi, dan tipe data inti memerlukan migrasi database.</li>
-              <li>Aturan keuangan, persediaan, identitas, dan persetujuan tidak dapat ditulis dari peramban.</li>
+              <li>Aturan keuangan, persediaan, identitas, dan persetujuan tidak dapat ditulis dari browser.</li>
             </ul>
           </Card>
         </div>

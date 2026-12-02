@@ -9,52 +9,52 @@ import { requireRoles } from "@/lib/session";
 export const metadata: Metadata = { title: "Studio Pengelola" };
 
 const BUILDERS = [
-  { name: "Surel & Notifikasi", href: "/studio/email", description: "Kebijakan pengiriman, waktu pengingat WIB, identitas templat, surel uji, dan pemantauan antrean dengan percobaan ulang teraudit.", status: "Kontrol surel", comingSoon: "", icon: <Blocks size={16} /> },
+  { name: "Email & Notifikasi", href: "/studio/email", description: "Kebijakan pengiriman, waktu pengingat WIB, identitas template, email uji, dan pemantauan antrean dengan retry teraudit.", status: "Kontrol email", comingSoon: "", icon: <Blocks size={16} /> },
   {
-    name: "Studio Situs Web",
+    name: "Website Studio",
     href: "/studio/website",
-    description: "Editor identitas, sorotan, spanduk, fitur publik, navigasi, kaki halaman, kebijakan, CMS halaman & revisi konten sudah tersedia.",
+    description: "Editor identitas, Hero, banner, fitur publik, navigasi, footer, kebijakan, CMS halaman & revisi konten sudah tersedia.",
     status: "CMS aktif",
     comingSoon: "",
     icon: <Blocks size={16} />,
   },
   {
-    name: "Studio Aplikasi",
+    name: "Application Studio",
     href: "/studio/aplikasi",
-    description: "Aktif/nonaktif aplikasi bidang dengan konfirmasi, alasan, dan audit tersimpan. Pengelolaan templat, penyalinan, dan menu aplikasi belum tersedia.",
-    status: "Registri aktif",
-    comingSoon: "Templat & penyalinan",
+    description: "Aktif/nonaktif aplikasi bidang dengan konfirmasi, alasan, dan audit tersimpan. Pengelolaan template, cloning, dan menu instance belum tersedia.",
+    status: "Registry live",
+    comingSoon: "Template & cloning",
     icon: <Building2 size={16} />,
   },
   {
-    name: "Penyusun Data & Formulir",
+    name: "Data & Form Builder",
     href: "/studio/data",
     description: "Modul domain operasional tersedia. Pembuatan formulir generik dan versi skema masih disiapkan.",
-    status: "Modul domain aktif",
-    comingSoon: "Penyusun Formulir",
+    status: "Modul domain live",
+    comingSoon: "Form Builder",
     icon: <Database size={16} />,
   },
   {
-    name: "Dasbor Studio",
+    name: "Dashboard Studio",
     href: "/studio/dashboard",
-    description: "Urutan kartu dan kolom Beranda dapat disimpan untuk organisasi. Kartu bebas dan tata letak per peran/dasbor domain masih belum tersedia.",
-    status: "Dasbor aktif",
-    comingSoon: "Tata Letak Kartu",
+    description: "Urutan widget dan kolom Beranda dapat disimpan untuk organisasi. Widget bebas dan layout per peran/dashboard domain masih belum tersedia.",
+    status: "Dashboard aktif",
+    comingSoon: "Widget Layout",
     icon: <Blocks size={16} />,
   },
   {
-    name: "Alur kerja Studio",
+    name: "Workflow Studio",
     href: "/studio/workflow",
     description: "Pemantauan antrean domain aktif. Definisi tahapan, approver, SLA, dan delegasi generik belum tersedia.",
-    status: "Antrean aktif",
-    comingSoon: "Editor Alur Kerja",
+    status: "Antrean live",
+    comingSoon: "Workflow Editor",
     icon: <Workflow size={16} />,
   },
   {
-    name: "Studio Organisasi",
+    name: "Organization Studio",
     href: "/studio/organisasi",
     description: "Registry unit, anggota aktif, dan penugasan dapat dibaca. Editor perubahan struktur dan masa jabatan masih disiapkan.",
-    status: "Registri aktif",
+    status: "Registry live",
     comingSoon: "Editor tata kelola",
     icon: <Building2 size={16} />,
   },
@@ -62,23 +62,23 @@ const BUILDERS = [
     name: "Design & Theme",
     href: "/studio/tema",
     description: "Preset, palet, radius, dan kepadatan tabel/kontrol per aplikasi disimpan untuk organisasi dengan audit perubahan.",
-    status: "Pengelola Tema aktif",
+    status: "Theme Manager aktif",
     icon: <Palette size={16} />,
   },
   {
-    name: "Pengelola Modul",
+    name: "Module Manager",
     href: "/studio/modul",
     description: "Status aplikasi dan unit bidang dibaca dari registry. Sakelar modul turunan belum memiliki penyimpanan.",
-    status: "Registri aktif",
-    comingSoon: "Sakelar submodul",
+    status: "Registry live",
+    comingSoon: "Toggle submodul",
     icon: <Blocks size={16} />,
   },
   {
-    name: "Pengelola Rilis",
+    name: "Release Manager",
     href: "/studio/rilis",
-    description: "Gerbang rilis dan sumber CI/CD aktif. Persetujuan konfigurasi dan metadata pengembalian versi belum disimpan di Studio.",
+    description: "Gerbang rilis dan sumber CI/CD aktif. Approval konfigurasi dan metadata rollback belum disimpan di Studio.",
     status: "CI/CD aktif",
-    comingSoon: "Persetujuan & pengembalian versi",
+    comingSoon: "Approval & rollback",
     icon: <GitBranch size={16} />,
   },
 ];
@@ -90,11 +90,11 @@ export default async function StudioHome() {
       <AppBanner
         {...APP_IDENTITY.studio}
         title="Studio Pengelola"
-        lead="Pusat kendali penyusun organisasi. Status baca-saja, registri aktif, dan fitur yang belum memiliki penyimpanan dijelaskan secara terbuka."
+        lead="Pusat kendali builder organisasi. Status baca-saja, registry aktif, dan fitur yang belum memiliki penyimpanan dijelaskan secara terbuka."
         facts={[`${BUILDERS.length} area pengelolaan`, "Akses administrator"]}
         actions={[
-          { href: "/studio/website", label: "Studio Situs Web", primary: true },
-          { href: "/", label: "Lihat situs web publik" },
+          { href: "/studio/website", label: "Website Studio", primary: true },
+          { href: "/", label: "Lihat website publik" },
         ]}
       />
 
@@ -121,11 +121,11 @@ export default async function StudioHome() {
           <div className="space-y-2 px-4 py-3 text-[11.5px] leading-relaxed text-muted">
             <p>Perubahan identitas, struktur, mandat, dan penugasan mengikuti keputusan organisasi dan alur persetujuan yang sah.</p>
             <p>Perubahan kode, skema database, dan perilaku inti melalui review developer, CI, backup, dan rilis terkontrol.</p>
-            <p>Penyusun tidak boleh mengubah buku besar, stok, izin, atau data anggota hanya melalui keadaan peramban.</p>
+            <p>Builder tidak boleh mengubah ledger, stok, permission, atau data anggota hanya melalui state browser.</p>
           </div>
         </Card>
         <Notice tone="warning" title="Batas editor konfigurasi">
-          Label Segera Hadir menandai komponen yang belum mempunyai penyimpanan dan alur kerja lengkap. Registri operasional, Studio Situs Web, Pengelola Tema, serta pemantauan antrean yang sudah aktif tetap dapat digunakan sesuai hak akses.
+          Label Segera Hadir menandai komponen yang belum mempunyai penyimpanan dan alur kerja lengkap. Registry operasional, Website Studio, Theme Manager, serta pemantauan antrean yang sudah aktif tetap dapat digunakan sesuai hak akses.
         </Notice>
       </div>
     </div>

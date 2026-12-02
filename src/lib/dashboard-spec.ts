@@ -85,7 +85,7 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "pengurus",
     audienceLabel: "Ketua / Pengurus Harian",
-    title: "Dasbor Pengurus Harian",
+    title: "Dashboard Pengurus Harian",
     roles: ["chair", "organization_admin"],
     scopeNote: "Organisasi-wide sesuai jabatan dan kebijakan.",
     widgets: [
@@ -147,7 +147,7 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "sekretariat",
     audienceLabel: "Sekretariat",
-    title: "Dasbor Sekretariat",
+    title: "Dashboard Sekretariat",
     roles: ["secretary"],
     scopeNote: "Dokumen dan data administratif yang menjadi kewenangannya.",
     widgets: [
@@ -212,9 +212,9 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "keuangan",
     audienceLabel: "Keuangan",
-    title: "Dasbor Keuangan",
+    title: "Dashboard Keuangan",
     roles: ["treasurer"],
-    scopeNote: "Lingkup keuangan; keputusan/persetujuan mengikuti pemisahan tugas.",
+    scopeNote: "Finance scope; keputusan/approval mengikuti pemisahan tugas.",
     widgets: [
       {
         key: "jurnal-draf",
@@ -277,7 +277,7 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "koordinator",
     audienceLabel: "Koordinator Bidang",
-    title: "Dasbor Bidang",
+    title: "Dashboard Bidang",
     roles: ["field_coordinator"],
     scopeNote: "Bidang yang dipimpin.",
     widgets: [
@@ -342,7 +342,7 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "anggota-tim",
     audienceLabel: "Anggota Tim Bidang",
-    title: "Dasbor Tim Bidang",
+    title: "Dashboard Tim Bidang",
     roles: ["field_staff"],
     scopeNote: "Tim/proyek tempat ia menjadi anggota.",
     widgets: [
@@ -440,9 +440,9 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "pemerintah",
     audienceLabel: "Pemerintah / PPL",
-    title: "Dasbor Pemerintah / PPL",
+    title: "Dashboard Pemerintah / PPL",
     roles: ["government_viewer"],
-    scopeNote: "Hanya kumpulan data yang dibagikan secara eksplisit.",
+    scopeNote: "Hanya dataset yang dibagikan secara eksplisit.",
     widgets: [
       {
         key: "profil-kelompok",
@@ -473,8 +473,8 @@ export const DASHBOARDS: DashboardSpec[] = [
   },
   {
     audience: "ngo",
-    audienceLabel: "LSM / Pendana",
-    title: "Dasbor LSM / Pendana",
+    audienceLabel: "NGO / Funder",
+    title: "Dashboard NGO / Funder",
     roles: ["ngo_viewer"],
     scopeNote: "Hanya project/program agreement scope.",
     widgets: [
@@ -508,7 +508,7 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "mitra",
     audienceLabel: "Mitra Usaha",
-    title: "Dasbor Mitra Usaha",
+    title: "Dashboard Mitra Usaha",
     roles: ["partner_viewer"],
     scopeNote: "Hanya transaksi dan katalog yang melibatkan mitra tersebut.",
     widgets: [
@@ -542,7 +542,7 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "pos",
     audienceLabel: "POS / Kasir",
-    title: "Dasbor POS",
+    title: "Dashboard POS",
     roles: ["cashier"],
     scopeNote: "Lokasi/perangkat/shift dan hak kasir.",
     widgets: [
@@ -585,9 +585,9 @@ export const DASHBOARDS: DashboardSpec[] = [
   {
     audience: "pengelola-sistem",
     audienceLabel: "Pengelola Sistem",
-    title: "Dasbor Pengelola Sistem",
+    title: "Dashboard Pengelola Sistem",
     roles: ["platform_admin"],
-    scopeNote: "Hanya platform & situs web — tanpa data operasional organisasi.",
+    scopeNote: "Platform & website only — tanpa data operasional organisasi.",
     widgets: [
       PUBLISHED_PRODUCT_WIDGET,
       {

@@ -126,7 +126,7 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
           href="/app/bidang/organisasi"
           className="text-[12px] font-semibold text-primary-700 hover:underline"
         >
-          ← Dasbor Organisasi & Keanggotaan
+          ← Dashboard Organisasi & Keanggotaan
         </Link>
         <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -135,7 +135,7 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
               Pengajuan Keanggotaan
             </h1>
             <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-muted">
-              Tinjau minat bergabung yang dikirim melalui situs web. Persetujuan membuat atau
+              Tinjau minat bergabung yang dikirim melalui website. Persetujuan membuat atau
               menghubungkan data orang dan keanggotaan dengan status menunggu verifikasi; bukan
               aktivasi anggota otomatis.
             </p>
@@ -165,7 +165,7 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
             Belum ada pengajuan masuk
           </h2>
           <p className="mt-1 text-[12.5px] text-muted">
-            Pengajuan dari formulir situs web akan tampil di sini setelah tersimpan.
+            Pengajuan dari formulir website akan tampil di sini setelah tersimpan.
           </p>
         </section>
       ) : (
@@ -194,11 +194,11 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                           <Phone size={12} />
                           {row.phone}
                         </div>
-                        <div className="mt-1 text-[10.5px] text-muted2">✉ {row.email ?? "tanpa surel"}</div>
+                        <div className="mt-1 text-[10.5px] text-muted2">✉ {row.email ?? "tanpa email"}</div>
                         {row.email && row.email_verified_at ? (
-                          <div className="mt-1 text-[10px] font-semibold text-emerald-700">Surel terverifikasi {row.email_verified_at}</div>
+                          <div className="mt-1 text-[10px] font-semibold text-emerald-700">Email terverifikasi {row.email_verified_at}</div>
                         ) : row.email ? (
-                          <div className="mt-1 text-[10px] font-semibold text-amber-700">Surel belum diverifikasi</div>
+                          <div className="mt-1 text-[10px] font-semibold text-amber-700">Email belum diverifikasi</div>
                         ) : null}
                         <div className="mt-1 flex items-center gap-1.5 text-[10.5px] text-muted2">
                           <CalendarDays size={11} />
@@ -286,11 +286,11 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                       <Phone size={12} />
                       {row.phone}
                     </div>
-                    <div className="mt-1 text-[10.5px] text-muted2">✉ {row.email ?? "tanpa surel"}</div>
+                    <div className="mt-1 text-[10.5px] text-muted2">✉ {row.email ?? "tanpa email"}</div>
                     {row.email && row.email_verified_at ? (
-                      <div className="mt-1 text-[10px] font-semibold text-emerald-700">Surel terverifikasi {row.email_verified_at}</div>
+                      <div className="mt-1 text-[10px] font-semibold text-emerald-700">Email terverifikasi {row.email_verified_at}</div>
                     ) : row.email ? (
-                      <div className="mt-1 text-[10px] font-semibold text-amber-700">Surel belum diverifikasi</div>
+                      <div className="mt-1 text-[10px] font-semibold text-amber-700">Email belum diverifikasi</div>
                     ) : null}
                   </div>
                   <span className="max-w-[170px] rounded-full bg-paper px-2.5 py-1 text-[10px] font-semibold text-ink2">

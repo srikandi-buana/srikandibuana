@@ -20,8 +20,8 @@ export function JoinForm() {
           Nomor pengajuan: <span className="font-mono font-semibold text-ink2">{state.ref}</span> · Status:{" "}
           <span className="font-semibold text-[var(--sb-warning)]">Menunggu verifikasi</span>
         </div>
-        <ol className="mt-5 space-y-2 text-sm text-ink2"><li>1. Simpan nomor pengajuan ini untuk komunikasi dengan petugas.</li><li>2. Buka tautan verifikasi yang kami kirim ke surel Anda (berlaku 48 jam, sekali pakai).</li><li>3. Tunggu keputusan Bidang Organisasi &amp; Keanggotaan; kelengkapan data ditinjau petugas.</li><li>4. Jika diterima dan keanggotaan diaktifkan, undangan pembuatan akun dikirim otomatis ke surel yang sama — buat kata sandi sendiri.</li></ol>
-        <p className="mt-4 text-xs text-muted">Pengajuan ini belum menjadi akun. Verifikasi surel lebih dulu melalui tautan yang kami kirim; undangan aktivasi akun menyusul otomatis setelah keanggotaan aktif. Periksa kotak masuk/surel sampah; jangan mengirim pengajuan berulang hanya karena belum memiliki kata sandi.</p>
+        <ol className="mt-5 space-y-2 text-sm text-ink2"><li>1. Simpan nomor pengajuan ini untuk komunikasi dengan petugas.</li><li>2. Buka tautan verifikasi yang kami kirim ke email Anda (berlaku 48 jam, sekali pakai).</li><li>3. Tunggu keputusan Bidang Organisasi &amp; Keanggotaan; kelengkapan data ditinjau petugas.</li><li>4. Jika diterima dan keanggotaan diaktifkan, undangan pembuatan akun dikirim otomatis ke email yang sama — buat kata sandi sendiri.</li></ol>
+        <p className="mt-4 text-xs text-muted">Pengajuan ini belum menjadi akun. Verifikasi email lebih dulu melalui tautan yang kami kirim; undangan aktivasi akun menyusul otomatis setelah keanggotaan aktif. Periksa Inbox/Spam; jangan mengirim pengajuan berulang hanya karena belum memiliki kata sandi.</p>
         <Link href="/kontak" className="sb-btn sb-btn-outline mt-4 min-h-11">Hubungi organisasi</Link>
       </div>
     );
@@ -30,7 +30,7 @@ export function JoinForm() {
   return (
     <form action={action} className="relative sb-card space-y-4 p-5 sm:p-6">
       <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
-        <label htmlFor="website">Situs web</label>
+        <label htmlFor="website">Website</label>
         <input
           id="website"
           name="website"
@@ -55,9 +55,9 @@ export function JoinForm() {
           <input id="telepon" name="telepon" type="tel" required minLength={8} maxLength={20} className="sb-input" placeholder="08xx-xxxx-xxxx" inputMode="tel" autoComplete="tel" />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="email" className="mb-1 block text-[12px] font-semibold text-ink2">Surel <span className="text-[var(--sb-danger)]">*</span></label>
+          <label htmlFor="email" className="mb-1 block text-[12px] font-semibold text-ink2">Email <span className="text-[var(--sb-danger)]">*</span></label>
           <input id="email" name="email" type="email" required maxLength={254} className="sb-input" placeholder="nama@email.com" autoComplete="email" />
-          <p className="mt-1 text-[11px] text-muted2">Tautan verifikasi dikirim ke surel ini. Verifikasi surel wajib sebelum pengajuan ditindaklanjuti.</p>
+          <p className="mt-1 text-[11px] text-muted2">Tautan verifikasi dikirim ke email ini. Verifikasi email wajib sebelum pengajuan ditindaklanjuti.</p>
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="alamat" className="mb-1 block text-[12px] font-semibold text-ink2">Alamat / dusun <span className="text-[var(--sb-danger)]">*</span></label>

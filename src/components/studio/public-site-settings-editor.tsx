@@ -180,7 +180,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
 
   const tabs: Array<{ id: Tab; label: string }> = [
     { id: "umum", label: "Identitas & beranda" }, { id: "profil", label: "Profil & galeri" }, { id: "fitur", label: "Fitur situs" },
-    { id: "navigasi", label: "Navigasi" }, { id: "footer", label: "Kaki halaman" }, { id: "sosial", label: "Kontak & sosial" },
+    { id: "navigasi", label: "Navigasi" }, { id: "footer", label: "Footer" }, { id: "sosial", label: "Kontak & sosial" },
   ];
 
   return <form action={action} className="space-y-4">
@@ -193,21 +193,21 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
     {tab === "umum" ? <div className="grid gap-4 xl:grid-cols-2">
       <section className="rounded-xl border border-line bg-white p-4">
         <h2 className="text-[13px] font-bold text-ink">Identitas & branding</h2>
-        <p className="mb-4 mt-1 text-[10.5px] text-muted">Nama dan identitas situs pada kepala halaman, kaki halaman, dan metadata.</p>
+        <p className="mb-4 mt-1 text-[10.5px] text-muted">Nama dan identitas situs pada header, footer, dan metadata.</p>
         <div className="grid gap-3">
           <Field label="Nama situs" value={settings.identity.siteName} onChange={(siteName) => patchIdentity({ siteName })} maxLength={100} />
-          <Field label="Slogan" value={settings.identity.tagline} onChange={(tagline) => patchIdentity({ tagline })} maxLength={180} />
-          <Field label="Lokasi logo atau URL HTTPS" value={settings.identity.logoUrl} onChange={(logoUrl) => patchIdentity({ logoUrl })} maxLength={500} placeholder="/brand/wordmark-on-dark.png" />
+          <Field label="Tagline" value={settings.identity.tagline} onChange={(tagline) => patchIdentity({ tagline })} maxLength={180} />
+          <Field label="Path logo atau URL HTTPS" value={settings.identity.logoUrl} onChange={(logoUrl) => patchIdentity({ logoUrl })} maxLength={500} placeholder="/brand/wordmark-on-dark.png" />
           <Field label="Nama kredit" value={settings.identity.creditName} onChange={(creditName) => patchIdentity({ creditName })} maxLength={100} />
           <Field label="Baris kredit" value={settings.identity.creditLine} onChange={(creditLine) => patchIdentity({ creditLine })} maxLength={240} />
         </div>
       </section>
       <section className="rounded-xl border border-line bg-white p-4">
-        <h2 className="text-[13px] font-bold text-ink">Konten & visual sorotan beranda</h2>
-        <p className="mb-4 mt-1 text-[10.5px] text-muted">Pilih satu dari empat komposisi sorotan. Gaya sinematik tetap menjadi standar awal; pilihan baru tersimpan sebagai konfigurasi situs.</p>
+        <h2 className="text-[13px] font-bold text-ink">Konten & visual Hero beranda</h2>
+        <p className="mb-4 mt-1 text-[10.5px] text-muted">Pilih satu dari empat komposisi Hero. Gaya sinematik tetap menjadi standar awal; pilihan baru tersimpan sebagai konfigurasi situs.</p>
         <div className="grid gap-3">
           <label className="block">
-            <span className="mb-1 block text-[11px] font-semibold text-ink2">Gaya sorotan</span>
+            <span className="mb-1 block text-[11px] font-semibold text-ink2">Gaya Hero</span>
             <select value={settings.hero.variant} onChange={(event) => patchHero({ variant: event.target.value as PublicSiteSettings["hero"]["variant"] })} className="sb-input w-full">
               <option value="cinematic">01 · Cinematic — foto latar penuh (default)</option>
               <option value="split">02 · Split — teks dan foto berdampingan</option>
@@ -221,11 +221,11 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={settings.hero.imageAssetId ? `/api/files/${settings.hero.imageAssetId}?disposition=inline` : settings.hero.imageUrl} alt={settings.hero.imageAlt} className="h-full w-full object-cover" style={{ objectPosition: settings.hero.imagePositionX + "% " + settings.hero.imagePositionY + "%" }} />
               <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent" />
-              <div className="absolute bottom-2 left-3 text-[10px] font-semibold text-white">Pratinjau foto sorotan</div>
+              <div className="absolute bottom-2 left-3 text-[10px] font-semibold text-white">Pratinjau foto Hero</div>
             </div>
             <FileUploadField name="hero_banner_asset_id" label="Ganti foto banner (JPG, PNG, atau WebP)" scopeKind="organization" category="public-site-banner" accept="image/jpeg,image/png,image/webp" onUploaded={(assetId) => patchHero({ imageAssetId: assetId })} />
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
-              <Field label="Lokasi/URL foto cadangan" value={settings.hero.imageUrl} onChange={(imageUrl) => patchHero({ imageUrl, imageAssetId: "" })} maxLength={500} placeholder="/images/hero-pemanen.jpg" />
+              <Field label="Path/URL foto cadangan" value={settings.hero.imageUrl} onChange={(imageUrl) => patchHero({ imageUrl, imageAssetId: "" })} maxLength={500} placeholder="/images/hero-pemanen.jpg" />
               <Field label="Teks alternatif foto" value={settings.hero.imageAlt} onChange={(imageAlt) => patchHero({ imageAlt })} maxLength={180} />
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
@@ -247,7 +247,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
               </div>
             ) : null}
           </div>
-          <Field label="Teks pembuka" value={settings.hero.eyebrow} onChange={(eyebrow) => patchHero({ eyebrow })} maxLength={100} />
+          <Field label="Eyebrow" value={settings.hero.eyebrow} onChange={(eyebrow) => patchHero({ eyebrow })} maxLength={100} />
           <Field label="Judul utama" value={settings.hero.title} onChange={(title) => patchHero({ title })} maxLength={140} />
           <Field label="Subjudul" value={settings.hero.subtitle} onChange={(subtitle) => patchHero({ subtitle })} maxLength={180} />
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Deskripsi</span>
@@ -278,7 +278,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
     {tab === "profil" ? <div className="grid gap-4 xl:grid-cols-2">
       <section className="rounded-xl border border-line bg-white p-4">
         <h2 className="text-[13px] font-bold text-ink">Profil organisasi</h2>
-        <p className="mb-4 mt-1 text-[10.5px] text-muted">Konten profil yang ditampilkan pada situs web publik. Data ini tidak menggantikan status hukum atau registry organisasi.</p>
+        <p className="mb-4 mt-1 text-[10.5px] text-muted">Konten profil yang ditampilkan pada website publik. Data ini tidak menggantikan status hukum atau registry organisasi.</p>
         <div className="grid gap-3">
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Pengantar organisasi</span>
             <textarea value={settings.profileContent.intro} onChange={(event) => patchProfileContent({ intro: event.target.value })} maxLength={1200} rows={5} className="sb-input h-auto w-full resize-y py-2" /></label>
@@ -307,7 +307,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Pengantar galeri</span>
             <textarea value={settings.profileContent.galleryIntro} onChange={(event) => patchProfileContent({ galleryIntro: event.target.value })} maxLength={600} rows={3} className="sb-input h-auto w-full resize-y py-2" /></label>
           <Field label="URL peta (HTTPS)" type="url" value={settings.profileContent.mapUrl} onChange={(mapUrl) => patchProfileContent({ mapUrl })} maxLength={1000} placeholder="https://maps.google.com/..." />
-          <Field label="Keterangan visual sorotan" value={settings.profileContent.heroCredit} onChange={(heroCredit) => patchProfileContent({ heroCredit })} maxLength={180} />
+          <Field label="Keterangan visual hero" value={settings.profileContent.heroCredit} onChange={(heroCredit) => patchProfileContent({ heroCredit })} maxLength={180} />
         </div>
       </section>
       <section className="rounded-xl border border-line bg-white p-4">
@@ -331,13 +331,13 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
 
     {tab === "navigasi" ? <div className="space-y-3">
       <section className="rounded-xl border border-line bg-white p-4">
-        <h2 className="mb-3 text-[13px] font-bold text-ink">Pengaturan kepala halaman</h2>
+        <h2 className="mb-3 text-[13px] font-bold text-ink">Pengaturan header</h2>
         <div className="grid gap-2 sm:grid-cols-3">
           <Toggle label="Pencarian situs" checked={settings.navigation.showSearch} onChange={(showSearch) => setSettings((s) => ({ ...s, navigation: { ...s.navigation, showSearch } }))} />
           <Toggle label="Tautan kontak" checked={settings.navigation.showContact} onChange={(showContact) => setSettings((s) => ({ ...s, navigation: { ...s.navigation, showContact } }))} />
           <Toggle label="Tautan masuk" checked={settings.navigation.showLogin} onChange={(showLogin) => setSettings((s) => ({ ...s, navigation: { ...s.navigation, showLogin } }))} />
         </div>
-        <div className="mt-3"><Field label="Slogan panel menu" value={settings.navigation.tagline} onChange={(tagline) => setSettings((s) => ({ ...s, navigation: { ...s.navigation, tagline } }))} maxLength={160} /></div>
+        <div className="mt-3"><Field label="Tagline panel menu" value={settings.navigation.tagline} onChange={(tagline) => setSettings((s) => ({ ...s, navigation: { ...s.navigation, tagline } }))} maxLength={160} /></div>
       </section>
       {settings.navigation.groups.map((group, gi) =>
         <details key={group.id} className="rounded-xl border border-line bg-white">
@@ -350,7 +350,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
               <Field label="Judul kelompok" value={group.heading} onChange={(heading) => patchGroup(gi, { heading })} maxLength={80} />
               <Toggle label="Tampilkan kelompok" checked={group.enabled} onChange={(enabled) => patchGroup(gi, { enabled })} />
               <Field label="Judul panel" value={group.feature.title} onChange={(title) => patchGroup(gi, { feature: { ...group.feature, title } })} maxLength={120} />
-              <Field label="Teks pembuka" value={group.feature.eyebrow} onChange={(eyebrow) => patchGroup(gi, { feature: { ...group.feature, eyebrow } })} maxLength={80} />
+              <Field label="Eyebrow" value={group.feature.eyebrow} onChange={(eyebrow) => patchGroup(gi, { feature: { ...group.feature, eyebrow } })} maxLength={80} />
               <Field label="Tautan panel" value={group.feature.href} onChange={(href) => patchGroup(gi, { feature: { ...group.feature, href } })} maxLength={500} />
               <Field label="Label tautan panel" value={group.feature.linkLabel} onChange={(linkLabel) => patchGroup(gi, { feature: { ...group.feature, linkLabel } })} maxLength={80} />
             </div>
@@ -376,7 +376,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
 
     {tab === "footer" ? <div className="space-y-3">
       <section className="rounded-xl border border-line bg-white p-4">
-        <h2 className="mb-3 text-[13px] font-bold text-ink">Tampilan kaki halaman</h2>
+        <h2 className="mb-3 text-[13px] font-bold text-ink">Tampilan footer</h2>
         <div className="grid gap-2 sm:grid-cols-3">
           <Toggle label="Kanal sosial" checked={settings.footer.showSocial} onChange={(showSocial) => setSettings((s) => ({ ...s, footer: { ...s.footer, showSocial } }))} />
           <Toggle label="Kredit organisasi" checked={settings.footer.showCredit} onChange={(showCredit) => setSettings((s) => ({ ...s, footer: { ...s.footer, showCredit } }))} />
@@ -390,15 +390,15 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
       {settings.footer.groups.map((group, gi) =>
         <section key={group.id} className="space-y-3 rounded-xl border border-line bg-white p-4">
           <div className="grid gap-3 sm:grid-cols-[1fr_auto_auto] sm:items-end">
-            <Field label="Judul kelompok kaki halaman" value={group.heading} onChange={(heading) => patchFooterGroup(gi, { heading })} maxLength={80} />
+            <Field label="Judul kelompok footer" value={group.heading} onChange={(heading) => patchFooterGroup(gi, { heading })} maxLength={80} />
             <Toggle label="Tampilkan" checked={group.enabled} onChange={(enabled) => patchFooterGroup(gi, { enabled })} />
-            <button type="button" onClick={() => deleteFooterGroup(gi)} aria-label="Hapus kelompok kaki halaman" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-700 hover:bg-red-50"><Trash2 size={14} /></button>
+            <button type="button" onClick={() => deleteFooterGroup(gi)} aria-label="Hapus kelompok footer" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-red-200 text-red-700 hover:bg-red-50"><Trash2 size={14} /></button>
           </div>
           {group.items.map((entry, ii) =>
             <LinkEditor key={entry.id} item={entry} onPatch={(patch) => patchFooterLink(gi, ii, patch)} onDelete={() => deleteFooterLink(gi, ii)} />)}
-          <button type="button" onClick={() => addFooterLink(gi)} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-700"><Plus size={13} /> Tambah tautan kaki halaman</button>
+          <button type="button" onClick={() => addFooterLink(gi)} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-primary-700"><Plus size={13} /> Tambah tautan footer</button>
         </section>)}
-      <button type="button" onClick={addFooterGroup} className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-primary-400 px-3 py-2.5 text-[11.5px] font-semibold text-primary-800"><Plus size={14} /> Tambah kelompok kaki halaman</button>
+      <button type="button" onClick={addFooterGroup} className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-primary-400 px-3 py-2.5 text-[11.5px] font-semibold text-primary-800"><Plus size={14} /> Tambah kelompok footer</button>
     </div> : null}
 
     {tab === "sosial" ? <div className="space-y-3">
@@ -406,7 +406,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
         <h2 className="text-[13px] font-bold text-ink">Kontak organisasi</h2>
         <p className="mb-4 mt-1 text-[10.5px] text-muted">Isi hanya alamat dan kanal yang benar-benar dimiliki serta dikelola organisasi.</p>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Field label="Surel" type="email" value={settings.contact.email} onChange={(email) => patchContact({ email })} maxLength={254} />
+          <Field label="Email" type="email" value={settings.contact.email} onChange={(email) => patchContact({ email })} maxLength={254} />
           <Field label="Telepon" type="tel" value={settings.contact.phone} onChange={(phone) => patchContact({ phone })} maxLength={30} />
           <Field label="WhatsApp" type="tel" value={settings.contact.whatsapp} onChange={(whatsapp) => patchContact({ whatsapp })} maxLength={30} />
           <Field label="Jam layanan" value={settings.contact.officeHours} onChange={(officeHours) => patchContact({ officeHours })} maxLength={180} />
@@ -417,7 +417,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
         <div key={social.id} className="grid gap-2 rounded-xl border border-line bg-white p-3 sm:grid-cols-[180px_1fr_auto_auto] sm:items-end">
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Platform</span>
             <select value={social.platform} onChange={(event) => patchSocial(index, { platform: event.target.value as SiteSocialPlatform })} className="sb-input w-full">
-              <option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="facebook">Facebook</option><option value="whatsapp">WhatsApp</option><option value="tiktok">TikTok</option><option value="email">Surel</option>
+              <option value="instagram">Instagram</option><option value="youtube">YouTube</option><option value="facebook">Facebook</option><option value="whatsapp">WhatsApp</option><option value="tiktok">TikTok</option><option value="email">Email</option>
             </select>
           </label>
           <Field label="Alamat kanal" value={social.href} onChange={(href) => patchSocial(index, { href })} maxLength={500} />

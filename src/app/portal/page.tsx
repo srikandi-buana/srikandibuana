@@ -61,7 +61,7 @@ export default async function PortalEksternal() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-white/12 px-3 py-1 text-[9.5px] font-bold uppercase tracking-[.16em] text-[#e4f2e6] ring-1 ring-inset ring-white/15">{audience.label}</span>
               <Badge tone="neutral">Akses terbatas</Badge>
-              <ComingSoonBadge label="Berbagi data" />
+              <ComingSoonBadge label="Data sharing" />
             </div>
             <h1 className="mt-4 font-display text-[28px] font-extrabold leading-tight tracking-[-.03em] text-white sm:text-[36px]">{audience.title}</h1>
             <p className="mt-3 max-w-[62ch] text-[12.5px] leading-relaxed text-[#d6e8da] sm:text-[13.5px]">{audience.description}</p>
@@ -87,14 +87,14 @@ export default async function PortalEksternal() {
         <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
           <Card>
             <CardHeader
-              title="Kumpulan data yang dibagikan"
-              subtitle="Hanya data dengan izin aktif dan cakupan penerima yang sesuai"
-              action={<ComingSoonBadge label="Berbagi data" />}
+              title="Dataset yang dibagikan"
+              subtitle="Hanya data dengan grant aktif dan cakupan penerima yang sesuai"
+              action={<ComingSoonBadge label="Dataset berbagi" />}
             />
             <div className="p-5">
               <EmptyState
-                title="Kumpulan data eksternal masih terkunci"
-                body="Registri izin berbagi data, persetujuan, tujuan penggunaan, bidang data yang diizinkan, serta masa berlaku dan pencabutan belum tersedia. Tidak ada data program, capaian, anggota, atau dokumen yang dibagikan sebelum kontrol tersebut aktif."
+                title="Dataset eksternal masih terkunci"
+                body="Registri grant berbagi data, persetujuan, tujuan penggunaan, field yang diizinkan, serta masa berlaku dan pencabutan belum tersedia. Tidak ada data program, capaian, anggota, atau dokumen yang dibagikan sebelum kontrol tersebut aktif."
               />
             </div>
           </Card>
@@ -120,7 +120,7 @@ export default async function PortalEksternal() {
               </div>
             </Card>
             <Notice tone="warning" title="Batas akses dan privasi">
-              Peran peninjau bukan izin berbagi data. Portal tidak membuka kas, jurnal, data pribadi anggota, dokumen internal, data program, atau capaian sebelum ada izin kumpulan data yang tercatat dan masih berlaku.
+              Role viewer bukan grant berbagi data. Portal tidak membuka kas, jurnal, data pribadi anggota, dokumen internal, data program, atau capaian sebelum ada izin dataset yang tercatat dan masih berlaku.
             </Notice>
           </div>
         </div>

@@ -27,5 +27,5 @@ export async function GET(request:Request) {
    ORDER BY assignment.created_at ASC LIMIT 1`)[0];
   if(!admin)return Response.json({error:'No verified admin account found'},{status:404,headers:{'Cache-Control':'no-store'}});
   return Response.json(await runEmailSelfTest(admin.organization_id,admin.user_id),{headers:{'Cache-Control':'no-store'}});
- } catch {return Response.json({error:'Surel self-test unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});}
+ } catch {return Response.json({error:'Email self-test unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});}
 }

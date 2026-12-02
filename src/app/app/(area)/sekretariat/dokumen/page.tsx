@@ -191,7 +191,7 @@ export default async function DokumenPage({
     "signing-denied": { tone: "danger", text: "Hanya akun Ketua atau Sekretaris sesuai jenis surat yang boleh mengesahkan. Administrator bukan otomatis penandatangan." },
     "signing-blocked": { tone: "warning", text: "Pengesahan ditolak. Periksa nomor resmi, jenis kewenangan, status draf, dan versi terkini dokumen." },
     "signing-error": { tone: "danger", text: "Pengesahan belum tersimpan. Periksa migrasi 0045 dan koneksi database; tidak ada klaim berhasil." },
-    finalized: { tone: "success", text: "Dokumen difinalkan. Dokumen publik yang disetujui kini dapat diakses dari situs web." },
+    finalized: { tone: "success", text: "Dokumen difinalkan. Dokumen publik yang disetujui kini dapat diakses dari website." },
     archived: { tone: "success", text: "Dokumen dipindahkan ke arsip tanpa menghapus riwayat berkas." },
     duplicate: { tone: "danger", text: "Nomor dokumen sudah digunakan pada organisasi ini." },
     invalid: { tone: "danger", text: "Metadata dokumen tidak valid. Periksa kembali isian." },
@@ -238,7 +238,7 @@ export default async function DokumenPage({
         <StatCard label="Total dokumen" value={summary.total_count} note="Semua status" />
         <StatCard label="Draf" value={summary.draft_count} note="Belum difinalkan" tone="warning" />
         <StatCard label="Final" value={summary.final_count} note="Siap dirujuk" tone="success" />
-        <StatCard label="Publik" value={summary.public_count} note="Final dan terlihat di situs web" tone="info" />
+        <StatCard label="Publik" value={summary.public_count} note="Final dan terlihat di website" tone="info" />
       </div>
 
       {canWrite && !showArchived ? (

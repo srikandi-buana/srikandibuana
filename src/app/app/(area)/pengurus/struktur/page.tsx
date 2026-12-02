@@ -350,9 +350,9 @@ export default async function StrukturPage() {
 
       <div className="mt-4">
         <Notice tone="warning" title="Susunan yang sah mengikuti dokumen keputusan">
-          Registri unit menjelaskan pembagian kerja aplikasi. Penetapan nama pengurus, masa bakti,
+          Registry unit menjelaskan pembagian kerja aplikasi. Penetapan nama pengurus, masa bakti,
           perubahan jabatan, dan kewenangan tanda tangan tetap mengikuti SK serta keputusan musyawarah
-          yang telah dicatat pada Sekretariat. Sistem tidak menganggap peran akun sebagai bukti jabatan.
+          yang telah dicatat pada Sekretariat. Sistem tidak menganggap role login sebagai bukti jabatan.
         </Notice>
       </div>
     </div>

@@ -150,7 +150,7 @@ export function DesignThemeEditor({
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
         <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
           <div className="text-[13px] font-semibold text-ink">Palet warna organisasi</div>
-          <p className="mt-1 text-[11px] leading-relaxed text-muted">Gunakan pemilih warna untuk mengubah token secara langsung. Nilai disimpan sebagai HEX enam digit dan diterapkan pada tampilan publik serta dasbor.</p>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted">Gunakan pemilih warna untuk mengubah token secara langsung. Nilai disimpan sebagai HEX enam digit dan diterapkan pada tampilan publik serta dashboard.</p>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {COLOR_FIELDS.map((field) => (
               <ColorControl
@@ -211,7 +211,7 @@ export function DesignThemeEditor({
               </div>
             </div>
             <div className="mt-3 rounded-xl bg-surface2 px-3 py-2 text-[10px] leading-relaxed text-muted">
-              Pratinjau bersifat lokal sampai tombol simpan ditekan. Perubahan yang tersimpan diterapkan oleh tata letak akar (root layout) untuk semua halaman.
+              Pratinjau bersifat lokal sampai tombol simpan ditekan. Perubahan yang tersimpan diterapkan oleh root layout untuk semua halaman.
             </div>
           </div>
 

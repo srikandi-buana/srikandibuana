@@ -377,7 +377,7 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
       </div>
 
       <div className="mt-5">
-        <Notice tone="info" title="Sumber angka dasbor">
+        <Notice tone="info" title="Sumber angka dashboard">
           Seluruh jumlah di halaman ini dihitung dari data V9 pada organisasi dan bidang yang sedang
           dibuka. Angka nol berarti belum ada catatan operasional yang tersimpan; tidak ada data contoh
           yang ditampilkan sebagai capaian.
