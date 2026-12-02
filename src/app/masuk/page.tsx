@@ -70,7 +70,7 @@ export default async function MasukPage() {
         </div>
 
         {/* two columns from lg up: the promise on the left, the form on the right */}
-        <div className="grid min-h-0 flex-1 items-center gap-8 py-4 lg:grid-cols-[1.05fr_minmax(400px,468px)] lg:gap-14">
+        <div className="flex min-h-0 flex-1 items-center justify-center gap-8 py-4 lg:grid lg:grid-cols-[1.05fr_minmax(400px,468px)] lg:gap-14">
           <div className="hidden lg:block">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#dff0e2] ring-1 ring-inset ring-white/20">
               <span className="h-1.5 w-1.5 rounded-full bg-[#7ddc93]" />
@@ -98,7 +98,7 @@ export default async function MasukPage() {
           </div>
 
           {/* the form card — compact: 8 role names live behind the picker */}
-          <div className="w-full max-w-[480px] justify-self-end rounded-[18px] border border-white/15 bg-white/[0.98] p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65)] backdrop-blur sm:p-6">
+          <div className="mx-auto max-h-full w-full max-w-[480px] overflow-y-auto rounded-[18px] border border-white/15 bg-white/[0.98] p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65)] backdrop-blur sm:p-6 lg:justify-self-end">
             <div className="sb-label mb-1.5">{content.cardEyebrow}</div>
             <h2 className="font-display text-[23px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[26px]">
               {content.cardTitle}
@@ -119,7 +119,7 @@ export default async function MasukPage() {
           </div>
         </div>
 
-        <p className="shrink-0 text-center text-[10.5px] text-white/55">{content.footerNote}</p>
+        <p className="hidden shrink-0 text-center text-[10.5px] text-white/55 lg:block">{content.footerNote}</p>
       </div>
     </div>
   );

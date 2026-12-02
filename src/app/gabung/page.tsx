@@ -64,8 +64,8 @@ export default async function GabungPage() {
           </Link>
         </div>
 
-        <div className="grid min-h-0 flex-1 items-center gap-[clamp(1.5rem,3.5vh,2.75rem)] py-[clamp(1.25rem,3vh,2.5rem)] lg:grid-cols-[1.05fr_minmax(400px,468px)] lg:gap-[clamp(2.5rem,4vw,5rem)]">
-          <div className="lg:col-start-1 lg:row-start-1">
+        <div className="flex min-h-0 flex-1 items-center justify-center gap-[clamp(1.5rem,3.5vh,2.75rem)] py-[clamp(1.25rem,3vh,2.5rem)] lg:grid lg:grid-cols-[1.05fr_minmax(400px,468px)] lg:gap-[clamp(2.5rem,4vw,5rem)]">
+          <div className="hidden lg:block lg:col-start-1 lg:row-start-1">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#dff0e2] ring-1 ring-inset ring-white/20">
               <span className="h-1.5 w-1.5 rounded-full bg-[#7ddc93]" />
               Daftar
@@ -81,7 +81,7 @@ export default async function GabungPage() {
           </div>
 
           {/* kartu formulir putih — kanan bila layar lebar, setelah intro bila sempit */}
-          <div className="w-full max-w-[clamp(420px,34vw,560px)] justify-self-end lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="mx-auto max-h-full w-full max-w-[440px] overflow-y-auto lg:max-w-[clamp(420px,34vw,560px)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
             <div className="rounded-[18px] border border-white/15 bg-white/[0.98] p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65)] backdrop-blur sm:p-6">
               <div className="sb-label mb-1.5">Pendaftaran akun</div>
               <h2 className="font-display text-[21px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">
@@ -102,7 +102,7 @@ export default async function GabungPage() {
           </div>
 
           {/* tiga janji ringkas — bersih, tanpa proses berlarut */}
-          <div className="lg:col-start-1 lg:row-start-2">
+          <div className="hidden lg:block lg:col-start-1 lg:row-start-2">
             <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#a9c9b1]">
               Yang Anda dapat
             </p>
