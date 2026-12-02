@@ -25,7 +25,7 @@ export function canAccessApp(identity: AppIdentity, app: AppKey): boolean {
     case "pos":
       return can(identity, "pos:sell");
     case "studio":
-      return identity.roleKey === "platform_admin" || identity.roleKey === "organization_admin";
+      return identity.roleKey === "platform_admin" || identity.roleKey === "organization_admin" || can(identity, "*");
     case "portal":
       return can(identity, "portal:read");
     case "berkas":

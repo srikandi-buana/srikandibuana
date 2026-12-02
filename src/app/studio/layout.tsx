@@ -42,7 +42,7 @@ const SECRETARY_STUDIO_NAV = [
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
   const identity = await requireIdentity();
-  const isAdministrator = identity.roleKey === "platform_admin" || identity.roleKey === "organization_admin";
+  const isAdministrator = identity.roleKey === "platform_admin" || identity.roleKey === "organization_admin" || identity.roleKey === "super_admin";
   const isSecretary = identity.roleKey === "secretary";
   if (!isAdministrator && !isSecretary) redirect("/app");
   const nav = isSecretary ? SECRETARY_STUDIO_NAV : STUDIO_NAV;

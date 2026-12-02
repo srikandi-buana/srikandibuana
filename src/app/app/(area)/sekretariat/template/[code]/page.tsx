@@ -120,7 +120,7 @@ export default async function SecretariatTemplateBuilderPage({
     existing = rowsFromResult<ExistingDocumentRow>(result)[0];
     if (!existing) notFound();
     if (existing.visibility === "terbatas" &&
-        !["platform_admin", "organization_admin", "chair", "secretary"].includes(identity.roleKey)) {
+        !["super_admin", "platform_admin", "organization_admin", "chair", "secretary"].includes(identity.roleKey)) {
       notFound();
     }
   }

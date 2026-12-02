@@ -24,6 +24,7 @@ interface IdentityRow {
 }
 
 const ROLE_LABEL: Record<string, string> = {
+  super_admin: "Super User (Pendiri)",
   platform_admin: "Administrator Platform",
   organization_admin: "Administrator Organisasi",
   chair: "Ketua",
@@ -39,6 +40,7 @@ const ROLE_LABEL: Record<string, string> = {
 };
 
 const ROLE_HOME: Record<string, string> = {
+  super_admin: "/app",
   platform_admin: "/studio",
   organization_admin: "/app/pengurus",
   chair: "/app/pengurus",
@@ -55,6 +57,13 @@ const ROLE_HOME: Record<string, string> = {
 
 function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
   switch (roleKey) {
+    case "super_admin":
+      // Super User (Pendiri): membuka semua fitur. Wildcard "*" hanya untuk
+      // kunci ini — amandemen sadar Gap G1; kunci super_admin tidak ada dalam
+      // ASSIGNMENT_ROLE_KEYS sehingga tidak dapat diangkat lewat form
+      // penugasan (hanya migrasi bootstrap pendiri). Guard G3 (pengaju ≠
+      // penyetuju) tetap berjalan di SQL untuk semua peran.
+      return ["*"];
     case "platform_admin":
       // Pengelola Sistem: platform & website only. No business data —
       // no finance, membership, secretariat, organization approvals or field
@@ -201,6 +210,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       AND (assignment.valid_until IS NULL OR assignment.valid_until > now())
     ORDER BY
       CASE assignment.role_key
+        WHEN 'super_admin' THEN 0
         WHEN 'platform_admin' THEN 1
         WHEN 'organization_admin' THEN 2
         WHEN 'chair' THEN 3
@@ -286,7 +296,8 @@ export async function requireIdentity(permission?: string): Promise<AppIdentity>
 /** Restrict an application surface to explicit server-resolved role keys. */
 export async function requireRoles(allowedRoles: readonly string[]): Promise<AppIdentity> {
   const identity = await requireIdentity();
-  if (!allowedRoles.includes(identity.roleKey)) redirect("/app");
+  // Super user (pemegang "*") melampaui daftar peran eksplisit.
+  if (!allowedRoles.includes(identity.roleKey) && !can(identity, "*")) redirect("/app");
   return identity;
 }
 

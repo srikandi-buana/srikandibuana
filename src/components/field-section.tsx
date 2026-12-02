@@ -545,7 +545,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
               <div className="p-4"><EmptyState title="Registri tidak tersedia" body="Informasi pengaturan belum dapat dibaca." /></div>
             )}
           </Card>
-          {application && ["platform_admin", "organization_admin", "chair"].includes(identity.roleKey) ? (
+          {application && ["super_admin", "platform_admin", "organization_admin", "chair"].includes(identity.roleKey) ? (
             <Card><CardHeader title="Editor pengaturan bidang" subtitle="Nama dan mandat; perubahan diaudit serta dilindungi dari penimpaan versi lama" />
               <FieldSettingsForm key={application.version} field={field.slug} name={application.name} shortName={application.short_name}
                 mandate={application.mandate ?? ""} version={application.version} />
