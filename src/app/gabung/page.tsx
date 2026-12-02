@@ -2,18 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
-import { JoinForm } from "@/components/join-form";
+import { RegisterForm } from "@/components/register-form";
 
 export const metadata: Metadata = {
-  title: "Minat Bergabung",
-  description: "Formulir minat bergabung dengan KWT Srikandi Buana. Pendaftaran minat diproses oleh Bidang Organisasi & Keanggotaan.",
+  title: "Daftar",
+  description: "Daftar akun Srikandi Buana — gratis, langsung aktif, untuk ruang komunitas dan ruang kerja. Membuat akun belum menjadikan Anda anggota organisasi.",
 };
 
 /**
- * Pendaftaran memakai bahasa visual yang sama dengan halaman masuk: satu
+ * Halaman "Daftar" memakai bahasa visual yang sama dengan halaman masuk: satu
  * layar dengan fotografi organisasi, janji manfaat di kiri, dan kartu
- * formulir putih di kanan. Empat langkah tindak lanjut tetap dipertahankan
- * apa adanya.
+ * formulir putih di kanan — fixed pas di layar dari laptop sampai 4K.
+ * Pendaftaran membuat akun terdaftar yang langsung aktif; keanggotaan
+ * organisasi diurus lewat alur persetujuan tersendiri.
  */
 export default async function GabungPage() {
   const siteSettings = await getPublicSiteSettings();
@@ -67,58 +68,58 @@ export default async function GabungPage() {
           <div className="lg:col-start-1 lg:row-start-1">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#dff0e2] ring-1 ring-inset ring-white/20">
               <span className="h-1.5 w-1.5 rounded-full bg-[#7ddc93]" />
-              Minat bergabung
+              Daftar
             </span>
             <h1 className="mt-5 font-display text-[32px] leading-[1.08] font-extrabold tracking-[-0.03em] text-white sm:text-[38px] xl:text-[44px] min-[2560px]:text-[56px] min-[3840px]:text-[64px]">
-              Satu formulir, satu tindak lanjut yang jelas.
+              Daftar sekali, lalu gunakan di mana saja.
             </h1>
             <p className="mt-4 max-w-xl text-[13.5px] leading-relaxed text-[#cfe3d3]">
-              Formulir ini mencatat minat, bukan keanggotaan resmi. Isi dengan email Anda —
-              tautan verifikasi langsung dikirim ke email tersebut. Bidang Organisasi &amp; Keanggotaan
-              meninjau pengajuan dan mengabari keputusan. Tindak lanjut mengikuti urutan pengajuan dan kelengkapan data Anda.
+              Buat akun gratis untuk masuk ke ruang komunitas dan ruang kerja Srikandi Buana —
+              langsung aktif, tanpa menunggu persetujuan. Membuat akun belum menjadikan Anda
+              anggota organisasi.
             </p>
           </div>
 
           {/* kartu formulir putih — kanan bila layar lebar, setelah intro bila sempit */}
           <div className="w-full max-w-[clamp(420px,34vw,560px)] justify-self-end lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="rounded-[18px] border border-white/15 bg-white/[0.98] p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65)] backdrop-blur sm:p-6">
-              <div className="sb-label mb-1.5">Pengajuan minat bergabung</div>
+              <div className="sb-label mb-1.5">Pendaftaran akun</div>
               <h2 className="font-display text-[21px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">
-                Isi data Anda di sini
+                Buat akun Anda
               </h2>
               <p className="mt-1 text-[12.5px] text-muted">
-                Pastikan email dan nomor telepon aktif — keduanya kami gunakan untuk mengabari proses Anda.
+                Email dipakai untuk masuk dan mengelola akun Anda.
               </p>
               <div className="mt-4">
-                <JoinForm />
+                <RegisterForm />
               </div>
             </div>
             <p className="mt-3 text-[10.5px] leading-snug text-white/70">
-              Data yang Anda kirim dipakai untuk meninjau minat, menghubungi pemohon, dan mencatat keputusan keanggotaan. Baca rincian data, tujuan, dan keterbatasan masa simpan pada{" "}
+              Data yang Anda kirim dipakai untuk membuat dan mengelola akun serta menjaga keamanan
+              akses. Baca rincian data, tujuan, dan keterbatasan masa simpan pada{" "}
               <Link href="/privasi" className="font-semibold underline">Kebijakan Privasi</Link>.
             </p>
           </div>
 
-          {/* empat langkah tindak lanjut — dipertahankan apa adanya */}
+          {/* tiga janji ringkas — bersih, tanpa proses berlarut */}
           <div className="lg:col-start-1 lg:row-start-2">
             <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#a9c9b1]">
-              Apa yang terjadi setelah mengirim
+              Yang Anda dapat
             </p>
-            <ol className="mt-4 space-y-3">
+            <ul className="mt-4 space-y-3">
               {[
-                "Pengajuan tercatat; tautan verifikasi email dikirim ke alamat Anda (berlaku 48 jam).",
-                "Buka tautan verifikasi untuk memastikan email tersebut milik Anda.",
-                "Bidang Organisasi & Keanggotaan meninjau data dan mengabari keputusan.",
-                "Jika diterima dan keanggotaan diaktifkan, undangan pembuatan akun dikirim otomatis ke email yang sama. Buka tautannya dan buat kata sandi sendiri.",
-              ].map((step, index) => (
+                "Langsung aktif — tanpa antrean persetujuan.",
+                "Gratis, tanpa biaya pendaftaran.",
+                "Satu akun untuk komunitas dan ruang kerja.",
+              ].map((line, index) => (
                 <li key={index} className="flex items-start gap-3">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7ddc93]/20 text-[10px] font-bold text-[#9ae8ac] ring-1 ring-inset ring-[#7ddc93]/30">
-                    {index + 1}
+                    ✓
                   </span>
-                  <span className="min-w-0 text-[12px] leading-relaxed text-[#cfe3d3]">{step}</span>
+                  <span className="min-w-0 text-[12px] leading-relaxed text-[#cfe3d3]">{line}</span>
                 </li>
               ))}
-            </ol>
+            </ul>
           </div>
         </div>
 
