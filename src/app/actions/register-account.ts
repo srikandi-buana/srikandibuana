@@ -47,10 +47,13 @@ export async function submitRegistration(
     return { ok: false, message: "Persetujuan pemrosesan data wajib dicentang." };
   }
 
+  let stage = "init";
   try {
-    // Hash dilakukan setelah validasi murah lolos (scrypt mahal).
+    // Hash dilakan setelah validasi murah lolos (scrypt mahal).
+    stage = "hash";
     const passwordHash = await hashPassword(password);
     const sql = getV9Sql();
+    stage = "sql";
     const result = await sql`
       WITH organization AS MATERIALIZED (
         SELECT org.id
@@ -117,6 +120,7 @@ export async function submitRegistration(
         (SELECT id FROM existing_account) AS existing_account_id,
         (SELECT id FROM organization) AS organization_id
     `;
+    stage = "rows";
     const rows = rowsFromResult<{
       created_account_id: string | null;
       existing_account_id: string | null;
@@ -132,6 +136,7 @@ export async function submitRegistration(
 
     // Masukkan pengguna ke sesi yang sama dengan halaman masuk; login()
     // menangani pembuatan sesi, cookie, dan arah tujuan per peran.
+    stage = "login";
     const loginState = await login({ error: "" }, formData);
     // Hanya tercapai bila auto-masuk gagal; akun tetap tercatat.
     return {
@@ -148,7 +153,9 @@ export async function submitRegistration(
       error instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error.name)
         ? error.name
         : "UnknownError";
-    console.error("[register] Registration service failed", errorType);
-    return { ok: false, message: "Layanan pendaftaran sedang tidak tersedia. Coba kembali beberapa saat lagi." };
+    console.error("[register] Registration service failed", errorType, error);
+    // SEMENTARA: instrumentasi galat untuk diagnosis (hapus setelah beres).
+    const detail = error instanceof Error ? error.message : String(error);
+    return { ok: false, message: `DBG[${stage}] ${errorType}: ${detail.slice(0, 160)}` };
   }
 }
