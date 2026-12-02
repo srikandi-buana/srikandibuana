@@ -52,12 +52,12 @@ interface PublicActivity {
 }
 
 const CAPABILITY_ITEMS: { icon: LucideIcon; label: string; subtitle: string }[] = [
-  { icon: LayoutGrid, label: "Organisasi", subtitle: "Terstruktur" },
-  { icon: Users, label: "Keanggotaan", subtitle: "Terverifikasi" },
-  { icon: CalendarDays, label: "Kegiatan", subtitle: "Tercatat" },
-  { icon: Wallet, label: "Keuangan", subtitle: "Terkendali" },
-  { icon: FileCheck2, label: "Dokumen", subtitle: "Terarsip" },
-  { icon: ShieldCheck, label: "Akses", subtitle: "Berjenjang" },
+  { icon: LayoutGrid, label: "Organisasi", subtitle: "Rapi" },
+  { icon: Users, label: "Keanggotaan", subtitle: "Terpercaya" },
+  { icon: CalendarDays, label: "Kegiatan", subtitle: "Berkelanjutan" },
+  { icon: Wallet, label: "Keuangan", subtitle: "Transparan" },
+  { icon: FileCheck2, label: "Dokumen", subtitle: "Tersimpan rapi" },
+  { icon: ShieldCheck, label: "Keamanan", subtitle: "Terjaga" },
 ];
 
 const MODULES = [
@@ -80,7 +80,7 @@ function priceLabel(value: string): string {
   const amount = Number(value);
   return Number.isFinite(amount) && amount > 0
     ? formatIDR(amount)
-    : "Hubungi pengelola usaha";
+    : "Hubungi kami";
 }
 
 export default async function HomePage() {
@@ -200,12 +200,12 @@ export default async function HomePage() {
       <section hidden={!settings.home.capabilities} className="sb-shell py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-700">Ruang kerja bersama</div>
-            <h2 className="font-display text-[30px] leading-[1.15] text-ink sm:text-[36px]">Kelola organisasi lebih terarah.</h2>
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-700">Satu tempat untuk semua</div>
+            <h2 className="font-display text-[30px] leading-[1.15] text-ink sm:text-[36px]">Mengurus organisasi terasa lebih ringan.</h2>
           </div>
           <p className="max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--sb-muted)]">
-            Setiap bagian memiliki datanya sendiri. Ringkasan yang tampil
-            disesuaikan dengan hak akses Anda.
+            Semua data tersusun rapi di tempatnya, dan Anda selalu
+            melihat ringkasan yang paling berguna untuk tugas Anda.
           </p>
         </div>
         <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
@@ -213,9 +213,9 @@ export default async function HomePage() {
           <div>
             <ul className="space-y-3">
               {[
-                ["Data sesuai sumbernya", "Catatan anggota, kegiatan, keuangan, dan usaha dipelihara pada modul pemilik data."],
-                ["Kewenangan yang jelas", "Informasi dan tindakan mengikuti peran serta lingkup akun."],
-                ["Jejak operasional", "Setiap perubahan penting tercatat rapi demi keamanan bersama."],
+                ["Selalu tepat dan terbaru", "Catatan anggota, kegiatan, keuangan, dan usaha dikelola langsung oleh tim yang paling memahaminya."],
+                ["Aman dan teratur", "Setiap orang hanya melihat dan mengerjakan bagian yang menjadi tugasnya."],
+                ["Tidak ada yang terlewat", "Setiap perubahan penting tersimpan dalam riwayat yang bisa ditelusuri kembali."],
               ].map(([title, note]) => (
                 <li key={title} className="flex items-start gap-3 rounded-[14px] border border-line bg-white p-4">
                   <ShieldCheck size={18} className="mt-0.5 shrink-0 text-primary-700" aria-hidden />
@@ -228,7 +228,7 @@ export default async function HomePage() {
             </ul>
             <div className="mt-6">
               <Link href="/profil" className="sb-btn sb-btn-primary !px-6 !py-3 text-[13.5px]">
-                Pelajari organisasi <ArrowRight size={16} />
+                Kenali organisasi kami <ArrowRight size={16} />
               </Link>
             </div>
           </div>
@@ -239,12 +239,12 @@ export default async function HomePage() {
         <div className="sb-shell">
           <div className="mx-auto mb-9 max-w-2xl text-center">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-primary-700 shadow-sm">
-              Aplikasi bidang
+              Bidang kegiatan
             </div>
-            <h2 className="font-display text-[28px] leading-tight text-ink sm:text-[34px]">Bidang kerja dan mandatnya.</h2>
+            <h2 className="font-display text-[28px] leading-tight text-ink sm:text-[34px]">Inilah bidang-bidang yang kami geluti.</h2>
           </div>
           {loaded.unavailable ? (
-            <PublicDataUnavailable resource="Registry bidang" retryHref="/" />
+            <PublicDataUnavailable resource="Data bidang" retryHref="/" />
           ) : fields.length ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {fields.map((field) => {
@@ -262,7 +262,7 @@ export default async function HomePage() {
             </div>
           ) : (
             <Card className="px-5 py-8">
-              <EmptyState title="Bidang aktif belum tersedia" body="Daftar bidang akan tampil setelah data organisasi siap." />
+              <EmptyState title="Belum ada bidang yang tampil" body="Informasi bidang akan hadir di sini setelah lengkap." />
             </Card>
           )}
         </div>
@@ -272,15 +272,15 @@ export default async function HomePage() {
         <div className="sb-shell">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-300">Agenda publik</div>
-              <h2 className="font-display text-[28px] leading-tight text-white sm:text-[32px]">Kegiatan yang dibuka untuk publik.</h2>
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-300">Agenda untuk Anda</div>
+              <h2 className="font-display text-[28px] leading-tight text-white sm:text-[32px]">Kegiatan yang bisa Anda ikuti.</h2>
             </div>
             <Link href="/kegiatan" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary-200 hover:text-white">
               Semua agenda <ArrowRight size={14} />
             </Link>
           </div>
           {loaded.unavailable ? (
-            <p className="text-[12px] text-primary-100">Agenda publik belum dapat dimuat.</p>
+            <p className="text-[12px] text-primary-100">Agenda belum dapat dimuat. Silakan coba lagi nanti.</p>
           ) : activities.length ? (
             <div className="grid gap-3 md:grid-cols-3">
               {activities.map((activity) => (
@@ -297,7 +297,7 @@ export default async function HomePage() {
             </div>
           ) : (
             <div className="rounded-[14px] border border-white/15 bg-white/5 px-4 py-5 text-[12px] text-primary-100">
-              Belum ada kegiatan yang ditandai terbuka untuk publik.
+              Belum ada kegiatan terbuka saat ini. Nantikan agenda berikutnya!
             </div>
           )}
         </div>
@@ -306,15 +306,15 @@ export default async function HomePage() {
       <section hidden={!settings.home.products || !settings.features.productCatalogue} className="sb-shell py-14">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="sb-label mb-2">Produk publik</div>
-            <h2 className="font-display text-[28px] leading-tight text-ink sm:text-[32px]">Produk yang disetujui untuk ditampilkan.</h2>
+            <div className="sb-label mb-2">Produk pilihan</div>
+            <h2 className="font-display text-[28px] leading-tight text-ink sm:text-[32px]">Produk unggulan anggota kami.</h2>
           </div>
           <Link href="/produk" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary-700 hover:underline">
             Lihat produk <ArrowRight size={14} />
           </Link>
         </div>
         {loaded.unavailable ? (
-          <PublicDataUnavailable resource="Produk publik" retryHref="/produk" />
+          <PublicDataUnavailable resource="Produk kami" retryHref="/produk" />
         ) : products.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {products.map((product) => (
@@ -330,7 +330,7 @@ export default async function HomePage() {
           </div>
         ) : (
           <Card className="px-5 py-8">
-            <EmptyState title="Belum ada produk publik" body="Produk akan tampil setelah dicatat, diaktifkan, dan disetujui untuk publikasi." />
+            <EmptyState title="Produk pilihan akan segera hadir" body="Nantikan produk unggulan dari anggota kami di sini." />
           </Card>
         )}
       </section>
@@ -339,10 +339,10 @@ export default async function HomePage() {
         <div className="sb-shell grid gap-5 md:grid-cols-3">
           <div className="md:col-span-2">
             <div className="sb-label mb-2">Transparansi</div>
-            <h2 className="font-display text-[25px] leading-tight text-ink">Informasi resmi, sesuai klasifikasi akses.</h2>
+            <h2 className="font-display text-[25px] leading-tight text-ink">Informasi resmi yang bisa Anda percaya.</h2>
             <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-[var(--sb-muted)]">
-              Dokumen publik hanya ditampilkan setelah difinalkan dan diklasifikasikan untuk publik.
-              Data internal anggota, mitra, dan keuangan tidak dibuka otomatis.
+              Setiap dokumen yang tampil sudah melalui proses resmi kami.
+              Data pribadi anggota dan keuangan organisasi tetap terjaga kerahasiaannya.
             </p>
           </div>
           <div className="flex items-center gap-2 md:justify-end">
@@ -370,12 +370,12 @@ export default async function HomePage() {
                   </div>
                   <h2 className="max-w-[24ch] font-display text-[21px] leading-[1.15] text-white sm:text-[26px]">Mari bertumbuh dan berkarya bersama.</h2>
                   <p className="mt-1.5 max-w-xl text-[12.5px] leading-relaxed text-[#d6ead9]">
-                    Sampaikan minat bergabung. Pengurus akan meninjau pengajuan sesuai proses organisasi.
+                    Sampaikan minat bergabung Anda. Pengurus kami dengan senang hati akan menindaklanjuti dan mengabari Anda.
                   </p>
                 </div>
               </div>
               <Link href="/gabung" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f2d493] px-5 py-3 text-[13px] font-bold text-[#14351f] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition hover:bg-[#f8e3b4]">
-                Formulir minat <ArrowRight size={16} />
+                Saya ingin bergabung <ArrowRight size={16} />
               </Link>
             </div>
           </div>

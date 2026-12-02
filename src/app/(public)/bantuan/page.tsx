@@ -56,8 +56,8 @@ export default async function BantuanPage() {
             </ul>
           </Card>
           <Notice tone="info" title="Pengelolaan informasi">
-            Informasi pada website ditampilkan sesuai klasifikasi publikasi. Data operasional internal
-            dikelola melalui aplikasi organisasi dan hanya tersedia bagi akun dengan kewenangan yang sesuai.
+            Website hanya menampilkan informasi yang memang layak dibuka untuk umum. Data operasional internal
+            dikelola di aplikasi organisasi dan hanya tersedia bagi yang berwenang.
           </Notice>
         </div>
       </div>

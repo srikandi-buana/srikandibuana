@@ -10,7 +10,7 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Profil Organisasi",
-  description: "Identitas organisasi dan bidang yang terdaftar pada Srikandi Buana.",
+  description: "Kenali Srikandi Buana — profil, arah, dan bidang kerja kami.",
 };
 
 interface PublicOrganization {
@@ -78,12 +78,12 @@ export default async function ProfilPage() {
       <section className="relative overflow-hidden rounded-[28px] bg-[#113c2b] text-white">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-96 w-96 rounded-full border-[56px] border-white/5" />
         <div className="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.45fr_1fr] lg:p-12">
-          <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[.22em] text-[#e6c56a]">Kenali organisasi kami</p><h1 className="mt-5 break-words font-display text-4xl font-semibold leading-tight sm:text-5xl">{organization?.short_name || siteSettings.identity.siteName}</h1><p className="mt-3 text-lg text-white/85">{siteSettings.identity.tagline}</p><p className="mt-5 max-w-xl text-sm leading-7 text-white/70">{profileContent.intro || "Kenali identitas kelembagaan, arah gerak, dan bidang kegiatan Srikandi Buana. Informasi resmi ditampilkan sesuai catatan organisasi yang tersedia."}</p>
+          <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[.22em] text-[#e6c56a]">Kenali organisasi kami</p><h1 className="mt-5 break-words font-display text-4xl font-semibold leading-tight sm:text-5xl">{organization?.short_name || siteSettings.identity.siteName}</h1><p className="mt-3 text-lg text-white/85">{siteSettings.identity.tagline}</p><p className="mt-5 max-w-xl text-sm leading-7 text-white/70">{profileContent.intro || "Kenali lebih dekat Srikandi Buana: siapa kami, apa yang kami perjuangkan, dan bidang kerja yang kami geluti bersama."}</p>
             <div className="mt-7 flex flex-wrap gap-3">{siteSettings.features.membershipInterest ? <Link href="/gabung" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e6c56a] px-5 text-sm font-semibold text-[#123c2b]">Tumbuh bersama kami <ArrowUpRight size={17} /></Link> : null}<Link href="/kontak" className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 text-sm font-semibold">Hubungi organisasi</Link></div>
           </div>
           <div className="relative flex flex-col justify-end rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-6">
             <Sprout size={42} strokeWidth={1.3} className="mb-6 text-[#e6c56a]" aria-hidden="true" /><p className="font-display text-2xl leading-snug">Kenal lebih dekat.<br />Bergerak bersama.</p>
-            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/15 pt-5"><div><p className="font-display text-3xl">{loaded.unavailable ? "—" : fields.length}</p><p className="mt-1 text-xs text-white/65">Bidang aktif tercatat</p></div><div><Building2 size={24} className="mb-2 text-[#e6c56a]" /><p className="text-xs leading-relaxed text-white/65">Identitas dan mandat dari registry organisasi</p></div></div>
+            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/15 pt-5"><div><p className="font-display text-3xl">{loaded.unavailable ? "—" : fields.length}</p><p className="mt-1 text-xs text-white/65">Bidang yang kami geluti</p></div><div><Building2 size={24} className="mb-2 text-[#e6c56a]" /><p className="text-xs leading-relaxed text-white/65">Catatan resmi organisasi kami</p></div></div>
           </div>
         </div>
       </section>
@@ -96,7 +96,7 @@ export default async function ProfilPage() {
             <CardHeader title="Identitas kelembagaan" action={<Badge tone={organization.status === "active" ? "success" : "warning"}>{organization.status}</Badge>} />
             <dl className="divide-y divide-line">
               <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
-                <dt className="text-[11.5px] text-muted">Nama tercatat</dt>
+                <dt className="text-[11.5px] text-muted">Nama resmi</dt>
                 <dd className="text-right text-[12.5px] font-semibold text-ink">{organization.legal_name}</dd>
               </div>
               <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
@@ -104,7 +104,7 @@ export default async function ProfilPage() {
                 <dd className="text-right text-[12px] text-ink2">{organization.legal_status || "Belum tercatat"}</dd>
               </div>
               <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
-                <dt className="text-[11.5px] text-muted">Alamat pada registry</dt>
+                <dt className="text-[11.5px] text-muted">Alamat organisasi</dt>
                 <dd className="max-w-[70%] text-right text-[12px] text-ink2">{organization.address ?? "Belum dicatat"}</dd>
               </div>
             </dl>
@@ -124,14 +124,14 @@ export default async function ProfilPage() {
               </Card> : null}
             </section>
           ) : null}
-          {safeMapUrl ? <div className="mt-4"><a href={safeMapUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-[11.5px] font-semibold text-primary-700 hover:bg-paper"><Building2 size={14} /> Buka lokasi pada peta</a></div> : null}
+          {safeMapUrl ? <div className="mt-4"><a href={safeMapUrl} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-[11.5px] font-semibold text-primary-700 hover:bg-paper"><Building2 size={14} /> Lihat lokasi di peta</a></div> : null}
 
           <section id="bidang" className="mt-8 scroll-mt-24">
             <div className="flex items-center gap-2">
               <Network size={17} className="text-muted2" />
-              <h2 className="font-display text-[22px] font-semibold text-ink">Bidang terdaftar</h2>
+              <h2 className="font-display text-[22px] font-semibold text-ink">Bidang kerja kami</h2>
             </div>
-            <p className="mt-1 text-[12px] text-muted">Nama dan mandat yang saat ini tercatat pada registry aplikasi bidang.</p>
+            <p className="mt-1 text-[12px] text-muted">Kenali nama dan peran setiap bidang dalam kegiatan kami.</p>
             {fields.length ? (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {fields.map((field) => (
@@ -146,16 +146,16 @@ export default async function ProfilPage() {
                 ))}
               </div>
             ) : (
-              <div className="mt-4"><EmptyState title="Belum ada bidang aktif yang dipublikasikan" body="Belum ada bidang yang bisa ditampilkan saat ini." /></div>
+              <div className="mt-4"><EmptyState title="Belum ada bidang yang ditampilkan" body="Belum ada bidang yang bisa ditampilkan saat ini." /></div>
             )}
           </section>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <Notice tone="info" title="Sejarah organisasi">
-              Riwayat pembentukan, tonggak kegiatan, dan dokumentasi kelembagaan akan diperbarui setelah catatan serta dokumentasi resmi disetujui untuk publikasi.
+              Cerita perjalanan kami akan segera hadir di sini, lengkap dengan tonggak kegiatan yang kami lewati bersama.
             </Notice>
             <Notice tone="warning" title="Struktur pengurus">
-              Nama pengurus, masa jabatan, nomor/tanggal keputusan, dan penugasan personal tidak ditampilkan pada halaman ini sampai ada data pengangkatan yang sah dan cakupan publikasinya disetujui.
+              Susunan pengurus akan tampil di sini setelah resmi ditetapkan dan disetujui untuk dipublikasikan.
             </Notice>
           </div>
         </>

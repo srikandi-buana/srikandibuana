@@ -7,12 +7,12 @@ import { Card, CardHeader, Notice } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Informasi Pemesanan",
-  description: "Cara memesan produk anggota Srikandi Buana, pengiriman, dan pembayaran melalui kanal resmi.",
+  description: "Cara memesan produk anggota Srikandi Buana: pilih, hubungi kami, lalu produk dikirim untuk Anda.",
 };
 
 const STEPS = [
   { n: "01", t: "Pilih produk", d: "Buka halaman produk dan catat nama serta kemasan produk yang diinginkan." },
-  { n: "02", t: "Hubungi kanal resmi", d: `Hubungi pengelola melalui kanal resmi. Sebutkan jumlah dan alamat kirim.` },
+  { n: "02", t: "Hubungi kami", d: `Hubungi kami melalui kontak resmi. Sebutkan jumlah dan alamat kirim.` },
   { n: "03", t: "Konfirmasi ketersediaan", d: "Bidang Usaha & Kemitraan mengonfirmasi ketersediaan dan total biaya, termasuk pengiriman." },
   { n: "04", t: "Pembayaran & pengiriman", d: "Pembayaran hanya melalui rekening resmi organisasi. Bukti pembayaran disimpan oleh sekretariat." },
 ];
@@ -25,8 +25,8 @@ export default async function PemesananPage() {
       <div className="sb-label mb-2">Informasi pemesanan</div>
       <h1 className="font-display text-[34px] font-semibold leading-tight text-ink sm:text-[40px]">Pesan langsung, tanpa perantara.</h1>
       <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-ink2">
-        Tidak ada checkout otomatis di situs ini. Pemesanan berjalan melalui kanal resmi organisasi
-        dan dikonfirmasi oleh Bidang Usaha &amp; Kemitraan.
+        Pesan langsung tanpa keranjang belanja otomatis — cukup hubungi kami,
+        dan Bidang Usaha &amp; Kemitraan akan mengonfirmasi pesanan Anda.
       </p>
 
       <div className="mt-8 grid gap-3.5 sm:grid-cols-2">

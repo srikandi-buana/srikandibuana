@@ -39,8 +39,8 @@ export const MEGA_MENU: MenuSection[] = [
     heading: "Organisasi",
     feature: {
       eyebrow: "KWT SRIKANDI BUANA",
-      title: "Profil dan tata kelola organisasi.",
-      body: "Kenali profil, arah perjuangan, dan fondasi Srikandi Buana.",
+      title: "Kenali lebih dekat siapa kami.",
+      body: "Profil, perjalanan, dan nilai-nilai yang kami pegang teguh.",
       href: "/profil",
       linkLabel: "Lebih dekat dengan kelompok",
     },
@@ -51,7 +51,7 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Tentang Srikandi Buana",
             href: "/profil",
-            desc: "Profil kelompok dan fondasi kebersamaan",
+            desc: "Kenali siapa kami dan apa yang kami perjuangkan",
             icon: "users",
           },
           {
@@ -63,7 +63,7 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Struktur & pengurus",
             href: "/profil#struktur",
-            desc: "Pengurus harian dan empat bidang kerja",
+            desc: "Kenali pengurus dan bidang kerja kami",
             icon: "structure",
           },
         ],
@@ -74,20 +74,20 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Kemitraan",
             href: "/kemitraan",
-            desc: "Ruang kerja sama yang sehat dan transparan",
+            desc: "Mari tumbuh bersama dalam kemitraan yang sehat",
             icon: "handshake",
             external: true,
           },
           {
             label: "Dokumen kelembagaan",
             href: "/dokumen",
-            desc: "AD/ART ringkas, SK, dan laporan final",
+            desc: "Dokumen resmi yang bisa Anda baca kapan saja",
             icon: "file",
           },
           {
             label: "Keanggotaan",
             href: "/profil#keanggotaan",
-            desc: "Syarat, manfaat, dan alur bergabung",
+            desc: "Semua yang perlu Anda tahu untuk bergabung",
             icon: "idcard",
           },
         ],
@@ -99,8 +99,8 @@ export const MEGA_MENU: MenuSection[] = [
     heading: "Program",
     feature: {
       eyebrow: "SEMBILAN PRIORITAS",
-      title: "Sembilan program prioritas.",
-      body: "Satu arah kerja: organisasi kuat, keterampilan tumbuh, usaha berdaya.",
+      title: "Sembilan program untuk kemajuan bersama.",
+      body: "Satu tujuan: organisasi kuat, keterampilan tumbuh, usaha berdaya.",
       href: "/program",
       linkLabel: "Lihat seluruh program",
     },
@@ -111,19 +111,19 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Penguatan Organisasi & Kaderisasi",
             href: "/program?bidang=organisasi",
-            desc: "Minat anggota, kader, dan komunikasi internal",
+            desc: "Organisasi yang kuat dan kader yang terus tumbuh",
             icon: "users",
           },
           {
             label: "Pendampingan Budidaya Kopi & Pangan",
             href: "/program?bidang=pertanian",
-            desc: "Mutu dan hasil kebun anggota",
+            desc: "Pendampingan agar hasil kebun semakin baik",
             icon: "sprout",
           },
           {
             label: "Dokumen & arsip kelembagaan",
             href: "/dokumen",
-            desc: "Bukti keputusan dan laporan yang dapat ditelusuri",
+            desc: "Dokumen dan laporan yang tertata rapi",
             icon: "archive",
           },
         ],
@@ -134,19 +134,19 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Sekolah Tani Perempuan",
             href: "/program?bidang=pelatihan",
-            desc: "Kelas budidaya, pascapanen, dan usaha",
+            desc: "Belajar bertani dan berusaha dari praktisi",
             icon: "graduation",
           },
           {
             label: "Jadwal pelatihan terbuka",
             href: "/pelatihan",
-            desc: "Kelas yang dapat diikuti anggota",
+            desc: "Kelas terbuka untuk seluruh anggota",
             icon: "calendar",
           },
           {
             label: "Pemetaan minat & keterampilan",
             href: "/program?bidang=organisasi",
-            desc: "Dasar penempatan peran anggota",
+            desc: "Mengenali minat dan bakat setiap anggota",
             icon: "target",
           },
         ],
@@ -157,19 +157,19 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Penguatan Usaha Produk Anggota",
             href: "/program?bidang=usaha",
-            desc: "Kemasan, harga, dan pemasaran bersama",
+            desc: "Dari kemasan hingga pemasaran, kami tumbuh bersama",
             icon: "store",
           },
           {
             label: "Produk anggota",
             href: "/produk",
-            desc: "Kopi, madu, gula aren, dan olahan kebun",
+            desc: "Hasil kebun pilihan: kopi, madu, gula aren, dan olahannya",
             icon: "bag",
           },
           {
             label: "Kemitraan",
             href: "/kemitraan",
-            desc: "Kerja sama pembeli, pemasok, dan pendamping",
+            desc: "Menghubungkan kita dengan mitra terpercaya",
             icon: "handshake",
             external: true,
           },
@@ -182,8 +182,8 @@ export const MEGA_MENU: MenuSection[] = [
     heading: "Informasi",
     feature: {
       eyebrow: "RUANG INFORMASI",
-      title: "Informasi dan layanan kelompok.",
-      body: "Kabar, agenda, dan dokumentasi — dibagikan apa adanya.",
+      title: "Kabar terbaru dari lapangan.",
+      body: "Kabar, agenda, dan cerita dari kegiatan kami — dibagikan apa adanya.",
       href: "/kabar",
       linkLabel: "Baca kabar terbaru",
     },
@@ -194,13 +194,13 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Kegiatan",
             href: "/kegiatan",
-            desc: "Kalender kegiatan terbuka",
+            desc: "Jadwal kegiatan yang terbuka untuk Anda",
             icon: "calendar",
           },
           {
             label: "Kabar kelompok",
             href: "/kabar",
-            desc: "Berita dan catatan terbaru",
+            desc: "Cerita terbaru dari kegiatan kami",
             icon: "news",
           },
           {
@@ -223,13 +223,13 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Pusat bantuan",
             href: "/bantuan",
-            desc: "Panduan penggunaan situs dan ruang kerja",
+            desc: "Panduan singkat untuk menggunakan situs ini",
             icon: "info",
           },
           {
             label: "Hubungi pengelola",
             href: "/kontak",
-            desc: "Alamat, jam layanan, dan kanal resmi",
+            desc: "Alamat, jam layanan, dan cara menghubungi kami",
             icon: "phone",
           },
         ],
@@ -240,9 +240,9 @@ export const MEGA_MENU: MenuSection[] = [
   {
     heading: "Layanan",
     feature: {
-      eyebrow: "LAYANAN PENGELOLA",
-      title: "Hak pengunjung dan tata kelola.",
-      body: "Temukan aturan penggunaan, perlindungan data, dan kanal bantuan yang jelas.",
+      eyebrow: "SIAP MEMBANTU",
+      title: "Kenyamanan Anda prioritas kami.",
+      body: "Kami menjaga data Anda dengan hati-hati dan siap membantu kapan pun dibutuhkan.",
       href: "/bantuan",
       linkLabel: "Buka pusat bantuan",
     },
@@ -259,19 +259,19 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Kebijakan privasi",
             href: "/bantuan#privasi",
-            desc: "Penggunaan dan perlindungan informasi",
+            desc: "Bagaimana kami merawat data Anda",
             icon: "shield",
           },
           {
             label: "Cookie & data perangkat",
             href: "/bantuan#penyimpanan",
-            desc: "Cara masuk, preferensi, dan data di perangkat Anda",
+            desc: "Cara kami menyimpan preferensi kunjungan Anda",
             icon: "cookie",
           },
           {
             label: "Publikasi & hak cipta",
             href: "/bantuan#publikasi",
-            desc: "Izin foto, kredit, dan koreksi konten",
+            desc: "Hak foto dan cara meminta koreksi",
             icon: "image",
           },
         ],
@@ -282,7 +282,7 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Hak data pribadi",
             href: "/bantuan#privasi",
-            desc: "Permintaan terkait informasi pribadi",
+            desc: "Hak Anda atas data pribadi",
             icon: "shield",
           },
           {
@@ -294,7 +294,7 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Aksesibilitas",
             href: "/bantuan#aksesibilitas",
-            desc: "Dukungan penggunaan situs",
+            desc: "Kemudahan mengakses untuk semua pengunjung",
             icon: "accessibility",
           },
           {
@@ -311,19 +311,19 @@ export const MEGA_MENU: MenuSection[] = [
           {
             label: "Pusat bantuan",
             href: "/bantuan",
-            desc: "Akun, aktivasi, dan cara menggunakan situs",
+            desc: "Semua panduan akun dan penggunaan situs",
             icon: "help",
           },
           {
             label: "Informasi pengelola",
             href: "/profil#struktur",
-            desc: "Penanggung jawab dan pengelolaan",
+            desc: "Kenali tim yang mengelola situs ini",
             icon: "idcard",
           },
           {
             label: "Pasang aplikasi",
             href: "/bantuan#pasang",
-            desc: "Akses dari layar utama perangkat",
+            desc: "Buka lebih cepat dari layar utama",
             icon: "scan",
           },
           {

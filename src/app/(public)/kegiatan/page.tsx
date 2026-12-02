@@ -117,7 +117,7 @@ export default async function KegiatanPage({
     return (
       <div className="sb-shell py-12">
         <div className="sb-label mb-2">Agenda</div>
-        <h1 className="font-display text-[34px] leading-tight font-semibold text-ink sm:text-[40px]">Kegiatan yang dibuka untuk publik.</h1>
+        <h1 className="font-display text-[34px] leading-tight font-semibold text-ink sm:text-[40px]">Kegiatan yang bisa Anda ikuti.</h1>
         <PublicDataUnavailable resource="Agenda publik" retryHref="/kegiatan" />
       </div>
     );
@@ -134,9 +134,9 @@ export default async function KegiatanPage({
   return (
     <div className="sb-shell py-12">
       <div className="sb-label mb-2">Agenda publik</div>
-      <h1 className="font-display text-[34px] leading-tight font-semibold text-ink sm:text-[40px]">Kegiatan yang dibuka untuk publik.</h1>
+      <h1 className="font-display text-[34px] leading-tight font-semibold text-ink sm:text-[40px]">Kegiatan yang bisa Anda ikuti.</h1>
       <p className="mt-2 max-w-2xl text-[13.5px] text-muted">
-        Hanya kegiatan yang ditandai terbuka untuk publik oleh pengelola bidang yang ditampilkan.
+        Hanya kegiatan yang memang dibuka untuk umum yang tampil di halaman ini.
         Kegiatan internal dan catatan peserta tidak dipublikasikan.
       </p>
 
@@ -207,7 +207,7 @@ export default async function KegiatanPage({
       </section>
 
       <div className="mt-6">
-        <Notice tone="info">Kegiatan internal, daftar peserta, penanggung jawab personal, dan catatan evaluasi tetap berada di aplikasi anggota dan bidang sesuai hak akses.</Notice>
+        <Notice tone="info">Kegiatan internal, daftar peserta, penanggung jawab, dan catatan evaluasi hanya untuk anggota dan pengurus.</Notice>
       </div>
     </div>
   );
