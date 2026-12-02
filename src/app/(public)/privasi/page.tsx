@@ -36,7 +36,7 @@ export default function PrivasiPage() {
           <Card>
             <CardHeader title="3. Penyimpanan dan akses" />
             <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-              Pengajuan disimpan pada register minat keanggotaan organisasi. Akses untuk meninjau pengajuan dibatasi pada akun internal yang memiliki kewenangan pemeriksaan keanggotaan. Catatan pengajuan tidak ditampilkan sebagai daftar publik.
+              Pengajuan disimpan sebagai catatan minat keanggotaan organisasi. Hanya petugas yang berwenang yang dapat memeriksanya. Catatan pengajuan tidak ditampilkan sebagai daftar publik.
             </div>
           </Card>
 

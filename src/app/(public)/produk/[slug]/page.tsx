@@ -75,8 +75,8 @@ export async function generateMetadata({
   const lookup = await findPublishedProduct(slug);
   if (lookup.unavailable) {
     return {
-      title: "Informasi produk sementara tidak tersedia",
-      description: "Produk Srikandi Buana sedang mengalami gangguan layanan data.",
+      title: "Informasi produk sedang tidak tersedia",
+      description: "Informasi produk kami sedang tidak dapat dimuat. Silakan coba lagi nanti.",
     };
   }
   const product = lookup.data;
@@ -165,8 +165,8 @@ export default async function ProductDetail({
           {product.description ? <p className="mt-4 max-w-lg whitespace-pre-wrap text-[14px] leading-relaxed text-ink2">{product.description}</p> : null}
           <div className="mt-6">
             <Notice tone="info" title="Konfirmasi pesanan">
-              Ketersediaan stok, harga akhir, dan jadwal pengiriman perlu dikonfirmasi kepada
-              Sekretariat sebelum pesanan disepakati. Saldo gudang internal tidak ditampilkan di sini.
+              Sebelum pesanan disepakati, ketersediaan, harga akhir, dan jadwal pengiriman akan
+              kami konfirmasi bersama Anda. Stok gudang tidak kami tampilkan di sini.
             </Notice>
           </div>
           <div className="mt-6 flex flex-wrap gap-3">

@@ -7,15 +7,15 @@ import { Card, CardHeader, EmptyState, Notice, PageHeader } from "@/components/u
 
 export const metadata: Metadata = {
   title: "Kemitraan",
-  description: "Informasi kerja sama dan tata cara pengajuan kemitraan dengan Srikandi Buana.",
+  description: "Mari berkolaborasi dengan Srikandi Buana — pelajari bidang kerja sama dan cara mengajukannya.",
 };
 
 const discussionAreas = [
-  ["Pendampingan teknis", "Budidaya, pascapanen, mutu, dan penguatan kelembagaan."],
-  ["Pelatihan dan pemberdayaan", "Peningkatan keterampilan, kepemimpinan, dan kapasitas usaha."],
-  ["Pemasaran hasil", "Penjajakan pembelian hasil dengan mutu, volume, dan kesepakatan tertulis."],
-  ["Program dan hibah", "Dukungan program dengan sasaran, milestone, dan pelaporan yang jelas."],
-  ["Riset dan pembelajaran", "Kegiatan kolaborasi dengan perlindungan data anggota dan persetujuan publikasi."],
+  ["Pendampingan teknis", "Dari kebun hingga panen, kami dampingi agar hasil semakin baik."],
+  ["Pelatihan dan pemberdayaan", "Mengasah keterampilan, kepemimpinan, dan kemampuan berusaha anggota."],
+  ["Pemasaran hasil", "Membuka jalan bagi pembelian hasil kebun dengan kesepakatan yang jelas."],
+  ["Program dan hibah", "Dukungan program dengan sasaran dan laporan yang jelas."],
+  ["Riset dan pembelajaran", "Kegiatan bersama yang menjaga data dan kenyamanan anggota."],
 ];
 
 export default async function KemitraanPage() {
@@ -26,7 +26,7 @@ export default async function KemitraanPage() {
       <PageHeader
         eyebrow="Kemitraan"
         title="Kerja sama yang jelas dan saling menghormati."
-        description="Srikandi Buana terbuka untuk menerima usulan kolaborasi. Setiap kerja sama harus ditinjau pengurus dan dituangkan dalam kesepakatan sebelum dinyatakan sebagai kemitraan resmi."
+        description="Srikandi Buana terbuka untuk usulan kolaborasi dari Anda. Setiap kerja sama kami tinjau dengan saksama dan kami tuangkan dalam kesepakatan yang jelas sebelum diresmikan."
       />
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -46,10 +46,10 @@ export default async function KemitraanPage() {
             <CardHeader title="Tahapan pengajuan" action={<ShieldCheck size={16} className="text-muted2" />} />
             <ol className="space-y-3 px-4 py-4 text-[11.5px] text-ink2">
               {[
-                "Sampaikan profil lembaga dan tujuan usulan kerja sama.",
-                "Pengurus meninjau kesesuaian, risiko, manfaat, dan batas data yang dibagikan.",
-                "Ruang lingkup, sumber daya, tanggung jawab, serta milestone dibahas bersama.",
-                "Kerja sama hanya diumumkan setelah dokumen disahkan dan persetujuan publikasi dicatat.",
+                "Ceritakan profil lembaga Anda dan tujuan kerja sama yang diusulkan.",
+                "Pengurus kami meninjau kesesuaian, manfaat, dan batas data yang perlu dibagikan.",
+                "Lingkup kerja, sumber daya, dan tanggung jawab kita bahas bersama.",
+                "Kerja sama kami umumkan setelah dokumen resmi disepakati.",
               ].map((item, index) => (
                 <li key={item} className="flex gap-2.5">
                   <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-paper text-[10px] font-bold text-ink2">{index + 1}</span>
@@ -59,15 +59,15 @@ export default async function KemitraanPage() {
             </ol>
           </Card>
           <Notice tone="warning" title="Daftar mitra belum dibuka untuk publik">
-            Daftar mitra belum dapat ditampilkan di halaman ini karena aturan publikasinya belum tersedia. Nama mitra, kontak, dan rincian kerja sama baru akan tampil setelah persetujuan publikasi disiapkan.
+            Nama mitra dan rincian kerja sama akan kami tampilkan di sini setelah aturan publikasinya siap. Sampai saat itu, kami menjaga kerahasiaan mitra kami.
           </Notice>
         </div>
       </div>
 
       <Card className="mt-5 p-5">
         <EmptyState
-          title="Belum ada kemitraan yang disetujui untuk publikasi"
-          body="Catatan mitra internal tidak otomatis menjadi portofolio publik. Informasi akan ditampilkan setelah pengurus menyetujui isi dan cakupan publikasinya."
+          title="Belum ada kemitraan yang tampil"
+          body="Kemitraan yang sudah kami sepakati akan tampil di sini setelah siap dibagikan kepada Anda."
         />
       </Card>
 

@@ -6,7 +6,7 @@ import { Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Kabar & Artikel",
-  description: "Kabar dan artikel resmi Srikandi Buana yang telah ditinjau dan dipublikasikan.",
+  description: "Kabar, cerita, dan pengumuman resmi dari Srikandi Buana untuk Anda.",
 };
 
 export default async function KabarPage() {
@@ -17,18 +17,18 @@ export default async function KabarPage() {
       <PageHeader
         eyebrow="Informasi"
         title="Kabar & artikel"
-        description="Berita, artikel, dan pengumuman akan ditampilkan setelah tersedia pada sistem editorial dan disetujui untuk publikasi."
+        description="Kabar, cerita, dan pengumuman kami sajikan setelah siap dibagikan kepada Anda."
       />
       <Card className="mt-6 px-5 py-10">
         <EmptyState
           icon={<Newspaper size={24} />}
-          title="Belum ada kabar yang dipublikasikan"
-          body="Informasi akan muncul setelah ditinjau dan disetujui untuk publikasi."
+          title="Belum ada kabar terbaru"
+          body="Kabar terbaru akan hadir di sini. Nantikan cerita berikutnya dari kami."
         />
       </Card>
       <div className="mt-4">
         <Notice tone="info">
-          Informasi resmi yang telah disimpan pada arsip publik dapat dilihat melalui halaman Dokumen Publik.
+          Sementara itu, dokumen resmi kami dapat Anda temukan di halaman Dokumen Publik.
         </Notice>
       </div>
     </div>

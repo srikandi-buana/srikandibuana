@@ -332,8 +332,8 @@ assert.ok(
 assert.ok(
   !publicPrograms.includes("@/data/operations") &&
   !publicNews.includes("@/data/content") &&
-  publicPrograms.includes("Belum ada program yang ditandai untuk publikasi") &&
-  publicNews.includes("Belum ada kabar yang dipublikasikan"),
+  publicPrograms.includes("Belum ada program yang tampil saat ini") &&
+  publicNews.includes("Belum ada kabar terbaru"),
   "Public programme and news pages must not display seeded sample content.",
 );
 

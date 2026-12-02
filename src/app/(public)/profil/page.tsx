@@ -93,7 +93,7 @@ export default async function ProfilPage() {
       {organization ? (
         <>
           <section id="identitas" className="scroll-mt-24"><Card className="mt-6">
-            <CardHeader title="Identitas kelembagaan" action={<Badge tone={organization.status === "active" ? "success" : "warning"}>{organization.status}</Badge>} />
+            <CardHeader title="Identitas organisasi" action={<Badge tone={organization.status === "active" ? "success" : "warning"}>{organization.status}</Badge>} />
             <dl className="divide-y divide-line">
               <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
                 <dt className="text-[11.5px] text-muted">Nama resmi</dt>

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Produk",
-  description: "Produk anggota dan kelompok usaha yang telah disetujui untuk publikasi.",
+  description: "Produk pilihan anggota dan kelompok usaha Srikandi Buana.",
 };
 
 interface PublicProduct {
@@ -103,8 +103,8 @@ export default async function ProdukPage({
           Produk anggota dan kelompok usaha.
         </h1>
         <p className="mt-3 text-[14px] leading-relaxed text-ink2">
-          Produk yang ditampilkan telah diaktifkan dan disetujui oleh pengurus. Informasi harga
-          pokok, persediaan internal, dan catatan usaha tidak ditampilkan pada halaman produk publik.
+          Produk yang tampil adalah pilihan terbaik yang sudah disiapkan pengurus kami. Harga
+          pokok, persediaan, dan catatan usaha tidak kami tampilkan di sini.
         </p>
       </div>
 
@@ -157,11 +157,11 @@ export default async function ProdukPage({
         <div className="mt-8">
           <Card className="px-5 py-10">
             {products.length ? (
-              <EmptyState title="Tidak ada produk pada kategori ini" body="Pilih kategori lain untuk melihat produk yang tersedia." />
+              <EmptyState title="Tidak ada produk pada kategori ini" body="Coba pilih kategori lain untuk melihat produknya." />
             ) : (
               <EmptyState
-                title="Belum ada produk publik"
-                body="Produk akan muncul setelah dicatat, diaktifkan, dan disetujui untuk publikasi oleh pengurus."
+                title="Belum ada produk yang tampil"
+                body="Produk pilihan anggota akan hadir di sini setelah siap dibagikan."
               />
             )}
           </Card>
@@ -170,8 +170,8 @@ export default async function ProdukPage({
 
       <div className="mt-10 max-w-3xl">
         <Notice tone="info" title="Cara memesan">
-          Konfirmasi ketersediaan, jumlah, dan pengiriman dilakukan melalui Sekretariat atau pengelola
-          usaha. Halaman ini belum menerima pembayaran otomatis.
+          Pemesanan dibantu langsung oleh Sekretariat atau pengelola usaha kami — mulai dari
+          ketersediaan hingga pengiriman. Halaman ini belum menerima pembayaran otomatis.
         </Notice>
       </div>
     </div>
