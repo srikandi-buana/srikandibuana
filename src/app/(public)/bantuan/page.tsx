@@ -33,7 +33,7 @@ export default async function BantuanPage() {
         <Card>
           <CardHeader title="Akses akun" subtitle="Diberikan setelah verifikasi dan penetapan penugasan." />
           <div className="space-y-3 px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-            <p>Gunakan surel dan kata sandi yang diberikan oleh pengurus. Akun hanya dapat masuk setelah status aktif dan verifikasi surel terpenuhi.</p>
+            <p>Gunakan email dan kata sandi yang diberikan oleh pengurus. Akun hanya dapat masuk setelah status aktif dan verifikasi email terpenuhi.</p>
             <p>Hak akses mengikuti peran serta lingkup penugasan. Tidak semua pengguna dapat membuka seluruh aplikasi atau data organisasi.</p>
           </div>
           <div className="px-5 py-3"><Link href="/masuk" className="sb-btn sb-btn-primary !py-2 text-[12.5px]">Masuk ke ruang kerja</Link></div>
@@ -89,7 +89,7 @@ export default async function BantuanPage() {
             <h2 className="font-display text-[16px] font-semibold text-ink">Cookie &amp; penyimpanan</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink2">
               Sesi masuk memakai cookie HttpOnly dengan masa berlaku terbatas dan dicabut ketika
-              pengguna keluar. Pengaturan situs disimpan pada basis data organisasi agar perubahan
+              pengguna keluar. Pengaturan situs disimpan pada database organisasi agar perubahan
               yang disahkan berlaku konsisten bagi pengunjung.
             </p>
           </div>
@@ -111,14 +111,14 @@ export default async function BantuanPage() {
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink2">
                 Seluruh halaman diuji otomatis untuk kontras WCAG AA dan ukuran target sentuh
                 minimal 24px. Navigasi dapat dipakai penuh dengan papan tunas; matikan animasi
-                melalui pengaturan “kurangi gerakan” peramban.
+                melalui pengaturan “kurangi gerakan” browser.
               </p>
             </div>
             <div id="pasang" className="pointer-events-none absolute -top-px h-px w-px scroll-mt-24" aria-hidden />
             <div className="mt-4 border-t border-line px-5 pt-4">
               <h2 className="font-display text-[16px] font-semibold text-ink">Pasang aplikasi</h2>
               <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink2">
-                Situs menyertakan manifest dan ikon PWA. Di peramban yang mendukung, pilih
+                Situs menyertakan manifest dan ikon PWA. Di browser yang mendukung, pilih
                 “Tambahkan ke layar utama” untuk membuka Srikandi Buana seperti aplikasi.
               </p>
             </div>

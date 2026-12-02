@@ -196,7 +196,7 @@ export default async function KasBankPage({
       {unavailable ? (
         <div className="mb-4">
           <Notice tone="warning" title="Register kas & bank belum dapat dimuat">
-            Koneksi ke basis data keuangan sedang tidak tersedia. Saldo dan daftar rekening disembunyikan sampai koneksi pulih.
+            Koneksi ke database keuangan sedang tidak tersedia. Saldo dan daftar rekening disembunyikan sampai koneksi pulih.
           </Notice>
         </div>
       ) : null}

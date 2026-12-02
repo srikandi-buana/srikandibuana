@@ -81,8 +81,8 @@ export function LoginPageContentEditor({ initialContent }: { initialContent: Log
           <TextField label="Judul kartu" value={content.cardTitle} onChange={(value) => patch("cardTitle", value)} maxLength={120} />
           <TextArea label="Pengantar formulir" value={content.cardDescription} onChange={(value) => patch("cardDescription", value)} maxLength={240} rows={3} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <TextField label="Label surel" value={content.emailLabel} onChange={(value) => patch("emailLabel", value)} maxLength={50} />
-            <TextField label="Placeholder surel" value={content.emailPlaceholder} onChange={(value) => patch("emailPlaceholder", value)} maxLength={100} />
+            <TextField label="Label email" value={content.emailLabel} onChange={(value) => patch("emailLabel", value)} maxLength={50} />
+            <TextField label="Placeholder email" value={content.emailPlaceholder} onChange={(value) => patch("emailPlaceholder", value)} maxLength={100} />
             <TextField label="Label kata sandi" value={content.passwordLabel} onChange={(value) => patch("passwordLabel", value)} maxLength={50} />
             <TextField label="Tombol masuk" value={content.loginButtonLabel} onChange={(value) => patch("loginButtonLabel", value)} maxLength={40} />
             <TextField label="Teks saat proses" value={content.loginPendingLabel} onChange={(value) => patch("loginPendingLabel", value)} maxLength={60} />

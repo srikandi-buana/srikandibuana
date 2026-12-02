@@ -65,7 +65,7 @@ export default async function VerifyLetter({ params }: { params: Promise<{ token
     <section className="mt-6">
       <h2 className="font-semibold">Cara memverifikasi keaslian dokumen</h2>
       <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-relaxed">
-        <li>Pastikan alamat situs di peramban Anda adalah domain resmi Srikandi Buana dengan jalur <code className="break-all">/verifikasi-surat/…</code>.</li>
+        <li>Pastikan alamat situs di browser Anda adalah domain resmi Srikandi Buana dengan jalur <code className="break-all">/verifikasi-surat/…</code>.</li>
         <li>Cocokkan nomor dokumen dan referensi register pada halaman ini dengan yang tercetak.</li>
         <li>Periksa nama penandatangan: Sekretaris (Penyusun) dan Ketua (Penanggung Jawab), beserta waktu penandatanganan.</li>
         <li>Status <strong>“Dokumen terverifikasi”</strong> berarti catatan pengesahan masih berlaku untuk revisi terkini.</li>

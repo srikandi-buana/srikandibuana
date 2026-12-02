@@ -451,7 +451,7 @@ export default async function ProgramPengurusPage({
         <Card className="mt-5 p-4">
           <EmptyState
             title="Belum ada program organisasi"
-            body="Program akan muncul setelah Bidang menyimpan program ke basis data organisasi. Tidak ada program contoh yang ditampilkan."
+            body="Program akan muncul setelah Bidang menyimpan program ke database organisasi. Tidak ada program contoh yang ditampilkan."
           />
         </Card>
       ) : null}
