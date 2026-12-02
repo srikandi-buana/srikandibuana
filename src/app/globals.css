@@ -457,8 +457,11 @@ body {
 
 /* ── Touch targets (WCAG 2.2 §2.5.8 AA · Apple/Material ≥24px) ────────────
    Inline text links are padded vertically instead of being resized, so the
-   typography stays identical while the hit area reaches 24px. */
-:where(a, button)[class*="text-"]:not([class*="sb-btn"]):not([class*="rounded"]):not([class*="h-"]):not([class*="w-"]) {
+   typography stays identical while the hit area reaches 24px. Links that lay
+   themselves out (flex/grid/block utilities) keep their own display — the
+   inline-block override used to hijack them and stack their labels over icons
+   (e.g. the mobile drawer rows "Beranda" and "Produk"). */
+:where(a, button)[class*="text-"]:not([class*="sb-btn"]):not([class*="rounded"]):not([class*="h-"]):not([class*="w-"]):not([class*="flex"]):not([class*="grid"]):not([class*="block"]):not([class*="hidden"]) {
   display: inline-block;
   padding-block: 0.34rem;
 }

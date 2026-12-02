@@ -74,7 +74,17 @@ export default async function KontakPage({
             <div className="px-5 py-4">
               <div className="text-[13px] font-semibold text-ink">{organization.legal_name}</div>
               {siteSettings.contact.address || organization.address ? (
-                <p className="mt-2 text-[12.5px] leading-relaxed text-ink2">{siteSettings.contact.address || organization.address}</p>
+                <>
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-ink2">{siteSettings.contact.address || organization.address}</p>
+                  <a
+                    className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700"
+                        href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(siteSettings.contact.address || organization.address || "")}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Buka di peta <MapPin size={12} />
+                  </a>
+                </>
               ) : (
                 <EmptyState title="Alamat belum dicatat" body="Alamat sekretariat belum tersedia saat ini." />
               )}
@@ -87,7 +97,9 @@ export default async function KontakPage({
               {siteSettings.contact.phone ? <p>{siteSettings.contact.phone}</p> : null}
               {siteSettings.contact.whatsapp ? <p><a className="font-semibold text-primary-700 hover:underline" href={`https://wa.me/${siteSettings.contact.whatsapp.replace(/[^0-9]/g, "")}`} target="_blank" rel="noreferrer">WhatsApp: {siteSettings.contact.whatsapp}</a></p> : null}
               {siteSettings.contact.officeHours ? <p>Jam layanan: {siteSettings.contact.officeHours}</p> : null}
-              {!siteSettings.contact.email && !siteSettings.contact.phone && !siteSettings.contact.whatsapp && !siteSettings.contact.officeHours ? <p className="text-muted">Kanal komunikasi resmi belum dipublikasikan.</p> : null}
+              {!siteSettings.contact.email && !siteSettings.contact.phone && !siteSettings.contact.whatsapp && !siteSettings.contact.officeHours ? (
+                <EmptyState title="Kanal komunikasi resmi belum dipublikasikan" body="Nomor dan kanal resmi belum tersedia saat ini. Sampaikan keperluan Anda melalui bagian Keperluan informasi di bawah ini." />
+              ) : null}
             </div>
           </Card>
           <Card>
