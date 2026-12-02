@@ -80,6 +80,20 @@
   --sb-shell: min(var(--sb-shell-max), 100% - var(--sb-gutter) * 2);
 }
 
+/* ---------- layar besar sampai 4K -----------------------------------------
+   Lebar kolom ikut bertumbuh agar isi memenuhi layar lebar tanpa berubah
+   menjadi pulau kecil di tengah; tipografi utama naik bertingkat lewat
+   utilitas 2xl/min-[3840px] pada judul. */
+@media (min-width: 1920px) {
+  :root { --sb-shell-max: 2048px; }
+}
+@media (min-width: 2560px) {
+  :root { --sb-shell-max: 2400px; }
+}
+@media (min-width: 3200px) {
+  :root { --sb-shell-max: 2880px; }
+}
+
 @theme inline {
   --color-primary: var(--sb-primary);
   --color-primary-950: var(--sb-primary-950);
@@ -460,7 +474,27 @@ body {
 
 
 /* public editorial helpers */
-.public-canvas { background: var(--sb-paper); }
+/* Kerangka tetap: kanvas tinggi layar penuh, header-footer selalu tampak, dan
+   area isi mengisi sisa layar — komposisi halaman pas dari laptop sampai 4K. */
+.public-canvas {
+  background: var(--sb-paper);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.public-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  overflow-y: auto;
+}
+/* Ruang vertikal halaman mengikuti tinggi layar: tetap ringkas di laptop,
+   melebar proporsional di layar tinggi — tanpa gulir maupun potongan. */
+.public-body > .sb-shell {
+  padding-block: clamp(1.75rem, 5.2vh, 4.5rem);
+}
 
 .batik-rule {
   height: 10px;

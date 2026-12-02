@@ -64,7 +64,7 @@ export default async function KomunitasPublikPage() {
         WHERE topic.organization_id = (SELECT org.id FROM v9.organizations AS org ORDER BY org.created_at LIMIT 1)
           AND topic.status = 'published'
         ORDER BY topic.created_at DESC
-        LIMIT 12
+        LIMIT 6
       `,
       sql`
         SELECT
@@ -154,7 +154,7 @@ export default async function KomunitasPublikPage() {
                 <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-ink2">{topic.body}</p>
                 {repliesByTopic.get(topic.id)?.length ? (
                   <div className="mt-3 space-y-2.5 border-l-2 border-rule pl-3.5">
-                    {repliesByTopic.get(topic.id)!.map((reply) => (
+                    {repliesByTopic.get(topic.id)!.slice(0, 3).map((reply) => (
                       <div key={reply.id}>
                         <p className="text-[11px] text-muted">
                           {reply.author_name} · {dateLabel(reply.created_at)}
@@ -162,6 +162,11 @@ export default async function KomunitasPublikPage() {
                         <p className="mt-0.5 whitespace-pre-line text-[12.5px] leading-relaxed text-ink2">{reply.body}</p>
                       </div>
                     ))}
+                    {repliesByTopic.get(topic.id)!.length > 3 ? (
+                      <p className="text-[11px] font-semibold text-muted">
+                        + {repliesByTopic.get(topic.id)!.length - 3} balasan lainnya
+                      </p>
+                    ) : null}
                   </div>
                 ) : null}
               </article>

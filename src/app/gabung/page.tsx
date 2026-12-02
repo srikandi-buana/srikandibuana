@@ -37,7 +37,7 @@ export default async function GabungPage() {
         aria-hidden
       />
 
-      <div className="relative mx-auto flex min-h-dvh w-full max-w-[1440px] flex-col px-4 py-4 sm:px-6 sm:py-6">
+      <div className="relative mx-auto flex min-h-dvh w-full max-w-[min(2200px,92vw)] flex-col px-4 py-4 sm:px-6 sm:py-6">
         <div className="flex shrink-0 items-center justify-between gap-3">
           <Link
             href="/"
@@ -63,13 +63,13 @@ export default async function GabungPage() {
           </Link>
         </div>
 
-        <div className="grid min-h-0 flex-1 items-center gap-8 py-6 lg:grid-cols-[1.05fr_minmax(400px,468px)] lg:gap-14">
+        <div className="grid min-h-0 flex-1 items-center gap-[clamp(1.5rem,3.5vh,2.75rem)] py-[clamp(1.25rem,3vh,2.5rem)] lg:grid-cols-[1.05fr_minmax(400px,468px)] lg:gap-[clamp(2.5rem,4vw,5rem)]">
           <div className="lg:col-start-1 lg:row-start-1">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#dff0e2] ring-1 ring-inset ring-white/20">
               <span className="h-1.5 w-1.5 rounded-full bg-[#7ddc93]" />
               Minat bergabung
             </span>
-            <h1 className="mt-5 font-display text-[32px] leading-[1.08] font-extrabold tracking-[-0.03em] text-white sm:text-[38px] xl:text-[44px]">
+            <h1 className="mt-5 font-display text-[32px] leading-[1.08] font-extrabold tracking-[-0.03em] text-white sm:text-[38px] xl:text-[44px] min-[2560px]:text-[56px] min-[3840px]:text-[64px]">
               Satu formulir, satu tindak lanjut yang jelas.
             </h1>
             <p className="mt-4 max-w-xl text-[13.5px] leading-relaxed text-[#cfe3d3]">
@@ -80,7 +80,7 @@ export default async function GabungPage() {
           </div>
 
           {/* kartu formulir putih — kanan bila layar lebar, setelah intro bila sempit */}
-          <div className="w-full max-w-[480px] justify-self-end lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="w-full max-w-[clamp(420px,34vw,560px)] justify-self-end lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <div className="rounded-[18px] border border-white/15 bg-white/[0.98] p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65)] backdrop-blur sm:p-6">
               <div className="sb-label mb-1.5">Pengajuan minat bergabung</div>
               <h2 className="font-display text-[21px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">

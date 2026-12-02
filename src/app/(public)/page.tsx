@@ -184,7 +184,7 @@ export default async function HomePage() {
         <div className="sb-shell">
           <ul className="grid grid-cols-2 divide-line sm:grid-cols-3 md:grid-cols-6 md:divide-x">
             {CAPABILITY_ITEMS.map(({ icon: Icon, label, subtitle }) => (
-              <li key={String(label)} className="flex flex-col items-center gap-2 px-3 py-6 text-center">
+              <li key={String(label)} className="flex flex-col items-center gap-2 px-3 py-[clamp(1.1rem,2.8vh,2rem)] text-center">
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--sb-primary-50)] text-primary-700">
                   <Icon size={20} strokeWidth={1.9} aria-hidden />
                 </span>
@@ -197,7 +197,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section hidden={!settings.home.capabilities} className="sb-shell py-16">
+      <section hidden={!settings.home.capabilities} className="sb-shell py-[clamp(2.25rem,6.2vh,5rem)]">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-700">Satu tempat untuk semua</div>
@@ -235,7 +235,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section hidden={!settings.home.fields} className="bg-[var(--sb-canvas)] py-16">
+      <section hidden={!settings.home.fields} className="bg-[var(--sb-canvas)] py-[clamp(2.25rem,6.2vh,5rem)]">
         <div className="sb-shell">
           <div className="mx-auto mb-9 max-w-2xl text-center">
             <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-primary-700 shadow-sm">
@@ -268,7 +268,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section hidden={!settings.home.activities || !settings.features.activities} className="bg-[var(--sb-primary-900)] py-14 text-white">
+      <section hidden={!settings.home.activities || !settings.features.activities} className="bg-[var(--sb-primary-900)] py-[clamp(2rem,5.6vh,4.5rem)] text-white">
         <div className="sb-shell">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -303,7 +303,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section hidden={!settings.home.products || !settings.features.productCatalogue} className="sb-shell py-14">
+      <section hidden={!settings.home.products || !settings.features.productCatalogue} className="sb-shell py-[clamp(2rem,5.6vh,4.5rem)]">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="sb-label mb-2">Produk pilihan</div>
@@ -335,7 +335,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section hidden={!settings.home.transparency} className="border-y border-line bg-[var(--sb-canvas)] py-12">
+      <section hidden={!settings.home.transparency} className="border-y border-line bg-[var(--sb-canvas)] py-[clamp(1.75rem,5vh,4rem)]">
         <div className="sb-shell grid gap-5 md:grid-cols-3">
           <div className="md:col-span-2">
             <div className="sb-label mb-2">Transparansi</div>
@@ -352,7 +352,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section hidden={!settings.home.join || !settings.features.membershipInterest} className="pb-10 pt-10 sm:pb-14">
+      <section hidden={!settings.home.join || !settings.features.membershipInterest} className="pb-[clamp(2rem,5.4vh,4.25rem)] pt-[clamp(2rem,5.4vh,4.25rem)]">
         <div className="sb-shell">
           <div className="relative isolate overflow-hidden rounded-[24px] ring-1 ring-inset ring-white/10">
             <div className="absolute inset-0 -z-10 bg-[linear-gradient(118deg,#062b17_0%,#0b3a20_38%,#0f4b29_64%,#146033_100%)]" aria-hidden />
