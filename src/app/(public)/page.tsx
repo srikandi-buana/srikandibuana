@@ -370,12 +370,12 @@ export default async function HomePage() {
                   </div>
                   <h2 className="max-w-[24ch] font-display text-[21px] leading-[1.15] text-white sm:text-[26px]">Mari bertumbuh dan berkarya bersama.</h2>
                   <p className="mt-1.5 max-w-xl text-[12.5px] leading-relaxed text-[#d6ead9]">
-                    Sampaikan minat bergabung Anda. Pengurus kami dengan senang hati akan menindaklanjuti dan mengabari Anda.
+                    Daftar akun gratis untuk mulai berdiskusi di komunitas dan mengenal kami lebih dekat — langsung aktif dalam satu langkah.
                   </p>
                 </div>
               </div>
               <Link href="/gabung" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f2d493] px-5 py-3 text-[13px] font-bold text-[#14351f] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition hover:bg-[#f8e3b4]">
-                Saya ingin bergabung <ArrowRight size={16} />
+                Daftar <ArrowRight size={16} />
               </Link>
             </div>
           </div>

@@ -110,6 +110,12 @@ export default async function MasukPage() {
             <p className="mt-3 border-t border-line pt-2.5 text-[10.5px] leading-snug text-muted2">
               {content.securityNote}
             </p>
+            <p className="mt-2 text-[11px] text-muted">
+              Belum punya akun?{" "}
+              <Link href="/gabung" className="font-semibold text-primary-700 underline">
+                Daftar
+              </Link>
+            </p>
           </div>
         </div>
 
