@@ -6,7 +6,7 @@ import { Card } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Informasi dasar keanggotaan, program, data, dan layanan Srikandi Buana.",
+  description: "Jawaban untuk pertanyaan yang sering diajukan tentang Srikandi Buana.",
 };
 
 const FAQ_ITEMS = [
@@ -16,19 +16,19 @@ const FAQ_ITEMS = [
   },
   {
     question: "Apakah anggota otomatis mendapat akun untuk masuk ke aplikasi?",
-    answer: "Tidak. Status keanggotaan dan akun login merupakan dua hal berbeda. Pemberian akses dilakukan setelah verifikasi dan penugasan yang sesuai.",
+    answer: "Tidak. Status keanggotaan dan akun untuk masuk adalah dua hal yang berbeda. Akses diberikan setelah verifikasi selesai dan tugas Anda di organisasi ditetapkan.",
   },
   {
     question: "Bagaimana cara melihat produk yang tersedia?",
-    answer: "Halaman produk hanya menampilkan produk yang sudah diaktifkan dan disetujui untuk publikasi. Harga, ketersediaan, dan cara pemesanan perlu dikonfirmasi melalui pengelola usaha.",
+    answer: "Halaman produk menampilkan produk pilihan anggota yang siap dibagikan. Untuk harga, ketersediaan, dan cara memesan, silakan hubungi pengelola usaha kami.",
   },
   {
     question: "Apakah pembayaran pesanan dapat dilakukan di website?",
-    answer: "Belum. Website belum menerima pembayaran otomatis. Pemesanan atau permintaan produk perlu dikonfirmasi oleh pengelola sebelum pembayaran dilakukan melalui instruksi resmi.",
+    answer: "Belum. Pembayaran di website belum tersedia. Setiap pesanan kami konfirmasi terlebih dahulu, lalu pembayaran dilakukan melalui cara resmi yang kami informasikan.",
   },
   {
     question: "Apakah ada iuran wajib anggota?",
-    answer: "Besaran dan ketentuan iuran belum ditetapkan melalui kebijakan organisasi yang tercatat. Website tidak menerbitkan tagihan atau tunggakan anggota.",
+    answer: "Besaran dan ketentuan iuran belum ditetapkan dalam kebijakan organisasi. Website ini tidak menerbitkan tagihan atau tunggakan anggota.",
   },
   {
     question: "Mengapa laporan dan kegiatan tertentu tidak terlihat di website?",

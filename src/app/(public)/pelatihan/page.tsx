@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Pelatihan",
-  description: "Jadwal pelatihan dan kelas keterampilan yang secara resmi dibuka oleh KWT Srikandi Buana.",
+  description: "Jadwal pelatihan dan kelas keterampilan dari KWT Srikandi Buana untuk Anda.",
 };
 
 interface PublicTrainingSession {
@@ -138,7 +138,7 @@ export default async function PelatihanPage() {
             Kelas yang dibuka untuk anggota.
           </h1>
           <p className="mt-2 text-[13.5px] text-muted">
-            Jadwal pelatihan resmi ditampilkan setelah layanan data dapat dihubungi.
+            Jadwal pelatihan belum dapat dimuat. Silakan muat ulang beberapa saat lagi.
           </p>
         </div>
         <PublicDataUnavailable resource="Jadwal pelatihan" retryHref="/pelatihan" />
@@ -155,8 +155,8 @@ export default async function PelatihanPage() {
         Kelas yang dibuka untuk anggota.
       </h1>
       <p className="mt-2 max-w-2xl text-[13.5px] text-muted">
-        Jadwal yang tercantum di halaman ini berasal dari sesi Pelatihan yang resmi dibuka oleh
-        pengelola bidang. Informasi peserta dan jadwal diperbarui dari register operasional.
+        Jadwal yang tampil di halaman ini adalah sesi pelatihan yang resmi kami buka.
+        Informasi peserta dan jadwal selalu diperbarui langsung dari kegiatan kami.
       </p>
 
       <div className="mt-8">
@@ -204,7 +204,7 @@ export default async function PelatihanPage() {
                       </div>
                       {percent !== null ? <Progress value={percent} /> : null}
                       <div className="mt-1 text-[10px] text-muted2">
-                        {remaining === null ? "Kapasitas belum dibatasi" : remaining > 0 ? `Sisa kapasitas ${remaining} peserta` : "Kapasitas terpenuhi · pendaftaran dapat masuk daftar tunggu"}
+                        {remaining === null ? "Kapasitas belum dibatasi" : remaining > 0 ? `Sisa kapasitas ${remaining} peserta` : "Kapasitas penuh · Anda bisa masuk daftar tunggu"}
                       </div>
                     </div>
                     <div className="mt-4 border-t border-line pt-3">
@@ -220,7 +220,7 @@ export default async function PelatihanPage() {
             <div className="px-5 py-10">
               <EmptyState
                 title="Belum ada pendaftaran yang dibuka"
-                body="Sesi akan muncul di sini setelah pengelola bidang membuka pendaftaran melalui aplikasi."
+                body="Sesi baru akan hadir di sini begitu pendaftarannya kami buka."
               />
             </div>
           )}
@@ -230,7 +230,7 @@ export default async function PelatihanPage() {
       <div className="mt-8">
         <Card>
           <CardHeader
-            title="Pelatihan yang telah terlaksana"
+            title="Pelatihan yang sudah berlangsung"
             subtitle={`${completedSessions.length} sesi selesai · data kehadiran tercatat`}
             action={<Badge tone="neutral">Riwayat</Badge>}
           />
@@ -257,7 +257,7 @@ export default async function PelatihanPage() {
             </div>
           ) : (
             <div className="px-5 py-9">
-              <EmptyState title="Belum ada riwayat pelatihan" body="Sesi yang sudah ditandai selesai akan tercantum di sini." />
+              <EmptyState title="Belum ada riwayat pelatihan" body="Pelatihan yang sudah selesai akan tercatat di sini." />
             </div>
           )}
         </Card>
@@ -265,9 +265,9 @@ export default async function PelatihanPage() {
 
       <div className="mt-5">
         <Notice tone="info" title="Informasi pendaftaran">
-          Pendaftaran pada halaman publik saat ini dilayani melalui Sekretariat. Petugas akan
-          mencatat peserta ke register setelah memeriksa kapasitas dan kelengkapan data. Angka
-          peserta yang ditampilkan bersumber dari daftar pendaftaran, bukan estimasi.
+          Untuk mendaftar, silakan hubungi Sekretariat kami. Petugas akan
+          mencatat peserta setelah memeriksa kapasitas dan kelengkapan data. Angka
+          peserta yang tampil adalah data sebenarnya, bukan estimasi.
         </Notice>
       </div>
     </div>

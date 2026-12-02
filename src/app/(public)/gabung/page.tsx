@@ -22,7 +22,7 @@ export default async function GabungPage() {
           <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-ink2">
             Formulir ini mencatat minat, bukan keanggotaan resmi. Isi dengan email Anda —
             tautan verifikasi langsung dikirim ke email tersebut. Bidang Organisasi &amp; Keanggotaan
-            meninjau pengajuan dan mengabari keputusan. Waktu tindak lanjut mengikuti antrean dan kelengkapan verifikasi.
+            meninjau pengajuan dan mengabari keputusan. Tindak lanjut mengikuti urutan pengajuan dan kelengkapan data Anda.
           </p>
 
           <div className="mt-6">

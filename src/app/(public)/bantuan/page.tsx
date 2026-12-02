@@ -97,8 +97,8 @@ export default async function BantuanPage() {
           <div className="mt-4 border-t border-line px-5 py-4">
             <h2 className="font-display text-[16px] font-semibold text-ink">Publikasi &amp; hak cipta</h2>
             <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink2">
-              Foto dan ilustrasi hanya dipublikasikan setelah izin penggunaan, kredit, dan
-              keterangan materi sesuai dicatat. Permintaan koreksi konten dapat diajukan melalui <Link href="/kontak?tujuan=informasi" className="font-semibold text-primary-700 hover:underline">permintaan informasi</Link>.
+              Foto dan ilustrasi kami bagikan setelah izin penggunaan dan pencantuman kreditnya
+              jelas. Permintaan koreksi konten dapat diajukan melalui <Link href="/kontak?tujuan=informasi" className="font-semibold text-primary-700 hover:underline">permintaan informasi</Link>.
             </p>
           </div>
         </Card>

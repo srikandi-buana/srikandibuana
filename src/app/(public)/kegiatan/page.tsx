@@ -202,7 +202,7 @@ export default async function KegiatanPage({
               <Badge tone="success">Selesai</Badge>
             </div>
           ))}
-          {loaded.data.past.length === 0 ? <p className="py-3 text-[12px] text-muted">Belum ada catatan kegiatan publik yang selesai.</p> : null}
+          {loaded.data.past.length === 0 ? <p className="py-3 text-[12px] text-muted">Belum ada catatan kegiatan yang selesai.</p> : null}
         </div>
       </section>
 

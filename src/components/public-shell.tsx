@@ -346,7 +346,7 @@ function SitePalette({ settings, onClose }: { settings: PublicSiteSettings; onCl
     ...settings.navigation.groups.filter((group) => group.enabled)
       .flatMap((group) => group.items.filter((item) => item.enabled && isSitePathEnabled(item.href, settings))
         .map((item) => ({ label: item.label, href: item.href, desc: item.desc || group.heading }))),
-    ...(settings.features.productCatalogue ? [{ label: "Produk", href: "/produk", desc: "Produk yang disetujui untuk publikasi" }] : []),
+    ...(settings.features.productCatalogue ? [{ label: "Produk", href: "/produk", desc: "Produk pilihan anggota kami" }] : []),
     ...(settings.navigation.showLogin ? [{ label: "Masuk ruang kerja", href: "/masuk", desc: "Akses pengelola dan anggota" }] : []),
     ...(settings.features.externalPortal ? [{ label: "Portal eksternal", href: "/portal", desc: "Akses mitra terbatas" }] : []),
   ], [settings]);

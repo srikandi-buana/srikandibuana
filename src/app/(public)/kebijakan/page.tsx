@@ -21,8 +21,8 @@ export default async function KebijakanPage() {
       <div className="sb-label mb-2">Informasi & ketentuan</div>
       <h1 className="font-display text-[34px] leading-tight font-semibold text-ink sm:text-[40px]">Kebijakan & privasi.</h1>
       <p className="mt-2 max-w-2xl text-[13.5px] leading-relaxed text-muted">
-        Ketentuan penggunaan, perlindungan data, keamanan, publikasi, serta informasi pengelolaan situs.
-        Dokumen yang ditampilkan berstatus terbit dan dapat diperbarui oleh pengelola organisasi.
+        Panduan penggunaan situs, perlindungan data, dan hal lain yang menjaga kenyamanan Anda — semuanya kami rangkum di sini.
+        Setiap dokumen yang tampil sudah resmi dan dapat diperbarui sewaktu-waktu.
       </p>
       {documents.length ? (
         <div className="mt-7 space-y-7">
@@ -51,7 +51,7 @@ export default async function KebijakanPage() {
         </div>
       ) : (
         <Card className="mt-7 p-6">
-          <EmptyState title="Belum ada kebijakan yang diterbitkan" body="Dokumen akan ditampilkan setelah ditinjau dan diterbitkan oleh pengelola situs." />
+          <EmptyState title="Belum ada kebijakan yang diterbitkan" body="Dokumen kebijakan akan hadir di sini setelah siap untuk Anda baca." />
         </Card>
       )}
       <p className="mt-7 text-[11px] text-muted">

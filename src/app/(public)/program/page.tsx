@@ -7,7 +7,7 @@ import { Card, EmptyState, Notice, PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Program",
-  description: "Informasi program organisasi Srikandi Buana yang telah disahkan untuk publikasi.",
+  description: "Program Srikandi Buana yang kami jalankan untuk kemajuan bersama.",
 };
 
 export default async function ProgramPage() {
@@ -17,21 +17,21 @@ export default async function ProgramPage() {
     <div className="sb-shell py-12">
       <PageHeader
         eyebrow="Program organisasi"
-        title="Program dan capaian"
-        description="Halaman ini hanya akan menampilkan program yang telah ditetapkan untuk publikasi. Nilai anggaran, target, realisasi, dan catatan internal tidak dibuka otomatis."
+        title="Program dan capaian kami"
+        description="Program yang tampil di sini adalah yang siap kami bagikan kepada Anda. Anggaran, target, dan catatan internal tetap kami jaga kerahasiaannya."
       />
 
       <Card className="mt-6 px-5 py-10">
         <EmptyState
           icon={<ClipboardList size={24} />}
-          title="Belum ada program yang ditandai untuk publikasi"
-          body="Data program tersimpan di aplikasi bidang dan belum dapat ditampilkan di halaman publik. Kolom persetujuan publikasi program. Karena itu daftar program internal tidak ditampilkan pada website publik."
+          title="Belum ada program yang tampil saat ini"
+          body="Program sedang kami siapkan untuk dibagikan. Nantikan kabar selanjutnya dari kami."
         />
       </Card>
 
       <div className="mt-4">
         <Notice tone="info" title="Transparansi program">
-          Laporan publik akan diterbitkan setelah organisasi menetapkan data, periode, indikator, dan batas informasi yang boleh dibagikan.
+          Laporan program akan kami terbitkan setelah datanya lengkap dan siap dibagikan kepada Anda.
         </Notice>
       </div>
 
