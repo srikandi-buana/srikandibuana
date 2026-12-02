@@ -124,7 +124,7 @@ const channelLabel: Record<string, string> = {
   internal: "Internal",
   whatsapp: "WhatsApp",
   mitra: "Mitra",
-  website: "Situs web",
+  website: "Website",
   pos: "POS",
 };
 
@@ -355,7 +355,7 @@ export async function FieldBusinessOrdersSection({
               </div>
               <div className="grid gap-2 sm:grid-cols-2">
                 <div><label htmlFor="customer-phone" className="mb-1 block text-[11px] font-semibold text-ink2">Telepon</label><input id="customer-phone" name="phone" maxLength={60} className="sb-input" /></div>
-                <div><label htmlFor="customer-email" className="mb-1 block text-[11px] font-semibold text-ink2">Surel</label><input id="customer-email" name="email" type="email" maxLength={254} className="sb-input" /></div>
+                <div><label htmlFor="customer-email" className="mb-1 block text-[11px] font-semibold text-ink2">Email</label><input id="customer-email" name="email" type="email" maxLength={254} className="sb-input" /></div>
               </div>
               <div><label htmlFor="customer-address" className="mb-1 block text-[11px] font-semibold text-ink2">Alamat</label><textarea id="customer-address" name="address" rows={2} maxLength={1000} className="sb-input !h-auto resize-y py-2" /></div>
               <div><label htmlFor="customer-notes" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><input id="customer-notes" name="notes" maxLength={3000} className="sb-input" /></div>

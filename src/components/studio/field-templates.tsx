@@ -1,16 +1,16 @@
 import { Card, CardHeader, Badge } from "@/components/ui";
 
 const TEMPLATES = [
-  { name: "Templat Aplikasi Bidang", modules: ["Dasbor", "Rencana", "Program", "Tugas", "Data Operasional", "Formulir", "Dokumen", "Anggaran", "Laporan"], status: "dipakai" },
-  { name: "Templat Sekretariat", modules: ["Surat", "Notulen", "Agenda", "Dokumen"], status: "dipakai" },
-  { name: "Templat Portal Anggota", modules: ["Profil", "Agenda", "Tugas", "Komunitas"], status: "dipakai" },
-  { name: "Templat POS", modules: ["Produk", "Kasir", "Riwayat", "Sinkronisasi"], status: "dipakai" },
+  { name: "Template Aplikasi Bidang", modules: ["Dashboard", "Rencana", "Program", "Tugas", "Data Operasional", "Formulir", "Dokumen", "Anggaran", "Laporan"], status: "dipakai" },
+  { name: "Template Sekretariat", modules: ["Surat", "Notulen", "Agenda", "Dokumen"], status: "dipakai" },
+  { name: "Template Portal Anggota", modules: ["Profil", "Agenda", "Tugas", "Komunitas"], status: "dipakai" },
+  { name: "Template POS", modules: ["Produk", "Kasir", "Riwayat", "Sinkronisasi"], status: "dipakai" },
 ];
 
 export function FieldTemplates() {
   return (
     <Card>
-      <CardHeader title="Templat aplikasi" subtitle="Komposisi modul default" />
+      <CardHeader title="Template aplikasi" subtitle="Komposisi modul default" />
       <div className="divide-y divide-line">
         {TEMPLATES.map((t) => (
           <div key={t.name} className="px-4 py-3">

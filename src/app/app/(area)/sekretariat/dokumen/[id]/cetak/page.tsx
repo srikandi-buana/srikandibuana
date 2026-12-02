@@ -144,7 +144,7 @@ export default async function SecretariatGeneratedDocumentPage({
   const notices: Record<string, string> = {
     endorsed: "Dokumen disahkan oleh akun pejabat berwenang. QR verifikasi disertakan pada hasil cetak.",
     "signed-compiler": "Tanda tangan Penyusun (Sekretaris) tercatat. Selanjutnya Ketua mengesahkan sebagai Penanggung Jawab.",
-    created: "Draf hasil generator berhasil dibuat dan disimpan pada Daftar Dokumen.",
+    created: "Draf hasil generator berhasil dibuat dan disimpan pada Register Dokumen.",
     revised: "Revisi isi tersimpan sebagai versi baru. Dokumen kembali ke status draf untuk pemeriksaan ulang.",
   };
 
@@ -185,9 +185,9 @@ export default async function SecretariatGeneratedDocumentPage({
       <div className="mb-4 grid gap-4 print:hidden sm:grid-cols-2">
         <Card><div className="space-y-2 p-4 text-sm">
           <h2 className="font-semibold">Lokasi hasil & akses aplikasi</h2>
-          <p><strong>Tersimpan:</strong> Daftar Dokumen Sekretariat · {document.reference_no} · revisi {document.revision_no}.</p>
+          <p><strong>Tersimpan:</strong> Register Dokumen Sekretariat · {document.reference_no} · revisi {document.revision_no}.</p>
           <p><strong>Akses:</strong> {document.visibility === "terbatas" ? "Akun organisasi yang sama dengan izin Sekretariat dan role Administrator Platform/Organisasi, Ketua, atau Sekretaris." : "Akun organisasi yang sama dengan izin baca Sekretariat. Bukan seluruh anggota atau mitra."}</p>
-          <p><strong>PDF:</strong> gunakan Cetak / Simpan PDF lalu pilih tujuan pada dialog peramban. Berkas PDF tidak otomatis tersimpan ke Cloudinary atau dikirim ke penerima.</p>
+          <p><strong>PDF:</strong> gunakan Cetak / Simpan PDF lalu pilih tujuan pada dialog browser. File PDF tidak otomatis tersimpan ke Cloudinary atau dikirim ke penerima.</p>
           {generated.source ? <p className="text-xs text-muted">Sumber operasional: {generated.source.reference ?? "Referensi internal"}</p> : null}
         </div></Card>
         <Card><div className="space-y-2 p-4 text-sm">
@@ -195,7 +195,7 @@ export default async function SecretariatGeneratedDocumentPage({
           <p className="whitespace-pre-wrap"><strong>Penerima yang dicatat:</strong> {generated.distribution?.recipients || "Belum tercatat pada revisi lama; buat revisi untuk melengkapi."}</p>
           <p><strong>Penanganan:</strong> {generated.distribution?.channel === "manual" ? "Penyerahan manual setelah pemeriksaan dan pengesahan." : "Pemeriksaan internal; belum untuk dikirim."}</p>
           {generated.distribution?.note ? <p className="whitespace-pre-wrap">{generated.distribution.note}</p> : null}
-          <p className="text-xs text-muted">Rencana bukan bukti pengiriman atau izin membuka aplikasi. Generator tidak mengirim surel/WhatsApp. Pengurus wajib memeriksa dasar penyerahan dan klasifikasi data sebelum menyerahkan salinan.</p>
+          <p className="text-xs text-muted">Rencana bukan bukti pengiriman atau izin membuka aplikasi. Generator tidak mengirim email/WhatsApp. Pengurus wajib memeriksa dasar penyerahan dan klasifikasi data sebelum menyerahkan salinan.</p>
         </div></Card>
       </div>
       {endorsementUnavailable ? <div className="mb-4 print:hidden"><Notice tone="danger" title="Pengesahan belum dapat diperiksa">Jangan menerbitkan salinan ini sebagai surat sah. Periksa migrasi 0045 dan koneksi verifikasi lalu muat ulang.</Notice></div> : null}
@@ -244,7 +244,7 @@ export default async function SecretariatGeneratedDocumentPage({
             </form> : !approverEntry ? <p className="mt-2 text-xs leading-relaxed text-muted">{compilerEntry ? "Tahap ini hanya dapat dilakukan oleh akun yang memegang peran Ketua." : "Menunggu tanda tangan Penyusun (Sekretaris) pada tahap 1."}</p> : null}
           </div>
 
-          {!activeSigningRoles.length ? <p className="text-sm font-semibold">Belum ada peran Ketua/Sekretaris pada akun Anda. Administrator tidak dapat menandatangani sebagai pejabat — atur akun pejabat melalui Struktur organisasi → Peran akun. Jika visibilitas publik, siapkan dahulu sebagai internal/terbatas; pengesahan generator tidak otomatis menerbitkan berkas di situs web.</p> : null}
+          {!activeSigningRoles.length ? <p className="text-sm font-semibold">Belum ada peran Ketua/Sekretaris pada akun Anda. Administrator tidak dapat menandatangani sebagai pejabat — atur akun pejabat melalui Struktur organisasi → Peran akun. Jika visibilitas publik, siapkan dahulu sebagai internal/terbatas; pengesahan generator tidak otomatis menerbitkan berkas di website.</p> : null}
         </div></Card>
       ) : null}
 

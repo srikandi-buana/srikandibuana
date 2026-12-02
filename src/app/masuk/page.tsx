@@ -47,7 +47,7 @@ export default async function MasukPage() {
               pasted on the photograph. */}
           <Link
             href="/"
-            aria-label="Srikandi Buana — kembali ke situs web"
+            aria-label="Srikandi Buana — kembali ke website"
             className="inline-flex items-center rounded-md transition hover:opacity-85"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -65,7 +65,7 @@ export default async function MasukPage() {
             href="/"
             className="shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold text-white/85 ring-1 ring-inset ring-white/25 transition hover:bg-white/10 hover:text-white"
           >
-            ← <span className="hidden sm:inline">{content.backLinkLabel} </span>Situs web
+            ← <span className="hidden sm:inline">{content.backLinkLabel} </span>Website
           </Link>
         </div>
 

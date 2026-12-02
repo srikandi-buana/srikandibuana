@@ -115,7 +115,7 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: PublicSiteSettings = {
 };
 
 export const SITE_FEATURE_LABELS: Record<SiteFeatureKey, { label: string; description: string }> = {
-  productCatalogue: { label: "Produk publik", description: "Halaman produk, tautan menu, dan pemesanan pada situs web. Tidak mematikan pengelolaan produk internal Bidang Usaha." },
+  productCatalogue: { label: "Produk publik", description: "Halaman produk, tautan menu, dan pemesanan pada website. Tidak mematikan pengelolaan produk internal Bidang Usaha." },
   programs: { label: "Program", description: "Halaman dan tautan program organisasi." },
   training: { label: "Pelatihan", description: "Halaman dan tautan informasi pelatihan." },
   activities: { label: "Kegiatan", description: "Agenda dan dokumentasi kegiatan yang dibuka untuk publik." },

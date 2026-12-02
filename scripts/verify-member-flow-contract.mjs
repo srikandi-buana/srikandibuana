@@ -62,7 +62,7 @@ for (const [label, path] of [
   ['bidang/pengajuan', 'src/app/app/(area)/bidang/[field]/[section]/page.tsx'],
 ]) {
   const source = read(path);
-  if (!source.includes('Surel terverifikasi') || !source.includes('belum diverifikasi')) fail(`layar ${label} wajib menampilkan status verifikasi email`);
+  if (!source.includes('Email terverifikasi') || !source.includes('belum diverifikasi')) fail(`layar ${label} wajib menampilkan status verifikasi email`);
   else ok(`layar ${label} menampilkan status verifikasi email`);
 }
 
@@ -103,10 +103,10 @@ else ok('aksi kirim ulang tautan verifikasi tersedia (satu klik, tanpa input)');
 const onboardingForms = read('src/components/member-onboarding-forms.tsx');
 if (onboardingForms.includes('name="email"') || onboardingForms.includes('type="email"')) fail('panel undangan tidak boleh memuat kolom email input');
 else ok('panel undangan portal tanpa kolom email input');
-if (!onboardingForms.includes('Kirim surel aktivasi') || !onboardingForms.includes('Kirim ulang tautan verifikasi')) fail('panel undangan wajib memuat tombol kirim undangan + kirim ulang verifikasi');
+if (!onboardingForms.includes('Kirim email aktivasi') || !onboardingForms.includes('Kirim ulang tautan verifikasi')) fail('panel undangan wajib memuat tombol kirim undangan + kirim ulang verifikasi');
 else ok('panel undangan: tombol kirim undangan + kirim ulang verifikasi');
 const aksesPage = read('src/app/app/(area)/sekretariat/anggota/akses/page.tsx');
-if (!aksesPage.includes('Surel belum tercatat') || !aksesPage.includes('/gabung')) fail('halaman akses wajib memuat status email tidak tercatat + arahan /gabung');
+if (!aksesPage.includes('Email belum tercatat') || !aksesPage.includes('/gabung')) fail('halaman akses wajib memuat status email tidak tercatat + arahan /gabung');
 else ok('halaman akses: status email tidak tercatat + arahan /gabung');
 if (!verifyPage.includes('UPDATE v9.people')) fail('halaman verifikasi wajib mempropagasi verifikasi ke people');
 else ok('halaman verifikasi mempropagasi verifikasi ke people');

@@ -63,9 +63,9 @@ const RESULT_LABEL: Record<string, string> = {
   "assignment-created": "Penugasan berhasil dicatat dan langsung aktif sesuai masa berlakunya.",
   "assignment-ended": "Penugasan diakhiri. Akses terkait otomatis tidak berlaku.",
   "officer-assigned": "Pengurus berhasil ditambahkan — penugasan langsung aktif mengikuti masa tugas SK.",
-  "officer-invited": "Surel aktivasi dikirim ke alamat yang dimasukkan. Setelah yang bersangkutan membuka tautan dan membuat kata sandi, jabatan aktif otomatis sesuai SK.",
-  "officer-email-failed": "Gagal: SMTP tidak mengonfirmasi penerimaan surel aktivasi. Undangan dinonaktifkan; ulangi penambahan setelah surel siap. Tidak ada klaim surel berhasil masuk.",
-  "officer-mail-unconfigured": "Gagal: surel otomatis belum dikonfigurasi pada lingkungan server. Tautan tidak dibuat — hubungi pengelola sistem.",
+  "officer-invited": "Email aktivasi dikirim ke alamat yang dimasukkan. Setelah yang bersangkutan membuka tautan dan membuat kata sandi, jabatan aktif otomatis sesuai SK.",
+  "officer-email-failed": "Gagal: SMTP tidak mengonfirmasi penerimaan email aktivasi. Undangan dinonaktifkan; ulangi penambahan setelah email siap. Tidak ada klaim email berhasil masuk.",
+  "officer-mail-unconfigured": "Gagal: email otomatis belum dikonfigurasi pada environment server. Tautan tidak dibuat — hubungi pengelola sistem.",
   "sk-required": "Gagal: nomor dan tanggal SK wajib dicatat — tanpa SK tercatat, penugasan tidak boleh diaktifkan (Matriks Bagian 1.4).",
   invalid: "Gagal: isian tidak valid. Periksa kembali formulir.",
   stale: "Gagal: data berubah atau sudah tidak tersedia. Muat ulang halaman.",
@@ -233,7 +233,7 @@ export default async function PenugasanPage({
         <Card>
           <CardHeader
             title="Tambah pengurus (ketua, sekretaris, dan lainnya)"
-            subtitle="Masukkan nama + surel + isian SK. Sudah berakun → penugasan langsung aktif; belum → surel aktivasi 48 jam dikirim dan jabatan aktif otomatis setelah yang bersangkutan membuat kata sandi."
+            subtitle="Masukkan nama + email + isian SK. Sudah berakun → penugasan langsung aktif; belum → email aktivasi 48 jam dikirim dan jabatan aktif otomatis setelah yang bersangkutan membuat kata sandi."
           />
           <form action={appointOfficer} className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
             <label className="block text-[11px] font-semibold text-ink2">
@@ -241,7 +241,7 @@ export default async function PenugasanPage({
               <input name="nama" required minLength={3} maxLength={160} className="sb-input mt-1 !h-9 text-[11px]" placeholder="Sesuai identitas" />
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
-              Surel (wajib)
+              Email (wajib)
               <input name="email" required type="email" maxLength={254} className="sb-input mt-1 !h-9 text-[11px]" placeholder="nama@email.com" />
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
@@ -390,7 +390,7 @@ export default async function PenugasanPage({
       <Notice tone="info" title="Aturan yang berlaku">
         Penugasan hanya dapat dicatat oleh Admin Organisasi/Ketua (organization:tasks:write) berdasarkan SK
         yang tercatat (Bagian 1.4). Akses otomatis mengikuti masa tugas; penugasan yang berakhir langsung
-        tidak memberi akses. Sistem tidak menganggap peran akun sebagai bukti jabatan.
+        tidak memberi akses. Sistem tidak menganggap role login sebagai bukti jabatan.
       </Notice>
     </div>
   );

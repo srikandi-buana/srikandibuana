@@ -7,7 +7,7 @@ import { DesignThemeEditor } from "@/components/studio/design-theme-editor";
 import { getDesignThemeHistory, getDesignThemeEditorSettings } from "@/lib/design-theme";
 import { requireRoles } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Pengelola Desain & Tema" };
+export const metadata: Metadata = { title: "Design & Theme Manager" };
 
 export default async function TemaStudio() {
   const identity = await requireRoles(["platform_admin", "organization_admin"]);
@@ -20,15 +20,15 @@ export default async function TemaStudio() {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Pengelola Desain & Tema"
+        eyebrow="Design & Theme Manager"
         title="Sistem desain organisasi"
-        description="Atur palet, preset, dan karakter komponen untuk seluruh situs web publik serta ruang kerja Srikandi Buana. Setiap perubahan divalidasi dan tercatat."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Pengelola Tema aktif</Badge><Badge tone="info">Kepadatan per aplikasi</Badge></div>}
+        description="Atur palet, preset, dan karakter komponen untuk seluruh website publik serta ruang kerja Srikandi Buana. Setiap perubahan divalidasi dan tercatat."
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Theme Manager aktif</Badge><Badge tone="info">Kepadatan per aplikasi</Badge></div>}
       />
       <Card>
         <CardHeader
           title="Pengelola identitas visual"
-          subtitle="Pengaturan organisasi berlaku pada tampilan publik dan seluruh dasbor setelah disimpan."
+          subtitle="Pengaturan organisasi berlaku pada tampilan publik dan seluruh dashboard setelah disimpan."
           action={<Palette size={16} className="text-muted2" />}
         />
         <div className="p-3 sm:p-4">

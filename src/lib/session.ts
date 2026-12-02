@@ -24,7 +24,7 @@ interface IdentityRow {
 }
 
 const ROLE_LABEL: Record<string, string> = {
-  super_admin: "Pengguna Super (Pendiri)",
+  super_admin: "Super User (Pendiri)",
   platform_admin: "Administrator Platform",
   organization_admin: "Administrator Organisasi",
   chair: "Ketua",

@@ -15,7 +15,7 @@ export function NotifikasiClient({ shortcuts, notifications, unavailable }: {
       description="Penugasan aktif untuk akun Anda. Status baca disimpan di server; membaca tidak menyelesaikan tugas." />
     <Notice tone="info" title="Cakupan notifikasi">
       Kotak ini menampilkan maksimal 100 tugas aktif yang dialokasikan kepada Anda dalam organisasi dan kewenangan saat ini.
-      Tugas selesai atau dibatalkan tidak ditampilkan. Notifikasi surel, push, dan peristiwa selain tugas tidak termasuk layanan ini.
+      Tugas selesai atau dibatalkan tidak ditampilkan. Notifikasi email, push, dan peristiwa selain tugas tidak termasuk layanan ini.
     </Notice>
     <Card className="mt-4">
       <CardHeader title="Kotak masuk tugas" subtitle="Diperbarui saat halaman dimuat ulang"

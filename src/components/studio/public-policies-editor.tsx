@@ -84,7 +84,7 @@ export function PublicPoliciesEditor({ initialSettings }: { initialSettings: Pub
           <div className="min-w-0">
             <h2 className="text-[13px] font-bold text-ink">Dokumen & kebijakan utama situs</h2>
             <p className="mt-1 max-w-3xl text-[10.5px] leading-relaxed text-muted">
-              Kelola legalitas, syarat penggunaan, privasi, kukis, keamanan, hak data, publikasi, pengaduan, penyangkalan, aksesibilitas, dan bantuan. Dokumen Draf atau Nonaktif tidak dapat dibuka pengunjung.
+              Kelola legalitas, syarat penggunaan, privasi, cookie, keamanan, hak data, publikasi, pengaduan, penyangkalan, aksesibilitas, dan bantuan. Dokumen Draf atau Nonaktif tidak dapat dibuka pengunjung.
             </p>
           </div>
           <button type="button" onClick={addDocument} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-dashed border-primary-400 px-3 py-2 text-[11px] font-semibold text-primary-800">

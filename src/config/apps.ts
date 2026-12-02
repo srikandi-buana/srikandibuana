@@ -155,7 +155,7 @@ export const APPS: AppDef[] = [
     short: "Studio",
     href: "/studio",
     audience: "Pengelola platform",
-    description: "Situs web, aplikasi, formulir, dasbor, alur, dan rilis.",
+    description: "Website, aplikasi, formulir, dashboard, alur, dan rilis.",
     icon: "sliders",
     group: "pendukung",
   },
@@ -165,7 +165,7 @@ export const APPS: AppDef[] = [
     short: "Portal Eksternal",
     href: "/portal",
     audience: "Pemerintah, NGO, mitra",
-    description: "Portal kolaborasi eksternal. Akses kumpulan data menunggu registri izin berbagi data dan persetujuan.",
+    description: "Portal kolaborasi eksternal. Akses dataset menunggu registry grant berbagi data dan persetujuan.",
     icon: "globe",
     group: "pendukung",
     comingSoon: true,
@@ -191,7 +191,7 @@ export const FIELD_NAV_GROUPS = [
 export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota", { label: string; href: string; icon?: string }[]> = {
   // Menu mengikuti Blueprint §9.2 (12 menu) — urutan sama dengan dokumen.
   pengurus: [
-    { label: "Dasbor Pengurus", href: "/app/pengurus" },
+    { label: "Dashboard Pengurus", href: "/app/pengurus" },
     { label: "Struktur & Kepengurusan", href: "/app/pengurus/struktur" },
     { label: "Penugasan Peran (SK)", href: "/app/pengurus/penugasan" },
     { label: "Anggota & Keanggotaan", href: "/app/pengurus/anggota" },
@@ -207,7 +207,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
   ],
   // Menu mengikuti Blueprint §9.3 (14 menu).
   sekretariat: [
-    { label: "Dasbor Sekretariat", href: "/app/sekretariat" },
+    { label: "Dashboard Sekretariat", href: "/app/sekretariat" },
     { label: "Buku Induk Anggota", href: "/app/sekretariat/anggota" },
     { label: "Pendaftaran & Verifikasi", href: "/app/sekretariat/verifikasi" },
     { label: "Struktur & SK", href: "/app/sekretariat/sk" },
@@ -218,7 +218,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Notulen", href: "/app/sekretariat/notulen" },
     { label: "Agenda Kegiatan", href: "/app/sekretariat/agenda" },
     { label: "Arsip Dokumen", href: "/app/sekretariat/dokumen" },
-    { label: "Templat Surat & Dokumen", href: "/app/sekretariat/template" },
+    { label: "Template Surat & Dokumen", href: "/app/sekretariat/template" },
     { label: "Laporan Sekretariat", href: "/app/sekretariat/laporan" },
   ],
   keuangan: [

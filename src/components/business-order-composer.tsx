@@ -104,7 +104,7 @@ export function BusinessOrderComposer({
               <option value="internal">Internal / langsung</option>
               <option value="whatsapp">WhatsApp</option>
               <option value="mitra">Mitra</option>
-              <option value="website">Situs web</option>
+              <option value="website">Website</option>
             </select>
           )}
         </div>

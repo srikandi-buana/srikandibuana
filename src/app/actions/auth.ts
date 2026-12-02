@@ -296,7 +296,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
       error instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error.name)
         ? error.name
         : "UnknownError";
-    console.error("[auth] Masuk service failed", errorType);
+    console.error("[auth] Login service failed", errorType);
     return { error: "Layanan masuk sedang tidak tersedia. Silakan coba kembali." };
   }
 

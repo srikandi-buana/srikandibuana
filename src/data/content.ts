@@ -1,4 +1,4 @@
-/** Public content: news, agenda, gallery, Tanya Jawab, studio pages. */
+/** Public content: news, agenda, gallery, FAQ, studio pages. */
 
 import type { NewsPost, StudioPage } from "./types";
 
@@ -97,7 +97,7 @@ export const FAQS = [
   },
   {
     q: "Apakah keanggotaan otomatis mendapatkan akun aplikasi?",
-    a: "Tidak. Pencatatan keanggotaan dan pembuatan akun masuk adalah dua proses berbeda. Akun portal diberikan setelah keanggotaan disetujui dan data diverifikasi.",
+    a: "Tidak. Pencatatan keanggotaan dan pembuatan akun login adalah dua proses berbeda. Akun portal diberikan setelah keanggotaan disetujui dan data diverifikasi.",
   },
   {
     q: "Bagaimana cara membeli produk anggota?",
@@ -109,7 +109,7 @@ export const FAQS = [
   },
   {
     q: "Bagaimana menjadi mitra organisasi?",
-    a: "Ajukan kemitraan melalui halaman Kemitraan. Setiap kerja sama dicatat pada basis data mitra dengan milestone dan dokumen perjanjian.",
+    a: "Ajukan kemitraan melalui halaman Kemitraan. Setiap kerja sama dicatat pada database mitra dengan milestone dan dokumen perjanjian.",
   },
   {
     q: "Apakah data anggota dijual atau dibagikan?",

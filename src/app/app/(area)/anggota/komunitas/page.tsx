@@ -81,7 +81,7 @@ const statusTone: Record<ContentStatus, "neutral" | "success" | "warning" | "dan
 };
 
 const reasonLabel: Record<string, string> = {
-  spam: "Sampah / iklan",
+  spam: "Spam / iklan",
   harassment: "Pelecehan / ujaran merendahkan",
   personal_data: "Membuka data pribadi",
   misinformation: "Informasi menyesatkan",
@@ -153,7 +153,7 @@ function ReportForm({ targetType, targetId }: { targetType: "topic" | "reply"; t
         <div>
           <label className="mb-1 block font-semibold text-muted">Alasan laporan</label>
           <select name="reason" required defaultValue="other" className="sb-input !h-9 text-[10.5px]">
-            <option value="spam">Sampah / iklan</option>
+            <option value="spam">Spam / iklan</option>
             <option value="harassment">Pelecehan / ujaran merendahkan</option>
             <option value="personal_data">Membuka data pribadi</option>
             <option value="misinformation">Informasi menyesatkan</option>
@@ -543,7 +543,7 @@ export default async function KomunitasPage({
                     {["pending","rejected"].includes(topic.status) ? (
                       <div className="flex flex-wrap gap-2">
                         <details className="min-w-[240px] flex-1">
-                          <summary className="sb-btn sb-btn-outline !h-8 cursor-pointer !px-3 text-[10px]">{topic.status === "rejected" ? "Perbaiki & ajukan ulang" : "Ubah draf topik"}</summary>
+                          <summary className="sb-btn sb-btn-outline !h-8 cursor-pointer !px-3 text-[10px]">{topic.status === "rejected" ? "Perbaiki & ajukan ulang" : "Edit draf topik"}</summary>
                           <form action={updateOwnCommunityTopic} className="mt-2 space-y-2 rounded-lg border border-line bg-paper p-3">
                             <input type="hidden" name="topic_id" value={topic.id} />
                             <label className="block text-[10px] font-semibold text-muted">Judul</label>
@@ -585,7 +585,7 @@ export default async function KomunitasPage({
                               <div className="mt-2 flex flex-wrap items-start gap-2">
                                 <span className="pt-1 text-[10px] text-warning">{reply.status === "rejected" ? "Perlu diperbaiki" : "Menunggu moderasi"}</span>
                                 <details className="min-w-[220px] flex-1">
-                                  <summary className="sb-btn sb-btn-outline !h-7 cursor-pointer !px-2.5 text-[10px]">{reply.status === "rejected" ? "Perbaiki & ajukan ulang" : "Ubah draf balasan"}</summary>
+                                  <summary className="sb-btn sb-btn-outline !h-7 cursor-pointer !px-2.5 text-[10px]">{reply.status === "rejected" ? "Perbaiki & ajukan ulang" : "Edit draf balasan"}</summary>
                                   <form action={updateOwnCommunityReply} className="mt-2 space-y-2 rounded-lg border border-line bg-paper p-3">
                                     <input type="hidden" name="reply_id" value={reply.id} />
                                     <textarea name="body" required minLength={2} maxLength={2500} rows={3} defaultValue={reply.body} className="sb-input !h-auto min-h-[70px] resize-y py-2 text-[10.5px]" />

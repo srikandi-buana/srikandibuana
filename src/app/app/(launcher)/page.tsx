@@ -330,7 +330,7 @@ export default async function AppHome() {
     ? "/app/bidang/" + fieldScope + "/program"
     : "/app/pengurus/program";
 
-  // Dasbor 9.12: angka ringkas TANPA metadata dekoratif dihapus; ringkasan
+  // Dashboard 9.12: angka ringkas TANPA metadata dekoratif dihapus; ringkasan
   // angka kini tampil pada DashboardAudience dengan sumber/definisi/izin.
   const dashSpec = dashboardFor(identity.roleKey);
   const audienceWidgets = await fetchAudienceWidgets(identity, dashSpec);
@@ -357,7 +357,7 @@ export default async function AppHome() {
         ]}
       />
 
-      {!launcherLayout.available ? <div className="mb-4"><Notice tone="warning" title="Susunan bawaan dipakai sementara">Pengaturan tata letak belum dapat dimuat. Ini tidak mengubah hak akses; sumber data tiap kartu tetap diperiksa secara terpisah.</Notice></div> : null}
+      {!launcherLayout.available ? <div className="mb-4"><Notice tone="warning" title="Susunan bawaan dipakai sementara">Pengaturan layout belum dapat dimuat. Ini tidak mengubah hak akses; sumber data tiap widget tetap diperiksa secara terpisah.</Notice></div> : null}
 
       <DashboardAudience spec={dashSpec} widgets={audienceWidgets} scopeNote={dashSpec.scopeNote} />
 
