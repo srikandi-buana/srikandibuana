@@ -88,7 +88,7 @@ export default async function ProfilPage() {
         </div>
       </section>
       {loaded.unavailable ? <div className="mt-6"><PublicDataUnavailable resource="Profil organisasi" retryHref="/profil" /></div> : null}
-      {organization ? <nav aria-label="Jelajahi profil organisasi" className="mt-5 flex flex-wrap gap-2">{[["identitas", "Identitas"], ["arah-gerak", "Visi & misi"], ["bidang", "Bidang kegiatan"]].filter(([id]) => id !== "arah-gerak" || profileContent.vision || profileContent.missions.some(m=>m.trim())).map(([id,label])=><a key={id} href={`#${id}`} className="sb-btn sb-btn-outline min-h-11">{label}</a>)}</nav> : null}
+      {organization ? <nav aria-label="Jelajahi profil organisasi" className="mt-5 flex flex-wrap gap-2">{[["identitas", "Identitas"], ["arah-gerak", "Visi & misi"], ["bidang", "Bidang kegiatan"], ["sejarah", "Sejarah"], ["struktur", "Struktur"], ["keanggotaan", "Keanggotaan"]].filter(([id]) => id !== "arah-gerak" || profileContent.vision || profileContent.missions.some(m=>m.trim())).map(([id,label])=><a key={id} href={`#${id}`} className="sb-btn sb-btn-outline min-h-11">{label}</a>)}</nav> : null}
 
       {organization ? (
         <>
@@ -151,13 +151,27 @@ export default async function ProfilPage() {
           </section>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <Notice tone="info" title="Sejarah organisasi">
+            <div id="sejarah" className="scroll-mt-24"><Notice tone="info" title="Sejarah organisasi">
               Cerita perjalanan kami akan segera hadir di sini, lengkap dengan tonggak kegiatan yang kami lewati bersama.
-            </Notice>
-            <Notice tone="warning" title="Struktur pengurus">
+            </Notice></div>
+            <div id="struktur" className="scroll-mt-24"><Notice tone="warning" title="Struktur pengurus">
               Susunan pengurus akan tampil di sini setelah resmi ditetapkan dan disetujui untuk dipublikasikan.
-            </Notice>
+            </Notice></div>
           </div>
+
+          <section id="keanggotaan" className="mt-8 scroll-mt-24">
+            <Card>
+              <CardHeader title="Keanggotaan organisasi" subtitle="Bagaimana kami mencatat dan menjaga keanggotaan." />
+              <div className="space-y-3 px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
+                <p>Keanggotaan resmi dicatat oleh pengurus organisasi dan ditetapkan setelah melalui verifikasi. Membuat akun di situs ini adalah langkah untuk berdiskusi, mengikuti kabar, dan memesan produk — bukan keanggotaan organisasi.</p>
+                <p>Besaran dan ketentuan iuran belum ditetapkan dalam kebijakan organisasi. Proses dan persyaratan keanggotaan dapat Anda tanyakan langsung kepada Sekretariat.</p>
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Link href="/kontak?tujuan=informasi" className="sb-btn sb-btn-outline min-h-11">Tanyakan proses keanggotaan</Link>
+                  {siteSettings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary min-h-11">Daftar akun</Link> : null}
+                </div>
+              </div>
+            </Card>
+          </section>
         </>
       ) : !loaded.unavailable ? (
         <div className="mt-6">
