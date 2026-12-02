@@ -114,8 +114,8 @@ export default async function DokumenPage({
         Dokumen publik.
       </h1>
       <p className="mt-2 max-w-2xl text-[13.5px] text-muted">
-        Hanya dokumen dengan klasifikasi publik, berkas terlampir, dan status final yang tersedia
-        untuk diunduh. Dokumen internal dan terbatas tidak ditampilkan.
+        Hanya dokumen resmi yang sudah final dan memang dibuka untuk umum yang tersedia
+        untuk diunduh. Dokumen internal dan terbatas tidak kami tampilkan.
       </p>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -179,7 +179,7 @@ export default async function DokumenPage({
           <div className="px-5 py-12">
             <EmptyState
               title="Belum ada dokumen publik"
-              body="Dokumen akan tampil setelah Sekretariat mengunggah berkas, menetapkan klasifikasi publik, dan memfinalkannya."
+              body="Dokumen akan tampil setelah Sekretariat meresmikannya untuk umum."
             />
           </div>
         )}
@@ -191,7 +191,7 @@ export default async function DokumenPage({
           <Link href="/kontak?tujuan=informasi" className="font-semibold underline">
             halaman kontak
           </Link>
-          . Permintaan akan ditinjau sesuai klasifikasi akses dan persetujuan organisasi.
+          . Permintaan Anda akan ditinjau oleh pengurus sesuai aturan organisasi.
         </Notice>
       </div>
     </div>

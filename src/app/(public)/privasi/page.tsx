@@ -50,14 +50,14 @@ export default function PrivasiPage() {
           <Card>
             <CardHeader title="5. Masa simpan dan permintaan perubahan" />
             <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-              Jadwal retensi/penghapusan khusus untuk pengajuan minat belum dipublikasikan sebagai kebijakan organisasi. Karena itu halaman ini tidak menjanjikan masa simpan tertentu. Untuk permintaan koreksi atau penarikan minat, pemohon dapat menghubungi Sekretariat melalui kanal organisasi yang telah disahkan; kanal kontak resmi belum tercatat pada registry publik saat ini.
+              Aturan masa simpan dan penghapusan data untuk pengajuan minat belum ditetapkan sebagai kebijakan organisasi. Karena itu halaman ini tidak menjanjikan masa simpan tertentu. Untuk permintaan koreksi atau penarikan minat, pemohon dapat menghubungi Sekretariat melalui kanal organisasi yang telah disahkan; kanal kontak resmi belum tercatat pada catatan resmi organisasi saat ini.
             </div>
           </Card>
 
           <Card>
             <CardHeader title="6. Pembagian data" />
             <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-              Data pengajuan tidak menjadi informasi publik dan tidak ditampilkan pada website. Penggunaan untuk keperluan lain di luar proses minat dan verifikasi keanggotaan memerlukan dasar serta persetujuan yang sesuai. Rincian perjanjian pengolahan data dengan penyedia layanan teknis belum dipublikasikan pada halaman ini.
+              Data pengajuan tidak menjadi informasi publik dan tidak ditampilkan pada website. Penggunaan untuk keperluan lain di luar proses minat dan verifikasi keanggotaan perlu dasar serta persetujuan yang jelas. Rincian kerja sama pengelolaan data dengan penyedia layanan teknis belum kami umumkan di halaman ini.
             </div>
           </Card>
         </div>
@@ -73,11 +73,11 @@ export default function PrivasiPage() {
               <li>Data kontak dipakai untuk verifikasi dan tindak lanjut.</li>
               <li>Persetujuan dan versinya dicatat bersama pengajuan.</li>
               <li>Data tidak ditampilkan pada halaman publik.</li>
-              <li>Jadwal retensi khusus belum ditetapkan.</li>
+              <li>Aturan masa simpan data belum ditetapkan.</li>
             </ul>
           </Card>
           <Notice tone="warning" title="Batas kebijakan">
-            Penjelasan ini menggambarkan perilaku formulir yang berjalan. Organisasi masih perlu menetapkan jadwal retensi, mekanisme permintaan subjek data, dan tata kelola pemrosesan data secara lebih terperinci.
+            Penjelasan ini menggambarkan perilaku formulir yang berjalan. Organisasi masih perlu menetapkan aturan masa simpan data, cara Anda meminta perubahan atau penghapusan data, dan aturan pengelolaan data secara lebih terperinci.
           </Notice>
           <div className="flex flex-wrap gap-2">
             <Link href="/gabung" className="sb-btn sb-btn-outline">Kembali ke formulir</Link>

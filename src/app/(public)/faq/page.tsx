@@ -32,7 +32,7 @@ const FAQ_ITEMS = [
   },
   {
     question: "Mengapa laporan dan kegiatan tertentu tidak terlihat di website?",
-    answer: "Data internal tidak otomatis menjadi data publik. Dokumen, kegiatan, foto, informasi anggota, dan kemitraan hanya dapat ditampilkan setelah klasifikasi akses dan persetujuan publikasinya sesuai.",
+    answer: "Tidak semua hal layak dibuka untuk umum. Dokumen, kegiatan, foto, informasi anggota, dan kemitraan hanya kami tampilkan setelah melalui persetujuan dan aturan publikasi organisasi.",
   },
 ];
 

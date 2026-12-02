@@ -76,7 +76,7 @@ export default async function KontakPage({
               {siteSettings.contact.address || organization.address ? (
                 <p className="mt-2 text-[12.5px] leading-relaxed text-ink2">{siteSettings.contact.address || organization.address}</p>
               ) : (
-                <EmptyState title="Alamat belum dicatat" body="Alamat sekretariat belum tersedia pada registry organisasi." />
+                <EmptyState title="Alamat belum dicatat" body="Alamat sekretariat belum tersedia saat ini." />
               )}
             </div>
           </Card>
@@ -104,14 +104,14 @@ export default async function KontakPage({
               </div>
               <div className="border-t border-line pt-3">
                 <div className="font-semibold text-ink">Dokumen</div>
-                <p className="mt-1 text-muted">Dokumen yang sudah final dan diklasifikasikan publik tersedia pada arsip publik.</p>
+                <p className="mt-1 text-muted">Dokumen resmi yang sudah final tersedia untuk Anda di arsip publik.</p>
                 {siteSettings.features.documents ? <Link href="/dokumen" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700">Dokumen publik <FileText size={12} /></Link> : null}
               </div>
             </div>
           </Card>
         </div>
       ) : (
-        <div className="mt-6"><EmptyState title="Informasi organisasi belum tersedia" body="Tidak ditemukan organisasi aktif pada registry publik." /></div>
+        <div className="mt-6"><EmptyState title="Informasi organisasi belum tersedia" body="Data organisasi belum dapat dimuat saat ini." /></div>
       )}
 
       <div className="mt-5">

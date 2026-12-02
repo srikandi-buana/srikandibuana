@@ -11,9 +11,9 @@ export function PublicDataUnavailable({
   return (
     <section className="mt-7" aria-live="polite">
       <Card className="p-4 sm:p-5">
-        <Notice tone="warning" title={`${resource} sementara tidak dapat dimuat`}>
-          Sambungan ke layanan data sedang terganggu. Informasi belum dapat ditampilkan.
-          Silakan coba muat ulang beberapa saat lagi.
+        <Notice tone="warning" title={`${resource} belum dapat dimuat`}>
+          Koneksi sedang bermasalah, jadi informasi belum bisa ditampilkan.
+          Silakan muat ulang beberapa saat lagi.
         </Notice>
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <a href={retryHref} className="sb-btn sb-btn-outline">Coba muat ulang</a>

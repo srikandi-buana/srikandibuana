@@ -96,7 +96,7 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: PublicSiteSettings = {
   hero: {
     variant: "cinematic", imageUrl: "/images/hero-pemanen.jpg", imageAssetId: "", imageAlt: "Aktivitas pertanian dan kebersamaan anggota Srikandi Buana", imagePositionX: 62, imagePositionY: 42,
     eyebrow: "Kelompok Wanita Tani", title: ORG.shortName, subtitle: "Bersama, Berkarya, Berdaya",
-    description: "Ruang kerja bersama untuk mengelola organisasi, memperkuat kegiatan pertanian, dan mengembangkan kapasitas anggota secara bertahap.",
+    description: "Tempat kami berkarya bersama: mengelola organisasi, memperkuat pertanian, dan membantu setiap anggota tumbuh lebih mandiri.",
     primaryLabel: "Minat bergabung", primaryHref: "/gabung", secondaryLabel: "Lihat profil", secondaryHref: "/profil",
   },
   contact: { email: "", phone: "", whatsapp: "", address: "", officeHours: "" },
