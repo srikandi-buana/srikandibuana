@@ -21,7 +21,7 @@ export async function inviteMemberPortal(_previous: MemberInvitationState, form:
   const membershipId = String(form.get('membership_id') ?? '');
   if (!uuid.test(membershipId)) return { ok: false, message: 'Permintaan undangan tidak valid.' };
   try { memberMailConfiguration(); }
-  catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada environment server.' }; }
+  catch { return { ok: false, message: 'Surel otomatis belum dikonfigurasi. Periksa akun pengirim, kata sandi aplikasi (App Password), dan MEMBER_ACTIVATION_ORIGIN pada lingkungan server.' }; }
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   try {
@@ -55,7 +55,7 @@ export async function inviteMemberPortal(_previous: MemberInvitationState, form:
       ) SELECT invitation.id, invitation.email FROM invitation JOIN audit ON true
     `;
     const rows = rowsFromResult<{ id: string; email: string }>(result);
-    if (!rows.length) return { ok: false, message: 'Undangan tidak dibuat. Syaratnya: keanggotaan aktif, email pendaftaran sudah diverifikasi pemiliknya, dan akun belum ada. Jika email belum diverifikasi, kirim ulang tautan verifikasi; jika belum tercatat, arahkan anggota ke formulir pendaftaran.' };
+    if (!rows.length) return { ok: false, message: 'Undangan tidak dibuat. Syaratnya: keanggotaan aktif, surel pendaftaran sudah diverifikasi pemiliknya, dan akun belum ada. Jika surel belum diverifikasi, kirim ulang tautan verifikasi; jika belum tercatat, arahkan anggota ke formulir pendaftaran.' };
     const accepted = await sendMemberActivationEmail(rows[0].email, token);
     if (!accepted) {
       await sql`
@@ -69,7 +69,7 @@ export async function inviteMemberPortal(_previous: MemberInvitationState, form:
             jsonb_build_object('smtp_accepted',false) FROM revoked RETURNING id
         ) SELECT id FROM audit
       `;
-      return { ok: false, message: 'SMTP tidak mengonfirmasi penerimaan email. Undangan baru dinonaktifkan. Periksa App Password/koneksi, lalu kirim ulang; tidak ada klaim email berhasil masuk.' };
+      return { ok: false, message: 'SMTP tidak mengonfirmasi penerimaan surel. Undangan baru dinonaktifkan. Periksa kata sandi aplikasi (App Password)/koneksi, lalu kirim ulang; tidak ada klaim surel berhasil masuk.' };
     }
     const recorded = await sql`
       WITH delivered AS (
@@ -83,11 +83,11 @@ export async function inviteMemberPortal(_previous: MemberInvitationState, form:
           jsonb_build_object('smtp_accepted',true) FROM delivered RETURNING id
       ) SELECT id FROM audit
     `;
-    if (!rowsFromResult(recorded).length) return { ok: false, message: 'Email sempat diterima SMTP tetapi undangan sudah berubah/tidak aktif. Kirim ulang undangan; jangan gunakan link lama.' };
-    return { ok: true, message: 'Server email menerima pesan aktivasi untuk dikirim ke alamat pendaftaran anggota yang terverifikasi. Minta anggota memeriksa Inbox/Spam. Ini belum membuktikan pesan masuk kotak penerima. Link berlaku 48 jam, sekali pakai; pemilik email membuat kata sandi sendiri.' };
+    if (!rowsFromResult(recorded).length) return { ok: false, message: 'Surel sempat diterima SMTP tetapi undangan sudah berubah/tidak aktif. Kirim ulang undangan; jangan gunakan tautan lama.' };
+    return { ok: true, message: 'Server surel menerima pesan aktivasi untuk dikirim ke alamat pendaftaran anggota yang terverifikasi. Minta anggota memeriksa kotak masuk/surel sampah. Ini belum membuktikan pesan masuk kotak penerima. Tautan berlaku 48 jam, sekali pakai; pemilik surel membuat kata sandi sendiri.' };
   } catch {
     console.warn('[member-onboarding] Invitation or email processing failed');
-    return { ok: false, message: 'Pembuatan/pengiriman undangan belum tuntas. Periksa koneksi dan migrasi 0046/0047/0053. Jika email sempat tiba, link mungkin belum aktif; ulangi dari petugas.' };
+    return { ok: false, message: 'Pembuatan/pengiriman undangan belum tuntas. Periksa koneksi dan migrasi 0046/0047/0053. Jika surel sempat tiba, tautan mungkin belum aktif; ulangi dari petugas.' };
   }
 }
 
@@ -101,7 +101,7 @@ export async function resendMemberEmailVerification(_previous: MemberInvitationS
   const membershipId = String(form.get('membership_id') ?? '');
   if (!uuid.test(membershipId)) return { ok: false, message: 'Permintaan tidak valid.' };
   try { memberMailConfiguration(); }
-  catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada environment server.' }; }
+  catch { return { ok: false, message: 'Surel otomatis belum dikonfigurasi. Periksa akun pengirim, kata sandi aplikasi (App Password), dan MEMBER_ACTIVATION_ORIGIN pada lingkungan server.' }; }
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   try {
@@ -131,11 +131,11 @@ export async function resendMemberEmailVerification(_previous: MemberInvitationS
       )
       SELECT email FROM rotated
     `);
-    if (!rows.length) return { ok: false, message: 'Tidak ada pendaftaran dengan email yang menunggu verifikasi untuk anggota ini. Jika email belum tercatat, arahkan anggota ke formulir pendaftaran.' };
+    if (!rows.length) return { ok: false, message: 'Tidak ada pendaftaran dengan surel yang menunggu verifikasi untuk anggota ini. Jika surel belum tercatat, arahkan anggota ke formulir pendaftaran.' };
     const accepted = await sendMemberRegistrationEmail(rows[0].email, token);
     return accepted
-      ? { ok: true, message: 'Tautan verifikasi dikirim ulang ke email pendaftaran anggota. Berlaku 48 jam, sekali pakai; tautan lama tidak berlaku. Setelah anggota memverifikasi, tombol undangan portal aktif otomatis.' }
-      : { ok: false, message: 'SMTP tidak mengonfirmasi penerimaan. Tidak ada klaim email berhasil masuk; ulangi beberapa saat lagi.' };
+      ? { ok: true, message: 'Tautan verifikasi dikirim ulang ke surel pendaftaran anggota. Berlaku 48 jam, sekali pakai; tautan lama tidak berlaku. Setelah anggota memverifikasi, tombol undangan portal aktif otomatis.' }
+      : { ok: false, message: 'SMTP tidak mengonfirmasi penerimaan. Tidak ada klaim surel berhasil masuk; ulangi beberapa saat lagi.' };
   } catch {
     console.warn('[member-onboarding] Resend verification failed');
     return { ok: false, message: 'Pengiriman ulang belum tuntas. Periksa koneksi; tidak ada perubahan yang dicatat.' };
@@ -146,7 +146,7 @@ export async function activateMemberPortal(_previous: MemberInvitationState, for
   const token = String(form.get('token') ?? '');
   const password = String(form.get('password') ?? '');
   if (!/^[a-f0-9]{64}$/.test(token) || password.length < 12 || password.length > 256 || password !== form.get('confirmation'))
-    return { ok: false, message: 'Link tidak valid atau kata sandi belum sesuai. Gunakan 12–256 karakter dan ulangi dengan sama.' };
+    return { ok: false, message: 'Tautan tidak valid atau kata sandi belum sesuai. Gunakan 12–256 karakter dan ulangi dengan sama.' };
   const tokenHash = createHash('sha256').update(token).digest('hex');
   try {
     const sql = getV9Sql();
@@ -228,7 +228,7 @@ export async function activateMemberPortal(_previous: MemberInvitationState, for
     `;
     if (!rowsFromResult(result).length) return { ok: false, message: 'Aktivasi tidak dapat dilanjutkan. Undangan/status anggota mungkin berubah atau akun sudah tersedia. Hubungi Sekretariat.' };
     revalidatePath('/app/sekretariat/anggota');
-    return { ok: true, message: 'Akun berhasil diaktifkan. Masuk menggunakan email undangan dan kata sandi yang baru Anda buat.' };
+    return { ok: true, message: 'Akun berhasil diaktifkan. Masuk menggunakan surel undangan dan kata sandi yang baru Anda buat.' };
   } catch {
     console.warn('[member-onboarding] Activation not persisted');
     return { ok: false, message: 'Akun belum berhasil dibuat. Coba kembali atau minta Sekretariat memeriksa undangan; jangan menganggap aktivasi berhasil.' };

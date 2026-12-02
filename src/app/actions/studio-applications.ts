@@ -47,6 +47,6 @@ export async function changeStudioApplicationStatus(_previous: { ok: boolean; me
     return { ok: true, message: 'Status registri tersimpan dan diaudit. Data historis dan kewenangan akun tidak diubah.' };
   } catch {
     console.error('[studio-applications] status change failed');
-    return { ok: false, message: 'Status belum dapat disimpan. Periksa koneksi dan izin database; jangan menganggap perubahan berhasil.' };
+    return { ok: false, message: 'Status belum dapat disimpan. Periksa koneksi dan izin basis data; jangan menganggap perubahan berhasil.' };
   }
 }

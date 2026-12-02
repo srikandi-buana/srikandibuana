@@ -83,7 +83,7 @@ export default async function CepatPage({
     options.push({
       kind: "anggota",
       label: "Pengajuan anggota",
-      description: "Catat minat bergabung untuk ditinjau; bukan aktivasi anggota atau akun login.",
+      description: "Catat minat bergabung untuk ditinjau; bukan aktivasi anggota atau akun masuk.",
     });
   }
   if (
@@ -169,8 +169,8 @@ export default async function CepatPage({
       <details className="mt-5 rounded-xl border border-line bg-card px-4 py-3">
         <summary className="cursor-pointer text-[11.5px] font-semibold text-ink2">Batas layanan &amp; catatan penghapusan data</summary>
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          Pintasan bukan bukti seluruh layanan sudah aktif. Form Builder, rekonsiliasi bank, invoice, refund/posting otomatis POS,
-          dan grant dataset eksternal belum tersedia. Data berjejak audit tidak selalu dapat dihapus;
+          Pintasan bukan bukti seluruh layanan sudah aktif. Penyusun Formulir, rekonsiliasi bank, faktur, pengembalian dana/pembukuan otomatis POS,
+          dan izin kumpulan data eksternal belum tersedia. Data berjejak audit tidak selalu dapat dihapus;
           gunakan arsip, pembatalan, atau pembalikan yang disediakan modul. Tidak ada tombol hapus massal lintas layanan.
         </p>
       </details>

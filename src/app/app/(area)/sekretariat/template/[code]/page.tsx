@@ -599,11 +599,11 @@ export default async function SecretariatTemplateBuilderPage({
 
   const resultNotices: Record<string, { tone: "success" | "warning" | "danger"; text: string }> = {
     invalid: { tone: "danger", text: "Periksa kolom wajib, rencana penerima, cara penanganan, dan format tanggal." },
-    duplicate: { tone: "danger", text: "Nomor resmi atau dokumen dari sumber ini sudah terdaftar, atau revisi berubah bersamaan. Periksa Register Dokumen sebelum membuat ulang." },
+    duplicate: { tone: "danger", text: "Nomor resmi atau dokumen dari sumber ini sudah terdaftar, atau revisi berubah bersamaan. Periksa Daftar Dokumen sebelum membuat ulang." },
     "too-long": { tone: "warning", text: "Isi dokumen terlalu panjang. Ringkas keterangan sebelum disimpan." },
     error: { tone: "danger", text: "Dokumen belum berhasil disimpan. Tidak ada perubahan yang dinyatakan berhasil." },
     unavailable: { tone: "warning", text: "Register dokumen tidak tersedia atau catatan sudah berubah." },
-    "source-invalid": { tone: "danger", text: "Sumber dokumen tidak ditemukan, tidak sesuai organisasi, atau tidak cocok dengan jenis template." },
+    "source-invalid": { tone: "danger", text: "Sumber dokumen tidak ditemukan, tidak sesuai organisasi, atau tidak cocok dengan jenis templat." },
   };
   const resultNotice = search?.result ? resultNotices[search.result] : undefined;
   const documentTitle = existing?.title ?? (sourceTitle ||
@@ -622,7 +622,7 @@ export default async function SecretariatTemplateBuilderPage({
           : template.purpose}
         actions={
           <Link href="/app/sekretariat/template" className="sb-btn sb-btn-outline">
-            <ArrowLeft size={14} /> Daftar template
+            <ArrowLeft size={14} /> Daftar templat
           </Link>
         }
       />
@@ -725,7 +725,7 @@ export default async function SecretariatTemplateBuilderPage({
 
           <section className="space-y-3 rounded-xl border border-line bg-paper p-4" aria-labelledby="distribution-heading">
             <h2 id="distribution-heading" className="text-sm font-semibold">Tujuan hasil & rencana penyerahan</h2>
-            <p className="text-xs leading-relaxed text-muted">Hasil disimpan sebagai draf di Register Dokumen, lalu dibuka pada halaman Isi & Cetak. Generator tidak mengirim email/WhatsApp dan tidak memberi akun penerima akses otomatis.</p>
+            <p className="text-xs leading-relaxed text-muted">Hasil disimpan sebagai draf di Daftar Dokumen, lalu dibuka pada halaman Isi & Cetak. Generator tidak mengirim surel/WhatsApp dan tidak memberi akun penerima akses otomatis.</p>
             <label className="block text-sm" htmlFor="distribution-recipients">Penerima untuk pemeriksaan / penyerahan <span className="text-danger">*</span></label>
             <textarea id="distribution-recipients" name="distribution_recipients" required minLength={3} maxLength={1500} rows={3}
               defaultValue={existing?.content_json.distribution?.recipients ?? initialValues.get("penerima") ?? initialValues.get("tujuan") ?? ""}
@@ -800,7 +800,7 @@ export default async function SecretariatTemplateBuilderPage({
 
           <div className="flex flex-col-reverse gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-[10.5px] leading-relaxed text-muted2">
-              Penyimpanan membuat draf pada Register Dokumen. Isi revisi sebelumnya tidak dihapus.
+              Penyimpanan membuat draf pada Daftar Dokumen. Isi revisi sebelumnya tidak dihapus.
             </p>
             <GeneratorSubmitButton revision={Boolean(existing)} />
           </div>
@@ -809,7 +809,7 @@ export default async function SecretariatTemplateBuilderPage({
 
       <div className="mt-4">
         <Notice tone="warning" title="Pemeriksaan sebelum finalisasi">
-          Generator menggantikan penyusunan manual, tetapi menyimpan draf tidak berarti mengesahkan atau mengganti AD/ART. Setelah pemeriksaan, minta Ketua atau Sekretaris yang berwenang mengesahkan dari halaman cetak untuk menerbitkan QR verifikasi. Nama yang diisi di template bukan bukti tanda tangan.
+          Generator menggantikan penyusunan manual, tetapi menyimpan draf tidak berarti mengesahkan atau mengganti AD/ART. Setelah pemeriksaan, minta Ketua atau Sekretaris yang berwenang mengesahkan dari halaman cetak untuk menerbitkan QR verifikasi. Nama yang diisi di templat bukan bukti tanda tangan.
           Pastikan isi, dasar keputusan, nomor resmi, tanggal, serta kewenangan penandatangan sudah diperiksa
           sebelum dokumen difinalkan.
         </Notice>

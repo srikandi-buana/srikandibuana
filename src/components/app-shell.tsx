@@ -462,7 +462,7 @@ export function AppShell({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="text-[12px] font-bold text-[#14351f]">Butuh Bantuan?</div>
-                <div className="text-[10.5px] text-[#3f5d42]">Pusat Bantuan &amp; FAQ</div>
+                <div className="text-[10.5px] text-[#3f5d42]">Pusat Bantuan &amp; Tanya Jawab</div>
                 <Link href="/bantuan" className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#14351f] shadow-sm ring-1 ring-[#d6e6d8] hover:bg-[#f7fbf7]">
                   <CircleHelp size={11} /> Hubungi Kami
                 </Link>

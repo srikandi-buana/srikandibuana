@@ -82,7 +82,7 @@ export const SOCIAL_LABEL: Record<SocialKey, string> = {
   facebook: "Facebook",
   whatsapp: "WhatsApp",
   tiktok: "TikTok",
-  email: "Email",
+  email: "Surel",
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -1033,7 +1033,7 @@ function applyAction(state: State, action: Action): { state: State; result: Exec
           href: "/app/pengurus/program",
         }),
       };
-      return ok(next, p.published ? "Program ditarik dari publikasi." : "Program dipublikasikan ke website.");
+      return ok(next, p.published ? "Program ditarik dari publikasi." : "Program dipublikasikan ke situs web.");
     }
 
     /* ---------------- training enrolment ---------------- */

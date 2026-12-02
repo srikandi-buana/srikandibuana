@@ -104,7 +104,7 @@ const resultMessages: Record<string, { tone: "success" | "warning" | "danger"; t
   "payment-duplicate": {
     tone: "warning",
     title: "Permintaan penerimaan sudah diproses",
-    body: "Form yang sama sudah pernah dikirim. Muat ulang halaman untuk melihat kuitansi yang tercatat.",
+    body: "Formulir yang sama sudah pernah dikirim. Muat ulang halaman untuk melihat kuitansi yang tercatat.",
   },
   "payment-exceeds-balance": {
     tone: "warning",
@@ -304,7 +304,7 @@ export default async function PosPage({
     <div className="pb-10">
       <AppBanner
         {...APP_IDENTITY.pos}
-        badge={<span className="flex flex-wrap items-center gap-2"><Badge tone="info">Pesanan POS</Badge><ComingSoonBadge label="Posting otomatis ke buku besar" /></span>}
+        badge={<span className="flex flex-wrap items-center gap-2"><Badge tone="info">Pesanan POS</Badge><ComingSoonBadge label="Pembukuan otomatis ke buku besar" /></span>}
         facts={[
           customers.length + " pelanggan aktif",
           products.length + " produk aktif",
@@ -337,7 +337,7 @@ export default async function PosPage({
       {unavailable ? (
         <div className="mt-3">
           <Notice tone="danger" title="Data POS belum dapat dimuat">
-            Koneksi ke daftar produk dan register pesanan sedang tidak tersedia. Form transaksi dinonaktifkan
+            Koneksi ke daftar produk dan register pesanan sedang tidak tersedia. Formulir transaksi dinonaktifkan
             agar gangguan sumber data tidak dianggap sebagai daftar produk yang benar-benar kosong.
           </Notice>
         </div>
@@ -352,7 +352,7 @@ export default async function PosPage({
           />
           {unavailable ? (
             <div className="px-5 py-9">
-              <EmptyState title="Form belum tersedia" body="Muat ulang setelah sumber data POS pulih." />
+              <EmptyState title="Formulir belum tersedia" body="Muat ulang setelah sumber data POS pulih." />
             </div>
           ) : !fieldEnabled ? (
             <div className="px-5 py-9">

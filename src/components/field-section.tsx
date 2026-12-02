@@ -286,7 +286,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
             : section === "data"
               ? "Daftar keanggotaan aktif dan pengajuan yang menunggu verifikasi dari basis data organisasi."
               : section === "formulir"
-              ? "Akses pendataan melalui modul operasional yang sudah terhubung ke penyimpanan organisasi. Form Builder generik belum tersedia."
+              ? "Akses pendataan melalui modul operasional yang sudah terhubung ke penyimpanan organisasi. Penyusun Formulir generik belum tersedia."
               : section === "dokumen"
                 ? "Dokumen organisasi dikelola pada arsip Sekretariat; relasi dokumen ke masing-masing bidang belum tersedia."
                 : section === "anggaran"
@@ -296,7 +296,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
                     : "Informasi status aplikasi bidang. Pengaturan struktural dan akses dikelola melalui proses organisasi."
         }
         actions={
-          section === "formulir" ? <ComingSoonBadge label="Form Builder" /> :
+          section === "formulir" ? <ComingSoonBadge label="Penyusun Formulir" /> :
           section === "dokumen" ? <ComingSoonBadge label="Relasi dokumen bidang" /> :
           section === "anggaran" ? <ComingSoonBadge label="Anggaran formal & realisasi" /> :
           section === "pengaturan" ? <Badge tone="success">Editor profil bidang</Badge> :
@@ -413,7 +413,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
               <div className="px-4 py-8"><EmptyState title="Akses pendataan terbatas" body="Akun ini tidak memiliki hak peninjauan pengajuan keanggotaan. Hubungi pengurus bidang yang berwenang." /></div>
             )}
           </Card>
-          <Notice tone="warning" title="Form Builder dinamis belum diaktifkan">
+          <Notice tone="warning" title="Penyusun Formulir dinamis belum diaktifkan">
             Registri formulir, versi formulir, aturan validasi, dan ekspor jawaban belum terhubung ke penyimpanan organisasi. Halaman ini hanya menautkan formulir yang tersedia di modul operasional.
           </Notice>
         </div>

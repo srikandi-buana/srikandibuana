@@ -307,7 +307,7 @@ export function ProfilClient({
             <dl className="divide-y divide-line text-[12.5px]">
               {[
                 ["Nama legal", profile.legalName],
-                ["Email akun", profile.email],
+                ["Surel akun", profile.email],
                 ["Masuk terakhir", profile.lastLoginAt ? new Date(profile.lastLoginAt.replace(" ", "T") + "Z").toLocaleString("id-ID") : "Belum tercatat"],
                 ["Nomor anggota", profile.memberNumber ?? "Belum diterbitkan"],
                 ["Peran akun", profile.role],

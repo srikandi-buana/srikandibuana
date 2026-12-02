@@ -424,7 +424,7 @@ export default async function SekretariatDashboard() {
                     Agenda organisasi <CalendarDays size={13} />
                   </Link>
                   <Link href="/studio/website" className="flex items-center justify-between gap-3 px-4 py-3 text-[11.5px] font-semibold text-ink2 hover:bg-paper">
-                    Website Studio <FileText size={13} />
+                    Studio Situs Web <FileText size={13} />
                   </Link>
                   <Link href="/app/sekretariat/surat" className="flex items-center justify-between gap-3 px-4 py-3 text-[11.5px] font-semibold text-ink2 hover:bg-paper">
                     Surat & ekspedisi <Inbox size={13} />

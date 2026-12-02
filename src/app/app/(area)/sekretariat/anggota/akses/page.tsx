@@ -23,7 +23,7 @@ export default async function MemberAccess({ searchParams }: { searchParams: Pro
   } catch {
     return <Notice tone="danger" title="Data belum dapat dibaca">Tidak dapat membuat undangan sebelum data anggota diperiksa. <Link href="/app/sekretariat/anggota">Kembali ke buku induk</Link>.</Notice>;
   }
-  return <div className="pb-10"><PageHeader eyebrow="Sekretariat · akses anggota" title={member?.name || 'Anggota tidak ditemukan'} description="Aktivasi keanggotaan dan aktivasi akun adalah dua tahap berbeda. Tidak ada akun atau email yang dibuat otomatis saat pengajuan disetujui." actions={<Link href="/app/sekretariat/anggota" className="sb-btn sb-btn-outline">Kembali ke buku induk</Link>} />
+  return <div className="pb-10"><PageHeader eyebrow="Sekretariat · akses anggota" title={member?.name || 'Anggota tidak ditemukan'} description="Aktivasi keanggotaan dan aktivasi akun adalah dua tahap berbeda. Tidak ada akun atau surel yang dibuat otomatis saat pengajuan disetujui." actions={<Link href="/app/sekretariat/anggota" className="sb-btn sb-btn-outline">Kembali ke buku induk</Link>} />
     <Card className="max-w-2xl space-y-3 p-5 sm:p-6">{!member ? <p>Periksa pilihan anggota dan organisasi aktif.</p> : member.account_status ? (
       <>
         <Notice tone="info" title="Akun sudah terhubung">Status akun: {member.account_status}. Jangan membuat ulang atau menimpa kata sandi anggota. Gunakan akun yang sudah terdaftar; masalah akses perlu pemeriksaan administrator.</Notice>
@@ -38,7 +38,7 @@ export default async function MemberAccess({ searchParams }: { searchParams: Pro
     ) : member.status !== 'active' ? <Notice tone="warning" title="Keanggotaan belum aktif">Aktifkan keanggotaan melalui buku induk setelah verifikasi sebelum mengundang ke portal.</Notice> : member.email ? (
       <MemberPortalInvitePanel membershipId={id} email={member.email} emailVerified={member.email_verified} />
     ) : (
-      <Notice tone="warning" title="Email belum tercatat">Anggota belum pernah mendaftar dengan email. Arahkan anggota mengisi formulir pendaftaran di <Link href="/gabung" className="font-semibold underline">/gabung</Link> — email diverifikasi lewat tautan otomatis dan petugas tidak perlu menginput. Setelah pendaftaran diverifikasi dan disetujui, undangan portal dapat dikirim dari halaman ini.</Notice>
+      <Notice tone="warning" title="Surel belum tercatat">Anggota belum pernah mendaftar dengan surel. Arahkan anggota mengisi formulir pendaftaran di <Link href="/gabung" className="font-semibold underline">/gabung</Link> — surel diverifikasi lewat tautan otomatis dan petugas tidak perlu menginput. Setelah pendaftaran diverifikasi dan disetujui, undangan portal dapat dikirim dari halaman ini.</Notice>
     )}</Card>
   </div>;
 }

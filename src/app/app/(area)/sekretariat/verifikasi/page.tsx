@@ -110,7 +110,7 @@ export default async function VerifikasiPage() {
       <PageHeader
         eyebrow="Sekretariat"
         title="Pendaftaran & verifikasi anggota"
-        description="Pemantauan pengajuan minat bergabung dari website. Peninjauan awal dilakukan Bidang Organisasi & Keanggotaan; pengesahan data anggota dan aktivasi dilakukan melalui Buku Induk Sekretariat."
+        description="Pemantauan pengajuan minat bergabung dari situs web. Peninjauan awal dilakukan Bidang Organisasi & Keanggotaan; pengesahan data anggota dan aktivasi dilakukan melalui Buku Induk Sekretariat."
         actions={
           <Link href="/app/sekretariat/anggota?status=menunggu" className="sb-btn sb-btn-outline">
             Buku Induk · Menunggu
@@ -143,11 +143,11 @@ export default async function VerifikasiPage() {
                       <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted">
                         <span className="inline-flex items-center gap-1.5"><Phone size={11} />{row.phone}</span>
                         <span className="inline-flex items-center gap-1.5"><CalendarDays size={11} />{formatDate(row.created_at)}</span>
-                        <span className="inline-flex items-center gap-1.5">✉ {row.email ?? "tanpa email"}</span>
+                        <span className="inline-flex items-center gap-1.5">✉ {row.email ?? "tanpa surel"}</span>
                         {row.email && row.email_verified_at ? (
-                          <Badge tone="success">Email terverifikasi {row.email_verified_at}</Badge>
+                          <Badge tone="success">Surel terverifikasi {row.email_verified_at}</Badge>
                         ) : row.email ? (
-                          <Badge tone="warning">Email belum diverifikasi</Badge>
+                          <Badge tone="warning">Surel belum diverifikasi</Badge>
                         ) : null}
                       </div>
                     </div>

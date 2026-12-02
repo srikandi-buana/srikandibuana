@@ -10,10 +10,10 @@ export interface SaveLoginPageContentState { ok: boolean; message: string; }
 function validateContent(content: LoginPageContent): string | null {
   const fields: Array<[string, string, number]> = [
     ["Label kembali", content.backLinkLabel, 40],
-    ["Eyebrow panel", content.leftEyebrow, 80],
+    ["Teks pembuka panel", content.leftEyebrow, 80],
     ["Judul utama", content.leftTitle, 180],
     ["Deskripsi utama", content.leftDescription, 500],
-    ["Eyebrow formulir", content.cardEyebrow, 80],
+    ["Teks pembuka formulir", content.cardEyebrow, 80],
     ["Judul formulir", content.cardTitle, 120],
     ["Pengantar formulir", content.cardDescription, 240],
     ["Label surel", content.emailLabel, 50],

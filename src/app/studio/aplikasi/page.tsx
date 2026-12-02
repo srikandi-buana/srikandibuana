@@ -9,7 +9,7 @@ import { requireRoles } from "@/lib/session";
 
 import { ApplicationStatusForm } from "@/components/studio/application-status-form";
 
-export const metadata: Metadata = { title: "Application Studio" };
+export const metadata: Metadata = { title: "Studio Aplikasi" };
 
 interface FieldApplicationRow {
   field_key: string;
@@ -80,10 +80,10 @@ export default async function AplikasiStudio() {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Application Studio"
+        eyebrow="Studio Aplikasi"
         title="Registry aplikasi bidang"
-        description="Status aplikasi bidang dapat diaktifkan atau dinonaktifkan oleh administrator dengan alasan dan jejak audit. Daftar rute aplikasi inti dikelola melalui rilis kode; pembuatan instance, penggandaan template, dan perubahan menu belum tersedia sebagai operasi tersimpan."
-        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Template & cloning" /><Link href="/studio/organisasi" className="sb-btn sb-btn-outline">Organization Studio <ArrowRight size={13} /></Link></div>}
+        description="Status aplikasi bidang dapat diaktifkan atau dinonaktifkan oleh administrator dengan alasan dan jejak audit. Daftar rute aplikasi inti dikelola melalui rilis kode; pembuatan aplikasi, penggandaan templat, dan perubahan menu belum tersedia sebagai operasi tersimpan."
+        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Templat & penyalinan" /><Link href="/studio/organisasi" className="sb-btn sb-btn-outline">Studio Organisasi <ArrowRight size={13} /></Link></div>}
       />
 
       {unavailable ? (
@@ -149,15 +149,15 @@ export default async function AplikasiStudio() {
               ["Portal", "/portal"],
             ].map(([name, href]) => name === "Portal" ? (
               <span key={href} className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-[#f6f7f8] px-2.5 py-1 text-[10.5px] font-semibold text-muted">
-                {name}<ComingSoonBadge label="Data sharing" />
+                {name}<ComingSoonBadge label="Berbagi data" />
               </span>
             ) : (
               <Link key={href} href={href} className="rounded-full border border-line bg-white px-2.5 py-1 text-[10.5px] font-semibold text-ink2 hover:border-primary-300">{name}</Link>
             ))}
           </div>
         </Card>
-        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Template & cloning" /> Template dan pengaturan instance belum dapat diubah</span>}>
-          Registry template, cloning aplikasi, susunan menu per instance, serta status modul turunan belum memiliki penyimpanan konfigurasi dan riwayat perubahan pada platform. Studio tidak menampilkan tombol seolah-olah perubahan tersebut sudah tersimpan.
+        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Templat & penyalinan" /> Templat dan pengaturan aplikasi belum dapat diubah</span>}>
+          Registri templat, penyalinan aplikasi, susunan menu per aplikasi, serta status modul turunan belum memiliki penyimpanan konfigurasi dan riwayat perubahan pada platform. Studio tidak menampilkan tombol seolah-olah perubahan tersebut sudah tersimpan.
         </Notice>
       </div>
     </div>

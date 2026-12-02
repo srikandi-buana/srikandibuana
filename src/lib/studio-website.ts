@@ -27,7 +27,7 @@ export interface WebsitePageSummary {
   }>;
 }
 
-/** Daftar halaman CMS + riwayat revisi (ringkas) untuk editor Website Studio. */
+/** Daftar halaman CMS + riwayat revisi (ringkas) untuk editor Studio Situs Web. */
 export async function listWebsitePages(): Promise<WebsitePageSummary[] | null> {
   const identity = await requireIdentity('cms:publish');
   try {

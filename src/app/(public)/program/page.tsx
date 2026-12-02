@@ -25,7 +25,7 @@ export default async function ProgramPage() {
         <EmptyState
           icon={<ClipboardList size={24} />}
           title="Belum ada program yang ditandai untuk publikasi"
-          body="Data program operasional tersimpan di aplikasi bidang, tetapi registry saat ini belum menyediakan kolom persetujuan publikasi program. Karena itu daftar program internal tidak ditampilkan pada website publik."
+          body="Data program operasional tersimpan di aplikasi bidang, tetapi registry saat ini belum menyediakan kolom persetujuan publikasi program. Karena itu daftar program internal tidak ditampilkan pada situs web publik."
         />
       </Card>
 

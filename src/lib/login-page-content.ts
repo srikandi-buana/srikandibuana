@@ -36,7 +36,7 @@ export const DEFAULT_LOGIN_PAGE_CONTENT: LoginPageContent = {
   highlights: [
     { id: "identity-access", title: "Identitas & cakupan akses terpusat", description: "Satu akun, kewenangan berbeda per aplikasi." },
     { id: "native-finance", title: "Keuangan native", description: "Tanpa aplikasi akuntansi eksternal; jurnal lewat posting service." },
-    { id: "management-studio", title: "Studio Pengelola", description: "Website, form, dashboard, dan workflow dikelola sendiri." },
+    { id: "management-studio", title: "Studio Pengelola", description: "Situs web, formulir, dasbor, dan alur kerja dikelola sendiri." },
   ],
   cardEyebrow: "Masuk ke ekosistem",
   cardTitle: "Selamat datang kembali.",
@@ -46,7 +46,7 @@ export const DEFAULT_LOGIN_PAGE_CONTENT: LoginPageContent = {
   passwordLabel: "Kata sandi",
   loginButtonLabel: "Masuk",
   loginPendingLabel: "Memeriksa akun…",
-  securityNote: "Sesi menggunakan cookie HttpOnly. Peran dan cakupan akses diperiksa dari penugasan organisasi di server.",
+  securityNote: "Sesi menggunakan kukis (cookie) HttpOnly. Peran dan cakupan akses diperiksa dari penugasan organisasi di server.",
   footerNote: "Akses terbatas untuk pengguna yang memiliki akun dan penugasan aktif.",
 };
 

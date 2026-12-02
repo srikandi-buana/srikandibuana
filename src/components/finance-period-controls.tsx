@@ -36,12 +36,12 @@ export async function FinancePeriodControls({ identity, result }: { identity: Ap
     console.error('[finance-periods] source unavailable');
   }
   return <Card className="mb-4">
-    <CardHeader title="Periode fiskal & penguncian tanggal" subtitle="Periode tersimpan di server; tanggal jurnal dilindungi trigger database" />
+    <CardHeader title="Periode fiskal & penguncian tanggal" subtitle="Periode tersimpan di server; tanggal jurnal dilindungi pemicu basis data" />
     <div className="space-y-4 p-4">
       {result?.startsWith('period-') ? <Notice tone={['period-created', 'period-closed', 'period-reopened'].includes(result) ? 'success' : 'warning'} title="Hasil perubahan periode">
         {messages[result] ?? 'Perubahan tidak diterapkan. Periksa kewenangan, isian, status terbaru, dan pemisahan petugas; lalu muat ulang.'}
       </Notice> : null}
-      {unavailable ? <Notice tone="danger" title="Periode gagal dimuat">Periksa koneksi, migrasi 0034, dan izin database. Form perubahan dinonaktifkan sampai data tersedia.</Notice> : <>
+      {unavailable ? <Notice tone="danger" title="Periode gagal dimuat">Periksa koneksi, migrasi 0034, dan izin basis data. Formulir perubahan dinonaktifkan sampai data tersedia.</Notice> : <>
         <Notice tone="info" title="Aturan periode">
           Sebelum periode pertama dibuat, pembatasan kalender belum berlaku. Setelah ada periode, tanggal jurnal harus berada pada periode terbuka.
           Penutupan memerlukan seluruh jurnal di dalamnya sudah terposting. Penutup harus berbeda dari pembuat; pembuka kembali harus berbeda dari penutup.

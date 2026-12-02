@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 const headers = {
   "Cache-Control": "private, no-store, max-age=0",
-  Vary: "Cookie",
+  Vary: "Kukis",
   "X-Content-Type-Options": "nosniff",
 };
 

@@ -11,7 +11,7 @@ export default async function SekretariatLayout({ children }: { children: React.
       nav={[
         { label: "Sekretariat", items: CORE_NAV.sekretariat },
         { label: "Pintasan", items: [
-          { label: "Website Studio", href: "/studio/website" },
+          { label: "Studio Situs Web", href: "/studio/website" },
           { label: "Pengurus Harian", href: "/app/pengurus" },
           { label: "Semua aplikasi", href: "/app" },
         ] },

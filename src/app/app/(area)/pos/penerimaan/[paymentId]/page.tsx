@@ -239,7 +239,7 @@ export default async function PosPaymentReceiptPage({
               </div>
             </div>
           </Card>
-          <p className="no-print mt-3 text-center text-[9.5px] text-muted2">Gunakan fitur cetak browser untuk menyimpan atau mencetak bukti penerimaan ini.</p>
+          <p className="no-print mt-3 text-center text-[9.5px] text-muted2">Gunakan fitur cetak peramban untuk menyimpan atau mencetak bukti penerimaan ini.</p>
         </>
       ) : null}
     </div>

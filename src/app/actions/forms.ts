@@ -74,7 +74,7 @@ export async function submitJoinInterest(
     return { ok: false, message: "Catatan maksimal 1.000 karakter." };
   }
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email) || email.length > 254) {
-    return { ok: false, message: "Alamat email tidak valid." };
+    return { ok: false, message: "Alamat surel tidak valid." };
   }
   if (!setuju) {
     return { ok: false, message: "Persetujuan pemrosesan data wajib dicentang." };
@@ -217,8 +217,8 @@ export async function submitJoinInterest(
       name: nama.split(" ")[0],
       ref: submission.reference_no,
       message: emailSent
-        ? `Minat bergabung Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — email harus diverifikasi sebelum pengajuan ditindaklanjuti. Verifikasi email tidak menjadikan Anda anggota aktif.`
-        : `Minat bergabung Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim otomatis. Hubungi Sekretariat untuk verifikasi email. Verifikasi email tidak menjadikan Anda anggota aktif.`,
+        ? `Minat bergabung Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — email harus diverifikasi sebelum pengajuan ditindaklanjuti. Verifikasi surel tidak menjadikan Anda anggota aktif.`
+        : `Minat bergabung Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim otomatis. Hubungi Sekretariat untuk verifikasi email. Verifikasi surel tidak menjadikan Anda anggota aktif.`,
     };
   } catch (error) {
     console.error(

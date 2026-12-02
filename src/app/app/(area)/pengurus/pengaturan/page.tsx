@@ -79,7 +79,7 @@ export default async function PengaturanOrganisasiPage() {
         eyebrow="Pengurus Harian"
         title="Pengaturan organisasi"
         description="Identitas yang tercatat pada registry organisasi, status aplikasi bidang, dan batas kebijakan yang belum memiliki modul pencatatan tersendiri."
-        actions={<Link href="/studio/organisasi" className="sb-btn sb-btn-outline">Organization Studio <ArrowRight size={13} /></Link>}
+        actions={<Link href="/studio/organisasi" className="sb-btn sb-btn-outline">Studio Organisasi <ArrowRight size={13} /></Link>}
       />
 
       {unavailable ? (
@@ -118,7 +118,7 @@ export default async function PengaturanOrganisasiPage() {
                   ["Status organisasi", organization.status],
                   ["Status hukum", organization.legal_status || "Belum tercatat"],
                   ["Tahun berdiri", "Belum tersedia pada skema registry"],
-                  ["Email / telepon resmi", "Belum tersedia pada skema registry"],
+                  ["Surel / telepon resmi", "Belum tersedia pada skema registry"],
                   ["Jam layanan", "Belum tersedia pada skema registry"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">

@@ -42,13 +42,13 @@ assert.match(launcher, /app\.comingSoon \?/);
 assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
-  ["Dashboard Studio", dashboard, "Widget Layout"],
-  ["Data Studio", data, "Form Builder"],
-  ["Module Studio", modules, "Toggle submodul"],
-  ["Application Studio", applications, "Template & cloning"],
+  ["Dashboard Studio", dashboard, "Tata Letak Kartu"],
+  ["Data Studio", data, "Penyusun Formulir"],
+  ["Module Studio", modules, "Sakelar submodul"],
+  ["Application Studio", applications, "Templat & penyalinan"],
   ["Organization Studio", organization, "Editor tata kelola"],
-  ["Workflow Studio", workflow, "Workflow Builder"],
-  ["Release Studio", release, "Approval & rollback"],
+  ["Workflow Studio", workflow, "Penyusun Alur Kerja"],
+  ["Release Studio", release, "Persetujuan & pengembalian versi"],
 
 ]) {
   assert.match(source, /ComingSoonBadge/, name + " must show a coming-soon marker");
@@ -60,9 +60,9 @@ assert.ok(website.includes("CMS & revisi halaman"), "Website Studio must keep th
 assert.ok(website.includes('id="cms"'), "Website Studio must expose the CMS section anchor");
 assert.ok(!/comingSoon: "CMS halaman & revisi"/.test(studio), "Studio registry must no longer list CMS as coming soon");
 assert.ok(studio.includes("CMS halaman & revisi konten sudah tersedia"), "Studio registry must report CMS as available");
-assert.match(studio, /comingSoon: "Widget Layout"/);
-assert.match(studio, /comingSoon: "Workflow Editor"/);
-assert.match(studio, /status: "Theme Manager aktif"/);
+assert.match(studio, /comingSoon: "Tata Letak Kartu"/);
+assert.match(studio, /comingSoon: "Editor Alur Kerja"/);
+assert.match(studio, /status: "Pengelola Tema aktif"/);
 assert.match(theme, /WorkspaceDensityEditor/);
 assert.match(theme, /getWorkspaceDensity\(identity.organizationId\)/);
 assert.doesNotMatch(theme, /ComingSoonBadge/);
@@ -70,15 +70,15 @@ assert.doesNotMatch(studio, /comingSoon: "Density per aplikasi"/);
 assert.doesNotMatch(studio, /Editor preset dan penyimpanan tema belum aktif/);
 
 assert.match(portal, /ComingSoonBadge/);
-assert.match(portal, /Dataset eksternal masih terkunci/);
+assert.match(portal, /Kumpulan data eksternal masih terkunci/);
 assert.match(portal, /if \(!siteSettings\.features\.externalPortal\) notFound\(\)/);
-assert.match(portal, /Registri grant berbagi data/);
+assert.match(portal, /Registri izin berbagi data/);
 
 assert.doesNotMatch(notifications, /ComingSoonBadge|Notifikasi operasional belum diaktifkan/);
 assert.match(notifications, /NotificationReadButton/);
 assert.match(notifications, /Notifikasi gagal dimuat/);
 
-for (const marker of ["Form Builder", "Relasi dokumen bidang", "Anggaran formal & realisasi"]) {
+for (const marker of ["Penyusun Formulir", "Relasi dokumen bidang", "Anggaran formal & realisasi"]) {
   assert.ok(fieldNav.includes(marker), "Field navigation must identify " + marker);
   assert.ok(fieldSection.includes(marker), "Field section must show " + marker);
 }
@@ -88,21 +88,21 @@ assert.match(cashBank, /ComingSoonBadge/);
 assert.match(cashBank, /Rekonsiliasi bank/);
 assert.match(cashBank, /belum mencocokkan mutasi rekening koran/);
 assert.match(receivables, /ComingSoonBadge/);
-assert.match(receivables, /Sub-ledger invoice/);
-assert.match(receivables, /belum mencatat invoice/);
+assert.match(receivables, /Buku besar pembantu faktur/);
+assert.match(receivables, /belum mencatat faktur/);
 assert.match(accountingSettings, /ComingSoonBadge/);
 for (const feature of [
-  "Import mutasi bank",
-  "Sub-ledger invoice",
+  "Impor mutasi bank",
+  "Buku besar pembantu faktur",
   "Pengembalian dana",
-  "Posting jurnal penjualan POS",
+  "Pembukuan jurnal penjualan POS",
 ]) {
   assert.ok(accountingSettings.includes(feature), "Missing pending accounting marker: " + feature);
 }
 assert.match(accountingSettings, /FinancePeriodControls/);
 assert.match(fieldSection, /FieldSettingsForm/);
 assert.match(pos, /ComingSoonBadge/);
-assert.match(pos, /Posting otomatis ke buku besar/);
+assert.match(pos, /Pembukuan otomatis ke buku besar/);
 assert.match(pos, /Kuitansi pembayaran terpisah dari jurnal penjualan/);
 
 console.log("Coming Soon / locked feature indicators: PASS");

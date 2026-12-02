@@ -7,7 +7,7 @@ import {
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireRoles } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Workflow Builder" };
+export const metadata: Metadata = { title: "Penyusun Alur Kerja" };
 
 interface FinanceQueue {
   draft_count: number;
@@ -129,15 +129,15 @@ export default async function WorkflowStudio() {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Workflow Builder"
+        eyebrow="Penyusun Alur Kerja"
         title="Alur operasional yang terpasang"
-        description="Pemantauan antrean dan status dari modul domain. Transisi status dijalankan oleh server action masing-masing; konfigurasi workflow generik belum tersimpan pada registry."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Antrean aktif</Badge><ComingSoonBadge label="Workflow Builder" /></div>}
+        description="Pemantauan antrean dan status dari modul domain. Transisi status dijalankan oleh server action masing-masing; konfigurasi alur kerja generik belum tersimpan pada registry."
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Antrean aktif</Badge><ComingSoonBadge label="Penyusun Alur Kerja" /></div>}
       />
 
       {unavailable ? (
         <div className="mb-4">
-          <Notice tone="danger" title="Antrean workflow belum dapat dimuat">
+          <Notice tone="danger" title="Antrean alur kerja belum dapat dimuat">
             Data antrean disembunyikan sampai koneksi database pulih. Status tidak diganti dengan contoh.
           </Notice>
         </div>
@@ -247,13 +247,13 @@ export default async function WorkflowStudio() {
 
       {!finance && !membership && !workplans && !orders && !unavailable ? (
         <Card className="mt-4 p-5">
-          <EmptyState title="Tidak ada antrean yang tersedia untuk akun ini" body="Hak akses saat ini tidak mencakup antrean workflow organisasi." />
+          <EmptyState title="Tidak ada antrean yang tersedia untuk akun ini" body="Hak akses saat ini tidak mencakup antrean alur kerja organisasi." />
         </Card>
       ) : null}
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Workflow Builder" /> Konfigurasi workflow generik belum tersedia</span>}>
-          Role approver, urutan tahapan, SLA, delegasi, ambang nilai, dan notifikasi per workflow belum memiliki registry konfigurasi khusus. Status di atas berasal dari aturan pada server action dan skema domain.
+        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Penyusun Alur Kerja" /> Konfigurasi alur kerja generik belum tersedia</span>}>
+          Peran penyetuju, urutan tahapan, SLA, delegasi, ambang nilai, dan notifikasi per alur kerja belum memiliki registri konfigurasi khusus. Status di atas berasal dari aturan pada server action dan skema domain.
         </Notice>
         <Notice tone="info" title="Pemisahan tanggung jawab">
           Halaman ini hanya memantau antrean. Keputusan tetap dilakukan di modul sumber dengan pemeriksaan permission, validasi transisi, dan pencatatan audit.
