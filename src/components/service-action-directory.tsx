@@ -81,7 +81,7 @@ export function ServiceActionDirectory({ actions }: { actions: ServiceAction[] }
 
       {!filtered.length ? (
         <p className="mt-3 rounded-xl border border-dashed border-line px-4 py-5 text-[12px] text-muted">
-          Tidak ada layanan yang cocok. Ubah filter atau hubungi pengurus bila penugasan akun belum sesuai.
+          Tidak ada layanan yang cocok. Ubah filter atau hubungi pengurus bila hak akses Anda belum sesuai.
         </p>
       ) : (
         <div className="mt-3" role="tabpanel" aria-label={searching ? "Hasil pencarian" : currentGroup ?? "Layanan"}>

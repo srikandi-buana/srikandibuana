@@ -307,7 +307,7 @@ export default async function BukuIndukPage({
       <div className="mt-5">
         <Notice tone="info" title="Pengelolaan data dan privasi">
           Buku induk adalah sumber data keanggotaan. Status, nomor induk, dan riwayat perubahan dikelola
-          oleh petugas berwenang serta dicatat pada audit. Pengaktifan anggota tidak otomatis membuat akun login. Gunakan Kelola akses portal untuk mengirim email aktivasi setelah mencocokkan identitas dan alamat email anggota. Cadangan manual memerlukan verifikasi kepemilikan email oleh petugas.
+          oleh petugas berwenang serta tercatat dalam riwayat. Pengaktifan anggota tidak otomatis membuat akun login. Gunakan Kelola akses portal untuk mengirim email aktivasi setelah mencocokkan identitas dan alamat email anggota. Cadangan manual memerlukan verifikasi kepemilikan email oleh petugas.
         </Notice>
       </div>
     </div>

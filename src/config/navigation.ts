@@ -263,9 +263,9 @@ export const MEGA_MENU: MenuSection[] = [
             icon: "shield",
           },
           {
-            label: "Cookie & penyimpanan",
+            label: "Cookie & data perangkat",
             href: "/bantuan#penyimpanan",
-            desc: "Sesi, preferensi, dan penyimpanan perangkat",
+            desc: "Cara masuk, preferensi, dan data di perangkat Anda",
             icon: "cookie",
           },
           {

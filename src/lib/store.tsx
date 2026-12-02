@@ -189,7 +189,7 @@ function seedState(): State {
         actor: "Sistem",
         actorRole: "Integrasi",
         action: "Sesi demo dimulai",
-        detail: "Data awal 22 November 2026 dimuat. Setiap tindakan Anda dicatat di jejak audit ini.",
+        detail: "Data awal 22 November 2026 dimuat. Setiap tindakan Anda tercatat di riwayat ini.",
         app: "sistem",
       },
     ],

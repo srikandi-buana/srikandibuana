@@ -16,7 +16,7 @@ const SECTIONS: { key: string; label: string; group: string; comingSoon?: string
   { key: "katalog", label: "Produk", group: "Produk & Persediaan" },
   { key: "persediaan", label: "Gudang & Persediaan", group: "Produk & Persediaan" },
   { key: "pesanan", label: "Pelanggan & Pesanan", group: "Penjualan" },
-  { key: "formulir", label: "Formulir & Pendataan", group: "Formulir", comingSoon: "Form Builder" },
+  { key: "formulir", label: "Formulir & Pendataan", group: "Formulir", comingSoon: "Pembuat Formulir" },
   { key: "pengajuan", label: "Pengajuan Keanggotaan", group: "Formulir" },
   { key: "dokumen", label: "Dokumen & Bukti", group: "Dokumen", comingSoon: "Relasi dokumen bidang" },
   { key: "anggaran", label: "Anggaran & Realisasi", group: "Anggaran", comingSoon: "Anggaran formal & realisasi" },

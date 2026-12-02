@@ -173,7 +173,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
       (!account.email_verified_at && !account.legacy_auth_eligible)
     ) {
       await recordFailedAttempt(sql, subjectHash, ipHash);
-      return { error: "Surel atau kata sandi tidak cocok, atau akun belum aktif." };
+      return { error: "Email atau kata sandi belum tepat, atau akun belum aktif." };
     }
 
     const roleRows = rowsFromResult<RoleRow>(
@@ -215,7 +215,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
     if (!role) {
       await recordFailedAttempt(sql, subjectHash, ipHash);
-      return { error: "Akun belum memiliki penugasan akses yang aktif. Hubungi pengurus." };
+      return { error: "Akun Anda belum memiliki akses aktif. Hubungi pengurus." };
     }
 
     // Upgrade the old credential format only after a successful legacy sign-in.

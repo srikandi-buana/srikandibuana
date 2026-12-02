@@ -89,10 +89,10 @@ const reasonLabel: Record<string, string> = {
 };
 
 const notices: Record<string, { tone: "success" | "warning" | "danger"; text: string }> = {
-  "topic-submitted": { tone: "success", text: "Topik dikirim ke antrean moderasi. Topik akan terlihat oleh anggota setelah disetujui." },
-  "topic-resubmitted": { tone: "success", text: "Perbaikan topik dikirim kembali ke antrean moderasi. Topik belum diterbitkan." },
+  "topic-submitted": { tone: "success", text: "Topik dikirim untuk diperiksa pengurus dan akan terlihat setelah disetujui." },
+  "topic-resubmitted": { tone: "success", text: "Perbaikan topik dikirim untuk diperiksa ulang. Topik belum tampil." },
   "reply-submitted": { tone: "success", text: "Balasan dikirim untuk ditinjau moderator sebelum tampil kepada anggota lain." },
-  "reply-resubmitted": { tone: "success", text: "Perbaikan balasan dikirim kembali ke antrean moderasi. Balasan belum diterbitkan." },
+  "reply-resubmitted": { tone: "success", text: "Perbaikan balasan dikirim untuk diperiksa ulang. Balasan belum tampil." },
   "topic-updated": { tone: "success", text: "Draf topik berhasil diperbarui." },
   "topic-withdrawn": { tone: "success", text: "Topik yang menunggu moderasi berhasil ditarik." },
   "reply-updated": { tone: "success", text: "Draf balasan berhasil diperbarui." },
@@ -123,8 +123,8 @@ const notices: Record<string, { tone: "success" | "warning" | "danger"; text: st
   "moderation-blocked": { tone: "danger", text: "Keputusan moderasi tidak dapat disimpan." },
   "topic-moderation-blocked": { tone: "danger", text: "Keputusan topik tidak dapat disimpan." },
   "reply-moderation-blocked": { tone: "danger", text: "Keputusan balasan tidak dapat disimpan." },
-  "topic-moderation-stale": { tone: "warning", text: "Status topik sudah berubah. Muat ulang antrean moderasi." },
-  "reply-moderation-stale": { tone: "warning", text: "Status balasan sudah berubah. Muat ulang antrean moderasi." },
+  "topic-moderation-stale": { tone: "warning", text: "Status topik sudah berubah. Muat ulang halaman ini." },
+  "reply-moderation-stale": { tone: "warning", text: "Status balasan sudah berubah. Muat ulang halaman ini." },
   "report-review-blocked": { tone: "danger", text: "Laporan tidak dapat diperbarui." },
   "report-review-stale": { tone: "warning", text: "Laporan sudah ditangani atau tidak ditemukan." },
 };
@@ -395,7 +395,7 @@ export default async function KomunitasPage({
 
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan komunitas">{notice.text}</Notice></div> : null}
       {unavailable ? (
-        <div className="mb-4"><Notice tone="warning" title="Layanan komunitas belum dapat dimuat">Daftar topik, balasan, dan antrean moderasi disembunyikan sampai koneksi database pulih.</Notice></div>
+        <div className="mb-4"><Notice tone="warning" title="Layanan komunitas belum dapat dimuat">Daftar topik dan balasan disembunyikan sampai koneksi pulih.</Notice></div>
       ) : null}
 
       {canReadMemberArea && !canModerate && !activeMembershipId ? (

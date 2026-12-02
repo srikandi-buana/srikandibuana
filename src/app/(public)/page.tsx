@@ -200,12 +200,12 @@ export default async function HomePage() {
       <section hidden={!settings.home.capabilities} className="sb-shell py-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-700">Satu ekosistem kerja</div>
+            <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-700">Ruang kerja bersama</div>
             <h2 className="font-display text-[30px] leading-[1.15] text-ink sm:text-[36px]">Kelola organisasi lebih terarah.</h2>
           </div>
           <p className="max-w-[46ch] text-[13.5px] leading-relaxed text-[var(--sb-muted)]">
-            Setiap aplikasi memiliki sumber data dan kewenangan tersendiri. Ringkasan ditampilkan
-            sesuai izin pengguna dan catatan yang benar-benar tersimpan.
+            Setiap bagian memiliki datanya sendiri. Ringkasan yang tampil
+            disesuaikan dengan hak akses Anda.
           </p>
         </div>
         <div className="grid items-center gap-8 lg:grid-cols-[1.25fr_1fr]">
@@ -215,7 +215,7 @@ export default async function HomePage() {
               {[
                 ["Data sesuai sumbernya", "Catatan anggota, kegiatan, keuangan, dan usaha dipelihara pada modul pemilik data."],
                 ["Kewenangan yang jelas", "Informasi dan tindakan mengikuti peran serta lingkup akun."],
-                ["Jejak operasional", "Perubahan penting dicatat melalui alur server dan audit yang tersedia."],
+                ["Jejak operasional", "Setiap perubahan penting tercatat rapi demi keamanan bersama."],
               ].map(([title, note]) => (
                 <li key={title} className="flex items-start gap-3 rounded-[14px] border border-line bg-white p-4">
                   <ShieldCheck size={18} className="mt-0.5 shrink-0 text-primary-700" aria-hidden />
@@ -262,7 +262,7 @@ export default async function HomePage() {
             </div>
           ) : (
             <Card className="px-5 py-8">
-              <EmptyState title="Bidang aktif belum tersedia" body="Daftar bidang akan muncul setelah registry organisasi dapat dibaca." />
+              <EmptyState title="Bidang aktif belum tersedia" body="Daftar bidang akan tampil setelah data organisasi siap." />
             </Card>
           )}
         </div>

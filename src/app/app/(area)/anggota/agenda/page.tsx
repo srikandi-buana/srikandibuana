@@ -103,7 +103,7 @@ export default async function AgendaAnggotaPage() {
 
         <div className="space-y-4">
           <Card>
-            <CardHeader title="Pelatihan mendatang" subtitle="Pendaftaran dan kuota diperiksa di server" />
+            <CardHeader title="Pelatihan mendatang" subtitle="Pendaftaran dan kuota diperiksa otomatis" />
             {data.trainings.length ? (
               <div className="divide-y divide-line">
                 {data.trainings.map((training) => (

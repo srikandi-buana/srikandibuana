@@ -7,7 +7,7 @@ import {
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireRoles } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Workflow Builder" };
+export const metadata: Metadata = { title: "Pembuat Alur Kerja" };
 
 interface FinanceQueue {
   draft_count: number;
@@ -129,10 +129,10 @@ export default async function WorkflowStudio() {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Workflow Builder"
+        eyebrow="Pembuat Alur Kerja"
         title="Alur operasional yang terpasang"
         description="Pemantauan antrean dan status dari modul domain. Transisi status dijalankan oleh server action masing-masing; konfigurasi workflow generik belum tersimpan pada registry."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Antrean aktif</Badge><ComingSoonBadge label="Workflow Builder" /></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Antrean aktif</Badge><ComingSoonBadge label="Pembuat Alur Kerja" /></div>}
       />
 
       {unavailable ? (
@@ -252,7 +252,7 @@ export default async function WorkflowStudio() {
       ) : null}
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
-        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Workflow Builder" /> Konfigurasi workflow generik belum tersedia</span>}>
+        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Pembuat Alur Kerja" /> Konfigurasi workflow generik belum tersedia</span>}>
           Role approver, urutan tahapan, SLA, delegasi, ambang nilai, dan notifikasi per workflow belum memiliki registry konfigurasi khusus. Status di atas berasal dari aturan pada server action dan skema domain.
         </Notice>
         <Notice tone="info" title="Pemisahan tanggung jawab">

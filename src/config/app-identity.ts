@@ -58,7 +58,7 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
 
   keuangan: {
     pill: "Keuangan",
-    eyebrow: "Keuangan Native",
+    eyebrow: "Keuangan",
     title: "Ringkasan keuangan organisasi",
     lead:
       "Mesin akuntansi milik Srikandi Buana sendiri — tanpa aplikasi akuntansi eksternal. Seluruh saldo dihitung dari jurnal berstatus diposting.",
@@ -82,7 +82,7 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
     eyebrow: "Portal Anggota",
     title: "Ruang anggota",
     lead:
-      "Profil, agenda, penugasan, komunitas, dan kontribusi Anda. Data yang Anda ubah di sini tercatat pada jejak audit organisasi.",
+      "Profil, agenda, tugas, komunitas, dan kontribusi Anda. Perubahan yang Anda buat tercatat dalam riwayat.",
     quote: { text: "Bersama, Berdaya, Berjaya.", source: "Semboyan Srikandi Buana" },
     image: "/images/galeri-petik.jpg",
     imageAlt: "Anggota Srikandi Buana memetik kopi di kebun",
@@ -159,7 +159,7 @@ export const APP_IDENTITY: Record<string, AppIdentity> = {
     eyebrow: "Studio Pengelola",
     title: "Studio pengelola",
     lead:
-      "Website Studio, Application Studio, Data & Form Builder, Dashboard Builder, Workflow Builder, Organization Studio, dan Rilis & Riwayat.",
+      "Kelola halaman website, formulir, dashboard, alur kerja, pengaturan, dan riwayat perubahan dari satu tempat.",
     image: "/images/hero-dasbor.jpg",
     imageAlt: "Anggota Srikandi Buana di kebun kopi Ngadimulyo",
   },

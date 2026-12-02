@@ -10,7 +10,7 @@ export default async function KeuanganLayout({ children }: { children: React.Rea
       activeApp="keuangan"
       nav={[
         {
-          label: "Keuangan Native",
+          label: "Keuangan",
           items: CORE_NAV.keuangan,
         },
         { label: "Pintasan", items: [

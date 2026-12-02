@@ -268,7 +268,7 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Jurnal & posting"
         description="Catat transaksi dengan prinsip debit-kredit, ajukan pemeriksaan, lalu posting setelah disetujui. Jurnal terposting tidak dapat diubah."
       />

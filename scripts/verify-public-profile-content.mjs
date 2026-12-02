@@ -16,7 +16,7 @@ assert.ok(schema.includes("interface PublicProfileContent") && schema.includes("
 assert.ok(schema.includes("legacyHeroFileId") && schema.includes("legacyLogoFileId") && schema.includes("sourcePreservedInArchive"), "Legacy asset provenance must survive normalization.");
 assert.ok(service.includes("setting_key IN ('public_site', 'public_profile_content')") && service.includes('row.setting_key === "public_profile_content"'), "Both public settings records must be read.");
 assert.ok(action.includes("'public_profile_content'") && action.includes("public_profile_content.settings.updated") && action.includes("CROSS JOIN audit_profile") && action.includes("URL HTTPS"), "Both settings records must save and audit together with map URL validation.");
-assert.ok(editor.includes('{ id: "profil", label: "Profil & galeri" }') && editor.includes("addMission") && editor.includes("deleteMission") && editor.includes("Keterangan visual hero"), "Studio must provide profile, mission and gallery CRUD.");
+assert.ok(editor.includes('{ id: "profil", label: "Profil & galeri" }') && editor.includes("addMission") && editor.includes("deleteMission") && editor.includes("Keterangan foto banner"), "Studio must provide profile, mission and gallery CRUD.");
 assert.ok(profile.includes("profileContent.vision") && profile.includes("profileContent.missions") && profile.includes("safeMapUrl"), "Public profile must render saved content and safe map links.");
 assert.ok(gallery.includes("profileContent.galleryIntro"), "Gallery must render its configurable introduction.");
 assert.ok(home.includes("<PublicHomeHero settings={settings} />") && homeHero.includes("settings.profileContent.heroCredit"), "Hero visual credit must render from saved settings through the shared Hero component.");

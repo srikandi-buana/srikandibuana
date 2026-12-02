@@ -87,14 +87,14 @@ export default async function PortalEksternal() {
         <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
           <Card>
             <CardHeader
-              title="Dataset yang dibagikan"
-              subtitle="Hanya data dengan grant aktif dan cakupan penerima yang sesuai"
-              action={<ComingSoonBadge label="Dataset berbagi" />}
+              title="Data yang dibagikan"
+              subtitle="Hanya data dengan izin yang masih berlaku untuk penerimanya"
+              action={<ComingSoonBadge label="Berbagi Data" />}
             />
             <div className="p-5">
               <EmptyState
-                title="Dataset eksternal masih terkunci"
-                body="Registri grant berbagi data, persetujuan, tujuan penggunaan, field yang diizinkan, serta masa berlaku dan pencabutan belum tersedia. Tidak ada data program, capaian, anggota, atau dokumen yang dibagikan sebelum kontrol tersebut aktif."
+                title="Berbagi data eksternal belum dibuka"
+                body="Aturan berbagi data, persetujuan, tujuan penggunaan, data yang boleh dibagikan, serta masa berlaku dan pencabutan belum tersedia. Tidak ada data program, capaian, anggota, atau dokumen yang dibagikan sebelum kontrol tersebut aktif."
               />
             </div>
           </Card>
@@ -120,7 +120,7 @@ export default async function PortalEksternal() {
               </div>
             </Card>
             <Notice tone="warning" title="Batas akses dan privasi">
-              Role viewer bukan grant berbagi data. Portal tidak membuka kas, jurnal, data pribadi anggota, dokumen internal, data program, atau capaian sebelum ada izin dataset yang tercatat dan masih berlaku.
+              Akses sebagai tamu bukan berarti data dibagikan. Portal tidak membuka kas, jurnal, data pribadi anggota, dokumen internal, atau data program sebelum ada izin berbagi yang sah.
             </Notice>
           </div>
         </div>

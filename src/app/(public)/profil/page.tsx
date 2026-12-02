@@ -146,7 +146,7 @@ export default async function ProfilPage() {
                 ))}
               </div>
             ) : (
-              <div className="mt-4"><EmptyState title="Belum ada bidang aktif yang dipublikasikan" body="Registry organisasi belum menyediakan bidang aktif untuk ditampilkan." /></div>
+              <div className="mt-4"><EmptyState title="Belum ada bidang aktif yang dipublikasikan" body="Belum ada bidang yang bisa ditampilkan saat ini." /></div>
             )}
           </section>
 
@@ -161,7 +161,7 @@ export default async function ProfilPage() {
         </>
       ) : !loaded.unavailable ? (
         <div className="mt-6">
-          <EmptyState icon={<Building2 size={24} />} title="Profil organisasi belum tersedia" body="Tidak ditemukan organisasi aktif dengan identitas publik pada registry." />
+          <EmptyState icon={<Building2 size={24} />} title="Profil organisasi belum tersedia" body="Data organisasi belum tersedia." />
         </div>
       ) : null}
       <section className="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-2xl border border-line bg-white p-5 sm:p-8"><div className="max-w-xl"><p className="sb-label">Terhubung dengan kami</p><h2 className="mt-2 font-display text-2xl font-semibold">Mulai dari percakapan yang baik.</h2><p className="mt-2 text-sm leading-relaxed text-muted">Tanyakan kegiatan, proses bergabung, atau peluang kerja sama langsung kepada organisasi.</p></div><Link href="/kontak" className="sb-btn sb-btn-primary min-h-11">Buka kontak <ArrowUpRight size={16} /></Link></section>

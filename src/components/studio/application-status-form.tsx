@@ -16,7 +16,7 @@ export function ApplicationStatusForm({ field, enabled, version, unitActive }: {
       <input type="hidden" name="field_key" value={field} />
       <input type="hidden" name="version" value={version} />
       <input type="hidden" name="state" value={enabled ? 'disabled' : 'enabled'} />
-      <p className="text-xs leading-relaxed text-muted">Perubahan berlaku pada registry dan alur yang memeriksa status bidang. Ini bukan penghapusan data, pencabutan role, aktivasi unit, atau pemasangan layanan baru. Riwayat tetap dapat dibaca sesuai izin.</p>
+      <p className="text-xs leading-relaxed text-muted">Perubahan hanya memengaruji status tampil bidang — data tidak dihapus atau dicabutan role, aktivasi unit, atau pemasangan layanan baru. Riwayat tetap dapat dibaca sesuai izin.</p>
       {!enabled && !unitActive ? <p className="text-sm text-danger">Unit organisasi belum aktif; aktivasi aplikasi diblokir.</p> : null}
       <label className="block text-sm">Alasan perubahan<textarea required name="reason" minLength={10} maxLength={1000} rows={3} className="sb-input w-full mt-1 !h-auto py-2" /></label>
       <label className="block text-sm">Ketik <strong>{field}</strong> untuk konfirmasi<input required name="confirmation" autoComplete="off" className="sb-input w-full mt-1" /></label>

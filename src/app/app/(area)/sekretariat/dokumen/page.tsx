@@ -208,7 +208,7 @@ export default async function DokumenPage({
       <PageHeader
         eyebrow="Sekretariat"
         title="Dokumen & arsip"
-        description="Register dokumen dengan konten hasil generator, lampiran, klasifikasi akses, revisi, dan jejak audit. Dokumen final tidak dihapus; setiap revisi memerlukan pemeriksaan ulang."
+        description="Register dokumen dengan konten hasil generator, lampiran, klasifikasi akses, revisi, dan riwayat perubahan. Dokumen final tidak dihapus; setiap revisi memerlukan pemeriksaan ulang."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {!showArchived ? (

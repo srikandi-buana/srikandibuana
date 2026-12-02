@@ -357,7 +357,7 @@ export function ResetDemo({
           </dd>
           <dt className="text-muted">Surat terdaftar</dt>
           <dd className="text-right font-semibold text-ink">{state.letters.length} → 5</dd>
-          <dt className="text-muted">Entri jejak audit</dt>
+          <dt className="text-muted">Entri riwayat perubahan</dt>
           <dd className="text-right font-semibold text-ink">{state.audit.length} → 1</dd>
         </dl>
       </Modal>

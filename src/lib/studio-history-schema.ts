@@ -2,7 +2,7 @@ export const CONFIG_HISTORY_KINDS=[
  {key:'site',label:'Situs publik',action:'public_site.settings.updated',entity:'public_site'},
  {key:'profile',label:'Profil publik',action:'public_profile_content.settings.updated',entity:'public_profile_content'},
  {key:'policies',label:'Dokumen & kebijakan',action:'public_policies.settings.updated',entity:'public_policies'},
- {key:'login',label:'Teks halaman masuk',action:'login_page_content.settings.updated',entity:'login_page_content'},
+ {key:'login',label:'Tampilan Halaman Login',action:'login_page_content.settings.updated',entity:'login_page_content'},
  {key:'theme',label:'Tema & warna',action:'design_theme.settings.updated',entity:'design_theme'},
  {key:'density',label:'Kepadatan tampilan',action:'workspace_density.settings.updated',entity:'workspace_density'},
  {key:'launcher',label:'Layout Beranda',action:'launcher_layout.settings.updated',entity:'launcher_layout'},

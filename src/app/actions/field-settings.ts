@@ -49,7 +49,7 @@ export async function saveFieldSettings(_state: { message: string }, formData: F
     revalidatePath(`/app/bidang/${field}`, 'layout');
     revalidatePath('/app');
     revalidatePath('/');
-    return { message: "Pengaturan berhasil disimpan dan dicatat pada audit." };
+    return { message: "Pengaturan tersimpan dan tercatat dalam riwayat." };
   } catch {
     console.error('[field-settings] save failed');
     return { message: "Perubahan gagal disimpan. Tidak ada status sukses lokal; muat ulang atau coba kembali." };

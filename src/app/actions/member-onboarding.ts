@@ -21,7 +21,7 @@ export async function inviteMemberPortal(_previous: MemberInvitationState, form:
   const membershipId = String(form.get('membership_id') ?? '');
   if (!uuid.test(membershipId)) return { ok: false, message: 'Permintaan undangan tidak valid.' };
   try { memberMailConfiguration(); }
-  catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada environment server.' }; }
+  catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada pengaturan server.' }; }
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   try {
@@ -101,7 +101,7 @@ export async function resendMemberEmailVerification(_previous: MemberInvitationS
   const membershipId = String(form.get('membership_id') ?? '');
   if (!uuid.test(membershipId)) return { ok: false, message: 'Permintaan tidak valid.' };
   try { memberMailConfiguration(); }
-  catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada environment server.' }; }
+  catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada pengaturan server.' }; }
   const token = randomBytes(32).toString('hex');
   const tokenHash = createHash('sha256').update(token).digest('hex');
   try {

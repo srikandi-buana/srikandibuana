@@ -267,7 +267,7 @@ export function DataTable<T>({
         <div className="p-6">
           <EmptyState
             title={q ? `Tidak ada ${noun} yang cocok` : `Belum ada ${noun}`}
-            body={q ? "Coba kata kunci lain — pencarian mencocokkan teks pada kolom yang terlihat." : `Tambahkan ${noun} pertama; setiap perubahan tercatat di jejak audit.`}
+            body={q ? "Coba kata kunci lain — pencarian mencocokkan teks pada kolom yang terlihat." : `Tambahkan ${noun} pertama; setiap perubahan tercatat di riwayat perubahan.`}
           />
         </div>
       )}
@@ -275,7 +275,7 @@ export function DataTable<T>({
       {/* pager + honesty note */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2 sm:px-4">
         <span className="text-[10.5px] text-muted2">
-          {note ?? "Perubahan tersimpan di perangkat ini (localStorage) dan masuk jejak audit — demo berlabel."}
+          {note ?? "Perubahan tersimpan di perangkat ini (localStorage) dan masuk riwayat perubahan — demo berlabel."}
         </span>
         {pages > 1 ? (
           <div className="flex items-center gap-1">
@@ -293,7 +293,7 @@ export function DataTable<T>({
         title={`${mode?.kind === "edit" ? "Ubah" : "Tambah"} ${noun}`}
         description={
           mode?.kind === "edit"
-            ? "Perubahan langsung terlihat di aplikasi lain dan dicatat pada jejak audit."
+            ? "Perubahan langsung terlihat di aplikasi lain dan dicatat pada riwayat perubahan."
             : "Isian bertanda * wajib. Data disimpan di perangkat ini (demo)."
         }
         footer={
@@ -393,7 +393,7 @@ export function DataTable<T>({
         open={mode?.kind === "view"}
         onClose={close}
         title={`${noun.charAt(0).toUpperCase()}${noun.slice(1)}`}
-        description="Rincian lengkap; sumber data dan riwayat perubahan tercatat di jejak audit."
+        description="Rincian lengkap; sumber data dan riwayat perubahan tercatat di riwayat perubahan."
         footer={
           <>
             <button type="button" onClick={close} className="sb-btn sb-btn-ghost">Tutup</button>
@@ -451,7 +451,7 @@ export function DataTable<T>({
             </p>
             <p className="leading-relaxed">
               <strong className="font-semibold text-ink">{getId(confirmDelete)}</strong> akan dihapus dari daftar.
-              Bagian lain aplikasi yang membaca daftar ini akan langsung ikut berubah; jejak audit tetap menyimpan
+              Bagian lain aplikasi yang membaca daftar ini akan langsung ikut berubah; riwayat perubahan tetap menyimpan
               catatan bahwa data ini pernah ada.
             </p>
             <p className="mt-2 text-[11px] text-muted2">

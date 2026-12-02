@@ -272,7 +272,7 @@ export default async function AnggaranPage({
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Keuangan Native"
+        eyebrow="Keuangan"
         title="Anggaran, komitmen & dana"
         description="Susun plafon belanja per akun biaya, ajukan persetujuan, dan pantau realisasi dari jurnal yang telah terposting."
         actions={<Badge tone={unavailable ? "warning" : "success"}>{unavailable ? "Sumber data tidak tersedia" : "Terkoneksi ke jurnal"}</Badge>}
@@ -492,7 +492,7 @@ export default async function AnggaranPage({
           <div className="space-y-2 px-4 pb-4 text-[10.5px] leading-relaxed text-muted">
             <p>Realisasi diambil hanya dari jurnal yang sudah berstatus terposting dan ditautkan secara eksplisit pada anggaran ini.</p>
             <p>Jurnal yang belum ditautkan tidak dihitung. Komitmen belanja, pesanan POS, dan permintaan pencairan belum otomatis menjadi realisasi.</p>
-            <p>Untuk menjaga jejak audit, anggaran yang sudah diajukan tidak dapat mengubah periode, sumber dana, penanggung jawab, atau rincian plafonnya.</p>
+            <p>Untuk menjaga riwayat perubahan, anggaran yang sudah diajukan tidak dapat mengubah periode, sumber dana, penanggung jawab, atau rincian plafonnya.</p>
           </div>
         </Card>
         <Card>

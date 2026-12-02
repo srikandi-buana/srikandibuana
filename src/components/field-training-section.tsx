@@ -395,7 +395,7 @@ export async function FieldTrainingSection({
       <PageHeader
         eyebrow={field.name}
         title="Kelas & pelatihan"
-        description="Kelola sesi, peserta, presensi, asesmen, dan register sertifikat internal. Setiap hasil dicatat oleh petugas dan memiliki jejak audit."
+        description="Kelola sesi, peserta, presensi, asesmen, dan register sertifikat internal. Setiap hasil dicatat oleh petugas dan memiliki riwayat perubahan."
         actions={<Link href={field.appHref} className="sb-btn sb-btn-outline">Ringkasan bidang</Link>}
       />
 

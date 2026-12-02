@@ -170,7 +170,7 @@ export default async function CepatPage({
         <summary className="cursor-pointer text-[11.5px] font-semibold text-ink2">Batas layanan &amp; catatan penghapusan data</summary>
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
           Pintasan bukan bukti seluruh layanan sudah aktif. Form Builder, rekonsiliasi bank, invoice, refund/posting otomatis POS,
-          dan grant dataset eksternal belum tersedia. Data berjejak audit tidak selalu dapat dihapus;
+          dan grant dataset eksternal belum tersedia. Data berriwayat perubahan tidak selalu dapat dihapus;
           gunakan arsip, pembatalan, atau pembalikan yang disediakan modul. Tidak ada tombol hapus massal lintas layanan.
         </p>
       </details>
