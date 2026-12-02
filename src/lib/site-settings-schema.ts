@@ -82,6 +82,7 @@ const footerGroups: SiteFooterGroup[] = [
     item("footer-news", "Kabar", "/kabar", "newspaper"),
     item("footer-gallery", "Galeri", "/galeri", "images"),
     item("footer-partnerships", "Kemitraan", "/kemitraan", "handshake"),
+    item("footer-community", "Komunitas", "/komunitas", "chat"),
   ]},
   { id: "layanan", heading: "Layanan", enabled: true, items: [
     item("footer-contact", "Kontak", "/kontak", "phone"),

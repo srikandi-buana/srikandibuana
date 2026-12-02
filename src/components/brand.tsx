@@ -4,7 +4,7 @@ import {
   ScanLine, SlidersHorizontal, Globe2, Handshake, FileText, CalendarDays,
   Newspaper, Images, CircleHelp, Info, Phone, ShieldCheck, Cookie, Image,
   Accessibility, TriangleAlert, LogIn, IdCard, Target, ShoppingBag, Network,
-  type LucideIcon,
+  MessagesSquare, type LucideIcon,
 } from "lucide-react";
 
 const MAP: Record<string, LucideIcon> = {
@@ -38,6 +38,7 @@ const MAP: Record<string, LucideIcon> = {
   target: Target,
   bag: ShoppingBag,
   structure: Network,
+  chat: MessagesSquare,
 };
 
 export function AppIcon({
