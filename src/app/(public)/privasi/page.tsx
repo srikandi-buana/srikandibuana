@@ -29,7 +29,7 @@ export default function PrivasiPage() {
           <Card>
             <CardHeader title="2. Tujuan pemrosesan" />
             <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-              Data digunakan untuk mencatat minat bergabung, menghubungi pemohon, meninjau kelengkapan informasi, melakukan verifikasi, mencatat keputusan pengurus, dan mencegah pengiriman ulang pengajuan dengan kombinasi nama serta nomor WhatsApp yang sama dalam 15 menit. Mengirim formulir tidak otomatis menjadikan seseorang anggota resmi dan tidak otomatis membuat akun login.
+              Data digunakan untuk mencatat minat bergabung, menghubungi pemohon, meninjau kelengkapan informasi, melakukan verifikasi, mencatat keputusan pengurus, dan mencegah pengiriman ulang pengajuan dengan kombinasi nama serta nomor WhatsApp yang sama dalam 15 menit. Mengirim formulir tidak otomatis menjadikan seseorang anggota resmi dan tidak otomatis membuat akun masuk.
             </div>
           </Card>
 
@@ -57,7 +57,7 @@ export default function PrivasiPage() {
           <Card>
             <CardHeader title="6. Pembagian data" />
             <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-              Data pengajuan tidak menjadi informasi publik dan tidak ditampilkan pada website. Penggunaan untuk keperluan lain di luar proses minat dan verifikasi keanggotaan memerlukan dasar serta persetujuan yang sesuai. Rincian perjanjian pengolahan data dengan penyedia layanan teknis belum dipublikasikan pada halaman ini.
+              Data pengajuan tidak menjadi informasi publik dan tidak ditampilkan pada situs web. Penggunaan untuk keperluan lain di luar proses minat dan verifikasi keanggotaan memerlukan dasar serta persetujuan yang sesuai. Rincian perjanjian pengolahan data dengan penyedia layanan teknis belum dipublikasikan pada halaman ini.
             </div>
           </Card>
         </div>

@@ -277,11 +277,11 @@ function Inner({ data }: { data: ApprovalQueueData }) {
                       <h3 className="mt-1 text-[13px] font-semibold text-ink">{row.applicant_name}</h3>
                       <p className="mt-0.5 text-[11px] text-muted">{row.phone} · {row.address}</p>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                        <span className="text-[10.5px] text-muted2">✉ {row.email ?? "tanpa email"}</span>
+                        <span className="text-[10.5px] text-muted2">✉ {row.email ?? "tanpa surel"}</span>
                         {row.email && row.email_verified_at ? (
-                          <Badge tone="success">Email terverifikasi {row.email_verified_at}</Badge>
+                          <Badge tone="success">Surel terverifikasi {row.email_verified_at}</Badge>
                         ) : row.email ? (
-                          <Badge tone="warning">Email belum diverifikasi</Badge>
+                          <Badge tone="warning">Surel belum diverifikasi</Badge>
                         ) : null}
                       </div>
                       <p className="mt-1 text-[10.5px] text-muted2">

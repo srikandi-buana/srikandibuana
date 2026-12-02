@@ -160,8 +160,8 @@ export default async function RapatSekretariatPage({
 
 
   const messages: Record<string, { tone: "success" | "warning" | "danger"; text: string }> = {
-    email_queued: { tone: "success", text: "Penerima ditambahkan dan undangan masuk antrean email. Ini belum bukti diterima Inbox." },
-    email_unchanged: { tone: "warning", text: "Tidak ditambahkan: penerima sudah terdaftar, akun/email belum aktif dan terverifikasi, atau tidak termasuk anggota organisasi ini." },
+    email_queued: { tone: "success", text: "Penerima ditambahkan dan undangan masuk antrean surel. Ini belum bukti diterima di kotak masuk." },
+    email_unchanged: { tone: "warning", text: "Tidak ditambahkan: penerima sudah terdaftar, akun/surel belum aktif dan terverifikasi, atau tidak termasuk anggota organisasi ini." },
     created: { tone: "success", text: "Agenda rapat berhasil disimpan." },
     updated: { tone: "success", text: "Status rapat berhasil diperbarui." },
     invalid: { tone: "danger", text: "Isian agenda tidak valid. Periksa kembali formulir." },
@@ -263,9 +263,9 @@ export default async function RapatSekretariatPage({
             <div className="divide-y divide-line">
               {meetings.map((meeting) => (
                 <article key={meeting.id} className="px-4 py-4 sm:px-5">
-                  {canWrite && emailRecipients.some(r=>r.meeting_id===meeting.id) && <ul className="mb-3 text-xs text-muted">{emailRecipients.filter(r=>r.meeting_id===meeting.id).map(r=><li key={r.email} className="break-all">{r.email} · {({pending:'Menunggu antrean',sending:'Sedang diproses',accepted:'Diterima SMTP (bukan bukti Inbox)',skipped:'Dilewati: penerima/sumber/preferensi tidak memenuhi syarat',failed:'Gagal setelah batas percobaan'})[r.state||'pending'] || 'Menunggu'}<form action={removeMeetingEmailRecipient} className="inline-block ml-2"><input type="hidden" name="meeting_id" value={meeting.id}/><input type="hidden" name="email" value={r.email}/><button className="underline">Hentikan undangan</button></form></li>)}</ul>}
+                  {canWrite && emailRecipients.some(r=>r.meeting_id===meeting.id) && <ul className="mb-3 text-xs text-muted">{emailRecipients.filter(r=>r.meeting_id===meeting.id).map(r=><li key={r.email} className="break-all">{r.email} · {({pending:'Menunggu antrean',sending:'Sedang diproses',accepted:'Diterima SMTP (bukan bukti kotak masuk)',skipped:'Dilewati: penerima/sumber/preferensi tidak memenuhi syarat',failed:'Gagal setelah batas percobaan'})[r.state||'pending'] || 'Menunggu'}<form action={removeMeetingEmailRecipient} className="inline-block ml-2"><input type="hidden" name="meeting_id" value={meeting.id}/><input type="hidden" name="email" value={r.email}/><button className="underline">Hentikan undangan</button></form></li>)}</ul>}
 
-                  {can(identity, "secretariat:meetings:write") && meeting.status === "scheduled" && <form action={addMeetingEmailRecipient} className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-line p-3"><input type="hidden" name="meeting_id" value={meeting.id}/><label className="min-w-0 flex-1 text-xs font-semibold">Tambah penerima email agenda<input type="email" name="email" required maxLength={254} placeholder="Email akun anggota aktif & terverifikasi" className="sb-input mt-1"/></label><button className="sb-btn sb-btn-outline">Undang via email</button><p className="w-full text-xs text-muted">Hanya akun anggota aktif organisasi ini. Menambahkan penerima memasukkan undangan ke antrean; bukan bukti email terkirim.</p></form>}
+                  {can(identity, "secretariat:meetings:write") && meeting.status === "scheduled" && <form action={addMeetingEmailRecipient} className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border border-line p-3"><input type="hidden" name="meeting_id" value={meeting.id}/><label className="min-w-0 flex-1 text-xs font-semibold">Tambah penerima surel agenda<input type="email" name="email" required maxLength={254} placeholder="Surel akun anggota aktif & terverifikasi" className="sb-input mt-1"/></label><button className="sb-btn sb-btn-outline">Undang via surel</button><p className="w-full text-xs text-muted">Hanya akun anggota aktif organisasi ini. Menambahkan penerima memasukkan undangan ke antrean; bukan bukti surel terkirim.</p></form>}
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="font-mono text-[10px] text-muted2">{meeting.reference_no}</div>

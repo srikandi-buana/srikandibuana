@@ -139,7 +139,7 @@ export const FIELDS: FieldDef[] = [
     name: "Bidang Usaha & Kemitraan",
     shortName: "Usaha & Kemitraan",
     mandate:
-      "Mengembangkan kegiatan ekonomi dan mengelola hubungan usaha/mitra: pemetaan produk, produsen, HPP, harga, daftar produk, stok, pesanan, pelanggan, penjualan, promosi, peluang pasar, database mitra, komunikasi, proposal, perjanjian, dan milestone kerja sama.",
+      "Mengembangkan kegiatan ekonomi dan mengelola hubungan usaha/mitra: pemetaan produk, produsen, HPP, harga, daftar produk, stok, pesanan, pelanggan, penjualan, promosi, peluang pasar, basis data mitra, komunikasi, proposal, perjanjian, dan tonggak kerja sama.",
     decision: {
       kind: "Struktur kerja organisasi (dasar keputusan resmi)",
       number: "Belum tercatat",
@@ -164,9 +164,9 @@ export const FIELDS: FieldDef[] = [
       "Penjualan",
       "Promosi",
       "Peluang pasar",
-      "Database mitra",
+      "Basis data mitra",
       "Proposal & perjanjian",
-      "Milestone kerja sama",
+      "Tonggak kerja sama",
     ],
   },
 ];

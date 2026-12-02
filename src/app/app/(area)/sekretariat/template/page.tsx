@@ -5,7 +5,7 @@ import { Badge, Card, CardHeader, Notice, PageHeader, StatCard } from "@/compone
 import { requireIdentity } from "@/lib/session";
 import { SECRETARIAT_TEMPLATES } from "@/lib/secretariat-templates";
 
-export const metadata: Metadata = { title: "Template Surat & Dokumen" };
+export const metadata: Metadata = { title: "Templat Surat & Dokumen" };
 
 export default async function TemplatePage() {
   await requireIdentity("secretariat:documents:write");
@@ -14,7 +14,7 @@ export default async function TemplatePage() {
       <PageHeader
         eyebrow="Sekretariat"
         title="Generator surat & dokumen"
-        description="Pilih kerangka, isi data organisasi, simpan sebagai draf Register Dokumen, lalu cetak atau simpan sebagai PDF dari halaman dokumen."
+        description="Pilih kerangka, isi data organisasi, simpan sebagai draf Daftar Dokumen, lalu cetak atau simpan sebagai PDF dari halaman dokumen."
         actions={
           <Link href="/app/sekretariat/dokumen" className="sb-btn sb-btn-outline">
             <FileText size={14} /> Register dokumen
@@ -29,8 +29,8 @@ export default async function TemplatePage() {
       </div>
 
       <div className="mt-5"><Notice tone="info" title="Alur hasil yang jelas">
-        1. Isi dokumen dan rencana penerima. 2. Simpan draf ke Register Dokumen. 3. Periksa halaman hasil dan finalkan sesuai kewenangan.
-        4. Cetak atau simpan PDF melalui browser. 5. Serahkan salinan secara manual hanya setelah dasar akses dan pengesahan diperiksa.
+        1. Isi dokumen dan rencana penerima. 2. Simpan draf ke Daftar Dokumen. 3. Periksa halaman hasil dan finalkan sesuai kewenangan.
+        4. Cetak atau simpan PDF melalui peramban. 5. Serahkan salinan secara manual hanya setelah dasar akses dan pengesahan diperiksa.
         Nama penerima tidak otomatis membuat akun, memberikan akses aplikasi, atau mengirim pesan.
       </Notice></div>
       <div className="mt-5 grid gap-4 md:grid-cols-2">
@@ -69,7 +69,7 @@ export default async function TemplatePage() {
       <div className="mt-5">
         <Notice tone="warning" title="Kerangka bantu, bukan pengesahan">
           Generator tidak mengarang nomor surat resmi, dasar hukum, keputusan organisasi, atau tanda tangan.
-          Nomor resmi boleh dikosongkan sampai ditetapkan. Setiap hasil masuk ke Register Dokumen sebagai draf,
+          Nomor resmi boleh dikosongkan sampai ditetapkan. Setiap hasil masuk ke Daftar Dokumen sebagai draf,
           dan harus diperiksa sebelum pengesahan. Ketua dapat mengesahkan melalui akunnya; Sekretaris hanya undangan dan surat administratif rutin. QR verifikasi akan tercetak setelah pengesahan revisi internal/terbatas. QR ini bukan tanda tangan elektronik tersertifikasi.
         </Notice>
       </div>

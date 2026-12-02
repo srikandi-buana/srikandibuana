@@ -44,7 +44,7 @@ const DUMMY_LEGACY_SALT = "00000000000000000000000000000000";
 /** Scrypt password hash; the encoded parameters travel with each credential. */
 export async function hashPassword(password: string): Promise<string> {
   if (password.length < 12 || password.length > 256) {
-    throw new Error("Password must contain 12 to 256 characters.");
+    throw new Error("Kata sandi harus berisi 12 hingga 256 karakter.");
   }
 
   const salt = randomBytes(16);

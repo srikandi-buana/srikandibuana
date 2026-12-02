@@ -67,7 +67,7 @@ export function canAccessAppHref(identity: AppIdentity, href: string): boolean {
 
   if (launcherDestinations.has(path)) return true;
 
-  // Secretaries may open the Website Studio only; other Studio routes stay admin-only.
+  // Secretaries may open the Studio Situs Web only; other Studio routes stay admin-only.
   if (path === "/studio/website" || path.startsWith("/studio/website/")) {
     return identity.roleKey === "secretary" || canAccessApp(identity, "studio");
   }

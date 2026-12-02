@@ -18,10 +18,10 @@ function validHref(value: string): boolean {
 function validateSettings(settings: PublicSiteSettings): string | null {
   const textFields: Array<[string, string, number]> = [
     ["Nama situs", settings.identity.siteName, 100],
-    ["Tagline", settings.identity.tagline, 180],
-    ["Eyebrow beranda", settings.hero.eyebrow, 100],
-    ["URL foto Hero", settings.hero.imageUrl, 500],
-    ["Teks alternatif foto Hero", settings.hero.imageAlt, 180],
+    ["Slogan", settings.identity.tagline, 180],
+    ["Teks pembuka beranda", settings.hero.eyebrow, 100],
+    ["URL foto sorotan", settings.hero.imageUrl, 500],
+    ["Teks alternatif foto sorotan", settings.hero.imageAlt, 180],
     ["Label tombol utama", settings.hero.primaryLabel, 80],
     ["Label tombol kedua", settings.hero.secondaryLabel, 80],
     ["Logo", settings.identity.logoUrl, 500],
@@ -31,11 +31,11 @@ function validateSettings(settings: PublicSiteSettings): string | null {
     ["Subjudul", settings.hero.subtitle, 180],
     ["Deskripsi utama", settings.hero.description, 700],
     ["Teks pengumuman", settings.announcement.text, 300],
-    ["Alamat email", settings.contact.email, 254],
+    ["Alamat surel", settings.contact.email, 254],
     ["Nomor telepon", settings.contact.phone, 30],
     ["Nomor WhatsApp", settings.contact.whatsapp, 30],
     ["Alamat sekretariat", settings.contact.address, 500],
-    ["Tagline navigasi", settings.navigation.tagline, 160],
+    ["Slogan navigasi", settings.navigation.tagline, 160],
     ["Jam layanan", settings.contact.officeHours, 180],
     ["Teks hak cipta", settings.footer.copyrightText, 180],
     ["Pengantar profil", settings.profileContent.intro, 1200],
@@ -60,13 +60,13 @@ function validateSettings(settings: PublicSiteSettings): string | null {
     return "Pengaturan tampilan situs tidak valid.";
   }
   if (!validHref(settings.identity.logoUrl)) return "Alamat logo harus berupa path situs atau URL HTTPS.";
-  if (!(["cinematic", "split", "editorial", "minimal"] as string[]).includes(settings.hero.variant)) return "Gaya Hero tidak valid.";
-  if (!(settings.hero.imageUrl.startsWith("/") && !settings.hero.imageUrl.startsWith("//")) && !/^https:\/\/[^\s]+$/i.test(settings.hero.imageUrl)) return "Foto Hero harus berupa path situs atau URL HTTPS.";
-  if (settings.hero.imageAssetId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(settings.hero.imageAssetId)) return "Referensi foto Hero tidak valid.";
-  if (settings.contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.contact.email)) return "Format email situs tidak valid.";
+  if (!(["cinematic", "split", "editorial", "minimal"] as string[]).includes(settings.hero.variant)) return "Gaya sorotan tidak valid.";
+  if (!(settings.hero.imageUrl.startsWith("/") && !settings.hero.imageUrl.startsWith("//")) && !/^https:\/\/[^\s]+$/i.test(settings.hero.imageUrl)) return "Foto sorotan harus berupa lokasi situs atau URL HTTPS.";
+  if (settings.hero.imageAssetId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(settings.hero.imageAssetId)) return "Referensi foto sorotan tidak valid.";
+  if (settings.contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(settings.contact.email)) return "Format surel situs tidak valid.";
   if (!validHref(settings.hero.primaryHref) || !validHref(settings.hero.secondaryHref)) return "Tautan tombol beranda tidak valid.";
   if (!Array.isArray(settings.navigation.groups) || settings.navigation.groups.length > 16) return "Jumlah kelompok menu tidak valid.";
-  if (!Array.isArray(settings.footer.groups) || settings.footer.groups.length > 12) return "Jumlah kelompok footer tidak valid.";
+  if (!Array.isArray(settings.footer.groups) || settings.footer.groups.length > 12) return "Jumlah kelompok kaki halaman tidak valid.";
   if (!Array.isArray(settings.socials) || settings.socials.length > 12) return "Jumlah kanal sosial tidak valid.";
 
   const menuGroups = settings.navigation.groups as SiteMenuGroup[];

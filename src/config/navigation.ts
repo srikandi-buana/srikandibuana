@@ -263,7 +263,7 @@ export const MEGA_MENU: MenuSection[] = [
             icon: "shield",
           },
           {
-            label: "Cookie & penyimpanan",
+            label: "Kukis & penyimpanan",
             href: "/bantuan#penyimpanan",
             desc: "Sesi, preferensi, dan penyimpanan perangkat",
             icon: "cookie",
@@ -357,7 +357,7 @@ export const FOOTER_MENU = [
       { label: "Profil", href: "/profil" },
       { label: "Struktur", href: "/profil#struktur" },
       { label: "Dokumen Publik", href: "/dokumen" },
-      { label: "FAQ", href: "/faq" },
+      { label: "Tanya Jawab", href: "/faq" },
     ],
   },
   {

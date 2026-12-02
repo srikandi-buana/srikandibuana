@@ -11,7 +11,7 @@ export default async function MemberActivation({ params }: { params: Promise<{ t
       <div className="mt-5 rounded-3xl border border-line bg-white p-6 shadow-sm sm:p-8">
         <p className="sb-label">Ruang tumbuh bersama</p><h1 className="mt-3 font-display text-3xl font-semibold">Satu langkah menuju portal Anda.</h1>
         <p className="mb-6 mt-3 text-sm leading-relaxed text-muted">Undangan pribadi untuk anggota yang sudah diverifikasi dan diaktifkan oleh Sekretariat. Berlaku 48 jam dan hanya dapat dipakai sekali.</p>
-        {/^[a-f0-9]{64}$/.test(token) ? <MemberActivationForm token={token} /> : <p role="alert">Link aktivasi tidak valid. Minta undangan baru kepada Sekretariat.</p>}
+        {/^[a-f0-9]{64}$/.test(token) ? <MemberActivationForm token={token} /> : <p role="alert">Tautan aktivasi tidak valid. Minta undangan baru kepada Sekretariat.</p>}
       </div>
       <p className="mt-5 text-center text-xs text-muted">Tidak pernah meminta pembayaran, kode OTP, atau kata sandi akun lain untuk aktivasi.</p>
     </div>

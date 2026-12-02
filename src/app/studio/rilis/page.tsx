@@ -11,13 +11,13 @@ export const metadata: Metadata = { title: "Rilis & Riwayat" };
 const releaseSystems = [
   {
     name: "GitHub Actions",
-    purpose: "Pemeriksaan TypeScript, validasi build, dan workflow CI",
+    purpose: "Pemeriksaan TypeScript, validasi build, dan alur kerja CI",
     href: "https://github.com/teknik-informer/Srikandi-Buana/actions",
     status: "Sumber CI",
   },
   {
     name: "Vercel Project",
-    purpose: "Preview deployment, Production deployment, dan domain",
+    purpose: "Penerapan pratinjau, penerapan produksi, dan domain",
     href: "https://vercel.com/teknik-informer/admin-dashboard",
     status: "Sumber deployment",
   },
@@ -28,10 +28,10 @@ export default async function RilisStudio({searchParams}:{searchParams:Promise<R
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Release Manager"
+        eyebrow="Pengelola Rilis"
         title="Rilis, pratinjau & riwayat"
         description="Status build dan deployment diperiksa pada pipeline rilis. Halaman ini tidak menampilkan riwayat rilis contoh atau mengklaim publikasi yang belum dikonfirmasi."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Integrasi CI/CD</Badge><ComingSoonBadge label="Approval & rollback" /></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Integrasi CI/CD</Badge><ComingSoonBadge label="Persetujuan & pengembalian versi" /></div>}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -54,9 +54,9 @@ export default async function RilisStudio({searchParams}:{searchParams:Promise<R
           <ol className="space-y-3 px-4 py-4 text-[11.5px]">
             {[
               ["1", "Pemeriksaan kode", "TypeScript dan lint/build harus lulus pada commit yang akan dirilis."],
-              ["2", "Preview", "Deployment Preview harus READY pada commit branch yang sama."],
-              ["3", "Uji fungsional", "Login, RBAC, transaksi baca/tulis, dan alur kritis diuji pada Preview."],
-              ["4", "Uji perangkat", "Layout diperiksa pada desktop, tablet, dan ponsel tanpa overflow."],
+              ["2", "Pratinjau", "Penerapan pratinjau harus SIAP (READY) pada commit cabang yang sama."],
+              ["3", "Uji fungsional", "Masuk akun, RBAC, transaksi baca/tulis, dan alur kritis diuji pada pratinjau."],
+              ["4", "Uji perangkat", "Tata letak diperiksa pada desktop, tablet, dan ponsel tanpa melimpah (overflow)."],
               ["5", "Persetujuan Production", "Backup, preflight database, dan persetujuan eksplisit sebelum deployment atau perpindahan domain."],
             ].map(([step, title, detail]) => (
               <li key={step} className="flex gap-3">
@@ -71,11 +71,11 @@ export default async function RilisStudio({searchParams}:{searchParams:Promise<R
         </Card>
 
         <div className="space-y-4">
-          <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Approval & rollback" /> Approval dan rollback belum dikelola Studio</span>}>
-            Riwayat perubahan konfigurasi ditampilkan dari audit di bawah. Persetujuan rilis, rollback konfigurasi, dan riwayat deployment belum dikelola oleh Studio. Riwayat commit dan deployment tetap diperiksa pada GitHub dan Vercel; catatan konfigurasi bukan bukti rilis.
+          <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Persetujuan & pengembalian versi" /> Persetujuan dan pengembalian versi belum dikelola Studio</span>}>
+            Riwayat perubahan konfigurasi ditampilkan dari audit di bawah. Persetujuan rilis, pengembalian versi konfigurasi, dan riwayat penerapan belum dikelola oleh Studio. Riwayat commit dan deployment tetap diperiksa pada GitHub dan Vercel; catatan konfigurasi bukan bukti rilis.
           </Notice>
-          <Notice tone="info" title="Rollback berbeda dari migrasi data">
-            Rollback deployment mengembalikan versi aplikasi. Migrasi database dan data memerlukan backup, evaluasi kompatibilitas, dan prosedur pemulihan terpisah.
+          <Notice tone="info" title="Pengembalian versi berbeda dari migrasi data">
+            Pengembalian versi penerapan mengembalikan versi aplikasi. Migrasi basis data dan data memerlukan cadangan (backup), evaluasi kompatibilitas, dan prosedur pemulihan terpisah.
           </Notice>
         </div>
       </div>

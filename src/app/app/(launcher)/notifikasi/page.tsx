@@ -17,7 +17,7 @@ export default async function NotifikasiPage() {
     can(identity, "organization:team:approve");
 
   const shortcuts = [
-    { label: "Preferensi email", href: "/app/preferensi-email" },
+    { label: "Preferensi surel", href: "/app/preferensi-email" },
     { label: "Agenda saya", href: "/app/agenda-saya" },
     ...(canReviewApprovals && can(identity, "organization:read")
       ? [{ label: "Kotak Persetujuan", href: "/app/pengurus/persetujuan" }]

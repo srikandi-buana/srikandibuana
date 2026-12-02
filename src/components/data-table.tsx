@@ -455,7 +455,7 @@ export function DataTable<T>({
               catatan bahwa data ini pernah ada.
             </p>
             <p className="mt-2 text-[11px] text-muted2">
-              Catatan: pada produksi, data master organisasi umumnya dinonaktifkan (soft delete), bukan dihapus permanen. Demo ini memakai
+              Catatan: pada produksi, data master organisasi umumnya dinonaktifkan (hapus lunak), bukan dihapus permanen. Demo ini memakai
               hapus langsung agar efeknya terlihat.
             </p>
           </div>

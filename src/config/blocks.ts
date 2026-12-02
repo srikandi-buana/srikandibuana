@@ -1,6 +1,6 @@
 /**
  * BLOCK REGISTRY — Blueprint §37.5.
- * The Website Studio page builder may compose pages ONLY from registered blocks.
+ * The Studio Situs Web page builder may compose pages ONLY from registered blocks.
  * Configuration selects a block by approved key; components are never evaluated
  * from arbitrary markup or JS.
  */
@@ -30,9 +30,9 @@ export interface BlockDef {
 export const BLOCK_REGISTRY: BlockDef[] = [
   {
     key: "hero-editorial",
-    name: "Hero Editorial",
+    name: "Sorotan Editorial",
     group: "pembuka",
-    description: "Judul besar, tagline, gambar utama, dan dua ajakan bertindak.",
+    description: "Judul besar, slogan, gambar utama, dan dua ajakan bertindak.",
     fields: [
       { name: "eyebrow", type: "text", required: false },
       { name: "headline", type: "text", required: true },
@@ -140,7 +140,7 @@ export const BLOCK_REGISTRY: BlockDef[] = [
 /** Pages currently composed from registered blocks (demo composition). */
 export const PAGE_COMPOSITIONS: Record<string, { block: BlockKey; note: string }[]> = {
   "/": [
-    { block: "hero-editorial", note: "Dikomposisi di Website Studio" },
+    { block: "hero-editorial", note: "Dikomposisi di Studio Situs Web" },
     { block: "stat-strip", note: "Sumber: registry anggota & panen" },
     { block: "field-cards", note: "Sumber: Approved Field Registry" },
     { block: "program-list", note: "Hanya program berstatus disetujui" },

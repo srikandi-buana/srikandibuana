@@ -49,7 +49,7 @@ export function ServiceActionDirectory({ actions }: { actions: ServiceAction[] }
         </label>
       </div>
       <p role="status" className="mt-2 text-xs text-muted">
-        {searching ? `${filtered.length} layanan cocok dengan pencarian.` : `${filtered.length} layanan sesuai filter dan kewenangan.`}
+        {searching ? `${filtered.length} layanan cocok dengan pencarian.` : `${filtered.length} layanan sesuai penyaring dan kewenangan.`}
       </p>
 
       {/* Tab antar grup — satu panel per tab; pencarian menampilkan hasil lintas grup. */}
@@ -81,7 +81,7 @@ export function ServiceActionDirectory({ actions }: { actions: ServiceAction[] }
 
       {!filtered.length ? (
         <p className="mt-3 rounded-xl border border-dashed border-line px-4 py-5 text-[12px] text-muted">
-          Tidak ada layanan yang cocok. Ubah filter atau hubungi pengurus bila penugasan akun belum sesuai.
+          Tidak ada layanan yang cocok. Ubah penyaring atau hubungi pengurus bila penugasan akun belum sesuai.
         </p>
       ) : (
         <div className="mt-3" role="tabpanel" aria-label={searching ? "Hasil pencarian" : currentGroup ?? "Layanan"}>

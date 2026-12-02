@@ -149,7 +149,7 @@ export function BuatCepatPanel({ options, fields, initialKind }: Props) {
         {active === "anggota" ? (
           <form action={joinAction}>
             <p className="mb-2.5 text-[11px] leading-relaxed text-muted">
-              Formulir ini mencatat <strong className="font-semibold text-ink2">pengajuan minat bergabung</strong>, bukan membuat anggota aktif atau akun login. Tautan verifikasi dikirim ke email Anda; peninjauan dilakukan Bidang Organisasi &amp; Keanggotaan dan Sekretariat.
+              Formulir ini mencatat <strong className="font-semibold text-ink2">pengajuan minat bergabung</strong>, bukan membuat anggota aktif atau akun masuk. Tautan verifikasi dikirim ke surel Anda; peninjauan dilakukan Bidang Organisasi &amp; Keanggotaan dan Sekretariat.
             </p>
             {joinState.message ? (
               <div role="status" className={`mb-3 rounded-lg border px-3 py-2.5 text-[12px] ${joinState.ok ? "border-emerald-200 bg-emerald-50 text-emerald-900" : "border-red-200 bg-red-50 text-red-900"}`}>
@@ -160,7 +160,7 @@ export function BuatCepatPanel({ options, fields, initialKind }: Props) {
             <Grid>
               <Field label="Nama lengkap" required><input name="nama" required minLength={3} maxLength={160} autoComplete="name" className={inputClass()} placeholder="Nama sesuai identitas"/></Field>
               <Field label="Nomor WhatsApp" required><input name="telepon" required inputMode="tel" autoComplete="tel" maxLength={20} className={inputClass()} placeholder="08xxxxxxxxxx"/></Field>
-              <Field label="Email" required><input name="email" required type="email" maxLength={254} autoComplete="email" className={inputClass()} placeholder="nama@email.com"/></Field>
+              <Field label="Surel" required><input name="email" required type="email" maxLength={254} autoComplete="email" className={inputClass()} placeholder="nama@email.com"/></Field>
               <Field label="Alamat lengkap" required><input name="alamat" required minLength={5} maxLength={500} className={inputClass()} placeholder="Dusun, desa, kecamatan"/></Field>
               <Field label="Minat bidang" required>
                 <select name="kegiatan" required defaultValue="" className={inputClass()}>

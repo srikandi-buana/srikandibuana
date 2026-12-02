@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { getV9Sql, rowsFromResult } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Verifikasi Email Pendaftaran', robots: { index: false, follow: false } };
+export const metadata = { title: 'Verifikasi Surel Pendaftaran', robots: { index: false, follow: false } };
 
 // Identitas penerbit resmi — konsisten dengan halaman verifikasi lain (pesan 8).
 const ISSUER_SECRETARIAT = 'Sekretariat Srikandi Buana';
@@ -13,9 +13,9 @@ function stamp(text: string) {
 }
 
 /**
- * Verifikasi email pendaftaran anggota. Tautan sekali pakai (48 jam); token
+ * Verifikasi surel pendaftaran anggota. Tautan sekali pakai (48 jam); token
  * dikonsumsi dalam satu pernyataan UPDATE sehingga tautan tidak dapat dipakai
- * ulang. Verifikasi email BUKAN pengesahan keanggotaan.
+ * ulang. Verifikasi surel BUKAN pengesahan keanggotaan.
  */
 export default async function VerifikasiEmailPendaftaran({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -70,19 +70,19 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
     <main className="mx-auto max-w-2xl break-words p-6">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/logo-srikandi-buana.png" alt="Logo Srikandi Buana" width={1200} height={430} style={{ width: 200, height: 'auto', objectFit: 'contain' }} />
-      <p className="mt-4 text-sm text-muted">Verifikasi email pendaftaran anggota</p>
+      <p className="mt-4 text-sm text-muted">Verifikasi surel pendaftaran anggota</p>
 
       {verified ? (
         <>
-          <h1 className="mt-2 text-2xl font-semibold text-emerald-800">Email terverifikasi</h1>
+          <h1 className="mt-2 text-2xl font-semibold text-emerald-800">Surel terverifikasi</h1>
           <section className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <h2 className="font-semibold text-emerald-900">Alamat email untuk pengajuan Anda sudah diverifikasi</h2>
+            <h2 className="font-semibold text-emerald-900">Alamat surel untuk pengajuan Anda sudah diverifikasi</h2>
             <p className="mt-2 text-sm leading-relaxed text-emerald-900">
               Pendaftar: <strong>{verified.applicant_name}</strong> — nomor pengajuan <strong>{verified.reference_no}</strong>, diverifikasi pada {stamp(verified.email_verified_at)}.
             </p>
           </section>
           <p className="mt-4 text-sm leading-relaxed">
-            Verifikasi email <strong>tidak menjadikan Anda anggota aktif</strong>. Pengajuan Anda kini masuk peninjauan Bidang Organisasi &amp; Keanggotaan dan Sekretariat; keputusan dan aktivasi keanggotaan dilakukan oleh petugas resmi organisasi.
+            Verifikasi surel <strong>tidak menjadikan Anda anggota aktif</strong>. Pengajuan Anda kini masuk peninjauan Bidang Organisasi &amp; Keanggotaan dan Sekretariat; keputusan dan aktivasi keanggotaan dilakukan oleh petugas resmi organisasi.
           </p>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Diterbitkan oleh {ISSUER_SECRETARIAT}. Butuh bantuan? Hubungi Sekretariat organisasi Anda.
@@ -95,7 +95,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           <section className="mt-5 rounded-xl border p-4">
             <p className="text-sm leading-relaxed">
               {failed === 'error'
-                ? 'Layanan verifikasi gagal membaca data. Ini bukan pernyataan bahwa email Anda tidak terdaftar. Coba kembali atau hubungi Sekretariat.'
+                ? 'Layanan verifikasi gagal membaca data. Ini bukan pernyataan bahwa surel Anda tidak terdaftar. Coba kembali atau hubungi Sekretariat.'
                 : 'Tautan verifikasi ini sudah digunakan, sudah kedaluwarsa (berlaku 48 jam), atau tidak tercatat. Jika Anda sudah pernah berhasil memverifikasi, tidak perlu tindakan lanjutan.'}
             </p>
           </section>

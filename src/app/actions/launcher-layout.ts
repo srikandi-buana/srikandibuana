@@ -11,10 +11,10 @@ export async function saveLauncherLayout(_previous:SaveLauncherLayoutState,form:
  if(!/^\d{1,9}$/.test(raw))return {ok:false,message:'Versi pengaturan tidak valid. Muat ulang halaman.'};
  const revision=Number(raw);
  const rawLayout=String(form.get('layout_json')||'');
- if(rawLayout.length>2000)return {ok:false,message:'Konfigurasi layout terlalu besar.'};
+ if(rawLayout.length>2000)return {ok:false,message:'Konfigurasi tata letak terlalu besar.'};
  let layout:Record<string,unknown>;
- try{layout=JSON.parse(rawLayout);if(!layout||typeof layout!=='object'||Array.isArray(layout))throw Error('Invalid');}catch{return {ok:false,message:'Konfigurasi layout tidak valid.'};}
- if((layout.columns!==1&&layout.columns!==2)||!validLauncherOrder(layout.order))return {ok:false,message:'Pilih satu atau dua kolom dan sertakan setiap widget tepat satu kali.'};
+ try{layout=JSON.parse(rawLayout);if(!layout||typeof layout!=='object'||Array.isArray(layout))throw Error('Invalid');}catch{return {ok:false,message:'Konfigurasi tata letak tidak valid.'};}
+ if((layout.columns!==1&&layout.columns!==2)||!validLauncherOrder(layout.order))return {ok:false,message:'Pilih satu atau dua kolom dan sertakan setiap kartu tepat satu kali.'};
  const settings={schemaVersion:1,revision:revision+1,columns:layout.columns,order:layout.order};
  try{
   const sql=getV9Sql();
@@ -40,5 +40,5 @@ export async function saveLauncherLayout(_previous:SaveLauncherLayoutState,form:
   return {ok:false,message:'Pengaturan belum tersimpan. Pilihan Anda tetap ada; coba kembali setelah layanan pulih.'};
  }
  clearTtlCache();revalidatePath('/app','layout');revalidatePath('/studio','layout');
- return {ok:true,message:'Layout Beranda tersimpan untuk organisasi ini.',revision:settings.revision};
+ return {ok:true,message:'Tata letak Beranda tersimpan untuk organisasi ini.',revision:settings.revision};
 }

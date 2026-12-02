@@ -5,7 +5,7 @@ export const CONFIG_HISTORY_KINDS=[
  {key:'login',label:'Teks halaman masuk',action:'login_page_content.settings.updated',entity:'login_page_content'},
  {key:'theme',label:'Tema & warna',action:'design_theme.settings.updated',entity:'design_theme'},
  {key:'density',label:'Kepadatan tampilan',action:'workspace_density.settings.updated',entity:'workspace_density'},
- {key:'launcher',label:'Layout Beranda',action:'launcher_layout.settings.updated',entity:'launcher_layout'},
+ {key:'launcher',label:'Tata letak Beranda',action:'launcher_layout.settings.updated',entity:'launcher_layout'},
 ] as const;
 export interface HistoryFilter {kind:string;from:string;to:string;cursorTime:string|null;cursorId:string|null}
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -14,7 +14,7 @@ export function parseHistoryFilter(params:Record<string,string|string[]|undefine
  const get=(key:string)=>typeof params[key]==='string'?params[key] as string:params[key]===undefined?'':null;
  const kind=get('kind')||'all',from=get('from'),to=get('to'),cursor=get('cursor');
  const empty={kind:'all',from:'',to:'',cursorTime:null,cursorId:null};
- if(['kind','from','to','cursor'].some(key=>Array.isArray(params[key])))return {filter:empty,error:'Parameter filter berulang tidak valid.'};
+ if(['kind','from','to','cursor'].some(key=>Array.isArray(params[key])))return {filter:empty,error:'Parameter penyaring berulang tidak valid.'};
  if(kind!=='all'&&!CONFIG_HISTORY_KINDS.some(item=>item.key===kind))return {filter:empty,error:'Jenis konfigurasi tidak dikenal.'};
  if(from===null||to===null||cursor===null||(from&&!validDate(from))||(to&&!validDate(to))||(from&&to&&from>to))return {filter:empty,error:'Rentang tanggal tidak valid. Gunakan tanggal awal sebelum atau sama dengan tanggal akhir.'};
  let cursorTime:string|null=null,cursorId:string|null=null;

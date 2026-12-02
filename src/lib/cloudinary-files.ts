@@ -44,10 +44,10 @@ export function getCloudinaryConfig(): CloudinaryConfig {
   const apiSecret = process.env.CLOUDINARY_API_SECRET?.trim();
 
   if (!cloudName || !apiKey || !apiSecret) {
-    throw new Error("Cloudinary environment is not configured.");
+    throw new Error("Cloudinary belum dikonfigurasi.");
   }
   if (!/^[a-z0-9-]{2,64}$/i.test(cloudName) || !/^\d+$/.test(apiKey)) {
-    throw new Error("Cloudinary environment is invalid.");
+    throw new Error("Konfigurasi Cloudinary tidak valid.");
   }
   return { cloudName, apiKey, apiSecret };
 }

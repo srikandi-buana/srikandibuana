@@ -14,7 +14,7 @@ const discussionAreas = [
   ["Pendampingan teknis", "Budidaya, pascapanen, mutu, dan penguatan kelembagaan."],
   ["Pelatihan dan pemberdayaan", "Peningkatan keterampilan, kepemimpinan, dan kapasitas usaha."],
   ["Pemasaran hasil", "Penjajakan pembelian hasil dengan mutu, volume, dan kesepakatan tertulis."],
-  ["Program dan hibah", "Dukungan program dengan sasaran, milestone, dan pelaporan yang jelas."],
+  ["Program dan hibah", "Dukungan program dengan sasaran, tonggak, dan pelaporan yang jelas."],
   ["Riset dan pembelajaran", "Kegiatan kolaborasi dengan perlindungan data anggota dan persetujuan publikasi."],
 ];
 
@@ -48,7 +48,7 @@ export default async function KemitraanPage() {
               {[
                 "Sampaikan profil lembaga dan tujuan usulan kerja sama.",
                 "Pengurus meninjau kesesuaian, risiko, manfaat, dan batas data yang dibagikan.",
-                "Ruang lingkup, sumber daya, tanggung jawab, serta milestone dibahas bersama.",
+                "Ruang lingkup, sumber daya, tanggung jawab, serta tonggak dibahas bersama.",
                 "Kerja sama hanya diumumkan setelah dokumen disahkan dan persetujuan publikasi dicatat.",
               ].map((item, index) => (
                 <li key={item} className="flex gap-2.5">
@@ -59,7 +59,7 @@ export default async function KemitraanPage() {
             </ol>
           </Card>
           <Notice tone="warning" title="Daftar mitra belum dibuka untuk publik">
-            Registry mitra internal belum memiliki atribut persetujuan publikasi atau data-sharing consent. Nama mitra, kontak, milestone, dan rincian hubungan tidak ditampilkan pada halaman ini sampai mekanisme publikasinya tersedia.
+            Registri mitra internal belum memiliki atribut persetujuan publikasi atau persetujuan berbagi data. Nama mitra, kontak, tonggak, dan rincian hubungan tidak ditampilkan pada halaman ini sampai mekanisme publikasinya tersedia.
           </Notice>
         </div>
       </div>

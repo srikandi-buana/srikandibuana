@@ -470,7 +470,7 @@ export function NoRows({ q }: { q: string }) {
       <Info size={20} className="text-muted2" aria-hidden />
       <p className="mt-1.5 text-[13px] font-semibold text-ink">Tidak ada baris yang cocok</p>
       <p className="mt-0.5 text-[12px] text-muted">
-        {q ? `Tidak ada hasil untuk “${q}”. Coba kata kunci lain.` : "Belum ada data pada filter ini."}
+        {q ? `Tidak ada hasil untuk “${q}”. Coba kata kunci lain.` : "Belum ada data pada penyaring ini."}
       </p>
     </div>
   );

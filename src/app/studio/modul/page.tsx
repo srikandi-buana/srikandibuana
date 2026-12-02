@@ -57,14 +57,14 @@ export default async function ModulStudio() {
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Module & Extension Manager"
+        eyebrow="Pengelola Modul & Ekstensi"
         title="Status aplikasi bidang"
         description="Status yang tersedia pada registry saat ini adalah status aplikasi bidang dan unit organisasi. Pengaturan on/off untuk modul anak tidak disimpan atau dikelola dari halaman ini."
-        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Toggle submodul" /><Link href="/studio/aplikasi" className="sb-btn sb-btn-outline">Application Studio <ArrowRight size={13} /></Link></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Sakelar submodul" /><Link href="/studio/aplikasi" className="sb-btn sb-btn-outline">Studio Aplikasi <ArrowRight size={13} /></Link></div>}
       />
 
       {unavailable ? (
-        <Notice tone="danger" title="Registry modul belum dapat dimuat">
+        <Notice tone="danger" title="Registri modul belum dapat dimuat">
           Status aplikasi tidak diganti dengan sakelar atau daftar modul contoh.
         </Notice>
       ) : null}
@@ -102,8 +102,8 @@ export default async function ModulStudio() {
         <Notice tone="info" title="Nonaktifkan aplikasi tidak menghapus data">
           Status unit organisasi dan status aplikasi teknis adalah dua hal berbeda. Catatan historis tetap disimpan pada modul domain sesuai kebijakan retensi.
         </Notice>
-        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Toggle submodul" /> Toggle submodul belum tersedia</span>}>
-          Tidak ada tabel registry untuk sakelar Dashboard, Rencana, Program, Tugas, Dokumen, Anggaran, dan modul turunan. Tidak ada tombol aktif/nonaktif yang akan mengubah tampilan semu tanpa penyimpanan dan audit.
+        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Sakelar submodul" /> Sakelar submodul belum tersedia</span>}>
+          Tidak ada tabel registry untuk sakelar Dasbor, Rencana, Program, Tugas, Dokumen, Anggaran, dan modul turunan. Tidak ada tombol aktif/nonaktif yang akan mengubah tampilan semu tanpa penyimpanan dan audit.
         </Notice>
       </div>
     </div>

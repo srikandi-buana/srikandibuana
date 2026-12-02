@@ -10,5 +10,5 @@ export async function GET(request:Request) {
  if(!secret || secret.length<32 || actual.length!==expected.length || !timingSafeEqual(actual,expected))
   return Response.json({error:'Unauthorized'},{status:401});
  try {return Response.json(await processActivityEmails(),{headers:{'Cache-Control':'no-store'}});}
- catch {return Response.json({error:'Email processing unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});}
+ catch {return Response.json({error:'Surel processing unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});}
 }

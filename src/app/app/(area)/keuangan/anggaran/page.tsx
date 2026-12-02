@@ -423,7 +423,7 @@ export default async function AnggaranPage({
 
               {canEditOwnDraft ? (
                 <div className="border-t border-line">
-                  <CardHeader title="Edit draf" subtitle="Rincian dan identitas hanya dapat diubah selama berstatus draf." />
+                  <CardHeader title="Ubah draf" subtitle="Rincian dan identitas hanya dapat diubah selama berstatus draf." />
                   <FinanceBudgetComposer accounts={accounts} initialBudget={draft} />
                   <div className="flex flex-wrap justify-end border-t border-line px-4 py-3">
                     <form action={submitFinanceBudget}>

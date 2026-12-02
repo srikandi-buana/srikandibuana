@@ -11,32 +11,32 @@ const STUDIO_NAV = [
   { label: "Studio Pengelola", items: [
 
     { label: "Beranda Studio", href: "/studio" },
-    { label: "Website Studio", href: "/studio/website" },
-    { label: "Application Studio", href: "/studio/aplikasi" },
-    { label: "Data & Form Builder", href: "/studio/data" },
-    { label: "Dashboard Builder", href: "/studio/dashboard" },
-    { label: "Workflow Builder", href: "/studio/workflow" },
+    { label: "Studio Situs Web", href: "/studio/website" },
+    { label: "Studio Aplikasi", href: "/studio/aplikasi" },
+    { label: "Penyusun Data & Formulir", href: "/studio/data" },
+    { label: "Penyusun Dasbor", href: "/studio/dashboard" },
+    { label: "Penyusun Alur Kerja", href: "/studio/workflow" },
   ] },
   { label: "Tata kelola", items: [
-    { label: "Organization Studio", href: "/studio/organisasi" },
+    { label: "Studio Organisasi", href: "/studio/organisasi" },
     { label: "Design & Theme", href: "/studio/tema" },
-    { label: "Email & Notifikasi", href: "/studio/email" },
+    { label: "Surel & Notifikasi", href: "/studio/email" },
     { label: "Modul & Ekstensi", href: "/studio/modul" },
     { label: "Rilis & Riwayat", href: "/studio/rilis" },
   ] },
   { label: "Pintasan", items: [
     { label: "Kembali ke aplikasi", href: "/app" },
-    { label: "Lihat website", href: "/" },
+    { label: "Lihat situs web", href: "/" },
   ] },
 ];
 
 const SECRETARY_STUDIO_NAV = [
   { label: "Publikasi", items: [
-    { label: "Website Studio", href: "/studio/website" },
+    { label: "Studio Situs Web", href: "/studio/website" },
   ] },
   { label: "Pintasan", items: [
     { label: "Kembali ke Sekretariat", href: "/app/sekretariat" },
-    { label: "Lihat website", href: "/" },
+    { label: "Lihat situs web", href: "/" },
   ] },
 ];
 

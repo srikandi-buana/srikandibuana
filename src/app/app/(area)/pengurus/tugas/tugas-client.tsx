@@ -248,7 +248,7 @@ function Inner({
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Segmented<Filter>
-          label="Filter tugas"
+          label="Penyaring tugas"
           value={filter}
           onChange={setFilter}
           options={[

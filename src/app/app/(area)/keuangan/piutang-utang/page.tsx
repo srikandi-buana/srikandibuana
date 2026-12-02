@@ -127,7 +127,7 @@ export default async function PiutangUtangPage() {
         eyebrow="Keuangan · Posisi pihak ketiga"
         title="Piutang & utang"
         description="Posisi akun piutang dan kewajiban berdasarkan saldo normal dari jurnal terposting. Bukan daftar invoice atau penagihan individual."
-        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Sub-ledger invoice" /><Link href="/app/keuangan/neraca-saldo" className="sb-btn sb-btn-outline">Neraca saldo</Link></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Buku besar pembantu faktur" /><Link href="/app/keuangan/neraca-saldo" className="sb-btn sb-btn-outline">Neraca saldo</Link></div>}
       />
 
       {unavailable ? (
@@ -236,7 +236,7 @@ export default async function PiutangUtangPage() {
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <Notice tone="info" title="Belum ada sub-ledger pihak ketiga">
-          Skema saat ini belum mencatat invoice, identitas pemasok/pelanggan per tagihan, tanggal jatuh tempo,
+          Skema saat ini belum mencatat faktur, identitas pemasok/pelanggan per tagihan, tanggal jatuh tempo,
           penerimaan cicilan, ataupun umur piutang dan utang. Karena itu halaman ini hanya menunjukkan posisi
           akun buku besar, bukan daftar tagihan yang dapat ditagih atau dibayar.
         </Notice>
