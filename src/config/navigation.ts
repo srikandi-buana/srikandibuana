@@ -90,6 +90,12 @@ export const MEGA_MENU: MenuSection[] = [
             desc: "Semua yang perlu Anda tahu untuk bergabung",
             icon: "idcard",
           },
+          {
+            label: "Komunitas",
+            href: "/komunitas",
+            desc: "Ikut berdiskusi dengan pengguna terdaftar se-Indonesia",
+            icon: "chat",
+          },
         ],
       },
     ],

@@ -12,7 +12,7 @@ export function JoinForm() {
 
   if (state.ok) {
     return (
-      <div className="sb-card p-6">
+      <div className="">
         <CheckCircle2 className="text-[var(--sb-success)]" size={28} />
         <h2 className="mt-3 font-display text-[20px] font-semibold text-ink">Terima kasih, {state.name}.</h2>
         <p className="mt-1.5 text-[13px] leading-relaxed text-ink2">{state.message}</p>
@@ -28,7 +28,7 @@ export function JoinForm() {
   }
 
   return (
-    <form action={action} className="relative sb-card space-y-4 p-5 sm:p-6">
+    <form action={action} className="relative space-y-4">
       <div aria-hidden="true" className="pointer-events-none absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
         <label htmlFor="website">Website</label>
         <input

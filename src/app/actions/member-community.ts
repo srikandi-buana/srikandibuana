@@ -32,7 +32,7 @@ function auditError(area: string, reason: unknown): void {
 }
 
 export async function createMemberCommunityTopic(formData: FormData): Promise<void> {
-  const identity = await requireIdentity("member:self");
+  const identity = await requireIdentity();
   const title = normalize(String(formData.get("title") ?? ""));
   const body = normalizeBody(String(formData.get("body") ?? ""));
 
@@ -44,21 +44,21 @@ export async function createMemberCommunityTopic(formData: FormData): Promise<vo
   try {
     const sql = getV9Sql();
     const result = await sql`
-      WITH active_membership AS MATERIALIZED (
+      WITH author_membership AS MATERIALIZED (
         SELECT membership.id
         FROM v9.user_accounts AS account
-        INNER JOIN v9.memberships AS membership
+        INNER JOIN v9.people AS person
+          ON person.id = account.person_id
+          AND person.status = 'active'
+        LEFT JOIN v9.memberships AS membership
           ON membership.person_id = account.person_id
           AND membership.organization_id = ${identity.organizationId}
-        INNER JOIN v9.people AS person
-          ON person.id = membership.person_id
-          AND person.status = 'active'
-        WHERE account.id = ${identity.userId}
-          AND account.status = 'active'
           AND membership.status = 'active'
           AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
           AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
-        ORDER BY membership.created_at DESC
+        WHERE account.id = ${identity.userId}
+          AND account.status = 'active'
+        ORDER BY (membership.id IS NULL), membership.created_at DESC
         LIMIT 1
       ),
       community_lock AS MATERIALIZED (
@@ -81,7 +81,7 @@ export async function createMemberCommunityTopic(formData: FormData): Promise<vo
         SELECT
           ${identity.organizationId}, membership.id, ${identity.userId}, ${identity.userId},
           ${title}, ${body}, 'pending'
-        FROM active_membership AS membership
+        FROM author_membership AS membership
         CROSS JOIN community_lock
         CROSS JOIN recent
         WHERE recent.recent_count < 3
@@ -114,7 +114,7 @@ export async function createMemberCommunityTopic(formData: FormData): Promise<vo
 }
 
 export async function createMemberCommunityReply(formData: FormData): Promise<void> {
-  const identity = await requireIdentity("member:self");
+  const identity = await requireIdentity();
   const topicId = String(formData.get("topic_id") ?? "").trim();
   const body = normalizeBody(String(formData.get("body") ?? ""));
 
@@ -127,21 +127,21 @@ export async function createMemberCommunityReply(formData: FormData): Promise<vo
   try {
     const sql = getV9Sql();
     const result = await sql`
-      WITH active_membership AS MATERIALIZED (
+      WITH author_membership AS MATERIALIZED (
         SELECT membership.id
         FROM v9.user_accounts AS account
-        INNER JOIN v9.memberships AS membership
+        INNER JOIN v9.people AS person
+          ON person.id = account.person_id
+          AND person.status = 'active'
+        LEFT JOIN v9.memberships AS membership
           ON membership.person_id = account.person_id
           AND membership.organization_id = ${identity.organizationId}
-        INNER JOIN v9.people AS person
-          ON person.id = membership.person_id
-          AND person.status = 'active'
-        WHERE account.id = ${identity.userId}
-          AND account.status = 'active'
           AND membership.status = 'active'
           AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
           AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
-        ORDER BY membership.created_at DESC
+        WHERE account.id = ${identity.userId}
+          AND account.status = 'active'
+        ORDER BY (membership.id IS NULL), membership.created_at DESC
         LIMIT 1
       ),
       community_lock AS MATERIALIZED (
@@ -164,7 +164,7 @@ export async function createMemberCommunityReply(formData: FormData): Promise<vo
         SELECT
           ${identity.organizationId}, ${topicId}::uuid, membership.id,
           ${identity.userId}, ${identity.userId}, ${body}, 'pending'
-        FROM active_membership AS membership
+        FROM author_membership AS membership
         CROSS JOIN community_lock
         CROSS JOIN recent
         WHERE recent.recent_count < 10
@@ -202,7 +202,7 @@ export async function createMemberCommunityReply(formData: FormData): Promise<vo
 }
 
 export async function reportMemberCommunityContent(formData: FormData): Promise<void> {
-  const identity = await requireIdentity("member:self");
+  const identity = await requireIdentity();
   const targetType = String(formData.get("target_type") ?? "").trim();
   const targetId = String(formData.get("target_id") ?? "").trim();
   const reason = String(formData.get("reason") ?? "").trim();
@@ -219,21 +219,21 @@ export async function reportMemberCommunityContent(formData: FormData): Promise<
   try {
     const sql = getV9Sql();
     const result = await sql`
-      WITH active_membership AS MATERIALIZED (
+      WITH author_membership AS MATERIALIZED (
         SELECT membership.id
         FROM v9.user_accounts AS account
-        INNER JOIN v9.memberships AS membership
+        INNER JOIN v9.people AS person
+          ON person.id = account.person_id
+          AND person.status = 'active'
+        LEFT JOIN v9.memberships AS membership
           ON membership.person_id = account.person_id
           AND membership.organization_id = ${identity.organizationId}
-        INNER JOIN v9.people AS person
-          ON person.id = membership.person_id
-          AND person.status = 'active'
-        WHERE account.id = ${identity.userId}
-          AND account.status = 'active'
           AND membership.status = 'active'
           AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
           AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
-        ORDER BY membership.created_at DESC
+        WHERE account.id = ${identity.userId}
+          AND account.status = 'active'
+        ORDER BY (membership.id IS NULL), membership.created_at DESC
         LIMIT 1
       ),
       inserted AS (
@@ -246,7 +246,7 @@ export async function reportMemberCommunityContent(formData: FormData): Promise<
           CASE WHEN ${targetType} = 'topic' THEN ${targetId}::uuid ELSE NULL::uuid END,
           CASE WHEN ${targetType} = 'reply' THEN ${targetId}::uuid ELSE NULL::uuid END,
           ${reason}, NULLIF(${details}, ''), 'open'
-        FROM active_membership AS membership
+        FROM author_membership AS membership
         RETURNING id, organization_id, topic_id, reply_id, reason, status
       ),
       audit AS (
@@ -474,7 +474,7 @@ export async function resolveMemberCommunityReport(formData: FormData): Promise<
 
 
 export async function updateOwnCommunityTopic(formData: FormData): Promise<void> {
-  const identity = await requireIdentity("member:self");
+  const identity = await requireIdentity();
   const topicId = String(formData.get("topic_id") ?? "").trim();
   const title = normalize(String(formData.get("title") ?? ""));
   const body = normalizeBody(String(formData.get("body") ?? ""));
@@ -546,7 +546,7 @@ export async function updateOwnCommunityTopic(formData: FormData): Promise<void>
 }
 
 export async function withdrawOwnCommunityTopic(formData: FormData): Promise<void> {
-  const identity = await requireIdentity("member:self");
+  const identity = await requireIdentity();
   const topicId = String(formData.get("topic_id") ?? "").trim();
 
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(topicId)) {
@@ -602,7 +602,7 @@ export async function withdrawOwnCommunityTopic(formData: FormData): Promise<voi
 }
 
 export async function updateOwnCommunityReply(formData: FormData): Promise<void> {
-  const identity = await requireIdentity("member:self");
+  const identity = await requireIdentity();
   const replyId = String(formData.get("reply_id") ?? "").trim();
   const body = normalizeBody(String(formData.get("body") ?? ""));
 
@@ -670,7 +670,7 @@ export async function updateOwnCommunityReply(formData: FormData): Promise<void>
 }
 
 export async function withdrawOwnCommunityReply(formData: FormData): Promise<void> {
-  const identity = await requireIdentity("member:self");
+  const identity = await requireIdentity();
   const replyId = String(formData.get("reply_id") ?? "").trim();
 
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(replyId)) {
