@@ -296,8 +296,9 @@ export default async function HomePage() {
               ))}
             </div>
           ) : (
-            <div className="rounded-[14px] border border-white/15 bg-white/5 px-4 py-5 text-[12px] text-primary-100">
-              Belum ada kegiatan terbuka saat ini. Nantikan agenda berikutnya!
+            <div className="rounded-[14px] border border-white/15 bg-white/5 px-4 py-5">
+              <p className="text-[13px] font-semibold text-white">Belum ada agenda terbuka yang bisa Anda ikuti saat ini.</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-primary-100">Kegiatan berikutnya akan kami umumkan di halaman Kegiatan setelah jadwalnya disepakati. Nantikan kabarnya!</p>
             </div>
           )}
         </div>

@@ -202,7 +202,11 @@ export default async function KegiatanPage({
               <Badge tone="success">Selesai</Badge>
             </div>
           ))}
-          {loaded.data.past.length === 0 ? <p className="py-3 text-[12px] text-muted">Belum ada catatan kegiatan yang selesai.</p> : null}
+          {loaded.data.past.length === 0 ? (
+            <Card className="px-5 py-8">
+              <EmptyState title="Belum ada arsip kegiatan" body="Catatan kegiatan yang telah berlangsung akan tampil di sini setelah pengelola mencatat hasil kegiatannya." />
+            </Card>
+          ) : null}
         </div>
       </section>
 
