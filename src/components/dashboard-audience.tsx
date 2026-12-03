@@ -72,17 +72,14 @@ function WidgetCard({ spec, data }: { spec: WidgetSpec; data: WidgetData }) {
                     {" · "}
                     <span className="font-semibold text-ink2">Izin:</span> {spec.permission}
                   </div>
-                  <div>
-                    <span className="font-semibold text-ink2">Tindak lanjut:</span> {spec.followUp}
-                  </div>
                 </div>
               </InfoTip>
             </div>
           </div>
           <div className="mt-2.5 flex items-end justify-between gap-3">
-            <div className="font-display text-[29px] leading-none font-extrabold tabular-nums text-ink 2xl:text-[36px]">
-              {data.value}
-            </div>
+                    <div className="font-display text-[20px] leading-none font-extrabold tabular-nums text-ink 2xl:text-[24px]">
+                      {data.value}
+                    </div>
             {!data.unavailable && data.trend && data.trend.length >= 2 && data.trendLabel ? (
               <Sparkline points={data.trend} label={data.trendLabel} />
             ) : null}
@@ -104,6 +101,10 @@ function WidgetCard({ spec, data }: { spec: WidgetSpec; data: WidgetData }) {
               ))}
             </ul>
           ) : null}
+          <div className="mt-2.5 flex items-start gap-1.5 border-t border-line pt-2 text-[11px] leading-relaxed text-muted">
+            <span aria-hidden="true" className="mt-px shrink-0 font-semibold text-primary-600">→</span>
+            <span><span className="font-semibold text-ink2">Tindak lanjut:</span> {spec.followUp}</span>
+          </div>
         </div>
       </div>
     </Card>
