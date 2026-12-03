@@ -25,3 +25,7 @@ CREATE TABLE IF NOT EXISTS v9.member_community_appreciations (
 
 COMMENT ON TABLE v9.member_community_appreciations IS
   'One appreciation per account per published community topic; toggled by its owner.';
+
+-- The application role needs explicit table grants (pattern from 0029).
+-- Toggle needs DELETE in addition to SELECT/INSERT.
+GRANT SELECT, INSERT, DELETE ON TABLE v9.member_community_appreciations TO v9_app;
