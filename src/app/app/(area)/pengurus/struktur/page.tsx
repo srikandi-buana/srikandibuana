@@ -15,6 +15,7 @@ import { FIELDS } from "@/config/fields";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
+import { setOfficerPositionPublic } from "@/app/actions/management-assignments";
 
 export const metadata: Metadata = { title: "Struktur & Kepengurusan" };
 
@@ -51,6 +52,7 @@ interface PersonRow {
   position_title: string | null;
   valid_from: string | null;
   valid_until: string | null;
+  position_public: boolean;
   unit_id: string | null;
   unit_name: string | null;
   unit_key: string | null;
@@ -83,6 +85,23 @@ const CORE_POSITION_TITLES = new Set([
 function positionGroup(title: string | null): "inti" | "lain" {
   const normalized = (title ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase("id-ID");
   return CORE_POSITION_TITLES.has(normalized) ? "inti" : "lain";
+}
+
+/** Saklar persetujuan publikasi nama pengurus di profil publik (/profil#struktur). */
+function PublicationToggle({ person }: { person: PersonRow }) {
+  if (!person.position_title) return null;
+  return (
+    <form action={setOfficerPositionPublic} className="shrink-0">
+      <input type="hidden" name="membership_id" value={person.membership_id} />
+      <input type="hidden" name="position_public" value={person.position_public ? "false" : "true"} />
+      <button
+        type="submit"
+        className={`sb-btn min-h-9 px-3 py-1 text-[10.5px] ${person.position_public ? "sb-btn-outline" : "sb-btn-ghost"}`}
+      >
+        {person.position_public ? "Sembunyikan dari profil" : "Terbitkan di profil"}
+      </button>
+    </form>
+  );
 }
 
 export default async function StrukturPage() {
@@ -146,6 +165,7 @@ export default async function StrukturPage() {
           membership.position_title,
           membership.valid_from::text AS valid_from,
           membership.valid_until::text AS valid_until,
+          membership.position_public,
           membership.unit_id::text AS unit_id,
           unit.name AS unit_name,
           unit.unit_key,
@@ -283,6 +303,7 @@ export default async function StrukturPage() {
                         {person.valid_from ? " · sejak " + formatDateID(person.valid_from, "short") : ""}
                       </div>
                     </div>
+                    <PublicationToggle person={person} />
                   </li>
                 ))}
               </ul>
@@ -306,6 +327,7 @@ export default async function StrukturPage() {
                         <div className="text-[12px] font-semibold text-ink">{person.preferred_name ?? person.full_name}</div>
                         <div className="text-[10.5px] text-muted">{person.position_title ?? person.unit_name ?? "Pengampu bidang"}</div>
                       </div>
+                      <PublicationToggle person={person} />
                       {field ? <Link href={field.appHref} className="text-[10.5px] font-semibold text-primary-700">Buka</Link> : null}
                     </li>
                   );
@@ -328,8 +350,8 @@ export default async function StrukturPage() {
         />
         {otherPeople.length ? (
           <div className="sb-scroll">
-            <table className="sb-table min-w-[640px]">
-              <thead><tr><th>Nama</th><th>Nomor anggota</th><th>Posisi</th><th>Unit</th><th>Mulai berlaku</th></tr></thead>
+            <table className="sb-table min-w-[760px]">
+              <thead><tr><th>Nama</th><th>Nomor anggota</th><th>Posisi</th><th>Unit</th><th>Mulai berlaku</th><th>Profil publik</th></tr></thead>
               <tbody>
                 {otherPeople.map((person) => (
                   <tr key={person.membership_id}>
@@ -338,6 +360,7 @@ export default async function StrukturPage() {
                     <td className="text-ink2">{person.position_title ?? "Anggota"}</td>
                     <td className="text-muted">{person.unit_name ?? "Belum ditautkan"}</td>
                     <td className="whitespace-nowrap text-muted">{person.valid_from ? formatDateID(person.valid_from, "short") : "—"}</td>
+                    <td>{person.position_title ? <PublicationToggle person={person} /> : <span className="text-[10.5px] text-muted2">Tanpa jabatan</span>}</td>
                   </tr>
                 ))}
               </tbody>

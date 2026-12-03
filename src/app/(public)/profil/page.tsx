@@ -32,6 +32,11 @@ interface PublicUnit {
   unit_key: string;
   name: string;
 }
+interface PublicOfficer {
+  full_name: string;
+  position_title: string | null;
+  unit_name: string | null;
+}
 
 function formatTanggalPanjang(iso: string): string {
   const date = new Date(iso);
@@ -48,7 +53,7 @@ export default async function ProfilPage() {
     "public-organization-profile",
     async () => {
       const sql = getV9Sql();
-      const [organizationResult, fieldResult, unitResult] = await Promise.all([
+      const [organizationResult, fieldResult, unitResult, officerResult] = await Promise.all([
         sql`
           SELECT legal_name, short_name, status, legal_status, address
           FROM v9.organizations
@@ -84,17 +89,38 @@ export default async function ProfilPage() {
             AND unit.is_active = true
           ORDER BY unit.sort_order, unit.name
         `,
+        sql`
+          SELECT person.full_name, membership.position_title, unit.name AS unit_name
+          FROM v9.memberships AS membership
+          INNER JOIN v9.organizations AS organization
+            ON organization.id = membership.organization_id
+          INNER JOIN v9.people AS person
+            ON person.id = membership.person_id
+            AND person.status = 'active'
+          LEFT JOIN v9.organization_units AS unit
+            ON unit.id = membership.unit_id
+            AND unit.organization_id = membership.organization_id
+          WHERE organization.slug = 'srikandi-buana'
+            AND organization.status = 'active'
+            AND membership.status = 'active'
+            AND membership.position_public = true
+            AND membership.position_title IS NOT NULL
+            AND (membership.valid_from IS NULL OR membership.valid_from <= (now() AT TIME ZONE 'Asia/Jakarta')::date)
+            AND (membership.valid_until IS NULL OR membership.valid_until >= (now() AT TIME ZONE 'Asia/Jakarta')::date)
+          ORDER BY unit.sort_order NULLS LAST, membership.position_title NULLS LAST, person.full_name
+        `,
       ]);
       return {
         organization: rowsFromResult<PublicOrganization>(organizationResult)[0] ?? null,
         fields: rowsFromResult<PublicField>(fieldResult),
         units: rowsFromResult<PublicUnit>(unitResult),
+        officers: rowsFromResult<PublicOfficer>(officerResult),
       };
     },
-    { organization: null as PublicOrganization | null, fields: [] as PublicField[], units: [] as PublicUnit[] },
+    { organization: null as PublicOrganization | null, fields: [] as PublicField[], units: [] as PublicUnit[], officers: [] as PublicOfficer[] },
   );
 
-  const { organization, fields, units } = loaded.data;
+  const { organization, fields, units, officers } = loaded.data;
 
   return (
     <div className="sb-shell py-12">
@@ -205,7 +231,22 @@ export default async function ProfilPage() {
                   ) : (
                     <p className="text-[12.5px] text-muted">Susunan unit kerja belum dicatat.</p>
                   )}
-                  <p className="mt-3 text-[11px] leading-relaxed text-muted">Susunan pribadi pengurus akan tampil di sini setelah resmi ditetapkan dan disetujui untuk dipublikasikan.</p>
+                  {officers.length > 0 ? (
+                    <div className="mt-3 border-t border-line pt-3">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">Nama pengurus</p>
+                      <ul className="mt-2 space-y-1.5">
+                        {officers.map((officer) => (
+                          <li key={officer.full_name + (officer.position_title ?? "")} className="flex items-start gap-2.5 text-[12.5px]">
+                            <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-primary-600" aria-hidden />
+                            <span className="text-ink2"><span className="font-semibold text-ink">{officer.full_name}</span> — {officer.position_title}{officer.unit_name ? ` · ${officer.unit_name}` : ""}</span>
+                          </li>
+                        ))}
+                      </ul>
+                      <p className="mt-3 text-[11px] leading-relaxed text-muted">Hanya pengurus yang disetujui untuk dipublikasikan yang tampil di sini.</p>
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-[11px] leading-relaxed text-muted">Susunan pribadi pengurus akan tampil di sini setelah resmi ditetapkan dan disetujui untuk dipublikasikan.</p>
+                  )}
                 </div>
               </Card>
             </div>

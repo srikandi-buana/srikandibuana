@@ -402,3 +402,54 @@ export async function appointOfficer(formData: FormData): Promise<void> {
     failPenugasan("error");
   }
 }
+
+/**
+ * Persetujuan publikasi nama pengurus di profil publik (/profil#struktur).
+ *
+ * Penunjukan jabatan adalah tindakan internal; menampilkan nama + jabatan di
+ * profil publik menuntut persetujuan eksplisit pemegang `organization:tasks:write`.
+ * Privasi bawaan: nama tetap privat sampai tombol publikasi ditekan.
+ */
+export async function setOfficerPositionPublic(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const membershipId = String(formData.get("membership_id") ?? "").trim();
+  const next = String(formData.get("position_public") ?? "").trim();
+  if (!UUID.test(membershipId) || (next !== "true" && next !== "false")) fail("invalid");
+  const publish = next === "true";
+
+  try {
+    const sql = getV9Sql();
+    const result = await sql`
+      WITH updated AS (
+        UPDATE v9.memberships AS membership
+        SET position_public = ${publish},
+            updated_at = now()
+        WHERE membership.id = ${membershipId}::uuid
+          AND membership.organization_id = ${identity.organizationId}::uuid
+          AND membership.status = 'active'
+          AND membership.position_title IS NOT NULL
+        RETURNING membership.id, membership.organization_id, membership.person_id, membership.position_title
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT organization_id, ${identity.userId},
+          CASE WHEN ${publish} THEN 'officer.position_published' ELSE 'officer.position_withdrawn' END,
+          'membership', id::text,
+          jsonb_build_object('position_public', ${publish}::boolean, 'position_title', position_title::text)
+        FROM updated
+        RETURNING id
+      )
+      SELECT updated.id::text AS id FROM updated JOIN audit ON true
+    `;
+    if (!rowsFromResult<{ id: string }>(result).length) fail("stale");
+    revalidatePath("/app/pengurus/struktur");
+    revalidatePath("/profil");
+    redirect(`/app/pengurus/struktur?result=${publish ? "position-published" : "position-withdrawn"}`);
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[officer-publication] update failed", errorType);
+    fail("error");
+  }
+}
