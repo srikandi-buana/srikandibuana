@@ -24,7 +24,7 @@ export default async function DataStudio() {
       <PageHeader
         eyebrow="Data & Form Builder"
         title="Struktur data & formulir"
-        description="Modul pendataan per domain tetap dapat digunakan. Pembuat formulir generik belum aktif karena registry, versi skema, validasi, dan penyimpanan jawabannya belum tersedia."
+        description="Modul pendataan per domain tetap dapat digunakan. Pembuat formulir generik belum aktif karena daftar formulir, versi skema, validasi, dan penyimpanan jawabannya belum tersedia."
         actions={<ComingSoonBadge label="Pembuat Formulir" />}
       />
 
@@ -50,7 +50,7 @@ export default async function DataStudio() {
 
         <div className="space-y-4">
           <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Pembuat Formulir" /> Form Builder generik belum diaktifkan</span>}>
-            Belum ada registry form, versi form, skema jawaban, aturan validasi konfiguratif, atau ekspor dinamis yang tersimpan per organisasi. Data operasional yang tersedia tetap menggunakan form domain dengan validasi server.
+            Belum ada daftar formulir, versi formulir, skema jawaban, aturan validasi konfiguratif, atau ekspor dinamis yang tersimpan per organisasi. Data operasional yang tersedia tetap menggunakan form domain dengan validasi server.
           </Notice>
           <Card className="p-4">
             <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">

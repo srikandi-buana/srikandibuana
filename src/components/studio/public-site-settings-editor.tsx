@@ -278,7 +278,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
     {tab === "profil" ? <div className="grid gap-4 xl:grid-cols-2">
       <section className="rounded-xl border border-line bg-white p-4">
         <h2 className="text-[13px] font-bold text-ink">Profil organisasi</h2>
-        <p className="mb-4 mt-1 text-[10.5px] text-muted">Konten profil yang ditampilkan pada website publik. Data ini tidak menggantikan status hukum atau registry organisasi.</p>
+        <p className="mb-4 mt-1 text-[10.5px] text-muted">Konten profil yang ditampilkan pada website publik. Data ini tidak menggantikan status hukum atau data organisasi.</p>
         <div className="grid gap-3">
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Pengantar organisasi</span>
             <textarea value={settings.profileContent.intro} onChange={(event) => patchProfileContent({ intro: event.target.value })} maxLength={1200} rows={5} className="sb-input h-auto w-full resize-y py-2" /></label>

@@ -217,14 +217,14 @@ export default async function OrganisasiStudio() {
     <div className="pb-10">
       <PageHeader
         eyebrow="Organization Studio"
-        title="Registry unit & struktur organisasi"
+        title="Unit & struktur organisasi"
         description="Sumber data organisasi, unit resmi, keanggotaan aktif, dan penugasan bidang yang telah dicatat. Halaman ini bersifat baca-saja; keputusan pengangkatan tetap mengikuti dokumen organisasi."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Registry live</Badge><ComingSoonBadge label="Editor tata kelola" /></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Data aktif</Badge><ComingSoonBadge label="Editor tata kelola" /></div>}
       />
 
       {unavailable ? (
         <div className="mb-4">
-          <Notice tone="danger" title="Registry organisasi belum dapat dimuat">
+          <Notice tone="danger" title="Data organisasi belum dapat dimuat">
             Unit, anggota, dan penugasan disembunyikan sampai database pulih. Susunan contoh tidak digunakan sebagai pengganti.
           </Notice>
         </div>
@@ -233,7 +233,7 @@ export default async function OrganisasiStudio() {
       {!unavailable && !organization ? (
         <div className="mb-4">
           <Notice tone="warning" title="Organisasi belum ditemukan">
-            Akun ini tidak memiliki organisasi aktif pada registry.
+            Akun ini tidak memiliki organisasi aktif tercatat.
           </Notice>
         </div>
       ) : null}
@@ -255,7 +255,7 @@ export default async function OrganisasiStudio() {
           </Card>
 
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Unit aktif" value={activeUnits.length} note={units.length + " unit pada registry"} tone="info" icon={<Building2 size={17} />} />
+            <StatCard label="Unit aktif" value={activeUnits.length} note={units.length + " unit pada data organisasi"} tone="info" icon={<Building2 size={17} />} />
             <StatCard label="Aplikasi bidang aktif" value={enabledFieldApps.length} note={fieldUnits.length + " unit bertipe bidang" } tone="success" icon={<Network size={17} />} />
             <StatCard label="Keanggotaan aktif" value={members.length} note="Valid pada tanggal hari ini" tone="neutral" icon={<Users size={17} />} />
             <StatCard label="Penugasan disahkan" value={activeAppointments.length} note={proposedAppointments.length + " usulan belum disahkan"} tone="warning" icon={<ShieldCheck size={17} />} />
@@ -263,7 +263,7 @@ export default async function OrganisasiStudio() {
 
           <div className="mt-5 grid items-start gap-4 xl:grid-cols-[1fr_1.2fr]">
             <Card>
-              <CardHeader title="Unit organisasi" subtitle={units.length + " unit tersimpan pada registry"} />
+              <CardHeader title="Unit organisasi" subtitle={units.length + " unit tersimpan pada data organisasi"} />
               {units.length ? (
                 <ul className="divide-y divide-line">
                   {units.map((unit) => (
@@ -294,7 +294,7 @@ export default async function OrganisasiStudio() {
                   ))}
                 </ul>
               ) : (
-                <div className="p-4"><EmptyState title="Belum ada unit tercatat" body="Unit akan tampil setelah dicatat pada registry organisasi." /></div>
+                <div className="p-4"><EmptyState title="Belum ada unit tercatat" body="Unit akan tampil setelah dicatat pada data organisasi." /></div>
               )}
             </Card>
 
@@ -349,7 +349,7 @@ export default async function OrganisasiStudio() {
 
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <Notice tone="warning" title="Status organisasi berbeda dari status aplikasi">
-              Unit organisasi yang aktif adalah bagian dari registry kelembagaan. Mengaktifkan atau menonaktifkan aplikasi bidang tidak mengesahkan, membubarkan, atau mengubah status unit secara hukum.
+              Unit organisasi yang aktif adalah bagian dari data kelembagaan. Mengaktifkan atau menonaktifkan aplikasi bidang tidak mengesahkan, membubarkan, atau mengubah status unit secara hukum.
             </Notice>
             <Notice tone="info" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Editor tata kelola" /> Batas kewenangan Studio</span>}>
               Halaman ini tidak mengedit unit, jabatan, periode, atau penugasan. Pengangkatan dan perubahan susunan membutuhkan keputusan resmi, persetujuan berwenang, pencatatan audit, serta pengujian alur sebelum tombol perubahan diaktifkan.

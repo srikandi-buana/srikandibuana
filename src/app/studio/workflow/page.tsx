@@ -131,7 +131,7 @@ export default async function WorkflowStudio() {
       <PageHeader
         eyebrow="Pembuat Alur Kerja"
         title="Alur operasional yang terpasang"
-        description="Pemantauan antrean dan status dari modul domain. Transisi status dijalankan oleh server action masing-masing; konfigurasi workflow generik belum tersimpan pada registry."
+        description="Pemantauan antrean dan status dari modul domain. Transisi status dijalankan oleh server action masing-masing; konfigurasi workflow generik belum tersimpan."
         actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Antrean aktif</Badge><ComingSoonBadge label="Pembuat Alur Kerja" /></div>}
       />
 
@@ -253,7 +253,7 @@ export default async function WorkflowStudio() {
 
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Pembuat Alur Kerja" /> Konfigurasi workflow generik belum tersedia</span>}>
-          Role approver, urutan tahapan, SLA, delegasi, ambang nilai, dan notifikasi per workflow belum memiliki registry konfigurasi khusus. Status di atas berasal dari aturan pada server action dan skema domain.
+          Role approver, urutan tahapan, SLA, delegasi, ambang nilai, dan notifikasi per workflow belum memiliki penyimpanan konfigurasi khusus. Status di atas berasal dari aturan pada server action dan skema domain.
         </Notice>
         <Notice tone="info" title="Pemisahan tanggung jawab">
           Halaman ini hanya memantau antrean. Keputusan tetap dilakukan di modul sumber dengan pemeriksaan permission, validasi transisi, dan pencatatan audit.

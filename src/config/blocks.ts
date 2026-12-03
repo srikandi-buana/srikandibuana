@@ -142,7 +142,7 @@ export const PAGE_COMPOSITIONS: Record<string, { block: BlockKey; note: string }
   "/": [
     { block: "hero-editorial", note: "Disusun di Studio Website" },
     { block: "stat-strip", note: "Sumber: data anggota & panen" },
-    { block: "field-cards", note: "Sumber: Approved Field Registry" },
+    { block: "field-cards", note: "Sumber: Daftar bidang resmi" },
     { block: "program-list", note: "Hanya program berstatus disetujui" },
     { block: "story-quote", note: "Persetujuan publikasi tercatat" },
     { block: "product-grid", note: "Produk terpublikasi" },

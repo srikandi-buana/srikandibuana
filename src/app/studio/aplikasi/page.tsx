@@ -81,25 +81,25 @@ export default async function AplikasiStudio() {
     <div className="pb-10">
       <PageHeader
         eyebrow="Application Studio"
-        title="Registry aplikasi bidang"
+        title="Aplikasi bidang"
         description="Status aplikasi bidang dapat diaktifkan atau dinonaktifkan oleh administrator dengan alasan dan riwayat perubahan. Daftar rute aplikasi inti dikelola melalui rilis kode; pembuatan instance, penggandaan template, dan perubahan menu belum tersedia sebagai operasi tersimpan."
         actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Template & Duplikasi" /><Link href="/studio/organisasi" className="sb-btn sb-btn-outline">Organization Studio <ArrowRight size={13} /></Link></div>}
       />
 
       {unavailable ? (
-        <Notice tone="danger" title="Registry aplikasi belum dapat dimuat">
-          Data aplikasi hanya ditampilkan dari registry organisasi yang tersimpan.
+        <Notice tone="danger" title="Data aplikasi belum dapat dimuat">
+          Data aplikasi hanya ditampilkan dari data organisasi yang tersimpan.
         </Notice>
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <StatCard label="Aplikasi bidang terdaftar" value={unavailable ? "—" : fields.length} note="Sumber field_applications" tone="info" icon={<Network size={17} />} />
-        <StatCard label="Diaktifkan" value={unavailable ? "—" : enabled} note="Status aplikasi pada registry" tone="success" />
+        <StatCard label="Diaktifkan" value={unavailable ? "—" : enabled} note="Status aplikasi pada data organisasi" tone="success" />
         <StatCard label="Nonaktif" value={unavailable ? "—" : fields.length - enabled} note="Tidak dihitung aktif secara teknis" tone="warning" />
       </div>
 
       <Card className="mt-5">
-        <CardHeader title="Instance aplikasi bidang" subtitle="Data per organisasi · hanya ditampilkan setelah dibaca dari registry" />
+        <CardHeader title="Instance aplikasi bidang" subtitle="Data per organisasi · hanya ditampilkan setelah dibaca dari data organisasi" />
         {fields.length ? (
           <div className="divide-y divide-line">
             {fields.map((field) => (
@@ -119,13 +119,13 @@ export default async function AplikasiStudio() {
             ))}
           </div>
         ) : !unavailable ? (
-          <div className="p-4"><EmptyState title="Belum ada aplikasi bidang" body="Instance bidang akan muncul setelah dicatat pada registry organisasi." /></div>
+          <div className="p-4"><EmptyState title="Belum ada aplikasi bidang" body="Instance bidang akan muncul setelah dicatat pada data organisasi." /></div>
         ) : null}
       </Card>
 
       <Card className="mt-4">
         <CardHeader title="Riwayat perubahan status" subtitle="20 perubahan terbaru dari organisasi aktif · waktu ditampilkan dalam WIB" />
-        {historyUnavailable ? <div className="p-4"><Notice tone="warning" title="Riwayat belum dapat dimuat">Status registry bukan bukti bahwa pembacaan riwayat berhasil. Muat ulang untuk mencoba kembali.</Notice></div> : history.length ? <ol className="divide-y divide-line">
+        {historyUnavailable ? <div className="p-4"><Notice tone="warning" title="Riwayat belum dapat dimuat">Status aplikasi bukan bukti bahwa pembacaan riwayat berhasil. Muat ulang untuk mencoba kembali.</Notice></div> : history.length ? <ol className="divide-y divide-line">
           {history.map(event => <li key={event.id} className="min-w-0 break-words p-4 text-xs">
             <div className="flex flex-wrap gap-2 font-semibold"><span>{event.entity_id}</span><span>{event.after_state?.is_enabled ? "Diaktifkan" : "Dinonaktifkan"}</span><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</time></div>
             <p className="mt-1 text-muted">{event.after_state?.reason ?? "Alasan tidak tercatat"}</p>
@@ -137,7 +137,7 @@ export default async function AplikasiStudio() {
         <Card className="p-4">
           <h2 className="text-[12.5px] font-semibold text-ink">Aplikasi inti</h2>
           <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            Pengurus, Sekretariat, Keuangan, Portal Anggota, dan POS memiliki halaman operasional. Portal Eksternal tetap terkunci sampai registry grant berbagi data dan persetujuannya tersedia.
+            Pengurus, Sekretariat, Keuangan, Portal Anggota, dan POS memiliki halaman operasional. Portal Eksternal tetap terkunci sampai izin berbagi data dan persetujuannya tersedia.
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {[
@@ -157,7 +157,7 @@ export default async function AplikasiStudio() {
           </div>
         </Card>
         <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Template & Duplikasi" /> Template dan pengaturan instance belum dapat diubah</span>}>
-          Registry template, cloning aplikasi, susunan menu per instance, serta status modul turunan belum memiliki penyimpanan konfigurasi dan riwayat perubahan pada platform. Studio tidak menampilkan tombol seolah-olah perubahan tersebut sudah tersimpan.
+          Template aplikasi, cloning aplikasi, susunan menu per instance, serta status modul turunan belum memiliki penyimpanan konfigurasi dan riwayat perubahan pada platform. Studio tidak menampilkan tombol seolah-olah perubahan tersebut sudah tersimpan.
         </Notice>
       </div>
     </div>

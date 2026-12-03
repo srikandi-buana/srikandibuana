@@ -130,7 +130,7 @@ export const SITE_FEATURE_LABELS: Record<SiteFeatureKey, { label: string; descri
 };
 export const SITE_HOME_LABELS: Record<SiteHomeSectionKey, { label: string; description: string }> = {
   capabilities: { label: "Ringkasan kemampuan", description: "Ringkasan layanan organisasi pada beranda." },
-  fields: { label: "Bidang kerja", description: "Kartu bidang dari registry organisasi." },
+  fields: { label: "Bidang kerja", description: "Kartu bidang dari data organisasi." },
   activities: { label: "Agenda publik", description: "Kegiatan yang ditandai terbuka untuk publik." },
   products: { label: "Sorotan produk", description: "Bagian produk beranda; memerlukan fitur Produk publik aktif." },
   transparency: { label: "Transparansi", description: "Penjelasan klasifikasi informasi dan dokumen publik." },

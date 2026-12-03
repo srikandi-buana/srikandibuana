@@ -7,7 +7,7 @@ import { isStudioAdministrator, parseApplicationStatusChange } from '@/lib/studi
 
 export async function changeStudioApplicationStatus(_previous: { ok: boolean; message: string }, form: FormData) {
   const identity = await requireIdentity();
-  if (!isStudioAdministrator(identity.roleKey)) return { ok: false, message: 'Perubahan registri hanya untuk administrator platform/organisasi.' };
+  if (!isStudioAdministrator(identity.roleKey)) return { ok: false, message: 'Perubahan status aplikasi hanya untuk administrator platform/organisasi.' };
   const change = parseApplicationStatusChange(form);
   if (!change) return { ok: false, message: 'Periksa alasan (10–1000 karakter), kode konfirmasi, dan versi data.' };
   const { field, enabled, version, reason } = change;
@@ -44,7 +44,7 @@ export async function changeStudioApplicationStatus(_previous: { ok: boolean; me
     revalidatePath('/studio/aplikasi');
     revalidatePath('/studio/modul');
     revalidatePath('/app', 'layout');
-    return { ok: true, message: 'Status registri tersimpan dan diaudit. Data historis dan kewenangan akun tidak diubah.' };
+    return { ok: true, message: 'Status aplikasi tersimpan dan diaudit. Data historis dan kewenangan akun tidak diubah.' };
   } catch {
     console.error('[studio-applications] status change failed');
     return { ok: false, message: 'Status belum dapat disimpan. Periksa koneksi dan izin database; jangan menganggap perubahan berhasil.' };

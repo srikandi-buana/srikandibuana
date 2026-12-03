@@ -412,7 +412,7 @@ export default async function AppHome() {
           </Card>),
         fields: (canReadAnyField ? (
             <Card>
-              <CardHeader title="Aplikasi bidang" subtitle="Registry bidang dan status aktif dibaca dari organisasi" />
+              <CardHeader title="Aplikasi bidang" subtitle="Daftar bidang dan status aktif dibaca dari organisasi" />
               {fieldsUnavailable ? (
                 <div className="p-4"><Notice tone="danger" title="Bidang belum termuat">Status aplikasi bidang akan tampil setelah berhasil dibaca dari server. Coba lagi beberapa saat lagi.</Notice></div>
               ) : accessibleFields.length ? (

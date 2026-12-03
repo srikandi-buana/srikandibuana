@@ -165,11 +165,11 @@ export default async function PenugasanPage({
     <div className="space-y-5">
       <Card>
         <CardHeader
-          title="Registry Penugasan Peran"
+          title="Penugasan Peran"
           subtitle="Satu orang = satu akun; jabatan ganda dicatat sebagai penugasan terpisah, masing-masing dengan SK dan masa tugas (Matriks Bagian 1.3)"
         />
         {unavailable ? (
-          <div className="p-4"><EmptyState title="Data tidak tersedia" body="Registry penugasan tidak dapat dibaca saat ini. Muat ulang atau coba kembali." /></div>
+          <div className="p-4"><EmptyState title="Data tidak tersedia" body="Data penugasan tidak dapat dibaca saat ini. Muat ulang atau coba kembali." /></div>
         ) : assignments.length ? (
           <div className="sb-scroll">
             <table className="sb-table min-w-[860px]">
