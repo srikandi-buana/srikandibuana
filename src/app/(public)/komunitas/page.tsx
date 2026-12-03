@@ -75,6 +75,7 @@ export default async function KomunitasPublikPage({
   let topics: PublicTopicRow[] = [];
   let replies: PublicReplyRow[] = [];
   let unavailable = false;
+  let loadError = "";
   try {
     const viewerId = identity?.userId ?? "";
     const [topicResult, replyResult] = await Promise.all([
@@ -133,8 +134,12 @@ export default async function KomunitasPublikPage({
     ]);
     topics = rowsFromResult<PublicTopicRow>(topicResult);
     replies = rowsFromResult<PublicReplyRow>(replyResult);
-  } catch {
+  } catch (reason) {
     unavailable = true;
+    loadError =
+      reason instanceof Error
+        ? `${reason.name}::${String((reason as { code?: unknown }).code ?? "")}::${reason.message.slice(0, 160)}`
+        : String(reason).slice(0, 160);
   }
 
   const repliesByTopic = new Map<string, ForumReply[]>();
@@ -266,7 +271,7 @@ export default async function KomunitasPublikPage({
             <EmptyState
               icon={<MessagesSquare size={24} />}
               title="Ruang komunitas belum dapat dimuat"
-              body="Percakapan sedang tidak tersedia. Silakan muat ulang beberapa saat lagi."
+              body={"Percakapan sedang tidak tersedia. Silakan muat ulang beberapa saat lagi." + (loadError ? ` [${loadError}]` : "")}
             />
           </div>
         </Card>
