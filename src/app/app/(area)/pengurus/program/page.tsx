@@ -8,7 +8,6 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
 } from "@/components/ui";
 import { FIELDS } from "@/config/fields";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -227,7 +226,7 @@ export default async function ProgramPengurusPage({
       <PageHeader
         eyebrow="Pengurus Harian"
         title="Program & rencana kerja"
-        description="Pantau program yang benar-benar tercatat pada tiap bidang, termasuk rencana kerja asal, indikator, kegiatan, dan tugas."
+        description="Setujui rencana kerja yang menunggu keputusan, lalu tinjau program, indikator, kegiatan, dan tugas yang benar-benar tercatat pada tiap bidang."
         actions={<Badge tone="info">Data organisasi</Badge>}
       />
 
@@ -265,21 +264,6 @@ export default async function ProgramPengurusPage({
           </Notice>
         </div>
       ) : null}
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Program tercatat" value={programs.length} note={activeCount + " berjalan · " + completedCount + " selesai"} tone="info" icon={<ClipboardList size={17} />} />
-        <StatCard label="Tugas terbuka" value={openTasks} note="Status belum atau proses" tone="warning" icon={<CalendarDays size={17} />} />
-        <StatCard label="Indikator terdaftar" value={indicators.length} note="Target dan realisasi per indikator" tone="success" icon={<Target size={17} />} />
-        <StatCard label="Usulan anggaran" value={formatIDR(requestedBudget)} note="Nilai permohonan, bukan anggaran disetujui" tone="neutral" icon={<Coins size={17} />} />
-      </div>
-
-      <div className="mt-4">
-        <Notice tone="info" title="Usulan anggaran bukan persetujuan atau realisasi">
-          Nilai pada kolom budget request merupakan usulan yang melekat pada program. Sistem belum mempunyai
-          tabel anggaran yang disahkan atau dimensi realisasi per program, sehingga tidak menghitung serapan
-          dan sisa plafon dari angka tersebut.
-        </Notice>
-      </div>
 
       <Card className="mt-5">
         <CardHeader
@@ -366,8 +350,34 @@ export default async function ProgramPengurusPage({
         )}
       </Card>
 
+      <section className="mt-5 rounded-2xl border border-line bg-white">
+        <CardHeader title="Ringkasan program" subtitle="Angka ringkas dengan arah tindak lanjut — keputusan ada pada antrean di atas dan kartu program di bawah." />
+        <div className="grid grid-cols-2 gap-x-5 gap-y-4 px-4 pb-4 sm:grid-cols-4">
+          {[
+            { label: "Program tercatat", value: String(programs.length), note: activeCount + " berjalan · " + completedCount + " selesai", icon: <ClipboardList size={15} /> },
+            { label: "Tugas terbuka", value: String(openTasks), note: "Status belum atau proses", icon: <CalendarDays size={15} /> },
+            { label: "Indikator terdaftar", value: String(indicators.length), note: "Target dan realisasi per indikator", icon: <Target size={15} /> },
+            { label: "Usulan anggaran", value: formatIDR(requestedBudget), note: "Nilai permohonan, bukan anggaran disetujui", icon: <Coins size={15} /> },
+          ].map((item) => (
+            <a key={item.label} href="#daftar-program" className="group rounded-xl border border-line px-3 py-2.5 transition hover:border-primary-400">
+              <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted2">{item.icon}{item.label}</div>
+              <div className="mt-1 font-display text-lg font-semibold tabular-nums text-ink">{item.value}</div>
+              <div className="mt-0.5 text-[10px] leading-snug text-muted">{item.note}</div>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-4">
+        <Notice tone="info" title="Usulan anggaran bukan persetujuan atau realisasi">
+          Nilai pada kolom budget request merupakan usulan yang melekat pada program. Sistem belum mempunyai
+          tabel anggaran yang disahkan atau dimensi realisasi per program, sehingga tidak menghitung serapan
+          dan sisa plafon dari angka tersebut.
+        </Notice>
+      </div>
+
       {programs.length ? (
-        <div className="mt-5 space-y-4">
+        <div id="daftar-program" className="mt-5 space-y-4">
           {programs.map((program) => {
             const field = FIELDS.find((item) => item.slug === program.field_key);
             const programIndicators = indicatorsByProgram.get(program.id) ?? [];
