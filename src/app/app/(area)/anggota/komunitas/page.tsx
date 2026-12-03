@@ -29,6 +29,7 @@ type ContentStatus = "pending" | "published" | "rejected" | "hidden" | "withdraw
 
 interface TopicRow {
   id: string;
+  kind: string;
   title: string;
   body: string;
   status: ContentStatus;
@@ -69,6 +70,12 @@ const statusLabel: Record<ContentStatus, string> = {
   rejected: "Ditolak",
   hidden: "Disembunyikan",
   withdrawn: "Ditarik",
+};
+
+const topicKindLabel: Record<string, string> = {
+  diskusi: "Diskusi Aktif",
+  pengetahuan: "Berbagi Pengetahuan",
+  kolaborasi: "Kolaborasi Nyata",
 };
 
 const statusTone: Record<ContentStatus, "neutral" | "success" | "warning" | "danger" | "info"> = {
@@ -194,6 +201,7 @@ export default async function KomunitasPage({
       sql`
         SELECT
           topic.id::text AS id,
+          topic.kind,
           topic.title,
           topic.body,
           topic.status,
@@ -476,6 +484,14 @@ export default async function KomunitasPage({
           <CardHeader title="Buat topik diskusi" subtitle="Topik baru berstatus menunggu moderasi dan belum terlihat oleh anggota lain." />
           <form action={createMemberCommunityTopic} className="grid gap-3 p-4">
             <div>
+              <label htmlFor="community-kind" className="mb-1 block text-[11px] font-semibold text-ink2">Kategori</label>
+              <select id="community-kind" name="kind" defaultValue="diskusi" className="sb-input">
+                <option value="diskusi">Diskusi Aktif</option>
+                <option value="pengetahuan">Berbagi Pengetahuan</option>
+                <option value="kolaborasi">Kolaborasi Nyata</option>
+              </select>
+            </div>
+            <div>
               <label htmlFor="community-title" className="mb-1 block text-[11px] font-semibold text-ink2">Judul topik</label>
               <input id="community-title" name="title" required minLength={5} maxLength={180} className="sb-input" placeholder="Pokok diskusi atau pertanyaan" />
             </div>
@@ -500,6 +516,7 @@ export default async function KomunitasPage({
               <article className="p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={statusTone[topic.status]}>{statusLabel[topic.status]}</Badge>
+                  <Badge tone="accent">{topicKindLabel[topic.kind] ?? "Diskusi Aktif"}</Badge>
                   <span className="text-[10px] text-muted2">{topic.author_name} · {dateLabel(topic.created_at)}</span>
                   <Badge tone="neutral">{topic.reply_count} balasan terbit</Badge>
                 </div>
