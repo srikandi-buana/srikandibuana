@@ -7,7 +7,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -306,13 +306,6 @@ export async function FieldBusinessCatalogSection({
         />
         {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan produk">{notice.text}</Notice></div> : null}
 
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Produk tercatat" value={summary.product_count} note={`${summary.active_count} aktif`} tone="info" />
-          <StatCard label="Tayang di website" value={summary.published_count} note="Produk aktif yang disetujui" tone="success" />
-          <StatCard label="Draf produk" value={summary.draft_count} note="Belum aktif untuk penjualan" tone="warning" />
-          <StatCard label="Kategori" value={summary.category_count} note="Kategori dengan data produk" tone="neutral" />
-        </div>
-
         {canWrite ? (
           <Card className="mt-5">
             <CardHeader title="Tambah produk" subtitle="Produk baru disimpan sebagai draf privat. Publikasi harus melalui persetujuan pengurus." />
@@ -333,6 +326,7 @@ export async function FieldBusinessCatalogSection({
           </Card>
         ) : null}
 
+        <div id="register-produk">
         <Card className="mt-5">
           <CardHeader title="Register produk" subtitle={`${products.length} catatan · HPP hanya untuk akses internal`} />
           {products.length ? (
@@ -404,7 +398,19 @@ export async function FieldBusinessCatalogSection({
             <div className="px-5 py-10"><EmptyState title="Belum ada produk" body="Daftarkan produk yang benar-benar diproduksi atau dipasarkan oleh anggota. Produk baru akan tetap privat sampai diaktifkan dan disetujui untuk publikasi." /></div>
           )}
         </Card>
+        </div>
         <div className="mt-4"><Notice tone="info" title="Harga dan publikasi">Harga pokok / estimasi biaya hanya terlihat untuk pengelola internal. Produk hanya muncul pada website jika aktif, memiliki harga jual di atas nol, dan publikasinya disetujui pengurus.</Notice></div>
+
+        <SummaryStrip
+          title="Ringkasan produk"
+          subtitle="Angka ringkas dengan arah tindak lanjut — kelola produk dari register di atas."
+          items={[
+            { label: "Produk tercatat", value: summary.product_count, note: `${summary.active_count} aktif`, href: "#register-produk", action: "Buka register" },
+            { label: "Tayang di website", value: summary.published_count, note: "Produk aktif yang disetujui", href: "#register-produk", action: "Tinjau produk tayang" },
+            { label: "Draf produk", value: summary.draft_count, note: "Belum aktif untuk penjualan", href: "#register-produk", action: "Aktifkan draf" },
+            { label: "Kategori", value: summary.category_count, note: "Kategori dengan data produk", href: "#register-produk", action: "Periksa kategori" },
+          ]}
+        />
       </div>
     );
   }
@@ -418,12 +424,6 @@ export async function FieldBusinessCatalogSection({
         actions={<Link href="/app/bidang/usaha/katalog" className="sb-btn sb-btn-outline"><Package size={14} /> Daftar produk</Link>}
       />
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan persediaan">{notice.text}</Notice></div> : null}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Gudang aktif" value={summary.warehouse_count} note="Lokasi yang menerima mutasi" tone="info" />
-        <StatCard label="SKU bersaldo" value={summary.sku_with_stock_count} note="Produk dengan stok di atas nol" tone="success" />
-        <StatCard label="Saldo fisik" value={numberLabel(summary.total_on_hand)} note="Akumulasi seluruh satuan stok" tone="neutral" />
-        <StatCard label="Dicadangkan" value={numberLabel(summary.total_reserved)} note="Tidak dapat dikeluarkan sebagai stok bebas" tone="warning" />
-      </div>
 
       {canWrite ? (
         <div className="mt-5 grid gap-4 xl:grid-cols-2">
@@ -500,6 +500,7 @@ export async function FieldBusinessCatalogSection({
         )}
       </Card>
 
+      <div id="register-mutasi">
       <Card className="mt-5">
         <CardHeader title="Riwayat mutasi persediaan" subtitle={`${movements.length} mutasi terbaru · catatan tidak dapat diubah atau dihapus`} />
         {movements.length ? (
@@ -526,8 +527,20 @@ export async function FieldBusinessCatalogSection({
           <div className="px-5 py-8"><EmptyState title="Belum ada mutasi" body="Setiap penerimaan, penyesuaian, dan retur akan membentuk catatan baru yang permanen." /></div>
         )}
       </Card>
+      </div>
 
       <div className="mt-5"><Notice tone="info" title="Koreksi saldo">Mutasi persediaan bersifat append-only. Kesalahan tidak diperbaiki dengan mengedit atau menghapus riwayat; catat mutasi koreksi sesuai bukti fisik dan berita acara. Stok tidak otomatis mengubah kas, penjualan, atau jurnal keuangan.</Notice></div>
+
+      <SummaryStrip
+        title="Ringkasan persediaan"
+        subtitle="Angka ringkas dengan arah tindak lanjut — mutasi dicatat dari formulir di atas."
+        items={[
+          { label: "Gudang aktif", value: summary.warehouse_count, note: "Lokasi yang menerima mutasi", href: "#register-mutasi", action: "Buka riwayat mutasi" },
+          { label: "SKU bersaldo", value: summary.sku_with_stock_count, note: "Produk dengan stok di atas nol", href: "#register-mutasi", action: "Periksa saldo SKU" },
+          { label: "Saldo fisik", value: numberLabel(summary.total_on_hand), note: "Akumulasi seluruh satuan stok", href: "#register-mutasi", action: "Lihat rincian saldo" },
+          { label: "Dicadangkan", value: numberLabel(summary.total_reserved), note: "Tidak dapat dikeluarkan sebagai stok bebas", href: "#register-mutasi", action: "Tinjau cadangan" },
+        ]}
+      />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import {
   CardHeader,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -234,13 +234,6 @@ export default async function DokumenPage({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total dokumen" value={summary.total_count} note="Semua status" />
-        <StatCard label="Draf" value={summary.draft_count} note="Belum difinalkan" tone="warning" />
-        <StatCard label="Final" value={summary.final_count} note="Siap dirujuk" tone="success" />
-        <StatCard label="Publik" value={summary.public_count} note="Final dan terlihat di website" tone="info" />
-      </div>
-
       {canWrite && !showArchived ? (
         <Card className="mt-5">
           <CardHeader
@@ -293,7 +286,7 @@ export default async function DokumenPage({
         </Card>
       ) : null}
 
-      <div className="mt-5">
+      <div id="daftar-dokumen" className="mt-5">
         <Card>
           <CardHeader
             title={showArchived ? "Arsip dokumen" : "Register dokumen"}
@@ -514,6 +507,17 @@ export default async function DokumenPage({
           membuka draf kembali untuk pemeriksaan ulang. Dokumen tidak dihapus, tetapi dipindahkan ke arsip.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan dokumen"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola semuanya dari register di atas."
+        items={[
+          { label: "Total dokumen", value: summary.total_count, note: "Semua status", href: "#daftar-dokumen", action: "Buka register" },
+          { label: "Draf", value: summary.draft_count, note: "Belum difinalkan", href: "#daftar-dokumen", action: "Finalkan draf" },
+          { label: "Final", value: summary.final_count, note: "Siap dirujuk", href: "#daftar-dokumen", action: "Rujuk dokumen" },
+          { label: "Publik", value: summary.public_count, note: "Final dan terlihat di website", href: "/dokumen", action: "Lihat di website" },
+        ]}
+      />
     </div>
   );
 }
