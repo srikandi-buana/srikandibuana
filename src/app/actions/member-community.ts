@@ -798,13 +798,13 @@ export async function toggleMemberCommunityAppreciation(formData: FormData): Pro
           organization_id, actor_user_id, action, entity_type, entity_id, after_state
         )
         SELECT
-          ${identity.organizationId}, ${identity.userId}, 'member_community_appreciation.added',
+          ${identity.organizationId}::uuid, ${identity.userId}::uuid, 'member_community_appreciation.added',
           'member_community_topic', ${topicId}::text,
           jsonb_build_object('topic_id', ${topicId}::text)
         FROM inserted
         UNION ALL
         SELECT
-          ${identity.organizationId}, ${identity.userId}, 'member_community_appreciation.removed',
+          ${identity.organizationId}::uuid, ${identity.userId}::uuid, 'member_community_appreciation.removed',
           'member_community_topic', ${topicId}::text,
           jsonb_build_object('topic_id', ${topicId}::text)
         FROM removed
