@@ -5,7 +5,7 @@ import {
   CardHeader,
   EmptyState,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -107,13 +107,7 @@ export async function FinanceTrialBalanceSection({ asOf }: { asOf?: string }) {
         <span className="text-[10px] text-muted2">Jurnal draf/menunggu/ditolak tidak dihitung.</span>
       </form>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total pergerakan debit" value={rupiah(totalDebitMovement)} note="Akumulasi jurnal terposting" tone="info" />
-        <StatCard label="Total pergerakan kredit" value={rupiah(totalCreditMovement)} note="Akumulasi jurnal terposting" tone="info" />
-        <StatCard label="Saldo debit" value={rupiah(totalDebitBalance)} note="Posisi saldo per akun" tone="success" />
-        <StatCard label="Saldo kredit" value={rupiah(totalCreditBalance)} note="Posisi saldo per akun" tone="warning" />
-      </div>
-
+      <div id="rincian-neraca">
       <Card className="mt-5">
         <CardHeader title="Neraca saldo per akun" subtitle={`Posisi per ${new Intl.DateTimeFormat("id-ID",{dateStyle:"long",timeZone:"UTC"}).format(new Date(`${reportDate}T00:00:00Z`))} · ${rows.length} akun aktif`} action={<Scale size={16} className="text-muted" />} />
         {rows.length ? (
@@ -148,11 +142,23 @@ export async function FinanceTrialBalanceSection({ asOf }: { asOf?: string }) {
           <div className="px-5 py-9"><EmptyState title="Belum ada akun aktif" body="Aktifkan akun COA terlebih dahulu sebelum menyusun neraca saldo." /></div>
         )}
       </Card>
+      </div>
 
       <div className="mt-4 rounded-lg border border-line bg-paper p-3 text-[10.5px] leading-relaxed text-muted">
         Neraca saldo hanya menunjukkan saldo akun berdasarkan jurnal yang terposting. Laporan ini
         belum mencakup penyesuaian akhir periode, penyusutan otomatis, pajak, atau rekonsiliasi bank.
       </div>
+
+      <SummaryStrip
+        title="Ringkasan neraca saldo"
+        subtitle="Angka ringkas dengan arah tindak lanjut — rincian per akun ada pada daftar di atas."
+        items={[
+          { label: "Total pergerakan debit", value: rupiah(totalDebitMovement), note: "Akumulasi jurnal terposting", href: "#rincian-neraca", action: "Lihat per akun" },
+          { label: "Total pergerakan kredit", value: rupiah(totalCreditMovement), note: "Akumulasi jurnal terposting", href: "#rincian-neraca", action: "Lihat per akun" },
+          { label: "Saldo debit", value: rupiah(totalDebitBalance), note: "Posisi saldo per akun", href: "#rincian-neraca", action: "Periksa saldo debit" },
+          { label: "Saldo kredit", value: rupiah(totalCreditBalance), note: "Posisi saldo per akun", href: "#rincian-neraca", action: "Periksa saldo kredit" },
+        ]}
+      />
     </div>
   );
 }

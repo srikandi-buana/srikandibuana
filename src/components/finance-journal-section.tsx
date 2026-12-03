@@ -6,7 +6,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -274,13 +274,6 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
       />
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan jurnal">{notice.text}</Notice></div> : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Jurnal terposting" value={summary.posted_count} note="Masuk ke buku besar" tone="success" />
-        <StatCard label="Menunggu pemeriksaan" value={summary.submitted_count} note="Perlu persetujuan berbeda dari pembuat" tone="warning" />
-        <StatCard label="Siap posting" value={summary.approved_count} note="Telah disetujui" tone="info" />
-        <StatCard label="Draf" value={summary.draft_count} note="Belum masuk buku besar" tone="neutral" />
-      </div>
-
       {canWrite ? (
         <Card className="mt-5">
           <CardHeader title="Buat jurnal umum" subtitle="Draf baru tidak mengubah saldo buku besar sampai jurnal disetujui dan diposting." action={<BookOpenCheck size={16} className="text-muted" />} />
@@ -288,7 +281,7 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
         </Card>
       ) : null}
 
-      <div className="mt-5">
+      <div id="daftar-jurnal" className="mt-5">
         <Card>
           <CardHeader title="Register jurnal" subtitle={`${journals.length} jurnal terbaru · maksimal 100`} action={<Badge tone="neutral">Buku jurnal</Badge>} />
           {journals.length ? (
@@ -436,6 +429,17 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
           jurnal dan barisnya terkunci; koreksi dilakukan melalui jurnal pembalik.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan jurnal"
+        subtitle="Angka ringkas dengan arah tindak lanjut — buat, periksa, dan posting dari register di atas."
+        items={[
+          { label: "Jurnal terposting", value: summary.posted_count, note: "Masuk ke buku besar", href: "/app/keuangan/buku-besar", action: "Buka buku besar" },
+          { label: "Menunggu pemeriksaan", value: summary.submitted_count, note: "Perlu persetujuan berbeda dari pembuat", href: "#daftar-jurnal", action: "Tinjau jurnal" },
+          { label: "Siap posting", value: summary.approved_count, note: "Telah disetujui", href: "#daftar-jurnal", action: "Posting jurnal" },
+          { label: "Draf", value: summary.draft_count, note: "Belum masuk buku besar", href: "#daftar-jurnal", action: "Selesaikan draf" },
+        ]}
+      />
     </div>
   );
 }

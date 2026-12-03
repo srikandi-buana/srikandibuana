@@ -6,7 +6,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -130,14 +130,7 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
 
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan bagan akun">{notice.text}</Notice></div> : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Akun terdaftar" value={summary.account_count} note="Seluruh akun organisasi" tone="info" />
-        <StatCard label="Draf usulan" value={summary.draft_count} note="Belum dapat dipakai jurnal" tone="warning" />
-        <StatCard label="Akun aktif" value={summary.active_count} note="Dapat dipilih dalam jurnal" tone="success" />
-        <StatCard label="Arsip" value={summary.archived_count} note="Tidak tersedia untuk pencatatan" tone="neutral" />
-      </div>
-
-      <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
+      <div id="daftar-akun" className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
         <Card>
           <CardHeader
             title="Daftar akun organisasi"
@@ -255,6 +248,17 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
           iuran sebelum nama, dasar, dan perlakuannya disetujui.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan bagan akun"
+        subtitle="Angka ringkas dengan arah tindak lanjut — semua pekerjaan ada pada daftar dan formulir di atas."
+        items={[
+          { label: "Akun terdaftar", value: summary.account_count, note: "Seluruh akun organisasi", href: "#daftar-akun", action: "Lihat semua akun" },
+          { label: "Draf usulan", value: summary.draft_count, note: "Belum dapat dipakai jurnal", href: "#daftar-akun", action: "Tinjau usulan" },
+          { label: "Akun aktif", value: summary.active_count, note: "Dapat dipilih dalam jurnal", href: "#daftar-akun", action: "Lihat akun aktif" },
+          { label: "Arsip", value: summary.archived_count, note: "Tidak tersedia untuk pencatatan", href: "#daftar-akun", action: "Lihat arsip" },
+        ]}
+      />
     </div>
   );
 }

@@ -95,11 +95,41 @@ export function StatCard({
           {icon ?? <span className="block h-2 w-2 rounded-full" style={{ background: t.icon }} />}
         </span>
       </div>
-      <div className="mt-1 font-display text-[27px] leading-[1.05] font-extrabold" style={{ color: t.value }}>{value}</div>
+      <div className="mt-1 font-display text-[20px] leading-[1.05] font-extrabold" style={{ color: t.value }}>{value}</div>
       {note ? <div className="mt-1 text-[11.5px] text-[var(--sb-ink-2)]/75">{note}</div> : null}
     </div>
   );
   return href ? <Link href={href} className="block">{body}</Link> : body;
+}
+
+/**
+ * Strip ringkas angka kerja: setiap angka adalah tautan dengan label aksi yang
+ * terlihat, dipakai di bawah area kerja (aksi dulu, angka kemudian).
+ */
+export function SummaryStrip({
+  title,
+  subtitle,
+  items,
+}: {
+  title: string;
+  subtitle?: string;
+  items: { label: string; value: ReactNode; note?: ReactNode; href: string; action: string }[];
+}) {
+  return (
+    <section className="mt-5 rounded-2xl border border-line bg-white">
+      <CardHeader title={title} subtitle={subtitle} />
+      <div className="grid grid-cols-2 gap-x-5 gap-y-4 px-4 pb-4 sm:grid-cols-4">
+        {items.map((item) => (
+          <a key={item.label} href={item.href} className="group rounded-xl border border-line px-3 py-2.5 transition hover:border-primary-400">
+            <div className="text-[10px] font-semibold uppercase tracking-wide text-muted2">{item.label}</div>
+            <div className="mt-1 font-display text-lg font-semibold tabular-nums text-ink">{item.value}</div>
+            {item.note ? <div className="mt-0.5 text-[10px] leading-snug text-muted">{item.note}</div> : null}
+            <div className="mt-1 text-[10px] font-semibold text-primary-600">{item.action} →</div>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export function PageHeader({
