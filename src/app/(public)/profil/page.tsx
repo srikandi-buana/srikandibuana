@@ -6,6 +6,7 @@ import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { loadPublicData } from "@/lib/public-data";
 import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
+import { getPublicWebsitePage } from "@/lib/public-website-pages";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -32,8 +33,15 @@ interface PublicUnit {
   name: string;
 }
 
+function formatTanggalPanjang(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
+
 export default async function ProfilPage() {
   const siteSettings = await getPublicSiteSettings();
+  const sejarahPage = await getPublicWebsitePage("sejarah");
   const profileContent = siteSettings.profileContent;
   const safeMapUrl = /^https:\/\//i.test(profileContent.mapUrl) ? profileContent.mapUrl : "";
   const loaded = await loadPublicData(
@@ -170,7 +178,14 @@ export default async function ProfilPage() {
               <Card className="h-full">
                 <CardHeader title="Sejarah organisasi" subtitle="Perjalanan yang kami lewati bersama." />
                 <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-                  Cerita perjalanan kami akan segera hadir di sini, lengkap dengan tonggak kegiatan yang kami lewati bersama.
+                  {sejarahPage ? (
+                    <>
+                      <article className="whitespace-pre-wrap">{sejarahPage.content}</article>
+                      <p className="mt-3 text-[11px] text-muted">Diperbarui {formatTanggalPanjang(sejarahPage.updatedAt)}</p>
+                    </>
+                  ) : (
+                    "Cerita perjalanan kami akan segera hadir di sini, lengkap dengan tonggak kegiatan yang kami lewati bersama."
+                  )}
                 </div>
               </Card>
             </div>
