@@ -282,7 +282,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
         title={titles[section] ?? section}
         description={
           section === "profil-mandat"
-            ? "Identitas aplikasi dan mandat yang tersimpan pada registri organisasi."
+            ? "Identitas aplikasi dan mandat yang tersimpan pada data organisasi."
             : section === "data"
               ? "Daftar keanggotaan aktif dan pengajuan yang menunggu verifikasi dari database organisasi."
               : section === "formulir"
@@ -305,35 +305,35 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
       />
 
       {applicationUnavailable ? (
-        <Notice tone="danger" title="Registri bidang belum dapat dimuat">
-          Sumber data aplikasi bidang sedang tidak tersedia. Informasi registri tidak diganti dengan nilai konfigurasi atau contoh.
+        <Notice tone="danger" title="Data bidang belum dapat dimuat">
+          Sumber data aplikasi bidang sedang tidak tersedia. Informasi ini tidak diganti dengan nilai konfigurasi atau contoh.
         </Notice>
       ) : !application ? (
         <Notice tone="warning" title="Aplikasi bidang belum terdaftar pada organisasi ini">
-          Tidak ditemukan baris registri untuk bidang {field.shortName}. Hubungi administrator organisasi sebelum menggunakan modul ini.
+          Tidak ditemukan data untuk bidang {field.shortName}. Hubungi administrator organisasi sebelum menggunakan modul ini.
         </Notice>
       ) : !application.is_enabled ? (
         <Notice tone="warning" title="Aplikasi bidang sedang dinonaktifkan">
-          Registri organisasi menunjukkan aplikasi ini belum diaktifkan. Fitur input dan perubahan data tidak dapat digunakan sampai pengurus mengaktifkannya.
+          Data organisasi menunjukkan aplikasi ini belum diaktifkan. Fitur input dan perubahan data tidak dapat digunakan sampai pengurus mengaktifkannya.
         </Notice>
       ) : null}
 
       {section === "profil-mandat" && application ? (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
           <Card>
-            <CardHeader title="Identitas registri aplikasi" action={<Badge tone={application.is_enabled ? "success" : "warning"}>{application.is_enabled ? "Aktif di registri" : "Nonaktif"}</Badge>} />
+            <CardHeader title="Identitas aplikasi" action={<Badge tone={application.is_enabled ? "success" : "warning"}>{application.is_enabled ? "Aktif" : "Nonaktif"}</Badge>} />
             <dl className="divide-y divide-line">
               <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Nama bidang</dt><dd className="text-[12.5px] font-semibold text-ink">{application.name}</dd></div>
               <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Kode bidang</dt><dd className="font-mono text-[11.5px] text-ink2">{application.field_key}</dd></div>
               <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Nama singkat</dt><dd className="text-[12.5px] text-ink2">{application.short_name}</dd></div>
               <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Unit organisasi</dt><dd className="text-[12.5px] text-ink2">{application.unit_name ?? "Belum dihubungkan ke unit organisasi"}</dd></div>
               <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Rute aplikasi</dt><dd className="font-mono text-[11px] text-ink2">{application.route}</dd></div>
-              <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Mandat</dt><dd className="text-[12px] leading-relaxed text-ink2">{application.mandate ?? "Mandat belum dicatat pada registri."}</dd></div>
+              <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Mandat</dt><dd className="text-[12px] leading-relaxed text-ink2">{application.mandate ?? "Mandat belum dicatat pada data organisasi."}</dd></div>
             </dl>
           </Card>
           <div className="space-y-3">
             <Notice tone="info" title="Batas data legal">
-              Nomor dan tanggal SK, masa berlaku penugasan, serta nama koordinator definitif belum menjadi kolom pada registri aplikasi. Sistem tidak menampilkan nilai konfigurasi sebagai keputusan resmi.
+              Nomor dan tanggal SK, masa berlaku penugasan, serta nama koordinator definitif belum menjadi kolom pada data aplikasi. Sistem tidak menampilkan nilai konfigurasi sebagai keputusan resmi.
             </Notice>
             <Card className="p-4">
               <h2 className="text-[12.5px] font-semibold text-ink">Siklus kerja bidang</h2>
@@ -414,7 +414,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
             )}
           </Card>
           <Notice tone="warning" title="Form Builder dinamis belum diaktifkan">
-            Registri formulir, versi formulir, aturan validasi, dan ekspor jawaban belum terhubung ke penyimpanan organisasi. Halaman ini hanya menautkan formulir yang tersedia di modul operasional.
+            Daftar formulir, versi formulir, aturan validasi, dan ekspor jawaban belum terhubung ke penyimpanan organisasi. Halaman ini hanya menautkan formulir yang tersedia di modul operasional.
           </Notice>
         </div>
       ) : null}
@@ -526,7 +526,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
               </div>
             </>
           ) : (
-            <Notice tone="warning" title="Ringkasan laporan belum tersedia">Registri aplikasi berhasil dibaca, tetapi ringkasan belum dapat dihitung.</Notice>
+            <Notice tone="warning" title="Ringkasan laporan belum tersedia">Data aplikasi berhasil dibaca, tetapi ringkasan belum dapat dihitung.</Notice>
           )}
         </>
       ) : null}
@@ -534,15 +534,15 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
       {section === "pengaturan" ? (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
-            <CardHeader title="Status registri aplikasi" action={<Settings2 size={16} className="text-muted2" />} />
+            <CardHeader title="Status aplikasi" action={<Settings2 size={16} className="text-muted2" />} />
             {application ? (
               <dl className="divide-y divide-line">
                 <div className="flex items-center justify-between gap-3 px-4 py-3"><dt className="text-[11.5px] text-muted">Aplikasi</dt><dd className="text-[12px] font-semibold text-ink">{application.short_name}</dd></div>
-                <div className="flex items-center justify-between gap-3 px-4 py-3"><dt className="text-[11.5px] text-muted">Status registri</dt><dd><Badge tone={application.is_enabled ? "success" : "warning"}>{application.is_enabled ? "Aktif" : "Nonaktif"}</Badge></dd></div>
+                <div className="flex items-center justify-between gap-3 px-4 py-3"><dt className="text-[11.5px] text-muted">Status</dt><dd><Badge tone={application.is_enabled ? "success" : "warning"}>{application.is_enabled ? "Aktif" : "Nonaktif"}</Badge></dd></div>
                 <div className="flex items-center justify-between gap-3 px-4 py-3"><dt className="text-[11.5px] text-muted">Unit organisasi</dt><dd className="text-right text-[11.5px] text-ink2">{application.unit_name ?? "Belum ditautkan"}</dd></div>
               </dl>
             ) : (
-              <div className="p-4"><EmptyState title="Registri tidak tersedia" body="Informasi pengaturan belum dapat dibaca." /></div>
+              <div className="p-4"><EmptyState title="Data tidak tersedia" body="Informasi pengaturan belum dapat dibaca." /></div>
             )}
           </Card>
           {application && ["super_admin", "platform_admin", "organization_admin", "chair"].includes(identity.roleKey) ? (
@@ -550,7 +550,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
               <FieldSettingsForm key={application.version} field={field.slug} name={application.name} shortName={application.short_name}
                 mandate={application.mandate ?? ""} version={application.version} />
             </Card>
-          ) : <Notice tone="info" title="Registri dikelola pengurus organisasi">
+          ) : <Notice tone="info" title="Data dikelola pengurus organisasi">
             Nama dan mandat dapat diubah oleh administrator atau ketua. Unit, koordinator, role, dan status aktif tetap mengikuti proses penetapan organisasi.
           </Notice>}
         </div>

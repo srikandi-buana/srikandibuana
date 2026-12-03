@@ -80,7 +80,7 @@ export default async function PortalEksternal() {
       </section>
 
       {organizationUnavailable ? (
-        <Notice tone="danger" title="Registry organisasi belum dapat dimuat">
+        <Notice tone="danger" title="Data organisasi belum dapat dimuat">
           Identitas organisasi tidak dapat diverifikasi. Tidak ada dataset yang ditampilkan.
         </Notice>
       ) : (

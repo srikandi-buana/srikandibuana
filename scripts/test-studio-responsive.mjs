@@ -28,7 +28,7 @@ if (process.platform === 'linux') {
 const bundle = await build({
   stdin: { contents: `import React from 'react'; import {createRoot} from 'react-dom/client';
     import {ApplicationStatusForm} from './src/components/studio/application-status-form';
-    createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-4xl p-4"><h1>Registry aplikasi bidang</h1><ApplicationStatusForm field="usaha" enabled={true} version="2026-11-29T12:00:00Z" unitActive={true}/></main>);`, resolveDir:root, loader:'tsx' },
+    createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-4xl p-4"><h1>Aplikasi bidang</h1><ApplicationStatusForm field="usaha" enabled={true} version="2026-11-29T12:00:00Z" unitActive={true}/></main>);`, resolveDir:root, loader:'tsx' },
   bundle:true, write:false, jsx:'automatic', platform:'browser', alias:{'@':root+'/src'}, define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'studio-boundaries', setup(plugin) {
     plugin.onResolve({filter:/^(next\/navigation|@\/app\/actions\/studio-applications)$/}, args=>({path:args.path,namespace:'mock'}));
@@ -47,7 +47,7 @@ try {
   for(const width of [320,360,390,640,768,1024,1440]) {
     await page.setViewportSize({width,height:900});
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
-    await page.getByRole('button',{name:'Nonaktifkan di registri',exact:true}).click();
+    await page.getByRole('button',{name:'Nonaktifkan aplikasi',exact:true}).click();
     await page.getByLabel('Alasan perubahan').fill('Peninjauan layanan operasional');
     await page.getByLabel('Ketik usaha untuk konfirmasi').fill('usaha');
     assert.equal(await page.locator('form').evaluate(form=>form.checkValidity()),true);

@@ -135,7 +135,7 @@ export default async function LintasBidangPage() {
       {unavailable ? (
         <div className="mb-4">
           <Notice tone="warning" title="Data lintas bidang belum dapat dimuat">
-            Registry bidang atau data operasional sedang tidak tersedia. Nilai contoh tidak ditampilkan.
+            Data bidang atau data operasional sedang tidak tersedia. Nilai contoh tidak ditampilkan.
           </Notice>
         </div>
       ) : null}
@@ -203,7 +203,7 @@ export default async function LintasBidangPage() {
           })}
         </div>
       ) : !unavailable ? (
-        <Card className="mt-5 p-4"><EmptyState title="Belum ada bidang terdaftar" body="Bidang akan muncul setelah dicatat pada registry organisasi." /></Card>
+        <Card className="mt-5 p-4"><EmptyState title="Belum ada bidang terdaftar" body="Bidang akan muncul setelah dicatat pada data organisasi." /></Card>
       ) : null}
     </div>
   );

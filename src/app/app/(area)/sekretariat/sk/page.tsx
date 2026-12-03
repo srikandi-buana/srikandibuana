@@ -143,7 +143,7 @@ export default async function SKPage() {
     console.warn("[secretariat-sk] Source unavailable", reason instanceof Error ? reason.name : "UnknownError");
   }
 
-  const legalStatus = organization?.legal_status?.trim() || "Belum tercatat dalam registry organisasi";
+  const legalStatus = organization?.legal_status?.trim() || "Belum tercatat dalam data organisasi";
   const activeFields = fields.filter((field) => field.is_enabled);
 
   return (
@@ -205,7 +205,7 @@ export default async function SKPage() {
 
             <div className="space-y-4">
               <Card>
-                <CardHeader title="Identitas organisasi" subtitle="Data dari registry organisasi aktif" />
+                <CardHeader title="Identitas organisasi" subtitle="Data organisasi aktif" />
                 <div className="space-y-2 px-4 py-3">
                   <div>
                     <div className="sb-label mb-1">Nama organisasi</div>
@@ -217,7 +217,7 @@ export default async function SKPage() {
                     <div className="text-[12.5px] text-ink2">{legalStatus}</div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="sb-label">Status registry</span>
+                    <span className="sb-label">Status organisasi</span>
                     <StatusBadge status={organization?.status ?? "Tidak tersedia"} />
                   </div>
                 </div>
@@ -238,7 +238,7 @@ export default async function SKPage() {
                     ))}
                   </ul>
                 ) : (
-                  <div className="p-4"><EmptyState title="Belum ada bidang aktif" body="Status bidang mengikuti registry organisasi." /></div>
+                  <div className="p-4"><EmptyState title="Belum ada bidang aktif" body="Status bidang mengikuti data organisasi." /></div>
                 )}
               </Card>
             </div>

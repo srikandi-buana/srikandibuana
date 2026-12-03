@@ -12,7 +12,7 @@ export async function saveFieldSettings(_state: { message: string }, formData: F
   // administrator (Gap G1 — no business data for platform admin). Super user
   // (pendiri) termasuk leadership — kunci super_admin dibuka lewat migrasi.
   if (!["super_admin", "organization_admin", "chair"].includes(identity.roleKey)) {
-    return { message: "Hanya pengurus organisasi berwenang yang dapat mengubah registri bidang." };
+    return { message: "Hanya pengurus organisasi berwenang yang dapat mengubah pengaturan bidang." };
   }
   const field = String(formData.get("field_key") ?? "");
   const name = String(formData.get("name") ?? "").trim();

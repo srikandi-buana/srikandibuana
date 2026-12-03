@@ -237,7 +237,7 @@ export default async function StrukturPage() {
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Unit organisasi aktif" value={units.length} note="Unit dalam registry organisasi" tone="info" icon={<Building2 size={17} />} />
+        <StatCard label="Unit organisasi aktif" value={units.length} note="Unit dalam data organisasi" tone="info" icon={<Building2 size={17} />} />
         <StatCard label="Bidang resmi" value={fieldUnits.length} note="Unit bertipe bidang" tone="info" icon={<Network size={17} />} />
         <StatCard label="Personel inti tercatat" value={rosterSummary.core_count} note="Jabatan inti yang tercatat tepat" tone="success" icon={<ShieldCheck size={17} />} />
         <StatCard label="Anggota aktif" value={rosterSummary.active_count} note="Keanggotaan valid per hari ini" tone="neutral" icon={<Users size={17} />} />
@@ -245,7 +245,7 @@ export default async function StrukturPage() {
 
       <div className="mt-5 grid items-start gap-4 xl:grid-cols-[1fr_1.15fr]">
         <Card>
-          <CardHeader title="Unit organisasi" subtitle="Sumber: registry organisasi" />
+          <CardHeader title="Unit organisasi" subtitle="Sumber: data organisasi" />
           {units.length ? (
             <ul className="divide-y divide-line">
               {units.map((unit) => {
@@ -280,7 +280,7 @@ export default async function StrukturPage() {
               })}
             </ul>
           ) : (
-            <div className="p-4"><EmptyState title="Belum ada unit organisasi" body="Unit akan tampil setelah dicatat pada registry organisasi." /></div>
+            <div className="p-4"><EmptyState title="Belum ada unit organisasi" body="Unit akan tampil setelah dicatat pada data organisasi." /></div>
           )}
         </Card>
 
@@ -373,7 +373,7 @@ export default async function StrukturPage() {
 
       <div className="mt-4">
         <Notice tone="warning" title="Susunan yang sah mengikuti dokumen keputusan">
-          Registry unit menjelaskan pembagian kerja aplikasi. Penetapan nama pengurus, masa bakti,
+          Susunan unit menjelaskan pembagian kerja aplikasi. Penetapan nama pengurus, masa bakti,
           perubahan jabatan, dan kewenangan tanda tangan tetap mengikuti SK serta keputusan musyawarah
           yang telah dicatat pada Sekretariat. Sistem tidak menganggap role login sebagai bukti jabatan.
         </Notice>

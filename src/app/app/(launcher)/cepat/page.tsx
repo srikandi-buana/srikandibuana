@@ -155,13 +155,13 @@ export default async function CepatPage({
       />
       {registryUnavailable ? (
         <div className="mb-4">
-          <Notice tone="warning" title="Registry bidang belum dapat dimuat">
+          <Notice tone="warning" title="Data bidang belum dapat dimuat">
             Formulir bidang disembunyikan sementara. Coba muat ulang setelah layanan data tersedia.
           </Notice>
         </div>
       ) : null}
       {inactiveFields.length ? <div className="mb-4"><Notice tone="warning" title="Layanan bidang nonaktif">
-        {inactiveFields.map(field => field.short_name || field.name).join(', ')} belum diaktifkan pada registri organisasi.
+        {inactiveFields.map(field => field.short_name || field.name).join(', ')} belum diaktifkan pada organisasi.
         Pintasan penambahan untuk bidang tersebut tidak ditawarkan; hubungi pengurus untuk penetapan aktivasi.
       </Notice></div> : null}
       <BuatCepatPanel options={options} fields={fields} initialKind={initialKind} />

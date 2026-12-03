@@ -22,7 +22,7 @@ const BUILDERS = [
     name: "Application Studio",
     href: "/studio/aplikasi",
     description: "Aktif/nonaktif aplikasi bidang dengan konfirmasi, alasan, dan audit tersimpan. Pengelolaan template, cloning, dan menu instance belum tersedia.",
-    status: "Registri aktif",
+    status: "Data aktif",
     comingSoon: "Template & Duplikasi",
     icon: <Building2 size={16} />,
   },
@@ -53,8 +53,8 @@ const BUILDERS = [
   {
     name: "Organization Studio",
     href: "/studio/organisasi",
-    description: "Registry unit, anggota aktif, dan penugasan dapat dibaca. Editor perubahan struktur dan masa jabatan masih disiapkan.",
-    status: "Registri aktif",
+    description: "Data unit, anggota aktif, dan penugasan dapat dibaca. Editor perubahan struktur dan masa jabatan masih disiapkan.",
+    status: "Data aktif",
     comingSoon: "Editor tata kelola",
     icon: <Building2 size={16} />,
   },
@@ -68,8 +68,8 @@ const BUILDERS = [
   {
     name: "Module Manager",
     href: "/studio/modul",
-    description: "Status aplikasi dan unit bidang dibaca dari registry. Sakelar modul turunan belum memiliki penyimpanan.",
-    status: "Registri aktif",
+    description: "Status aplikasi dan unit bidang dibaca dari data organisasi. Sakelar modul turunan belum memiliki penyimpanan.",
+    status: "Data aktif",
     comingSoon: "Pengatur Fitur Bidang",
     icon: <Blocks size={16} />,
   },
@@ -90,7 +90,7 @@ export default async function StudioHome() {
       <AppBanner
         {...APP_IDENTITY.studio}
         title="Studio Pengelola"
-        lead="Pusat kendali builder organisasi. Status baca-saja, registry aktif, dan fitur yang belum memiliki penyimpanan dijelaskan secara terbuka."
+        lead="Pusat kendali builder organisasi. Status baca-saja, data aktif, dan fitur yang belum memiliki penyimpanan dijelaskan secara terbuka."
         facts={[`${BUILDERS.length} area pengelolaan`, "Akses administrator"]}
         actions={[
           { href: "/studio/website", label: "Website Studio", primary: true },
@@ -125,7 +125,7 @@ export default async function StudioHome() {
           </div>
         </Card>
         <Notice tone="warning" title="Batas editor konfigurasi">
-          Label Segera Hadir menandai komponen yang belum mempunyai penyimpanan dan alur kerja lengkap. Registry operasional, Website Studio, Theme Manager, serta pemantauan antrean yang sudah aktif tetap dapat digunakan sesuai hak akses.
+          Label Segera Hadir menandai komponen yang belum mempunyai penyimpanan dan alur kerja lengkap. Data operasional, Website Studio, Theme Manager, serta pemantauan antrean yang sudah aktif tetap dapat digunakan sesuai hak akses.
         </Notice>
       </div>
     </div>

@@ -78,13 +78,13 @@ export default async function PengaturanOrganisasiPage() {
       <PageHeader
         eyebrow="Pengurus Harian"
         title="Pengaturan organisasi"
-        description="Identitas yang tercatat pada registry organisasi, status aplikasi bidang, dan batas kebijakan yang belum memiliki modul pencatatan tersendiri."
+        description="Identitas yang tercatat pada data organisasi, status aplikasi bidang, dan batas kebijakan yang belum memiliki modul pencatatan tersendiri."
         actions={<Link href="/studio/organisasi" className="sb-btn sb-btn-outline">Organization Studio <ArrowRight size={13} /></Link>}
       />
 
       {unavailable ? (
         <div className="mb-4">
-          <Notice tone="danger" title="Registry organisasi belum dapat dimuat">
+          <Notice tone="danger" title="Data organisasi belum dapat dimuat">
             Data identitas dan aplikasi bidang disembunyikan sampai koneksi database pulih. Nilai dari konfigurasi atau data demo tidak ditampilkan sebagai catatan resmi.
           </Notice>
         </div>
@@ -101,25 +101,25 @@ export default async function PengaturanOrganisasiPage() {
       {organization ? (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Aplikasi bidang terdaftar" value={fields.length} note="Registry organisasi" tone="info" icon={<Network size={17} />} />
-            <StatCard label="Aplikasi aktif" value={enabledFields} note="Diaktifkan pada registry" tone="success" icon={<ShieldCheck size={17} />} />
+            <StatCard label="Aplikasi bidang terdaftar" value={fields.length} note="Data organisasi" tone="info" icon={<Network size={17} />} />
+            <StatCard label="Aplikasi aktif" value={enabledFields} note="Diaktifkan pada data organisasi" tone="success" icon={<ShieldCheck size={17} />} />
             <StatCard label="Aplikasi nonaktif" value={fields.length - enabledFields} note="Belum atau tidak diaktifkan" tone="warning" icon={<Network size={17} />} />
             <StatCard label="Status organisasi" value={organization.status} note={organization.legal_status} tone={organization.status === "active" ? "success" : "neutral"} icon={<Building2 size={17} />} />
           </div>
 
           <div className="mt-5 grid gap-4 lg:grid-cols-2">
             <Card>
-              <CardHeader title="Identitas organisasi" subtitle="Dibaca langsung dari registry organisasi" />
+              <CardHeader title="Identitas organisasi" subtitle="Dibaca langsung dari data organisasi" />
               <dl className="divide-y divide-line">
                 {[
                   ["Nama legal", organization.legal_name],
                   ["Nama singkat", organization.short_name],
-                  ["Alamat sekretariat", organization.address ?? "Belum tercatat pada registry"],
+                  ["Alamat sekretariat", organization.address ?? "Belum tercatat pada data organisasi"],
                   ["Status organisasi", organization.status],
                   ["Status hukum", organization.legal_status || "Belum tercatat"],
-                  ["Tahun berdiri", "Belum tersedia pada skema registry"],
-                  ["Email / telepon resmi", "Belum tersedia pada skema registry"],
-                  ["Jam layanan", "Belum tersedia pada skema registry"],
+                  ["Tahun berdiri", "Belum tersedia pada skema data"],
+                  ["Email / telepon resmi", "Belum tersedia pada skema data"],
+                  ["Jam layanan", "Belum tersedia pada skema data"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
                     <dt className="text-[11.5px] text-muted">{label}</dt>
@@ -156,7 +156,7 @@ export default async function PengaturanOrganisasiPage() {
 
           <Card className="mt-5">
             <CardHeader
-              title="Registry bidang resmi"
+              title="Bidang resmi"
               subtitle={fields.length + " aplikasi bidang tersimpan pada organisasi"}
               action={<Badge tone="neutral">Sumber: Neon</Badge>}
             />
@@ -179,7 +179,7 @@ export default async function PengaturanOrganisasiPage() {
               </div>
             ) : (
               <div className="p-4">
-                <EmptyState title="Belum ada aplikasi bidang" body="Registry bidang akan tampil setelah dicatat pada organisasi." />
+                <EmptyState title="Belum ada aplikasi bidang" body="Daftar bidang akan tampil setelah dicatat pada organisasi." />
               </div>
             )}
           </Card>
@@ -191,8 +191,8 @@ export default async function PengaturanOrganisasiPage() {
                 {[
                   ["Penyimpanan operasional", "Database organisasi · Neon"],
                   ["Autentikasi", "Sesi server dan pemeriksaan hak akses"],
-                  ["Sumber identitas", "Registry organizations dan organization_units"],
-                  ["Sumber bidang", "Registry field_applications"],
+                  ["Sumber identitas", "Organisasi dan unit organisasi"],
+                  ["Sumber bidang", "Aplikasi bidang"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
                     <span className="text-[11.5px] text-muted">{label}</span>

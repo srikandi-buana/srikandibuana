@@ -59,18 +59,18 @@ export default async function ModulStudio() {
       <PageHeader
         eyebrow="Module & Extension Manager"
         title="Status aplikasi bidang"
-        description="Status yang tersedia pada registry saat ini adalah status aplikasi bidang dan unit organisasi. Pengaturan on/off untuk modul anak tidak disimpan atau dikelola dari halaman ini."
+        description="Status yang tersedia saat ini adalah status aplikasi bidang dan unit organisasi. Pengaturan on/off untuk modul anak tidak disimpan atau dikelola dari halaman ini."
         actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Pengatur Fitur Bidang" /><Link href="/studio/aplikasi" className="sb-btn sb-btn-outline">Application Studio <ArrowRight size={13} /></Link></div>}
       />
 
       {unavailable ? (
-        <Notice tone="danger" title="Registry modul belum dapat dimuat">
+        <Notice tone="danger" title="Data modul belum dapat dimuat">
           Status aplikasi tidak diganti dengan sakelar atau daftar modul contoh.
         </Notice>
       ) : null}
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Aplikasi bidang" value={fields.length} note="Baris registry" tone="info" icon={<Network size={17} />} />
+        <StatCard label="Aplikasi bidang" value={fields.length} note="Baris data" tone="info" icon={<Network size={17} />} />
         <StatCard label="Aplikasi aktif" value={enabled} note="field_applications.is_enabled" tone="success" />
         <StatCard label="Unit nonaktif" value={inactiveUnits} note="organization_units.is_active = false" tone="warning" />
       </div>
@@ -94,7 +94,7 @@ export default async function ModulStudio() {
             ))}
           </div>
         ) : !unavailable ? (
-          <div className="p-4"><EmptyState title="Belum ada aplikasi terdaftar" body="Status modul akan tampil setelah registry bidang dibuat." /></div>
+          <div className="p-4"><EmptyState title="Belum ada aplikasi terdaftar" body="Status modul akan tampil setelah data bidang dibuat." /></div>
         ) : null}
       </Card>
 
@@ -103,7 +103,7 @@ export default async function ModulStudio() {
           Status unit organisasi dan status aplikasi teknis adalah dua hal berbeda. Catatan historis tetap disimpan pada modul domain sesuai kebijakan retensi.
         </Notice>
         <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Pengatur Fitur Bidang" /> Toggle submodul belum tersedia</span>}>
-          Tidak ada tabel registry untuk sakelar Dashboard, Rencana, Program, Tugas, Dokumen, Anggaran, dan modul turunan. Tidak ada tombol aktif/nonaktif yang akan mengubah tampilan semu tanpa penyimpanan dan audit.
+          Tidak ada penyimpanan untuk sakelar Dashboard, Rencana, Program, Tugas, Dokumen, Anggaran, dan modul turunan. Tidak ada tombol aktif/nonaktif yang akan mengubah tampilan semu tanpa penyimpanan dan audit.
         </Notice>
       </div>
     </div>

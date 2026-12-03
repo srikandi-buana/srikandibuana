@@ -144,10 +144,10 @@ export default async function BidangIndex() {
         {...APP_IDENTITY.bidang}
         badge={
           <span className="rounded-full bg-[#e6c56a]/18 px-2.5 py-1 text-[10px] font-bold text-[#f2dda2] ring-1 ring-inset ring-[#e6c56a]/30">
-            {registryUnavailable ? "Status registry tidak tersedia" : enabledFields.length + " aplikasi bidang aktif dalam lingkup akun"}
+            {registryUnavailable ? "Status organisasi tidak tersedia" : enabledFields.length + " aplikasi bidang aktif dalam lingkup akun"}
           </span>
         }
-        lead="Identitas, mandat, dan status aplikasi diambil dari registry organisasi. Angka program dan tim dihitung dari catatan operasional yang tersimpan."
+        lead="Identitas, mandat, dan status aplikasi diambil dari data organisasi. Angka program dan tim dihitung dari catatan operasional yang tersimpan."
         facts={[
           (registryUnavailable ? "—" : String(enabledFields.length)) + " aplikasi bidang aktif",
           (registryUnavailable ? "—" : String(configuredModuleCount)) + " modul terkonfigurasi",
@@ -158,13 +158,13 @@ export default async function BidangIndex() {
 
       {registryUnavailable ? (
         <div className="mt-4">
-          <Notice tone="danger" title="Registry bidang belum dapat dimuat">
+          <Notice tone="danger" title="Data bidang belum dapat dimuat">
             Status aplikasi, jumlah program, dan penugasan tim tidak ditampilkan sebagai angka nol. Periksa layanan data lalu muat ulang halaman.
           </Notice>
         </div>
       ) : !canReadRegistry ? (
         <div className="mt-4">
-          <Notice tone="info" title="Akses registry terbatas">
+          <Notice tone="info" title="Akses data terbatas">
             Akun ini belum memiliki lingkup baca organisasi atau bidang yang diperlukan untuk melihat peta bidang.
           </Notice>
         </div>
@@ -218,7 +218,7 @@ export default async function BidangIndex() {
                   </div>
 
                   <p className="mt-3 min-h-[54px] max-w-[46ch] overflow-hidden text-[12.5px] leading-relaxed text-[#d5e8d9] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]">
-                    {field.mandate ?? "Mandat belum dicatat pada registry organisasi."}
+                    {field.mandate ?? "Mandat belum dicatat pada data organisasi."}
                   </p>
 
                   <dl className="mt-3.5 grid grid-cols-3 gap-1.5">

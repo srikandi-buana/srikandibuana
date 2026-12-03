@@ -11,7 +11,7 @@ export function ApplicationStatusForm({ field, enabled, version, unitActive }: {
   const [result, action, pending] = useActionState(changeStudioApplicationStatus, { ok: false, message: '' });
   const router = useRouter();
   return <div className="w-full">
-    <button type="button" className="sb-btn sb-btn-outline min-h-11" aria-expanded={open} onClick={() => setOpen(!open)}>{enabled ? 'Nonaktifkan di registri' : 'Aktifkan di registri'}</button>
+    <button type="button" className="sb-btn sb-btn-outline min-h-11" aria-expanded={open} onClick={() => setOpen(!open)}>{enabled ? 'Nonaktifkan aplikasi' : 'Aktifkan aplikasi'}</button>
     {open ? <form action={action} className="mt-3 space-y-3 rounded-xl border border-line bg-paper p-4">
       <input type="hidden" name="field_key" value={field} />
       <input type="hidden" name="version" value={version} />
