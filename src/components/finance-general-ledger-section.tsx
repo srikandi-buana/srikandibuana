@@ -5,7 +5,7 @@ import {
   CardHeader,
   EmptyState,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -255,13 +255,7 @@ export async function FinanceGeneralLedgerSection({
         </form>
       </Card>
 
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Saldo awal" value={rupiah(summary.opening_balance)} note={start ? `Sebelum ${dateLabel(start)}` : "Akumulasi sebelum periode"} tone="neutral" />
-        <StatCard label="Debit periode" value={rupiah(summary.period_debit)} note="Jurnal terposting" tone="info" />
-        <StatCard label="Kredit periode" value={rupiah(summary.period_credit)} note="Jurnal terposting" tone="warning" />
-        <StatCard label="Saldo akhir" value={rupiah(summary.closing_balance)} note={selected.normal_balance === "debit" ? "Saldo normal debit" : "Saldo normal kredit"} tone="success" />
-      </div>
-
+      <div id="rincian-buku-besar">
       <Card>
         <CardHeader
           title={`${selected.account_code} · ${selected.account_name}`}
@@ -291,6 +285,18 @@ export async function FinanceGeneralLedgerSection({
           <div className="px-5 py-9"><EmptyState title="Belum ada mutasi pada periode ini" body="Saldo akan muncul setelah jurnal yang menggunakan akun ini disetujui dan diposting." /></div>
         )}
       </Card>
+      </div>
+
+      <SummaryStrip
+        title="Ringkasan periode"
+        subtitle="Angka ringkas dengan arah tindak lanjut — rincian baris ada pada daftar di atas."
+        items={[
+          { label: "Saldo awal", value: rupiah(summary.opening_balance), note: start ? `Sebelum ${dateLabel(start)}` : "Akumulasi sebelum periode", href: "#rincian-buku-besar", action: "Lihat baris periode" },
+          { label: "Debit periode", value: rupiah(summary.period_debit), note: "Jurnal terposting", href: "#rincian-buku-besar", action: "Lihat rincian debit" },
+          { label: "Kredit periode", value: rupiah(summary.period_credit), note: "Jurnal terposting", href: "#rincian-buku-besar", action: "Lihat rincian kredit" },
+          { label: "Saldo akhir", value: rupiah(summary.closing_balance), note: selected.normal_balance === "debit" ? "Saldo normal debit" : "Saldo normal kredit", href: "#rincian-buku-besar", action: "Periksa saldo berjalan" },
+        ]}
+      />
     </div>
   );
 }

@@ -6,7 +6,7 @@ import {
   CardHeader,
   EmptyState,
   Notice,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -121,13 +121,6 @@ export async function FinanceDashboardSection() {
         ]}
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Akun aktif" value={overview.active_account_count} note={`${overview.account_count} akun terdaftar`} tone="info" />
-        <StatCard label="Jurnal terposting" value={overview.posted_journal_count} note="Menjadi sumber buku besar" tone="success" />
-        <StatCard label="Menunggu pemeriksaan" value={overview.submitted_journal_count} note="Menunggu persetujuan pengurus" tone="warning" />
-        <StatCard label="Draf jurnal" value={overview.draft_journal_count} note="Belum memengaruhi saldo" tone="neutral" />
-      </div>
-
       <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.3fr)_minmax(300px,0.7fr)]">
         <Card>
           <CardHeader title="Aktivitas jurnal terbaru" subtitle={`${recent.length} jurnal terbaru`} action={<BookOpenCheck size={16} className="text-muted" />} />
@@ -203,6 +196,17 @@ export async function FinanceDashboardSection() {
           masih memerlukan alur serta kontrol data tersendiri.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan keuangan"
+        subtitle="Angka ringkas dengan arah tindak lanjut — pekerjaan sebenarnya ada pada tautan aksi di atas."
+        items={[
+          { label: "Akun aktif", value: overview.active_account_count, note: `${overview.account_count} akun terdaftar`, href: "/app/keuangan/bagan-akun", action: "Buka bagan akun" },
+          { label: "Jurnal terposting", value: overview.posted_journal_count, note: "Menjadi sumber buku besar", href: "/app/keuangan/buku-besar", action: "Buka buku besar" },
+          { label: "Menunggu pemeriksaan", value: overview.submitted_journal_count, note: "Menunggu persetujuan pengurus", href: "/app/keuangan/jurnal", action: "Tinjau jurnal" },
+          { label: "Draf jurnal", value: overview.draft_journal_count, note: "Belum memengaruhi saldo", href: "/app/keuangan/jurnal", action: "Selesaikan draf" },
+        ]}
+      />
     </div>
   );
 }
