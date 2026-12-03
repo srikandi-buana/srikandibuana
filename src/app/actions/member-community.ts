@@ -9,9 +9,15 @@ interface MutationRow {
   id: string;
 }
 
-function communityPath(result: string): string {
-  return `/app/anggota/komunitas?result=${encodeURIComponent(result)}`;
+function communityPath(result: string, toPublic = false): string {
+  return `${toPublic ? "/komunitas" : "/app/anggota/komunitas"}?result=${encodeURIComponent(result)}`;
 }
+
+function wantsPublicReturn(formData: FormData): boolean {
+  return String(formData.get("return_to") ?? "").trim() === "public";
+}
+
+const TOPIC_KINDS = new Set(["diskusi", "pengetahuan", "kolaborasi"]);
 
 function normalize(value: string): string {
   return value.replace(/\s+/g, " ").trim();
@@ -35,9 +41,12 @@ export async function createMemberCommunityTopic(formData: FormData): Promise<vo
   const identity = await requireIdentity();
   const title = normalize(String(formData.get("title") ?? ""));
   const body = normalizeBody(String(formData.get("body") ?? ""));
+  const kindRaw = String(formData.get("kind") ?? "").trim();
+  const kind = TOPIC_KINDS.has(kindRaw) ? kindRaw : "diskusi";
+  const toPublic = wantsPublicReturn(formData);
 
   if (title.length < 5 || title.length > 180 || body.length < 10 || body.length > 5000) {
-    redirect(communityPath("topic-invalid"));
+    redirect(communityPath("topic-invalid", toPublic));
   }
 
   let created: MutationRow | undefined;
@@ -76,16 +85,16 @@ export async function createMemberCommunityTopic(formData: FormData): Promise<vo
       inserted AS (
         INSERT INTO v9.member_community_topics (
           organization_id, membership_id, author_user_id, updated_by,
-          title, body, status
+          title, body, kind, status
         )
         SELECT
           ${identity.organizationId}, membership.id, ${identity.userId}, ${identity.userId},
-          ${title}, ${body}, 'pending'
+          ${title}, ${body}, ${kind}, 'pending'
         FROM author_membership AS membership
         CROSS JOIN community_lock
         CROSS JOIN recent
         WHERE recent.recent_count < 3
-        RETURNING id, organization_id, title, status, membership_id
+        RETURNING id, organization_id, title, status, membership_id, kind
       ),
       audit AS (
         INSERT INTO v9.audit_events (
@@ -94,7 +103,7 @@ export async function createMemberCommunityTopic(formData: FormData): Promise<vo
         SELECT
           organization_id, ${identity.userId}, 'member_community_topic.created',
           'member_community_topic', id::text,
-          jsonb_build_object('title', title, 'status', status, 'membership_id', membership_id)
+          jsonb_build_object('title', title, 'status', status, 'membership_id', membership_id, 'kind', kind)
         FROM inserted
         RETURNING id
       )
@@ -105,22 +114,24 @@ export async function createMemberCommunityTopic(formData: FormData): Promise<vo
     created = rowsFromResult<MutationRow>(result)[0];
   } catch (reason) {
     auditError("member-community-topic-create", reason);
-    redirect(communityPath("topic-blocked"));
+    redirect(communityPath("topic-blocked", toPublic));
   }
 
-  if (!created) redirect(communityPath("topic-rate-or-membership-blocked"));
+  if (!created) redirect(communityPath("topic-rate-or-membership-blocked", toPublic));
   revalidatePath("/app/anggota/komunitas");
-  redirect(communityPath("topic-submitted"));
+  revalidatePath("/komunitas");
+  redirect(communityPath("topic-submitted", toPublic));
 }
 
 export async function createMemberCommunityReply(formData: FormData): Promise<void> {
   const identity = await requireIdentity();
   const topicId = String(formData.get("topic_id") ?? "").trim();
   const body = normalizeBody(String(formData.get("body") ?? ""));
+  const toPublic = wantsPublicReturn(formData);
 
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(topicId)
     || body.length < 2 || body.length > 2500) {
-    redirect(communityPath("reply-invalid"));
+    redirect(communityPath("reply-invalid", toPublic));
   }
 
   let created: MutationRow | undefined;
@@ -193,12 +204,13 @@ export async function createMemberCommunityReply(formData: FormData): Promise<vo
     created = rowsFromResult<MutationRow>(result)[0];
   } catch (reason) {
     auditError("member-community-reply-create", reason);
-    redirect(communityPath("reply-blocked"));
+    redirect(communityPath("reply-blocked", toPublic));
   }
 
-  if (!created) redirect(communityPath("reply-rate-or-topic-blocked"));
+  if (!created) redirect(communityPath("reply-rate-or-topic-blocked", toPublic));
   revalidatePath("/app/anggota/komunitas");
-  redirect(communityPath("reply-submitted"));
+  revalidatePath("/komunitas");
+  redirect(communityPath("reply-submitted", toPublic));
 }
 
 export async function reportMemberCommunityContent(formData: FormData): Promise<void> {
@@ -723,4 +735,93 @@ export async function withdrawOwnCommunityReply(formData: FormData): Promise<voi
   if (!changed) redirect(communityPath("reply-withdraw-stale"));
   revalidatePath("/app/anggota/komunitas");
   redirect(communityPath("reply-withdrawn"));
+}
+
+/**
+ * Apresiasi (tanda suka) pada topik komunitas yang sudah terbit.
+ * Satu akun satu apresiasi per topik; dapat dicabut kembali (toggle).
+ * Hanya anggota aktif yang dapat mengapresiasi, sama seperti membalas.
+ */
+export async function toggleMemberCommunityAppreciation(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  const topicId = String(formData.get("topic_id") ?? "").trim();
+  const toPublic = wantsPublicReturn(formData);
+
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(topicId)) {
+    redirect(communityPath("appreciation-invalid", toPublic));
+  }
+
+  let outcome: { kind: string } | undefined;
+  try {
+    const sql = getV9Sql();
+    const result = await sql`
+      WITH author_membership AS MATERIALIZED (
+        SELECT membership.id
+        FROM v9.user_accounts AS account
+        INNER JOIN v9.people AS person
+          ON person.id = account.person_id
+          AND person.status = 'active'
+        INNER JOIN v9.memberships AS membership
+          ON membership.person_id = account.person_id
+          AND membership.organization_id = ${identity.organizationId}
+          AND membership.status = 'active'
+          AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
+          AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
+        WHERE account.id = ${identity.userId}
+          AND account.status = 'active'
+        ORDER BY membership.created_at DESC
+        LIMIT 1
+      ),
+      inserted AS (
+        INSERT INTO v9.member_community_appreciations (
+          organization_id, topic_id, membership_id, author_user_id
+        )
+        SELECT
+          ${identity.organizationId}, topic.id, membership.id, ${identity.userId}
+        FROM author_membership AS membership
+        INNER JOIN v9.member_community_topics AS topic
+          ON topic.id = ${topicId}::uuid
+          AND topic.organization_id = ${identity.organizationId}
+          AND topic.status = 'published'
+        ON CONFLICT (topic_id, author_user_id) DO NOTHING
+        RETURNING id
+      ),
+      removed AS (
+        DELETE FROM v9.member_community_appreciations AS appreciation
+        WHERE appreciation.topic_id = ${topicId}::uuid
+          AND appreciation.author_user_id = ${identity.userId}
+          AND NOT EXISTS (SELECT 1 FROM inserted)
+        RETURNING id
+      ),
+      audited AS (
+        INSERT INTO v9.audit_events (
+          organization_id, actor_user_id, action, entity_type, entity_id, after_state
+        )
+        SELECT
+          ${identity.organizationId}, ${identity.userId}, 'member_community_appreciation.added',
+          'member_community_topic', ${topicId}::text,
+          jsonb_build_object('topic_id', ${topicId}::text)
+        FROM inserted
+        UNION ALL
+        SELECT
+          ${identity.organizationId}, ${identity.userId}, 'member_community_appreciation.removed',
+          'member_community_topic', ${topicId}::text,
+          jsonb_build_object('topic_id', ${topicId}::text)
+        FROM removed
+        RETURNING id
+      )
+      SELECT 'added' AS kind FROM inserted
+      UNION ALL
+      SELECT 'removed' AS kind FROM removed
+    `;
+    outcome = rowsFromResult<{ kind: string }>(result)[0];
+  } catch (reason) {
+    auditError("member-community-appreciation", reason);
+    redirect(communityPath("appreciation-blocked", toPublic));
+  }
+
+  if (!outcome) redirect(communityPath("appreciation-blocked", toPublic));
+  revalidatePath("/komunitas");
+  revalidatePath("/app/anggota/komunitas");
+  redirect(communityPath(outcome.kind === "added" ? "appreciation-added" : "appreciation-removed", toPublic));
 }
