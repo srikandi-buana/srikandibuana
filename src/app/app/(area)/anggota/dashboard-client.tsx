@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarDays, ClipboardList, GraduationCap, MapPin, UserRound } from "lucide-react";
-import { Badge, Card, CardHeader, Notice, StatCard } from "@/components/ui";
+import { MapPin } from "lucide-react";
+import { Badge, Card, CardHeader, Notice } from "@/components/ui";
 import { formatDateID, relativeID } from "@/lib/format";
 import { FIELDS_BY_SLUG } from "@/config/fields";
 import type { MemberAreaData } from "@/lib/member-area";
@@ -58,7 +58,7 @@ export function AnggotaHomeClient({
               : "Profil anggota belum terhubung",
           data.errors.includes("events") ? "Agenda belum dapat dimuat" : `${data.events.length} agenda mendatang`,
           data.errors.includes("trainings") ? "Data pelatihan belum dapat dimuat" : `${trainingOpen.length} pelatihan dibuka`,
-          data.errors.includes("tasks") ? "Data tugas belum dapat dimuat" : `${openTasks.length} tugas aktif`,
+          data.errors.includes("tasks") ? "Data tugas belum dapat dimuat" : `${openTasks.length} tugas aktif${overdueTasks.length ? ` · ${overdueTasks.length} melewati tenggat` : ""}`,
         ]}
         actions={[{ href: "/app/anggota/profil", label: "Profil saya", primary: true }]}
       />
@@ -86,46 +86,11 @@ export function AnggotaHomeClient({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Status keanggotaan"
-          value={data.errors.includes("profile") ? "—" : MEMBERSHIP_LABEL[profile?.membershipStatus ?? ""] ?? "Belum tercatat"}
-          note={profile?.memberNumber ?? "Nomor anggota belum diterbitkan"}
-          tone={memberActive ? "success" : "warning"}
-          icon={<UserRound size={16} />}
-          href="/app/anggota/profil"
-        />
-        <StatCard
-          label="Agenda mendatang"
-          value={data.errors.includes("events") ? "—" : data.events.length}
-          note="Kegiatan yang dibagikan kepada anggota"
-          tone="info"
-          icon={<CalendarDays size={16} />}
-          href="/app/anggota/agenda"
-        />
-        <StatCard
-          label="Pelatihan dibuka"
-          value={data.errors.includes("trainings") ? "—" : trainingOpen.length}
-          note="Pendaftaran melalui akun anggota"
-          tone="accent"
-          icon={<GraduationCap size={16} />}
-          href="/app/anggota/agenda"
-        />
-        <StatCard
-          label="Penugasan saya"
-          value={data.errors.includes("tasks") ? "—" : openTasks.length}
-          note={data.errors.includes("tasks") ? "Sumber tugas belum tersedia" : `${overdueTasks.length} melewati tenggat`}
-          tone={data.errors.includes("tasks") ? "neutral" : overdueTasks.length ? "warning" : "success"}
-          icon={<ClipboardList size={16} />}
-          href="/app/anggota/tugas"
-        />
-      </div>
-
       <section className="mt-5 rounded-2xl border border-line bg-white p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="sb-label">Mulai dari sini</p><h2 className="mt-1 font-display text-xl font-semibold">Portal yang mengikuti kegiatan Anda.</h2></div><Badge tone={memberActive ? "success" : "warning"}>{data.errors.includes("profile") ? "Status belum dapat dibaca" : memberActive ? "Keanggotaan aktif" : "Perlu pemeriksaan Sekretariat"}</Badge></div>
+        <div><p className="sb-label">Aksi cepat</p><h2 className="mt-1 font-display text-lg font-semibold">Yang bisa langsung Anda kerjakan.</h2></div>
         <p className="mt-2 text-xs leading-relaxed text-muted">Lengkapi profil, ikuti agenda, dan pantau tindak lanjut. Status keanggotaan dan nomor induk tetap dikelola Sekretariat; portal ini bukan direktori data pribadi anggota lain.</p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {[["Profil & keamanan", "/app/anggota/profil", "Perbarui kontak, desa, minat, dan kata sandi."], ["Agenda & pelatihan", "/app/anggota/agenda", "Lihat kegiatan yang dibagikan dan pendaftaran pelatihan."], ["Tugas saya", "/app/anggota/tugas", "Kerjakan dan laporkan tugas yang diberikan kepada Anda."], ["Kontribusi saya", "/app/anggota/kontribusi", "Periksa catatan kontribusi yang tercatat pada organisasi."], ["Ruang komunitas", "/app/anggota/komunitas", "Diskusi terbuka untuk semua pengguna terdaftar, ditinjau pengurus."], ["Pusat notifikasi", "/app/notifikasi", "Periksa penugasan aktif dan tandai pemberitahuan dibaca."]].map(([title,href,description])=><Link key={href} href={href} className="group min-w-0 rounded-xl border border-line bg-paper/50 p-4 transition hover:border-primary-500"><h3 className="text-sm font-semibold text-ink group-hover:text-primary-700">{title} <span aria-hidden="true">↗</span></h3><p className="mt-1 text-xs leading-relaxed text-muted">{description}</p></Link>)}
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {[["Profil & keamanan", "/app/anggota/profil", "Perbarui kontak, desa, minat, dan kata sandi."], ["Agenda & pelatihan", "/app/anggota/agenda", "Kegiatan yang dibagikan dan pendaftaran pelatihan."], ["Tugas saya", "/app/anggota/tugas", "Kerjakan dan laporkan tugas Anda."], ["Kontribusi saya", "/app/anggota/kontribusi", "Catatan kontribusi pada organisasi."], ["Ruang komunitas", "/app/anggota/komunitas", "Diskusi anggota, ditinjau pengurus."], ["Pusat notifikasi", "/app/notifikasi", "Pemberitahuan dan penugasan aktif."]].map(([title,href,description])=><Link key={href} href={href} className="group min-w-0 rounded-xl border border-line px-3.5 py-3 transition hover:border-primary-500"><h3 className="text-[12.5px] font-semibold text-ink group-hover:text-primary-700">{title} <span aria-hidden="true">↗</span></h3><p className="mt-1 text-[10.5px] leading-relaxed text-muted">{description}</p></Link>)}
         </div>
       </section>
 
