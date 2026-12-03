@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Building2, Network, ArrowUpRight, Sprout } from "lucide-react";
-import { Badge, Card, CardHeader, EmptyState, Notice } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { loadPublicData } from "@/lib/public-data";
 import { PublicDataUnavailable } from "@/components/public-data-unavailable";
@@ -27,6 +27,10 @@ interface PublicField {
   mandate: string | null;
   unit_name: string | null;
 }
+interface PublicUnit {
+  unit_key: string;
+  name: string;
+}
 
 export default async function ProfilPage() {
   const siteSettings = await getPublicSiteSettings();
@@ -36,7 +40,7 @@ export default async function ProfilPage() {
     "public-organization-profile",
     async () => {
       const sql = getV9Sql();
-      const [organizationResult, fieldResult] = await Promise.all([
+      const [organizationResult, fieldResult, unitResult] = await Promise.all([
         sql`
           SELECT legal_name, short_name, status, legal_status, address
           FROM v9.organizations
@@ -62,16 +66,27 @@ export default async function ProfilPage() {
             AND application.is_enabled = true
           ORDER BY application.display_order, application.name
         `,
+        sql`
+          SELECT unit.unit_key, unit.name
+          FROM v9.organization_units AS unit
+          INNER JOIN v9.organizations AS organization
+            ON organization.id = unit.organization_id
+          WHERE organization.slug = 'srikandi-buana'
+            AND organization.status = 'active'
+            AND unit.is_active = true
+          ORDER BY unit.sort_order, unit.name
+        `,
       ]);
       return {
         organization: rowsFromResult<PublicOrganization>(organizationResult)[0] ?? null,
         fields: rowsFromResult<PublicField>(fieldResult),
+        units: rowsFromResult<PublicUnit>(unitResult),
       };
     },
-    { organization: null as PublicOrganization | null, fields: [] as PublicField[] },
+    { organization: null as PublicOrganization | null, fields: [] as PublicField[], units: [] as PublicUnit[] },
   );
 
-  const { organization, fields } = loaded.data;
+  const { organization, fields, units } = loaded.data;
 
   return (
     <div className="sb-shell py-12">
@@ -93,7 +108,7 @@ export default async function ProfilPage() {
       {organization ? (
         <>
           <section id="identitas" className="scroll-mt-24"><Card className="mt-6">
-            <CardHeader title="Identitas organisasi" action={<Badge tone={organization.status === "active" ? "success" : "warning"}>{organization.status}</Badge>} />
+            <CardHeader title="Identitas organisasi" action={<Badge tone={organization.status === "active" ? "success" : "warning"}>{organization.status === "active" ? "Aktif" : organization.status}</Badge>} />
             <dl className="divide-y divide-line">
               <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3">
                 <dt className="text-[11.5px] text-muted">Nama resmi</dt>
@@ -151,12 +166,34 @@ export default async function ProfilPage() {
           </section>
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
-            <div id="sejarah" className="scroll-mt-24"><Notice tone="info" title="Sejarah organisasi">
-              Cerita perjalanan kami akan segera hadir di sini, lengkap dengan tonggak kegiatan yang kami lewati bersama.
-            </Notice></div>
-            <div id="struktur" className="scroll-mt-24"><Notice tone="warning" title="Struktur pengurus">
-              Susunan pengurus akan tampil di sini setelah resmi ditetapkan dan disetujui untuk dipublikasikan.
-            </Notice></div>
+            <div id="sejarah" className="scroll-mt-24">
+              <Card className="h-full">
+                <CardHeader title="Sejarah organisasi" subtitle="Perjalanan yang kami lewati bersama." />
+                <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
+                  Cerita perjalanan kami akan segera hadir di sini, lengkap dengan tonggak kegiatan yang kami lewati bersama.
+                </div>
+              </Card>
+            </div>
+            <div id="struktur" className="scroll-mt-24">
+              <Card className="h-full">
+                <CardHeader title="Struktur kelembagaan" subtitle="Susunan unit kerja organisasi." />
+                <div className="px-5 py-4">
+                  {units.length > 0 ? (
+                    <ul className="space-y-2">
+                      {units.map((unit) => (
+                        <li key={unit.unit_key} className="flex items-start gap-2.5 text-[12.5px] text-ink2">
+                          <span className="mt-[7px] size-1.5 shrink-0 rounded-full bg-primary-600" aria-hidden />
+                          <span>{unit.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="text-[12.5px] text-muted">Susunan unit kerja belum dicatat.</p>
+                  )}
+                  <p className="mt-3 text-[11px] leading-relaxed text-muted">Susunan pribadi pengurus akan tampil di sini setelah resmi ditetapkan dan disetujui untuk dipublikasikan.</p>
+                </div>
+              </Card>
+            </div>
           </div>
 
           <section id="keanggotaan" className="mt-8 scroll-mt-24">

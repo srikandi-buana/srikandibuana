@@ -2,13 +2,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { Card, CardHeader, Notice, PageHeader } from "@/components/ui";
+import { getPublicSiteSettings } from "@/lib/public-site-settings";
 
 export const metadata: Metadata = {
   title: "Kebijakan Privasi",
   description: "Penjelasan pemrosesan data pada formulir minat bergabung Srikandi Buana.",
 };
 
-export default function PrivasiPage() {
+export default async function PrivasiPage() {
+  const siteSettings = await getPublicSiteSettings();
+  const hasContactChannel = Boolean(siteSettings.contact.email || siteSettings.contact.phone || siteSettings.contact.whatsapp);
   return (
     <div className="sb-shell py-12">
       <PageHeader
@@ -50,7 +53,7 @@ export default function PrivasiPage() {
           <Card>
             <CardHeader title="5. Masa simpan dan permintaan perubahan" />
             <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-              Aturan masa simpan dan penghapusan data untuk pengajuan minat belum ditetapkan sebagai kebijakan organisasi. Karena itu halaman ini tidak menjanjikan masa simpan tertentu. Untuk permintaan koreksi atau penarikan minat, pemohon dapat menghubungi Sekretariat melalui kanal organisasi yang telah disahkan; kanal kontak resmi belum tercatat pada catatan resmi organisasi saat ini.
+              Aturan masa simpan dan penghapusan data untuk pengajuan minat belum ditetapkan sebagai kebijakan organisasi. Karena itu halaman ini tidak menjanjikan masa simpan tertentu. Untuk permintaan koreksi atau penarikan minat, pemohon dapat menghubungi Sekretariat melalui kanal organisasi yang telah disahkan; {hasContactChannel ? <>kanal kontak resmi tersedia pada <Link href="/kontak" className="font-semibold text-primary-700 hover:underline">halaman kontak</Link>.</> : <>kanal kontak resmi belum tercatat pada catatan resmi organisasi saat ini.</>}
             </div>
           </Card>
 
