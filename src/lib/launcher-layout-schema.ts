@@ -1,4 +1,4 @@
-export const LAUNCHER_WIDGETS=[['directory','Pilih aplikasi'],['tasks','Tugas'],['fields','Aplikasi bidang'],['agenda','Agenda'],['approvals','Persetujuan'],['notifications','Pintasan notifikasi']] as const;
+export const LAUNCHER_WIDGETS=[['approvals','Persetujuan'],['tasks','Tugas'],['agenda','Agenda'],['directory','Pilih aplikasi'],['fields','Aplikasi bidang'],['notifications','Pintasan notifikasi']] as const;
 export type LauncherWidget=typeof LAUNCHER_WIDGETS[number][0];
 export interface LauncherLayoutSettings {schemaVersion:1;revision:number;columns:1|2;order:LauncherWidget[]}
 export function validLauncherOrder(value:unknown):value is LauncherWidget[]{
