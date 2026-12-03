@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Archive, ArrowRight, FileCheck2, FileText, LockKeyhole } from "lucide-react";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import {
   Badge,
   Card,
@@ -8,7 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -152,22 +152,16 @@ export default async function PengurusDokumenPage() {
 
       {summary ? (
         <>
-          {canReadSecretariat ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <StatCard label="Dokumen aktif" value={summary.total_count} note="Draf dan final" tone="info" icon={<FileText size={17} />} />
-              <StatCard label="Final" value={summary.final_count} note="Telah difinalkan" tone="success" icon={<FileCheck2 size={17} />} />
-              <StatCard label="Draf" value={summary.draft_count} note="Menunggu pemeriksaan" tone="warning" />
-              <StatCard label="Publik" value={summary.public_count} note="Final dan dapat diakses publik" tone="info" icon={<Archive size={17} />} />
-            </div>
-          ) : (
+          {!canReadSecretariat ? (
             <div className="mb-4">
               <Notice tone="info" title="Tampilan dokumen publik">
                 Akun ini hanya menampilkan dokumen berstatus final dan berklasifikasi publik. Dokumen internal
                 atau terbatas tidak disertakan pada hasil maupun angka ringkasan.
               </Notice>
             </div>
-          )}
+          ) : null}
 
+          <div id="register-dokumen">
           <Card className="mt-4">
             <CardHeader
               title="Register dokumen"
@@ -222,6 +216,20 @@ export default async function PengurusDokumenPage() {
               </div>
             )}
           </Card>
+          </div>
+
+          {canReadSecretariat ? (
+            <SummaryStrip
+              title="Ringkasan dokumen"
+              subtitle="Angka ringkas dengan arah tindak lanjut — register lengkap ada pada daftar di atas."
+              items={[
+                { label: "Dokumen aktif", value: summary.total_count, note: "Draf dan final", href: "#register-dokumen", action: "Buka register" },
+                { label: "Final", value: summary.final_count, note: "Telah difinalkan", href: "#register-dokumen", action: "Lihat dokumen final" },
+                { label: "Draf", value: summary.draft_count, note: "Menunggu pemeriksaan", href: "#register-dokumen", action: "Periksa draf" },
+                { label: "Publik", value: summary.public_count, note: "Final dan dapat diakses publik", href: "/dokumen", action: "Lihat versi publik" },
+              ]}
+            />
+          ) : null}
         </>
       ) : null}
 
