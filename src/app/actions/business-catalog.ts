@@ -4,6 +4,11 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
+import {
+  isValidFarmerStory,
+  isValidOriginLabel,
+  parsePartnerLabels,
+} from "@/lib/business-product-input";
 
 type MutationRow = { id: string; reference_no?: string };
 
@@ -66,6 +71,9 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
   const producer = normalize(String(formData.get("producer_label") ?? ""));
   const description = String(formData.get("description") ?? "").trim();
   const trackStock = formData.get("track_stock") === "on";
+  const originLabel = normalize(String(formData.get("origin_label") ?? ""));
+  const farmerStory = String(formData.get("farmer_story") ?? "").trim();
+  const partners = parsePartnerLabels(String(formData.get("partner_labels") ?? ""));
 
   if (
     sku.length < 2 || sku.length > 80 ||
@@ -77,6 +85,7 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
     !Number.isFinite(sellingPrice) || sellingPrice < 0 || sellingPrice > 1_000_000_000_000_000 ||
     (costEstimate !== null && (!Number.isFinite(costEstimate) || costEstimate < 0 || costEstimate > 1_000_000_000_000_000)) ||
     producer.length > 160 || description.length > 5000 ||
+    !isValidOriginLabel(originLabel) || !isValidFarmerStory(farmerStory) || !partners.ok ||
     (kind === "service" && trackStock)
   ) {
     redirect(catalogPath("invalid"));
@@ -90,7 +99,8 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
         INSERT INTO v9.business_products (
           organization_id, field_key, sku, slug, product_name, category_label,
           product_kind, unit_label, selling_price, cost_estimate, description,
-          producer_label, status, publication_status, track_stock,
+          producer_label, origin_label, farmer_story, partner_labels,
+          status, publication_status, track_stock,
           created_by, updated_by
         )
         SELECT
@@ -106,6 +116,9 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
           ${costEstimate},
           NULLIF(${description}, ''),
           NULLIF(${producer}, ''),
+          NULLIF(${originLabel}, ''),
+          NULLIF(${farmerStory}, ''),
+          ${partners.labels}::text[],
           'draft',
           'private',
           ${trackStock},
@@ -115,7 +128,7 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
         WHERE application.organization_id = ${identity.organizationId}
           AND application.field_key = 'usaha'
           AND application.is_enabled = true
-        RETURNING id, organization_id, field_key, reference_no, sku, product_name, status, publication_status
+        RETURNING id, organization_id, field_key, reference_no, sku, product_name, status, publication_status, origin_label, partner_labels
       ),
       audit AS (
         INSERT INTO v9.audit_events (
@@ -125,7 +138,8 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
           'business_product', id::text,
           jsonb_build_object('field_key', field_key, 'reference_no', reference_no,
             'sku', sku, 'product_name', product_name, 'status', status,
-            'publication_status', publication_status)
+            'publication_status', publication_status,
+            'origin_label', origin_label, 'partner_labels', partner_labels)
         FROM inserted
         RETURNING id
       )
@@ -160,13 +174,17 @@ export async function updateBusinessProduct(formData: FormData): Promise<void> {
   const costEstimate = costText === "" ? null : Number(costText);
   const producer = normalize(String(formData.get("producer_label") ?? ""));
   const description = String(formData.get("description") ?? "").trim();
+  const originLabel = normalize(String(formData.get("origin_label") ?? ""));
+  const farmerStory = String(formData.get("farmer_story") ?? "").trim();
+  const partners = parsePartnerLabels(String(formData.get("partner_labels") ?? ""));
 
   if (
     !validUuid(productId) || category.length > 120 ||
     unit.length < 1 || unit.length > 80 ||
     !Number.isFinite(sellingPrice) || sellingPrice < 0 || sellingPrice > 1_000_000_000_000_000 ||
     (costEstimate !== null && (!Number.isFinite(costEstimate) || costEstimate < 0 || costEstimate > 1_000_000_000_000_000)) ||
-    producer.length > 160 || description.length > 5000
+    producer.length > 160 || description.length > 5000 ||
+    !isValidOriginLabel(originLabel) || !isValidFarmerStory(farmerStory) || !partners.ok
   ) {
     redirect(catalogPath("invalid"));
   }
@@ -184,6 +202,9 @@ export async function updateBusinessProduct(formData: FormData): Promise<void> {
           cost_estimate = ${costEstimate},
           producer_label = NULLIF(${producer}, ''),
           description = NULLIF(${description}, ''),
+          origin_label = NULLIF(${originLabel}, ''),
+          farmer_story = NULLIF(${farmerStory}, ''),
+          partner_labels = ${partners.labels}::text[],
           updated_by = ${identity.userId},
           updated_at = now()
         WHERE id = ${productId}
@@ -191,7 +212,8 @@ export async function updateBusinessProduct(formData: FormData): Promise<void> {
           AND field_key = 'usaha'
           AND status <> 'archived'
         RETURNING id, organization_id, field_key, reference_no, sku, product_name,
-          category_label, selling_price, cost_estimate, status, publication_status
+          category_label, selling_price, cost_estimate, status, publication_status,
+          origin_label, partner_labels
       ),
       audit AS (
         INSERT INTO v9.audit_events (
@@ -202,7 +224,8 @@ export async function updateBusinessProduct(formData: FormData): Promise<void> {
           jsonb_build_object('field_key', field_key, 'reference_no', reference_no,
             'sku', sku, 'product_name', product_name, 'category_label', category_label,
             'selling_price', selling_price, 'cost_estimate', cost_estimate,
-            'status', status, 'publication_status', publication_status)
+            'status', status, 'publication_status', publication_status,
+            'origin_label', origin_label, 'partner_labels', partner_labels)
         FROM changed
         RETURNING id
       )
