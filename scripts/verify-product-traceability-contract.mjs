@@ -10,7 +10,8 @@ const migration = readFileSync(`${root}db/migrations/0060_product_story_traceabi
 const catalog = readFileSync(`${root}src/app/actions/business-catalog.ts`, "utf8");
 const admin = readFileSync(`${root}src/components/field-business-catalog-section.tsx`, "utf8");
 const detail = readFileSync(`${root}src/app/(public)/produk/[slug]/page.tsx`, "utf8");
-const labelSheet = readFileSync(`${root}src/app/(public)/produk/[slug]/qr/page.tsx`, "utf8");
+const labelSheet = readFileSync(`${root}src/app/app/(area)/bidang/[field]/label/produk/[slug]/page.tsx`, "utf8");
+const publicQrRedirect = readFileSync(`${root}src/app/(public)/produk/[slug]/qr/page.tsx`, "utf8");
 const productQr = readFileSync(`${root}src/lib/product-qr.ts`, "utf8");
 
 // Migrasi wajib file+commit sebelum diterapkan; kolom mengikuti namanya persis.
@@ -45,7 +46,19 @@ assert.match(detail, /product\.origin_label/);
 assert.match(detail, /product\.partner_labels/);
 assert.match(detail, /productQrDataUrl/);
 assert.match(detail, /bukan sertifikat ketertelusuran/i);
-assert.match(detail, /produk\/\$\{product\.slug\}\/qr/);
+// Halaman publik tidak menaut lembar cetak; petunjuk diarahkan ke dashboard pengelola.
+assert.equal(/\/qr/.test(detail), false, "halaman publik produk tidak menaut lembar cetak");
+assert.match(detail, /tersedia di dashboard pengelola/);
+
+// Halaman cetak label TIDAK publik: rute dashboard berpagar sesi + bungkus cetak global.
+assert.match(labelSheet, /requireIdentity\("field:usaha:read"\)/);
+assert.match(labelSheet, /identity\.organizationId/);
+assert.match(labelSheet, /sb-generated-document-print/);
+assert.match(labelSheet, /PrintPageButton/);
+// Rute publik hanya redirect ke dashboard; tanpa konten label.
+assert.match(publicQrRedirect, /redirect\(/);
+assert.match(publicQrRedirect, /app\/bidang\/usaha\/label\/produk/);
+assert.equal(/88mm|KWT Srikandi Buana|productQrDataUrl/.test(publicQrRedirect), false, "qr publik tanpa konten label");
 
 // Lembar label cetak: enam label, QR absolut, kualifikasi jujur, tidak diindeks.
 assert.match(labelSheet, /length: 6/);

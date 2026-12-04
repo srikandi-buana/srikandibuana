@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ModalForm } from "@/components/modal-form";
 import { CalendarDays, FilePlus2, MapPin, Plus } from "lucide-react";
 import {
   Badge,
@@ -287,9 +288,13 @@ export async function FieldOperationsSection({
         <FieldResult result={result} />
 
         {canWriteWorkplans ? (
-          <Card>
-            <CardHeader title="Buat rencana kerja" subtitle="Simpan sebagai draf, lalu ajukan untuk ditinjau pengurus." />
-            <form action={createFieldWorkplan} className="grid gap-3 p-4 sm:grid-cols-2">
+          <ModalForm
+            title="Buat rencana kerja"
+            subtitle="Simpan sebagai draf, lalu ajukan untuk ditinjau pengurus."
+            triggerLabel="Buat rencana kerja"
+            triggerTone="primary"
+          >
+            <form action={createFieldWorkplan} className="grid gap-3 sm:grid-cols-2">
               <input type="hidden" name="field_key" value={field.slug} />
               <div className="sm:col-span-2">
                 <label htmlFor="workplan-title" className="mb-1 block text-[11.5px] font-semibold text-ink2">Nama rencana kerja</label>
@@ -311,7 +316,7 @@ export async function FieldOperationsSection({
                 <button type="submit" className="sb-btn sb-btn-primary"><FilePlus2 size={14} /> Simpan draf rencana</button>
               </div>
             </form>
-          </Card>
+          </ModalForm>
         ) : null}
 
         <div className="mt-5">
@@ -338,7 +343,8 @@ export async function FieldOperationsSection({
                     {plan.status === "rejected" && plan.review_note ? <Notice tone="warning" title="Catatan perbaikan dari Pengurus">{plan.review_note}</Notice> : null}
                     {canWriteWorkplans && (plan.status === "draft" || plan.status === "rejected") ? (
                       <>
-                        <form action={updateFieldWorkplan} className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-2">
+                        <ModalForm title="Sunting rencana kerja" triggerLabel="Sunting rencana kerja" triggerTone="outline" triggerClassName="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">
+                          <form action={updateFieldWorkplan} className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-2">
                           <input type="hidden" name="field_key" value={field.slug} />
                           <input type="hidden" name="workplan_id" value={plan.id} />
                           <div className="sm:col-span-2">
@@ -360,7 +366,8 @@ export async function FieldOperationsSection({
                           <div className="flex justify-end sm:col-span-2">
                             <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[10.5px]">Simpan perubahan</button>
                           </div>
-                        </form>
+                          </form>
+                        </ModalForm>
                         <form action={submitFieldWorkplan} className="mt-2 flex justify-end">
                           <input type="hidden" name="field_key" value={field.slug} />
                           <input type="hidden" name="workplan_id" value={plan.id} />
@@ -398,7 +405,8 @@ export async function FieldOperationsSection({
         {canWritePrograms ? (
           <Card className="mt-5">
             <CardHeader title="Tambah program" subtitle="Program merupakan bagian dari rencana kerja atau program mandiri bidang." />
-            <form action={createFieldProgram} className="grid gap-3 p-4 sm:grid-cols-2">
+            <ModalForm title="Tambah program" triggerLabel="Tambah program" triggerTone="primary">
+              <form action={createFieldProgram} className="grid gap-3 p-4 sm:grid-cols-2">
               <input type="hidden" name="field_key" value={field.slug} />
               <div className="sm:col-span-2">
                 <label htmlFor="program-title" className="mb-1 block text-[11.5px] font-semibold text-ink2">Nama program</label>
@@ -430,7 +438,8 @@ export async function FieldOperationsSection({
               <div className="flex items-end justify-end">
                 <button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan program</button>
               </div>
-            </form>
+              </form>
+            </ModalForm>
           </Card>
         ) : null}
 
@@ -465,7 +474,8 @@ export async function FieldOperationsSection({
                         <span>{program.budget_request === null ? "Usulan biaya belum dicatat" : `Usulan biaya ${new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(program.budget_request))}`}</span>
                       </div>
                       {canWritePrograms && (program.status === "draft" || program.status === "planned") ? (
-                        <form action={updateFieldProgram} className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-2">
+                        <ModalForm title="Sunting program" triggerLabel="Sunting program" triggerTone="outline" triggerClassName="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">
+                          <form action={updateFieldProgram} className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-2">
                           <input type="hidden" name="field_key" value={field.slug} />
                           <input type="hidden" name="program_id" value={program.id} />
                           <div className="sm:col-span-2">
@@ -491,7 +501,8 @@ export async function FieldOperationsSection({
                           <div className="flex justify-end sm:col-span-2">
                             <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[10.5px]">Simpan perubahan</button>
                           </div>
-                        </form>
+                          </form>
+                        </ModalForm>
                       ) : null}
                       {canWritePrograms && program.status !== "completed" && program.status !== "cancelled" ? (
                         <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
@@ -532,7 +543,8 @@ export async function FieldOperationsSection({
                                   <td className="py-1.5 pr-2 text-muted">{indicator.target_value ?? "Belum ditetapkan"} {indicator.unit_label ?? ""}</td>
                                   <td className="py-1.5 text-ink2">
                                     {canWritePrograms && program.status !== "cancelled" ? (
-                                      <form action={updateFieldProgramIndicatorActual} className="flex min-w-[150px] items-center gap-1.5">
+                                      <ModalForm title="Isi realisasi indikator" triggerLabel="Isi realisasi indikator" triggerTone="outline" triggerClassName="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">
+                                        <form action={updateFieldProgramIndicatorActual} className="flex min-w-[150px] items-center gap-1.5">
                                         <input type="hidden" name="field_key" value={field.slug} />
                                         <input type="hidden" name="indicator_id" value={indicator.id} />
                                         <input
@@ -546,7 +558,8 @@ export async function FieldOperationsSection({
                                           aria-label={`Capaian aktual ${indicator.indicator_label}`}
                                         />
                                         <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-2 text-[9.5px]">Simpan</button>
-                                      </form>
+                                        </form>
+                                      </ModalForm>
                                     ) : (
                                       <span>{indicator.actual_value ?? "Belum dicatat"} {indicator.unit_label ?? ""}</span>
                                     )}
@@ -558,14 +571,16 @@ export async function FieldOperationsSection({
                         </div>
                       ) : <p className="mt-2 text-[10.5px] text-muted2">Belum ada indikator yang dicatat.</p>}
                       {canWritePrograms && program.status !== "cancelled" ? (
-                        <form action={addFieldProgramIndicator} className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-[minmax(0,1.4fr)_120px_100px_auto]">
+                        <ModalForm title="Tambah indikator" triggerLabel="Tambah indikator" triggerTone="primary">
+                          <form action={addFieldProgramIndicator} className="mt-3 grid gap-2 border-t border-line pt-3 sm:grid-cols-[minmax(0,1.4fr)_120px_100px_auto]">
                           <input type="hidden" name="field_key" value={field.slug} />
                           <input type="hidden" name="program_id" value={program.id} />
                           <input name="indicator_label" required minLength={2} maxLength={240} className="sb-input !h-9 text-[11px]" placeholder="Nama indikator" />
                           <input name="target_value" type="number" min="0" step="0.0001" className="sb-input !h-9 text-[11px]" placeholder="Target" />
                           <input name="unit_label" maxLength={60} className="sb-input !h-9 text-[11px]" placeholder="Satuan" />
                           <button type="submit" className="sb-btn sb-btn-outline !h-9 !px-3 text-[10.5px]">Tambah</button>
-                        </form>
+                          </form>
+                        </ModalForm>
                       ) : null}
                     </article>
                   );
@@ -630,9 +645,13 @@ export async function FieldOperationsSection({
         <FieldResult result={result} />
 
         {canWriteActivities ? (
-          <Card>
-            <CardHeader title="Jadwalkan kegiatan" subtitle="Kegiatan dapat ditautkan ke program pada bidang ini." />
-            <form action={createFieldActivity} className="grid gap-3 p-4 sm:grid-cols-2">
+          <ModalForm
+            title="Jadwalkan kegiatan"
+            subtitle="Kegiatan dapat ditautkan ke program pada bidang ini."
+            triggerLabel="Jadwalkan kegiatan"
+            triggerTone="primary"
+          >
+            <form action={createFieldActivity} className="grid gap-3 sm:grid-cols-2">
               <input type="hidden" name="field_key" value={field.slug} />
               <div className="sm:col-span-2">
                 <label htmlFor="activity-title" className="mb-1 block text-[11.5px] font-semibold text-ink2">Nama kegiatan</label>
@@ -679,7 +698,7 @@ export async function FieldOperationsSection({
                 <button type="submit" className="sb-btn sb-btn-primary"><CalendarDays size={14} /> Simpan kegiatan</button>
               </div>
             </form>
-          </Card>
+          </ModalForm>
         ) : null}
 
         <div className="mt-5">
@@ -831,9 +850,13 @@ export async function FieldOperationsSection({
       </div>
 
       {canWriteTasks ? (
-        <Card>
-          <CardHeader title="Tambah tugas bidang" subtitle="Tugas dapat dihubungkan dengan program atau kegiatan." />
-          <form action={createFieldTask} className="grid gap-3 p-4 sm:grid-cols-2">
+        <ModalForm
+          title="Tambah tugas bidang"
+          subtitle="Tugas dapat dihubungkan dengan program atau kegiatan."
+          triggerLabel="Tambah tugas bidang"
+          triggerTone="primary"
+        >
+          <form action={createFieldTask} className="grid gap-3 sm:grid-cols-2">
             <input type="hidden" name="field_key" value={field.slug} />
             <div className="sm:col-span-2">
               <label htmlFor="field-task-title" className="mb-1 block text-[11.5px] font-semibold text-ink2">Nama tugas</label>
@@ -877,7 +900,7 @@ export async function FieldOperationsSection({
               <button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Tambah tugas</button>
             </div>
           </form>
-        </Card>
+        </ModalForm>
       ) : null}
 
       <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">

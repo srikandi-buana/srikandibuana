@@ -182,9 +182,9 @@ export default async function LotDetail({
                 <p className="text-[12px] leading-relaxed text-ink2">
                   Pindai untuk membuka halaman ini. Gunakan label lot pada kemasan per panen.
                 </p>
-                <Link href={`/lot/${lot.slug}/qr`} className="mt-2 inline-block text-[11.5px] font-semibold text-primary-700 underline">
-                  Cetak label lot
-                </Link>
+                <p className="mt-2 text-[11px] leading-relaxed text-muted">
+                  Lembar label siap cetak tersedia di dashboard pengelola.
+                </p>
               </div>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-muted">

@@ -252,11 +252,8 @@ export default async function ProductDetail({
               <div className="min-w-0">
                 <p className="text-[12px] leading-relaxed text-ink2">
                   Kode tercetak pada kemasan. Pindai untuk membuka halaman ini lengkap dengan cerita
-                  petani dan asal usaha produk.
+                  petani dan asal usaha produk. Lembar label siap cetak tersedia di dashboard pengelola.
                 </p>
-                <Link href={`/produk/${product.slug}/qr`} className="mt-2 inline-block text-[11.5px] font-semibold text-primary-700 underline">
-                  Cetak lembar label kemasan
-                </Link>
               </div>
             </div>
             <p className="mt-2 text-[11px] leading-relaxed text-muted">

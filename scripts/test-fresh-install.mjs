@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -7,7 +7,22 @@ import { PGlite } from '@electric-sql/pglite';
 import { freshInstallSql, freshMigrationFiles } from './fresh-install-schema.mjs';
 const password = 'a'.repeat(64);
 const files = freshMigrationFiles();
-assert.equal(files.length, 51, 'Include duplicate-number migrations, not merely 49 numeric slots');
+// Setiap file migrasi wajib ikut terpasang (filter tidak boleh menyisihkan file apa pun),
+// termasuk pasangan bernomor ganda yang pernah hilang karena menghitung slot unik saja.
+const migrationDir = new URL('../db/migrations/', import.meta.url);
+const allSql = readdirSync(migrationDir).filter((name) => name.endsWith('.sql')).sort();
+assert.equal(files.map((f) => f.name).join(','), allSql.join(','), 'Setiap file migrasi harus ikut dirakit fresh install');
+const names = new Set(files.map((f) => f.name));
+for (const name of [
+  '0031_business_order_payment_receipts.sql',
+  '0031_member_community_reply_self_report_guard.sql',
+  '0032_business_order_payment_idempotency.sql',
+  '0032_member_community_author_resubmission.sql',
+  '0056_member_community_open_participation.sql',
+  '0056_website_page_cms.sql',
+]) {
+  assert.ok(names.has(name), `Include duplicate-number migration ${name}`);
+}
 const db = new PGlite();
 const temp = mkdtempSync(join(tmpdir(), 'srikandi-fresh-'));
 try {

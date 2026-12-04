@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ModalForm } from "@/components/modal-form";
 import { Award, BookOpen, CalendarDays, CheckCircle2, GraduationCap, UsersRound } from "lucide-react";
 import {
   Badge,
@@ -408,7 +409,8 @@ export async function FieldTrainingSection({
       {canWrite ? (
         <Card className="mt-5">
           <CardHeader title="Buat sesi pelatihan" subtitle="Sesi dapat dikaitkan dengan program bidang. Pendaftaran harus dibuka melalui perubahan status." />
-          <form action={createTrainingSession} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ModalForm title="Catat sesi pelatihan" triggerLabel="Catat sesi pelatihan" triggerTone="primary">
+            <form action={createTrainingSession} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
             <div className="sm:col-span-2 xl:col-span-3">
               <label htmlFor="training-title" className="mb-1 block text-[11.5px] font-semibold text-ink2">Nama pelatihan / kelas</label>
               <input id="training-title" name="title" required minLength={3} maxLength={300} className="sb-input" placeholder="Nama kegiatan pelatihan" />
@@ -455,7 +457,8 @@ export async function FieldTrainingSection({
             <div className="flex justify-end sm:col-span-2 xl:col-span-3">
               <button type="submit" className="sb-btn sb-btn-primary"><CalendarDays size={14} /> Simpan sesi</button>
             </div>
-          </form>
+            </form>
+          </ModalForm>
         </Card>
       ) : null}
 
@@ -555,7 +558,8 @@ export async function FieldTrainingSection({
             {canWrite && canEnroll ? (
               <Card>
                 <CardHeader title="Daftarkan peserta" subtitle={registrationSlots === null ? "Pendaftaran terbuka tanpa batas kapasitas." : `Sisa slot terdaftar: ${registrationSlots}. Pendaftar saat penuh masuk daftar tunggu.`} />
-                <form action={enrollTrainingParticipant} className="grid gap-3 p-4 sm:grid-cols-2">
+                <ModalForm title="Tambah peserta" triggerLabel="Tambah peserta" triggerTone="primary">
+                  <form action={enrollTrainingParticipant} className="grid gap-3 p-4 sm:grid-cols-2">
                   <input type="hidden" name="session_id" value={selected.id} />
                   <div className="sm:col-span-2">
                     <label htmlFor="training-member" className="mb-1 block text-[11.5px] font-semibold text-ink2">Anggota aktif (opsional)</label>
@@ -583,7 +587,8 @@ export async function FieldTrainingSection({
                   <div className="flex justify-end sm:col-span-2">
                     <button type="submit" className="sb-btn sb-btn-primary"><UsersRound size={14} /> Daftarkan peserta</button>
                   </div>
-                </form>
+                  </form>
+                </ModalForm>
               </Card>
             ) : null}
 
@@ -621,7 +626,8 @@ export async function FieldTrainingSection({
 
                       {canWrite && canRecordResults && enrollment.registration_status !== "cancelled" ? (
                         <div className="mt-3 grid gap-3 border-t border-line pt-3 lg:grid-cols-2">
-                          <form action={updateTrainingAttendance} className="flex flex-wrap items-center gap-2">
+                          <ModalForm title="Isi kehadiran" triggerLabel="Isi kehadiran" triggerTone="outline" triggerClassName="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">
+                            <form action={updateTrainingAttendance} className="flex flex-wrap items-center gap-2">
                             <input type="hidden" name="session_id" value={selected.id} />
                             <input type="hidden" name="enrollment_id" value={enrollment.id} />
                             <select name="attendance_status" defaultValue={enrollment.attendance_status === "not_marked" ? "hadir" : enrollment.attendance_status} className="sb-input !h-8 min-w-0 flex-1 text-[10.5px]" aria-label={`Presensi ${enrollment.participant_name}`}>
@@ -631,25 +637,30 @@ export async function FieldTrainingSection({
                               <option value="alpa">Tanpa keterangan</option>
                             </select>
                             <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[10px]">Simpan presensi</button>
-                          </form>
+                            </form>
+                          </ModalForm>
 
                           <div className="grid gap-2 sm:grid-cols-2">
-                            <form action={recordTrainingAssessment} className="flex items-center gap-1.5">
+                            <ModalForm title="Catat penilaian" triggerLabel="Catat penilaian" triggerTone="primary">
+                              <form action={recordTrainingAssessment} className="flex items-center gap-1.5">
                               <input type="hidden" name="session_id" value={selected.id} />
                               <input type="hidden" name="enrollment_id" value={enrollment.id} />
                               <input type="hidden" name="assessment_type" value="pre" />
                               <label className="sr-only" htmlFor={`pre-score-${enrollment.id}`}>Nilai pre-test</label>
                               <input id={`pre-score-${enrollment.id}`} name="score" type="number" min="0" max="100" step="0.01" required defaultValue={enrollment.pre_score ?? ""} className="sb-input !h-8 min-w-0 flex-1 text-[10.5px]" placeholder="Pre-test" />
                               <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-2 text-[9.5px]">Simpan</button>
-                            </form>
-                            <form action={recordTrainingAssessment} className="flex items-center gap-1.5">
+                              </form>
+                            </ModalForm>
+                            <ModalForm title="Catat penilaian" triggerLabel="Catat penilaian" triggerTone="primary">
+                              <form action={recordTrainingAssessment} className="flex items-center gap-1.5">
                               <input type="hidden" name="session_id" value={selected.id} />
                               <input type="hidden" name="enrollment_id" value={enrollment.id} />
                               <input type="hidden" name="assessment_type" value="post" />
                               <label className="sr-only" htmlFor={`post-score-${enrollment.id}`}>Nilai post-test</label>
                               <input id={`post-score-${enrollment.id}`} name="score" type="number" min="0" max="100" step="0.01" required defaultValue={enrollment.post_score ?? ""} className="sb-input !h-8 min-w-0 flex-1 text-[10.5px]" placeholder="Post-test" />
                               <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-2 text-[9.5px]">Simpan</button>
-                            </form>
+                              </form>
+                            </ModalForm>
                           </div>
 
                           <div className="flex flex-wrap gap-3 text-[10.5px] text-muted2 lg:col-span-2">

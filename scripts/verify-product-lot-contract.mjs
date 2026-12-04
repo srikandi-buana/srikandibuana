@@ -10,7 +10,8 @@ const lotActions = readFileSync(`${root}src/app/actions/business-lots.ts`, "utf8
 const catalog = readFileSync(`${root}src/app/actions/business-catalog.ts`, "utf8");
 const lotSection = readFileSync(`${root}src/components/field-business-lot-section.tsx`, "utf8");
 const lotPage = readFileSync(`${root}src/app/(public)/lot/[slug]/page.tsx`, "utf8");
-const lotLabel = readFileSync(`${root}src/app/(public)/lot/[slug]/qr/page.tsx`, "utf8");
+const lotLabel = readFileSync(`${root}src/app/app/(area)/bidang/[field]/label/lot/[slug]/page.tsx`, "utf8");
+const lotQrRedirect = readFileSync(`${root}src/app/(public)/lot/[slug]/qr/page.tsx`, "utf8");
 const productDetail = readFileSync(`${root}src/app/(public)/produk/[slug]/page.tsx`, "utf8");
 const productQr = readFileSync(`${root}src/lib/product-qr.ts`, "utf8");
 const seed = readFileSync(`${root}db/seeds/0003_sample_product_lots.sql`, "utf8");
@@ -63,6 +64,14 @@ assert.match(lotLabel, /bukan sertifikat ketertelusuran/i);
 assert.match(lotLabel, /lotPublicUrl/);
 assert.match(lotLabel, /lotQrDataUrl/);
 assert.match(lotLabel, /publication_status = 'published'/);
+// Label cetak tersemat di dashboard (berpagar sesi) + bungkus cetak global.
+assert.match(lotLabel, /requireIdentity\("field:usaha:read"\)/);
+assert.match(lotLabel, /identity\.organizationId/);
+assert.match(lotLabel, /sb-generated-document-print/);
+// Rute publik lot/qr hanya redirect ke dashboard; tanpa konten label.
+assert.match(lotQrRedirect, /redirect\(/);
+assert.match(lotQrRedirect, /app\/bidang\/usaha\/label\/lot/);
+assert.equal(/88mm|lotQrDataUrl/.test(lotQrRedirect), false, "qr publik lot tanpa konten label");
 
 // Produk menautkan riwayat lot.
 assert.match(productDetail, /Riwayat lot panen/);

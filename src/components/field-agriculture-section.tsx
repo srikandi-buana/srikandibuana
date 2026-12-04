@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ModalForm } from "@/components/modal-form";
 import { CalendarDays, ClipboardCheck, MapPin, Sprout, Wheat } from "lucide-react";
 import {
   Badge,
@@ -359,7 +360,8 @@ export async function FieldAgricultureSection({
       {canWrite ? (
         <Card className="mt-5">
           <CardHeader title="Registrasi petak / lahan" subtitle="Pemilik dapat ditautkan ke anggota aktif atau dicatat sebagai nama pemilik di lapangan." />
-          <form action={createAgriculturePlot} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ModalForm title="Registrasi petak / lahan" triggerLabel="Registrasi petak / lahan" triggerTone="primary">
+            <form action={createAgriculturePlot} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
             <div>
               <label htmlFor="plot-code" className="mb-1 block text-[11.5px] font-semibold text-ink2">Kode petak</label>
               <input id="plot-code" name="plot_code" required minLength={2} maxLength={60} className="sb-input" placeholder="Mis. P-001" />
@@ -406,7 +408,8 @@ export async function FieldAgricultureSection({
             <div className="flex items-end justify-end sm:col-span-2 xl:col-span-3">
               <button type="submit" className="sb-btn sb-btn-primary"><MapPin size={14} /> Simpan petak</button>
             </div>
-          </form>
+            </form>
+          </ModalForm>
         </Card>
       ) : null}
 
@@ -462,7 +465,8 @@ export async function FieldAgricultureSection({
       {canWrite && availablePlots.length ? (
         <Card className="mt-5">
           <CardHeader title="Buat siklus budidaya" subtitle="Satu petak dapat memiliki beberapa siklus sesuai komoditas dan musim." />
-          <form action={createAgricultureCycle} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ModalForm title="Buat siklus budidaya" triggerLabel="Buat siklus budidaya" triggerTone="primary">
+            <form action={createAgricultureCycle} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
             <div className="sm:col-span-2 xl:col-span-3">
               <label htmlFor="cycle-plot" className="mb-1 block text-[11.5px] font-semibold text-ink2">Petak</label>
               <select id="cycle-plot" name="plot_id" required defaultValue="" className="sb-input">
@@ -497,7 +501,8 @@ export async function FieldAgricultureSection({
             <div className="flex justify-end sm:col-span-2 xl:col-span-3">
               <button type="submit" className="sb-btn sb-btn-primary"><Sprout size={14} /> Simpan siklus</button>
             </div>
-          </form>
+            </form>
+          </ModalForm>
         </Card>
       ) : null}
 
@@ -573,7 +578,8 @@ export async function FieldAgricultureSection({
           <Card>
             <CardHeader title="Catat kunjungan lapangan" subtitle="Kunjungan dapat dihubungkan ke petak dan siklus tanaman." />
             {availablePlots.length ? (
-              <form action={recordAgricultureVisit} className="grid gap-3 p-4">
+              <ModalForm title="Catat kunjungan lapangan" triggerLabel="Catat kunjungan lapangan" triggerTone="primary">
+                <form action={recordAgricultureVisit} className="grid gap-3 p-4">
                 <div>
                   <label htmlFor="visit-plot" className="mb-1 block text-[11.5px] font-semibold text-ink2">Petak</label>
                   <select id="visit-plot" name="plot_id" required defaultValue="" className="sb-input">
@@ -620,7 +626,8 @@ export async function FieldAgricultureSection({
                 <div className="flex justify-end">
                   <button type="submit" className="sb-btn sb-btn-primary"><ClipboardCheck size={14} /> Simpan kunjungan</button>
                 </div>
-              </form>
+                </form>
+              </ModalForm>
             ) : (
               <div className="p-4 text-[11.5px] text-muted">Registrasikan petak terlebih dahulu.</div>
             )}
@@ -629,7 +636,8 @@ export async function FieldAgricultureSection({
           <Card>
             <CardHeader title="Catat hasil panen" subtitle="Catatan panen harus terhubung ke siklus budidaya yang sedang tumbuh atau telah dipanen." />
             {harvestableCycles.length ? (
-              <form action={recordAgricultureHarvest} className="grid gap-3 p-4">
+              <ModalForm title="Catat hasil panen" triggerLabel="Catat hasil panen" triggerTone="primary">
+                <form action={recordAgricultureHarvest} className="grid gap-3 p-4">
                 <div>
                   <label htmlFor="harvest-cycle" className="mb-1 block text-[11.5px] font-semibold text-ink2">Siklus / petak</label>
                   <select id="harvest-cycle" name="cycle_id" required defaultValue="" className="sb-input">
@@ -674,7 +682,8 @@ export async function FieldAgricultureSection({
                 <div className="flex justify-end">
                   <button type="submit" className="sb-btn sb-btn-primary"><Wheat size={14} /> Simpan catatan panen</button>
                 </div>
-              </form>
+                </form>
+              </ModalForm>
             ) : (
               <div className="p-4">
                 <EmptyState title="Belum ada siklus siap panen" body="Siklus harus berstatus dalam pertumbuhan atau sudah dipanen agar catatan hasil panen dapat ditambahkan." />
