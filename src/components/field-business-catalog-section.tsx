@@ -48,6 +48,9 @@ interface ProductRow {
   cost_estimate: string | null;
   description: string | null;
   producer_label: string | null;
+  origin_label: string | null;
+  farmer_story: string | null;
+  partner_labels: string[] | null;
   status: "draft" | "active" | "inactive" | "archived";
   publication_status: "private" | "published" | "hidden";
   track_stock: boolean;
@@ -200,7 +203,8 @@ export async function FieldBusinessCatalogSection({
         product.product_name, product.category_label, product.product_kind,
         product.unit_label, product.selling_price::text AS selling_price,
         product.cost_estimate::text AS cost_estimate, product.description,
-        product.producer_label, product.status, product.publication_status, product.track_stock,
+        product.producer_label, product.origin_label, product.farmer_story,
+        product.partner_labels, product.status, product.publication_status, product.track_stock,
         COALESCE(stock.total_on_hand,0)::text AS total_on_hand,
         COALESCE(stock.total_reserved,0)::text AS total_reserved
       FROM v9.business_products AS product
@@ -321,6 +325,9 @@ export async function FieldBusinessCatalogSection({
               <div><label htmlFor="new-product-producer" className="mb-1 block text-[11px] font-semibold text-ink2">Produsen / pelaku usaha</label><input id="new-product-producer" name="producer_label" maxLength={160} className="sb-input" /></div>
               <div className="flex items-center gap-2 rounded-[9px] border border-line px-3 py-2"><input id="new-product-track" name="track_stock" type="checkbox" defaultChecked className="size-4 accent-primary-700" /><label htmlFor="new-product-track" className="text-[11px] text-ink2">Kelola stok gudang</label></div>
               <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-description" className="mb-1 block text-[11px] font-semibold text-ink2">Deskripsi produk</label><textarea id="new-product-description" name="description" rows={2} maxLength={5000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div><label htmlFor="new-product-origin" className="mb-1 block text-[11px] font-semibold text-ink2">Asal usaha (opsional)</label><input id="new-product-origin" name="origin_label" maxLength={160} placeholder="Dusun Gintung, Kaliwungu Selatan" className="sb-input" /></div>
+              <div><label htmlFor="new-product-partners" className="mb-1 block text-[11px] font-semibold text-ink2">Label mitra (opsional, pisahkan dengan koma)</label><input id="new-product-partners" name="partner_labels" maxLength={600} placeholder="Care Peduli, Rainforest Alliance" className="sb-input" /></div>
+              <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-story" className="mb-1 block text-[11px] font-semibold text-ink2">Cerita petani / pengelola (opsional, tampil di halaman publik &amp; QR kemasan)</label><textarea id="new-product-story" name="farmer_story" rows={3} maxLength={4000} className="sb-input !h-auto resize-y py-2" /></div>
               <div className="flex justify-end sm:col-span-2 xl:col-span-3"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan draf produk</button></div>
             </form>
           </Card>
@@ -350,7 +357,12 @@ export async function FieldBusinessCatalogSection({
                         {product.track_stock ? <span className="text-muted">Stok {numberLabel(product.total_on_hand)} · dicadangkan {numberLabel(product.total_reserved)}</span> : <span className="text-muted">Tanpa pelacakan stok</span>}
                       </div>
                       {product.description ? <p className="mt-2 text-[10.5px] leading-relaxed text-muted">{product.description}</p> : null}
-                      {product.publication_status === "published" ? <Link href={`/produk/${product.slug}`} className="mt-2 inline-block text-[10.5px] font-semibold text-primary-700 underline">Lihat halaman publik</Link> : null}
+                      {product.publication_status === "published" ? (
+                        <div className="mt-2 flex flex-wrap gap-3">
+                          <Link href={`/produk/${product.slug}`} className="text-[10.5px] font-semibold text-primary-700 underline">Lihat halaman publik</Link>
+                          <Link href={`/produk/${product.slug}/qr`} className="text-[10.5px] font-semibold text-primary-700 underline">Cetak QR kemasan</Link>
+                        </div>
+                      ) : null}
                     </div>
                   </div>
                   {canWrite && product.status !== "archived" ? (
@@ -363,6 +375,9 @@ export async function FieldBusinessCatalogSection({
                         <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`cost-${product.id}`}>HPP / biaya</label><input id={`cost-${product.id}`} name="cost_estimate" type="number" min="0" step="1" defaultValue={product.cost_estimate ?? ""} className="sb-input !h-8 text-[10px]" /></div>
                         <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`producer-${product.id}`}>Produsen</label><input id={`producer-${product.id}`} name="producer_label" defaultValue={product.producer_label ?? ""} maxLength={160} className="sb-input !h-8 text-[10px]" /></div>
                         <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`desc-${product.id}`}>Deskripsi</label><input id={`desc-${product.id}`} name="description" defaultValue={product.description ?? ""} maxLength={5000} className="sb-input !h-8 text-[10px]" /></div>
+                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`origin-${product.id}`}>Asal usaha</label><input id={`origin-${product.id}`} name="origin_label" defaultValue={product.origin_label ?? ""} maxLength={160} className="sb-input !h-8 text-[10px]" /></div>
+                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`partners-${product.id}`}>Label mitra (koma)</label><input id={`partners-${product.id}`} name="partner_labels" defaultValue={(product.partner_labels ?? []).join(", ")} maxLength={600} className="sb-input !h-8 text-[10px]" /></div>
+                        <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`story-${product.id}`}>Cerita petani</label><input id={`story-${product.id}`} name="farmer_story" defaultValue={product.farmer_story ?? ""} maxLength={4000} className="sb-input !h-8 text-[10px]" /></div>
                         <div className="flex items-end"><button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">Simpan perubahan</button></div>
                       </form>
                       <div className="flex flex-wrap items-end gap-2">

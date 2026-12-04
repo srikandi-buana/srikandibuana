@@ -7,6 +7,7 @@ import { Badge, Card, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { loadPublicData } from "@/lib/public-data";
 import { PublicDataUnavailable } from "@/components/public-data-unavailable";
+import { productQrDataUrl } from "@/lib/product-qr";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +22,9 @@ interface PublicProduct {
   selling_price: string;
   description: string | null;
   producer_label: string | null;
+  origin_label: string | null;
+  farmer_story: string | null;
+  partner_labels: string[];
 }
 
 async function findPublishedProduct(slug: string) {
@@ -39,7 +43,10 @@ async function findPublishedProduct(slug: string) {
           product.unit_label,
           product.selling_price::text AS selling_price,
           product.description,
-          product.producer_label
+          product.producer_label,
+          product.origin_label,
+          product.farmer_story,
+          product.partner_labels
         FROM v9.business_products AS product
         INNER JOIN v9.organizations AS organization
           ON organization.id = product.organization_id
@@ -135,6 +142,7 @@ export default async function ProductDetail({
     [] as Pick<PublicProduct, "id" | "slug" | "product_name" | "category_label" | "unit_label" | "selling_price">[],
   );
   const related = relatedResult.data;
+  const qrDataUrl = await productQrDataUrl(product.slug);
 
   return (
     <div className="sb-shell py-10">
@@ -159,6 +167,7 @@ export default async function ProductDetail({
           <h1 className="mt-3 font-display text-[32px] font-semibold leading-tight text-ink sm:text-[38px]">{product.product_name}</h1>
           <p className="mt-2 text-[12px] text-muted">
             {product.producer_label ? <>Diproduksi oleh <span className="font-semibold text-ink2">{product.producer_label}</span> · </> : null}
+            {product.origin_label ? <>Asal <span className="font-semibold text-ink2">{product.origin_label}</span> · </> : null}
             {product.unit_label}
           </p>
           <div className="mt-5 font-display text-[26px] font-semibold text-primary-800">{priceLabel(product.selling_price)}</div>
@@ -177,8 +186,50 @@ export default async function ProductDetail({
             <div><dt className="text-muted">Kategori</dt><dd className="font-semibold text-ink2">{product.category_label ?? "Produk anggota"}</dd></div>
             <div><dt className="text-muted">Kemasan / satuan</dt><dd className="font-semibold text-ink2">{product.unit_label}</dd></div>
             <div><dt className="text-muted">Pelaku usaha</dt><dd className="font-semibold text-ink2">{product.producer_label ?? "Belum dicatat"}</dd></div>
+            <div><dt className="text-muted">Asal usaha</dt><dd className="font-semibold text-ink2">{product.origin_label ?? "Belum dicatat"}</dd></div>
             <div><dt className="text-muted">Asal organisasi</dt><dd className="font-semibold text-ink2">KWT Srikandi Buana</dd></div>
           </dl>
+
+          {product.farmer_story ? (
+            <section aria-label="Cerita petani" className="mt-8 border-t border-line pt-5">
+              <h2 className="font-display text-[18px] font-semibold text-ink">Cerita dari kebun</h2>
+              <p className="mt-2 max-w-lg whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink2">{product.farmer_story}</p>
+            </section>
+          ) : null}
+
+          {product.partner_labels.length ? (
+            <section aria-label="Mitra dan sertifikasi" className="mt-8 border-t border-line pt-5">
+              <h2 className="font-display text-[18px] font-semibold text-ink">Mitra &amp; sertifikasi</h2>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {product.partner_labels.map((label) => (
+                  <Badge key={label} tone="neutral">{label}</Badge>
+                ))}
+              </div>
+              <p className="mt-2 max-w-lg text-[11px] leading-relaxed text-muted">
+                Keterangan mitra yang dicatat oleh kelompok. Label ini bukan sertifikat ketertelusuran
+                dan tidak menyatakan status sertifikasi resmi.
+              </p>
+            </section>
+          ) : null}
+
+          <section aria-label="QR kemasan" className="mt-8 border-t border-line pt-5">
+            <h2 className="font-display text-[18px] font-semibold text-ink">QR kemasan</h2>
+            <div className="mt-3 flex items-start gap-4">
+              <img src={qrDataUrl} alt={`Kode QR menuju halaman produk ${product.product_name}`} width={132} height={132} className="rounded-lg border border-line bg-white p-1.5" />
+              <div className="min-w-0">
+                <p className="text-[12px] leading-relaxed text-ink2">
+                  Kode tercetak pada kemasan. Pindai untuk membuka halaman ini lengkap dengan cerita
+                  petani dan asal usaha produk.
+                </p>
+                <Link href={`/produk/${product.slug}/qr`} className="mt-2 inline-block text-[11.5px] font-semibold text-primary-700 underline">
+                  Cetak lembar label kemasan
+                </Link>
+              </div>
+            </div>
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              Kode ini menaut ke halaman publik produk; bukan sertifikat ketertelusuran.
+            </p>
+          </section>
         </div>
       </div>
 
