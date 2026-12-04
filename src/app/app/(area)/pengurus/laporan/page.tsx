@@ -1,17 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  ArrowRight,
-  CalendarDays,
-  ClipboardList,
-  Handshake,
-  Leaf,
-  Sprout,
-  Users,
-  Wallet,
-  GraduationCap,
-  AlertTriangle,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   Badge,
   Card,
@@ -19,7 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { FIELDS } from "@/config/fields";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -363,18 +352,6 @@ export default async function PengurusLaporanPage({
             </Notice>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Anggota aktif" value={summary.active_members} note={summary.pending_member_interests + " pendaftaran menunggu"} tone="info" icon={<Users size={17} />} />
-            <StatCard label="Lahan aktif" value={summary.active_plots} note={Number(summary.active_plot_area).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " Ha terdata"} tone="success" icon={<Sprout size={17} />} />
-            <StatCard label="Program" value={summary.total_programs} note={summary.active_programs + " berjalan · " + summary.completed_programs + " selesai"} tone="info" icon={<ClipboardList size={17} />} />
-            <StatCard label="Kegiatan" value={summary.activities_period} note="Kegiatan non-batal pada periode" tone="neutral" icon={<CalendarDays size={17} />} />
-            <StatCard label="Panen tercatat" value={weight(summary.harvest_weight_kg)} note={summary.harvest_records + " catatan panen"} tone="success" icon={<Leaf size={17} />} />
-            <StatCard label="Pelatihan" value={summary.training_sessions} note={summary.completed_training_sessions + " sesi selesai"} tone="info" icon={<GraduationCap size={17} />} />
-            <StatCard label="Kehadiran pelatihan" value={summary.training_attendance} note="Status hadir tercatat" tone="success" icon={<Users size={17} />} />
-            <StatCard label="Tugas terbuka" value={summary.open_tasks} note={summary.overdue_tasks + " melewati tenggat"} tone={summary.overdue_tasks ? "warning" : "neutral"} icon={<AlertTriangle size={17} />} />
-            <StatCard label="Mitra aktif" value={summary.active_partners} note="Hubungan kemitraan berstatus aktif" tone="info" icon={<Handshake size={17} />} />
-          </div>
-
           <div className="mt-5 grid items-start gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader title="Produksi panen per komoditas" subtitle="Total berat hasil panen yang tersimpan dalam periode" action={<Badge tone="success">Catatan lapangan</Badge>} />
@@ -426,11 +403,8 @@ export default async function PengurusLaporanPage({
             <Card className="mt-4">
               <CardHeader title="Ringkasan keuangan" subtitle="Jurnal terposting dalam periode dan saldo kas/bank sampai tanggal akhir" action={<Badge tone="warning">Bahan kerja internal</Badge>} />
               {hasFinanceAccounts && finance ? (
-                <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
-                  <StatCard label="Pendapatan" value={formatIDR(Number(finance.revenue_total))} note="Periode laporan" tone="success" icon={<Wallet size={16} />} />
-                  <StatCard label="Beban" value={formatIDR(Number(finance.expense_total))} note="Periode laporan" tone="danger" />
-                  <StatCard label="Kas" value={formatIDR(Number(finance.cash_balance))} note="Sampai tanggal akhir" tone="info" />
-                  <StatCard label="Bank" value={formatIDR(Number(finance.bank_balance))} note="Sampai tanggal akhir" tone="info" />
+                <div className="px-4 py-3 text-[11px] text-muted2">
+                  Angka pendapatan, beban, kas, dan bank periode ini tampil pada Ringkasan keuangan periode di bawah.
                 </div>
               ) : (
                 <div className="px-4 pb-4">
@@ -446,6 +420,19 @@ export default async function PengurusLaporanPage({
             </Card>
           ) : null}
 
+          {canReadFinance && hasFinanceAccounts && finance ? (
+            <SummaryStrip
+              title="Ringkasan keuangan periode"
+              subtitle="Angka ringkas dengan arah tindak lanjut — detail ada di laporan buku besar."
+              items={[
+                { label: "Pendapatan", value: formatIDR(Number(finance.revenue_total)), note: "Periode laporan", href: "/app/keuangan/laporan", action: "Buka laporan periode" },
+                { label: "Beban", value: formatIDR(Number(finance.expense_total)), note: "Periode laporan", href: "/app/keuangan/laporan", action: "Periksa beban periode" },
+                { label: "Kas", value: formatIDR(Number(finance.cash_balance)), note: "Sampai tanggal akhir", href: "/app/keuangan/kas-bank", action: "Buka register kas" },
+                { label: "Bank", value: formatIDR(Number(finance.bank_balance)), note: "Sampai tanggal akhir", href: "/app/keuangan/kas-bank", action: "Buka register bank" },
+              ]}
+            />
+          ) : null}
+
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <Notice tone="info" title="Sumber laporan">
               Angka dihasilkan dari keanggotaan aktif, program, tugas, kegiatan, lahan, panen, pelatihan,
@@ -457,6 +444,22 @@ export default async function PengurusLaporanPage({
               serta laporan keuangan yang telah disahkan memerlukan verifikasi dan persetujuan tersendiri.
             </Notice>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan operasional periode"
+            subtitle="Angka ringkas dengan arah tindak lanjut — buka halaman terkait untuk menindaklanjuti."
+            items={[
+              { label: "Anggota aktif", value: summary.active_members, note: summary.pending_member_interests + " pendaftaran menunggu", href: "/app/pengurus/anggota", action: "Proses keanggotaan" },
+              { label: "Lahan aktif", value: summary.active_plots, note: Number(summary.active_plot_area).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " Ha terdata", href: "/app/bidang/pertanian/data", action: "Buka register petak" },
+              { label: "Program", value: summary.total_programs, note: summary.active_programs + " berjalan · " + summary.completed_programs + " selesai", href: "/app/pengurus/program", action: "Kelola program" },
+              { label: "Kegiatan", value: summary.activities_period, note: "Kegiatan non-batal pada periode", href: "/app/pengurus/bidang", action: "Tinjau kegiatan bidang" },
+              { label: "Panen tercatat", value: weight(summary.harvest_weight_kg), note: summary.harvest_records + " catatan panen", href: "/app/bidang/pertanian", action: "Buka modul pertanian" },
+              { label: "Pelatihan", value: summary.training_sessions, note: summary.completed_training_sessions + " sesi selesai", href: "/app/bidang/pelatihan", action: "Buka modul pelatihan" },
+              { label: "Kehadiran pelatihan", value: summary.training_attendance, note: "Status hadir tercatat", href: "/app/bidang/pelatihan/data", action: "Buka daftar sesi" },
+              { label: "Tugas terbuka", value: summary.open_tasks, note: summary.overdue_tasks + " melewati tenggat", href: "/app/pengurus/tugas", action: "Buka Tugas Pengurus" },
+              { label: "Mitra aktif", value: summary.active_partners, note: "Hubungan kemitraan berstatus aktif", href: "/app/bidang/usaha/data", action: "Buka daftar mitra" },
+            ]}
+          />
         </>
       ) : null}
     </div>
