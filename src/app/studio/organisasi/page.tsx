@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Building2, Network, ShieldCheck, Users } from "lucide-react";
 import {
-  Avatar, Badge, Card, CardHeader, EmptyState, Notice, PageHeader, StatCard, ComingSoonBadge,
+  Avatar, Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, ComingSoonBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireRoles } from "@/lib/session";
@@ -254,14 +254,7 @@ export default async function OrganisasiStudio() {
             </div>
           </Card>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Unit aktif" value={activeUnits.length} note={units.length + " unit pada data organisasi"} tone="info" icon={<Building2 size={17} />} />
-            <StatCard label="Aplikasi bidang aktif" value={enabledFieldApps.length} note={fieldUnits.length + " unit bertipe bidang" } tone="success" icon={<Network size={17} />} />
-            <StatCard label="Keanggotaan aktif" value={members.length} note="Valid pada tanggal hari ini" tone="neutral" icon={<Users size={17} />} />
-            <StatCard label="Penugasan disahkan" value={activeAppointments.length} note={proposedAppointments.length + " usulan belum disahkan"} tone="warning" icon={<ShieldCheck size={17} />} />
-          </div>
-
-          <div className="mt-5 grid items-start gap-4 xl:grid-cols-[1fr_1.2fr]">
+          <div id="data-organisasi" className="mt-5 grid items-start gap-4 xl:grid-cols-[1fr_1.2fr]">
             <Card>
               <CardHeader title="Unit organisasi" subtitle={units.length + " unit tersimpan pada data organisasi"} />
               {units.length ? (
@@ -357,6 +350,17 @@ export default async function OrganisasiStudio() {
           </div>
         </>
       ) : null}
+
+      <SummaryStrip
+        title="Ringkasan data organisasi"
+        subtitle="Angka ringkas dengan arah tindak lanjut — periksa datanya pada daftar di atas."
+        items={[
+          { label: "Unit aktif", value: activeUnits.length, note: units.length + " unit pada data organisasi", href: "#data-organisasi", action: "Buka daftar unit" },
+          { label: "Aplikasi bidang aktif", value: enabledFieldApps.length, note: fieldUnits.length + " unit bertipe bidang", href: "#data-organisasi", action: "Tinjau aplikasi bidang" },
+          { label: "Keanggotaan aktif", value: members.length, note: "Valid pada tanggal hari ini", href: "#data-organisasi", action: "Periksa status keanggotaan" },
+          { label: "Penugasan disahkan", value: activeAppointments.length, note: proposedAppointments.length + " usulan belum disahkan", href: "#data-organisasi", action: "Tinjau penugasan tim" },
+        ]}
+      />
     </div>
   );
 }

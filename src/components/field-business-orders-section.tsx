@@ -7,7 +7,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -316,14 +316,7 @@ export async function FieldBusinessOrdersSection({
       />
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan pesanan">{notice.text}</Notice></div> : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Pelanggan aktif" value={summary.customer_count} note="Register pelanggan" tone="info" />
-        <StatCard label="Draf pesanan" value={summary.draft_count} note="Belum dikonfirmasi" tone="neutral" />
-        <StatCard label="Dalam proses" value={summary.reserved_count} note="Stok dicadangkan bila dilacak" tone="warning" />
-        <StatCard label="Siap diserahkan" value={summary.ready_count} note={`${summary.fulfilled_count} pesanan terpenuhi`} tone="success" />
-      </div>
-
-      <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
+      <div id="buat-pesanan" className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
         <Card>
           <CardHeader title="Buat pesanan" subtitle="Harga dan nama barang diambil dari data produk aktif. Pesanan baru disimpan sebagai draf." />
           {canWrite ? (
@@ -365,6 +358,7 @@ export async function FieldBusinessOrdersSection({
         ) : null}
       </div>
 
+      <div id="register-pesanan" className="scroll-mt-24" />
       <Card className="mt-5">
         <CardHeader
           title="Register pesanan"
@@ -468,6 +462,17 @@ export async function FieldBusinessOrdersSection({
           pajak, jurnal pendapatan, atau pengakuan omzet otomatis pada tahap ini.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan pelanggan & pesanan"
+        subtitle="Angka ringkas dengan arah tindak lanjut — proses dari papan kerja di atas."
+        items={[
+          { label: "Pelanggan aktif", value: summary.customer_count, note: "Register pelanggan", href: "#buat-pesanan", action: "Tambah pelanggan" },
+          { label: "Draf pesanan", value: summary.draft_count, note: "Belum dikonfirmasi", href: "#register-pesanan", action: "Proses draf pesanan" },
+          { label: "Dalam proses", value: summary.reserved_count, note: "Stok dicadangkan bila dilacak", href: "#register-pesanan", action: "Tinjau pesanan berjalan" },
+          { label: "Siap diserahkan", value: summary.ready_count, note: `${summary.fulfilled_count} pesanan terpenuhi`, href: "#register-pesanan", action: "Catat pemenuhan" },
+        ]}
+      />
     </div>
   );
 }

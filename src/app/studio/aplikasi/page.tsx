@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Network } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, StatCard, ComingSoonBadge,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, ComingSoonBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireRoles } from "@/lib/session";
@@ -92,12 +92,7 @@ export default async function AplikasiStudio() {
         </Notice>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Aplikasi bidang terdaftar" value={unavailable ? "—" : fields.length} note="Sumber field_applications" tone="info" icon={<Network size={17} />} />
-        <StatCard label="Diaktifkan" value={unavailable ? "—" : enabled} note="Status aplikasi pada data organisasi" tone="success" />
-        <StatCard label="Nonaktif" value={unavailable ? "—" : fields.length - enabled} note="Tidak dihitung aktif secara teknis" tone="warning" />
-      </div>
-
+      <div id="daftar-aplikasi" className="scroll-mt-24" />
       <Card className="mt-5">
         <CardHeader title="Instance aplikasi bidang" subtitle="Data per organisasi · hanya ditampilkan setelah dibaca dari data organisasi" />
         {fields.length ? (
@@ -160,6 +155,16 @@ export default async function AplikasiStudio() {
           Template aplikasi, cloning aplikasi, susunan menu per instance, serta status modul turunan belum memiliki penyimpanan konfigurasi dan riwayat perubahan pada platform. Studio tidak menampilkan tombol seolah-olah perubahan tersebut sudah tersimpan.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan aplikasi bidang"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola instance dari daftar di atas."
+        items={[
+          { label: "Aplikasi bidang terdaftar", value: unavailable ? "—" : fields.length, note: "Sumber field_applications", href: "#daftar-aplikasi", action: "Buka instance aplikasi" },
+          { label: "Diaktifkan", value: unavailable ? "—" : enabled, note: "Status aplikasi pada data organisasi", href: "#daftar-aplikasi", action: "Tinjau aplikasi aktif" },
+          { label: "Nonaktif", value: unavailable ? "—" : fields.length - enabled, note: "Tidak dihitung aktif secara teknis", href: "#daftar-aplikasi", action: "Periksa aplikasi nonaktif" },
+        ]}
+      />
     </div>
   );
 }

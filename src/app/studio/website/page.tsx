@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowUpRight, ToggleLeft, Menu, PanelsTopLeft, FileText } from "lucide-react";
-import { Badge, Card, CardHeader, PageHeader, StatCard, Notice } from "@/components/ui";
+import { Badge, Card, CardHeader, PageHeader, SummaryStrip, Notice } from "@/components/ui";
 import { PublicSiteSettingsEditor } from "@/components/studio/public-site-settings-editor";
 import { PublicPoliciesEditor } from "@/components/studio/public-policies-editor";
 import { LoginPageContentEditor } from "@/components/studio/login-page-content-editor";
@@ -35,11 +35,6 @@ export default async function WebsiteStudio() {
         {[["konfigurasi", "Identitas & Menu"], ["cms", "Halaman Website"], ["halaman-masuk", "Halaman Login"], ["kebijakan", "Dokumen & kebijakan"]].map(([id, label]) => <a key={id} href={`#${id}`} className="sb-btn sb-btn-outline min-h-11">{label}</a>)}
       </nav>
       <p className="mb-4 text-xs leading-relaxed text-muted">Pengaturan di halaman ini mengikuti organisasi Anda. Tekan simpan di tiap bagian untuk langsung menerapkan perubahan. Tautan lihat website membuka situs publik organisasi Anda sendiri.</p>
-      <div className="mb-5 grid gap-3 sm:grid-cols-3">
-        <StatCard label="Fitur publik aktif" value={activeFeatures} note="Dari seluruh kontrol fitur" tone="success" icon={<ToggleLeft size={16} />} />
-        <StatCard label="Kelompok navigasi" value={menuCount} note="Header / mega-menu" tone="info" icon={<Menu size={16} />} />
-        <StatCard label="Kelompok footer" value={footerCount} note="Tautan ringkas di footer" tone="neutral" icon={<PanelsTopLeft size={16} />} />
-      </div>
       <section id="konfigurasi" className="scroll-mt-24"><Card>
         <CardHeader title="Konfigurasi website" subtitle="Perubahan tersimpan bersama untuk organisasi dan dicatat pada riwayat perubahan." action={<Badge tone={savedKeys.includes("public_site") ? "success" : "warning"}>{storageLabel("public_site")}</Badge>} />
         <div className="p-3 sm:p-4">
@@ -78,6 +73,16 @@ export default async function WebsiteStudio() {
           <p className="mt-1 text-[11px] leading-relaxed text-muted">Pengaturan ini hanya mengubah presentasi situs publik dan tautan. Autentikasi, izin pengguna, keuangan, persetujuan, serta audit operasional tetap mengikuti aturan server dan tidak dapat dimatikan dari sini.</p>
         </Card>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan konfigurasi situs"
+        subtitle="Angka ringkas dengan arah tindak lanjut — sunting melalui panel konfigurasi di atas."
+        items={[
+          { label: "Fitur publik aktif", value: activeFeatures, note: "Dari seluruh kontrol fitur", href: "#konfigurasi", action: "Atur kontrol fitur" },
+          { label: "Kelompok navigasi", value: menuCount, note: "Header / mega-menu", href: "#konfigurasi", action: "Atur kelompok navigasi" },
+          { label: "Kelompok footer", value: footerCount, note: "Tautan ringkas di footer", href: "#konfigurasi", action: "Atur tautan footer" },
+        ]}
+      />
     </div>
   );
 }

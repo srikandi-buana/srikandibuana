@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Network } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, StatCard, ComingSoonBadge,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, ComingSoonBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireRoles } from "@/lib/session";
@@ -69,12 +69,7 @@ export default async function ModulStudio() {
         </Notice>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Aplikasi bidang" value={fields.length} note="Baris data" tone="info" icon={<Network size={17} />} />
-        <StatCard label="Aplikasi aktif" value={enabled} note="field_applications.is_enabled" tone="success" />
-        <StatCard label="Unit nonaktif" value={inactiveUnits} note="organization_units.is_active = false" tone="warning" />
-      </div>
-
+      <div id="status-modul" className="scroll-mt-24" />
       <Card className="mt-5">
         <CardHeader title="Status modul tingkat aplikasi" subtitle="Aplikasi dan unit ditampilkan secara terpisah" />
         {fields.length ? (
@@ -106,6 +101,16 @@ export default async function ModulStudio() {
           Tidak ada penyimpanan untuk sakelar Dashboard, Rencana, Program, Tugas, Dokumen, Anggaran, dan modul turunan. Tidak ada tombol aktif/nonaktif yang akan mengubah tampilan semu tanpa penyimpanan dan audit.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan modul aplikasi"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola status dari daftar di atas."
+        items={[
+          { label: "Aplikasi bidang", value: fields.length, note: "Baris data", href: "#status-modul", action: "Buka daftar modul" },
+          { label: "Aplikasi aktif", value: enabled, note: "field_applications.is_enabled", href: "#status-modul", action: "Tinjau aplikasi aktif" },
+          { label: "Unit nonaktif", value: inactiveUnits, note: "organization_units.is_active = false", href: "#status-modul", action: "Periksa unit nonaktif" },
+        ]}
+      />
     </div>
   );
 }
