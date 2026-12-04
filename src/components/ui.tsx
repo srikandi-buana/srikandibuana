@@ -160,7 +160,7 @@ export function PageHeader({
  * muncul saat hover ATAU fokus keyboard; terbaca pembaca layar lewat
  * aria-describedby meski tak terlihat. Tanpa JavaScript.
  */
-export function InfoTip({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+export function InfoTip({ id, label, children, align = "end" }: { id: string; label: string; children: ReactNode; align?: "start" | "end" }) {
   return (
     <span className="group relative inline-flex">
       <span
@@ -175,7 +175,7 @@ export function InfoTip({ id, label, children }: { id: string; label: string; ch
       <span
         id={id}
         role="tooltip"
-        className="pointer-events-none absolute right-0 top-full z-40 mt-1.5 w-[min(86vw,300px)] translate-y-1 rounded-[12px] border border-line bg-white p-3 text-left text-[10.5px] leading-relaxed text-[var(--sb-muted)] opacity-0 shadow-[var(--sb-shadow-lg)] transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100"
+        className={`pointer-events-none absolute ${align === "start" ? "left-0" : "right-0"} top-full z-40 mt-1.5 w-[min(calc(100vw-1.5rem),300px)] translate-y-1 rounded-[12px] border border-line bg-white p-3 text-left text-[10.5px] leading-relaxed text-[var(--sb-muted)] opacity-0 shadow-[var(--sb-shadow-lg)] transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100`}
       >
         {children}
       </span>
