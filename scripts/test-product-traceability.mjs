@@ -53,6 +53,7 @@ const migrations = {
   "0015": "db/migrations/0015_business_catalog_inventory.sql",
   "0060": "db/migrations/0060_product_story_traceability.sql",
   "0061": "db/migrations/0061_business_product_images.sql",
+  "0062": "db/migrations/0062_business_product_lots.sql",
 };
 
 async function makeDatabase() {
@@ -82,7 +83,7 @@ async function makeDatabase() {
     CREATE ROLE v9_app;
     GRANT USAGE ON SCHEMA v9 TO v9_app;
   `);
-  for (const key of ["0015", "0060", "0061"]) {
+  for (const key of ["0015", "0060", "0061", "0062"]) {
     await db.exec(readFileSync(`${root}${migrations[key]}`, "utf8"));
   }
   await db.exec(`
