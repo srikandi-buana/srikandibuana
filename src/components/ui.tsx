@@ -247,7 +247,7 @@ export function Notice({
   children: ReactNode;
 }) {
   return (
-    <div className={`rounded-sb-sm border px-3.5 py-3 text-[13px] ${TONE_STYLES[tone]}`}>
+    <div className={`rounded-sb-sm border px-3.5 py-3 text-[13px] break-words ${TONE_STYLES[tone]}`}>
       {title ? <div className="mb-0.5 font-semibold">{title}</div> : null}
       <div className="opacity-95">{children}</div>
     </div>

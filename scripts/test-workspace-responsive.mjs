@@ -28,7 +28,7 @@ if (process.platform === 'linux') {
 const mock = {
   'next/link': `import React from 'react'; export default function Link({children, ...props}) { return React.createElement('a', props, children); }`,
   'next/navigation': `export const usePathname = () => '/app/cepat';`,
-  '@/app/actions/auth': `export async function logout() {}`,
+  '@/app/actions/auth': `export async function logout() {} export async function switchIdentityContext() {}`,
   '@/components/search-dialog': `import React from 'react'; export function SearchProvider({children}) { return children; } export function SearchButton() { return React.createElement('button', {'aria-label':'Cari',className:'inline-flex h-9 w-9 shrink-0 items-center justify-center'}, '⌕'); }`,
 };
 const bundle = await build({

@@ -144,11 +144,11 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className="relative z-10 w-full rounded-sb border border-line bg-white shadow-[var(--sb-shadow-lg)]"
+        className="relative z-10 w-full break-words rounded-sb border border-line bg-white shadow-[var(--sb-shadow-lg)]"
         style={{ maxWidth: width }}
       >
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3.5">
-          <div>
+          <div className="min-w-0">
             <h2 id={titleId} className="font-display text-[16px] font-semibold text-ink">
               {title}
             </h2>

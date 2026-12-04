@@ -100,7 +100,7 @@ try {
   await page.getByLabel('Ekspor dari tanggal',{exact:true}).fill('2026-11-01');
   await page.getByLabel('Ekspor sampai tanggal',{exact:true}).fill('2026-11-29');
   const startingUrl=page.url();
-  for(const [mode,message] of [['422',/500 catatan/],['503',/belum tersedia/],['403',/tidak diizinkan/],['network',/jaringan/],['html',/bukan CSV/],['redirect',/Sesi atau kewenangan/],['empty',/tidak berisi header/],['oversized',/melampaui batas aman/]]){
+  for(const [mode,message] of [['422',/500 catatan/],['503',/belum tersedia/],['403',/tidak diizinkan/],['network',/jaringan/],['html',/bukan CSV/],['redirect',/Sesi Anda sudah berakhir/],['empty',/tidak berisi header/],['oversized',/melampaui batas aman/]]){
    exportMode=mode;await page.getByRole('button',{name:'Unduh CSV',exact:true}).click();await page.getByRole('alert').waitFor();
    assert.match(await page.getByRole('alert').innerText(),message);
    assert.ok(!(await page.locator('body').innerText()).includes('fixture-private-provider-error'));
@@ -126,7 +126,7 @@ try {
   await page.goto(`http://127.0.0.1:${server.address().port}/studio/rilis?unavailable=1`);await page.getByRole('alert').waitFor();
   assert.match(await page.getByRole('alert').innerText(),/bukan riwayat kosong/);
   assert.equal(await page.getByRole('button',{name:'Unduh CSV'}).isDisabled(),true);
-  await page.goto(`http://127.0.0.1:${server.address().port}/studio/rilis?empty=1`);await page.getByText('Belum ada catatan konfigurasi',{exact:false}).waitFor();assert.equal(await page.getByRole('alert').count(),0);
+  await page.goto(`http://127.0.0.1:${server.address().port}/studio/rilis?empty=1`);await page.getByText('Belum ada catatan yang cocok',{exact:false}).waitFor();assert.equal(await page.getByRole('alert').count(),0);
   await page.goto(`http://127.0.0.1:${server.address().port}/studio/rilis?cursor=bad`);await page.getByRole('alert').waitFor();assert.equal(await page.getByRole('link',{name:'Catatan lebih lama'}).count(),0);
   assert.deepEqual(errors,[]);
 

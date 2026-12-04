@@ -51,15 +51,15 @@ try {
    await page.setViewportSize({width,height:1000});await page.goto(`http://127.0.0.1:${server.address().port}/studio/dashboard`);
    const list=page.getByRole('list',{name:'Urutan widget Beranda',exact:true});
    await page.getByRole('heading',{name:'Layout widget Beranda Aplikasi'}).waitFor();
-   assert.equal(await list.getByRole('button',{name:'Naikkan Pilih aplikasi',exact:true}).isDisabled(),true);
+   assert.equal(await list.getByRole('button',{name:'Naikkan Persetujuan',exact:true}).isDisabled(),true);
    await list.getByRole('button',{name:'Naikkan Tugas',exact:true}).click();
    assert.match(await list.getByRole('listitem').first().innerText(),/Tugas/);
    await page.getByLabel('Kolom desktop',{exact:true}).selectOption('1');
    let layout=JSON.parse(await page.locator('[name="layout_json"]').inputValue());assert.equal(layout.order[0],'tasks');assert.equal(layout.columns,1);
-   await page.getByRole('button',{name:'Atur layout bawaan'}).click();layout=JSON.parse(await page.locator('[name="layout_json"]').inputValue());assert.equal(layout.order[0],'directory');assert.equal(layout.columns,2);
+   await page.getByRole('button',{name:'Atur layout bawaan'}).click();layout=JSON.parse(await page.locator('[name="layout_json"]').inputValue());assert.equal(layout.order[0],'approvals');assert.equal(layout.columns,2);
    assert.equal(await page.evaluate(()=>window.__launcherSaved),undefined,'Reset never silently saves');
    await page.getByRole('button',{name:'Simpan layout Beranda',exact:true}).click();await page.getByRole('status').waitFor();assert.equal(JSON.parse(await page.evaluate(()=>window.__launcherSaved.layout_json)).columns,2);
-   const keys=await page.locator('[data-launcher-widget]').evaluateAll(nodes=>nodes.map(node=>node.dataset.launcherWidget));assert.deepEqual(keys,['notifications','agenda','tasks','directory'],'Only allowed rendered slots, actual DOM order (not visual CSS order)');
+   const keys=await page.locator('[data-launcher-widget]').evaluateAll(nodes=>nodes.map(node=>node.dataset.launcherWidget));assert.deepEqual(keys,['notifications','directory','agenda','tasks'],'Only allowed rendered slots, actual DOM order (not visual CSS order)');
    const columns=await page.locator('[data-launcher-columns]').evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length);assert.equal(columns,width>=1024?2:1);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width);
    console.log(width+'px: accessible move/reset/save, fixed preview, real DOM order and filtered grid PASS');
