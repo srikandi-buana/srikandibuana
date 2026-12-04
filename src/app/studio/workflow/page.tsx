@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, ClipboardCheck, FileCheck2, ShoppingBag } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, StatCard, ComingSoonBadge,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, ComingSoonBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireRoles } from "@/lib/session";
@@ -143,13 +143,7 @@ export default async function WorkflowStudio() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard label="Menunggu pemeriksaan" value={pendingTotal} note="Jurnal, pendaftaran, dan rencana kerja" tone="warning" icon={<ClipboardCheck size={17} />} />
-        <StatCard label="Jurnal terposting" value={finance ? countLabel(finance.posted_count) : "Tidak diizinkan"} note="Memerlukan finance:read" tone="success" icon={<FileCheck2 size={17} />} />
-        <StatCard label="Pesanan terpenuhi" value={orders ? countLabel(orders.fulfilled_count) : "Tidak diizinkan"} note="Memerlukan field:usaha:read" tone="info" icon={<ShoppingBag size={17} />} />
-      </div>
-
-      <div className="mt-5 grid gap-4 xl:grid-cols-2">
+      <div id="alur-kerja" className="mt-5 grid gap-4 xl:grid-cols-2">
         {finance ? (
           <Card>
             <CardHeader title="Jurnal keuangan" subtitle="Draf → diajukan → disetujui → terposting / ditolak" action={<Badge tone="neutral">Finance</Badge>} />
@@ -259,6 +253,16 @@ export default async function WorkflowStudio() {
           Halaman ini hanya memantau antrean. Keputusan tetap dilakukan di modul sumber dengan pemeriksaan permission, validasi transisi, dan pencatatan audit.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan alur kerja"
+        subtitle="Angka ringkas dengan arah tindak lanjut — tinjau tiap alur pada daftar di atas."
+        items={[
+          { label: "Menunggu pemeriksaan", value: pendingTotal, note: "Jurnal, pendaftaran, dan rencana kerja", href: "#alur-kerja", action: "Periksa antrean pemeriksaan" },
+          { label: "Jurnal terposting", value: finance ? countLabel(finance.posted_count) : "Tidak diizinkan", note: "Memerlukan finance:read", href: "#alur-kerja", action: "Tinjau alur jurnal" },
+          { label: "Pesanan terpenuhi", value: orders ? countLabel(orders.fulfilled_count) : "Tidak diizinkan", note: "Memerlukan field:usaha:read", href: "#alur-kerja", action: "Tinjau alur pesanan" },
+        ]}
+      />
     </div>
   );
 }
