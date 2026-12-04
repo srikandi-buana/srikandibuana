@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Target } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
   Badge,
   Card,
@@ -8,7 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { FIELDS } from "@/config/fields";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -132,15 +132,8 @@ export default async function IndikatorPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Indikator tercatat" value={rows.length} note={programs.size + " program memiliki indikator"} tone="info" icon={<Target size={17} />} />
-        <StatCard label="Target ditetapkan" value={targetsConfigured} note="Target dengan nilai tersimpan" tone="success" />
-        <StatCard label="Realisasi dicatat" value={actualsRecorded} note="Indikator dengan nilai aktual" tone="neutral" />
-        <StatCard label="Target tercapai" value={targetsReached} note="Aktual sama dengan atau di atas target" tone="success" />
-      </div>
-
       {rows.length ? (
-        <div className="mt-5 space-y-4">
+        <div id="daftar-indikator" className="mt-5 space-y-4">
           {Array.from(grouped.entries()).map(([programId, items]) => {
             const program = items[0];
             const field = FIELDS.find((item) => item.slug === program.field_key);
@@ -208,6 +201,17 @@ export default async function IndikatorPage() {
           />
         </Card>
       ) : null}
+
+      <SummaryStrip
+        title="Ringkasan indikator"
+        subtitle="Angka ringkas dengan arah tindak lanjut — target dan realisasi dikelola dari modul Program."
+        items={[
+          { label: "Indikator tercatat", value: rows.length, note: programs.size + " program memiliki indikator", href: "#daftar-indikator", action: "Buka daftar indikator" },
+          { label: "Target ditetapkan", value: targetsConfigured, note: "Target dengan nilai tersimpan", href: "/app/pengurus/program", action: "Kelola target di Program" },
+          { label: "Realisasi dicatat", value: actualsRecorded, note: "Indikator dengan nilai aktual", href: "/app/pengurus/program", action: "Catat realisasi di Program" },
+          { label: "Target tercapai", value: targetsReached, note: "Aktual sama dengan atau di atas target", href: "#daftar-indikator", action: "Tinjau target tercapai" },
+        ]}
+      />
     </div>
   );
 }

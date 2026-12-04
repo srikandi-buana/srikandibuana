@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Building2, Network, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, StatCard,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -100,14 +100,7 @@ export default async function PengaturanOrganisasiPage() {
 
       {organization ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Aplikasi bidang terdaftar" value={fields.length} note="Data organisasi" tone="info" icon={<Network size={17} />} />
-            <StatCard label="Aplikasi aktif" value={enabledFields} note="Diaktifkan pada data organisasi" tone="success" icon={<ShieldCheck size={17} />} />
-            <StatCard label="Aplikasi nonaktif" value={fields.length - enabledFields} note="Belum atau tidak diaktifkan" tone="warning" icon={<Network size={17} />} />
-            <StatCard label="Status organisasi" value={organization.status} note={organization.legal_status} tone={organization.status === "active" ? "success" : "neutral"} icon={<Building2 size={17} />} />
-          </div>
-
-          <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          <div id="identitas-organisasi" className="mt-5 grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader title="Identitas organisasi" subtitle="Dibaca langsung dari data organisasi" />
               <dl className="divide-y divide-line">
@@ -205,6 +198,17 @@ export default async function PengaturanOrganisasiPage() {
               Perubahan nama legal, status hukum, unit, mandat, pengangkatan pengurus, role inti, dan kebijakan keuangan harus mengikuti dokumen serta kewenangan resmi. Halaman ini bersifat baca-saja dan tidak menerbitkan perubahan atau SK.
             </Notice>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan pengaturan organisasi"
+            subtitle="Angka ringkas dengan arah tindak lanjut — halaman ini baca-saja, perubahan resmi lewat dokumen."
+            items={[
+              { label: "Aplikasi bidang terdaftar", value: fields.length, note: "Data organisasi", href: "/app/pengurus/bidang", action: "Buka Lintas Bidang" },
+              { label: "Aplikasi aktif", value: enabledFields, note: "Diaktifkan pada data organisasi", href: "/app/pengurus/bidang", action: "Kelola aplikasi bidang" },
+              { label: "Aplikasi nonaktif", value: fields.length - enabledFields, note: "Belum atau tidak diaktifkan", href: "/app/pengurus/bidang", action: "Tinjau aplikasi nonaktif" },
+              { label: "Status organisasi", value: organization.status, note: organization.legal_status, href: "#identitas-organisasi", action: "Buka identitas organisasi" },
+            ]}
+          />
         </>
       ) : null}
     </div>

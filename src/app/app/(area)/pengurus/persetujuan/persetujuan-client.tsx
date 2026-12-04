@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, X, Clock3, ClipboardCheck, FileText, UsersRound, Wallet } from "lucide-react";
-import { Badge, Card, CardHeader, Notice, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, SummaryStrip } from "@/components/ui";
 import { Btn, SearchBox, SearchProvider, Segmented, useSearch, match } from "@/components/act";
 import { formatDateID, formatIDR } from "@/lib/format";
 import { reviewFinanceJournal } from "@/app/actions/finance";
@@ -168,13 +168,7 @@ function Inner({ data }: { data: ApprovalQueueData }) {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Jurnal menunggu" value={data.errors.includes("finance") ? "—" : data.finance.length} note="Menunggu pemeriksaan Bendahara/pejabat berwenang" tone="info" icon={<Wallet size={16} />} />
-        <StatCard label="Minat anggota" value={!data.canReviewMembership || data.errors.includes("membership") ? "—" : data.memberships.length} note={data.canReviewMembership ? "Menunggu peninjauan Bidang Organisasi" : "Antrean terbatas untuk Bidang Organisasi"} tone="warning" icon={<UsersRound size={16} />} />
-        <StatCard label="Rencana kerja" value={data.errors.includes("workplan") ? "—" : data.workplans.length} note="Menunggu keputusan Pengurus Harian" tone="accent" icon={<FileText size={16} />} />
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div id="antrean-keputusan" className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Segmented<QueueFilter>
           label="Pilih antrean"
           value={filter}
@@ -380,6 +374,16 @@ function Inner({ data }: { data: ApprovalQueueData }) {
           <p className="px-4 py-8 text-center text-[12px] text-muted">Tidak ada antrean keputusan aktif pada modul yang tersedia untuk peran akun ini.</p>
         </Card>
       ) : null}
+
+      <SummaryStrip
+        title="Ringkasan antrean persetujuan"
+        subtitle="Angka ringkas dengan arah tindak lanjut — putuskan dari antrean di atas."
+        items={[
+          { label: "Jurnal menunggu", value: data.errors.includes("finance") ? "—" : data.finance.length, note: "Menunggu pemeriksaan Bendahara/pejabat berwenang", href: "#antrean-keputusan", action: "Periksa jurnal menunggu" },
+          { label: "Minat anggota", value: !data.canReviewMembership || data.errors.includes("membership") ? "—" : data.memberships.length, note: data.canReviewMembership ? "Menunggu peninjauan Bidang Organisasi" : "Antrean terbatas untuk Bidang Organisasi", href: "#antrean-keputusan", action: "Buka antrean minat anggota" },
+          { label: "Rencana kerja", value: data.errors.includes("workplan") ? "—" : data.workplans.length, note: "Menunggu keputusan Pengurus Harian", href: "#antrean-keputusan", action: "Buka antrean rencana kerja" },
+        ]}
+      />
     </div>
   );
 }
