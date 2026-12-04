@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FieldSettingsForm } from "@/components/field-settings-form";
 import { ArrowRight, FileText, Settings2, Users } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, StatCard, StatusBadge, ComingSoonBadge,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, StatusBadge, ComingSoonBadge,
 } from "@/components/ui";
 import type { FieldDef } from "@/config/fields";
 import { formatDateID, formatIDR } from "@/lib/format";
@@ -357,10 +357,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
             </Notice>
           ) : (
             <>
-              <div className="mb-4 grid gap-3 sm:grid-cols-2">
-                <StatCard label="Anggota aktif" value={memberRows.filter((row) => row.status === "active").length} note="Status aktif pada catatan keanggotaan" tone="success" icon={<Users size={16} />} />
-                <StatCard label="Menunggu verifikasi" value={memberRows.filter((row) => row.status === "pending").length} note="Belum dihitung sebagai anggota aktif" tone="warning" icon={<Users size={16} />} />
-              </div>
+              <div id="buku-induk">
               <Card>
                 <CardHeader title="Buku induk anggota" subtitle={memberRows.length + " catatan aktif/menunggu · maksimal 500"} />
                 {memberRows.length ? (
@@ -387,11 +384,20 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
                   </div>
                 )}
               </Card>
+              </div>
               <div className="mt-4">
                 <Notice tone="info" title="Perlindungan data anggota">
                   Daftar ini hanya menampilkan identitas minimum untuk administrasi keanggotaan. Nomor telepon, alamat lengkap, dan data pribadi lain tidak ditampilkan di halaman ini.
                 </Notice>
               </div>
+              <SummaryStrip
+                title="Ringkasan keanggotaan"
+                subtitle="Angka ringkas dengan arah tindak lanjut — data lengkap ada pada buku induk di atas."
+                items={[
+                  { label: "Anggota aktif", value: memberRows.filter((row) => row.status === "active").length, note: "Status aktif pada catatan keanggotaan", href: "#buku-induk", action: "Buka buku induk" },
+                  { label: "Menunggu verifikasi", value: memberRows.filter((row) => row.status === "pending").length, note: "Belum dihitung sebagai anggota aktif", href: "#buku-induk", action: "Verifikasi sekarang" },
+                ]}
+              />
             </>
           )}
         </>
@@ -444,11 +450,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
             <Notice tone="danger" title="Data usulan belum dapat dimuat">Sumber program bidang tidak tersedia. Nilai usulan disembunyikan sampai koneksi pulih.</Notice>
           ) : (
             <>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                <StatCard label="Program dengan nilai usulan" value={budgetRequests.length} note="Program dengan budget_request" tone="info" />
-                <StatCard label="Total nilai usulan tercatat" value={formatIDR(budgetRequests.reduce((sum, row) => sum + Number(row.budget_request), 0))} note="Bukan anggaran disetujui atau saldo dana" tone="warning" />
-                <StatCard label="Anggaran disahkan" value="Belum tersedia" note="Belum ada modul persetujuan alokasi" tone="neutral" />
-              </div>
+              <div id="usulan-program">
               <Card className="mt-4">
                 <CardHeader title="Nilai usulan pada program" subtitle="Nilai permintaan yang dicatat saat program dibuat" />
                 {budgetRequests.length ? (
@@ -472,6 +474,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
                   <div className="p-4"><EmptyState title="Belum ada nilai usulan program" body="Program tanpa nilai usulan tidak ditafsirkan sebagai anggaran nol atau dana yang telah disetujui." /></div>
                 )}
               </Card>
+              </div>
             </>
           )}
           <div className="mt-4">
@@ -479,6 +482,15 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
               Skema alokasi yang disahkan, sumber dana, komitmen belanja, bukti realisasi, dan pemetaan transaksi ke program belum tersedia. Total usulan tidak boleh dipakai sebagai plafon atau sisa anggaran.
             </Notice>
           </div>
+          <SummaryStrip
+            title="Ringkasan usulan anggaran"
+            subtitle="Angka ringkas dengan arah tindak lanjut — rincian per program ada pada daftar di atas."
+            items={[
+              { label: "Program dengan nilai usulan", value: budgetRequests.length, note: "Program dengan budget_request", href: "#usulan-program", action: "Buka daftar usulan" },
+              { label: "Total nilai usulan tercatat", value: formatIDR(budgetRequests.reduce((sum, row) => sum + Number(row.budget_request), 0)), note: "Bukan anggaran disetujui atau saldo dana", href: "#usulan-program", action: "Periksa nilai usulan" },
+              { label: "Anggaran disahkan", value: "Belum tersedia", note: "Belum ada modul persetujuan alokasi", href: "#usulan-program", action: "Lihat keterangan" },
+            ]}
+          />
         </>
       ) : null}
 
@@ -488,16 +500,6 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
             <Notice tone="danger" title="Data laporan belum dapat dimuat">Sumber program dan kegiatan bidang tidak tersedia. Ringkasan tidak diganti dengan data contoh.</Notice>
           ) : reportSummary ? (
             <>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <StatCard label="Rencana kerja" value={reportSummary.workplan_count} note={reportSummary.submitted_workplans + " menunggu · " + reportSummary.approved_workplans + " disetujui/berjalan"} tone="info" />
-                <StatCard label="Program" value={reportSummary.program_count} note={reportSummary.active_programs + " berjalan · " + reportSummary.completed_programs + " selesai"} tone="success" />
-                <StatCard label="Kegiatan" value={reportSummary.activity_count} note={reportSummary.completed_activities + " telah selesai"} tone="accent" />
-                <StatCard label="Tugas terbuka" value={reportSummary.open_tasks} note={reportSummary.overdue_tasks + " melewati tenggat"} tone={reportSummary.overdue_tasks ? "warning" : "neutral"} />
-              </div>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                <StatCard label="Indikator tercatat" value={reportSummary.indicator_count} note={reportSummary.measurable_indicators + " memiliki target dan capaian"} tone="info" />
-                <StatCard label="Indikator mencapai target" value={reportSummary.achieved_indicators} note="Dari indikator yang memiliki target dan capaian" tone="success" />
-              </div>
               <Card className="mt-4">
                 <CardHeader title="Capaian program" subtitle="Rekap indikator dari catatan program yang tersimpan" />
                 {reportPrograms.length ? (
@@ -524,6 +526,18 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
               <div className="mt-4">
                 <Notice tone="info" title="Batas laporan">Ringkasan ini adalah laporan operasional bidang. Nilai keuangan, anggaran disetujui, dan realisasi dana tidak dihitung karena dimensi anggaran/program belum terhubung ke buku besar.</Notice>
               </div>
+              <SummaryStrip
+                title="Ringkasan laporan bidang"
+                subtitle="Angka ringkas dengan arah tindak lanjut — capaian per program ada pada daftar di atas."
+                items={[
+                  { label: "Rencana kerja", value: reportSummary.workplan_count, note: reportSummary.submitted_workplans + " menunggu · " + reportSummary.approved_workplans + " disetujui/berjalan", href: `${field.appHref}/rencana`, action: "Buka rencana kerja" },
+                  { label: "Program", value: reportSummary.program_count, note: reportSummary.active_programs + " berjalan · " + reportSummary.completed_programs + " selesai", href: `${field.appHref}/kegiatan`, action: "Kelola program" },
+                  { label: "Kegiatan", value: reportSummary.activity_count, note: reportSummary.completed_activities + " telah selesai", href: `${field.appHref}/kegiatan`, action: "Lihat kegiatan" },
+                  { label: "Tugas terbuka", value: reportSummary.open_tasks, note: reportSummary.overdue_tasks + " melewati tenggat", href: `${field.appHref}/tugas`, action: "Kerjakan tugas" },
+                  { label: "Indikator tercatat", value: reportSummary.indicator_count, note: reportSummary.measurable_indicators + " memiliki target dan capaian", href: `${field.appHref}/kegiatan`, action: "Periksa indikator" },
+                  { label: "Indikator mencapai target", value: reportSummary.achieved_indicators, note: "Dari indikator yang memiliki target dan capaian", href: `${field.appHref}/kegiatan`, action: "Lihat capaian" },
+                ]}
+              />
             </>
           ) : (
             <Notice tone="warning" title="Ringkasan laporan belum tersedia">Data aplikasi berhasil dibaca, tetapi ringkasan belum dapat dihitung.</Notice>

@@ -7,7 +7,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -152,12 +152,6 @@ export async function FieldTeamSection({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Penugasan aktif" value={activeCount} note="Sudah disetujui" tone="success" />
-        <StatCard label="Menunggu persetujuan" value={proposedCount} note="Belum menjadi penugasan aktif" tone="warning" />
-        <StatCard label="Riwayat selesai" value={formerCount} note="Penugasan yang telah diakhiri" tone="neutral" />
-      </div>
-
       {canWrite ? (
         <Card className="mt-5">
           <CardHeader
@@ -217,6 +211,7 @@ export async function FieldTeamSection({
         </Card>
       ) : null}
 
+      <div id="daftar-penugasan">
       <Card className="mt-5">
         <CardHeader
           title="Daftar penugasan"
@@ -273,6 +268,7 @@ export async function FieldTeamSection({
           </div>
         )}
       </Card>
+      </div>
 
       <div className="mt-5">
         <Notice tone="info" title="Penugasan bukan perubahan peran akun">
@@ -281,6 +277,16 @@ export async function FieldTeamSection({
           penerbitan keputusan organisasi tetap mengikuti proses pengesahan yang terpisah.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan penugasan tim"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola semuanya dari daftar penugasan di atas."
+        items={[
+          { label: "Penugasan aktif", value: activeCount, note: "Sudah disetujui", href: "#daftar-penugasan", action: "Buka daftar penugasan" },
+          { label: "Menunggu persetujuan", value: proposedCount, note: "Belum menjadi penugasan aktif", href: "#daftar-penugasan", action: "Tinjau usulan" },
+          { label: "Riwayat selesai", value: formerCount, note: "Penugasan yang telah diakhiri", href: "#daftar-penugasan", action: "Lihat riwayat" },
+        ]}
+      />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -405,15 +405,6 @@ export async function FieldTrainingSection({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Sesi tercatat" value={summary.session_count} note="Tidak termasuk sesi dibatalkan" tone="info" />
-        <StatCard label="Pendaftaran dibuka" value={summary.registration_open_count} note="Sesi menerima peserta" tone="success" />
-        <StatCard label="Peserta terdaftar" value={summary.participant_count} note="Termasuk daftar tunggu" tone="accent" />
-        <StatCard label="Kehadiran tercatat" value={summary.present_count} note="Akumulasi status hadir" tone="success" />
-        <StatCard label="Sesi selesai" value={summary.completed_count} note="Pelaksanaan selesai" tone="neutral" />
-        <StatCard label="Post-test tercatat" value={summary.post_assessment_count} note="Asesmen yang sudah diinput" tone="warning" />
-      </div>
-
       {canWrite ? (
         <Card className="mt-5">
           <CardHeader title="Buat sesi pelatihan" subtitle="Sesi dapat dikaitkan dengan program bidang. Pendaftaran harus dibuka melalui perubahan status." />
@@ -468,7 +459,7 @@ export async function FieldTrainingSection({
         </Card>
       ) : null}
 
-      <div className="mt-5 grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
+      <div id="daftar-sesi" className="mt-5 grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)]">
         <Card>
           <CardHeader title="Daftar sesi" subtitle={`${sessions.length} sesi · maksimal 200`} />
           {sessions.length ? (
@@ -746,6 +737,19 @@ export async function FieldTrainingSection({
           organisasi dan ketentuan penyelenggara pelatihan.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan pelatihan"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola semuanya dari daftar sesi di atas."
+        items={[
+          { label: "Sesi tercatat", value: summary.session_count, note: "Tidak termasuk sesi dibatalkan", href: "#daftar-sesi", action: "Buka daftar sesi" },
+          { label: "Pendaftaran dibuka", value: summary.registration_open_count, note: "Sesi menerima peserta", href: "#daftar-sesi", action: "Buka pendaftaran" },
+          { label: "Peserta terdaftar", value: summary.participant_count, note: "Termasuk daftar tunggu", href: "#daftar-sesi", action: "Kelola peserta" },
+          { label: "Kehadiran tercatat", value: summary.present_count, note: "Akumulasi status hadir", href: "#daftar-sesi", action: "Catat presensi" },
+          { label: "Sesi selesai", value: summary.completed_count, note: "Pelaksanaan selesai", href: "#daftar-sesi", action: "Lihat sesi selesai" },
+          { label: "Post-test tercatat", value: summary.post_assessment_count, note: "Asesmen yang sudah diinput", href: "#daftar-sesi", action: "Input asesmen" },
+        ]}
+      />
     </div>
   );
 }

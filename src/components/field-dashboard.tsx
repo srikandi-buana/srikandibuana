@@ -6,7 +6,7 @@ import {
   CardHeader,
   EmptyState,
   Notice,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -257,15 +257,6 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
         </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Anggota aktif bidang" value={stats.member_count} note="Keanggotaan terhubung ke unit resmi" tone="success" />
-        <StatCard label="Rencana kerja" value={stats.workplan_count} note="Tidak termasuk yang dibatalkan" tone="info" />
-        <StatCard label="Program" value={stats.program_count} note="Program yang tercatat" tone="accent" />
-        <StatCard label="Kegiatan terjadwal" value={stats.scheduled_activity_count} note="Agenda mendatang" tone="info" />
-        <StatCard label="Tugas terbuka" value={stats.open_task_count} note={`${stats.overdue_task_count} melewati tenggat`} tone="warning" />
-        <StatCard label="Tugas selesai" value={stats.completed_task_count} note="Akumulasi pada bidang ini" tone="success" />
-      </div>
-
       <div className="mt-6 grid gap-4 xl:grid-cols-[1.15fr_1fr]">
         <div className="space-y-4">
           <Card>
@@ -383,6 +374,19 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
           yang ditampilkan sebagai capaian.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan bidang"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kerjakan dari menu bidang di atas."
+        items={[
+          { label: "Anggota aktif bidang", value: stats.member_count, note: "Keanggotaan terhubung ke unit resmi", href: `${field.appHref}/tim`, action: "Kelola tim" },
+          { label: "Rencana kerja", value: stats.workplan_count, note: "Tidak termasuk yang dibatalkan", href: `${field.appHref}/rencana`, action: "Buka rencana kerja" },
+          { label: "Program", value: stats.program_count, note: "Program yang tercatat", href: `${field.appHref}/kegiatan`, action: "Kelola program" },
+          { label: "Kegiatan terjadwal", value: stats.scheduled_activity_count, note: "Agenda mendatang", href: `${field.appHref}/kegiatan`, action: "Lihat agenda" },
+          { label: "Tugas terbuka", value: stats.open_task_count, note: `${stats.overdue_task_count} melewati tenggat`, href: `${field.appHref}/tugas`, action: "Kerjakan tugas" },
+          { label: "Tugas selesai", value: stats.completed_task_count, note: "Akumulasi pada bidang ini", href: `${field.appHref}/tugas`, action: "Lihat riwayat" },
+        ]}
+      />
     </div>
   );
 }
