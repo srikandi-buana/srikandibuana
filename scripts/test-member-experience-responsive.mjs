@@ -31,7 +31,7 @@ const mocks={
  '@/app/actions/member-profile': "export async function updateMemberProfile(){return {ok:true,message:'Profil fixture tersimpan'};}",
  '@/app/actions/account-settings': "export async function changeOwnPassword(){return {ok:false,message:'Batas pengujian keamanan'};}",
  '@/app/actions/member-training': "export async function enrollOwnTrainingSession(){return {ok:false,message:'Fixture'};}",
- '@/app/actions/member-onboarding': "export async function inviteMemberPortal(_prev,form){return form.get('delivery')==='manual'?{ok:true,message:'Undangan fixture',path:'/aktivasi-anggota/'+'0'.repeat(64)}:{ok:true,message:'Undangan fixture diterima SMTP'};} export async function activateMemberPortal(){return {ok:true,message:'Aktivasi fixture selesai'};}",
+ '@/app/actions/member-onboarding': "export async function inviteMemberPortal(_prev,form){return form.get('delivery')==='manual'?{ok:true,message:'Undangan fixture',path:'/aktivasi-anggota/'+'0'.repeat(64)}:{ok:true,message:'Undangan fixture diterima SMTP'};} export async function resendMemberEmailVerification(){return {ok:true,message:'Verifikasi ulang fixture'};} export async function activateMemberPortal(){return {ok:true,message:'Aktivasi fixture selesai'};}",
  '@/app/actions/forms': "export async function submitJoinInterest(){return {ok:true,name:'Pendaftar',ref:'MGB-FIXTURE',message:'Pengajuan fixture tersimpan'};}",
  '@/lib/public-site-settings': "import {DEFAULT_PUBLIC_SITE_SETTINGS} from '@/lib/site-settings-schema'; export async function getPublicSiteSettings(){return DEFAULT_PUBLIC_SITE_SETTINGS;}",
  '@/lib/public-data': "export async function loadPublicData(name,fn,fallback){return {data:await fn(),unavailable:false};}",
@@ -42,12 +42,12 @@ const bundle=await build({stdin:{resolveDir:root,loader:'tsx',contents:`
  import {ProfilClient} from './src/app/app/(area)/anggota/profil/profil-client';
  import {AnggotaHomeClient} from './src/app/app/(area)/anggota/dashboard-client';
  import {JoinForm} from './src/components/join-form';
- import {MemberActivationForm,MemberInvitationForm} from './src/components/member-onboarding-forms';
+ import {MemberActivationForm,MemberPortalInvitePanel} from './src/components/member-onboarding-forms';
  import PublicProfile from './src/app/(public)/profil/page';
  const profile={personId:'test',legalName:'Anggota Pengujian',preferredName:'Anggota Uji',email:'alamat-sangat-panjang-untuk-uji-responsive@example.test',phone:'08123456789',village:'Desa Uji',memberNumber:'SB-TEST-001',membershipStatus:'active',joinedOn:'2026-11-29',role:'Anggota',scope:'Data pribadi',interests:[],lastLoginAt:null};
  const data={profile:{...profile,membershipId:'test'},attendance:null,events:[],trainings:[],tasks:[],errors:[]};
  (async()=>{const mode=new URLSearchParams(location.search).get('mode');
- const view=mode==='public'?await PublicProfile():mode==='portal'?<AnggotaHomeClient data={data} role="Anggota"/>:mode==='join'?<JoinForm/>:mode==='activate'?<MemberActivationForm token={'0'.repeat(64)}/>:mode==='invite'?<MemberInvitationForm membershipId="10000000-0000-4000-8000-000000000001"/>:<ProfilClient profile={profile} loadError={false}/>;
+ const view=mode==='public'?await PublicProfile():mode==='portal'?<AnggotaHomeClient data={data} role="Anggota"/>:mode==='join'?<JoinForm/>:mode==='activate'?<MemberActivationForm token={'0'.repeat(64)}/>:mode==='invite'?<MemberPortalInvitePanel membershipId="10000000-0000-4000-8000-000000000001" email="anggota@example.test" emailVerified={true}/>:<ProfilClient profile={profile} loadError={false}/>;
  createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-6xl p-4">{view}</main>);})();
 `},bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'boundaries',setup(plugin){plugin.onResolve({filter:/^(next\/link|next\/navigation|@\/app\/actions\/(member-profile|account-settings|member-training|member-onboarding|forms)|@\/lib\/(public-site-settings|public-data|db))$/},args=>({path:args.path,namespace:'mock'}));plugin.onLoad({filter:/.*/,namespace:'mock'},args=>({contents:mocks[args.path],loader:'jsx',resolveDir:root}));}}]});
 const css=readdirSync(root+'/.next/static/chunks').filter(file=>file.endsWith('.css')).map(file=>readFileSync(root+'/.next/static/chunks/'+file,'utf8')).join('\n');
@@ -71,13 +71,12 @@ try{
     await page.getByRole('heading',{name:'Srikandi Buana',exact:true}).waitFor();
     assert.equal(await page.getByRole('link',{name:'Tumbuh bersama kami',exact:false}).getAttribute('href'),'/gabung');
    }else if(mode==='join'){
-    await page.getByLabel('Nama lengkap',{exact:false}).fill('Pendaftar Uji');await page.getByLabel('Nomor WhatsApp',{exact:false}).fill('08123456789');await page.getByLabel('Alamat / dusun',{exact:false}).fill('Desa Uji RT 01');await page.locator('input[name="setuju"]').check();
+    await page.getByLabel('Nama lengkap',{exact:false}).fill('Pendaftar Uji');await page.getByLabel('Nomor WhatsApp',{exact:false}).fill('08123456789');await page.getByLabel('Email',{exact:false}).fill('pendaftar@example.test');await page.getByLabel('Alamat / dusun',{exact:false}).fill('Desa Uji RT 01');await page.locator('input[name="setuju"]').check();
     await page.getByRole('button',{name:'Kirim minat bergabung'}).click();await page.getByText('MGB-FIXTURE',{exact:true}).waitFor();
    }else if(mode==='activate'){
     await page.getByLabel('Kata sandi baru',{exact:true}).fill('Kata-Sandi-Uji-2026');await page.getByLabel('Ulangi kata sandi',{exact:true}).fill('Kata-Sandi-Uji-2026');await page.getByRole('button',{name:'Aktifkan akun portal'}).click();await page.getByRole('link',{name:'Masuk ke akun saya'}).waitFor();
    }else if(mode==='invite'){
-    await page.getByLabel('Email anggota',{exact:true}).fill('anggota@example.test');await page.locator('input[name="verified"]').check();await page.getByRole('button',{name:'Kirim email aktivasi 48 jam'}).click();await page.getByRole('status').filter({hasText:'Undangan fixture diterima SMTP'}).waitFor();assert.equal(await page.getByLabel('Link aktivasi',{exact:true}).count(),0);
-    await page.getByLabel('Metode pengiriman',{exact:true}).selectOption('manual');await page.getByLabel('Email anggota',{exact:true}).fill('anggota@example.test');await page.locator('input[name="verified"]').check();await page.locator('input[name="manual_email_verified"]').check();await page.getByRole('button',{name:'Buat / ganti undangan 48 jam'}).click();await page.getByLabel('Link aktivasi',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Kirim email aktivasi 48 jam'}).click();await page.getByRole('status').filter({hasText:'Undangan fixture diterima SMTP'}).waitFor();assert.equal(await page.getByLabel('Link aktivasi',{exact:true}).count(),0);
    }
    const inputs=await page.locator('.sb-input').evaluateAll(nodes=>nodes.filter(node=>node.getBoundingClientRect().width>0).map(node=>({radius:parseFloat(getComputedStyle(node).borderTopLeftRadius),height:node.getBoundingClientRect().height})));
    for(const input of inputs) assert.ok(input.radius>=6 && input.radius<=12 && input.radius<input.height/2,`${mode}: oval input at ${width}: ${JSON.stringify(input)}`);
