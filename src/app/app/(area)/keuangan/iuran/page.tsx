@@ -6,7 +6,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import {
   createFinanceContributionAllocation,
@@ -251,13 +251,6 @@ export default async function IuranPage({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Kontribusi terposting" value={unavailable ? "—" : formatIDR(Number(summary?.contribution_total ?? 0))} note={`${summary?.entry_count ?? 0} jurnal sumber kontribusi`} tone="success" />
-        <StatCard label="Sudah dialokasikan" value={unavailable ? "—" : formatIDR(Number(summary?.allocation_total ?? 0))} note={`${summary?.allocation_count ?? 0} catatan per anggota`} tone="info" />
-        <StatCard label="Belum dialokasikan" value={unavailable ? "—" : formatIDR(Number(summary?.contribution_total ?? 0) - Number(summary?.allocation_total ?? 0))} note="Masih berada di buku besar organisasi" tone="warning" />
-        <StatCard label="Anggota aktif" value={unavailable ? "—" : summary?.active_members ?? 0} note="Keanggotaan berlaku hari ini" tone="neutral" />
-      </div>
-
       {canAllocate ? (
         <Card className="mt-5">
           <CardHeader title="Alokasikan kontribusi ke anggota" subtitle="Pilih jurnal kontribusi yang sudah terposting. Nilai alokasi tidak boleh melebihi sisa nilai pendapatan pada jurnal." />
@@ -305,6 +298,7 @@ export default async function IuranPage({
         </Card>
       ) : null}
 
+      <div id="riwayat-alokasi">
       <Card className="mt-5">
         <CardHeader title="Riwayat alokasi per anggota" subtitle={`${allocations.length} catatan terbaru · maksimal 200`} action={<Badge tone="neutral">Sumber: jurnal terposting</Badge>} />
         {allocations.length ? (
@@ -354,6 +348,7 @@ export default async function IuranPage({
           </div>
         )}
       </Card>
+      </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <Notice tone="warning" title="Iuran wajib belum ditetapkan">
@@ -363,6 +358,17 @@ export default async function IuranPage({
           Alokasi hanya memberi identitas anggota pada bagian dari jurnal kontribusi yang sudah terposting. Alokasi tidak mengubah saldo buku besar, tidak menerima uang, dan tidak menggantikan bukti pembayaran.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan kontribusi"
+        subtitle="Angka ringkas dengan arah tindak lanjut — alokasi dikelola dari riwayat di atas."
+        items={[
+          { label: "Kontribusi terposting", value: unavailable ? "—" : formatIDR(Number(summary?.contribution_total ?? 0)), note: `${summary?.entry_count ?? 0} jurnal sumber kontribusi`, href: "#riwayat-alokasi", action: "Buka riwayat alokasi" },
+          { label: "Sudah dialokasikan", value: unavailable ? "—" : formatIDR(Number(summary?.allocation_total ?? 0)), note: `${summary?.allocation_count ?? 0} catatan per anggota`, href: "#riwayat-alokasi", action: "Periksa alokasi" },
+          { label: "Belum dialokasikan", value: unavailable ? "—" : formatIDR(Number(summary?.contribution_total ?? 0) - Number(summary?.allocation_total ?? 0)), note: "Masih berada di buku besar organisasi", href: "#riwayat-alokasi", action: "Alokasikan sekarang" },
+          { label: "Anggota aktif", value: unavailable ? "—" : summary?.active_members ?? 0, note: "Keanggotaan berlaku hari ini", href: "#riwayat-alokasi", action: "Tinjau per anggota" },
+        ]}
+      />
     </div>
   );
 }

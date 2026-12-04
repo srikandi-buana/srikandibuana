@@ -8,7 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -280,14 +280,7 @@ export default async function LaporanPage({
 
       {dateRangeValid && !unavailable && summary && hasAccounts ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Pendapatan periode" value={formatIDR(revenueTotal)} note="Akun pendapatan · jurnal posted" tone="success" icon={<TrendingUp size={17} />} />
-            <StatCard label="Beban periode" value={formatIDR(expenseTotal)} note="Akun beban · jurnal posted" tone="danger" icon={<TrendingDown size={17} />} />
-            <StatCard label="Surplus / defisit" value={formatIDR(surplus)} note="Pendapatan dikurangi beban" tone="info" icon={<Scale size={17} />} />
-            <StatCard label="Jurnal terposting" value={summary.posted_journal_count} note="Dalam rentang periode" tone="neutral" icon={<FileSpreadsheet size={17} />} />
-          </div>
-
-          <div className="mt-5 grid items-start gap-4 xl:grid-cols-2">
+          <div id="rincian-periode" className="mt-5 grid items-start gap-4 xl:grid-cols-2">
             <Card>
               <CardHeader title="Pendapatan" subtitle={revenues.length + " akun aktif · mutasi dalam periode"} />
               {revenues.length ? (
@@ -375,6 +368,17 @@ export default async function LaporanPage({
               Jurnal & posting <ArrowRight size={13} />
             </Link>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan laporan periode"
+            subtitle="Angka ringkas dengan arah tindak lanjut — rincian per akun ada pada tabel di atas."
+            items={[
+              { label: "Pendapatan periode", value: formatIDR(revenueTotal), note: "Akun pendapatan · jurnal posted", href: "#rincian-periode", action: "Buka rincian pendapatan" },
+              { label: "Beban periode", value: formatIDR(expenseTotal), note: "Akun beban · jurnal posted", href: "#rincian-periode", action: "Buka rincian beban" },
+              { label: "Surplus / defisit", value: formatIDR(surplus), note: "Pendapatan dikurangi beban", href: "/app/keuangan/neraca-saldo", action: "Kontrol neraca saldo" },
+              { label: "Jurnal terposting", value: summary.posted_journal_count, note: "Dalam rentang periode", href: "/app/keuangan/jurnal", action: "Buka jurnal & posting" },
+            ]}
+          />
         </>
       ) : null}
     </div>

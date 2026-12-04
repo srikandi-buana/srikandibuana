@@ -8,7 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
   ComingSoonBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -201,36 +201,7 @@ export default async function KasBankPage({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Saldo rekening aktif"
-          value={unavailable || activeAccounts.length === 0 ? "—" : formatIDR(total)}
-          note={unavailable ? "Sumber data tidak tersedia" : `${activeAccounts.length} rekening aktif · ${movementCount} jurnal terposting`}
-          tone="success"
-          icon={<Wallet size={17} />}
-        />
-        <StatCard
-          label="Kas tunai"
-          value={unavailable || activeCash.length === 0 ? "—" : formatIDR(cashTotal)}
-          note={`${activeCash.length} register aktif`}
-          tone="info"
-          icon={<Wallet size={17} />}
-        />
-        <StatCard
-          label="Bank"
-          value={unavailable || activeBank.length === 0 ? "—" : formatIDR(bankTotal)}
-          note={`${activeBank.length} register aktif`}
-          tone="info"
-          icon={<Landmark size={17} />}
-        />
-        <StatCard
-          label="Dompet digital"
-          value={unavailable || activeWallet.length === 0 ? "—" : formatIDR(activeWallet.reduce((sum, account) => sum + Number(account.balance), 0))}
-          note={`${activeWallet.length} register aktif`}
-          tone="neutral"
-          icon={<Wallet size={17} />}
-        />
-      </div>
+
 
       {canManage ? (
         <Card className="mt-5">
@@ -280,6 +251,7 @@ export default async function KasBankPage({
         </Card>
       ) : null}
 
+      <div id="register-kas">
       <Card className="mt-5">
         <CardHeader
           title="Register kas & bank"
@@ -354,6 +326,7 @@ export default async function KasBankPage({
           Saldo adalah debit dikurangi kredit pada akun buku besar terkait. Register nonaktif dan jurnal yang belum terposting tidak masuk ke ringkasan saldo aktif.
         </div>
       </Card>
+      </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         <Notice tone="info" title="Rekonsiliasi bank belum tersedia">
@@ -368,6 +341,17 @@ export default async function KasBankPage({
         <Link href="/app/keuangan/jurnal" className="sb-btn sb-btn-outline">Buka jurnal <ArrowRight size={13} /></Link>
         <Link href="/app/keuangan/bagan-akun" className="sb-btn sb-btn-outline">Bagan akun <ArrowRight size={13} /></Link>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan kas & bank"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola rekening dari register di atas."
+        items={[
+          { label: "Saldo rekening aktif", value: unavailable || activeAccounts.length === 0 ? "—" : formatIDR(total), note: unavailable ? "Sumber data tidak tersedia" : `${activeAccounts.length} rekening aktif · ${movementCount} jurnal terposting`, href: "#register-kas", action: "Buka register" },
+          { label: "Kas tunai", value: unavailable || activeCash.length === 0 ? "—" : formatIDR(cashTotal), note: `${activeCash.length} register aktif`, href: "#register-kas", action: "Lihat register kas" },
+          { label: "Bank", value: unavailable || activeBank.length === 0 ? "—" : formatIDR(bankTotal), note: `${activeBank.length} register aktif`, href: "#register-kas", action: "Lihat register bank" },
+          { label: "Dompet digital", value: unavailable || activeWallet.length === 0 ? "—" : formatIDR(activeWallet.reduce((sum, account) => sum + Number(account.balance), 0)), note: `${activeWallet.length} register aktif`, href: "#register-kas", action: "Lihat dompet digital" },
+        ]}
+      />
     </div>
   );
 }

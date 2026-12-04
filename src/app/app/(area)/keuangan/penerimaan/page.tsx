@@ -7,7 +7,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
   StatusBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -367,13 +367,6 @@ export default async function PenerimaanPage({
 
       {summary ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Penerimaan terposting" value={rupiah(summary.posted_total)} note="Kas/bank dari jurnal terposting" tone="success" />
-            <StatCard label="Jumlah transaksi" value={summary.transaction_count} note="Semua status · maksimal 100 ditampilkan" tone="info" />
-            <StatCard label="Sudah terposting" value={summary.posted_count} note="Masuk ke buku besar" tone="success" />
-            <StatCard label="Menunggu proses" value={summary.submitted_count + summary.approved_count} note={`${summary.submitted_count} diperiksa · ${summary.approved_count} siap posting`} tone="warning" />
-          </div>
-
           <Card className="mt-4">
             <CardHeader
               title="Kuitansi POS belum dibukukan"
@@ -449,6 +442,7 @@ export default async function PenerimaanPage({
             )}
           </Card>
 
+          <div id="daftar-penerimaan">
           <Card className="mt-4">
             <CardHeader title="Daftar penerimaan" subtitle={`${receipts.length} jurnal terbaru dengan mutasi debit kas/bank`} />
             {receipts.length ? (
@@ -484,6 +478,8 @@ export default async function PenerimaanPage({
             )}
           </Card>
 
+          </div>
+
           <div className="mt-4">
             <Notice tone="info" title="Pemisahan kuitansi dan buku besar">
               Kuitansi POS membuktikan uang diterima dan disimpan di register penerimaan. Kuitansi belum
@@ -491,6 +487,17 @@ export default async function PenerimaanPage({
               telah terposting. Nilai pada ringkasan penerimaan hanya berasal dari jurnal terposting.
             </Notice>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan penerimaan"
+            subtitle="Angka ringkas dengan arah tindak lanjut — proses dari daftar penerimaan di atas."
+            items={[
+              { label: "Penerimaan terposting", value: rupiah(summary.posted_total), note: "Kas/bank dari jurnal terposting", href: "#daftar-penerimaan", action: "Buka daftar penerimaan" },
+              { label: "Jumlah transaksi", value: summary.transaction_count, note: "Semua status · maksimal 100 ditampilkan", href: "#daftar-penerimaan", action: "Telusuri transaksi" },
+              { label: "Sudah terposting", value: summary.posted_count, note: "Masuk ke buku besar", href: "#daftar-penerimaan", action: "Periksa jurnal terposting" },
+              { label: "Menunggu proses", value: summary.submitted_count + summary.approved_count, note: `${summary.submitted_count} diperiksa · ${summary.approved_count} siap posting`, href: "#daftar-penerimaan", action: "Proses sekarang" },
+            ]}
+          />
         </>
       ) : null}
     </div>
