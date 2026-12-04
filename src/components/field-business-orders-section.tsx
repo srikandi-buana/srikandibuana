@@ -20,6 +20,7 @@ import {
   fulfillBusinessOrder,
 } from "@/app/actions/business-orders";
 import { BusinessOrderComposer } from "@/components/business-order-composer";
+import { ModalForm } from "@/components/modal-form";
 
 interface OrderSummary {
   customer_count: number;
@@ -316,46 +317,55 @@ export async function FieldBusinessOrdersSection({
       />
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan pesanan">{notice.text}</Notice></div> : null}
 
-      <div id="buat-pesanan" className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
-        <Card>
-          <CardHeader title="Buat pesanan" subtitle="Harga dan nama barang diambil dari data produk aktif. Pesanan baru disimpan sebagai draf." />
-          {canWrite ? (
-            <BusinessOrderComposer customers={customers} products={products} warehouses={warehouses} />
-          ) : (
-            <div className="px-5 py-8"><EmptyState title="Akses baca-saja" body="Peran Anda dapat melihat pesanan, tetapi tidak dapat membuat atau mengubahnya." /></div>
-          )}
-        </Card>
-
+      <div id="buat-pesanan" className="mt-5">
         {canWrite ? (
+          <div className="flex flex-wrap gap-2">
+            <ModalForm
+              title="Buat pesanan"
+              subtitle="Harga dan nama barang diambil dari data produk aktif. Pesanan baru disimpan sebagai draf."
+              triggerLabel="Buat pesanan"
+              triggerTone="primary"
+              size="lg"
+            >
+              <BusinessOrderComposer customers={customers} products={products} warehouses={warehouses} />
+            </ModalForm>
+            <ModalForm
+              title="Tambah pelanggan"
+              subtitle="Simpan identitas pelanggan agar dapat dipilih pada pesanan berikutnya."
+              triggerLabel="Tambah pelanggan"
+            >
+              <form action={createBusinessCustomer} className="grid gap-3">
+                <div>
+                  <label htmlFor="customer-name" className="mb-1 block text-[11px] font-semibold text-ink2">Nama pelanggan / lembaga</label>
+                  <input id="customer-name" name="customer_name" required minLength={2} maxLength={240} className="sb-input" />
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="customer-type" className="mb-1 block text-[11px] font-semibold text-ink2">Jenis</label>
+                    <select id="customer-type" name="customer_type" className="sb-input">
+                      <option value="individual">Perorangan</option><option value="business">Usaha</option><option value="cooperative">Koperasi</option><option value="government">Pemerintah</option><option value="ngo">NGO / yayasan</option><option value="other">Lainnya</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="customer-contact" className="mb-1 block text-[11px] font-semibold text-ink2">Kontak person</label>
+                    <input id="customer-contact" name="contact_name" maxLength={160} className="sb-input" />
+                  </div>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <div><label htmlFor="customer-phone" className="mb-1 block text-[11px] font-semibold text-ink2">Telepon</label><input id="customer-phone" name="phone" maxLength={60} className="sb-input" /></div>
+                  <div><label htmlFor="customer-email" className="mb-1 block text-[11px] font-semibold text-ink2">Email</label><input id="customer-email" name="email" type="email" maxLength={254} className="sb-input" /></div>
+                </div>
+                <div><label htmlFor="customer-address" className="mb-1 block text-[11px] font-semibold text-ink2">Alamat</label><textarea id="customer-address" name="address" rows={2} maxLength={1000} className="sb-input !h-auto resize-y py-2" /></div>
+                <div><label htmlFor="customer-notes" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><input id="customer-notes" name="notes" maxLength={3000} className="sb-input" /></div>
+                <div className="flex justify-end"><button type="submit" className="sb-btn sb-btn-primary"><UsersRound size={14} /> Simpan pelanggan</button></div>
+              </form>
+            </ModalForm>
+          </div>
+        ) : (
           <Card>
-            <CardHeader title="Tambah pelanggan" subtitle="Simpan identitas pelanggan agar dapat dipilih pada pesanan berikutnya." />
-            <form action={createBusinessCustomer} className="grid gap-3 p-4">
-              <div>
-                <label htmlFor="customer-name" className="mb-1 block text-[11px] font-semibold text-ink2">Nama pelanggan / lembaga</label>
-                <input id="customer-name" name="customer_name" required minLength={2} maxLength={240} className="sb-input" />
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="customer-type" className="mb-1 block text-[11px] font-semibold text-ink2">Jenis</label>
-                  <select id="customer-type" name="customer_type" className="sb-input">
-                    <option value="individual">Perorangan</option><option value="business">Usaha</option><option value="cooperative">Koperasi</option><option value="government">Pemerintah</option><option value="ngo">NGO / yayasan</option><option value="other">Lainnya</option>
-                  </select>
-                </div>
-                <div>
-                  <label htmlFor="customer-contact" className="mb-1 block text-[11px] font-semibold text-ink2">Kontak person</label>
-                  <input id="customer-contact" name="contact_name" maxLength={160} className="sb-input" />
-                </div>
-              </div>
-              <div className="grid gap-2 sm:grid-cols-2">
-                <div><label htmlFor="customer-phone" className="mb-1 block text-[11px] font-semibold text-ink2">Telepon</label><input id="customer-phone" name="phone" maxLength={60} className="sb-input" /></div>
-                <div><label htmlFor="customer-email" className="mb-1 block text-[11px] font-semibold text-ink2">Email</label><input id="customer-email" name="email" type="email" maxLength={254} className="sb-input" /></div>
-              </div>
-              <div><label htmlFor="customer-address" className="mb-1 block text-[11px] font-semibold text-ink2">Alamat</label><textarea id="customer-address" name="address" rows={2} maxLength={1000} className="sb-input !h-auto resize-y py-2" /></div>
-              <div><label htmlFor="customer-notes" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><input id="customer-notes" name="notes" maxLength={3000} className="sb-input" /></div>
-              <div className="flex justify-end"><button type="submit" className="sb-btn sb-btn-primary"><UsersRound size={14} /> Simpan pelanggan</button></div>
-            </form>
+            <div className="px-5 py-8"><EmptyState title="Akses baca-saja" body="Peran Anda dapat melihat pesanan, tetapi tidak dapat membuat atau mengubahnya." /></div>
           </Card>
-        ) : null}
+        )}
       </div>
 
       <div id="register-pesanan" className="scroll-mt-24" />

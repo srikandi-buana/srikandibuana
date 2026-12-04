@@ -158,6 +158,7 @@ export default async function PosPaymentReceiptPage({
         </Notice>
       ) : receipt ? (
         <>
+          <div id="sb-generated-document-print">
           <Card className="overflow-hidden">
             <div className="border-b border-line px-6 py-6 sm:px-8">
               <div className="flex flex-wrap items-start justify-between gap-4">
@@ -239,6 +240,7 @@ export default async function PosPaymentReceiptPage({
               </div>
             </div>
           </Card>
+          </div>
           <p className="no-print mt-3 text-center text-[9.5px] text-muted2">Gunakan fitur cetak browser untuk menyimpan atau mencetak bukti penerimaan ini.</p>
         </>
       ) : null}

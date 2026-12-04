@@ -23,6 +23,7 @@ import {
   updateBusinessWarehouseStatus,
 } from "@/app/actions/business-catalog";
 import { FieldBusinessLotSection } from "@/components/field-business-lot-section";
+import { ModalForm } from "@/components/modal-form";
 
 interface CatalogSummary {
   product_count: number;
@@ -313,14 +314,17 @@ export async function FieldBusinessCatalogSection({
           eyebrow={field.name}
           title="Produk"
           description="Kelola identitas produk, produsen, satuan, harga jual, HPP internal, dan status publikasi. Produk hanya tampil di website setelah disetujui."
-          actions={<Link href="/app/bidang/usaha/persediaan" className="sb-btn sb-btn-outline"><Warehouse size={14} /> Gudang & persediaan</Link>}
-        />
-        {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan produk">{notice.text}</Notice></div> : null}
-
-        {canWrite ? (
-          <Card className="mt-5">
-            <CardHeader title="Tambah produk" subtitle="Produk baru disimpan sebagai draf privat. Publikasi harus melalui persetujuan pengurus." />
-            <form action={createBusinessProduct} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+          actions={(
+            <div className="flex flex-wrap items-center gap-2">
+              {canWrite ? (
+                <ModalForm
+                  title="Tambah produk"
+                  subtitle="Produk baru disimpan sebagai draf privat. Publikasi harus melalui persetujuan pengurus."
+                  triggerLabel="Tambah produk"
+                  triggerIcon={<Plus size={14} />}
+                  triggerTone="primary"
+                >
+                  <form action={createBusinessProduct} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               <div><label htmlFor="new-product-sku" className="mb-1 block text-[11px] font-semibold text-ink2">SKU / kode produk</label><input id="new-product-sku" name="sku" required minLength={2} maxLength={80} className="sb-input" placeholder="Mis. KOPI-250" /></div>
               <div className="sm:col-span-2"><label htmlFor="new-product-name" className="mb-1 block text-[11px] font-semibold text-ink2">Nama produk</label><input id="new-product-name" name="product_name" required minLength={2} maxLength={240} className="sb-input" placeholder="Nama produk yang tercatat" /></div>
               <div><label htmlFor="new-product-slug" className="mb-1 block text-[11px] font-semibold text-ink2">Slug publik (opsional)</label><input id="new-product-slug" name="slug" maxLength={180} className="sb-input" placeholder="Dibuat dari nama jika kosong" /></div>
@@ -337,9 +341,15 @@ export async function FieldBusinessCatalogSection({
               <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-story" className="mb-1 block text-[11px] font-semibold text-ink2">Cerita petani / pengelola (opsional, tampil di halaman publik &amp; QR kemasan)</label><textarea id="new-product-story" name="farmer_story" rows={3} maxLength={4000} className="sb-input !h-auto resize-y py-2" /></div>
               <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-images" className="mb-1 block text-[11px] font-semibold text-ink2">Foto produk (opsional, satu URL per baris — misal /images/produk/…-kemasan.jpg)</label><textarea id="new-product-images" name="image_paths" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2" /></div>
               <div className="flex justify-end sm:col-span-2 xl:col-span-3"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan draf produk</button></div>
-            </form>
-          </Card>
-        ) : null}
+                  </form>
+                </ModalForm>
+              ) : null}
+              <Link href="/app/bidang/usaha/persediaan" className="sb-btn sb-btn-outline"><Warehouse size={14} /> Gudang & persediaan</Link>
+            </div>
+          )}
+        />
+
+        {notice ? <div className="mt-4"><Notice tone={notice.tone} title="Pembaruan produk">{notice.text}</Notice></div> : null}
 
         <div id="register-produk">
         <Card className="mt-5">
@@ -347,53 +357,58 @@ export async function FieldBusinessCatalogSection({
           {products.length ? (
             <div className="divide-y divide-line">
               {products.map((product) => (
-                <article key={product.id} className="px-4 py-4">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[9.5px] text-muted2">{product.reference_no} · {product.sku}</span>
-                        <Badge tone={product.status === "active" ? "success" : product.status === "archived" ? "neutral" : "warning"}>{product.status === "active" ? "Aktif" : product.status === "archived" ? "Arsip" : product.status === "inactive" ? "Nonaktif" : "Draf"}</Badge>
-                        <Badge tone={product.publication_status === "published" ? "success" : "neutral"}>{product.publication_status === "published" ? "Publik" : product.publication_status === "hidden" ? "Disembunyikan" : "Privat"}</Badge>
-                      </div>
-                      <h3 className="mt-1 text-[13px] font-semibold text-ink">{product.product_name}</h3>
-                      <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-muted">
-                        <span>{product.category_label ?? "Tanpa kategori"}</span><span>{product.unit_label}</span><span>{product.producer_label ?? "Produsen belum dicatat"}</span><span>{product.product_kind === "physical" ? "Barang fisik" : "Jasa"}</span>
-                      </div>
-                      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10.5px]">
-                        <span className="font-semibold text-primary-800">Jual {rupiah(product.selling_price)}</span>
-                        {canSeeCost ? <span className="text-muted">HPP {rupiah(product.cost_estimate)}</span> : null}
-                        {product.track_stock ? <span className="text-muted">Stok {numberLabel(product.total_on_hand)} · dicadangkan {numberLabel(product.total_reserved)}</span> : <span className="text-muted">Tanpa pelacakan stok</span>}
-                      </div>
-                      {product.description ? <p className="mt-2 text-[10.5px] leading-relaxed text-muted">{product.description}</p> : null}
-                      {product.publication_status === "published" ? (
-                        <div className="mt-2 flex flex-wrap gap-3">
-                          <Link href={`/produk/${product.slug}`} className="text-[10.5px] font-semibold text-primary-700 underline">Lihat halaman publik</Link>
-                          <Link href={`/produk/${product.slug}/qr`} className="text-[10.5px] font-semibold text-primary-700 underline">Cetak QR kemasan</Link>
-                        </div>
-                      ) : null}
+                <article key={product.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[12.5px] font-semibold text-ink">{product.product_name}</span>
+                      <span className="font-mono text-[9px] text-muted2">{product.reference_no} · {product.sku}</span>
+                      <Badge tone={product.status === "active" ? "success" : product.status === "archived" ? "neutral" : "warning"}>{product.status === "active" ? "Aktif" : product.status === "archived" ? "Arsip" : product.status === "inactive" ? "Nonaktif" : "Draf"}</Badge>
+                      <Badge tone={product.publication_status === "published" ? "success" : "neutral"}>{product.publication_status === "published" ? "Publik" : product.publication_status === "hidden" ? "Disembunyikan" : "Privat"}</Badge>
+                    </div>
+                    <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] text-muted">
+                      <span>{product.category_label ?? "Tanpa kategori"}</span>
+                      <span>{product.unit_label}</span>
+                      <span className="font-semibold text-primary-800">Jual {rupiah(product.selling_price)}</span>
+                      {canSeeCost ? <span>HPP {rupiah(product.cost_estimate)}</span> : null}
+                      {product.track_stock ? <span>Stok {numberLabel(product.total_on_hand)} · dicadangkan {numberLabel(product.total_reserved)}</span> : <span>Tanpa pelacakan stok</span>}
                     </div>
                   </div>
-                  {canWrite && product.status !== "archived" ? (
-                    <div className="mt-3 grid gap-3 border-t border-line pt-3 lg:grid-cols-[minmax(0,1fr)_auto]">
-                      <form action={updateBusinessProduct} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-                        <input type="hidden" name="product_id" value={product.id} />
-                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`category-${product.id}`}>Kategori</label><input id={`category-${product.id}`} name="category_label" defaultValue={product.category_label ?? ""} maxLength={120} className="sb-input !h-8 text-[10px]" /></div>
-                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`unit-${product.id}`}>Satuan</label><input id={`unit-${product.id}`} name="unit_label" required defaultValue={product.unit_label} maxLength={80} className="sb-input !h-8 text-[10px]" /></div>
-                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`price-${product.id}`}>Harga jual</label><input id={`price-${product.id}`} name="selling_price" type="number" required min="0" step="1" defaultValue={product.selling_price} className="sb-input !h-8 text-[10px]" /></div>
-                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`cost-${product.id}`}>HPP / biaya</label><input id={`cost-${product.id}`} name="cost_estimate" type="number" min="0" step="1" defaultValue={product.cost_estimate ?? ""} className="sb-input !h-8 text-[10px]" /></div>
-                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`producer-${product.id}`}>Produsen</label><input id={`producer-${product.id}`} name="producer_label" defaultValue={product.producer_label ?? ""} maxLength={160} className="sb-input !h-8 text-[10px]" /></div>
-                        <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`desc-${product.id}`}>Deskripsi</label><input id={`desc-${product.id}`} name="description" defaultValue={product.description ?? ""} maxLength={5000} className="sb-input !h-8 text-[10px]" /></div>
-                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`origin-${product.id}`}>Asal usaha</label><input id={`origin-${product.id}`} name="origin_label" defaultValue={product.origin_label ?? ""} maxLength={160} className="sb-input !h-8 text-[10px]" /></div>
-                        <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`partners-${product.id}`}>Label mitra (koma)</label><input id={`partners-${product.id}`} name="partner_labels" defaultValue={(product.partner_labels ?? []).join(", ")} maxLength={600} className="sb-input !h-8 text-[10px]" /></div>
-                        <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`story-${product.id}`}>Cerita petani</label><input id={`story-${product.id}`} name="farmer_story" defaultValue={product.farmer_story ?? ""} maxLength={4000} className="sb-input !h-8 text-[10px]" /></div>
-                        <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`images-${product.id}`}>Foto produk (dipisah koma)</label><input id={`images-${product.id}`} name="image_paths" defaultValue={product.image_paths ?? ""} maxLength={3000} className="sb-input !h-8 text-[10px]" /></div>
-                        <div className="flex items-end"><button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">Simpan perubahan</button></div>
-                      </form>
-                      <div className="flex flex-wrap items-end gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {product.publication_status === "published" ? (
+                      <>
+                        <Link href={`/produk/${product.slug}`} className="text-[10.5px] font-semibold text-primary-700 underline">Lihat halaman publik</Link>
+                        <Link href={`/app/bidang/usaha/label/produk/${product.slug}`} className="text-[10.5px] font-semibold text-primary-700 underline">Cetak QR kemasan</Link>
+                      </>
+                    ) : null}
+                    {canWrite && product.status !== "archived" ? (
+                      <ModalForm
+                        title={`Sunting ${product.product_name}`}
+                        subtitle="Perubahan disimpan pada data produk yang sama."
+                        triggerLabel="Sunting"
+                        triggerClassName="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]"
+                      >
+                        <form action={updateBusinessProduct} className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                          <input type="hidden" name="product_id" value={product.id} />
+                          <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`category-${product.id}`}>Kategori</label><input id={`category-${product.id}`} name="category_label" defaultValue={product.category_label ?? ""} maxLength={120} className="sb-input" /></div>
+                          <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`unit-${product.id}`}>Satuan</label><input id={`unit-${product.id}`} name="unit_label" required defaultValue={product.unit_label} maxLength={80} className="sb-input" /></div>
+                          <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`price-${product.id}`}>Harga jual</label><input id={`price-${product.id}`} name="selling_price" type="number" required min="0" step="1" defaultValue={product.selling_price} className="sb-input" /></div>
+                          <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`cost-${product.id}`}>HPP / biaya</label><input id={`cost-${product.id}`} name="cost_estimate" type="number" min="0" step="1" defaultValue={product.cost_estimate ?? ""} className="sb-input" /></div>
+                          <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`producer-${product.id}`}>Produsen</label><input id={`producer-${product.id}`} name="producer_label" defaultValue={product.producer_label ?? ""} maxLength={160} className="sb-input" /></div>
+                          <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`desc-${product.id}`}>Deskripsi</label><input id={`desc-${product.id}`} name="description" defaultValue={product.description ?? ""} maxLength={5000} className="sb-input" /></div>
+                          <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`origin-${product.id}`}>Asal usaha</label><input id={`origin-${product.id}`} name="origin_label" defaultValue={product.origin_label ?? ""} maxLength={160} className="sb-input" /></div>
+                          <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`partners-${product.id}`}>Label mitra (koma)</label><input id={`partners-${product.id}`} name="partner_labels" defaultValue={(product.partner_labels ?? []).join(", ")} maxLength={600} className="sb-input" /></div>
+                          <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`story-${product.id}`}>Cerita petani</label><input id={`story-${product.id}`} name="farmer_story" defaultValue={product.farmer_story ?? ""} maxLength={4000} className="sb-input" /></div>
+                          <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`images-${product.id}`}>Foto produk (dipisah koma)</label><input id={`images-${product.id}`} name="image_paths" defaultValue={product.image_paths ?? ""} maxLength={3000} className="sb-input" /></div>
+                          <div className="flex items-end"><button type="submit" className="sb-btn sb-btn-primary">Simpan perubahan</button></div>
+                        </form>
+                      </ModalForm>
+                    ) : null}
+                    {canWrite && product.status !== "archived" ? (
+                      <>
                         {product.status === "draft" ? (
                           <form action={updateBusinessProductStatus}>
                             <input type="hidden" name="product_id" value={product.id} /><input type="hidden" name="status" value="active" />
-                            <button type="submit" className="sb-btn sb-btn-primary !h-8 !px-3 text-[9.5px]">Aktifkan</button>
+                            <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">Aktifkan</button>
                           </form>
                         ) : product.status === "active" ? (
                           <form action={updateBusinessProductPublication}>
@@ -416,9 +431,9 @@ export async function FieldBusinessCatalogSection({
                           <input type="hidden" name="product_id" value={product.id} />
                           <button type="submit" disabled={!canApprove} className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px] !text-red-700 hover:!border-red-700">Hapus</button>
                         </form>
-                      </div>
-                    </div>
-                  ) : null}
+                      </>
+                    ) : null}
+                  </div>
                 </article>
               ))}
             </div>
@@ -456,20 +471,18 @@ export async function FieldBusinessCatalogSection({
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan persediaan">{notice.text}</Notice></div> : null}
 
       {canWrite ? (
-        <div className="mt-5 grid gap-4 xl:grid-cols-2">
-          <Card>
-            <CardHeader title="Tambah gudang" subtitle="Buat lokasi penyimpanan sebelum menerima stok." />
-            <form action={createBusinessWarehouse} className="grid gap-3 p-4 sm:grid-cols-2">
+        <div className="mt-5 flex flex-wrap gap-2">
+          <ModalForm title="Tambah gudang" subtitle="Buat lokasi penyimpanan sebelum menerima stok." triggerLabel="Tambah gudang" triggerIcon={<Plus size={14} />} triggerTone="primary">
+            <form action={createBusinessWarehouse} className="grid gap-3 sm:grid-cols-2">
               <div><label htmlFor="warehouse-code" className="mb-1 block text-[11px] font-semibold text-ink2">Kode gudang</label><input id="warehouse-code" name="warehouse_code" required minLength={2} maxLength={60} className="sb-input" placeholder="GDG-UTAMA" /></div>
               <div><label htmlFor="warehouse-name" className="mb-1 block text-[11px] font-semibold text-ink2">Nama gudang</label><input id="warehouse-name" name="warehouse_name" required minLength={2} maxLength={180} className="sb-input" /></div>
               <div><label htmlFor="warehouse-location" className="mb-1 block text-[11px] font-semibold text-ink2">Lokasi</label><input id="warehouse-location" name="location_note" maxLength={1000} className="sb-input" /></div>
               <div><label htmlFor="warehouse-responsible" className="mb-1 block text-[11px] font-semibold text-ink2">Penanggung jawab</label><input id="warehouse-responsible" name="responsible_label" maxLength={160} className="sb-input" /></div>
               <div className="flex justify-end sm:col-span-2"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan gudang</button></div>
             </form>
-          </Card>
-          <Card>
-            <CardHeader title="Catat mutasi stok" subtitle="Pilih produk dan gudang aktif. Stok tidak dapat dikurangi di bawah jumlah yang dicadangkan." />
-            <form action={recordBusinessInventoryMovement} className="grid gap-3 p-4 sm:grid-cols-2">
+          </ModalForm>
+          <ModalForm title="Catat mutasi stok" subtitle="Pilih produk dan gudang aktif. Stok tidak dapat dikurangi di bawah jumlah yang dicadangkan." triggerLabel="Catat mutasi stok" triggerIcon={<Boxes size={14} />}>
+            <form action={recordBusinessInventoryMovement} className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2"><label htmlFor="movement-product" className="mb-1 block text-[11px] font-semibold text-ink2">Produk</label><select id="movement-product" name="product_id" required defaultValue="" className="sb-input"><option value="" disabled>Pilih produk</option>{stockProducts.map((product) => <option key={product.id} value={product.id}>{product.sku} · {product.product_name} ({product.unit_label})</option>)}</select></div>
               <div><label htmlFor="movement-warehouse" className="mb-1 block text-[11px] font-semibold text-ink2">Gudang</label><select id="movement-warehouse" name="warehouse_id" required defaultValue="" className="sb-input"><option value="" disabled>Pilih gudang</option>{activeWarehouses.map((warehouse) => <option key={warehouse.id} value={warehouse.id}>{warehouse.warehouse_code} · {warehouse.warehouse_name}</option>)}</select></div>
               <div><label htmlFor="movement-type" className="mb-1 block text-[11px] font-semibold text-ink2">Jenis mutasi</label><select id="movement-type" name="movement_type" className="sb-input"><option value="receipt">Penerimaan</option><option value="adjustment_in">Penyesuaian masuk</option><option value="adjustment_out">Penyesuaian keluar</option><option value="return_in">Retur masuk</option></select></div>
@@ -478,7 +491,7 @@ export async function FieldBusinessCatalogSection({
               <div className="sm:col-span-2"><label htmlFor="movement-note" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><textarea id="movement-note" name="note" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2" /></div>
               <div className="flex justify-end sm:col-span-2"><button type="submit" disabled={!stockProducts.length || !activeWarehouses.length} className="sb-btn sb-btn-primary"><Boxes size={14} /> Catat mutasi stok</button></div>
             </form>
-          </Card>
+          </ModalForm>
         </div>
       ) : null}
 
@@ -563,7 +576,7 @@ export async function FieldBusinessCatalogSection({
 
       <SummaryStrip
         title="Ringkasan persediaan"
-        subtitle="Angka ringkas dengan arah tindak lanjut — mutasi dicatat dari formulir di atas."
+        subtitle="Angka ringkas dengan arah tindak lanjut — mutasi dicatat lewat tombol Catat mutasi stok."
         items={[
           { label: "Gudang aktif", value: summary.warehouse_count, note: "Lokasi yang menerima mutasi", href: "#register-mutasi", action: "Buka riwayat mutasi" },
           { label: "SKU bersaldo", value: summary.sku_with_stock_count, note: "Produk dengan stok di atas nol", href: "#register-mutasi", action: "Periksa saldo SKU" },

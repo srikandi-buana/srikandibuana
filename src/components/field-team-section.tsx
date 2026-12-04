@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ModalForm } from "@/components/modal-form";
 import { CalendarDays, ShieldCheck, UserCheck, UsersRound } from "lucide-react";
 import {
   Badge,
@@ -159,7 +160,8 @@ export async function FieldTeamSection({
             subtitle="Hanya anggota aktif pada unit resmi bidang ini yang dapat diusulkan."
           />
           {members.length ? (
-            <form action={proposeFieldTeamAssignment} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
+            <ModalForm title="Ajukan penugasan pengurus/anggota" triggerLabel="Ajukan penugasan" triggerTone="primary">
+              <form action={proposeFieldTeamAssignment} className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-3">
               <input type="hidden" name="field_key" value={field.slug} />
               <div className="sm:col-span-2 xl:col-span-3">
                 <label htmlFor="team-membership" className="mb-1 block text-[11.5px] font-semibold text-ink2">Anggota</label>
@@ -199,7 +201,8 @@ export async function FieldTeamSection({
               <div className="flex items-end justify-end sm:col-span-2 xl:col-span-3">
                 <button type="submit" className="sb-btn sb-btn-primary"><UserCheck size={14} /> Ajukan penugasan</button>
               </div>
-            </form>
+              </form>
+            </ModalForm>
           ) : (
             <div className="p-4">
               <Notice tone="warning" title="Belum ada anggota aktif yang dapat diusulkan">

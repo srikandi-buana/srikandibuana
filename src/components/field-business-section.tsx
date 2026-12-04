@@ -1,4 +1,5 @@
 import { Handshake, Milestone, Plus, Target } from "lucide-react";
+import { ModalForm } from "@/components/modal-form";
 import {
   Badge,
   Card,
@@ -392,9 +393,13 @@ export async function FieldBusinessSection({
         </Card>
 
         {canWrite ? (
-          <Card>
-            <CardHeader title="Catat mitra baru" subtitle="Identitas dan kontak pihak kerja sama" />
-            <form action={createBusinessPartner} className="grid gap-3 p-4">
+          <ModalForm
+            title="Catat mitra baru"
+            subtitle="Identitas dan kontak pihak kerja sama"
+            triggerLabel="Catat mitra baru"
+            triggerTone="primary"
+          >
+            <form action={createBusinessPartner} className="grid gap-3">
               <div>
                 <label htmlFor="partner-name" className="mb-1 block text-[11px] font-semibold text-ink2">Nama lembaga / mitra</label>
                 <input id="partner-name" name="partner_name" required minLength={2} maxLength={240} className="sb-input" />
@@ -427,7 +432,7 @@ export async function FieldBusinessSection({
               </div>
               <div className="flex justify-end"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan mitra</button></div>
             </form>
-          </Card>
+          </ModalForm>
         ) : null}
       </div>
 
@@ -478,9 +483,13 @@ export async function FieldBusinessSection({
         </Card>
 
         {canWrite ? (
-          <Card>
-            <CardHeader title="Catat peluang baru" subtitle="Satu catatan per kesempatan kerja sama" />
-            <form action={createBusinessOpportunity} className="grid gap-3 p-4 sm:grid-cols-2">
+          <ModalForm
+            title="Catat peluang baru"
+            subtitle="Satu catatan per kesempatan kerja sama"
+            triggerLabel="Catat peluang baru"
+            triggerTone="primary"
+          >
+            <form action={createBusinessOpportunity} className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2"><label htmlFor="opp-title" className="mb-1 block text-[11px] font-semibold text-ink2">Nama peluang</label><input id="opp-title" name="title" required minLength={3} maxLength={300} className="sb-input" /></div>
               <div><label htmlFor="opp-type" className="mb-1 block text-[11px] font-semibold text-ink2">Jenis peluang</label><select id="opp-type" name="opportunity_type" className="sb-input"><option value="akses_pasar">Akses pasar</option><option value="pengadaan">Pengadaan</option><option value="hibah">Hibah / dukungan</option><option value="pelatihan">Pelatihan</option><option value="riset">Riset</option><option value="program">Program</option><option value="lainnya">Lainnya</option></select></div>
               <div><label htmlFor="opp-partner" className="mb-1 block text-[11px] font-semibold text-ink2">Mitra terkait</label><select id="opp-partner" name="partner_id" defaultValue="" className="sb-input"><option value="">Belum ditentukan</option>{selectablePartners.map((partner) => <option key={partner.id} value={partner.id}>{partner.partner_name}</option>)}</select></div>
@@ -493,7 +502,7 @@ export async function FieldBusinessSection({
               <div className="sm:col-span-2"><label htmlFor="opp-description" className="mb-1 block text-[11px] font-semibold text-ink2">Keterangan peluang</label><textarea id="opp-description" name="description" rows={2} maxLength={5000} className="sb-input !h-auto resize-y py-2" /></div>
               <div className="flex justify-end sm:col-span-2"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan peluang</button></div>
             </form>
-          </Card>
+          </ModalForm>
         ) : null}
       </div>
 
@@ -533,9 +542,13 @@ export async function FieldBusinessSection({
         </Card>
 
         {canWrite ? (
-          <Card>
-            <CardHeader title="Buat draf perjanjian" subtitle="Pencatatan draf tidak berarti perjanjian sudah disahkan." />
-            <form action={createBusinessAgreement} className="grid gap-3 p-4 sm:grid-cols-2">
+          <ModalForm
+            title="Buat draf perjanjian"
+            subtitle="Pencatatan draf tidak berarti perjanjian sudah disahkan."
+            triggerLabel="Buat draf perjanjian"
+            triggerTone="primary"
+          >
+            <form action={createBusinessAgreement} className="grid gap-3 sm:grid-cols-2">
               <div className="sm:col-span-2"><label htmlFor="agreement-title" className="mb-1 block text-[11px] font-semibold text-ink2">Judul perjanjian</label><input id="agreement-title" name="title" required minLength={3} maxLength={300} className="sb-input" /></div>
               <div><label htmlFor="agreement-partner" className="mb-1 block text-[11px] font-semibold text-ink2">Mitra</label><select id="agreement-partner" name="partner_id" required className="sb-input" defaultValue=""><option value="" disabled>Pilih mitra</option>{selectablePartners.map((partner) => <option key={partner.id} value={partner.id}>{partner.partner_name}</option>)}</select></div>
               <div><label htmlFor="agreement-opportunity" className="mb-1 block text-[11px] font-semibold text-ink2">Peluang terkait (opsional)</label><select id="agreement-opportunity" name="opportunity_id" defaultValue="" className="sb-input"><option value="">Tidak ditautkan</option>{activeOpportunities.filter((opportunity) => opportunity.partner_id).map((opportunity) => <option key={opportunity.id} value={opportunity.id}>{opportunity.title}</option>)}</select></div>
@@ -548,7 +561,7 @@ export async function FieldBusinessSection({
               <div className="sm:col-span-2"><label htmlFor="agreement-notes" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><textarea id="agreement-notes" name="notes" rows={2} maxLength={5000} className="sb-input !h-auto resize-y py-2" /></div>
               <div className="flex justify-end sm:col-span-2"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan draf</button></div>
             </form>
-          </Card>
+          </ModalForm>
         ) : null}
       </div>
 
@@ -585,14 +598,16 @@ export async function FieldBusinessSection({
           <div className="px-5 py-8"><EmptyState title="Belum ada milestone" body="Buat tindak lanjut dari peluang atau perjanjian untuk memantau kemajuan kerja sama." /></div>
         )}
         {canWrite ? (
-          <form action={createBusinessMilestone} className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 xl:grid-cols-4">
+          <ModalForm title="Catat milestone" triggerLabel="Catat milestone" triggerTone="primary">
+            <form action={createBusinessMilestone} className="grid gap-3 border-t border-line p-4 sm:grid-cols-2 xl:grid-cols-4">
             <div><label htmlFor="milestone-partner" className="mb-1 block text-[11px] font-semibold text-ink2">Mitra</label><select id="milestone-partner" name="partner_id" required className="sb-input" defaultValue=""><option value="" disabled>Pilih mitra</option>{selectablePartners.map((partner) => <option key={partner.id} value={partner.id}>{partner.partner_name}</option>)}</select></div>
             <div><label htmlFor="milestone-opportunity" className="mb-1 block text-[11px] font-semibold text-ink2">Peluang</label><select id="milestone-opportunity" name="opportunity_id" className="sb-input" defaultValue=""><option value="">Pilih peluang</option>{activeOpportunities.filter((opportunity) => opportunity.partner_id).map((opportunity) => <option key={opportunity.id} value={opportunity.id}>{opportunity.title}</option>)}</select></div>
             <div><label htmlFor="milestone-agreement" className="mb-1 block text-[11px] font-semibold text-ink2">Atau perjanjian</label><select id="milestone-agreement" name="agreement_id" className="sb-input" defaultValue=""><option value="">Pilih perjanjian</option>{activeAgreements.map((agreement) => <option key={agreement.id} value={agreement.id}>{agreement.title}</option>)}</select></div>
             <div><label htmlFor="milestone-title" className="mb-1 block text-[11px] font-semibold text-ink2">Tindak lanjut</label><input id="milestone-title" name="title" required minLength={3} maxLength={300} className="sb-input" placeholder="Mis. kirim sampel produk" /></div>
             <div><label htmlFor="milestone-date" className="mb-1 block text-[11px] font-semibold text-ink2">Tenggat</label><input id="milestone-date" name="due_date" type="date" className="sb-input" /></div>
             <div className="flex items-end sm:col-span-2 xl:col-span-3"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Tambah milestone</button></div>
-          </form>
+            </form>
+          </ModalForm>
         ) : null}
       </Card>
 
