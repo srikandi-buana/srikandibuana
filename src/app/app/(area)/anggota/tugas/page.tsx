@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import { ClipboardList, AlertTriangle, CalendarClock } from "lucide-react";
 import { requireIdentity } from "@/lib/session";
 import { loadMemberAreaData } from "@/lib/member-area";
 import { MemberTaskAction } from "@/components/member-task-action";
-import { Badge, Card, CardHeader, Notice, PageHeader, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
 import { formatDateID, relativeID } from "@/lib/format";
 import { FIELDS_BY_SLUG } from "@/config/fields";
 
@@ -37,12 +36,7 @@ export default async function TugasAnggotaPage() {
         </Notice>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Tugas terbuka" value={data.errors.includes("tasks") ? "—" : openTasks.length} tone="info" icon={<ClipboardList size={16} />} />
-        <StatCard label="Terlambat" value={data.errors.includes("tasks") ? "—" : overdue.length} tone={overdue.length ? "warning" : "success"} icon={<AlertTriangle size={16} />} />
-        <StatCard label="Selesai" value={data.errors.includes("tasks") ? "—" : data.tasks.filter((task) => task.status === "selesai").length} tone="success" icon={<CalendarClock size={16} />} />
-      </div>
-
+      <div id="daftar-penugasan">
       <Card className="mt-4">
         <CardHeader title="Daftar penugasan" subtitle="Perubahan status tercatat dalam riwayat" action={<Badge tone="neutral">{data.errors.includes("tasks") ? "Data tidak tersedia" : `${data.tasks.length} tugas`}</Badge>} />
         {data.tasks.length ? (
@@ -75,6 +69,17 @@ export default async function TugasAnggotaPage() {
           </div>
         )}
       </Card>
+      </div>
+
+      <SummaryStrip
+        title="Ringkasan tugas anggota"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kerjakan tugas dari daftar di atas."
+        items={[
+          { label: "Tugas terbuka", value: data.errors.includes("tasks") ? "—" : openTasks.length, note: "Dialokasikan langsung ke akun Anda", href: "#daftar-penugasan", action: "Buka daftar penugasan" },
+          { label: "Terlambat", value: data.errors.includes("tasks") ? "—" : overdue.length, note: "Melewati tenggat yang ditetapkan", href: "#daftar-penugasan", action: "Tinjau tugas terlambat" },
+          { label: "Selesai", value: data.errors.includes("tasks") ? "—" : data.tasks.filter((task) => task.status === "selesai").length, note: "Status selesai tercatat dalam riwayat", href: "#daftar-penugasan", action: "Lihat tugas selesai" },
+        ]}
+      />
     </div>
   );
 }

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { CalendarDays, GraduationCap, MapPin, Clock3, CheckCircle2 } from "lucide-react";
+import { MapPin, Clock3 } from "lucide-react";
 import { requireIdentity } from "@/lib/session";
 import { loadMemberAreaData } from "@/lib/member-area";
 import { MemberTrainingAction } from "@/components/member-training-action";
-import { Badge, Card, CardHeader, Notice, PageHeader, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
 import { formatDateID, relativeID } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Agenda & Kehadiran" };
@@ -47,31 +47,7 @@ export default async function AgendaAnggotaPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard
-          label="Agenda mendatang"
-          value={data.errors.includes("events") ? "—" : data.events.length}
-          note="Kegiatan dan rapat yang dibagikan"
-          tone="info"
-          icon={<CalendarDays size={16} />}
-        />
-        <StatCard
-          label="Pelatihan tersedia"
-          value={data.errors.includes("trainings") ? "—" : data.trainings.filter((item) => item.status === "registration_open").length}
-          note="Sesi yang membuka pendaftaran"
-          tone="accent"
-          icon={<GraduationCap size={16} />}
-        />
-        <StatCard
-          label="Kehadiran tercatat"
-          value={data.errors.includes("attendance") ? "—" : attendanceTotal}
-          note={attendanceRate === null ? "Belum ada presensi pelatihan" : `${attendanceRate}% hadir dari presensi yang ditandai`}
-          tone="success"
-          icon={<CheckCircle2 size={16} />}
-        />
-      </div>
-
-      <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
+      <div id="daftar-agenda" className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
         <Card>
           <CardHeader title="Kegiatan mendatang" subtitle="Kegiatan bidang terbuka dan rapat anggota yang dibagikan" />
           {data.events.length ? (
@@ -170,6 +146,16 @@ export default async function AgendaAnggotaPage() {
           </Card>
         </div>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan agenda anggota"
+        subtitle="Angka ringkas dengan arah tindak lanjut — detail agenda ada pada daftar di atas."
+        items={[
+          { label: "Agenda mendatang", value: data.errors.includes("events") ? "—" : data.events.length, note: "Kegiatan dan rapat yang dibagikan", href: "#daftar-agenda", action: "Buka kegiatan mendatang" },
+          { label: "Pelatihan tersedia", value: data.errors.includes("trainings") ? "—" : data.trainings.filter((item) => item.status === "registration_open").length, note: "Sesi yang membuka pendaftaran", href: "#daftar-agenda", action: "Buka pelatihan mendatang" },
+          { label: "Kehadiran tercatat", value: data.errors.includes("attendance") ? "—" : attendanceTotal, note: attendanceRate === null ? "Belum ada presensi pelatihan" : `${attendanceRate}% hadir dari presensi yang ditandai`, href: "#daftar-agenda", action: "Periksa rekap presensi" },
+        ]}
+      />
     </div>
   );
 }
