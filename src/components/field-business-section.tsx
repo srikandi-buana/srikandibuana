@@ -6,7 +6,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -349,14 +349,7 @@ export async function FieldBusinessSection({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Mitra tercatat" value={summary.partner_count} note={`${summary.active_partner_count} aktif · ${summary.prospect_partner_count} penjajakan`} tone="info" />
-        <StatCard label="Peluang terbuka" value={summary.open_opportunity_count} note={`${summary.won_opportunity_count} berhasil`} tone="success" />
-        <StatCard label="Perjanjian aktif" value={summary.active_agreement_count} note="Status perjanjian yang telah disahkan" tone="neutral" />
-        <StatCard label="Milestone terlambat" value={summary.overdue_milestone_count} note="Perlu tindak lanjut" tone={summary.overdue_milestone_count > 0 ? "warning" : "success"} />
-      </div>
-
-      <div className="mt-5 grid gap-3 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">
+      <div id="daftar-mitra" className="mt-5 grid gap-3 xl:grid-cols-[minmax(0,1.4fr)_minmax(260px,0.6fr)]">
         <Card>
           <CardHeader title="Daftar mitra" subtitle={`${partners.length} mitra · register organisasi`} action={<Badge tone="neutral">CRM</Badge>} />
           {partners.length ? (
@@ -613,6 +606,17 @@ export async function FieldBusinessSection({
           penerimaan hibah. Semua tetap harus dicatat pada modul keuangan dan stok yang berwenang.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan kemitraan"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola semuanya dari daftar mitra di atas."
+        items={[
+          { label: "Mitra tercatat", value: summary.partner_count, note: `${summary.active_partner_count} aktif · ${summary.prospect_partner_count} penjajakan`, href: "#daftar-mitra", action: "Buka daftar mitra" },
+          { label: "Peluang terbuka", value: summary.open_opportunity_count, note: `${summary.won_opportunity_count} berhasil`, href: "#daftar-mitra", action: "Kelola peluang" },
+          { label: "Perjanjian aktif", value: summary.active_agreement_count, note: "Status perjanjian yang telah disahkan", href: "#daftar-mitra", action: "Tinjau perjanjian" },
+          { label: "Milestone terlambat", value: summary.overdue_milestone_count, note: "Perlu tindak lanjut", href: "#daftar-mitra", action: "Tindak lanjuti" },
+        ]}
+      />
     </div>
   );
 }

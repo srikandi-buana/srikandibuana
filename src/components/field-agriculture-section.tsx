@@ -7,7 +7,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -356,14 +356,6 @@ export async function FieldAgricultureSection({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Petak terdata" value={summary.plot_count} note="Tidak termasuk petak arsip" tone="success" />
-        <StatCard label="Luas tercatat" value={`${numberLabel(summary.total_area_ha, 4)} ha`} note="Total luas petak aktif/jeda" tone="info" />
-        <StatCard label="Siklus budidaya aktif" value={summary.active_cycle_count} note="Rencana, tanam, dan pertumbuhan" tone="accent" />
-        <StatCard label="Kunjungan tahun berjalan" value={summary.visit_count_this_year} note="Berdasarkan tanggal kunjungan" tone="warning" />
-        <StatCard label="Hasil panen tahun berjalan" value={`${numberLabel(summary.harvest_weight_this_year, 3)} kg`} note="Akumulasi catatan panen V9" tone="success" />
-      </div>
-
       {canWrite ? (
         <Card className="mt-5">
           <CardHeader title="Registrasi petak / lahan" subtitle="Pemilik dapat ditautkan ke anggota aktif atau dicatat sebagai nama pemilik di lapangan." />
@@ -418,7 +410,7 @@ export async function FieldAgricultureSection({
         </Card>
       ) : null}
 
-      <div className="mt-5">
+      <div id="register-petak" className="mt-5">
         <Card>
           <CardHeader title="Register petak" subtitle={`${plots.length} catatan · maksimal 200 petak terbaru`} />
           {plots.length ? (
@@ -750,6 +742,18 @@ export async function FieldAgricultureSection({
           keuangan.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan pertanian"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola semuanya dari register petak di atas."
+        items={[
+          { label: "Petak terdata", value: summary.plot_count, note: "Tidak termasuk petak arsip", href: "#register-petak", action: "Buka register petak" },
+          { label: "Luas tercatat", value: `${numberLabel(summary.total_area_ha, 4)} ha`, note: "Total luas petak aktif/jeda", href: "#register-petak", action: "Periksa luas lahan" },
+          { label: "Siklus budidaya aktif", value: summary.active_cycle_count, note: "Rencana, tanam, dan pertumbuhan", href: "#register-petak", action: "Kelola siklus" },
+          { label: "Kunjungan tahun berjalan", value: summary.visit_count_this_year, note: "Berdasarkan tanggal kunjungan", href: "#register-petak", action: "Catat kunjungan" },
+          { label: "Hasil panen tahun berjalan", value: `${numberLabel(summary.harvest_weight_this_year, 3)} kg`, note: "Akumulasi catatan panen V9", href: "#register-petak", action: "Catat panen" },
+        ]}
+      />
     </div>
   );
 }
