@@ -193,6 +193,9 @@ export async function deleteBusinessProduct(formData: FormData): Promise<void> {
           AND NOT EXISTS (
             SELECT 1 FROM v9.business_inventory_movements AS movement WHERE movement.product_id = product.id
           )
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.business_product_lots AS lot WHERE lot.product_id = product.id
+          )
         RETURNING id, sku, product_name, status, publication_status
       ),
       audit AS (
@@ -231,6 +234,7 @@ export async function deleteBusinessProduct(formData: FormData): Promise<void> {
         AND (
           EXISTS (SELECT 1 FROM v9.business_product_stock AS stock WHERE stock.product_id = product.id)
           OR EXISTS (SELECT 1 FROM v9.business_inventory_movements AS movement WHERE movement.product_id = product.id)
+          OR EXISTS (SELECT 1 FROM v9.business_product_lots AS lot WHERE lot.product_id = product.id)
         )
     `;
     blocked = (rowsFromResult<{ total: number }>(result)[0]?.total ?? 0) > 0;

@@ -22,6 +22,7 @@ import {
   updateBusinessProductStatus,
   updateBusinessWarehouseStatus,
 } from "@/app/actions/business-catalog";
+import { FieldBusinessLotSection } from "@/components/field-business-lot-section";
 
 interface CatalogSummary {
   product_count: number;
@@ -138,7 +139,7 @@ function resultNotice(result?: string, mode: "katalog" | "persediaan" = "katalog
     "product-not-ready": { tone: "warning", text: "Produk belum aktif atau harga jualnya belum diisi sehingga belum dapat dipublikasikan." },
     "product-stock-or-status-blocked": { tone: "warning", text: "Produk masih memiliki stok atau reservasi. Kosongkan stok terlebih dahulu sebelum mengarsipkannya." },
     "product-deleted": { tone: "success", text: "Produk beserta fotonya berhasil dihapus." },
-    "product-has-history": { tone: "warning", text: "Produk memiliki riwayat stok atau mutasi sehingga tidak dapat dihapus. Arsipkan bila ingin menyembunyikannya." },
+    "product-has-history": { tone: "warning", text: "Produk memiliki riwayat stok, mutasi, atau lot panen sehingga tidak dapat dihapus. Arsipkan bila ingin menyembunyikannya." },
     "duplicate-sku": { tone: "warning", text: "SKU sudah dipakai produk lain." },
     "duplicate-slug": { tone: "warning", text: "Alamat produk sudah dipakai produk lain." },
     "warehouse-created": { tone: "success", text: "Gudang berhasil ditambahkan." },
@@ -438,6 +439,8 @@ export async function FieldBusinessCatalogSection({
             { label: "Kategori", value: summary.category_count, note: "Kategori dengan data produk", href: "#register-produk", action: "Periksa kategori" },
           ]}
         />
+
+        <FieldBusinessLotSection result={result} />
       </div>
     );
   }

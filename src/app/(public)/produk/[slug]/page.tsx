@@ -153,6 +153,23 @@ export default async function ProductDetail({
     LIMIT 10
   `;
   const images = rowsFromResult<ProductImageItem>(galleryResult);
+  const lotsResult = await gallerySql`
+    SELECT lot.lot_code, lot.slug, lot.harvest_date::text AS harvest_date,
+      lot.plot_label, lot.quantity_label
+    FROM v9.business_product_lots AS lot
+    WHERE lot.product_id = ${product.id}
+      AND lot.status = 'active'
+      AND lot.publication_status = 'published'
+    ORDER BY lot.harvest_date DESC NULLS LAST
+    LIMIT 6
+  `;
+  const lots = rowsFromResult<{
+    lot_code: string;
+    slug: string;
+    harvest_date: string | null;
+    plot_label: string | null;
+    quantity_label: string | null;
+  }>(lotsResult);
 
   return (
     <div className="sb-shell py-10">
@@ -246,6 +263,27 @@ export default async function ProductDetail({
               Kode ini menaut ke halaman publik produk; bukan sertifikat ketertelusuran.
             </p>
           </section>
+
+          {lots.length ? (
+            <section aria-label="Riwayat lot panen" className="mt-8 border-t border-line pt-5">
+              <h2 className="font-display text-[18px] font-semibold text-ink">Riwayat lot panen</h2>
+              <ul className="mt-3 space-y-2">
+                {lots.map((lot) => (
+                  <li key={lot.slug} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]">
+                    <Link href={`/lot/${lot.slug}`} className="font-semibold text-primary-700 underline">{lot.lot_code}</Link>
+                    <span className="text-muted">
+                      · panen {lot.harvest_date ? new Date(`${lot.harvest_date}T00:00:00Z`).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "belum dicatat"}
+                      {lot.plot_label ? ` · ${lot.plot_label}` : ""}
+                      {lot.quantity_label ? ` · ${lot.quantity_label}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 text-[11px] leading-relaxed text-muted">
+                Rantai petak → lot → produk dicatat kelompok; bukan sertifikat ketertelusuran.
+              </p>
+            </section>
+          ) : null}
         </div>
       </div>
 
