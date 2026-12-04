@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Bell, ChevronDown, ChevronRight, LogOut, Menu, Plus, Search, X, Check,
   Settings, Mail, FileText, ListChecks, BarChart3, Activity, Target,
@@ -53,6 +53,20 @@ export function AppShell({
   const [launcher, setLauncher] = useState(false);
   const [bell, setBell] = useState(false);
   const [user, setUser] = useState(false);
+  const [footerShown, setFooterShown] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const pane = scrollRef.current;
+    if (!pane) return;
+    const evaluate = () => setFooterShown(pane.scrollHeight - pane.scrollTop - pane.clientHeight < 8);
+    evaluate();
+    pane.addEventListener("scroll", evaluate, { passive: true });
+    window.addEventListener("resize", evaluate);
+    return () => {
+      pane.removeEventListener("scroll", evaluate);
+      window.removeEventListener("resize", evaluate);
+    };
+  }, [pathname]);
   const unread = notices.filter((n) => n.unread).length;
   const app = APPS.find((a) => a.key === activeApp)!;
   const availableApps = APPS.filter((candidate) => canAccessApp(identity, candidate.key));
@@ -156,7 +170,7 @@ export function AppShell({
                 )}
               </button>
               {bell && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-[min(92vw,360px)]">
+                <div className="fixed inset-x-3 top-[76px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,360px)]">
                   <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_28px_60px_-24px_rgba(15,26,43,0.4)] animate-rise">
                     <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
                       <span className="flex items-center gap-2 text-[12px] font-semibold text-ink">
@@ -212,7 +226,7 @@ export function AppShell({
                 <ChevronDown size={12} className="hidden text-white/70 sm:block" />
               </button>
               {user && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-[min(92vw,300px)]">
+                <div className="fixed inset-x-3 top-[76px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,300px)]">
                   <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_28px_60px_-24px_rgba(15,26,43,0.4)] animate-rise">
                     <div className="border-b border-line px-4 py-3">
                       <div className="text-[12.5px] font-semibold text-ink">{identity.name}</div>
@@ -486,18 +500,19 @@ export function AppShell({
         {/* ── MAIN ── one container, shared with the topbar, so the content
                column lines up with the brand mark above it at every width. */}
         <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <div className="sb-main-col min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 sm:py-6">{children}</div>
+          <div ref={scrollRef} className="sb-main-col min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 sm:py-6">{children}</div>
 
-          {/* Workspace footer is pinned outside the scrolling content pane. */}
-          <div className="sb-main-col shrink-0 bg-[#f7f9fc] pb-3 pt-2">
-            <div className="flex flex-col gap-2 rounded-[12px] border border-line bg-white px-4 py-2.5 text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between">
-              <span className="inline-flex items-center gap-1.5">
+          {/* Workspace footer: always below the pane; revealed only when the
+              scroll reaches its end so it never crowds the workspace. */}
+          <div className={`sb-main-col shrink-0 overflow-hidden bg-[#f7f9fc] transition-[max-height,opacity] duration-300 ${footerShown ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown}>
+            <div className="flex flex-col items-center gap-2 rounded-[12px] border border-line bg-white px-4 py-2.5 text-center text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:text-left">
+              <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[#22a34a] shadow-[0_0_0_3px_rgba(34,163,74,0.16)]" />
                 <strong className="font-semibold text-ink">Sesi terverifikasi</strong>
                 <span className="text-muted2">|</span>
                 <span>Akun dan hak akses diperiksa melalui server</span>
               </span>
-              <span className="flex items-center gap-3">
+              <span className="flex flex-col items-center gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <span className="hidden sm:inline">Srikandi Buana © 2026 | Desa Ngadimulyo, Kec. Kedu, Kab. Temanggung</span>
                 <span className="flex items-center gap-0.5 text-muted2">
                   <Link href="/galeri" aria-label="Dokumentasi kegiatan" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[#f4f7f2] hover:text-[#14351f]"><Youtube size={14} /></Link>
