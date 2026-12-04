@@ -55,6 +55,16 @@ assert.match(labelSheet, /bukan sertifikat ketertelusuran/i);
 assert.match(labelSheet, /robots: \{ index: false/);
 assert.match(labelSheet, /publication_status = 'published'/);
 
+// Rancangan label cetak: stiker 88mm, pita merek, netto, garis potong, ilustrasi.
+assert.match(labelSheet, /88mm/);
+assert.match(labelSheet, /50mm/);
+assert.match(labelSheet, /KWT Srikandi Buana/);
+assert.match(labelSheet, /Netto/);
+assert.match(labelSheet, /border-dashed/);
+assert.match(labelSheet, /contoh-label-kemasan\.jpg/);
+assert.match(labelSheet, /bukan foto produk asli/i);
+assert.match(labelSheet, /potong/i);
+
 // Pustaka QR: asal HTTPS tepercaya + fallback resmi.
 assert.match(productQr, /DOCUMENT_VERIFICATION_ORIGIN/);
 assert.match(productQr, /https:\/\/srikandibuana\.vercel\.app/);
