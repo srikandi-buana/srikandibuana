@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Building2, Network, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, Building2, Network, ShieldCheck } from "lucide-react";
 import {
   Avatar,
   Badge,
@@ -9,7 +9,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { FIELDS } from "@/config/fields";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -236,14 +236,7 @@ export default async function StrukturPage() {
         </Card>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Unit organisasi aktif" value={units.length} note="Unit dalam data organisasi" tone="info" icon={<Building2 size={17} />} />
-        <StatCard label="Bidang resmi" value={fieldUnits.length} note="Unit bertipe bidang" tone="info" icon={<Network size={17} />} />
-        <StatCard label="Personel inti tercatat" value={rosterSummary.core_count} note="Jabatan inti yang tercatat tepat" tone="success" icon={<ShieldCheck size={17} />} />
-        <StatCard label="Anggota aktif" value={rosterSummary.active_count} note="Keanggotaan valid per hari ini" tone="neutral" icon={<Users size={17} />} />
-      </div>
-
-      <div className="mt-5 grid items-start gap-4 xl:grid-cols-[1fr_1.15fr]">
+      <div id="susunan-unit" className="mt-5 grid items-start gap-4 xl:grid-cols-[1fr_1.15fr]">
         <Card>
           <CardHeader title="Unit organisasi" subtitle="Sumber: data organisasi" />
           {units.length ? (
@@ -378,6 +371,17 @@ export default async function StrukturPage() {
           yang telah dicatat pada Sekretariat. Sistem tidak menganggap role login sebagai bukti jabatan.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan struktur organisasi"
+        subtitle="Angka ringkas dengan arah tindak lanjut — susunan resmi mengikuti dokumen keputusan."
+        items={[
+          { label: "Unit organisasi aktif", value: units.length, note: "Unit dalam data organisasi", href: "#susunan-unit", action: "Buka unit organisasi" },
+          { label: "Bidang resmi", value: fieldUnits.length, note: "Unit bertipe bidang", href: "#susunan-unit", action: "Tinjau bidang resmi" },
+          { label: "Personel inti tercatat", value: rosterSummary.core_count, note: "Jabatan inti yang tercatat tepat", href: "#susunan-unit", action: "Buka Pengurus inti" },
+          { label: "Anggota aktif", value: rosterSummary.active_count, note: "Keanggotaan valid per hari ini", href: "/app/sekretariat/anggota", action: "Buka Buku Induk" },
+        ]}
+      />
     </div>
   );
 }

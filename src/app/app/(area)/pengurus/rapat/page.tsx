@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, CalendarDays, ClipboardList, MapPin, Users } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import {
   Badge,
   Card,
@@ -8,7 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -153,13 +153,6 @@ export default async function RapatPengurusPage() {
 
       {summary ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Rapat tercatat" value={summary.total_count} note="Tidak termasuk rapat batal" tone="info" icon={<CalendarDays size={17} />} />
-            <StatCard label="Terjadwal" value={summary.scheduled_count} note="Menunggu pelaksanaan" tone="warning" />
-            <StatCard label="Terlaksana" value={summary.completed_count} note={summary.final_minutes_count + " notulen final"} tone="success" icon={<ClipboardList size={17} />} />
-            <StatCard label="Kehadiran tercatat" value={summary.attendance_count} note="Jumlah status hadir pada daftar presensi" tone="neutral" icon={<Users size={17} />} />
-          </div>
-
           <div className="mt-4">
             <Notice tone="info" title="Notulen dan keputusan">
               Halaman ini menampilkan status revisi notulen terakhir serta daftar presensi. Rincian keputusan,
@@ -168,6 +161,7 @@ export default async function RapatPengurusPage() {
             </Notice>
           </div>
 
+          <div id="register-rapat">
           <Card className="mt-5">
             <CardHeader
               title="Register rapat"
@@ -217,12 +211,24 @@ export default async function RapatPengurusPage() {
               </div>
             )}
           </Card>
+          </div>
 
           <div className="mt-4">
             <Link href="/app/sekretariat/notulen" className="sb-btn sb-btn-outline !h-9">
               Buka Notulen & Putusan <ArrowRight size={13} />
             </Link>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan rapat"
+            subtitle="Angka ringkas dengan arah tindak lanjut — rincian rapat ada pada register di atas."
+            items={[
+              { label: "Rapat tercatat", value: summary.total_count, note: "Tidak termasuk rapat batal", href: "#register-rapat", action: "Buka register rapat" },
+              { label: "Terjadwal", value: summary.scheduled_count, note: "Menunggu pelaksanaan", href: "#register-rapat", action: "Tinjau rapat terjadwal" },
+              { label: "Terlaksana", value: summary.completed_count, note: summary.final_minutes_count + " notulen final", href: "/app/sekretariat/notulen", action: "Buka Notulen & Putusan" },
+              { label: "Kehadiran tercatat", value: summary.attendance_count, note: "Jumlah status hadir pada daftar presensi", href: "#register-rapat", action: "Periksa daftar presensi" },
+            ]}
+          />
         </>
       ) : null}
     </div>

@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, CalendarDays, Network, Sprout, Users } from "lucide-react";
+import { ArrowRight, Network } from "lucide-react";
 import { FIELDS } from "@/config/fields";
-import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip } from "@/components/ui";
 import { FieldMark } from "@/components/brand";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -140,13 +140,6 @@ export default async function LintasBidangPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Bidang terdaftar" value={fields.length} note={fields.filter((field) => field.is_enabled).length + " aplikasi aktif"} tone="info" icon={<Network size={17} />} />
-        <StatCard label="Program tercatat" value={programCount} note={activeProgramCount + " berstatus berjalan"} tone="success" icon={<Sprout size={17} />} />
-        <StatCard label="Tugas terbuka" value={openTaskCount} note={workload.reduce((sum, row) => sum + row.overdue_task_count, 0) + " melewati tenggat"} tone="warning" icon={<Users size={17} />} />
-        <StatCard label="Kegiatan tercatat" value={activityCount} note="Seluruh bidang · tidak termasuk batal" tone="neutral" icon={<CalendarDays size={17} />} />
-      </div>
-
       <div className="mt-4">
         <Notice tone="info" title="Anggaran dan serapan tidak dihitung di sini">
           Kolom usulan anggaran pada program belum menjadi anggaran yang disahkan. Sistem belum memiliki
@@ -156,7 +149,7 @@ export default async function LintasBidangPage() {
       </div>
 
       {fields.length ? (
-        <div className="mt-5 grid gap-4 lg:grid-cols-2">
+        <div id="daftar-bidang" className="mt-5 grid gap-4 lg:grid-cols-2">
           {fields.map((field) => {
             const design = FIELDS.find((item) => item.slug === field.field_key);
             const program = programs.find((row) => row.field_key === field.field_key);
@@ -205,6 +198,17 @@ export default async function LintasBidangPage() {
       ) : !unavailable ? (
         <Card className="mt-5 p-4"><EmptyState title="Belum ada bidang terdaftar" body="Bidang akan muncul setelah dicatat pada data organisasi." /></Card>
       ) : null}
+
+      <SummaryStrip
+        title="Ringkasan lintas bidang"
+        subtitle="Angka ringkas dengan arah tindak lanjut — rincian per bidang ada pada daftar di atas."
+        items={[
+          { label: "Bidang terdaftar", value: fields.length, note: fields.filter((field) => field.is_enabled).length + " aplikasi aktif", href: "#daftar-bidang", action: "Buka daftar bidang" },
+          { label: "Program tercatat", value: programCount, note: activeProgramCount + " berstatus berjalan", href: "/app/pengurus/program", action: "Kelola program" },
+          { label: "Tugas terbuka", value: openTaskCount, note: workload.reduce((sum, row) => sum + row.overdue_task_count, 0) + " melewati tenggat", href: "/app/pengurus/tugas", action: "Buka Tugas Pengurus" },
+          { label: "Kegiatan tercatat", value: activityCount, note: "Seluruh bidang · tidak termasuk batal", href: "#daftar-bidang", action: "Tinjau kegiatan per bidang" },
+        ]}
+      />
     </div>
   );
 }

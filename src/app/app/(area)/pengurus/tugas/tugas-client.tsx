@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Plus, UserPlus, CheckCircle2, Circle, Loader2, AlertTriangle, CalendarClock, Database } from "lucide-react";
+import { Plus, UserPlus, CheckCircle2, Circle, Loader2, AlertTriangle, Database } from "lucide-react";
 import { FIELDS } from "@/config/fields";
-import { Badge, Card, CardHeader, Notice, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, SummaryStrip } from "@/components/ui";
 import { Btn, Field, Modal, NoRows, SearchBox, SearchProvider, Select, Segmented, TextInput, useSearch, match } from "@/components/act";
 import { daysUntil, formatDateID } from "@/lib/format";
 import {
@@ -239,14 +239,7 @@ function Inner({
       ) : null}
       {err ? <p className="mb-4 rounded-sb-sm border border-[var(--sb-danger)] bg-[var(--sb-danger-bg)] px-3 py-2 text-[12px] text-[var(--sb-danger)]" role="alert">{err}</p> : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Tugas terbuka" value={open.length} note={`${tasks.length} tugas tersimpan`} tone="info" icon={<Circle size={17} />} />
-        <StatCard label="Terlambat" value={late.length} note={late.length ? "Perlu tindak lanjut" : "Tidak ada yang lewat tenggat"} tone={late.length ? "danger" : "success"} icon={<AlertTriangle size={17} />} />
-        <StatCard label="Urgensi tinggi" value={open.filter((t) => t.priority === "tinggi").length} note="Prioritas tinggi & belum selesai" tone="warning" icon={<CalendarClock size={17} />} />
-        <StatCard label="Selesai" value={completed.length} note="Tugas yang telah ditutup" tone="success" icon={<CheckCircle2 size={17} />} />
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div id="daftar-tugas" className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Segmented<Filter>
           label="Filter tugas"
           value={filter}
@@ -371,6 +364,17 @@ function Inner({
           )}
         </Card>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan tugas pengurus"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola tugas dari daftar di atas."
+        items={[
+          { label: "Tugas terbuka", value: open.length, note: `${tasks.length} tugas tersimpan`, href: "#daftar-tugas", action: "Buka daftar tugas" },
+          { label: "Terlambat", value: late.length, note: late.length ? "Perlu tindak lanjut" : "Tidak ada yang lewat tenggat", href: "#daftar-tugas", action: "Tinjau tugas terlambat" },
+          { label: "Urgensi tinggi", value: open.filter((t) => t.priority === "tinggi").length, note: "Prioritas tinggi & belum selesai", href: "#daftar-tugas", action: "Tinjau prioritas tinggi" },
+          { label: "Selesai", value: completed.length, note: "Tugas yang telah ditutup", href: "#daftar-tugas", action: "Lihat tugas selesai" },
+        ]}
+      />
 
       <Modal
         open={createOpen}
