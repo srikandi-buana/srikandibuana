@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { Info, ShieldCheck, Wallet } from "lucide-react";
-import { PageHeader, Card, CardHeader, EmptyState, Notice, StatCard, Badge } from "@/components/ui";
+import { Info } from "lucide-react";
+import { PageHeader, Card, CardHeader, EmptyState, Notice, SummaryStrip, Badge } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
 import { formatDateID, formatIDR } from "@/lib/format";
@@ -76,23 +76,7 @@ export default async function KontribusiPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <StatCard
-          label="Total kontribusi tercatat"
-          value={unavailable ? "—" : formatIDR(total)}
-          note="Hanya alokasi dari jurnal terposting"
-          tone="success"
-          icon={<Wallet size={17} />}
-        />
-        <StatCard
-          label="Catatan kontribusi"
-          value={unavailable ? "—" : contributions.length}
-          note="Maksimal 200 entri terbaru"
-          tone="info"
-          icon={<ShieldCheck size={17} />}
-        />
-      </div>
-
+      <div id="riwayat-kontribusi">
       <Card className="mt-5">
         <CardHeader title="Riwayat kontribusi" subtitle="Bukan tagihan atau daftar tunggakan iuran" />
         {contributions.length ? (
@@ -130,12 +114,22 @@ export default async function KontribusiPage() {
           </div>
         )}
       </Card>
+      </div>
 
       <div className="mt-4">
         <Notice tone="info" title="Kontribusi tidak sama dengan iuran wajib">
           Sistem belum menetapkan tarif, kewajiban, tunggakan, atau tanggal jatuh tempo. Halaman ini hanya menampilkan alokasi kontribusi yang sudah diverifikasi melalui jurnal organisasi.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan kontribusi anggota"
+        subtitle="Angka ringkas dengan arah tindak lanjut — rincian per catatan ada pada riwayat di atas."
+        items={[
+          { label: "Total kontribusi tercatat", value: unavailable ? "—" : formatIDR(total), note: "Hanya alokasi dari jurnal terposting", href: "#riwayat-kontribusi", action: "Buka riwayat kontribusi" },
+          { label: "Catatan kontribusi", value: unavailable ? "—" : contributions.length, note: "Maksimal 200 entri terbaru", href: "#riwayat-kontribusi", action: "Periksa catatan kontribusi" },
+        ]}
+      />
     </div>
   );
 }
