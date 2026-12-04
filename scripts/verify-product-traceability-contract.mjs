@@ -65,4 +65,29 @@ assert.equal(/Katalog/.test(detail), false);
 assert.equal(/Katalog/.test(labelSheet), false);
 assert.match(admin, /Kelola identitas produk/);
 
-console.log("Verifikasi kontrak ketertelusuran produk: 35 pemeriksaan lulus");
+// Galeri foto + hapus produk: tabel 0061, jejak deleted, penjaga riwayat.
+const imagesMigration = readFileSync(`${root}db/migrations/0061_business_product_images.sql`, "utf8");
+assert.match(imagesMigration, /business_product_images/);
+assert.match(imagesMigration, /ON DELETE CASCADE/);
+assert.match(catalog, /deleteBusinessProduct/);
+assert.match(catalog, /business_product\.deleted/);
+assert.match(catalog, /business_product_images/);
+assert.match(catalog, /business_inventory_movements/);
+assert.match(catalog, /product-deleted/);
+assert.match(admin, /name="image_paths"/);
+assert.match(admin, /deleteBusinessProduct/);
+assert.match(admin, /Hapus/);
+assert.match(admin, /product-deleted/);
+assert.match(detail, /ProductGallery/);
+assert.match(detail, /business_product_images/);
+const listing = readFileSync(`${root}src/app/(public)/produk/page.tsx`, "utf8");
+assert.match(listing, /image_path/);
+assert.match(listing, /business_product_images/);
+const gallery = readFileSync(`${root}src/components/product-gallery.tsx`, "utf8");
+assert.match(gallery, /"use client"/);
+assert.match(gallery, /useState/);
+const seedImages = readFileSync(`${root}db/seeds/0002_sample_product_images.sql`, "utf8");
+assert.match(seedImages, /keripik-pisang-manis-gintung-kemasan\.jpg/);
+assert.match(seedImages, /DATA CONTOH/);
+
+console.log("Verifikasi kontrak ketertelusuran produk: 62 pemeriksaan lulus");

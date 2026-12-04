@@ -7,6 +7,7 @@ import { can, requireIdentity } from "@/lib/session";
 import {
   isValidFarmerStory,
   isValidOriginLabel,
+  parseImagePaths,
   parsePartnerLabels,
 } from "@/lib/business-product-input";
 
@@ -74,6 +75,7 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
   const originLabel = normalize(String(formData.get("origin_label") ?? ""));
   const farmerStory = String(formData.get("farmer_story") ?? "").trim();
   const partners = parsePartnerLabels(String(formData.get("partner_labels") ?? ""));
+  const images = parseImagePaths(String(formData.get("image_paths") ?? ""));
 
   if (
     sku.length < 2 || sku.length > 80 ||
@@ -85,7 +87,7 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
     !Number.isFinite(sellingPrice) || sellingPrice < 0 || sellingPrice > 1_000_000_000_000_000 ||
     (costEstimate !== null && (!Number.isFinite(costEstimate) || costEstimate < 0 || costEstimate > 1_000_000_000_000_000)) ||
     producer.length > 160 || description.length > 5000 ||
-    !isValidOriginLabel(originLabel) || !isValidFarmerStory(farmerStory) || !partners.ok ||
+    !isValidOriginLabel(originLabel) || !isValidFarmerStory(farmerStory) || !partners.ok || !images.ok ||
     (kind === "service" && trackStock)
   ) {
     redirect(catalogPath("invalid"));
@@ -148,6 +150,13 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
       INNER JOIN audit ON true
     `;
     created = rowsFromResult<MutationRow>(result)[0];
+    if (created && images.paths.length) {
+      await sql`
+        INSERT INTO v9.business_product_images (organization_id, field_key, product_id, image_path, position, created_by)
+        SELECT ${identity.organizationId}, 'usaha', ${created.id}, item.path, item.ord - 1, ${identity.userId}
+        FROM unnest(${images.paths}::text[]) WITH ORDINALITY AS item(path, ord)
+      `;
+    }
   } catch (reason) {
     fail("business-product-create", reason);
     const message = reason instanceof Error ? reason.message.toLowerCase() : "";
@@ -159,6 +168,78 @@ export async function createBusinessProduct(formData: FormData): Promise<void> {
   if (!created) redirect(catalogPath("field-unavailable"));
   refreshCatalog();
   redirect(catalogPath("product-created"));
+}
+
+export async function deleteBusinessProduct(formData: FormData): Promise<void> {
+  const identity = await requireIdentity("field:usaha:manage");
+  requireBusinessWrite(identity);
+  if (!can(identity, "organization:team:approve")) redirect("/app");
+
+  const productId = String(formData.get("product_id") ?? "").trim();
+  if (!validUuid(productId)) redirect(catalogPath("invalid"));
+
+  let deleted = false;
+  try {
+    const sql = getV9Sql();
+    const result = await sql`
+      WITH removed AS (
+        DELETE FROM v9.business_products AS product
+        WHERE product.id = ${productId}
+          AND product.organization_id = ${identity.organizationId}
+          AND product.field_key = 'usaha'
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.business_product_stock AS stock WHERE stock.product_id = product.id
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.business_inventory_movements AS movement WHERE movement.product_id = product.id
+          )
+        RETURNING id, sku, product_name, status, publication_status
+      ),
+      audit AS (
+        INSERT INTO v9.audit_events (
+          organization_id, actor_user_id, action, entity_type, entity_id, after_state
+        )
+        SELECT ${identity.organizationId}, ${identity.userId}, 'business_product.deleted',
+          'business_product', id::text,
+          jsonb_build_object('sku', sku, 'product_name', product_name,
+            'status', status, 'publication_status', publication_status,
+            'note', 'dihapus dari form Produk/Persediaan')
+        FROM removed
+        RETURNING id
+      )
+      SELECT removed.id::text AS id FROM removed INNER JOIN audit ON true
+    `;
+    deleted = rowsFromResult<MutationRow>(result).length === 1;
+  } catch (reason) {
+    fail("business-product-delete", reason);
+    redirect(catalogPath("error"));
+  }
+
+  if (deleted) {
+    refreshCatalog();
+    redirect(catalogPath("product-deleted"));
+  }
+
+  let blocked = false;
+  try {
+    const sql = getV9Sql();
+    const result = await sql`
+      SELECT count(*)::int AS total
+      FROM v9.business_products AS product
+      WHERE product.id = ${productId}
+        AND product.organization_id = ${identity.organizationId}
+        AND (
+          EXISTS (SELECT 1 FROM v9.business_product_stock AS stock WHERE stock.product_id = product.id)
+          OR EXISTS (SELECT 1 FROM v9.business_inventory_movements AS movement WHERE movement.product_id = product.id)
+        )
+    `;
+    blocked = (rowsFromResult<{ total: number }>(result)[0]?.total ?? 0) > 0;
+  } catch (reason) {
+    fail("business-product-delete-check", reason);
+    redirect(catalogPath("error"));
+  }
+
+  redirect(catalogPath(blocked ? "product-has-history" : "product-stale"));
 }
 
 export async function updateBusinessProduct(formData: FormData): Promise<void> {
@@ -177,6 +258,7 @@ export async function updateBusinessProduct(formData: FormData): Promise<void> {
   const originLabel = normalize(String(formData.get("origin_label") ?? ""));
   const farmerStory = String(formData.get("farmer_story") ?? "").trim();
   const partners = parsePartnerLabels(String(formData.get("partner_labels") ?? ""));
+  const images = parseImagePaths(String(formData.get("image_paths") ?? ""));
 
   if (
     !validUuid(productId) || category.length > 120 ||
@@ -184,7 +266,7 @@ export async function updateBusinessProduct(formData: FormData): Promise<void> {
     !Number.isFinite(sellingPrice) || sellingPrice < 0 || sellingPrice > 1_000_000_000_000_000 ||
     (costEstimate !== null && (!Number.isFinite(costEstimate) || costEstimate < 0 || costEstimate > 1_000_000_000_000_000)) ||
     producer.length > 160 || description.length > 5000 ||
-    !isValidOriginLabel(originLabel) || !isValidFarmerStory(farmerStory) || !partners.ok
+    !isValidOriginLabel(originLabel) || !isValidFarmerStory(farmerStory) || !partners.ok || !images.ok
   ) {
     redirect(catalogPath("invalid"));
   }
@@ -232,6 +314,16 @@ export async function updateBusinessProduct(formData: FormData): Promise<void> {
       SELECT changed.id::text AS id FROM changed INNER JOIN audit ON true
     `;
     updated = rowsFromResult<MutationRow>(result).length === 1;
+    if (updated) {
+      await sql`DELETE FROM v9.business_product_images WHERE product_id = ${productId} AND organization_id = ${identity.organizationId}`;
+      if (images.paths.length) {
+        await sql`
+          INSERT INTO v9.business_product_images (organization_id, field_key, product_id, image_path, position, created_by)
+          SELECT ${identity.organizationId}, 'usaha', ${productId}, item.path, item.ord - 1, ${identity.userId}
+          FROM unnest(${images.paths}::text[]) WITH ORDINALITY AS item(path, ord)
+        `;
+      }
+    }
   } catch (reason) {
     fail("business-product-update", reason);
     redirect(catalogPath("error"));

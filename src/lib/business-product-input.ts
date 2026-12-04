@@ -33,3 +33,27 @@ export function isValidFarmerStory(value: string): boolean {
 export function partnerLabelsToFormValue(labels: string[] | null | undefined): string {
   return (labels ?? []).join(", ");
 }
+
+export interface ImagePathsResult {
+  ok: boolean;
+  paths: string[];
+}
+
+export function parseImagePaths(raw: string): ImagePathsResult {
+  const lines = raw
+    .split(/[\n,]/)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const paths: string[] = [];
+  for (const line of lines) {
+    if (line.length > 300) return { ok: false, paths: [] };
+    if (!(line.startsWith("/") || line.startsWith("https://"))) return { ok: false, paths: [] };
+    if (!paths.includes(line)) paths.push(line);
+    if (paths.length > 10) return { ok: false, paths: [] };
+  }
+  return { ok: true, paths };
+}
+
+export function imagePathsToFormValue(paths: string[] | null | undefined): string {
+  return (paths ?? []).join("\n");
+}
