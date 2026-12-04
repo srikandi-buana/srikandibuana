@@ -24,6 +24,7 @@ interface PublicProduct {
   selling_price: string;
   producer_label: string | null;
   description: string | null;
+  image_path: string | null;
 }
 
 function priceLabel(value: string): string {
@@ -54,7 +55,9 @@ export default async function ProdukPage({
           product.unit_label,
           product.selling_price::text AS selling_price,
           product.producer_label,
-          product.description
+          product.description,
+          (SELECT img.image_path FROM v9.business_product_images AS img
+           WHERE img.product_id = product.id ORDER BY img.position LIMIT 1) AS image_path
         FROM v9.business_products AS product
         INNER JOIN v9.organizations AS organization
           ON organization.id = product.organization_id
@@ -128,11 +131,16 @@ export default async function ProdukPage({
           {visible.map((product) => (
             <Link key={product.id} href={`/produk/${product.slug}`} className="group">
               <Card className="flex h-full flex-col overflow-hidden transition-shadow group-hover:shadow-md">
-                <div className="flex aspect-[16/9] items-center justify-center border-b border-line bg-paper">
-                  <div className="flex flex-col items-center gap-2 text-primary-800">
-                    <Package size={34} strokeWidth={1.4} />
-                    <span className="text-[10px] font-semibold tracking-[0.14em] uppercase">{product.category_label ?? "Produk anggota"}</span>
-                  </div>
+                <div className="flex aspect-[16/9] items-center justify-center overflow-hidden border-b border-line bg-paper">
+                  {product.image_path ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={product.image_path} alt={`Foto ${product.product_name}`} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex flex-col items-center gap-2 text-primary-800">
+                      <Package size={34} strokeWidth={1.4} />
+                      <span className="text-[10px] font-semibold tracking-[0.14em] uppercase">{product.category_label ?? "Produk anggota"}</span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-1 flex-col p-4">
                   <div className="flex items-center justify-between gap-2">

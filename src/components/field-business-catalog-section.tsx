@@ -14,6 +14,7 @@ import { can, requireIdentity } from "@/lib/session";
 import type { FieldDef } from "@/config/fields";
 import {
   createBusinessProduct,
+  deleteBusinessProduct,
   createBusinessWarehouse,
   recordBusinessInventoryMovement,
   updateBusinessProduct,
@@ -51,6 +52,7 @@ interface ProductRow {
   origin_label: string | null;
   farmer_story: string | null;
   partner_labels: string[] | null;
+  image_paths: string | null;
   status: "draft" | "active" | "inactive" | "archived";
   publication_status: "private" | "published" | "hidden";
   track_stock: boolean;
@@ -135,6 +137,8 @@ function resultNotice(result?: string, mode: "katalog" | "persediaan" = "katalog
     "product-stale": { tone: "warning", text: "Produk sudah berubah atau tidak lagi tersedia." },
     "product-not-ready": { tone: "warning", text: "Produk belum aktif atau harga jualnya belum diisi sehingga belum dapat dipublikasikan." },
     "product-stock-or-status-blocked": { tone: "warning", text: "Produk masih memiliki stok atau reservasi. Kosongkan stok terlebih dahulu sebelum mengarsipkannya." },
+    "product-deleted": { tone: "success", text: "Produk beserta fotonya berhasil dihapus." },
+    "product-has-history": { tone: "warning", text: "Produk memiliki riwayat stok atau mutasi sehingga tidak dapat dihapus. Arsipkan bila ingin menyembunyikannya." },
     "duplicate-sku": { tone: "warning", text: "SKU sudah dipakai produk lain." },
     "duplicate-slug": { tone: "warning", text: "Alamat produk sudah dipakai produk lain." },
     "warehouse-created": { tone: "success", text: "Gudang berhasil ditambahkan." },
@@ -205,6 +209,8 @@ export async function FieldBusinessCatalogSection({
         product.cost_estimate::text AS cost_estimate, product.description,
         product.producer_label, product.origin_label, product.farmer_story,
         product.partner_labels, product.status, product.publication_status, product.track_stock,
+        (SELECT string_agg(img.image_path, ',' ORDER BY img.position)
+         FROM v9.business_product_images AS img WHERE img.product_id = product.id) AS image_paths,
         COALESCE(stock.total_on_hand,0)::text AS total_on_hand,
         COALESCE(stock.total_reserved,0)::text AS total_reserved
       FROM v9.business_products AS product
@@ -328,6 +334,7 @@ export async function FieldBusinessCatalogSection({
               <div><label htmlFor="new-product-origin" className="mb-1 block text-[11px] font-semibold text-ink2">Asal usaha (opsional)</label><input id="new-product-origin" name="origin_label" maxLength={160} placeholder="Dusun Gintung, Kaliwungu Selatan" className="sb-input" /></div>
               <div><label htmlFor="new-product-partners" className="mb-1 block text-[11px] font-semibold text-ink2">Label mitra (opsional, pisahkan dengan koma)</label><input id="new-product-partners" name="partner_labels" maxLength={600} placeholder="Care Peduli, Rainforest Alliance" className="sb-input" /></div>
               <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-story" className="mb-1 block text-[11px] font-semibold text-ink2">Cerita petani / pengelola (opsional, tampil di halaman publik &amp; QR kemasan)</label><textarea id="new-product-story" name="farmer_story" rows={3} maxLength={4000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-images" className="mb-1 block text-[11px] font-semibold text-ink2">Foto produk (opsional, satu URL per baris — misal /images/produk/…-kemasan.jpg)</label><textarea id="new-product-images" name="image_paths" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2" /></div>
               <div className="flex justify-end sm:col-span-2 xl:col-span-3"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan draf produk</button></div>
             </form>
           </Card>
@@ -378,6 +385,7 @@ export async function FieldBusinessCatalogSection({
                         <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`origin-${product.id}`}>Asal usaha</label><input id={`origin-${product.id}`} name="origin_label" defaultValue={product.origin_label ?? ""} maxLength={160} className="sb-input !h-8 text-[10px]" /></div>
                         <div><label className="mb-1 block text-[10px] text-muted" htmlFor={`partners-${product.id}`}>Label mitra (koma)</label><input id={`partners-${product.id}`} name="partner_labels" defaultValue={(product.partner_labels ?? []).join(", ")} maxLength={600} className="sb-input !h-8 text-[10px]" /></div>
                         <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`story-${product.id}`}>Cerita petani</label><input id={`story-${product.id}`} name="farmer_story" defaultValue={product.farmer_story ?? ""} maxLength={4000} className="sb-input !h-8 text-[10px]" /></div>
+                        <div className="sm:col-span-2"><label className="mb-1 block text-[10px] text-muted" htmlFor={`images-${product.id}`}>Foto produk (dipisah koma)</label><input id={`images-${product.id}`} name="image_paths" defaultValue={product.image_paths ?? ""} maxLength={3000} className="sb-input !h-8 text-[10px]" /></div>
                         <div className="flex items-end"><button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">Simpan perubahan</button></div>
                       </form>
                       <div className="flex flex-wrap items-end gap-2">
@@ -402,6 +410,10 @@ export async function FieldBusinessCatalogSection({
                         <form action={updateBusinessProductStatus}>
                           <input type="hidden" name="product_id" value={product.id} /><input type="hidden" name="status" value="archived" />
                           <button type="submit" disabled={!canApprove || Number(product.total_on_hand) > 0 || Number(product.total_reserved) > 0} className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">Arsipkan</button>
+                        </form>
+                        <form action={deleteBusinessProduct}>
+                          <input type="hidden" name="product_id" value={product.id} />
+                          <button type="submit" disabled={!canApprove} className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px] !text-red-700 hover:!border-red-700">Hapus</button>
                         </form>
                       </div>
                     </div>

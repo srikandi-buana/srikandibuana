@@ -8,6 +8,7 @@ import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { loadPublicData } from "@/lib/public-data";
 import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 import { productQrDataUrl } from "@/lib/product-qr";
+import { ProductGallery, type ProductImageItem } from "@/components/product-gallery";
 
 export const dynamic = "force-dynamic";
 
@@ -143,6 +144,15 @@ export default async function ProductDetail({
   );
   const related = relatedResult.data;
   const qrDataUrl = await productQrDataUrl(product.slug);
+  const gallerySql = getV9Sql();
+  const galleryResult = await gallerySql`
+    SELECT id::text AS id, image_path, alt_text, caption
+    FROM v9.business_product_images
+    WHERE product_id = ${product.id}
+    ORDER BY position, created_at
+    LIMIT 10
+  `;
+  const images = rowsFromResult<ProductImageItem>(galleryResult);
 
   return (
     <div className="sb-shell py-10">
@@ -153,14 +163,20 @@ export default async function ProductDetail({
       </nav>
 
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
-        <Card className="flex min-h-[300px] flex-col items-center justify-center bg-paper p-8 text-center">
-          <div className="flex size-20 items-center justify-center rounded-full border border-line bg-white text-primary-800">
-            {product.product_kind === "physical" ? <Package size={34} strokeWidth={1.4} /> : <Store size={32} strokeWidth={1.4} />}
-          </div>
-          <div className="mt-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted2">{product.reference_no}</div>
-          <div className="mt-2 font-display text-[20px] font-semibold text-ink">{product.product_name}</div>
-          <div className="mt-1 text-[11px] text-muted">{product.category_label ?? "Produk anggota"}</div>
-        </Card>
+        {images.length ? (
+          <Card className="h-fit bg-paper p-4">
+            <ProductGallery images={images} productName={product.product_name} />
+          </Card>
+        ) : (
+          <Card className="flex min-h-[300px] flex-col items-center justify-center bg-paper p-8 text-center">
+            <div className="flex size-20 items-center justify-center rounded-full border border-line bg-white text-primary-800">
+              {product.product_kind === "physical" ? <Package size={34} strokeWidth={1.4} /> : <Store size={32} strokeWidth={1.4} />}
+            </div>
+            <div className="mt-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted2">{product.reference_no}</div>
+            <div className="mt-2 font-display text-[20px] font-semibold text-ink">{product.product_name}</div>
+            <div className="mt-1 text-[11px] text-muted">{product.category_label ?? "Produk anggota"}</div>
+          </Card>
+        )}
 
         <div>
           <Badge tone="neutral">{product.category_label ?? "Produk"}</Badge>
