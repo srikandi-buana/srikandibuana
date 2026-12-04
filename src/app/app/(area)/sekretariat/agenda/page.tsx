@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CalendarDays, MapPin, UsersRound } from "lucide-react";
-import { Badge, Card, CardHeader, EmptyState, PageHeader, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, PageHeader, SummaryStrip } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
 import { formatDateFull, relativeID } from "@/lib/format";
@@ -77,11 +77,7 @@ export default async function AgendaPage() {
         actions={<Link href="/app/sekretariat/rapat" className="sb-btn sb-btn-outline">Kelola rapat</Link>}
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Agenda mendatang" value={meetings.length} note="Rapat terjadwal" tone="info" />
-        <StatCard label="Agenda publik" value={totalPublic} note="Diizinkan untuk umum" tone="accent" />
-        <StatCard label="Kehadiran tercatat" value={meetings.reduce((total, meeting) => total + meeting.attendance_count, 0)} note="Jumlah hadir pada agenda" tone="success" />
-      </div>
+
 
       {nextDate ? (
         <div className="mt-4 flex items-center gap-2 rounded-[10px] border border-line bg-paper px-4 py-3 text-[11.5px] text-muted">
@@ -90,7 +86,7 @@ export default async function AgendaPage() {
         </div>
       ) : null}
 
-      <div className="mt-5 space-y-4">
+      <div id="daftar-agenda" className="mt-5 space-y-4">
         {dates.length ? dates.map((date) => {
           const dailyMeetings = byDate.get(date) ?? [];
           return (
@@ -133,6 +129,16 @@ export default async function AgendaPage() {
           </Card>
         )}
       </div>
+
+      <SummaryStrip
+        title="Ringkasan agenda Sekretariat"
+        subtitle="Angka ringkas dengan arah tindak lanjut — rincian agenda ada pada daftar di atas."
+        items={[
+          { label: "Agenda mendatang", value: meetings.length, note: "Rapat terjadwal", href: "#daftar-agenda", action: "Buka daftar agenda" },
+          { label: "Agenda publik", value: totalPublic, note: "Diizinkan untuk umum", href: "#daftar-agenda", action: "Tinjau agenda publik" },
+          { label: "Kehadiran tercatat", value: meetings.reduce((total, meeting) => total + meeting.attendance_count, 0), note: "Jumlah hadir pada agenda", href: "/app/sekretariat/presensi", action: "Buka daftar hadir" },
+        ]}
+      />
     </div>
   );
 }

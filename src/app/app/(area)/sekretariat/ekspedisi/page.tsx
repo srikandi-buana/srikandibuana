@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowDownLeft, ArrowUpRight, CalendarClock } from "lucide-react";
-import { Badge, Card, CardHeader, Notice, PageHeader, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
 import { formatDateID } from "@/lib/format";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -65,13 +65,7 @@ export default async function EkspedisiPage() {
         actions={<Link href="/app/sekretariat/surat" className="sb-btn sb-btn-outline">Buka register surat</Link>}
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Surat keluar" value={keluar.length} note="Agenda ekspedisi" />
-        <StatCard label="Surat masuk" value={masuk.length} note="Perlu disposisi" tone="info" />
-        <StatCard label="Belum selesai" value={perluTindak.length} note="Baru atau diproses" tone={perluTindak.length ? "warning" : "success"} />
-      </div>
-
-      <div className="mt-5 grid gap-4 lg:grid-cols-2">
+      <div id="register-ekspedisi" className="mt-5 grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader title="Agenda ekspedisi — surat keluar" subtitle={`${keluar.length} catatan · diurutkan menurut tanggal`} />
           {keluar.length ? (
@@ -136,6 +130,16 @@ export default async function EkspedisiPage() {
         <CalendarClock size={13} />
         Register dan pemantauan ini memakai sumber surat yang sama. Bukti penyerahan, nomor resi, dan penerimaan belum dicatat pada halaman ini.
       </div>
+
+      <SummaryStrip
+        title="Ringkasan ekspedisi"
+        subtitle="Angka ringkas dengan arah tindak lanjut — proses dari register surat di atas."
+        items={[
+          { label: "Surat keluar", value: keluar.length, note: "Agenda ekspedisi", href: "#register-ekspedisi", action: "Buka agenda ekspedisi" },
+          { label: "Surat masuk", value: masuk.length, note: "Perlu disposisi", href: "#register-ekspedisi", action: "Proses tindak lanjut" },
+          { label: "Belum selesai", value: perluTindak.length, note: "Baru atau diproses", href: "/app/sekretariat/surat", action: "Buka register surat" },
+        ]}
+      />
     </div>
   );
 }

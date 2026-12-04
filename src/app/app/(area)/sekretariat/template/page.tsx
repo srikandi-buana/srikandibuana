@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, FilePlus2, FileText } from "lucide-react";
-import { Badge, Card, CardHeader, Notice, PageHeader, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
 import { requireIdentity } from "@/lib/session";
 import { SECRETARIAT_TEMPLATES } from "@/lib/secretariat-templates";
 
@@ -22,18 +22,13 @@ export default async function TemplatePage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Kerangka tersedia" value={SECRETARIAT_TEMPLATES.length} note="Dapat digunakan untuk membuat draf" />
-        <StatCard label="Surat & keputusan" value={SECRETARIAT_TEMPLATES.filter(template => template.category === "Surat" || template.category === "SK").length} note="Keputusan, undangan, korespondensi, permohonan" tone="info" />
-        <StatCard label="Laporan & notulen" value={2} note="Kegiatan dan rapat" tone="success" />
-      </div>
 
       <div className="mt-5"><Notice tone="info" title="Alur hasil yang jelas">
         1. Isi dokumen dan rencana penerima. 2. Simpan draf ke Register Dokumen. 3. Periksa halaman hasil dan finalkan sesuai kewenangan.
         4. Cetak atau simpan PDF melalui browser. 5. Serahkan salinan secara manual hanya setelah dasar akses dan pengesahan diperiksa.
         Nama penerima tidak otomatis membuat akun, memberikan akses aplikasi, atau mengirim pesan.
       </Notice></div>
-      <div className="mt-5 grid gap-4 md:grid-cols-2">
+      <div id="katalog-template" className="mt-5 grid gap-4 md:grid-cols-2">
         {SECRETARIAT_TEMPLATES.map((template) => (
           <Card key={template.code}>
             <div className="flex items-start justify-between gap-3 border-b border-line px-4 py-3">
@@ -73,6 +68,16 @@ export default async function TemplatePage() {
           dan harus diperiksa sebelum pengesahan. Ketua dapat mengesahkan melalui akunnya; Sekretaris hanya undangan dan surat administratif rutin. QR verifikasi akan tercetak setelah pengesahan revisi internal/terbatas. QR ini bukan tanda tangan elektronik tersertifikasi.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan kerangka dokumen"
+        subtitle="Angka ringkas dengan arah tindak lanjut — pilih kerangka dari katalog di atas."
+        items={[
+          { label: "Kerangka tersedia", value: SECRETARIAT_TEMPLATES.length, note: "Dapat digunakan untuk membuat draf", href: "#katalog-template", action: "Buka katalog kerangka" },
+          { label: "Surat & keputusan", value: SECRETARIAT_TEMPLATES.filter(template => template.category === "Surat" || template.category === "SK").length, note: "Keputusan, undangan, korespondensi, permohonan", href: "#katalog-template", action: "Pilih kerangka surat" },
+          { label: "Laporan & notulen", value: 2, note: "Kegiatan dan rapat", href: "#katalog-template", action: "Pilih kerangka laporan" },
+        ]}
+      />
     </div>
   );
 }

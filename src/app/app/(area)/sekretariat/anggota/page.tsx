@@ -7,7 +7,7 @@ import {
   CardHeader,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
   Tabs,
 } from "@/components/ui";
 import { can, requireIdentity } from "@/lib/session";
@@ -153,14 +153,7 @@ export default async function BukuIndukPage({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Anggota aktif" value={counts.active_count} note="Catatan resmi berstatus aktif" tone="success" />
-        <StatCard label="Menunggu verifikasi" value={counts.pending_count} note="Perlu pemeriksaan Sekretariat" tone="warning" />
-        <StatCard label="Nonaktif" value={counts.inactive_count} note="Riwayat tetap tersimpan" tone="neutral" />
-        <StatCard label="Keluar" value={counts.left_count} note="Keanggotaan berakhir" tone="neutral" />
-      </div>
-
-      <div className="mt-4">
+      <div id="buku-induk" className="mt-4">
         <Tabs
           active={activeTab}
           tabs={[
@@ -310,6 +303,17 @@ export default async function BukuIndukPage({
           oleh petugas berwenang serta tercatat dalam riwayat. Pengaktifan anggota tidak otomatis membuat akun login. Gunakan Kelola akses portal untuk mengirim email aktivasi setelah mencocokkan identitas dan alamat email anggota. Cadangan manual memerlukan verifikasi kepemilikan email oleh petugas.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan Buku Induk"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola status melalui tab Buku Induk di atas."
+        items={[
+          { label: "Anggota aktif", value: counts.active_count, note: "Catatan resmi berstatus aktif", href: "/app/sekretariat/anggota?status=aktif", action: "Buka daftar aktif" },
+          { label: "Menunggu verifikasi", value: counts.pending_count, note: "Perlu pemeriksaan Sekretariat", href: "/app/sekretariat/anggota?status=menunggu", action: "Proses verifikasi" },
+          { label: "Nonaktif", value: counts.inactive_count, note: "Riwayat tetap tersimpan", href: "/app/sekretariat/anggota?status=nonaktif", action: "Tinjau nonaktif" },
+          { label: "Keluar", value: counts.left_count, note: "Keanggotaan berakhir", href: "/app/sekretariat/anggota?status=keluar", action: "Lihat riwayat keluar" },
+        ]}
+      />
     </div>
   );
 }

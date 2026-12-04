@@ -15,7 +15,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -264,14 +264,7 @@ export default async function LaporanSekretariatPage({
             </Notice>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Surat tercatat" value={letterCount} note={(incoming?.total_count ?? 0) + " masuk · " + (outgoing?.total_count ?? 0) + " keluar"} tone="info" icon={<Mail size={17} />} />
-            <StatCard label="Surat selesai" value={completedLetters} note={Math.max(0, letterCount - completedLetters) + " belum selesai"} tone="success" icon={<FileText size={17} />} />
-            <StatCard label="Dokumen diarsip" value={documentCount} note={finalDocumentCount + " final" } tone="info" icon={<Archive size={17} />} />
-            <StatCard label="Rapat tercatat" value={meetings.length} note={finalMinutesCount + " notulen final"} tone="accent" icon={<CalendarDays size={17} />} />
-          </div>
-
-          <div className="mt-5 grid gap-4 lg:grid-cols-2">
+          <div id="rekap-surat" className="mt-5 grid gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader title="Rekap surat" subtitle="Per arah dan status dalam periode" />
               <div className="sb-scroll">
@@ -361,6 +354,17 @@ export default async function LaporanSekretariatPage({
               </div>
             </Card>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan laporan Sekretariat"
+            subtitle="Angka ringkas dengan arah tindak lanjut — rincian periode ada pada rekap di atas."
+            items={[
+              { label: "Surat tercatat", value: letterCount, note: (incoming?.total_count ?? 0) + " masuk · " + (outgoing?.total_count ?? 0) + " keluar", href: "/app/sekretariat/surat", action: "Buka register surat" },
+              { label: "Surat selesai", value: completedLetters, note: Math.max(0, letterCount - completedLetters) + " belum selesai", href: "#rekap-surat", action: "Buka rekap surat" },
+              { label: "Dokumen diarsip", value: documentCount, note: finalDocumentCount + " final", href: "/app/sekretariat/dokumen", action: "Buka register dokumen" },
+              { label: "Rapat tercatat", value: meetings.length, note: finalMinutesCount + " notulen final", href: "/app/sekretariat/rapat", action: "Buka daftar rapat" },
+            ]}
+          />
         </>
       ) : null}
 

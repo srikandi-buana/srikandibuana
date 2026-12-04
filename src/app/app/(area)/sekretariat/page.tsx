@@ -7,7 +7,7 @@ import {
   CardHeader,
   EmptyState,
   Notice,
-  StatCard,
+  SummaryStrip,
   StatusBadge,
 } from "@/components/ui";
 import { AppBanner } from "@/components/dash-kit";
@@ -238,36 +238,6 @@ export default async function SekretariatDashboard() {
 
       {overview ? (
         <>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard
-              label="Surat masuk perlu tindak lanjut"
-              value={overview.inbound_pending_count}
-              note="Status baru atau diproses"
-              tone={overview.inbound_pending_count ? "warning" : "success"}
-              href="/app/sekretariat/surat"
-            />
-            <StatCard
-              label="Dokumen final"
-              value={overview.final_document_count}
-              note={`${overview.public_document_count} dapat diakses publik`}
-              tone="success"
-              href="/app/sekretariat/dokumen"
-            />
-            <StatCard
-              label="Rapat 7 hari ke depan"
-              value={overview.upcoming_meeting_count}
-              note="Agenda rapat yang sudah tersimpan"
-              tone="info"
-              href="/app/sekretariat/rapat"
-            />
-            <StatCard
-              label="Draf dokumen"
-              value={overview.draft_document_count}
-              note="Belum difinalkan"
-              tone="neutral"
-              href="/app/sekretariat/dokumen"
-            />
-          </div>
 
           <div className="mt-5 grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(300px,0.9fr)]">
             <div className="space-y-4">
@@ -433,6 +403,17 @@ export default async function SekretariatDashboard() {
               </Card>
             </div>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan Sekretariat"
+            subtitle="Angka ringkas dengan arah tindak lanjut — buka modul terkait untuk menindaklanjuti."
+            items={[
+              { label: "Surat masuk perlu tindak lanjut", value: overview.inbound_pending_count, note: "Status baru atau diproses", href: "/app/sekretariat/surat", action: "Proses surat masuk" },
+              { label: "Dokumen final", value: overview.final_document_count, note: `${overview.public_document_count} dapat diakses publik`, href: "/app/sekretariat/dokumen", action: "Buka register dokumen" },
+              { label: "Rapat 7 hari ke depan", value: overview.upcoming_meeting_count, note: "Agenda rapat yang sudah tersimpan", href: "/app/sekretariat/rapat", action: "Buka agenda rapat" },
+              { label: "Draf dokumen", value: overview.draft_document_count, note: "Belum difinalkan", href: "/app/sekretariat/dokumen", action: "Finalkan draf dokumen" },
+            ]}
+          />
         </>
       ) : null}
     </div>
