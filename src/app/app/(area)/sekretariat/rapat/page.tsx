@@ -9,7 +9,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -191,12 +191,6 @@ export default async function RapatSekretariatPage({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Rapat terjadwal" value={summary.scheduled_count} note="Agenda yang belum dilaksanakan" tone="info" />
-        <StatCard label="Rapat terlaksana" value={summary.completed_count} note="Status sudah ditutup" tone="success" />
-        <StatCard label="Dibatalkan" value={summary.cancelled_count} note="Tetap tersimpan dalam riwayat" tone="neutral" />
-        <StatCard label="Kehadiran tercatat" value={summary.attendance_count} note="Jumlah catatan berstatus hadir" tone="accent" />
-      </div>
 
       {canWrite ? (
         <Card className="mt-5">
@@ -256,7 +250,7 @@ export default async function RapatSekretariatPage({
         </Card>
       ) : null}
 
-      <div className="mt-5">
+      <div id="daftar-rapat" className="mt-5">
         <Card>
           <CardHeader title="Daftar rapat" subtitle={`${meetings.length} catatan · maksimal 200 rapat terbaru`} />
           {meetings.length ? (
@@ -323,6 +317,17 @@ export default async function RapatSekretariatPage({
           )}
         </Card>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan rapat Sekretariat"
+        subtitle="Angka ringkas dengan arah tindak lanjut — kelola agenda dari daftar di atas."
+        items={[
+          { label: "Rapat terjadwal", value: summary.scheduled_count, note: "Agenda yang belum dilaksanakan", href: "#daftar-rapat", action: "Buka daftar rapat" },
+          { label: "Rapat terlaksana", value: summary.completed_count, note: "Status sudah ditutup", href: "/app/sekretariat/notulen", action: "Buka Notulen & Putusan" },
+          { label: "Dibatalkan", value: summary.cancelled_count, note: "Tetap tersimpan dalam riwayat", href: "#daftar-rapat", action: "Tinjau riwayat batal" },
+          { label: "Kehadiran tercatat", value: summary.attendance_count, note: "Jumlah catatan berstatus hadir", href: "/app/sekretariat/presensi", action: "Buka daftar hadir" },
+        ]}
+      />
     </div>
   );
 }

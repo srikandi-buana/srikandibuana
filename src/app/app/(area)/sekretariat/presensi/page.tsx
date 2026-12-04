@@ -8,7 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -233,14 +233,7 @@ export default async function PresensiPage({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Total hadir" value={aggregate.present_count} note="Seluruh rapat organisasi" tone="success" />
-        <StatCard label="Izin" value={aggregate.excused_count} note="Seluruh rapat organisasi" tone="info" />
-        <StatCard label="Sakit" value={aggregate.sick_count} note="Seluruh rapat organisasi" tone="warning" />
-        <StatCard label="Tanpa keterangan" value={aggregate.absent_count} note="Seluruh rapat organisasi" tone="neutral" />
-      </div>
-
-      <div className="mt-5 grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
+      <div id="daftar-hadir" className="mt-5 grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)]">
         <Card>
           <CardHeader title="Pilih rapat" subtitle={`${meetings.length} rapat tersedia`} />
           {meetings.length ? (
@@ -413,6 +406,17 @@ export default async function PresensiPage({
           Tanda tangan fisik hanya dicatat status pemeriksaannya; sistem ini tidak mengklaim sebagai tanda tangan elektronik.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan kehadiran"
+        subtitle="Angka ringkas dengan arah tindak lanjut — catat kehadiran dari daftar di atas."
+        items={[
+          { label: "Total hadir", value: aggregate.present_count, note: "Seluruh rapat organisasi", href: "#daftar-hadir", action: "Buka daftar hadir" },
+          { label: "Izin", value: aggregate.excused_count, note: "Seluruh rapat organisasi", href: "#daftar-hadir", action: "Periksa izin" },
+          { label: "Sakit", value: aggregate.sick_count, note: "Seluruh rapat organisasi", href: "#daftar-hadir", action: "Periksa sakit" },
+          { label: "Tanpa keterangan", value: aggregate.absent_count, note: "Seluruh rapat organisasi", href: "#daftar-hadir", action: "Tindak lanjuti absen" },
+        ]}
+      />
     </div>
   );
 }

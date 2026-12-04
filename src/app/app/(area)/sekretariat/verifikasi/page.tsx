@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CalendarDays, ClipboardList, MapPin, Phone } from "lucide-react";
-import { Badge, Card, CardHeader, Notice, PageHeader, StatCard } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 
@@ -118,14 +118,8 @@ export default async function VerifikasiPage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Menunggu tinjauan" value={counts.submitted_count} note="Pengajuan baru" tone="warning" />
-        <StatCard label="Sedang ditinjau" value={counts.review_count} note="Dalam proses Bidang Organisasi" tone="info" />
-        <StatCard label="Disetujui" value={counts.approved_count} note="Menunggu aktivasi di Buku Induk" tone="success" />
-        <StatCard label="Ditolak" value={counts.rejected_count} note="Keputusan tersimpan" tone="neutral" />
-      </div>
 
-      <div className="mt-5">
+      <div id="riwayat-pengajuan" className="mt-5">
         <Card>
           <CardHeader
             title="Riwayat pengajuan"
@@ -208,6 +202,16 @@ export default async function VerifikasiPage() {
           </Notice>
         )}
       </div>
+      <SummaryStrip
+        title="Ringkasan verifikasi pengajuan"
+        subtitle="Angka ringkas dengan arah tindak lanjut — putuskan pengajuan dari daftar di atas."
+        items={[
+          { label: "Menunggu tinjauan", value: counts.submitted_count, note: "Pengajuan baru", href: "#riwayat-pengajuan", action: "Tinjau pengajuan baru" },
+          { label: "Sedang ditinjau", value: counts.review_count, note: "Dalam proses Bidang Organisasi", href: "#riwayat-pengajuan", action: "Lanjutkan peninjauan" },
+          { label: "Disetujui", value: counts.approved_count, note: "Menunggu aktivasi di Buku Induk", href: "/app/sekretariat/anggota", action: "Buka Buku Induk" },
+          { label: "Ditolak", value: counts.rejected_count, note: "Keputusan tersimpan", href: "#riwayat-pengajuan", action: "Lihat keputusan tersimpan" },
+        ]}
+      />
     </div>
   );
 }

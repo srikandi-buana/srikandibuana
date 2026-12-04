@@ -5,7 +5,7 @@ import { DOCUMENTS, MEETINGS } from "@/data/organization";
 import { NEWS, STUDIO_PAGES } from "@/data/content";
 import { ACTIVITIES } from "@/data/operations";
 import { formatDateID, relativeID } from "@/lib/format";
-import { Badge, Card, CardHeader, StatCard, StatusBadge } from "@/components/ui";
+import { Badge, Card, CardHeader, SummaryStrip, StatusBadge } from "@/components/ui";
 import { Btn, DemoStateChip } from "@/components/act";
 import { AppBanner } from "@/components/dash-kit";
 import { APP_IDENTITY } from "@/config/app-identity";
@@ -34,12 +34,6 @@ export function SekretariatDashboardClient() {
         ]}
       />
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Surat masuk perlu tindak lanjut" value={inbound.length} note="Termasuk 1 surat pencairan bantuan" tone="warning" href="/app/sekretariat/surat" />
-        <StatCard label="Dokumen aktif" value={DOCUMENTS.length} note={`${DOCUMENTS.filter((d) => d.visibility === "publik").length} publik`} tone="info" href="/app/sekretariat/dokumen" />
-        <StatCard label="Draf publikasi" value={drafts.length} note="Menunggu review pengurus" tone="accent" href="/studio/website" />
-        <StatCard label="Agenda minggu ini" value={ACTIVITIES.filter((a) => a.status === "terjadwal").length} note="Lintas bidang" href="/app/sekretariat/agenda" />
-      </div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <div className="space-y-4">
@@ -127,6 +121,16 @@ export function SekretariatDashboardClient() {
           </Card>
         </div>
       </div>
+      <SummaryStrip
+        title="Ringkasan kerja Sekretariat"
+        subtitle="Angka ringkas dengan arah tindak lanjut — buka modul terkait untuk menindaklanjuti."
+        items={[
+          { label: "Surat masuk perlu tindak lanjut", value: inbound.length, note: "Termasuk 1 surat pencairan bantuan", href: "/app/sekretariat/surat", action: "Proses surat masuk" },
+          { label: "Dokumen aktif", value: DOCUMENTS.length, note: `${DOCUMENTS.filter((d) => d.visibility === "publik").length} publik`, href: "/app/sekretariat/dokumen", action: "Buka register dokumen" },
+          { label: "Draf publikasi", value: drafts.length, note: "Menunggu review pengurus", href: "/studio/website", action: "Buka Website Studio" },
+          { label: "Agenda minggu ini", value: ACTIVITIES.filter((a) => a.status === "terjadwal").length, note: "Lintas bidang", href: "/app/sekretariat/agenda", action: "Buka agenda" },
+        ]}
+      />
     </div>
   );
 }

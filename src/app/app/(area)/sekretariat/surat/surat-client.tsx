@@ -7,7 +7,7 @@ import {
   Badge,
   Card,
   CardHeader,
-  StatCard,
+  SummaryStrip,
   StatusBadge,
 } from "@/components/ui";
 import {
@@ -170,38 +170,7 @@ function Inner({
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Surat masuk"
-          value={counts.masuk}
-          note="Catatan arah masuk"
-          tone="info"
-          icon={<Inbox size={17} />}
-        />
-        <StatCard
-          label="Surat keluar"
-          value={counts.keluar}
-          note="Catatan arah keluar"
-          tone="accent"
-          icon={<Send size={17} />}
-        />
-        <StatCard
-          label="Perlu ditindak"
-          value={baru}
-          note="Status baru, belum diproses"
-          tone={baru ? "warning" : "success"}
-          icon={<ArrowRight size={17} />}
-        />
-        <StatCard
-          label="Selesai"
-          value={selesai}
-          note={`${diproses} sedang diproses`}
-          tone="success"
-          icon={<CheckCheck size={17} />}
-        />
-      </div>
-
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div id="daftar-surat" className="mt-4 flex flex-wrap items-center justify-between gap-3">
         <Segmented<Direction>
           label="Arah surat"
           value={dir}
@@ -399,6 +368,17 @@ function Inner({
           <LetterSubmitButton>Simpan registrasi</LetterSubmitButton>
         </form>
       </Modal>
+
+      <SummaryStrip
+        title="Ringkasan surat"
+        subtitle="Angka ringkas dengan arah tindak lanjut — proses dari daftar surat di atas."
+        items={[
+          { label: "Surat masuk", value: counts.masuk, note: "Catatan arah masuk", href: "#daftar-surat", action: "Tinjau surat masuk" },
+          { label: "Surat keluar", value: counts.keluar, note: "Catatan arah keluar", href: "#daftar-surat", action: "Tinjau surat keluar" },
+          { label: "Perlu ditindak", value: baru, note: "Status baru, belum diproses", href: "#daftar-surat", action: "Proses surat baru" },
+          { label: "Selesai", value: selesai, note: `${diproses} sedang diproses`, href: "#daftar-surat", action: "Periksa surat selesai" },
+        ]}
+      />
     </div>
   );
 }

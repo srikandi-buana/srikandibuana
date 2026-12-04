@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
-import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader, StatCard, StatusBadge } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, StatusBadge } from "@/components/ui";
 import { formatDateID } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Struktur & SK" };
@@ -161,13 +161,8 @@ export default async function SKPage() {
         </Notice>
       ) : (
         <>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <StatCard label="SK tercatat" value={String(summary?.sk_count ?? 0)} note="Register dokumen kategori SK" />
-            <StatCard label="Dokumen final" value={String(summary?.final_count ?? 0)} note={String(summary?.total_count ?? 0) + " dokumen di register"} tone="success" />
-            <StatCard label="Bidang diaktifkan" value={String(activeFields.length)} note="Berdasarkan field_applications" tone="info" href="/app/pengurus/pengaturan" />
-          </div>
 
-          <div className="mt-5 grid gap-4 lg:grid-cols-[1.05fr_1fr]">
+          <div id="register-sk" className="mt-5 grid gap-4 lg:grid-cols-[1.05fr_1fr]">
             <Card>
               <CardHeader title="Surat keputusan" subtitle="Dokumen kategori SK yang tercatat pada Sekretariat" />
               {documents.length ? (
@@ -276,6 +271,16 @@ export default async function SKPage() {
               {legalStatus}. Halaman ini tidak menetapkan atau menyimpulkan status hukum organisasi di luar data dan dokumen resmi yang diregistrasi.
             </Notice>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan dokumen keputusan"
+            subtitle="Angka ringkas dengan arah tindak lanjut — register SK ada pada daftar di atas."
+            items={[
+              { label: "SK tercatat", value: String(summary?.sk_count ?? 0), note: "Register dokumen kategori SK", href: "#register-sk", action: "Buka register SK" },
+              { label: "Dokumen final", value: String(summary?.final_count ?? 0), note: String(summary?.total_count ?? 0) + " dokumen di register", href: "/app/sekretariat/dokumen", action: "Buka register dokumen" },
+              { label: "Bidang diaktifkan", value: String(activeFields.length), note: "Berdasarkan field_applications", href: "/app/pengurus/pengaturan", action: "Buka pengaturan organisasi" },
+            ]}
+          />
         </>
       )}
     </div>
