@@ -6,7 +6,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
   StatusBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -229,13 +229,7 @@ export default async function PembayaranPage() {
 
       {summary ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            <StatCard label="Pembayaran terposting" value={rupiah(summary.posted_total)} note="Kas/bank dari jurnal terposting" tone="danger" />
-            <StatCard label="Jumlah transaksi" value={summary.transaction_count} note="Semua status · maksimal 100 ditampilkan" tone="info" />
-            <StatCard label="Sudah terposting" value={summary.posted_count} note="Mengurangi saldo kas/bank" tone="success" />
-            <StatCard label="Menunggu proses" value={summary.submitted_count + summary.approved_count} note={`${summary.submitted_count} diperiksa · ${summary.approved_count} siap posting`} tone="warning" />
-          </div>
-
+          <div id="daftar-pembayaran">
           <Card className="mt-4">
             <CardHeader title="Daftar pembayaran" subtitle={`${payments.length} jurnal terbaru dengan mutasi kredit kas/bank`} />
             {payments.length ? (
@@ -270,6 +264,7 @@ export default async function PembayaranPage() {
               </div>
             )}
           </Card>
+          </div>
 
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <Card className="p-4">
@@ -287,6 +282,17 @@ export default async function PembayaranPage() {
               </p>
             </Card>
           </div>
+
+          <SummaryStrip
+            title="Ringkasan pembayaran"
+            subtitle="Angka ringkas dengan arah tindak lanjut — proses dari daftar pembayaran di atas."
+            items={[
+              { label: "Pembayaran terposting", value: rupiah(summary.posted_total), note: "Kas/bank dari jurnal terposting", href: "#daftar-pembayaran", action: "Buka daftar pembayaran" },
+              { label: "Jumlah transaksi", value: summary.transaction_count, note: "Semua status · maksimal 100 ditampilkan", href: "#daftar-pembayaran", action: "Telusuri transaksi" },
+              { label: "Sudah terposting", value: summary.posted_count, note: "Mengurangi saldo kas/bank", href: "#daftar-pembayaran", action: "Periksa jurnal terposting" },
+              { label: "Menunggu proses", value: summary.submitted_count + summary.approved_count, note: `${summary.submitted_count} diperiksa · ${summary.approved_count} siap posting`, href: "#daftar-pembayaran", action: "Proses sekarang" },
+            ]}
+          />
         </>
       ) : null}
     </div>

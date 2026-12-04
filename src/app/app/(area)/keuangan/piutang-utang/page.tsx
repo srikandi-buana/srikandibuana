@@ -8,7 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
-  StatCard,
+  SummaryStrip,
   ComingSoonBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -148,31 +148,7 @@ export default async function PiutangUtangPage() {
         </div>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        <StatCard
-          label="Saldo piutang"
-          value={unavailable || !receivableAccounts.length ? "—" : formatIDR(receivableTotal)}
-          note={receivableAccounts.length ? receivableJournals + " jurnal terposting" : "Kategori akun Piutang belum tersedia"}
-          tone="info"
-          icon={<ArrowDownLeft size={17} />}
-        />
-        <StatCard
-          label="Saldo kewajiban"
-          value={unavailable || !payableAccounts.length ? "—" : formatIDR(payableTotal)}
-          note={payableAccounts.length ? payableJournals + " jurnal terposting" : "Akun kewajiban belum tersedia"}
-          tone="warning"
-          icon={<ArrowUpRight size={17} />}
-        />
-        <StatCard
-          label="Posisi bersih akun"
-          value={unavailable || !accounts.length ? "—" : formatIDR(receivableTotal - payableTotal)}
-          note="Piutang dikurangi kewajiban"
-          tone="success"
-          icon={<Scale size={17} />}
-        />
-      </div>
-
-      <div className="mt-5 grid items-start gap-4 xl:grid-cols-2">
+      <div id="rincian-piutang" className="mt-5 grid items-start gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader
             title="Akun piutang"
@@ -245,6 +221,16 @@ export default async function PiutangUtangPage() {
           perpajakan dan pemetaan akun ditetapkan secara resmi oleh organisasi.
         </Notice>
       </div>
+
+      <SummaryStrip
+        title="Ringkasan piutang & kewajiban"
+        subtitle="Angka ringkas dengan arah tindak lanjut — rincian akun ada pada daftar di atas."
+        items={[
+          { label: "Saldo piutang", value: unavailable || !receivableAccounts.length ? "—" : formatIDR(receivableTotal), note: receivableAccounts.length ? receivableJournals + " jurnal terposting" : "Kategori akun Piutang belum tersedia", href: "#rincian-piutang", action: "Buka rincian piutang" },
+          { label: "Saldo kewajiban", value: unavailable || !payableAccounts.length ? "—" : formatIDR(payableTotal), note: payableAccounts.length ? payableJournals + " jurnal terposting" : "Akun kewajiban belum tersedia", href: "#rincian-piutang", action: "Buka rincian kewajiban" },
+          { label: "Posisi bersih akun", value: unavailable || !accounts.length ? "—" : formatIDR(receivableTotal - payableTotal), note: "Piutang dikurangi kewajiban", href: "#rincian-piutang", action: "Periksa posisi akun" },
+        ]}
+      />
     </div>
   );
 }
