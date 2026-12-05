@@ -851,3 +851,93 @@ body {
   [data-workspace-density] .sb-input:not(textarea),
   [data-workspace-density] .sb-btn { min-height: max(44px, var(--density-control-min)); }
 }
+
+
+/* SRIKANDI BUANA WORKSPACE EXPERIENCE — authenticated app surfaces only. */
+.sb-app-frame {
+  --sb-canvas: #f5f7f4;
+  --sb-paper: #ffffff;
+  --sb-card: #ffffff;
+  --sb-surface-2: #eff4ef;
+  --sb-border: #e2e9e1;
+  --sb-border-strong: #cbd8cc;
+  --sb-ink: #1d3024;
+  --sb-ink-2: #405448;
+  --sb-muted: #65766b;
+  --sb-muted-2: #75847a;
+  min-height: 100dvh;
+  background: var(--sb-canvas);
+  color: var(--sb-ink);
+}
+.sb-app-frame .sb-card {
+  border: 1px solid var(--sb-border);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(21 44 29 / 0.035), 0 14px 30px -26px rgb(21 44 29 / 0.22);
+}
+.sb-app-frame .sb-input {
+  min-height: 44px;
+  border: 1px solid var(--sb-border-strong);
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px 13px;
+  color: var(--sb-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.sb-app-frame textarea.sb-input {
+  min-height: 120px;
+  padding-block: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.sb-app-frame .sb-input:focus {
+  border-color: var(--sb-primary-600);
+  box-shadow: 0 0 0 3px rgb(18 126 47 / 0.13);
+}
+.sb-app-frame .sb-input:disabled,
+.sb-app-frame .sb-input[readonly] {
+  background: #f3f6f3;
+  color: var(--sb-muted);
+}
+.sb-app-frame .sb-btn {
+  min-height: 40px;
+  border-radius: 11px;
+  padding-inline: 14px;
+  box-shadow: none;
+}
+.sb-app-frame .sb-btn-primary {
+  background: #17603b;
+  color: #fff;
+}
+.sb-app-frame .sb-btn-primary:hover {
+  background: #124b30;
+  box-shadow: 0 5px 14px -9px rgb(18 75 48 / 0.75);
+}
+.sb-app-frame .sb-btn-outline {
+  border-color: var(--sb-border-strong);
+  background: #fff;
+}
+.sb-app-frame .sb-btn-outline:hover {
+  border-color: #9fc7a6;
+  background: #f4f9f3;
+}
+.sb-app-frame .sb-table th {
+  background: #f6f8f5;
+  color: #596b5e;
+  letter-spacing: 0.07em;
+}
+.sb-app-frame .sb-table td {
+  border-bottom-color: #edf1ec;
+  padding-block: 12px;
+}
+.sb-app-frame .sb-table tbody tr:hover {
+  background: #f7faf6;
+}
+.sb-app-frame :where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--sb-primary-600);
+  outline-offset: 2px;
+}
+@media (max-width: 639px) {
+  .sb-app-frame .sb-main-col { padding-inline: 16px; }
+  .sb-app-frame .sb-table { font-size: 13px; }
+}
