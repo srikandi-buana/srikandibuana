@@ -125,7 +125,7 @@ export const SITE_FEATURE_LABELS: Record<SiteFeatureKey, { label: string; descri
   partnerships: { label: "Kemitraan", description: "Informasi kemitraan publik." },
   documents: { label: "Dokumen publik", description: "Dokumen yang final dan diklasifikasikan untuk publik." },
   faq: { label: "Pertanyaan umum", description: "Halaman tanya jawab publik." },
-  membershipInterest: { label: "Formulir minat bergabung", description: "Pengajuan minat anggota; bukan aktivasi anggota atau akun." },
+  membershipInterest: { label: "Permohonan keanggotaan resmi", description: "Mengatur pengajuan dan peninjauan keanggotaan resmi organisasi; tidak mengatur pendaftaran akun atau akses komunitas." },
   externalPortal: { label: "Portal eksternal", description: "Tautan portal terbatas bagi pemerintah, NGO, dan mitra." },
 };
 export const SITE_HOME_LABELS: Record<SiteHomeSectionKey, { label: string; description: string }> = {
