@@ -49,6 +49,7 @@ interface InquiryRow {
   review_note: string | null;
   next_action: string | null;
   next_action_date: string | null;
+  due_diligence_basis: string | null;
   due_diligence_verified_at: string | null;
   business_partner_id: string | null;
   created_at: string;
@@ -164,7 +165,8 @@ function resultMessage(result?: string): { tone: "success" | "warning" | "danger
     invalid: { tone: "warning", text: "Data tindak lanjut tidak valid. Periksa kembali isian." },
     "transition-blocked": { tone: "warning", text: "Perubahan status tidak sesuai dengan tahapan penjajakan yang diizinkan." },
     "verification-required": { tone: "warning", text: "Sebelum status dinyatakan layak, periksa identitas lembaga dan kewenangan kontak serta centang pernyataan verifikasi." },
-    "verification-note-required": { tone: "warning", text: "Catatan pemeriksaan minimal 12 karakter wajib diisi saat menetapkan status layak." },
+    "verification-note-required": { tone: "warning", text: "Catatan peninjauan minimal 12 karakter wajib diisi saat menetapkan status layak." },
+    "verification-basis-required": { tone: "warning", text: "Dasar pemeriksaan due diligence minimal 12 karakter wajib dicatat saat menetapkan status layak." },
     "conversion-blocked": { tone: "warning", text: "Prospek belum dapat dimasukkan ke CRM. Pastikan sudah layak, terverifikasi, ditugaskan ke Bidang Usaha, dan aplikasi Usaha aktif." },
   };
   return result ? messages[result] ?? null : null;
@@ -244,6 +246,7 @@ export default async function InstitutionalPartnershipWorkspace({
         review_note,
         next_action,
         next_action_date::text AS next_action_date,
+        due_diligence_basis,
         due_diligence_verified_at,
         business_partner_id::text AS business_partner_id,
         created_at
@@ -405,6 +408,7 @@ export default async function InstitutionalPartnershipWorkspace({
                       {row.review_note || row.next_action || row.next_action_date ? (
                         <div className="mt-3 rounded-[10px] border border-line p-3 text-[10.5px]">
                           {row.review_note ? <p><strong>Catatan peninjauan:</strong> {row.review_note}</p> : null}
+                          {row.due_diligence_basis ? <p className="mt-1"><strong>Dasar due diligence:</strong> {row.due_diligence_basis}</p> : null}
                           {row.next_action ? <p className="mt-1"><strong>Tindak lanjut:</strong> {row.next_action}</p> : null}
                           {row.next_action_date ? <p className="mt-1 text-muted"><strong>Target:</strong> {dateLabel(row.next_action_date)}</p> : null}
                         </div>
@@ -443,10 +447,16 @@ export default async function InstitutionalPartnershipWorkspace({
                             </div>
                           </div>
                           {!row.due_diligence_verified_at ? (
-                            <label className="mt-3 flex items-start gap-2 rounded-lg border border-[#e4e8dc] bg-[#fafbf8] p-2.5 text-[10.5px] leading-relaxed text-ink2">
+                            <div className="mt-3 space-y-2">
+                            <div>
+                              <label htmlFor={`due-basis-${row.id}`} className="mb-1 block text-[10.5px] font-semibold text-ink2">Dasar pemeriksaan mandat dan identitas (wajib untuk status Layak)</label>
+                              <textarea id={`due-basis-${row.id}`} name="due_diligence_basis" rows={2} maxLength={3000} className="sb-input text-[11px]" placeholder="Catat dasar yang diperiksa, misalnya surat tugas/mandat, direktori resmi, situs lembaga, konfirmasi kontak, atau dokumen pendukung." />
+                            </div>
+                            <label className="flex items-start gap-2 rounded-lg border border-[#e4e8dc] bg-[#fafbf8] p-2.5 text-[10.5px] leading-relaxed text-ink2">
                               <input type="checkbox" name="confirm_due_diligence" value="yes" className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--sb-primary)]" />
-                              <span>Saya telah memeriksa identitas lembaga dan kewenangan kontak melalui dasar yang dapat dipertanggungjawabkan. Centang ini hanya berlaku bila tahap berikutnya adalah <strong>Layak ditindaklanjuti</strong>.</span>
+                              <span>Saya telah memeriksa identitas lembaga dan kewenangan kontak berdasarkan catatan pemeriksaan di atas. Centang ini hanya berlaku bila tahap berikutnya adalah <strong>Layak ditindaklanjuti</strong>.</span>
                             </label>
+                            </div>
                           ) : (
                             <p className="mt-3 text-[10.5px] text-[#24613a]">Pemeriksaan kontak dan mandat tercatat pada {timeLabel(row.due_diligence_verified_at)}.</p>
                           )}
