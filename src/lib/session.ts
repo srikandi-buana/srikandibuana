@@ -205,7 +205,29 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       AND session.revoked_at IS NULL
       AND session.expires_at > now()
       AND account.status = 'active'
-      AND (account.email_verified_at IS NOT NULL OR account.legacy_auth_eligible = true)
+      AND (
+        account.email_verified_at IS NOT NULL
+        OR account.legacy_auth_eligible = true
+        OR (
+          assignment.role_key = 'member'
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.memberships AS active_membership
+            WHERE active_membership.person_id = account.person_id
+              AND active_membership.organization_id = assignment.organization_id
+              AND active_membership.status = 'active'
+              AND (active_membership.valid_from IS NULL OR active_membership.valid_from <= current_date)
+              AND (active_membership.valid_until IS NULL OR active_membership.valid_until >= current_date)
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.role_assignments AS elevated_assignment
+            WHERE elevated_assignment.user_id = account.id
+              AND elevated_assignment.is_active = true
+              AND elevated_assignment.role_key <> 'member'
+              AND elevated_assignment.valid_from <= now()
+              AND (elevated_assignment.valid_until IS NULL OR elevated_assignment.valid_until > now())
+          )
+        )
+      )
       AND organization.status = 'active'
       AND assignment.is_active = true
       AND assignment.valid_from <= now()
