@@ -893,7 +893,7 @@ for (const [path, feature] of [
   ["src/app/(public)/kegiatan/page.tsx", "activities"],
   ["src/app/(public)/kemitraan/page.tsx", "partnerships"],
   ["src/app/(public)/dokumen/page.tsx", "documents"],
-  ["src/app/gabung/page.tsx", "membershipInterest"],
+  ["src/app/(public)/keanggotaan/daftar/page.tsx", "membershipInterest"],
   ["src/app/(public)/galeri/page.tsx", "gallery"],
   ["src/app/(public)/kabar/page.tsx", "news"],
   ["src/app/(public)/faq/page.tsx", "faq"],
@@ -904,6 +904,20 @@ for (const [path, feature] of [
     path + " must enforce its public feature switch on the server.",
   );
 }
+const communitySignup = read("src/app/gabung/page.tsx");
+const formalMembershipSignup = read("src/app/(public)/keanggotaan/daftar/page.tsx");
+assert.ok(
+  communitySignup.includes("Buat akun komunitas") &&
+  !communitySignup.includes("getPublicSiteSettings") &&
+  !communitySignup.includes("membershipInterest"),
+  "Community account signup must stay available independently from the formal membership application switch.",
+);
+assert.ok(
+  formalMembershipSignup.includes("getPublicSiteSettings()") &&
+  formalMembershipSignup.includes("siteSettings.features.membershipInterest") &&
+  formalMembershipSignup.includes("JoinForm"),
+  "The official membership application route must enforce the formal membership feature switch and own the official form.",
+);
 const internalProducts = read("src/components/field-business-catalog-section.tsx");
 assert.ok(
   internalProducts.includes("v9.business_products") &&
