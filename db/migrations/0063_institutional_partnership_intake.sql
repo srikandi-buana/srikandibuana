@@ -37,6 +37,7 @@ CREATE TABLE IF NOT EXISTS v9.partnership_inquiries (
   review_note text,
   next_action text,
   next_action_date date,
+  due_diligence_basis text,
   due_diligence_verified_by uuid REFERENCES v9.user_accounts(id) ON DELETE SET NULL,
   due_diligence_verified_at timestamptz,
   business_partner_id uuid UNIQUE REFERENCES v9.business_partners(id) ON DELETE RESTRICT,
@@ -70,6 +71,8 @@ CREATE TABLE IF NOT EXISTS v9.partnership_inquiries (
   CHECK (review_note IS NULL OR length(review_note) <= 3000),
   CHECK (next_action IS NULL OR length(next_action) <= 1000),
   CHECK ((due_diligence_verified_by IS NULL) = (due_diligence_verified_at IS NULL)),
+  CHECK (due_diligence_basis IS NULL OR length(btrim(due_diligence_basis)) BETWEEN 12 AND 3000),
+  CHECK ((due_diligence_verified_at IS NULL AND due_diligence_basis IS NULL) OR (due_diligence_verified_at IS NOT NULL AND due_diligence_basis IS NOT NULL)),
   CHECK (
     (status = 'converted' AND business_partner_id IS NOT NULL AND converted_by IS NOT NULL AND converted_at IS NOT NULL)
     OR (status <> 'converted' AND business_partner_id IS NULL AND converted_by IS NULL AND converted_at IS NULL)
