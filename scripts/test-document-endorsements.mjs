@@ -58,7 +58,7 @@ const actionSource = read('../src/app/actions/document-endorsements.ts');
 const actionStart = actionSource.indexOf('export async function endorseSecretariatDocument(');
 assert.notEqual(actionStart, -1);
 const actionBody = actionSource.slice(actionStart);
-const endorsementTemplates = [...actionBody.matchAll(/await sql`([\s§S]*?)`/g)].map(match => match[1]);
+const endorsementTemplates = [...actionBody.matchAll(/await sql`([\s\S]*?)`/g)].map(match => match[1]);
 assert.equal(endorsementTemplates.length, 2, 'Compiler and approver SQL statements must both exist');
 
 function sign(document, stage, overrides = {}) {
