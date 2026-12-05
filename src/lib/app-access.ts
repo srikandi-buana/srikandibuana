@@ -67,6 +67,14 @@ export function canAccessAppHref(identity: AppIdentity, href: string): boolean {
 
   if (launcherDestinations.has(path)) return true;
 
+  // A community-only account may enter the community room, not official member pages.
+  if (path === "/app/anggota/komunitas") {
+    return can(identity, "member:community") || can(identity, "member:self");
+  }
+  if (path.startsWith("/app/anggota/") && can(identity, "member:community") && !can(identity, "member:self")) {
+    return false;
+  }
+
   // Secretaries may open the Website Studio only; other Studio routes stay admin-only.
   if (path === "/studio/website" || path.startsWith("/studio/website/")) {
     return identity.roleKey === "secretary" || canAccessApp(identity, "studio");
