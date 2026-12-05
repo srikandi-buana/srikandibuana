@@ -117,7 +117,7 @@ else ok('halaman akses: status email tidak tercatat + arahan /gabung');
 if (!verifyPage.includes('UPDATE v9.people')) fail('halaman verifikasi wajib mempropagasi verifikasi ke people');
 else ok('halaman verifikasi mempropagasi verifikasi ke people');
 if (verifyPage.includes('/publik/pendaftaran')) fail('tautan lama /publik/pendaftaran wajib diganti /gabung');
-else ok('tautan halaman verifikasi mengarah ke /gabung');
+else ok('tautan halaman verifikasi mengarah ke /keanggotaan/daftar');
 
 // 10. Tambah pengurus via email + SK: undangan membawa payload penugasan, aktif otomatis.
 const migration54 = read('db/migrations/0054_member_pending_assignment.sql');
