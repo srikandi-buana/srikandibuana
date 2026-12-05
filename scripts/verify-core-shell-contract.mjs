@@ -913,12 +913,6 @@ assert.ok(
 );
 assert.ok(
   formalMembershipSignup.includes("getPublicSiteSettings()") &&
-  formalMembershipSignup.includes("siteSettings.features.membershipInterest") &&
-  formalMembershipSignup.includes("JoinForm"),
-  "The official membership application route must enforce the formal membership feature switch and own the official form.",
-);
-assert.ok(
-  formalMembershipSignup.includes("getPublicSiteSettings()") &&
   formalMembershipSignup.includes("settings.features.membershipInterest") &&
   formalMembershipSignup.includes("JoinForm"),
   "The official membership application route must enforce the formal membership feature switch and own the official form.",
