@@ -356,7 +356,10 @@ export default async function InstitutionalPartnershipWorkspace({
             {inquiries.length ? (
               <div className="divide-y divide-line">
                 {inquiries.map((row) => {
-                  const transitions = TRANSITIONS[row.status];
+                  const transitions = [
+                    ...(canUpdateAssignedUnit && TRANSITIONS[row.status].length ? [row.status] : []),
+                    ...TRANSITIONS[row.status],
+                  ];
                   const canEditRow = canManageSecretariat || can(identity, `field:${row.assigned_unit}:*`);
                   const canPromote = canConvertToCrm && row.assigned_unit === "usaha" &&
                     ["qualified", "proposal", "negotiation"].includes(row.status) &&
@@ -415,7 +418,7 @@ export default async function InstitutionalPartnershipWorkspace({
                               <label className="mb-1 block text-[10.5px] font-semibold text-ink2">Tahap berikutnya</label>
                               <select name="status" required defaultValue="" className="sb-input min-h-10 text-[11px]">
                                 <option value="" disabled>Pilih tahap</option>
-                                {transitions.map((next) => <option key={next} value={next}>{STATUS_LABEL[next]}</option>)}
+                                {transitions.map((next) => <option key={next} value={next}>{next === row.status ? `Tetap pada tahap: ${STATUS_LABEL[next]}` : STATUS_LABEL[next]}</option>)}
                               </select>
                             </div>
                             {canUpdateAssignedUnit ? (
