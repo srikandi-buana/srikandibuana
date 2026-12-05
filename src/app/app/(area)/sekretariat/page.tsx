@@ -25,6 +25,11 @@ interface OverviewRow {
   public_document_count: number;
   draft_document_count: number;
   upcoming_meeting_count: number;
+  membership_pending_count: number;
+  membership_unverified_email_count: number;
+  partnership_open_count: number;
+  partnership_unverified_email_count: number;
+  partnership_due_diligence_pending_count: number;
 }
 
 interface LetterRow {
@@ -132,7 +137,41 @@ export default async function SekretariatDashboard() {
               AND status = 'scheduled'
               AND meeting_date >= (now() AT TIME ZONE 'Asia/Jakarta')::date
               AND meeting_date <= (now() AT TIME ZONE 'Asia/Jakarta')::date + 7
-          ) AS upcoming_meeting_count
+          ) AS upcoming_meeting_count,
+          (
+            SELECT count(*)::int
+            FROM v9.membership_interests
+            WHERE organization_id = ${identity.organizationId}
+              AND status IN ('submitted','under_review')
+          ) AS membership_pending_count,
+          (
+            SELECT count(*)::int
+            FROM v9.membership_interests
+            WHERE organization_id = ${identity.organizationId}
+              AND status IN ('submitted','under_review')
+              AND email_verified_at IS NULL
+          ) AS membership_unverified_email_count,
+          (
+            SELECT count(*)::int
+            FROM v9.partnership_inquiries
+            WHERE organization_id = ${identity.organizationId}
+              AND status IN ('submitted','under_review','needs_information','qualified','proposal','negotiation')
+          ) AS partnership_open_count,
+          (
+            SELECT count(*)::int
+            FROM v9.partnership_inquiries
+            WHERE organization_id = ${identity.organizationId}
+              AND status IN ('submitted','under_review','needs_information','qualified','proposal','negotiation')
+              AND email_verified_at IS NULL
+          ) AS partnership_unverified_email_count,
+          (
+            SELECT count(*)::int
+            FROM v9.partnership_inquiries
+            WHERE organization_id = ${identity.organizationId}
+              AND status IN ('submitted','under_review','needs_information')
+              AND email_verified_at IS NOT NULL
+              AND due_diligence_verified_at IS NULL
+          ) AS partnership_due_diligence_pending_count
       `,
       sql`
         SELECT
@@ -215,6 +254,8 @@ export default async function SekretariatDashboard() {
             ? [
                 `${overview.inbound_pending_count} surat masuk perlu tindak lanjut`,
                 `${overview.final_document_count} dokumen final`,
+                `${overview.membership_pending_count} permohonan anggota perlu diproses`,
+                `${overview.partnership_open_count} pengajuan kemitraan berjalan`,
                 `${overview.upcoming_meeting_count} rapat dalam 7 hari`,
                 `${overview.draft_document_count} draf dokumen`,
               ]
@@ -399,6 +440,12 @@ export default async function SekretariatDashboard() {
                   <Link href="/app/sekretariat/surat" className="flex items-center justify-between gap-3 px-4 py-3 text-[11.5px] font-semibold text-ink2 hover:bg-paper">
                     Surat & ekspedisi <Inbox size={13} />
                   </Link>
+                  <Link href="/app/sekretariat/verifikasi" className="flex items-center justify-between gap-3 px-4 py-3 text-[11.5px] font-semibold text-ink2 hover:bg-paper">
+                    Verifikasi keanggotaan <Badge tone={overview.membership_pending_count > 0 ? "warning" : "neutral"}>{overview.membership_pending_count}</Badge>
+                  </Link>
+                  <Link href="/app/kemitraan" className="flex items-center justify-between gap-3 px-4 py-3 text-[11.5px] font-semibold text-ink2 hover:bg-paper">
+                    Kemitraan kelembagaan <Badge tone={overview.partnership_open_count > 0 ? "warning" : "neutral"}>{overview.partnership_open_count}</Badge>
+                  </Link>
                 </div>
               </Card>
             </div>
@@ -412,6 +459,8 @@ export default async function SekretariatDashboard() {
               { label: "Dokumen final", value: overview.final_document_count, note: `${overview.public_document_count} dapat diakses publik`, href: "/app/sekretariat/dokumen", action: "Buka register dokumen" },
               { label: "Rapat 7 hari ke depan", value: overview.upcoming_meeting_count, note: "Agenda rapat yang sudah tersimpan", href: "/app/sekretariat/rapat", action: "Buka agenda rapat" },
               { label: "Draf dokumen", value: overview.draft_document_count, note: "Belum difinalkan", href: "/app/sekretariat/dokumen", action: "Finalkan draf dokumen" },
+              { label: "Permohonan anggota", value: overview.membership_pending_count, note: `${overview.membership_unverified_email_count} email belum terverifikasi`, href: "/app/sekretariat/verifikasi", action: "Tinjau keanggotaan" },
+              { label: "Pengajuan kemitraan", value: overview.partnership_open_count, note: `${overview.partnership_unverified_email_count} email belum terverifikasi · ${overview.partnership_due_diligence_pending_count} perlu due diligence`, href: "/app/kemitraan", action: "Tinjau penjajakan" },
             ]}
           />
         </>
