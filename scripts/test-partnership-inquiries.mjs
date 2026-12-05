@@ -100,6 +100,7 @@ try {
     cooperationTitle: "Koordinasi program nasional",
     email: "koordinasi@kementerian.example.test",
     rateKey: "kementerian contoh:koordinasi@kementerian.example.test",
+    assignedUnit: "secretariat",
   };
   const nationalQuery = extractQuery(actionSource, "submitPartnershipInquiry", 0, nationalContext);
   const nationalInsert = await db.query(nationalQuery.text, nationalQuery.params);
@@ -117,6 +118,7 @@ try {
     cooperationArea: "policy_coordination",
     email: "koordinasi@kabupaten.example.test",
     rateKey: "pemerintah kabupaten contoh:koordinasi@kabupaten.example.test",
+    assignedUnit: "organisasi",
   };
   const localQuery = extractQuery(actionSource, "submitPartnershipInquiry", 0, localGovernment);
   const localInsert = await db.query(localQuery.text, localQuery.params);
