@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { CheckCircle2, ClipboardCheck, Landmark, ShieldCheck } from "lucide-react";
-import { submitPartnershipInquiry, type PartnershipInquiryState } from "@/app/actions/partnership-inquiries";
+import { submitPartnershipInquiry, resendPartnershipInquiryVerification, type PartnershipInquiryState, type PartnershipVerificationResendState } from "@/app/actions/partnership-inquiries";
 
 const initialState: PartnershipInquiryState = { ok: false, message: "" };
+const initialResendState: PartnershipVerificationResendState = { ok: false, message: "" };
 
 const unitLabels: Record<string, string> = {
   secretariat: "Sekretariat / Pengurus Pusat",
@@ -17,6 +18,7 @@ const unitLabels: Record<string, string> = {
 
 export function PartnershipInquiryForm() {
   const [state, action, pending] = useActionState(submitPartnershipInquiry, initialState);
+  const [resendState, resendAction, resendPending] = useActionState(resendPartnershipInquiryVerification, initialResendState);
 
   if (state.ok) {
     return (
@@ -32,6 +34,25 @@ export function PartnershipInquiryForm() {
             <div className="mt-1 text-[12px] font-semibold text-ink">{unitLabels[state.assignedUnit ?? "secretariat"]}</div>
             <p className="mt-1 text-[11px] leading-relaxed text-muted">Penempatan ini merupakan saran awal berdasarkan jenis lembaga dan bidang usulan. Sekretariat dapat mengubahnya sesuai mandat, wilayah kewenangan, dan struktur organisasi.</p>
           </div>
+        </div>
+        <div className="mt-4 rounded-[13px] border border-line bg-white p-4">
+          <div className="text-[11px] font-semibold text-ink">Verifikasi akses email kontak</div>
+          <p className="mt-1 text-[11px] leading-relaxed text-muted">
+            Tautan dikirim ke <strong className="text-ink">{state.email}</strong>. Verifikasi ini hanya memastikan akses ke kotak email; bukan verifikasi jabatan, mandat, atau kewenangan lembaga.
+          </p>
+          {resendState.message ? (
+            <p role="status" className={resendState.ok ? "mt-3 rounded-lg bg-[#f1f7f0] px-3 py-2 text-[10.5px] text-[#24583a]" : "mt-3 rounded-lg bg-[#faf5ed] px-3 py-2 text-[10.5px] text-[#865b24]"}>
+              {resendState.message}
+            </p>
+          ) : null}
+          <form action={resendAction} className="mt-3">
+            <input type="hidden" name="reference_no" value={state.referenceNo ?? ""} />
+            <input type="hidden" name="email" value={state.email ?? ""} />
+            <button type="submit" disabled={resendPending} className="sb-btn sb-btn-outline min-h-10 text-[11px] disabled:opacity-60">
+              {resendPending ? "Mengirim ulang…" : "Kirim ulang tautan verifikasi"}
+            </button>
+            <p className="mt-1.5 text-[10px] leading-relaxed text-muted2">Pengiriman ulang dibatasi satu kali setiap 2 menit. Tautan baru akan menggantikan tautan sebelumnya dan berlaku 48 jam.</p>
+          </form>
         </div>
         <NoticeBlock />
         <p className="mt-4 text-[12px] leading-relaxed text-muted">Simpan nomor referensi tersebut untuk komunikasi lanjutan. Formulir ini tidak membuat akun, kemitraan aktif, perjanjian, atau akses portal eksternal.</p>
