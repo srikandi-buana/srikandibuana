@@ -58,7 +58,7 @@ export function MemberPortalInvitePanel({ membershipId, email, emailVerified }: 
                 <input type="checkbox" name="manual_email_verified" value="yes" required className="mt-0.5" />
                 <span>Saya telah memeriksa secara langsung bahwa anggota menguasai akses ke alamat email terverifikasi yang tercatat di atas.</span>
               </label>
-              <button disabled={manualPending} className="sb-btn sb-btn-secondary min-h-11">{manualPending ? 'Membuat tautan…' : 'Buat tautan aktivasi manual'}</button>
+              <button disabled={manualPending} className="sb-btn sb-btn-outline min-h-11">{manualPending ? 'Membuat tautan…' : 'Buat tautan aktivasi manual'}</button>
             </form>
             {manualState.message ? <p role="status" className="rounded-xl border border-line bg-paper p-3 text-sm">{manualState.message}</p> : null}
             {manualState.ok && manualState.path ? (
