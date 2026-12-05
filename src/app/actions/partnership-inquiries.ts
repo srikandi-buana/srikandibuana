@@ -237,6 +237,7 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
   const nextStatus = clean(formData.get("status"));
   const nextAssignedUnit = clean(formData.get("assigned_unit"));
   const reviewNote = String(formData.get("review_note") ?? "").trim();
+  const dueDiligenceBasis = String(formData.get("due_diligence_basis") ?? "").trim();
   const nextAction = String(formData.get("next_action") ?? "").trim();
   const nextActionDate = clean(formData.get("next_action_date"));
   const confirmedDueDiligence = formData.get("confirm_due_diligence") === "yes";
@@ -244,7 +245,7 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(inquiryId)) {
     redirect(internalPath("invalid"));
   }
-  if (!INTERNAL_UNITS.has(nextAssignedUnit) || reviewNote.length > 3000 || nextAction.length > 1000 || (nextActionDate && !validDate(nextActionDate))) {
+  if (!INTERNAL_UNITS.has(nextAssignedUnit) || reviewNote.length > 3000 || dueDiligenceBasis.length > 3000 || nextAction.length > 1000 || (nextActionDate && !validDate(nextActionDate))) {
     redirect(internalPath("invalid"));
   }
 
@@ -282,6 +283,9 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
   if (nextStatus === "qualified" && reviewNote.length < 12) {
     redirect(internalPath("verification-note-required"));
   }
+  if (nextStatus === "qualified" && !current.due_diligence_verified_at && dueDiligenceBasis.length < 12) {
+    redirect(internalPath("verification-basis-required"));
+  }
 
   const newAssignedUnit = canSecretariatManage ? nextAssignedUnit : current.assigned_unit;
   const verifiedNow = nextStatus === "qualified" && !current.due_diligence_verified_at;
@@ -294,6 +298,7 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
         review_note = NULLIF(${reviewNote}, ''),
         next_action = NULLIF(${nextAction}, ''),
         next_action_date = NULLIF(${nextActionDate}, '')::date,
+        due_diligence_basis = CASE WHEN ${verifiedNow} THEN ${dueDiligenceBasis} ELSE due_diligence_basis END,
         due_diligence_verified_by = CASE WHEN ${verifiedNow} THEN ${identity.userId} ELSE due_diligence_verified_by END,
         due_diligence_verified_at = CASE WHEN ${verifiedNow} THEN now() ELSE due_diligence_verified_at END,
         updated_by = ${identity.userId},
