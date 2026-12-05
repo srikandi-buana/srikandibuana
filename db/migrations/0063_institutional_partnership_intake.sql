@@ -21,6 +21,10 @@ CREATE TABLE IF NOT EXISTS v9.partnership_inquiries (
   contact_name text NOT NULL,
   contact_role text NOT NULL,
   email text NOT NULL,
+  email_token_hash char(64),
+  email_token_expires_at timestamptz,
+  email_verification_sent_at timestamptz,
+  email_verified_at timestamptz,
   phone text,
   website text,
   cooperation_area text NOT NULL
@@ -70,6 +74,38 @@ CREATE TABLE IF NOT EXISTS v9.partnership_inquiries (
   CHECK (expected_beneficiaries IS NULL OR length(expected_beneficiaries) <= 1500),
   CHECK (review_note IS NULL OR length(review_note) <= 3000),
   CHECK (next_action IS NULL OR length(next_action) <= 1000),
+  CHECK ((email_token_hash IS NULL) = (email_token_expires_at IS NULL)),
+  CHECK (email_token_hash IS NULL OR email_token_hash ~ '^[a-f0-9]{64}
+  CHECK (due_diligence_basis IS NULL OR length(btrim(due_diligence_basis)) BETWEEN 12 AND 3000),
+  CHECK ((due_diligence_verified_at IS NULL AND due_diligence_basis IS NULL) OR (due_diligence_verified_at IS NOT NULL AND due_diligence_basis IS NOT NULL)),
+  CHECK (
+    (status = 'converted' AND business_partner_id IS NOT NULL AND converted_by IS NOT NULL AND converted_at IS NOT NULL)
+    OR (status <> 'converted' AND business_partner_id IS NULL AND converted_by IS NULL AND converted_at IS NULL)
+  )
+);
+
+CREATE INDEX IF NOT EXISTS partnership_inquiries_org_status_idx
+  ON v9.partnership_inquiries (organization_id, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS partnership_inquiries_org_unit_status_idx
+  ON v9.partnership_inquiries (organization_id, assigned_unit, status, created_at DESC);
+CREATE INDEX IF NOT EXISTS partnership_inquiries_email_created_idx
+  ON v9.partnership_inquiries (organization_id, lower(email), created_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS partnership_inquiries_email_token_hash_uq
+  ON v9.partnership_inquiries (email_token_hash)
+  WHERE email_token_hash IS NOT NULL;
+CREATE INDEX IF NOT EXISTS partnership_inquiries_next_action_idx
+  ON v9.partnership_inquiries (organization_id, next_action_date)
+  WHERE status NOT IN ('converted','declined','closed');
+
+GRANT SELECT, INSERT, UPDATE ON v9.partnership_inquiries TO v9_app;
+GRANT USAGE, SELECT ON SEQUENCE v9.partnership_inquiry_reference_seq TO v9_app;
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0063_institutional_partnership_intake.sql', 'sha256:institutional-partnership-intake-v2-email-verification')
+ON CONFLICT (name) DO NOTHING;
+),
+  CHECK (email_verified_at IS NULL OR (email_token_hash IS NULL AND email_token_expires_at IS NULL)),
+  CHECK (email_verification_sent_at IS NULL OR email_verification_sent_at <= now() + interval '5 minutes'),
   CHECK ((due_diligence_verified_by IS NULL) = (due_diligence_verified_at IS NULL)),
   CHECK (due_diligence_basis IS NULL OR length(btrim(due_diligence_basis)) BETWEEN 12 AND 3000),
   CHECK ((due_diligence_verified_at IS NULL AND due_diligence_basis IS NULL) OR (due_diligence_verified_at IS NOT NULL AND due_diligence_basis IS NOT NULL)),
