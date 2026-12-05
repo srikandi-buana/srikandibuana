@@ -12,9 +12,10 @@ export interface MemberInvitationState { ok: boolean; message: string; path?: st
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
- * Undangan portal anggota TANPA input petugas: email diambil dari data pendaftaran
- * yang sudah diverifikasi pemiliknya (people.email + people.email_verified_at).
- * Petugas cukup mengklik — tidak ada kolom yang diketik, tidak ada konfirmasi manual.
+ * Undangan portal anggota selalu memakai alamat email tersimpan yang sudah
+ * diverifikasi. Email otomatis adalah jalur utama; tautan manual hanya tersedia
+ * setelah petugas memberi attestasi pemeriksaan langsung. Tidak ada input email
+ * tujuan dari petugas.
  */
 export async function inviteMemberPortal(_previous: MemberInvitationState, form: FormData): Promise<MemberInvitationState> {
   const identity = await requireIdentity('membership:activate');
