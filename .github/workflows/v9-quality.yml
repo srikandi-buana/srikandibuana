@@ -11,6 +11,7 @@ on:
       - 'rehab/**'
   pull_request:
     branches:
+      - feat/institutional-partnership-intake-2026-12-05
       - fix/field-operations-audit-sql-2026-12-05
       - v9-rebuild
       - feat/v9-operational-core

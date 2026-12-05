@@ -35,6 +35,7 @@ export function FieldShellChrome({
           items: [
             { label: "Keuangan", href: "/app/keuangan" },
             { label: "Pengurus", href: "/app/pengurus" },
+            { label: "Kemitraan Kelembagaan", href: "/app/kemitraan" },
             { label: "Semua aplikasi", href: "/app" },
           ],
         },

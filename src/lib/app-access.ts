@@ -68,6 +68,11 @@ export function canAccessAppHref(identity: AppIdentity, href: string): boolean {
   if (launcherDestinations.has(path)) return true;
 
   // A community-only account may enter the community room, not official member pages.
+  if (path === "/app/kemitraan") {
+    return can(identity, "secretariat:read") ||
+      ["organisasi", "pertanian", "pelatihan", "usaha"].some((field) => can(identity, `field:${field}:read`));
+  }
+
   if (path === "/app/anggota/komunitas") {
     return can(identity, "member:community") || can(identity, "member:self");
   }

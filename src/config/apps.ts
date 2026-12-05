@@ -210,6 +210,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Dashboard Sekretariat", href: "/app/sekretariat" },
     { label: "Buku Induk Anggota", href: "/app/sekretariat/anggota" },
     { label: "Pendaftaran & Verifikasi", href: "/app/sekretariat/verifikasi" },
+    { label: "Kemitraan Kelembagaan", href: "/app/kemitraan" },
     { label: "Struktur & SK", href: "/app/sekretariat/sk" },
     { label: "Surat Masuk & Keluar", href: "/app/sekretariat/surat" },
     { label: "Agenda Surat & Ekspedisi", href: "/app/sekretariat/ekspedisi" },

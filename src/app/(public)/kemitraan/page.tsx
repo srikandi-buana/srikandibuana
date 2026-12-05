@@ -26,7 +26,7 @@ export default async function KemitraanPage() {
       <PageHeader
         eyebrow="Kemitraan"
         title="Kerja sama yang jelas dan saling menghormati."
-        description="Srikandi Buana terbuka untuk usulan kolaborasi dari Anda. Setiap kerja sama kami tinjau dengan saksama dan kami tuangkan dalam kesepakatan yang jelas sebelum diresmikan."
+        description="Srikandi Buana terbuka untuk pembicaraan dengan pemerintah, NGO, yayasan, perusahaan, pembeli, lembaga riset, serta organisasi masyarakat. Setiap usulan ditinjau menurut mandat, wilayah, manfaat, dan bidang kerja sebelum dibawa ke kesepakatan."
       />
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
@@ -72,7 +72,7 @@ export default async function KemitraanPage() {
       </Card>
 
       <div className="mt-5 flex flex-wrap gap-3">
-        <Link href="/kontak?tujuan=kemitraan" className="sb-btn sb-btn-primary">Ajukan pembicaraan kemitraan <ArrowRight size={13} /></Link>
+        <Link href="/kemitraan/ajukan" className="sb-btn sb-btn-primary">Ajukan kerja sama kelembagaan <ArrowRight size={13} /></Link>
         <Link href="/dokumen" className="sb-btn sb-btn-outline">Lihat dokumen publik</Link>
       </div>
     </div>
