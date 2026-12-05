@@ -1,8 +1,10 @@
 "use server";
 
+import { randomBytes, createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
+import { sendPartnershipInquiryVerificationEmail } from "@/lib/partnership-inquiry-email";
 
 export interface PartnershipInquiryState {
   ok: boolean;
@@ -10,6 +12,13 @@ export interface PartnershipInquiryState {
   institutionName?: string;
   referenceNo?: string;
   assignedUnit?: string;
+  email?: string;
+  verificationEmailSent?: boolean;
+}
+
+export interface PartnershipVerificationResendState {
+  ok: boolean;
+  message: string;
 }
 
 const CONSENT_VERSION = "v9.2-institutional-partnership-2026-12-05";
@@ -123,6 +132,8 @@ export async function submitPartnershipInquiry(
   }
 
   const assignedUnit = recommendedUnit(institutionType, governmentLevel, cooperationArea);
+  const verificationToken = randomBytes(32).toString("hex");
+  const verificationHash = createHash("sha256").update(verificationToken).digest("hex");
   const rateKey = `${institutionName.toLowerCase()}:${email}`;
 
   try {
@@ -164,7 +175,8 @@ export async function submitPartnershipInquiry(
         INSERT INTO v9.partnership_inquiries (
           organization_id, institution_name, institution_type, government_level,
           country, coverage_scope, coverage_description, contact_name, contact_role,
-          email, phone, website, cooperation_area, cooperation_title,
+          email, email_token_hash, email_token_expires_at, email_verification_sent_at,
+          phone, website, cooperation_area, cooperation_title,
           cooperation_summary, contribution_offer, requested_support,
           expected_beneficiaries, assigned_unit, status, consent_version,
           consented_at, source_label
@@ -174,6 +186,7 @@ export async function submitPartnershipInquiry(
           NULLIF(${governmentLevel}, ''),
           ${country}, ${coverageScope}, ${coverageDescription},
           ${contactName}, ${contactRole}, ${email},
+          ${verificationHash}, now() + interval '48 hours', now(),
           NULLIF(${phone}, ''), NULLIF(${website}, ''),
           ${cooperationArea}, ${cooperationTitle}, ${cooperationSummary},
           NULLIF(${contributionOffer}, ''), NULLIF(${requestedSupport}, ''),
@@ -200,12 +213,23 @@ export async function submitPartnershipInquiry(
       return { ok: false, message: "Pengajuan belum dapat dicatat. Silakan coba kembali." };
     }
 
+    let emailSent = false;
+    try {
+      emailSent = await sendPartnershipInquiryVerificationEmail(email, verificationToken, submission.reference_no);
+    } catch {
+      emailSent = false;
+    }
+
     return {
       ok: true,
       institutionName,
       referenceNo: submission.reference_no,
       assignedUnit,
-      message: "Pengajuan telah diterima untuk peninjauan awal. Tim akan menghubungi kontak lembaga melalui kanal yang dicantumkan setelah pemeriksaan kewenangan dan wilayah.",
+      email,
+      verificationEmailSent: emailSent,
+      message: emailSent
+        ? "Pengajuan telah dicatat. Buka tautan verifikasi yang dikirim ke email kontak untuk memastikan akses atas alamat tersebut. Verifikasi email bukan bukti jabatan atau mandat lembaga; pemeriksaan Sekretariat tetap diperlukan."
+        : "Pengajuan telah dicatat, tetapi email verifikasi belum mendapat konfirmasi pengiriman. Gunakan tombol kirim ulang di bawah. Data lembaga dan kewenangan kontak tetap menunggu pemeriksaan Sekretariat.",
     };
   } catch (error) {
     console.error(
@@ -214,6 +238,103 @@ export async function submitPartnershipInquiry(
     );
     return { ok: false, message: "Pengajuan belum dapat disimpan karena layanan sedang tidak tersedia. Tidak ada status kemitraan yang dibuat; silakan coba kembali." };
   }
+}
+
+export async function resendPartnershipInquiryVerification(
+  _previous: PartnershipVerificationResendState,
+  formData: FormData,
+): Promise<PartnershipVerificationResendState> {
+  const referenceNo = clean(formData.get("reference_no"));
+  const email = clean(formData.get("email")).toLowerCase();
+  if (!/^KMI-\d{4}-\d{6}$/.test(referenceNo) || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) {
+    return { ok: false, message: "Nomor referensi atau alamat email tidak valid." };
+  }
+
+  const verificationToken = randomBytes(32).toString("hex");
+  const verificationHash = createHash("sha256").update(verificationToken).digest("hex");
+  try {
+    const sql = getV9Sql();
+    const result = await sql`
+      WITH updated AS (
+        UPDATE v9.partnership_inquiries
+        SET email_token_hash = \${verificationHash},
+            email_token_expires_at = now() + interval '48 hours',
+            email_verification_sent_at = now(),
+            updated_at = now()
+        WHERE reference_no = \${referenceNo}
+          AND lower(email) = \${email}
+          AND email_verified_at IS NULL
+          AND email_token_hash IS NOT NULL
+          AND email_verification_sent_at <= now() - interval '2 minutes'
+        RETURNING reference_no
+      )
+      SELECT reference_no FROM updated
+    `;
+    const row = rowsFromResult<{ reference_no: string }>(result)[0];
+    if (!row) {
+      return {
+        ok: false,
+        message: "Tautan baru hanya dapat dikirim untuk nomor referensi dan email yang cocok, selama alamat belum terverifikasi dan jeda pengiriman ulang 2 menit telah lewat. Periksa data lalu coba kembali.",
+      };
+    }
+
+    let sent = false;
+    try {
+      sent = await sendPartnershipInquiryVerificationEmail(email, verificationToken, referenceNo);
+    } catch {
+      sent = false;
+    }
+    return sent
+      ? { ok: true, message: "Tautan verifikasi baru telah diterima oleh server email untuk dikirim. Periksa kotak masuk dan folder spam." }
+      : { ok: false, message: "Pengajuan tetap tersimpan, tetapi server email belum mengonfirmasi pengiriman. Coba kembali setelah 2 menit." };
+  } catch {
+    return { ok: false, message: "Pengiriman ulang belum dapat diproses. Pengajuan awal tetap tersimpan." };
+  }
+}
+
+export async function verifyPartnershipInquiryEmail(formData: FormData): Promise<void> {
+  const token = clean(formData.get("token"));
+  if (!/^[a-f0-9]{64}$/.test(token)) redirect("/kemitraan/verifikasi/tidak-valid");
+
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  let verified = false;
+  try {
+    const sql = getV9Sql();
+    const result = await sql`
+      WITH consumed AS (
+        UPDATE v9.partnership_inquiries
+        SET email_verified_at = now(),
+            email_token_hash = NULL,
+            email_token_expires_at = NULL,
+            updated_at = now()
+        WHERE email_token_hash = \${tokenHash}
+          AND email_verified_at IS NULL
+          AND email_token_expires_at > now()
+        RETURNING id, organization_id, reference_no, institution_name
+      ),
+      audit AS (
+        INSERT INTO v9.audit_events (
+          organization_id, actor_user_id, action, entity_type, entity_id, after_state
+        )
+        SELECT organization_id, NULL, 'partnership_inquiry.email_verified',
+          'partnership_inquiry', id::text,
+          jsonb_build_object(
+            'reference_no', reference_no,
+            'institution_name', institution_name,
+            'contact_email_verified', true
+          )
+        FROM consumed
+        RETURNING id
+      )
+      SELECT consumed.reference_no
+      FROM consumed
+      INNER JOIN audit ON true
+    `;
+    verified = rowsFromResult<{ reference_no: string }>(result).length > 0;
+  } catch {
+    redirect("/kemitraan/verifikasi/gagal");
+  }
+  redirect(verified ? "/kemitraan/verifikasi/berhasil" : "/kemitraan/verifikasi/tidak-valid");
 }
 
 const STATUS_TRANSITIONS: Record<string, readonly string[]> = {
