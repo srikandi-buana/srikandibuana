@@ -501,9 +501,9 @@ export async function FinanceJournalSection({
         subtitle="Angka ringkas dengan arah tindak lanjut — buat, periksa, dan posting dari register di atas."
         items={[
           { label: "Jurnal terposting", value: summary.posted_count, note: "Masuk ke buku besar", href: "/app/keuangan/buku-besar", action: "Buka buku besar" },
-          { label: "Menunggu pemeriksaan", value: summary.submitted_count, note: "Perlu persetujuan berbeda dari pembuat", href: "/app/keuangan/jurnal?status=submitted#daftar-jurnal", action: "Tinjau jurnal" },
-          { label: "Siap posting", value: summary.approved_count, note: "Telah disetujui", href: "/app/keuangan/jurnal?status=approved#daftar-jurnal", action: "Posting jurnal" },
-          { label: "Draf", value: summary.draft_count, note: "Belum masuk buku besar", href: "/app/keuangan/jurnal?status=draft#daftar-jurnal", action: "Selesaikan draf" },
+          { label: "Menunggu pemeriksaan", value: summary.submitted_count, note: canReview ? "Perlu keputusan pemeriksa yang berbeda dari pembuat" : "Antrean hanya-baca; keputusan oleh pemeriksa berwenang", href: "/app/keuangan/jurnal?status=submitted#daftar-jurnal", action: canReview ? "Tinjau jurnal" : "Lihat antrean" },
+          { label: "Siap posting", value: summary.approved_count, note: canPost ? "Telah disetujui dan siap masuk buku besar" : "Posting hanya oleh petugas dengan izin khusus", href: "/app/keuangan/jurnal?status=approved#daftar-jurnal", action: canPost ? "Posting jurnal" : "Lihat antrean" },
+          { label: "Draf", value: summary.draft_count, note: canWrite ? "Draf belum mengubah buku besar; hanya pembuat yang dapat mengubahnya" : "Draf belum mengubah buku besar", href: "/app/keuangan/jurnal?status=draft#daftar-jurnal", action: canWrite ? "Lihat draf" : "Lihat antrean" },
         ]}
       />
     </div>

@@ -150,4 +150,19 @@ assert.ok(
   "Only users with posting authority may post approved journals.",
 );
 
+assert.ok(
+  finance.includes('const canReviewJournal = can(identity, "finance:journal:approve")') &&
+  finance.includes('const canPostJournal = can(identity, "finance:journal:post")') &&
+  finance.includes('const canApproveBudget = can(identity, "finance:budget:approve")') &&
+  finance.includes('action={canReviewJournal ? "Periksa jurnal" : "Lihat antrean"}') &&
+  finance.includes('action={canPostJournal ? "Posting jurnal" : "Lihat antrean"}') &&
+  finance.includes('action={canApproveBudget ? "Periksa anggaran" : "Lihat antrean"}'),
+  "Finance dashboard queue actions must reflect the current role's review, posting, and budget approval permissions.",
+);
+assert.ok(
+  financeJournal.includes('action: canReview ? "Tinjau jurnal" : "Lihat antrean"') &&
+  financeJournal.includes('action: canPost ? "Posting jurnal" : "Lihat antrean"'),
+  "Journal summary actions must not imply approval or posting authority to read-only roles.",
+);
+
 console.log("Secretariat and Finance dashboard contracts: PASS");

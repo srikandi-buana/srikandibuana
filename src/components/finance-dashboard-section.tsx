@@ -91,6 +91,9 @@ function safeErrorType(reason: unknown): string {
 export async function FinanceDashboardSection() {
   const identity = await requireIdentity("finance:read");
   const canWriteJournal = can(identity, "finance:journal:write");
+  const canReviewJournal = can(identity, "finance:journal:approve");
+  const canPostJournal = can(identity, "finance:journal:post");
+  const canApproveBudget = can(identity, "finance:budget:approve");
   const sql = getV9Sql();
 
   let overview: FinanceOverview | null = null;
@@ -242,33 +245,39 @@ export async function FinanceDashboardSection() {
               <QueueCard
                 label="Jurnal menunggu pemeriksaan"
                 value={overview.submitted_journal_count}
-                note="Perlu keputusan reviewer yang berbeda dari pembuat"
+                note={canReviewJournal
+                  ? "Perlu keputusan pemeriksa yang berbeda dari pembuat"
+                  : "Antrean dapat dilihat; keputusan hanya oleh pemeriksa yang berwenang"}
                 href="/app/keuangan/jurnal?status=submitted#daftar-jurnal"
-                action="Tinjau jurnal"
+                action={canReviewJournal ? "Periksa jurnal" : "Lihat antrean"}
                 tone="warning"
               />
               <QueueCard
                 label="Jurnal siap posting"
                 value={overview.approved_journal_count}
-                note="Sudah disetujui, belum masuk buku besar"
+                note={canPostJournal
+                  ? "Sudah disetujui dan siap diposting ke buku besar"
+                  : "Sudah disetujui; posting dilakukan petugas dengan izin khusus"}
                 href="/app/keuangan/jurnal?status=approved#daftar-jurnal"
-                action="Buka proses posting"
+                action={canPostJournal ? "Posting jurnal" : "Lihat antrean"}
                 tone="info"
               />
               <QueueCard
                 label="Jurnal perlu perbaikan"
                 value={overview.rejected_journal_count}
-                note="Periksa alasan penolakan sebelum mengubah draf"
+                note="Pembuat jurnal yang berwenang membuka kembali draf dan memperbaikinya"
                 href="/app/keuangan/jurnal?status=rejected#daftar-jurnal"
-                action="Periksa koreksi"
+                action="Lihat riwayat"
                 tone="danger"
               />
               <QueueCard
                 label="Anggaran menunggu persetujuan"
                 value={overview.submitted_budget_count}
-                note="Pemeriksa harus berbeda dari pembuat anggaran"
+                note={canApproveBudget
+                  ? "Perlu keputusan pemeriksa yang berbeda dari pembuat anggaran"
+                  : "Antrean dapat dilihat; persetujuan hanya oleh pengurus yang berwenang"}
                 href="/app/keuangan/anggaran?status=submitted"
-                action="Tinjau anggaran"
+                action={canApproveBudget ? "Periksa anggaran" : "Lihat antrean"}
                 tone="warning"
               />
             </div>
