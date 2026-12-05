@@ -167,7 +167,7 @@ export async function FinanceDashboardSection() {
           (SELECT count(*)::int FROM v9.finance_periods period
             WHERE period.organization_id = ${identity.organizationId}
               AND period.status = 'open'
-              AND current_date BETWEEN period.date_start AND period.date_end) AS current_open_period_count
+              AND (now() AT TIME ZONE 'Asia/Jakarta')::date BETWEEN period.date_start AND period.date_end) AS current_open_period_count
         FROM v9.finance_journals
         WHERE organization_id = ${identity.organizationId}
       `,
@@ -444,7 +444,7 @@ export async function FinanceDashboardSection() {
               termasuk rekening bank, dana terbatas, iuran, dan perlakuan pajak sebelum aktivasi.
             </Notice>
             <Notice tone="info" title="Batas tahap implementasi">
-              Bagan akun, jurnal berpasangan, serta register kas/bank sudah tersedia. Rekonsiliasi rekening koran,
+              Bagan akun, jurnal berpasangan, serta register Kas/Bank sudah tersedia. Rekonsiliasi rekening koran,
               sub-ledger iuran per anggota, utang/piutang terperinci, dan posting otomatis dari POS atau transaksi usaha
               masih memerlukan alur serta kontrol data tersendiri.
             </Notice>
