@@ -121,4 +121,33 @@ assert.ok(
   "Budget account uniqueness must remain enforced in both the UI and server action.",
 );
 
+const journalReviewAction = financeActions.slice(
+  financeActions.indexOf("export async function reviewFinanceJournal"),
+  financeActions.indexOf("export async function postFinanceJournal"),
+);
+const budgetReviewAction = financeActions.slice(
+  financeActions.indexOf("export async function reviewFinanceBudget"),
+  financeActions.indexOf("export async function reopenRejectedFinanceBudget"),
+);
+assert.ok(
+  financeJournal.includes('journal.status === "submitted" && canReview && journal.created_by !== identity.userId') &&
+  journalReviewAction.includes('can(identity, "finance:journal:approve")') &&
+  journalReviewAction.includes("journal.created_by <> ${identity.userId}") &&
+  journalReviewAction.includes("journal.organization_id = ${identity.organizationId}"),
+  "Journal approval controls must be hidden from the creator and enforced by a separate reviewer in the tenant-scoped server action.",
+);
+assert.ok(
+  financeBudgets.includes('budget.status === "submitted" && canApprove && budget.created_by !== identity.userId') &&
+  budgetReviewAction.includes('can(identity, "finance:budget:approve")') &&
+  budgetReviewAction.includes("budget.created_by <> ${identity.userId}") &&
+  budgetReviewAction.includes("budget.organization_id = ${identity.organizationId}"),
+  "Budget approval controls must be hidden from the creator and enforced by a separate reviewer in the tenant-scoped server action.",
+);
+assert.ok(
+  financeJournal.includes('journal.status === "approved" && canPost') &&
+  financeActions.includes('can(identity, "finance:journal:post")') &&
+  financeActions.includes("journal.status = 'approved'"),
+  "Only users with posting authority may post approved journals.",
+);
+
 console.log("Secretariat and Finance dashboard contracts: PASS");

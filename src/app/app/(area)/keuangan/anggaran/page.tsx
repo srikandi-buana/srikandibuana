@@ -470,7 +470,7 @@ export default async function AnggaranPage({
                 </div>
               ) : null}
 
-              {budget.status === "submitted" && canApprove ? (
+              {budget.status === "submitted" && canApprove && budget.created_by !== identity.userId ? (
                 <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-4 py-3">
                   <form action={reviewFinanceBudget}>
                     <input type="hidden" name="budget_id" value={budget.id} />
