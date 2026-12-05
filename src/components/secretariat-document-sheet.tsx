@@ -61,9 +61,11 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
   );
   return <article id="sb-generated-document-print" className="doc-sheet">
     {draft ? <p className="doc-draft">DRAF — BELUM DISAHKAN</p> : null}
-    <header className={`doc-letterhead${brandedInvitation ? ' doc-letterhead-branded-accent' : ''}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="doc-logo-full" src="/brand/logo-srikandi-buana.png" width={1200} height={430} alt="Logo Srikandi Buana" />
+    <header className={`doc-letterhead${brandedInvitation ? ' doc-letterhead-branded doc-letterhead-branded-accent' : ''}`}>
+      {brandedInvitation ? <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="doc-brand-logo" src="/brand/logo-srikandi-buana.png" width={1200} height={430} alt="Logo Srikandi Buana" />
+      </> : null}
       <div className="doc-letterhead-identity">
         <p className="doc-kicker">Kelompok Wanita Tani</p>
         <h1>{organization.shortName || organization.legalName || 'Identitas organisasi belum tersedia'}</h1>
