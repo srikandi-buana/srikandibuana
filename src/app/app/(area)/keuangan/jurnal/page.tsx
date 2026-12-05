@@ -6,8 +6,8 @@ export const metadata: Metadata = { title: "Jurnal & Posting" };
 export default async function JurnalPage({
   searchParams,
 }: {
-  searchParams: Promise<{ result?: string }>;
+  searchParams: Promise<{ result?: string; status?: string }>;
 }) {
-  const { result } = await searchParams;
-  return <FinanceJournalSection result={result} />;
+  const { result, status } = await searchParams;
+  return <FinanceJournalSection result={result} status={status} />;
 }

@@ -123,13 +123,17 @@ function dateRange(start: string, end: string): string {
 export default async function AnggaranPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ result?: string; budget_id?: string }>;
+  searchParams?: Promise<{ result?: string; budget_id?: string; status?: string }>;
 }) {
   const identity = await requireIdentity("finance:read");
   const canWrite = can(identity, "finance:budget:write");
   const canApprove = can(identity, "finance:budget:approve");
   const params = searchParams ? await searchParams : {};
   const notice = params.result ? resultMessages[params.result] : undefined;
+  const budgetFilterStatuses = ["draft", "submitted", "approved", "rejected", "closed"] as const;
+  const statusFilter = budgetFilterStatuses.includes(params.status as (typeof budgetFilterStatuses)[number])
+    ? params.status as BudgetStatus
+    : null;
 
   let accounts: FinanceBudgetAccountOption[] = [];
   let budgets: BudgetRow[] = [];
@@ -268,6 +272,9 @@ export default async function AnggaranPage({
   const approvedBudgets = budgets.filter((budget) => budget.status === "approved");
   const aggregatePlanned = approvedBudgets.reduce((sum, budget) => sum + Number(budget.planned_total), 0);
   const aggregateActual = approvedBudgets.reduce((sum, budget) => sum + Number(budget.actual_total), 0);
+  const visibleBudgets = statusFilter
+    ? budgets.filter((budget) => budget.status === statusFilter)
+    : budgets;
 
   return (
     <div className="pb-10">
@@ -286,6 +293,35 @@ export default async function AnggaranPage({
           </Notice>
         </div>
       ) : null}
+
+      <nav aria-label="Filter status anggaran" className="mb-4 mt-5 flex flex-wrap gap-1.5">
+        {[
+          { value: "all", label: "Semua", count: budgets.length },
+          { value: "draft", label: "Draf", count: budgets.filter((budget) => budget.status === "draft").length },
+          { value: "submitted", label: "Menunggu persetujuan", count: budgets.filter((budget) => budget.status === "submitted").length },
+          { value: "approved", label: "Disetujui", count: budgets.filter((budget) => budget.status === "approved").length },
+          { value: "rejected", label: "Perlu perbaikan", count: budgets.filter((budget) => budget.status === "rejected").length },
+          { value: "closed", label: "Ditutup", count: budgets.filter((budget) => budget.status === "closed").length },
+        ].map((filter) => {
+          const active = filter.value === "all" ? statusFilter === null : statusFilter === filter.value;
+          const href = filter.value === "all"
+            ? "/app/keuangan/anggaran"
+            : `/app/keuangan/anggaran?status=${filter.value}`;
+          return (
+            <Link
+              key={filter.value}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={active
+                ? "inline-flex items-center gap-1.5 rounded-lg bg-primary-50 px-2.5 py-1.5 text-[10px] font-semibold text-primary-800"
+                : "inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[10px] font-medium text-muted hover:bg-paper"}
+            >
+              {filter.label}
+              <span className="rounded-full bg-white/80 px-1.5 tabular-nums">{filter.count}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="p-4">
@@ -318,7 +354,7 @@ export default async function AnggaranPage({
       ) : null}
 
       <div className="mt-5 grid gap-4">
-        {budgets.map((budget) => {
+        {visibleBudgets.map((budget) => {
           const lines = linesByBudget.get(budget.id) ?? [];
           const planned = Number(budget.planned_total);
           const actual = Number(budget.actual_total);
@@ -473,15 +509,24 @@ export default async function AnggaranPage({
             </Card>
           );
         })}
-        {!budgets.length && !unavailable ? (
+        {!visibleBudgets.length && !unavailable ? (
           <Card className="p-5">
             <EmptyState
-              title="Belum ada anggaran yang tercatat"
-              body={canWrite
-                ? "Susun draf anggaran di atas. Tetapkan periode, sumber dana, penanggung jawab, akun beban, dan plafon sesuai hasil musyawarah atau keputusan organisasi."
-                : "Belum ada anggaran yang disusun atau disahkan oleh pengurus yang berwenang."}
+              title={statusFilter ? `Tidak ada anggaran ${statusLabel[statusFilter].toLowerCase()}` : "Belum ada anggaran yang tercatat"}
+              body={statusFilter
+                ? "Tidak ada anggaran pada status ini. Buka semua status untuk melihat register lengkap."
+                : canWrite
+                  ? "Susun draf anggaran di atas. Tetapkan periode, sumber dana, penanggung jawab, akun beban, dan plafon sesuai hasil musyawarah atau keputusan organisasi."
+                  : "Belum ada anggaran yang disusun atau disahkan oleh pengurus yang berwenang."}
               icon={<ClipboardList size={25} />}
             />
+            {statusFilter ? (
+              <div className="mt-3 text-center">
+                <Link href="/app/keuangan/anggaran" className="text-[10.5px] font-semibold text-primary-700">
+                  Hapus filter status
+                </Link>
+              </div>
+            ) : null}
           </Card>
         ) : null}
       </div>

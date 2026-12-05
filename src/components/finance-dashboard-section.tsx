@@ -243,7 +243,7 @@ export async function FinanceDashboardSection() {
                 label="Jurnal menunggu pemeriksaan"
                 value={overview.submitted_journal_count}
                 note="Perlu keputusan reviewer yang berbeda dari pembuat"
-                href="/app/keuangan/jurnal"
+                href="/app/keuangan/jurnal?status=submitted#daftar-jurnal"
                 action="Tinjau jurnal"
                 tone="warning"
               />
@@ -251,7 +251,7 @@ export async function FinanceDashboardSection() {
                 label="Jurnal siap posting"
                 value={overview.approved_journal_count}
                 note="Sudah disetujui, belum masuk buku besar"
-                href="/app/keuangan/jurnal"
+                href="/app/keuangan/jurnal?status=approved#daftar-jurnal"
                 action="Buka proses posting"
                 tone="info"
               />
@@ -259,7 +259,7 @@ export async function FinanceDashboardSection() {
                 label="Jurnal perlu perbaikan"
                 value={overview.rejected_journal_count}
                 note="Periksa alasan penolakan sebelum mengubah draf"
-                href="/app/keuangan/jurnal"
+                href="/app/keuangan/jurnal?status=rejected#daftar-jurnal"
                 action="Periksa koreksi"
                 tone="danger"
               />
@@ -267,7 +267,7 @@ export async function FinanceDashboardSection() {
                 label="Anggaran menunggu persetujuan"
                 value={overview.submitted_budget_count}
                 note="Pemeriksa harus berbeda dari pembuat anggaran"
-                href="/app/keuangan/anggaran"
+                href="/app/keuangan/anggaran?status=submitted"
                 action="Tinjau anggaran"
                 tone="warning"
               />

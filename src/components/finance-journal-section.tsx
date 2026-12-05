@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { WorkflowGuide } from "@/components/workflow-guide";
 import { BookOpenCheck, CircleCheck, ClipboardCheck, Scale } from "lucide-react";
 import {
@@ -135,11 +136,22 @@ function rupiah(value: string | number): string {
   }).format(Number.isFinite(amount) ? amount : 0);
 }
 
-export async function FinanceJournalSection({ result }: { result?: string }) {
+const journalFilterStatuses = ["draft", "submitted", "approved", "rejected", "posted"] as const;
+
+export async function FinanceJournalSection({
+  result,
+  status,
+}: {
+  result?: string;
+  status?: string;
+}) {
   const identity = await requireIdentity("finance:read");
   const canWrite = can(identity, "finance:journal:write");
   const canReview = can(identity, "finance:journal:approve");
   const canPost = can(identity, "finance:journal:post");
+  const statusFilter = journalFilterStatuses.includes(status as (typeof journalFilterStatuses)[number])
+    ? status as JournalRow["status"]
+    : null;
   const sql = getV9Sql();
 
   const [summaryResult, accountResult, budgetResult, journalResult] = await Promise.all([
@@ -252,6 +264,7 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
       LEFT JOIN v9.user_accounts posted_account ON posted_account.id = journal.posted_by
       LEFT JOIN v9.people posted_person ON posted_person.id = posted_account.person_id
       WHERE journal.organization_id = ${identity.organizationId}
+        AND (${statusFilter}::text IS NULL OR journal.status = ${statusFilter}::text)
       ORDER BY journal.journal_date DESC, journal.created_at DESC
       LIMIT 100
     `,
@@ -292,7 +305,39 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
 
       <div id="daftar-jurnal" className="mt-5">
         <Card>
-          <CardHeader title="Register jurnal" subtitle={`${journals.length} jurnal terbaru · maksimal 100`} action={<Badge tone="neutral">Buku jurnal</Badge>} />
+          <CardHeader
+            title="Register jurnal"
+            subtitle={`${journals.length} jurnal ditampilkan · maksimal 100 per tampilan`}
+            action={<Badge tone="neutral">Buku jurnal</Badge>}
+          />
+          <nav aria-label="Filter status jurnal" className="flex flex-wrap gap-1.5 border-b border-line px-3 py-3">
+            {[
+              { value: "all", label: "Semua", count: summary.draft_count + summary.submitted_count + summary.approved_count + summary.rejected_count + summary.posted_count },
+              { value: "draft", label: "Draf", count: summary.draft_count },
+              { value: "submitted", label: "Menunggu pemeriksaan", count: summary.submitted_count },
+              { value: "approved", label: "Siap posting", count: summary.approved_count },
+              { value: "rejected", label: "Perlu perbaikan", count: summary.rejected_count },
+              { value: "posted", label: "Terposting", count: summary.posted_count },
+            ].map((filter) => {
+              const active = filter.value === "all" ? statusFilter === null : statusFilter === filter.value;
+              const href = filter.value === "all"
+                ? "/app/keuangan/jurnal#daftar-jurnal"
+                : `/app/keuangan/jurnal?status=${filter.value}#daftar-jurnal`;
+              return (
+                <Link
+                  key={filter.value}
+                  href={href}
+                  aria-current={active ? "page" : undefined}
+                  className={active
+                    ? "inline-flex items-center gap-1.5 rounded-lg bg-primary-50 px-2.5 py-1.5 text-[10px] font-semibold text-primary-800"
+                    : "inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-[10px] font-medium text-muted hover:bg-paper"}
+                >
+                  {filter.label}
+                  <span className="rounded-full bg-white/80 px-1.5 tabular-nums">{filter.count}</span>
+                </Link>
+              );
+            })}
+          </nav>
           {journals.length ? (
             <div className="divide-y divide-line">
               {journals.map((journal) => {
@@ -425,7 +470,19 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
             </div>
           ) : (
             <div className="px-5 py-10">
-              <EmptyState title="Belum ada jurnal" body="Belum ada transaksi keuangan yang dicatat. Tidak ada saldo atau jurnal demo yang ditampilkan." />
+              <EmptyState
+                title={statusFilter ? `Tidak ada jurnal ${statusLabel[statusFilter].toLowerCase()}` : "Belum ada jurnal"}
+                body={statusFilter
+                  ? "Tidak ada jurnal pada antrean status ini. Buka semua status untuk melihat register lengkap."
+                  : "Belum ada transaksi keuangan yang dicatat. Tidak ada saldo atau jurnal demo yang ditampilkan."}
+              />
+              {statusFilter ? (
+                <div className="mt-3 text-center">
+                  <Link href="/app/keuangan/jurnal#daftar-jurnal" className="text-[10.5px] font-semibold text-primary-700">
+                    Hapus filter status
+                  </Link>
+                </div>
+              ) : null}
             </div>
           )}
         </Card>
@@ -444,9 +501,9 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
         subtitle="Angka ringkas dengan arah tindak lanjut — buat, periksa, dan posting dari register di atas."
         items={[
           { label: "Jurnal terposting", value: summary.posted_count, note: "Masuk ke buku besar", href: "/app/keuangan/buku-besar", action: "Buka buku besar" },
-          { label: "Menunggu pemeriksaan", value: summary.submitted_count, note: "Perlu persetujuan berbeda dari pembuat", href: "#daftar-jurnal", action: "Tinjau jurnal" },
-          { label: "Siap posting", value: summary.approved_count, note: "Telah disetujui", href: "#daftar-jurnal", action: "Posting jurnal" },
-          { label: "Draf", value: summary.draft_count, note: "Belum masuk buku besar", href: "#daftar-jurnal", action: "Selesaikan draf" },
+          { label: "Menunggu pemeriksaan", value: summary.submitted_count, note: "Perlu persetujuan berbeda dari pembuat", href: "/app/keuangan/jurnal?status=submitted#daftar-jurnal", action: "Tinjau jurnal" },
+          { label: "Siap posting", value: summary.approved_count, note: "Telah disetujui", href: "/app/keuangan/jurnal?status=approved#daftar-jurnal", action: "Posting jurnal" },
+          { label: "Draf", value: summary.draft_count, note: "Belum masuk buku besar", href: "/app/keuangan/jurnal?status=draft#daftar-jurnal", action: "Selesaikan draf" },
         ]}
       />
     </div>

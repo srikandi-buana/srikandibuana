@@ -8,6 +8,10 @@ const secretariat = read("src/app/app/(area)/sekretariat/page.tsx");
 const finance = read("src/components/finance-dashboard-section.tsx");
 const financeCashBank = read("src/app/app/(area)/keuangan/kas-bank/page.tsx");
 const financeBudgets = read("src/app/app/(area)/keuangan/anggaran/page.tsx");
+const financeJournal = read("src/components/finance-journal-section.tsx");
+const financeJournalPage = read("src/app/app/(area)/keuangan/jurnal/page.tsx");
+const financeBudgetComposer = read("src/components/finance-budget-composer.tsx");
+const financeActions = read("src/app/actions/finance.ts");
 
 assert.ok(
   secretariat.includes('requireIdentity("secretariat:read")') &&
@@ -87,6 +91,34 @@ assert.ok(
   financeBudgets.includes("journal.status = 'posted'") &&
   financeBudgets.includes("pending_journal_count"),
   "Budget summary remains linked to posted actuals and open linked journal counts.",
+);
+
+assert.ok(
+  finance.includes('/app/keuangan/jurnal?status=submitted#daftar-jurnal') &&
+  finance.includes('/app/keuangan/jurnal?status=approved#daftar-jurnal') &&
+  finance.includes('/app/keuangan/jurnal?status=rejected#daftar-jurnal') &&
+  finance.includes('/app/keuangan/anggaran?status=submitted'),
+  "Finance dashboard queue cards must navigate directly to their matching operational status.",
+);
+assert.ok(
+  financeJournalPage.includes("status?: string") &&
+  financeJournal.includes("statusFilter") &&
+  financeJournal.includes("journal.status = ${statusFilter}::text") &&
+  financeJournal.includes('aria-label="Filter status jurnal"'),
+  "Journal register must accept a validated status filter without changing the organization-wide summary query.",
+);
+assert.ok(
+  financeBudgets.includes("status?: string") &&
+  financeBudgets.includes("visibleBudgets") &&
+  financeBudgets.includes('aria-label="Filter status anggaran"') &&
+  financeBudgets.includes("const approvedBudgets = budgets.filter"),
+  "Budget register filtering must leave approved-budget totals based on the unfiltered organization dataset.",
+);
+assert.ok(
+  financeBudgetComposer.includes("new Set(lines.map((line) => line.account_id)).size === lines.length") &&
+  financeActions.includes("const seenAccounts = new Set<string>()") &&
+  financeActions.includes("seenAccounts.has(accountId)"),
+  "Budget account uniqueness must remain enforced in both the UI and server action.",
 );
 
 console.log("Secretariat and Finance dashboard contracts: PASS");
