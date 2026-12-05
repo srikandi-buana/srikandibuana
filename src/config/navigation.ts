@@ -91,6 +91,12 @@ export const MEGA_MENU: MenuSection[] = [
             icon: "idcard",
           },
           {
+            label: "Pendaftaran",
+            href: "/pendaftaran",
+            desc: "Jalur keanggotaan resmi, komunitas, dan mitra lembaga",
+            icon: "idcard",
+          },
+          {
             label: "Komunitas",
             href: "/komunitas",
             desc: "Ikut berdiskusi dengan pengguna terdaftar se-Indonesia",

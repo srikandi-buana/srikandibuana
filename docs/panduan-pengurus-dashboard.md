@@ -56,3 +56,20 @@ hanya memunculkan kuitansi (bug kertas kosong sudah diperbaiki).
   kemasan menuju halaman publik.
 - Data contoh (produk SB-*, 3 lot, dokumen contoh) masih ada untuk latihan;
   hapus hanya bila disepakati rapat.
+
+## 6. Menerima pendaftaran (3 jalur terpisah)
+
+Sekarang ada tiga jalur keterlibatan yang dicatat **terpisah** — jangan dicampur:
+
+1. **Keanggotaan Resmi** (`Keanggotaan` di menu, atau `/pendaftaran/keanggotaan`): jalur formal
+   dengan verifikasi identitas, persetujuan, dan pengesahan. Hanya jalur ini yang menghasilkan
+   status keanggotaan.
+2. **Komunitas & Partisipasi** (`/pendaftaran/komunitas`): pencatatan ringan (nomor `KMT-...`)
+   untuk undangan kegiatan. **Peserta komunitas bukan anggota resmi.**
+3. **Mitra & Pemangku Kepentingan** (`/pendaftaran/mitra`): keterlibatan lembaga (nomor `MIT-...`)
+   lengkap dengan bentuk keterlibatan, wilayah kerja, kewenangan, dan komitmen yang dicatat
+   sendiri-sendiri.
+
+Semua pengajuan terlihat di **Sekretariat → Pendaftaran** (`/app/sekretariat/pendaftaran`) dalam
+tiga daftar berdampingan lengkap dengan nomor pencatatan dan status (Baru / Ditindaklanjuti /
+Diarsipkan). Nomor pencatatan dipakai saat berkomunikasi dengan calon.
