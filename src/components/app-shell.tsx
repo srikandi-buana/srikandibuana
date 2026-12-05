@@ -69,6 +69,9 @@ export function AppShell({
   }, [pathname]);
   const unread = notices.filter((n) => n.unread).length;
   const app = APPS.find((a) => a.key === activeApp)!;
+  const isCommunityParticipant = identity.role === "Peserta Komunitas";
+  const appShort = isCommunityParticipant ? "Komunitas" : app.short;
+  const appAudience = isCommunityParticipant ? "Ruang partisipasi dan diskusi" : app.audience;
   const availableApps = APPS.filter((candidate) => canAccessApp(identity, candidate.key));
   const visibleNav = nav
     .map((group) => ({ ...group, items: group.items.filter((item) => canAccessAppHref(identity, item.href)) }))
@@ -147,9 +150,11 @@ export function AppShell({
               search button that opens the search dialog (also ⌘K), then the
               bell and the person. The bar itself stays clean. */}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
+            {!isCommunityParticipant ? (
             <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-10 min-w-9 shrink-0 items-center justify-center gap-1 rounded-xl bg-[#17603b] px-2.5 text-[12.5px] font-bold text-white shadow-sm transition hover:bg-[#124b30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17603b] sm:px-3.5">
               <Plus size={16} aria-hidden /><span className="hidden sm:inline">Tambah</span>
             </Link>
+            ) : null}
 
             <SearchButton />
 
@@ -293,14 +298,14 @@ export function AppShell({
               type="button"
               onClick={() => { setLauncher((v) => !v); }}
               aria-expanded={launcher}
-              aria-label={`Aplikasi aktif: ${app.short}. Ganti aplikasi`}
+              aria-label={`Aplikasi aktif: ${appShort}. Ganti aplikasi`}
               className="group flex w-full items-center gap-3 rounded-[14px] border border-[#dbe7db] bg-[#f0f6ef] px-3 py-3 text-left transition hover:border-[#b8d4bd] hover:bg-[#eaf3e9]"
             >
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#17603b] text-white shadow-sm"><AppIcon name={app.icon} size={18} /></span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#607c67]">Aplikasi aktif</span>
-                <span className="mt-0.5 block truncate font-display text-[14px] font-bold leading-tight text-[#1d3d2a]">{app.short}</span>
-                <span className="mt-1 block truncate text-[10.5px] leading-tight text-[#64766a]">{app.audience}</span>
+                <span className="mt-0.5 block truncate font-display text-[14px] font-bold leading-tight text-[#1d3d2a]">{appShort}</span>
+                <span className="mt-1 block truncate text-[10.5px] leading-tight text-[#64766a]">{appAudience}</span>
               </span>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#42634b] ring-1 ring-inset ring-[#dce8dc]"><ChevronDown size={14} className={`transition ${launcher ? "rotate-180" : ""}`} /></span>
             </button>
@@ -418,6 +423,7 @@ export function AppShell({
             ))}
           </nav>
 
+          {!isCommunityParticipant ? (
           {/* Quick actions — the reference sidebar keeps its calls to action
               above the profile block, not at the very bottom of a long scroll. */}
           <div className="px-2.5 pb-1">
@@ -447,6 +453,18 @@ export function AppShell({
               Kelola Akun <ArrowRight size={11} />
             </Link>
           </div>
+          ) : (
+            <div className="mx-2.5 mb-2.5 rounded-[12px] border border-line bg-white p-3">
+              <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted2">Akun komunitas</div>
+              <div className="mt-1.5 text-[12px] font-semibold text-ink">Ruang partisipasi terbuka</div>
+              <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
+                Anda dapat mengikuti diskusi dan kegiatan komunitas. Keanggotaan resmi diajukan melalui proses tersendiri.
+              </p>
+              <Link href="/keanggotaan/daftar" className="mt-2 inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[10.5px] font-semibold text-ink2 hover:border-primary-300 hover:text-primary-800">
+                Pelajari keanggotaan resmi <ArrowRight size={11} />
+              </Link>
+            </div>
+          )}
 
           {/* help card */}
           <div className="mx-2.5 mb-3 overflow-hidden rounded-[12px] bg-[#eaf6ec] p-3">
