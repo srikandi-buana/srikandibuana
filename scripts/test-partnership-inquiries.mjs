@@ -67,6 +67,7 @@ try {
     assignedUnit: "usaha",
     rateKey: "dinas contoh provinsi:kerja.sama@dinas.example.test",
     CONSENT_VERSION: "test-consent-v1",
+    verificationHash: "a".repeat(64),
   };
 
   const submissionQuery = extractQuery(actionSource, "submitPartnershipInquiry", 0, base);
@@ -85,6 +86,28 @@ try {
   assert.equal(inquiry.due_diligence_verified_at, null);
   assert.equal(inquiry.business_partner_id, null);
   assert.equal(inquiry.consent_version, "test-consent-v1");
+  assert.equal(inquiry.email_verified_at, null);
+  assert.equal(inquiry.email_token_hash, base.verificationHash);
+  assert.ok(inquiry.email_token_expires_at, "Initial submission stores an expiring verification token hash");
+
+  const verificationQuery = extractQuery(actionSource, "verifyPartnershipInquiryEmail", 0, {
+    tokenHash: inquiry.email_token_hash,
+  });
+  const verifiedOnce = await db.query(verificationQuery.text, verificationQuery.params);
+  assert.equal(verifiedOnce.rows.length, 1, "A valid email token is consumed exactly once");
+  const verifiedTwice = await db.query(verificationQuery.text, verificationQuery.params);
+  assert.equal(verifiedTwice.rows.length, 0, "A consumed email token cannot be reused");
+  const emailState = (await db.query(
+    "SELECT email_verified_at,email_token_hash,email_token_expires_at FROM v9.partnership_inquiries WHERE id=$1",
+    [inquiry.id],
+  )).rows[0];
+  assert.ok(emailState.email_verified_at, "Email verification timestamp is persisted");
+  assert.equal(emailState.email_token_hash, null, "Token hash is erased after use");
+  assert.equal(emailState.email_token_expires_at, null, "Token expiry is erased after use");
+  assert.equal((await db.query(
+    "SELECT count(*)::int AS count FROM v9.audit_events WHERE entity_type='partnership_inquiry' AND entity_id=$1 AND action='partnership_inquiry.email_verified'",
+    [inquiry.id],
+  )).rows[0].count, 1, "Email verification is audited once");
 
   const limited = await db.query(submissionQuery.text, submissionQuery.params);
   assert.equal(limited.rows[0].rate_limited, true, "Duplicate institution/email is rate limited");
@@ -102,6 +125,7 @@ try {
     email: "koordinasi@kementerian.example.test",
     rateKey: "kementerian contoh:koordinasi@kementerian.example.test",
     assignedUnit: "secretariat",
+    verificationHash: "b".repeat(64),
   };
   const nationalQuery = extractQuery(actionSource, "submitPartnershipInquiry", 0, nationalContext);
   const nationalInsert = await db.query(nationalQuery.text, nationalQuery.params);
@@ -120,6 +144,7 @@ try {
     email: "koordinasi@kabupaten.example.test",
     rateKey: "pemerintah kabupaten contoh:koordinasi@kabupaten.example.test",
     assignedUnit: "organisasi",
+    verificationHash: "c".repeat(64),
   };
   const localQuery = extractQuery(actionSource, "submitPartnershipInquiry", 0, localGovernment);
   const localInsert = await db.query(localQuery.text, localQuery.params);
@@ -218,6 +243,7 @@ try {
     ...base,
     institutionName: "Lembaga Belum Diverifikasi",
     email: "belum.verifikasi@example.test",
+    verificationHash: "d".repeat(64),
     rateKey: "lembaga belum diverifikasi:belum.verifikasi@example.test",
   };
   const unverifiedQuery = extractQuery(actionSource, "submitPartnershipInquiry", 0, unverifiedContext);
@@ -227,8 +253,8 @@ try {
     [unverifiedInsert.rows[0].reference_no],
   )).rows[0].id;
   await db.query(
-    "UPDATE v9.partnership_inquiries SET status='qualified' WHERE id=$1",
-    [unverifiedId],
+    "UPDATE v9.partnership_inquiries SET status='qualified', due_diligence_basis='Mandat resmi telah diperiksa secara langsung oleh petugas.', due_diligence_verified_by=$2, due_diligence_verified_at=now() WHERE id=$1",
+    [unverifiedId, actorId],
   );
   const unverifiedConversionParams = [...conversionQuery.params];
   unverifiedConversionParams[0] = unverifiedId;
@@ -271,11 +297,11 @@ try {
   const publicOverview = read("src/app/(public)/kemitraan/page.tsx");
   const queue = read("src/app/app/(area)/kemitraan/page.tsx");
   const access = read("src/lib/app-access.ts");
-  assert.ok(migration.includes("due_diligence_verified_at") && migration.includes("due_diligence_basis") && migration.includes("business_partner_id"), "Schema records verification and CRM relation");
-  assert.ok(publicForm.includes('name="government_level"') && publicForm.includes('name="coverage_description"') && publicForm.includes('name="contact_role"'), "Public form captures government level, jurisdiction and authorized contact");
+  assert.ok(migration.includes("email_token_hash") && migration.includes("email_verified_at") && migration.includes("due_diligence_verified_at") && migration.includes("due_diligence_basis") && migration.includes("business_partner_id"), "Schema records verification and CRM relation");
+  assert.ok(publicForm.includes('name="government_level"') && publicForm.includes('name="coverage_description"') && publicForm.includes('name="contact_role"') && publicForm.includes("resendPartnershipInquiryVerification"), "Public form captures authority and supports safe verification resend");
   assert.ok(publicPage.includes("getPublicSiteSettings()") && publicPage.includes("settings.features.partnerships"), "Public intake respects partnership feature setting");
   assert.ok(publicOverview.includes('href="/kemitraan/ajukan"'), "Partnership overview opens the structured intake form");
-  assert.ok(queue.includes('requireIdentity()') && queue.includes('can(identity, "secretariat:read")') && queue.includes('assigned_unit = ANY'), "Internal queue is role and assignment scoped");
+  assert.ok(queue.includes('requireIdentity()') && queue.includes('can(identity, "secretariat:read")') && queue.includes('assigned_unit = ANY') && queue.includes("email_verified_at"), "Internal queue is role, assignment and email-verification scoped");
   assert.ok(access.includes('if (path === "/app/kemitraan")'), "Navigation visibility mirrors workspace authorization");
   assert.ok(!/INSERT INTO v9\.role_assignments|government_viewer|ngo_viewer|partner_viewer/.test(actionSource), "Intake actions never grant external portal roles");
   assert.ok(!/email_verified_at\s*=\s*now\(\)/.test(actionSource), "Contact email is not falsely marked verified");
