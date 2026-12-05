@@ -100,7 +100,7 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
         <p className="doc-decision">MEMUTUSKAN</p>
         <section><h3>Menetapkan</h3>{paragraph(value('menetapkan'))}</section>
       </> : generated.groups.map((group, index) => {
-        const bodyFields = group.fields.filter(field => !['penyusun', 'jabatan_penyusun', 'notulis', 'pimpinan_rapat'].includes(field.key));
+        const bodyFields = group.fields.filter(field => !['penyusun', 'jabatan_penyusun'].includes(field.key));
         if (!bodyFields.length) return null;
         return <section className="doc-section" key={group.title}>
           <h3>{index + 1}. {group.title}</h3>
