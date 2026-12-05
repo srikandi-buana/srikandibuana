@@ -789,6 +789,7 @@ export async function submitFinanceJournal(formData: FormData): Promise<void> {
         WHERE journal.id = ${journalId}
           AND journal.organization_id = ${identity.organizationId}
           AND journal.status = 'draft'
+          AND journal.created_by = ${identity.userId}
           AND (
             journal.source_type = 'reversal'
             OR NOT EXISTS (
