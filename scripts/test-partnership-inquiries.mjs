@@ -23,7 +23,7 @@ function extractQuery(source, functionName, queryIndex, context) {
   const text = querySource.replace(/\$\{([^}]+)\}/g, (_match, key) => {
     assert.ok(Object.hasOwn(context, key), `Interpolation context includes ${key}`);
     params.push(context[key]);
-    return `${params.length}`;
+    return "$" + params.length;
   });
   return { text, params };
 }
