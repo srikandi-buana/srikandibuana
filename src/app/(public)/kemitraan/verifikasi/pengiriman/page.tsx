@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PartnershipVerificationResendForm } from "@/components/partnership-verification-resend-form";
 
 export const metadata = {
   title: "Permintaan Tautan Verifikasi — Srikandi Buana",
@@ -17,7 +18,8 @@ export default function PartnershipEmailResendPage() {
         <p className="mt-3 text-[11px] leading-relaxed text-muted">
           Jika tidak ada email baru, tunggu 2 menit sebelum meminta ulang atau hubungi Sekretariat. Email terverifikasi bukan bukti mandat lembaga atau persetujuan kemitraan.
         </p>
-        <Link href="/kemitraan" className="sb-btn sb-btn-outline mt-5 min-h-11">Kembali ke informasi kemitraan</Link>
+        <PartnershipVerificationResendForm />
+        <Link href="/kemitraan" className="mt-5 inline-block text-[11px] font-semibold text-primary-700 underline">Kembali ke informasi kemitraan</Link>
       </section>
     </main>
   );
