@@ -73,10 +73,11 @@ function dateLabel(value: string | null): string {
 export default async function BukuIndukPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; result?: string }>;
+  searchParams: Promise<{ status?: string; result?: string; q?: string }>;
 }) {
   const identity = await requireIdentity("secretariat:read");
-  const { status, result } = await searchParams;
+  const { status, result, q = "" } = await searchParams;
+  const searchQuery = q.trim().slice(0, 80);
   const activeTab = status && status in tabToStatus ? status : "aktif";
   const selectedStatus = tabToStatus[activeTab];
   const canManage = can(identity, "membership:activate");
@@ -108,6 +109,12 @@ export default async function BukuIndukPage({
       INNER JOIN v9.people AS person ON person.id = membership.person_id
       WHERE membership.organization_id = ${identity.organizationId}
         AND membership.status = ${selectedStatus}
+        AND (
+          ${searchQuery} = ''
+          OR person.full_name ILIKE ${'%' + searchQuery + '%'}
+          OR COALESCE(membership.member_number, '') ILIKE ${'%' + searchQuery + '%'}
+          OR COALESCE(person.phone, '') ILIKE ${'%' + searchQuery + '%'}
+        )
       ORDER BY membership.created_at DESC
       LIMIT 200
     `,
@@ -169,13 +176,24 @@ export default async function BukuIndukPage({
       ) : null}
 
       <div id="buku-induk" className="mt-4">
+        <form method="get" action="/app/sekretariat/anggota#buku-induk" className="mb-3 rounded-xl border border-line bg-white p-3 sm:flex sm:items-end sm:gap-3">
+          <input type="hidden" name="status" value={activeTab} />
+          <div className="min-w-0 flex-1">
+            <label htmlFor="member-search" className="mb-1 block text-xs font-semibold text-ink2">Cari anggota pada antrean ini</label>
+            <input id="member-search" name="q" type="search" maxLength={80} defaultValue={searchQuery} className="sb-input min-h-11" placeholder="Nama, nomor induk, atau nomor WhatsApp" />
+          </div>
+          <div className="mt-2 flex gap-2 sm:mt-0">
+            <button type="submit" className="sb-btn sb-btn-primary min-h-11 flex-1 sm:flex-none">Cari anggota</button>
+            {searchQuery ? <Link href={`/app/sekretariat/anggota?status=${activeTab}#buku-induk`} className="sb-btn sb-btn-outline min-h-11">Hapus pencarian</Link> : null}
+          </div>
+        </form>
         <Tabs
           active={activeTab}
           tabs={[
-            { key: "aktif", label: `Aktif (${counts.active_count})`, href: "/app/sekretariat/anggota?status=aktif" },
-            { key: "menunggu", label: `Menunggu (${counts.pending_count})`, href: "/app/sekretariat/anggota?status=menunggu" },
-            { key: "nonaktif", label: `Nonaktif (${counts.inactive_count})`, href: "/app/sekretariat/anggota?status=nonaktif" },
-            { key: "keluar", label: `Keluar (${counts.left_count})`, href: "/app/sekretariat/anggota?status=keluar" },
+            { key: "aktif", label: `Aktif (${counts.active_count})`, href: `/app/sekretariat/anggota?status=aktif${searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ""}` },
+            { key: "menunggu", label: `Menunggu (${counts.pending_count})`, href: `/app/sekretariat/anggota?status=menunggu${searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ""}` },
+            { key: "nonaktif", label: `Nonaktif (${counts.inactive_count})`, href: `/app/sekretariat/anggota?status=nonaktif${searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ""}` },
+            { key: "keluar", label: `Keluar (${counts.left_count})`, href: `/app/sekretariat/anggota?status=keluar${searchQuery ? `&q=${encodeURIComponent(searchQuery)}` : ""}` },
           ]}
         />
       </div>
@@ -188,7 +206,7 @@ export default async function BukuIndukPage({
               selectedStatus === "pending" ? "Menunggu verifikasi" :
               selectedStatus === "inactive" ? "Anggota nonaktif" : "Keanggotaan berakhir"
             }
-            subtitle={`${list.length} catatan ditampilkan · maksimal 200 catatan per status`}
+            subtitle={`${list.length} catatan ditemukan${searchQuery ? ` untuk “${searchQuery}”` : ""} · maksimal 200 catatan per tampilan`}
             action={<Badge tone="neutral">Database organisasi</Badge>}
           />
           {list.length ? (
@@ -306,7 +324,7 @@ export default async function BukuIndukPage({
             </>
           ) : (
             <div className="px-4 py-10 text-center text-[12.5px] text-muted">
-              Tidak ada anggota pada status ini.
+              {searchQuery ? `Tidak ada anggota dengan kata kunci “${searchQuery}” pada antrean ini. Coba nama, nomor induk, atau nomor WhatsApp lain.` : "Belum ada catatan anggota pada status ini."}
             </div>
           )}
         </Card>
