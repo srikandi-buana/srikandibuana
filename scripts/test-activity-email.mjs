@@ -69,7 +69,13 @@ try {
  scope.identity={organizationId:org,userId:user,roleKey:'organization_admin'};
  const sessionUrl=url(`export async function requireRoles(roles){const i=globalThis.__activityFixture.identity;if(!roles.includes(i.roleKey))throw Error('Denied');return i;}`);
  const cacheUrl=url('export function revalidatePath(){}');
- const controls=await import(url(read('../src/app/actions/email-controls.ts').replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'nodemailer'",JSON.stringify(smtp)).replace("'@/lib/member-activation-email'",JSON.stringify(config)).replace("'@/lib/activity-email-template'",JSON.stringify(templateUrl)).replace("'@/lib/activity-email-settings'",JSON.stringify(settingsUrl))));
+const selftestUrl=url(read('../src/lib/email-selftest.ts')
+ .replace("'nodemailer'",JSON.stringify(smtp))
+ .replace("'@/lib/db'",JSON.stringify(dbUrl))
+ .replace("'@/lib/member-activation-email'",JSON.stringify(config))
+ .replace("'@/lib/activity-email-template'",JSON.stringify(templateUrl))
+ .replace("'@/lib/activity-email-settings'",JSON.stringify(settingsUrl)));
+ const controls=await import(url(read('../src/app/actions/email-controls.ts').replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'nodemailer'",JSON.stringify(smtp)).replace("'@/lib/member-activation-email'",JSON.stringify(config)).replace("'@/lib/activity-email-template'",JSON.stringify(templateUrl)).replace("'@/lib/activity-email-settings'",JSON.stringify(settingsUrl)).replace("'@/lib/email-selftest'",JSON.stringify(selftestUrl))));
  const schema=await import(settingsUrl);
  function settingsForm(revision=1){const f=new FormData();for(const [key,value]of Object.entries(schema.DEFAULT_ACTIVITY_EMAIL_SETTINGS))if(typeof value==='boolean'){if(value)f.set(key,'on');}else f.set(key,String(value));f.set('revision',String(revision));return f;}
  scope.identity.roleKey='secretary';await assert.rejects(()=>controls.saveEmailControls({},settingsForm()),/Denied/);scope.identity.roleKey='organization_admin';
