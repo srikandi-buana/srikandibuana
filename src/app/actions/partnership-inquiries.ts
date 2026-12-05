@@ -32,10 +32,6 @@ function clean(value: FormDataEntryValue | null): string {
   return String(value ?? "").trim().replace(/\s+/g, " ");
 }
 
-function nullable(value: string): string | null {
-  return value ? value : null;
-}
-
 function recommendedUnit(
   institutionType: string,
   governmentLevel: string,
@@ -48,10 +44,6 @@ function recommendedUnit(
   if (institutionType === "government") return "organisasi";
   if (cooperationArea === "program_support" || cooperationArea === "funding" || cooperationArea === "policy_coordination") return "secretariat";
   return "organisasi";
-}
-
-function publicPath(result: string): string {
-  return `/kemitraan/ajukan?result=${encodeURIComponent(result)}`;
 }
 
 function internalPath(result: string): string {
@@ -280,7 +272,9 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
   if (!canSecretariatManage && !editableUnits.includes(current.assigned_unit)) redirect("/app");
 
   const allowedNext = STATUS_TRANSITIONS[current.status] ?? [];
-  if (!allowedNext.includes(nextStatus)) redirect(internalPath("transition-blocked"));
+  if (!allowedNext.includes(nextStatus) && !(canSecretariatManage && nextStatus === current.status)) {
+    redirect(internalPath("transition-blocked"));
+  }
   if (!canSecretariatManage && nextAssignedUnit !== current.assigned_unit) redirect("/app");
   if (nextStatus === "qualified" && !current.due_diligence_verified_at && !confirmedDueDiligence) {
     redirect(internalPath("verification-required"));
@@ -386,7 +380,9 @@ export async function convertPartnershipInquiryToProspect(formData: FormData): P
           WHEN 'cooperative' THEN 'koperasi'
           WHEN 'community' THEN 'komunitas'
           WHEN 'individual' THEN 'perorangan'
-          ELSE 'swasta'
+          WHEN 'company' THEN 'swasta'
+          WHEN 'buyer' THEN 'swasta'
+          ELSE 'lainnya'
         END,
         'prospect',
         source.contact_name,
@@ -394,7 +390,7 @@ export async function convertPartnershipInquiryToProspect(formData: FormData): P
         source.phone,
         source.email,
         source.website,
-        source.coverage_description,
+        concat_ws(' · ', source.country, source.coverage_description),
         concat_ws(E'\n\n',
           source.cooperation_title,
           source.cooperation_summary,
