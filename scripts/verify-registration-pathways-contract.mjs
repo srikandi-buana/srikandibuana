@@ -62,7 +62,15 @@ assert.match(popup, /StakeholderInterestForm/, "langkah lanjutan Mitra wajib ada
 assert.match(popup, /initialStep/, "pintu masuk per langkah wajib didukung");
 assert.doesNotMatch(popup, /JALUR 1/, "label jalur tidak boleh dipajang ke publik");
 
-// 6. Formulir gabungan /gabung: akun + komunitas + S&K dalam SATU alur.
+// 6. Formulir gabungan /gabung: akun + komunitas + S&K dalam SATU alur,
+//    lewat popup sakelar mode Daftar | Masuk.
+const popupAuth = read("src/components/daftar-masuk-popup.tsx");
+assert.match(popupAuth, /Modal/, "popup wajib memakai Modal");
+assert.match(popupAuth, /GabungForm/, "mode Daftar wajib memuat formulir gabungan");
+assert.match(popupAuth, /LoginForm/, "mode Masuk wajib memuat login yang sama dengan /masuk");
+assert.match(popupAuth, /role="tablist"/, "sakelar mode wajib berupa tablist");
+assert.match(popupAuth, /"daftar"/, "mode daftar wajib ada");
+assert.match(popupAuth, /"masuk"/, "mode masuk wajib ada");
 const gabungForm = read("src/components/gabung-form.tsx");
 assert.match(gabungForm, /submitGabungGabungan/, "formulir gabungan wajib memakai aksi gabungan");
 assert.match(gabungForm, /setuju_syarat/, "checkbox S&K wajib ada");
@@ -75,6 +83,7 @@ const wrapper = read("src/app/actions/gabung-registration.ts");
 assert.match(wrapper, /submitCommunityInterest/, "aksi gabungan wajib memanggil pencatatan komunitas");
 assert.match(wrapper, /submitRegistration/, "aksi gabungan wajib memanggil pembuatan akun");
 assert.match(wrapper, /setuju_syarat/, "aksi gabungan wajib menuntut S&K");
+assert.match(wrapper, /otomatis masuk komunitas/, "pesan gabungan wajib menjanjikan masuk komunitas otomatis");
 const component = read("src/components/registration-pathway-forms.tsx");
 assert.match(component, /StakeholderInterestForm/, "komponen mitra wajib ada");
 assert.match(component, /setuju_syarat/, "checkbox S&K wajib ada di form mitra");
@@ -99,13 +108,13 @@ assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/keanggotaan"
 assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/komunitas")), "sub-halaman tetap dirampingkan");
 assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/mitra")), "sub-halaman tetap dirampingkan");
 
-// 9. Halaman /gabung: pintu tunggal pendaftaran gabungan (akun + komunitas + S&K).
+// 9. Halaman /gabung: bersih — popup sakelar Daftar | Masuk + jejak minimal.
 const gabung = read("src/app/gabung/page.tsx");
-assert.match(gabung, /GabungForm/, "halaman /gabung wajib memuat formulir gabungan");
-assert.match(gabung, /otomatis tercatat di komunitas|otomatis masuk komunitas/, "kejujuran alur komunitas wajib ada");
+assert.match(gabung, /DaftarMasukPopup/, "halaman /gabung wajib memuat popup daftar/masuk");
 assert.match(gabung, /Pencatatan komunitas belum menjadikan Anda anggota organisasi/, "kejujuran status wajib dipertahankan");
 assert.match(gabung, /href="\/syarat"/, "tautan S&K wajib ada di /gabung");
 assert.match(gabung, /href="\/pendaftaran"/, "tautan ke langkah lanjutan wajib ada");
+assert.match(gabung, /siteSettings\.features\.membershipInterest/, "fitur-toggle membershipInterest wajib dijaga");
 assert.doesNotMatch(gabung, /tiga jalur/, "informasi jalur tidak boleh dipajang ke publik");
 
 // 10. Papan sekretariat: status verifikasi email peserta komunitas tampil.
