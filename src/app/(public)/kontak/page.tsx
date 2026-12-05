@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
-import { MapPin, FileText, UserPlus } from "lucide-react";
+import { MapPin, FileText, UserPlus, Handshake } from "lucide-react";
 import { Card, CardHeader, EmptyState, Notice, PageHeader } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { loadPublicData } from "@/lib/public-data";
@@ -122,7 +122,7 @@ export default async function KontakPage({
               <div className="border-t border-line pt-3">
                 <div className="font-semibold text-ink">Kemitraan dan kerja sama</div>
                 <p className="mt-1 text-muted">Untuk NGO, yayasan, pemerintah, perusahaan, pembeli, lembaga riset, atau organisasi yang ingin membahas dukungan dan kolaborasi.</p>
-                {siteSettings.features.partnerships ? <Link href="/kemitraan" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700">Pelajari peluang kemitraan <FileText size={12} /></Link> : null}
+                {siteSettings.features.partnerships ? <Link href="/kemitraan" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700">Pelajari peluang kemitraan <Handshake size={12} /></Link> : null}
               </div>
               <div className="border-t border-line pt-3">
                 <div className="font-semibold text-ink">Dokumen</div>
