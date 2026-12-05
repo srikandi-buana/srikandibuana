@@ -135,6 +135,7 @@ try {
     nextStatus: "under_review",
     newAssignedUnit: "usaha",
     reviewNote: "Pemeriksaan awal diterima oleh Sekretariat.",
+    dueDiligenceBasis: "",
     nextAction: "Verifikasi kontak dan mandat lembaga.",
     nextActionDate: "2026-12-15",
     verifiedNow: false,
@@ -157,6 +158,7 @@ try {
     ...updateContext,
     nextStatus: "qualified",
     reviewNote: "Identitas lembaga dan kewenangan kontak telah diperiksa melalui surat tugas resmi.",
+    dueDiligenceBasis: "Surat tugas resmi, direktori dinas, dan konfirmasi kontak melalui kanal institusi diperiksa oleh Sekretariat.",
     nextAction: "Siapkan konsep kerja sama dan ruang lingkup.",
     verifiedNow: true,
     "current.status": "under_review",
@@ -165,11 +167,12 @@ try {
   const qualified = await db.query(qualifyQuery.text, qualifyQuery.params);
   assert.equal(qualified.rows.length, 1);
   const verified = (await db.query(
-    "SELECT status,due_diligence_verified_by,due_diligence_verified_at FROM v9.partnership_inquiries WHERE id=$1",
+    "SELECT status,due_diligence_basis,due_diligence_verified_by,due_diligence_verified_at FROM v9.partnership_inquiries WHERE id=$1",
     [inquiry.id],
   )).rows[0];
   assert.equal(verified.status, "qualified");
   assert.equal(verified.due_diligence_verified_by, actorId);
+  assert.equal(verified.due_diligence_basis, qualifyContext.dueDiligenceBasis);
   assert.ok(verified.due_diligence_verified_at, "Due diligence records human reviewer and timestamp");
 
   const conversionContext = {
@@ -241,11 +244,11 @@ try {
       organization_id,institution_name,institution_type,country,coverage_scope,
       coverage_description,contact_name,contact_role,email,cooperation_area,
       cooperation_title,cooperation_summary,assigned_unit,status,
-      due_diligence_verified_by,due_diligence_verified_at,consent_version,consented_at
+      due_diligence_basis,due_diligence_verified_by,due_diligence_verified_at,consent_version,consented_at
     ) VALUES($1,'Lembaga Tenant Lain','ngo_foundation','Indonesia','national',
       'Wilayah kerja tenant lain','Kontak Tenant','Direktur','foreign@example.test',
       'program_support','Program bersama','Ringkasan program tenant lain','usaha','qualified',
-      $2,now(),'test-consent-v1',now()) RETURNING id`,
+      'Mandat lembaga telah diverifikasi melalui dokumen resmi.',$2,now(),'test-consent-v1',now()) RETURNING id`,
     [otherOrganization, actorId],
   )).rows[0].id;
   const foreignQuery = extractQuery(actionSource, "convertPartnershipInquiryToProspect", 0, {
@@ -266,7 +269,7 @@ try {
   const publicOverview = read("src/app/(public)/kemitraan/page.tsx");
   const queue = read("src/app/app/(area)/kemitraan/page.tsx");
   const access = read("src/lib/app-access.ts");
-  assert.ok(migration.includes("due_diligence_verified_at") && migration.includes("business_partner_id"), "Schema records verification and CRM relation");
+  assert.ok(migration.includes("due_diligence_verified_at") && migration.includes("due_diligence_basis") && migration.includes("business_partner_id"), "Schema records verification and CRM relation");
   assert.ok(publicForm.includes('name="government_level"') && publicForm.includes('name="coverage_description"') && publicForm.includes('name="contact_role"'), "Public form captures government level, jurisdiction and authorized contact");
   assert.ok(publicPage.includes("getPublicSiteSettings()") && publicPage.includes("settings.features.partnerships"), "Public intake respects partnership feature setting");
   assert.ok(publicOverview.includes('href="/kemitraan/ajukan"'), "Partnership overview opens the structured intake form");
