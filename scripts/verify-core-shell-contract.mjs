@@ -44,9 +44,8 @@ assert.ok(
   "The application switcher must filter links using resolved identity permissions.",
 );
 assert.ok(launcherPage.includes("getV9Sql()"), "The launcher must read operational data from Neon.");
-assert.match(
-  launcherPage,
-  /false\\s*\\)\\s*\\)\\s+AS is_overdue/,
+assert.ok(
+  launcherPage.includes("                false\\n              )\\n            ) AS is_overdue"),
   "The launcher task query must close COALESCE and its enclosing expression before the overdue alias.",
 );
 assert.ok(
