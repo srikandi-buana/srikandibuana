@@ -56,6 +56,7 @@ try {
  reset();fixture.account.email_verified_at=null;fixture.account.legacy_auth_eligible=false;fixture.account.community_only=false;
  assert.match((await auth.login({},form())).error,/belum tepat/);
  fixture.account.email_verified_at='2026-01-01';fixture.account.community_only=false;
+ reset();await redirected(()=>auth.login({},form(' Member@Example.invalid ')),'/app/anggota');
  assert.ok(fixture.cookie.length>=40);assert.deepEqual(fixture.options,{httpOnly:true,sameSite:'lax',secure:true,path:'/',maxAge:28800});
  const token=fixture.cookie,hash=createHash('sha256').update(token).digest('hex');
  assert.ok(fixture.queries.find(q=>q.text.includes('created_session AS')).params.includes(hash));
