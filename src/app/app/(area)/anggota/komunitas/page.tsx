@@ -23,7 +23,7 @@ import { can, requireIdentity } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { formatDateID } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Komunitas Anggota" };
+export const metadata: Metadata = { title: "Ruang Komunitas" };
 
 type ContentStatus = "pending" | "published" | "rejected" | "hidden" | "withdrawn";
 
@@ -125,7 +125,7 @@ const notices: Record<string, { tone: "success" | "warning" | "danger"; text: st
   "topic-blocked": { tone: "danger", text: "Topik tidak dapat disimpan. Muat ulang dan periksa kembali data." },
   "reply-blocked": { tone: "danger", text: "Balasan tidak dapat disimpan. Muat ulang dan periksa kembali data." },
   "report-blocked": { tone: "warning", text: "Laporan tidak dapat dibuat. Hanya konten terbit milik anggota lain yang dapat dilaporkan." },
-  "report-membership-blocked": { tone: "warning", text: "Laporan memerlukan keanggotaan aktif." },
+  "report-membership-blocked": { tone: "warning", text: "Laporan memerlukan akun komunitas yang aktif dan konten terbit milik pengguna lain." },
   "moderation-blocked": { tone: "danger", text: "Keputusan moderasi tidak dapat disimpan." },
   "topic-moderation-blocked": { tone: "danger", text: "Keputusan topik tidak dapat disimpan." },
   "reply-moderation-blocked": { tone: "danger", text: "Keputusan balasan tidak dapat disimpan." },
