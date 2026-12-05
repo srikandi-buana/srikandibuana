@@ -424,6 +424,7 @@ export function AppShell({
           </nav>
 
           {!isCommunityParticipant ? (
+          <>
           {/* Quick actions — the reference sidebar keeps its calls to action
               above the profile block, not at the very bottom of a long scroll. */}
           <div className="px-2.5 pb-1">
@@ -453,6 +454,7 @@ export function AppShell({
               Kelola Akun <ArrowRight size={11} />
             </Link>
           </div>
+          </>
           ) : (
             <div className="mx-2.5 mb-2.5 rounded-[12px] border border-line bg-white p-3">
               <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted2">Akun komunitas</div>
