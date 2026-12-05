@@ -16,11 +16,11 @@ const scope={db,identity:{organizationId:org,userId:user,roleKey:'organization_a
 const dbUrl=url(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(s,...v)=>{const f=globalThis.__densityFixture;f.queries++;if(f.fail)throw Error('Fixture unavailable');return(await f.db.query(s.reduce((a,b,i)=>a+(i?'$'+i:'')+b,''),v)).rows;};`);
 const sessionUrl=url(`export async function requireRoles(roles){const f=globalThis.__densityFixture;if(!roles.includes(f.identity.roleKey))throw Error('Forbidden');return f.identity;}`);
 const cacheUrl=url(`export function revalidatePath(path){globalThis.__densityFixture.paths.push(path);}`);
-const ttlCacheUrl=url(`export function clearTtlCache(){globalThis.__densityFixture.clearCacheCalls++;}`);
+const ttlCacheUrl=url(`export function ttlCached(_key,_ttl,load){return load();}export function clearTtlCache(){globalThis.__densityFixture.clearCacheCalls++;}`);
 const reactCacheUrl=url(`export const cache=fn=>fn;`);
 const actionSource=read('../src/app/actions/workspace-density.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl));
 const {saveWorkspaceDensity}=await import(url(actionSource));
-const settingsSource=read('../src/lib/workspace-density.ts').replace("import 'server-only';",'').replace("'react'",JSON.stringify(reactCacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl));
+const settingsSource=read('../src/lib/workspace-density.ts').replace("import 'server-only';",'').replace("'react'",JSON.stringify(reactCacheUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl));
 const {getWorkspaceDensity}=await import(url(settingsSource));
 function form(revision=0,density='compact'){const f=new FormData();f.set('revision',String(revision));for(const [key]of DENSITY_APPS)f.set('density_'+key,density);return f;}
 const save=f=>saveWorkspaceDensity({ok:false,message:''},f);
