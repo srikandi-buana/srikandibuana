@@ -928,6 +928,13 @@ assert.ok(
 process.stdout.write("Public website settings, feature gates and footer contract: PASS\\n");
 
 const publicContactPage = read("src/app/(public)/kontak/page.tsx");
+const publicSiteSettingsSchema = read("src/lib/site-settings-schema.ts");
+assert.ok(
+  publicSiteSettingsSchema.includes('["/keanggotaan/daftar", "membershipInterest"]') &&
+  !publicSiteSettingsSchema.includes('["/gabung", "membershipInterest"]'),
+  "Public feature routing must gate formal membership applications without blocking community signup.",
+);
+
 const externalPortalPage = read("src/app/portal/page.tsx");
 const siteNavigationConfig = read("src/config/navigation.ts");
 const applicationConfig = read("src/config/apps.ts");
