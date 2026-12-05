@@ -34,6 +34,30 @@ const otherOrganization = '10000000-0000-4000-8000-000000000002';
 const user = '20000000-0000-4000-8000-000000000001';
 const db = new PGlite();
 const source = read('../src/app/actions/secretariat-documents.ts');
+// Each audit JSON object must close exactly once before the next SQL clause.
+for (let cursor = 0; (cursor = source.indexOf('jsonb_build_object(', cursor)) >= 0;) {
+  const open = cursor + 'jsonb_build_object'.length;
+  let depth = 0;
+  let inSqlString = false;
+  let end = -1;
+  for (let index = open; index < source.length; index++) {
+    const character = source[index];
+    if (character === "'") {
+      if (inSqlString && source[index + 1] === "'") { index++; continue; }
+      inSqlString = !inSqlString;
+      continue;
+    }
+    if (inSqlString) continue;
+    if (character === '(') depth++;
+    else if (character === ')') {
+      depth--;
+      if (depth === 0) { end = index; break; }
+    }
+  }
+  assert.ok(end >= 0, 'jsonb_build_object must be balanced');
+  assert.notEqual(source[end + 1], ')', 'jsonb_build_object must not have an extra closing parenthesis');
+  cursor = end + 1;
+}
 const query = source.match(/await sql`\s*(WITH organization AS \([\s\S]*?)`/)[1];
 const save = (content, overrides = {}) => {
   const context = {
