@@ -52,24 +52,32 @@ assert.match(verifyPage, /tidak menjadikan Anda anggota aktif/, "panel keanggota
 assert.match(verifyPage, /\/pendaftaran\?langkah=keanggotaan/, "langkah lanjutan Keanggotaan wajib tersedia");
 assert.match(verifyPage, /\/pendaftaran\?langkah=mitra/, "langkah lanjutan Mitra wajib tersedia");
 
-// 5. Popup: SATU modal berisi formulir berjenjang; tanpa label jalur untuk publik.
+// 5. Popup: SATU modal langkah lanjutan; pintu daftar gabungan di /gabung.
 const popup = read("src/components/registration-popup.tsx");
 assert.ok(existsSync(path.join(root, "src/components/registration-popup.tsx")));
 assert.match(popup, /PendaftaranPanel/, "PendaftaranPanel wajib ada");
-assert.match(popup, /CommunityInterestForm/, "langkah 1 daftar komunitas wajib ada");
+assert.match(popup, /href="\/gabung"/, "pintu daftar gabungan wajib diarahkan ke /gabung");
 assert.match(popup, /JoinForm/, "langkah lanjutan Keanggotaan (JoinForm) wajib ada");
 assert.match(popup, /StakeholderInterestForm/, "langkah lanjutan Mitra wajib ada");
 assert.match(popup, /initialStep/, "pintu masuk per langkah wajib didukung");
-assert.match(popup, /Syarat & Ketentuan/, "popup wajib menuntun ke S&K");
 assert.doesNotMatch(popup, /JALUR 1/, "label jalur tidak boleh dipajang ke publik");
 
-// 6. Komponen formulir berjenjang: S&K wajib + email + tombol langkah lanjutan.
+// 6. Formulir gabungan /gabung: akun + komunitas + S&K dalam SATU alur.
+const gabungForm = read("src/components/gabung-form.tsx");
+assert.match(gabungForm, /submitGabungGabungan/, "formulir gabungan wajib memakai aksi gabungan");
+assert.match(gabungForm, /setuju_syarat/, "checkbox S&K wajib ada");
+assert.match(gabungForm, /name="password"/, "field kata sandi akun wajib ada");
+assert.match(gabungForm, /name="email"/, "field email wajib ada");
+assert.match(gabungForm, /Syarat &amp; Ketentuan/, "tautan S&K wajib ada di persetujuan");
+assert.match(gabungForm, /langkah=keanggotaan/, "langkah lanjutan Keanggotaan wajib ditawarkan");
+assert.match(gabungForm, /langkah=mitra/, "langkah lanjutan Mitra wajib ditawarkan");
+const wrapper = read("src/app/actions/gabung-registration.ts");
+assert.match(wrapper, /submitCommunityInterest/, "aksi gabungan wajib memanggil pencatatan komunitas");
+assert.match(wrapper, /submitRegistration/, "aksi gabungan wajib memanggil pembuatan akun");
+assert.match(wrapper, /setuju_syarat/, "aksi gabungan wajib menuntut S&K");
 const component = read("src/components/registration-pathway-forms.tsx");
-assert.match(component, /setuju_syarat/, "checkbox S&K wajib ada");
-assert.match(component, /name="email"/, "field email wajib dipertahankan");
-assert.match(component, /Syarat &amp; Ketentuan/, "tautan S&K wajib ada di persetujuan");
-assert.match(component, /onNext/, "langkah lanjutan wajib ditawarkan setelah daftar");
 assert.match(component, /StakeholderInterestForm/, "komponen mitra wajib ada");
+assert.match(component, /setuju_syarat/, "checkbox S&K wajib ada di form mitra");
 
 // 7. Halaman hub: narasi berjenjang + info jalur untuk sistem + S&K.
 const hub = read("src/app/(public)/pendaftaran/page.tsx");
@@ -91,12 +99,13 @@ assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/keanggotaan"
 assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/komunitas")), "sub-halaman tetap dirampingkan");
 assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/mitra")), "sub-halaman tetap dirampingkan");
 
-// 9. Halaman /gabung: daftar akun (sesi paralel) + jujur soal status + tautan berjenjang.
+// 9. Halaman /gabung: pintu tunggal pendaftaran gabungan (akun + komunitas + S&K).
 const gabung = read("src/app/gabung/page.tsx");
-assert.match(gabung, /RegisterForm/, "halaman akun /gabung wajib dipertahankan");
-assert.match(gabung, /Membuat akun belum menjadikan Anda anggota organisasi/, "kejujuran status wajib dipertahankan");
-assert.match(gabung, /href="\/pendaftaran"/, "tautan ke pendaftaran berjenjang wajib ada");
-assert.match(gabung, /berjenjang/, "arahan pendaftaran wajib berjenjang");
+assert.match(gabung, /GabungForm/, "halaman /gabung wajib memuat formulir gabungan");
+assert.match(gabung, /otomatis tercatat di komunitas|otomatis masuk komunitas/, "kejujuran alur komunitas wajib ada");
+assert.match(gabung, /Pencatatan komunitas belum menjadikan Anda anggota organisasi/, "kejujuran status wajib dipertahankan");
+assert.match(gabung, /href="\/syarat"/, "tautan S&K wajib ada di /gabung");
+assert.match(gabung, /href="\/pendaftaran"/, "tautan ke langkah lanjutan wajib ada");
 assert.doesNotMatch(gabung, /tiga jalur/, "informasi jalur tidak boleh dipajang ke publik");
 
 // 10. Papan sekretariat: status verifikasi email peserta komunitas tampil.

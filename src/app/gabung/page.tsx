@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
-import { RegisterForm } from "@/components/register-form";
+import { GabungForm } from "@/components/gabung-form";
 
 export const metadata: Metadata = {
   title: "Daftar",
-  description: "Daftar akun Srikandi Buana — gratis, langsung aktif, untuk ruang komunitas dan ruang kerja. Membuat akun belum menjadikan Anda anggota organisasi.",
+  description: "Daftar Srikandi Buana — satu formulir: buat akun, setujui Syarat & Ketentuan, verifikasi email, lalu otomatis masuk komunitas. Pencatatan komunitas belum menjadikan Anda anggota organisasi.",
 };
 
 /**
@@ -74,30 +74,34 @@ export default async function GabungPage() {
               Daftar sekali, lalu gunakan di mana saja.
             </h1>
             <p className="mt-4 max-w-xl text-[13.5px] leading-relaxed text-[#cfe3d3]">
-              Buat akun gratis untuk masuk ke ruang komunitas dan ruang kerja Srikandi Buana —
-              langsung aktif, tanpa menunggu persetujuan. Membuat akun belum menjadikan Anda
-              anggota organisasi.
+              Satu formulir untuk membuat akun dan masuk komunitas Srikandi Buana — gratis,
+              akun langsung aktif, dan setelah verifikasi email Anda otomatis tercatat di
+              komunitas. Pencatatan komunitas belum menjadikan Anda anggota organisasi.
             </p>
           </div>
 
           {/* kartu formulir putih — kanan bila layar lebar, setelah intro bila sempit */}
           <div className="mx-auto max-h-full w-full max-w-[440px] overflow-y-auto lg:max-w-[clamp(420px,34vw,560px)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
             <div className="rounded-[18px] border border-white/15 bg-white/[0.98] p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65)] backdrop-blur sm:p-6">
-              <div className="sb-label mb-1.5">Pendaftaran akun</div>
+              <div className="sb-label mb-1.5">Pendaftaran</div>
               <h2 className="font-display text-[21px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">
-                Buat akun Anda
+                Daftar — akun &amp; komunitas
               </h2>
               <p className="mt-1 text-[12.5px] text-muted">
-                Email dipakai untuk masuk dan mengelola akun Anda.
+                Satu alur: isi data &amp; kata sandi, setujui S&amp;K, lalu verifikasi email
+                untuk otomatis masuk komunitas.
               </p>
               <div className="mt-4">
-                <RegisterForm />
+                <GabungForm />
               </div>
             </div>
             <p className="mt-3 text-[10.5px] leading-snug text-white/70">
-              Data yang Anda kirim dipakai untuk membuat dan mengelola akun serta menjaga keamanan
-              akses. Baca rincian data, tujuan, dan keterbatasan masa simpan pada{" "}
-              <Link href="/privasi" className="font-semibold underline">Kebijakan Privasi</Link>.
+              Data yang Anda kirim dipakai untuk membuat dan mengelola akun, pendaftaran
+              komunitas, serta menjaga keamanan akses. Baca rincian data, tujuan, dan
+              keterbatasan masa simpan pada{" "}
+              <Link href="/privasi" className="font-semibold underline">Kebijakan Privasi</Link>
+              {" "}dan{" "}
+              <Link href="/syarat" className="font-semibold underline">Syarat &amp; Ketentuan</Link>.
             </p>
           </div>
 
@@ -108,8 +112,8 @@ export default async function GabungPage() {
             </p>
             <ul className="mt-4 space-y-3">
               {[
-                "Langsung aktif — tanpa antrean persetujuan.",
-                "Gratis, tanpa biaya pendaftaran.",
+                "Akun langsung aktif — tanpa antrean persetujuan.",
+                "Otomatis masuk komunitas setelah verifikasi email.",
                 "Satu akun untuk komunitas dan ruang kerja.",
               ].map((line, index) => (
                 <li key={index} className="flex items-start gap-3">
@@ -121,10 +125,9 @@ export default async function GabungPage() {
               ))}
             </ul>
             <p className="mt-5 text-[10.5px] leading-snug text-white/70">
-              Membuat akun belum menjadikan Anda anggota organisasi. Ingin terlibat lebih jauh
-              sebagai komunitas, anggota resmi, atau mitra lembaga? Buka halaman{" "}
-              <Link href="/pendaftaran" className="font-semibold underline text-white/90">Pendaftaran</Link>
-              {" "}— satu formulir berjenjang.
+              Setelah masuk komunitas, Anda dapat mengajukan Keanggotaan Resmi atau mendaftar
+              sebagai Mitra &amp; Pemangku Kepentingan kapan saja — buka halaman{" "}
+              <Link href="/pendaftaran" className="font-semibold underline text-white/90">Pendaftaran</Link>.
             </p>
           </div>
         </div>

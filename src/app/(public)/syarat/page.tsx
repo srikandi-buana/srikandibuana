@@ -11,7 +11,7 @@ const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
     title: "1. Pendaftaran komunitas",
     body: [
-      "Pendaftaran dilakukan melalui satu formulir berjenjang: Anda mengisi data diri dan menyetujui Syarat & Ketentuan ini, lalu memverifikasi alamat email melalui tautan yang kami kirim (berlaku 48 jam, sekali pakai).",
+      "Pendaftaran dilakukan melalui satu formulir di halaman Daftar: Anda membuat akun, mengisi data diri, dan menyetujui Syarat & Ketentuan ini, lalu memverifikasi alamat email melalui tautan yang kami kirim (berlaku 48 jam, sekali pakai).",
       "Setelah email terverifikasi, Anda otomatis tercatat sebagai peserta komunitas Srikandi Buana dan dapat mengikuti kegiatan, belajar, berkontribusi, atau terlibat dalam kegiatan komunitas.",
       "Pencatatan komunitas bukan keanggotaan resmi organisasi dan tidak melalui proses pengesahan.",
     ],
