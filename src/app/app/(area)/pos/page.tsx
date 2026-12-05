@@ -320,7 +320,7 @@ export default async function PosPage({
 
       <WorkflowGuide
         title="Alur transaksi kasir"
-        summary="POS mengelola pesanan dan kuitansi. Pengakuan penjualan pada buku besar tetap melalui jurnal Bendahara."
+        summary="Kuitansi pembayaran terpisah dari jurnal penjualan. POS mengelola pesanan dan penerimaan; pengakuan penjualan pada buku besar tetap melalui jurnal Bendahara."
         steps={[{"title":"Susun pesanan","owner":"Kasir","detail":"Pilih pelanggan, produk, jumlah, dan gudang untuk produk yang mengelola stok."},{"title":"Konfirmasi pesanan","owner":"Kasir","detail":"Periksa nilai akhir. Sistem mencadangkan stok yang tersedia untuk pesanan terkonfirmasi."},{"title":"Penuhi pesanan","owner":"Kasir / gudang","detail":"Serahkan pesanan dan catat pemenuhan agar mutasi stok tercatat."},{"title":"Catat pembayaran","owner":"Kasir","detail":"Terima pembayaran penuh atau cicilan melalui register kas/bank aktif dan simpan kuitansi."}]}
         input="Pelanggan, produk, jumlah, gudang (bila stok dikelola), nominal pembayaran, register kas/bank, dan referensi pembayaran."
         output="Nomor pesanan, status pemenuhan, mutasi persediaan, serta kuitansi penerimaan yang dapat ditelusuri."
