@@ -40,7 +40,7 @@ const save = (content, overrides = {}) => {
     'identity.organizationId': organizationId, 'identity.userId': user,
     number: '', title: content.title, 'template.category': templates.find(t => t.code === content.templateCode).category,
     documentDate: content.documentDate, owner: content.ownerLabel, visibility: 'internal',
-    '"Dibuat melalui Generator " + template.name + ". Periksa isi dan kewenangan sebelum finalisasi."': 'Generated document test',
+    '"Dibuat melalui Generator " + template.name + ". Periksa isi dan hak penandatangan sebelum difinalkan."': 'Generated document test',
     sourceMeetingId: '', sourceMinutesId: '', sourceLetterId: '', sourceFieldActivityId: '', sourceFieldProgramId: '',
     resolvedSourceFieldKey: null, documentId: '', 'template.code': content.templateCode,
     'template.name': content.templateName, contentJson: JSON.stringify(content),
