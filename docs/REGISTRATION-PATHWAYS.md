@@ -79,9 +79,11 @@ peserta komunitas ("Menunggu verifikasi email" / "Email terverifikasi").
 
 ## Halaman & pintu masuk
 
-- **Pintu pendaftaran tunggal: `/gabung`** — SATU formulir gabungan
-  (`GabungForm` → `submitGabungGabungan`): buat akun + pencatatan komunitas +
-  S&K dalam satu alur, lalu verifikasi email → otomatis masuk komunitas.
+- **Pintu pendaftaran tunggal: `/gabung`** — halaman bersih dengan **popup
+  sakelar mode Daftar | Masuk** (`DaftarMasukPopup`): mode Daftar = formulir
+  gabungan (`GabungForm` → `submitGabungGabungan`: buat akun + pencatatan
+  komunitas + S&K dalam satu alur), mode Masuk = login akun (`LoginForm`,
+  sama dengan `/masuk`).
 - `/pendaftaran` — halaman **langkah lanjutan** (info + popup `PendaftaranPanel`
   berisi JoinForm Keanggotaan Resmi / StakeholderInterestForm Mitra; pintu
   `?langkah=daftar|keanggotaan|mitra`). Redirect lama
