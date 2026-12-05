@@ -171,9 +171,16 @@ assert.match(
 );
 
 // ── Cross-role operational chain: finance, Secretariat and assigned fields ──
+const submitJournalAction = block(financeSource, "export async function submitFinanceJournal", "export async function reviewFinanceJournal");
 const reviewJournalAction = block(financeSource, "export async function reviewFinanceJournal", "export async function postFinanceJournal");
 const postJournalAction = block(financeSource, "export async function postFinanceJournal", "export async function reopenRejectedFinanceJournal");
 const reviewBudgetAction = block(financeSource, "export async function reviewFinanceBudget", "export async function reopenRejectedFinanceBudget");
+assert.match(submitJournalAction, /journal\.created_by = \$\{identity\.userId\}/, "Only the journal creator may submit their draft.");
+assert.ok(
+  financeJournalUi.includes('journal.status === "draft" && canWrite && journal.created_by === identity.userId') &&
+  financeJournalUi.includes("hanya pembuat yang dapat mengajukan atau mengubah"),
+  "Journal submission UI must match the server-side draft ownership rule.",
+);
 assert.match(reviewJournalAction, /finance:journal:approve/, "Finance reviewer action requires journal approval permission.");
 assert.match(reviewJournalAction, /journal\.created_by <> \$\{identity\.userId\}/, "Journal reviewer must not be its creator.");
 assert.match(reviewJournalAction, /journal\.organization_id = \$\{identity\.organizationId\}/, "Journal review is organization-scoped.");

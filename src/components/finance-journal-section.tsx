@@ -414,7 +414,7 @@ export async function FinanceJournalSection({
                       </details>
                     ) : null}
                     <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
-                      {journal.status === "draft" && canWrite ? (
+                      {journal.status === "draft" && canWrite && journal.created_by === identity.userId ? (
                         balanced ? (
                           <form action={submitFinanceJournal}>
                             <input type="hidden" name="journal_id" value={journal.id} />
@@ -423,6 +423,9 @@ export async function FinanceJournalSection({
                         ) : (
                           <span className="text-[10px] font-medium text-amber-700">Belum seimbang · koreksi draf sebelum diajukan</span>
                         )
+                      ) : null}
+                      {journal.status === "draft" && canWrite && journal.created_by !== identity.userId ? (
+                        <span className="text-[10px] text-muted2">Draf milik {journal.created_by_name}; hanya pembuat yang dapat mengajukan atau mengubah.</span>
                       ) : null}
                       {journal.status === "submitted" && canReview && journal.created_by !== identity.userId ? (
                         <>
