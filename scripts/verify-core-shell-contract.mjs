@@ -893,7 +893,6 @@ for (const [path, feature] of [
   ["src/app/(public)/kegiatan/page.tsx", "activities"],
   ["src/app/(public)/kemitraan/page.tsx", "partnerships"],
   ["src/app/(public)/dokumen/page.tsx", "documents"],
-  ["src/app/(public)/keanggotaan/daftar/page.tsx", "membershipInterest"],
   ["src/app/(public)/galeri/page.tsx", "gallery"],
   ["src/app/(public)/kabar/page.tsx", "news"],
   ["src/app/(public)/faq/page.tsx", "faq"],
@@ -915,6 +914,12 @@ assert.ok(
 assert.ok(
   formalMembershipSignup.includes("getPublicSiteSettings()") &&
   formalMembershipSignup.includes("siteSettings.features.membershipInterest") &&
+  formalMembershipSignup.includes("JoinForm"),
+  "The official membership application route must enforce the formal membership feature switch and own the official form.",
+);
+assert.ok(
+  formalMembershipSignup.includes("getPublicSiteSettings()") &&
+  formalMembershipSignup.includes("settings.features.membershipInterest") &&
   formalMembershipSignup.includes("JoinForm"),
   "The official membership application route must enforce the formal membership feature switch and own the official form.",
 );
