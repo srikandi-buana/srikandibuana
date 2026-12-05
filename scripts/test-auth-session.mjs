@@ -11,7 +11,7 @@ const fixture={mode:'ok',queries:[],cookie:null,options:null,deleted:0,queriesFa
 globalThis.__authFixture=fixture;
 const account={id:'20000000-0000-4000-8000-000000000001',password_hash:'fixture-modern-hash',status:'active',email_verified_at:'2026-01-01',legacy_auth_eligible:false};
 fixture.account=account;
-const db=moduleUrl(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(strings,...params)=>{
+const db=moduleUrl(`export const rowsFromResult=x=>x;export const withConnectRetry=fn=>fn();export const getV9Sql=()=>async(strings,...params)=>{
  const f=globalThis.__authFixture;const text=strings.join('?');f.queries.push({text,params});
  if(f.queriesFail)throw new Error('fixture-database-error');
  if(!text.includes('set_config('))throw new Error('Missing transaction-local RLS context');
