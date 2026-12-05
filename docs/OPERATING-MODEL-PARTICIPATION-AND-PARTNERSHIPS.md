@@ -41,7 +41,7 @@ Kelompok yang dapat mengajukan pembicaraan antara lain:
 - perguruan tinggi, lembaga riset, lembaga sertifikasi, dan penyedia pendampingan teknis;
 - organisasi masyarakat atau jaringan komunitas yang memiliki wilayah dan mandat kerja.
 
-Formulir kemitraan perlu meminta data yang relevan, bukan sekadar nama dan pesan:
+Formulir kemitraan publik tersedia di `/kemitraan/ajukan` dan meminta data yang relevan, bukan sekadar nama dan pesan:
 - nama resmi lembaga, jenis lembaga, negara, situs, dan profil singkat;
 - nama serta jabatan kontak yang berwenang dan kanal komunikasi;
 - wilayah kewenangan atau wilayah program (negara, provinsi, kabupaten/kota, kecamatan/desa bila relevan);
@@ -49,11 +49,11 @@ Formulir kemitraan perlu meminta data yang relevan, bukan sekadar nama dan pesan
 - bentuk dukungan/kontribusi yang ditawarkan, kebutuhan yang diajukan, sasaran penerima manfaat, dan perkiraan tahapan;
 - persetujuan pemrosesan data untuk tindak lanjut.
 
-Pengajuan lembaga masuk ke antrean penjajakan. Pengajuan tidak otomatis menjadikan lembaga mitra aktif dan tidak otomatis membuat akun portal. Pengurus melakukan pemeriksaan kewenangan kontak, kesesuaian mandat, potensi konflik kepentingan, ruang lingkup data, serta kapasitas pelaksanaan sebelum menetapkan penanggung jawab.
+Pengajuan lembaga masuk ke antrean penjajakan pada `/app/kemitraan`. Sekretariat melihat seluruh pengajuan lintas bidang; petugas bidang hanya melihat pengajuan yang ditugaskan ke unitnya. Pengajuan tidak otomatis menjadikan lembaga mitra aktif dan tidak otomatis membuat akun portal. Sekretariat memeriksa kewenangan kontak, kesesuaian mandat, wilayah, potensi konflik kepentingan, ruang lingkup data, serta kapasitas pelaksanaan sebelum menetapkan penanggung jawab.
 
 ### Siklus hubungan kelembagaan
 
-`Diterima → Ditriase → Verifikasi lembaga/kontak → Pembahasan → Konsep/proposal → Negosiasi → Kesepakatan ditandatangani → Pelaksanaan → Evaluasi/penutupan`
+`Diterima (submitted) → Ditinjau (under_review) → Memerlukan informasi (needs_information) → Due diligence dan layak (qualified) → Proposal → Negosiasi → Prospek CRM (converted) → Kesepakatan ditandatangani → Pelaksanaan → Evaluasi/penutupan. Status ditolak (declined) atau ditutup (closed) menjadi jalur akhir bila usulan tidak dilanjutkan.`
 
 Hanya hubungan dengan dasar persetujuan dan dokumen yang sesuai yang boleh ditampilkan sebagai kemitraan resmi. Tahap penjajakan harus diberi label penjajakan, bukan kemitraan aktif.
 
@@ -77,7 +77,7 @@ Penentuan penanggung jawab adalah routing internal. Itu bukan pemberian hak akse
 | `membership_interests` | Permohonan keanggotaan resmi dan proses verifikasi | Pendaftaran komunitas sederhana |
 | `memberships` | Keanggotaan yang telah memenuhi prasyarat pengesahan | Menyimpan calon mitra lembaga |
 | `business_partners`, `business_opportunities`, `business_agreements` | CRM mitra, peluang, kesepakatan, dan tindak lanjut | Menganggap kontak awal sebagai mitra aktif |
-| Intake kelembagaan (perlu dibangun) | Menangkap minat pemerintah/NGO/yayasan/pasar, wilayah, mandat, dan usulan | Memberi role atau akses otomatis |
+| `partnership_inquiries` (migrasi 0063) | Menangkap pengajuan pemerintah/NGO/yayasan/pasar, wilayah, mandat, kontak, status triase, due diligence, dan unit penanggung jawab | Memberi role atau akses portal otomatis |
 
 Role `government_viewer`, `ngo_viewer`, atau `partner_viewer` hanya diberikan setelah identitas lembaga, pejabat/kontak, tujuan, dokumen, ruang lingkup, dan masa akses disetujui. Jangan pernah memberi role tersebut hanya dari pilihan dropdown formulir publik.
 
@@ -96,10 +96,16 @@ Nama pihak yang sedang dijajaki—termasuk Care Indonesia, Rainforest Alliance, 
 
 - Halaman `/gabung` dipisahkan dari sakelar `membershipInterest`; sakelar permohonan keanggotaan tidak boleh mematikan pendaftaran akun komunitas.
 - Skema komunitas 0056 sudah mengizinkan peserta tanpa `membership_id`; aksi apresiasi dan pesan UI kini diselaraskan agar interaksi komunitas tidak memerlukan keanggotaan resmi. Identitas dan akses menu peserta juga dibatasi ke ruang komunitas.
-- Saat ini `/kemitraan` berisi informasi dan mengarahkan ke halaman kontak; belum menjadi intake kelembagaan terstruktur yang merutekan menurut wilayah dan kewenangan. Ini tetap pekerjaan fase berikutnya.
+- Halaman `/kemitraan` menjelaskan ruang kerja sama dan menuju formulir publik `/kemitraan/ajukan`. Formulir mencatat institusi, tingkat kewenangan, negara/wilayah, kontak, jenis usulan, kontribusi, dukungan yang dibutuhkan, penerima manfaat, serta persetujuan pemrosesan data. Sistem mengusulkan unit awal (Sekretariat/Organisasi/Pertanian/Pelatihan/Usaha); Sekretariat dapat memperbaiki routing.
+- Migrasi `0063_institutional_partnership_intake.sql` membuat `v9.partnership_inquiries` dengan referensi `KMI-YYYY-######`, rate limit 15 menit per kombinasi lembaga/email, status triase, catatan tindak lanjut, dan audit.
+- Antrean internal tersedia di `/app/kemitraan`. Sekretariat dapat melihat lintas bidang dan mengarahkan pengajuan; petugas bidang hanya melihat pengajuan pada unit kewenangannya. Status **Layak ditindaklanjuti** mewajibkan pernyataan petugas serta dasar pemeriksaan due diligence (minimal 12 karakter) yang disimpan dengan identitas dan waktu pemeriksa.
+- Pengajuan yang sudah layak, memiliki dasar due diligence, dan ditugaskan ke Bidang Usaha dapat dikonversi secara atomik menjadi **prospek CRM** `v9.business_partners` berstatus `prospect`. Kegagalan audit membatalkan konversi; ini tidak mengaktifkan mitra, membuat akun, memberi role, atau membuka portal.
+- Pengajuan kemitraan kini mengirim tautan verifikasi email otomatis sekali pakai selama 48 jam; sistem menyimpan hash token dan menghapusnya setelah dikonsumsi. Tautan yang dibuka tidak langsung menghabiskan token; penerima menekan tombol konfirmasi. Pengiriman ulang dibatasi dua menit dan menggantikan token sebelumnya. Verifikasi email hanya membuktikan akses ke inbox, bukan jabatan atau mandat lembaga.
+- Unggah dokumen mandat belum tersedia pada formulir publik. Karena itu status Layak tetap memerlukan petugas mencatat dasar pemeriksaan mandat/identitas (misalnya surat tugas, direktori resmi, situs lembaga, atau konfirmasi melalui kanal institusi) sebelum due diligence dinyatakan lengkap.
 - Pendaftaran `/gabung` membuat akun komunitas tanpa mengisi `email_verified_at` hanya berdasarkan input formulir. Akun dengan role assignment komunitas tanpa keanggotaan aktif dapat masuk menggunakan kata sandi dan hanya menerima izin `member:community`; tidak mendapat `member:self`, menu anggota resmi, atau kewenangan organisasi. Tampilan identitasnya adalah **Peserta Komunitas**.
 - Bila orang yang sama kemudian mengajukan keanggotaan resmi, pengajuan yang emailnya sudah diverifikasi dapat dicocokkan ke profil orang/akun komunitas melalui email yang diverifikasi. Timestamp verifikasi diteruskan ke akun yang sama; status keanggotaan tetap mengikuti proses keputusan dan aktivasi tersendiri.
 - Halaman `/keanggotaan/daftar` menggunakan formulir `JoinForm` untuk permohonan resmi dan dikendalikan oleh fitur `membershipInterest`. Halaman `/gabung` serta ajakan komunitas pada beranda tidak bergantung pada sakelar tersebut.
+- Halaman privasi menjelaskan pemrosesan data pada pendaftaran komunitas, keanggotaan resmi, dan pengajuan kemitraan; kebijakan retensi data organisasi masih harus ditetapkan secara formal.
 - Perubahan halaman publik atau formulir tidak boleh membuat akun pemerintah/NGO atau memberikan role eksternal secara otomatis.
 
 PR tetap Draft sampai jalur, data, akses, pengujian, dan UAT sesuai peran diselesaikan. Tidak ada status yang boleh disebut telah aktif di produksi hanya berdasarkan Preview.
