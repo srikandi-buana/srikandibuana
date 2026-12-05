@@ -38,7 +38,7 @@ export function PartnershipInquiryForm() {
         <div className="mt-4 rounded-[13px] border border-line bg-white p-4">
           <div className="text-[11px] font-semibold text-ink">Verifikasi akses email kontak</div>
           <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            Tautan dikirim ke <strong className="text-ink">{state.email}</strong>. Verifikasi ini hanya memastikan akses ke kotak email; bukan verifikasi jabatan, mandat, atau kewenangan lembaga.
+            {state.verificationEmailSent ? <>Server email menerima pesan verifikasi untuk <strong className="text-ink">{state.email}</strong>. Periksa kotak masuk dan folder spam.</> : <>Server email belum mengonfirmasi pengiriman ke <strong className="text-ink">{state.email}</strong>. Gunakan tombol kirim ulang setelah jeda 2 menit.</>} Verifikasi ini hanya memastikan akses ke kotak email; bukan verifikasi jabatan, mandat, atau kewenangan lembaga.
           </p>
           {resendState.message ? (
             <p role="status" className={resendState.ok ? "mt-3 rounded-lg bg-[#f1f7f0] px-3 py-2 text-[10.5px] text-[#24583a]" : "mt-3 rounded-lg bg-[#faf5ed] px-3 py-2 text-[10.5px] text-[#865b24]"}>
