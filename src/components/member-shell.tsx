@@ -16,8 +16,14 @@ export function MemberShell({
   showPublicActivities: boolean;
   showPublicProducts: boolean;
 }) {
+  const communityOnly = identity.role === "Peserta Komunitas";
   const nav = [
-    { label: "Portal Anggota", items: CORE_NAV.anggota },
+    {
+      label: communityOnly ? "Ruang Komunitas" : "Portal Anggota",
+      items: communityOnly
+        ? [{ label: "Komunitas", href: "/app/anggota/komunitas" }]
+        : CORE_NAV.anggota,
+    },
     {
       label: "Pintasan",
       items: [
