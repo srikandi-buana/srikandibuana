@@ -36,6 +36,7 @@ interface InquiryRow {
   contact_name: string;
   contact_role: string;
   email: string;
+  email_verified_at: string | null;
   phone: string | null;
   website: string | null;
   cooperation_area: string;
@@ -164,6 +165,7 @@ function resultMessage(result?: string): { tone: "success" | "warning" | "danger
     stale: { tone: "warning", text: "Catatan telah berubah atau tidak lagi tersedia. Muat ulang daftar sebelum melanjutkan." },
     invalid: { tone: "warning", text: "Data tindak lanjut tidak valid. Periksa kembali isian." },
     "transition-blocked": { tone: "warning", text: "Perubahan status tidak sesuai dengan tahapan penjajakan yang diizinkan." },
+    "email-unverified": { tone: "warning", text: "Email kontak belum diverifikasi melalui tautan otomatis. Status Layak dan konversi CRM belum dapat dilakukan." },
     "verification-required": { tone: "warning", text: "Sebelum status dinyatakan layak, periksa identitas lembaga dan kewenangan kontak serta centang pernyataan verifikasi." },
     "verification-note-required": { tone: "warning", text: "Catatan peninjauan minimal 12 karakter wajib diisi saat menetapkan status layak." },
     "verification-basis-required": { tone: "warning", text: "Dasar pemeriksaan due diligence minimal 12 karakter wajib dicatat saat menetapkan status layak." },
@@ -233,6 +235,7 @@ export default async function InstitutionalPartnershipWorkspace({
         contact_name,
         contact_role,
         email,
+        email_verified_at,
         phone,
         website,
         cooperation_area,
@@ -359,14 +362,15 @@ export default async function InstitutionalPartnershipWorkspace({
             {inquiries.length ? (
               <div className="divide-y divide-line">
                 {inquiries.map((row) => {
+                  const validTransitions = TRANSITIONS[row.status].filter((next) => next !== "qualified" || Boolean(row.email_verified_at));
                   const transitions = [
-                    ...(canUpdateAssignedUnit && TRANSITIONS[row.status].length ? [row.status] : []),
-                    ...TRANSITIONS[row.status],
+                    ...(canUpdateAssignedUnit && validTransitions.length ? [row.status] : []),
+                    ...validTransitions,
                   ];
                   const canEditRow = canManageSecretariat || can(identity, `field:${row.assigned_unit}:*`);
                   const canPromote = canConvertToCrm && row.assigned_unit === "usaha" &&
                     ["qualified", "proposal", "negotiation"].includes(row.status) &&
-                    Boolean(row.due_diligence_verified_at) && !row.business_partner_id;
+                    Boolean(row.email_verified_at) && Boolean(row.due_diligence_verified_at) && !row.business_partner_id;
                   return (
                     <article key={row.id} className="px-4 py-4 sm:px-5">
                       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -376,6 +380,7 @@ export default async function InstitutionalPartnershipWorkspace({
                           <div className="mt-1 flex flex-wrap gap-1.5">
                             <Badge tone="neutral">{TYPE_LABEL[row.institution_type] ?? row.institution_type}</Badge>
                             <Badge tone={STATUS_TONE[row.status]}>{STATUS_LABEL[row.status]}</Badge>
+                            {row.email_verified_at ? <Badge tone="success">Email kontak terverifikasi</Badge> : <Badge tone="warning">Menunggu verifikasi email</Badge>}
                             {row.due_diligence_verified_at ? <Badge tone="success">Kontak & mandat diperiksa</Badge> : <Badge tone="warning">Belum due diligence</Badge>}
                           </div>
                         </div>
@@ -412,6 +417,10 @@ export default async function InstitutionalPartnershipWorkspace({
                           {row.next_action ? <p className="mt-1"><strong>Tindak lanjut:</strong> {row.next_action}</p> : null}
                           {row.next_action_date ? <p className="mt-1 text-muted"><strong>Target:</strong> {dateLabel(row.next_action_date)}</p> : null}
                         </div>
+                      ) : null}
+
+                      {!row.email_verified_at && canEditRow ? (
+                        <p className="mt-3 rounded-lg border border-[#eadfc7] bg-[#fbf8f0] px-3 py-2 text-[10.5px] leading-relaxed text-[#785b27]">Keputusan <strong>Layak ditindaklanjuti</strong> dikunci sampai kontak mengonfirmasi kepemilikan email melalui tautan verifikasi otomatis. Verifikasi email tidak menggantikan pemeriksaan mandat lembaga.</p>
                       ) : null}
 
                       {canEditRow && transitions.length ? (
@@ -471,7 +480,7 @@ export default async function InstitutionalPartnershipWorkspace({
                         <form action={convertPartnershipInquiryToProspect} className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#dce8dc] bg-[#f7faf6] p-3">
                           <div>
                             <div className="text-[11px] font-semibold text-ink">Siap dimasukkan ke CRM Bidang Usaha</div>
-                            <p className="mt-0.5 text-[10px] text-muted">Akan dibuat sebagai prospek, bukan mitra aktif. Aplikasi Usaha harus aktif.</p>
+                            <p className="mt-0.5 text-[10px] text-muted">Email kontak dan dasar due diligence harus terverifikasi. Hasilnya prospek, bukan mitra aktif. Aplikasi Usaha harus aktif.</p>
                           </div>
                           <input type="hidden" name="inquiry_id" value={row.id} />
                           <button type="submit" className="sb-btn sb-btn-outline min-h-9 text-[10.5px]">Buat prospek CRM</button>
