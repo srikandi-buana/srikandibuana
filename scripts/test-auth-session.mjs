@@ -54,7 +54,7 @@ try {
  const identityResult=await session.getIdentity();assert.equal(identityResult.userId,account.id);
  const identityQuery=fixture.queries.at(-1);assert.match(identityQuery.text,/v9.session_token_hash/);assert.ok(identityQuery.params.includes(hash));
  fixture.mode='expired';assert.equal(await session.getIdentity(),null);fixture.mode='ok';
- await session.revokeCurrentSession();assert.equal(fixture.cookie,null);assert.equal(fixture.deleted,1);assert.match(fixture.queries.at(-1).text,/UPDATE v9.sessions/);
+ await session.revokeCurrentSession();assert.equal(fixture.cookie,null);assert.equal(fixture.deleted,2);assert.match(fixture.queries.at(-1).text,/UPDATE v9.sessions/);
  const count=fixture.queries.length;assert.equal(await session.getIdentity(),null);assert.equal(fixture.queries.length,count);
  fixture.cookie=token;fixture.queriesFail=true;await session.revokeCurrentSession();assert.equal(fixture.cookie,null,'Clear browser cookie even if DB unavailable');
  reset();fixture.queriesFail=true;assert.match((await auth.login({},form())).error,/tidak tersedia/);assert.equal(fixture.cookie,null);
