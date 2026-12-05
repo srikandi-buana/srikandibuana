@@ -37,13 +37,13 @@ assert.throws(()=>mail.memberActivationMessage('recipient@example.test','0'.repe
 let org,staff,index=0;
 const envNames=['GMAIL_USER','GMAIL_APP_PASSWORD','SMTP_USER','SMTP_PASSWORD','SMTP_PASS','EMAIL_USER','EMAIL_PASS','SMTP_PORT','MEMBER_ACTIVATION_ORIGIN'];
 const saved=Object.fromEntries(envNames.map(k=>[k,process.env[k]]));
-async function member(){const person=(await db.query("INSERT INTO v9.people(full_name) VALUES('Anggota Uji Email') RETURNING id")).rows[0].id;const id=(await db.query("INSERT INTO v9.memberships(organization_id,person_id,status) VALUES($1,$2,'active') RETURNING id",[org,person])).rows[0].id;return {id,person,email:`recipient${++index}@example.test`};}
+async function member(){const email=`recipient${++index}@example.test`;const person=(await db.query("INSERT INTO v9.people(full_name,email,email_verified_at) VALUES('Anggota Uji Email',$1,now()) RETURNING id",[email])).rows[0].id;const id=(await db.query("INSERT INTO v9.memberships(organization_id,person_id,status) VALUES($1,$2,'active') RETURNING id",[org,person])).rows[0].id;return {id,person,email};}
 function invitationForm(m,delivery='email'){const f=new FormData();f.set('membership_id',m.id);f.set('email',m.email);f.set('verified','yes');f.set('delivery',delivery);return f;}
 function activationForm(token){const f=new FormData();f.set('token',token);f.set('password','Test-Password-2026!');f.set('confirmation','Test-Password-2026!');return f;}
 const tokenFrom=message=>message.text.match(/\/aktivasi-anggota\/([a-f0-9]{64})/)[1];
 try{
  for(const k of envNames)delete process.env[k];Object.assign(process.env,configFixture);
- for(const name of ['0001_v9_identity_and_membership.sql','0046_member_portal_invitations.sql','0047_member_invitation_email_delivery.sql'])await db.exec(read('../db/migrations/'+name));
+ for(const name of ['0001_v9_identity_and_membership.sql','0052_membership_interest_email.sql','0053_people_email_verification.sql','0046_member_portal_invitations.sql','0047_member_invitation_email_delivery.sql'])await db.exec(read('../db/migrations/'+name));
  org=(await db.query("SELECT id FROM v9.organizations WHERE slug='srikandi-buana'")).rows[0].id;
  staff=(await db.query("INSERT INTO v9.user_accounts(email,password_hash,status) VALUES('staff@example.test','fixture','active') RETURNING id")).rows[0].id;
  scope.identity={organizationId:org,userId:staff,roleKey:'secretary'};
