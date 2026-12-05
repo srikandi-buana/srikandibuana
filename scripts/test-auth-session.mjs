@@ -42,7 +42,7 @@ try {
  reset('locked');assert.match((await auth.login({},form())).error,/15 menit/);assert.equal(fixture.queries.length,1);
  for(const mode of ['unknown','inactive','wrong-password']){
   reset(mode);const result=await auth.login({},form('member@example.invalid',mode==='wrong-password'?'incorrect':'fixture-password'));
-  assert.match(result.error,/tidak cocok/);assert.equal(fixture.cookie,null);assert.ok(fixture.queries.some(q=>q.text.includes('INSERT INTO v9.login_rate_limits')));
+  assert.match(result.error,/belum tepat/);assert.equal(fixture.cookie,null);assert.ok(fixture.queries.some(q=>q.text.includes('INSERT INTO v9.login_rate_limits')));
  }
  reset('no-role');assert.match((await auth.login({},form())).error,/penugasan/);assert.equal(fixture.cookie,null);
  reset('no-session');assert.match((await auth.login({},form())).error,/tidak tersedia/);assert.equal(fixture.cookie,null);
