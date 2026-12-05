@@ -59,7 +59,7 @@ hanya memunculkan kuitansi (bug kertas kosong sudah diperbaiki).
 
 ## 6. Menerima pendaftaran (3 jalur terpisah)
 
-Sekarang ada tiga jalur keterlibatan yang dicatat **terpisah** — jangan dicampur:
+Sekarang ada tiga jalur keterlibatan yang dicatat **terpisah** — jangan dicampur. Calon mengisi lewat **satu Popup Pendaftaran** di halaman `/pendaftaran` (pilih jalur di dalam popup; tidak ada formulir terpencar):
 
 1. **Keanggotaan Resmi** (`Keanggotaan` di menu, atau `/pendaftaran/keanggotaan`): jalur formal
    dengan verifikasi identitas, persetujuan, dan pengesahan. Hanya jalur ini yang menghasilkan

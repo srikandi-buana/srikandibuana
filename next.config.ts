@@ -13,6 +13,13 @@ const config: NextConfig = {
       bodySizeLimit: "4mb",
     },
   },
+  async redirects() {
+    return [
+      { source: "/pendaftaran/keanggotaan", destination: "/pendaftaran", permanent: true },
+      { source: "/pendaftaran/komunitas", destination: "/pendaftaran", permanent: true },
+      { source: "/pendaftaran/mitra", destination: "/pendaftaran", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
