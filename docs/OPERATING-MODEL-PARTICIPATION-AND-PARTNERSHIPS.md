@@ -95,9 +95,11 @@ Nama pihak yang sedang dijajaki—termasuk Care Indonesia, Rainforest Alliance, 
 ## Status implementasi pada PR ini
 
 - Halaman `/gabung` dipisahkan dari sakelar `membershipInterest`; sakelar permohonan keanggotaan tidak boleh mematikan pendaftaran akun komunitas.
-- Skema komunitas 0056 sudah mengizinkan peserta tanpa `membership_id`, tetapi beberapa pesan dan aksi lama masih menggunakan istilah "anggota aktif". Perlu diselaraskan agar komunitas benar-benar bekerja untuk peserta nonanggota.
-- Saat ini `/kemitraan` berisi informasi dan mengarahkan ke halaman kontak; belum menjadi intake kelembagaan terstruktur yang merutekan menurut wilayah dan kewenangan.
-- Registrasi akun publik saat ini menulis `email_verified_at` saat akun dibuat. Ini bukan bukti bahwa pemilik email telah mengklik tautan. Proses verifikasi akun komunitas perlu dipisahkan dari verifikasi permohonan keanggotaan pada tindak lanjut keamanan, tanpa mengubah alur pengesahan keanggotaan.
+- Skema komunitas 0056 sudah mengizinkan peserta tanpa `membership_id`; aksi apresiasi dan pesan UI kini diselaraskan agar interaksi komunitas tidak memerlukan keanggotaan resmi. Identitas dan akses menu peserta juga dibatasi ke ruang komunitas.
+- Saat ini `/kemitraan` berisi informasi dan mengarahkan ke halaman kontak; belum menjadi intake kelembagaan terstruktur yang merutekan menurut wilayah dan kewenangan. Ini tetap pekerjaan fase berikutnya.
+- Pendaftaran `/gabung` membuat akun komunitas tanpa mengisi `email_verified_at` hanya berdasarkan input formulir. Akun dengan role assignment komunitas tanpa keanggotaan aktif dapat masuk menggunakan kata sandi dan hanya menerima izin `member:community`; tidak mendapat `member:self`, menu anggota resmi, atau kewenangan organisasi. Tampilan identitasnya adalah **Peserta Komunitas**.
+- Bila orang yang sama kemudian mengajukan keanggotaan resmi, pengajuan yang emailnya sudah diverifikasi dapat dicocokkan ke profil orang/akun komunitas melalui email yang diverifikasi. Timestamp verifikasi diteruskan ke akun yang sama; status keanggotaan tetap mengikuti proses keputusan dan aktivasi tersendiri.
+- Halaman `/keanggotaan/daftar` menggunakan formulir `JoinForm` untuk permohonan resmi dan dikendalikan oleh fitur `membershipInterest`. Halaman `/gabung` serta ajakan komunitas pada beranda tidak bergantung pada sakelar tersebut.
 - Perubahan halaman publik atau formulir tidak boleh membuat akun pemerintah/NGO atau memberikan role eksternal secara otomatis.
 
 PR tetap Draft sampai jalur, data, akses, pengujian, dan UAT sesuai peran diselesaikan. Tidak ada status yang boleh disebut telah aktif di produksi hanya berdasarkan Preview.
