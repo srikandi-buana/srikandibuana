@@ -207,7 +207,7 @@ assert.match(updatePartnership, /nextAssignedUnit !== current\.assigned_unit/, "
 assert.match(updatePartnership, /organization_id = \$\{identity\.organizationId\}/, "Partnership updates are organization-scoped.");
 assert.match(updatePartnership, /nextStatus === "qualified" && !current\.email_verified_at/, "Qualification is blocked until email verification.");
 assert.match(updatePartnership, /dueDiligenceBasis\.length < 12/, "Qualification requires a documented due-diligence basis.");
-const convertPartnership = block(partnershipActions, "export async function convertPartnershipInquiryToProspect", "const STATUS_TRANSITIONS:");
+const convertPartnership = partnershipActions.slice(partnershipActions.indexOf("export async function convertPartnershipInquiryToProspect"));
 assert.match(convertPartnership, /requireIdentity\("field:usaha:business:write"\)/, "Only the Usaha business permission converts inquiries to CRM prospects.");
 assert.match(convertPartnership, /assigned_unit = 'usaha'/, "Only Usaha-assigned inquiries may be converted.");
 assert.match(convertPartnership, /email_verified_at IS NOT NULL/, "Prospect conversion requires verified email.");
