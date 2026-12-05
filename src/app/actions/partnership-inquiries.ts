@@ -257,12 +257,12 @@ export async function resendPartnershipInquiryVerification(
     const result = await sql`
       WITH updated AS (
         UPDATE v9.partnership_inquiries
-        SET email_token_hash = \${verificationHash},
+        SET email_token_hash = ${verificationHash},
             email_token_expires_at = now() + interval '48 hours',
             email_verification_sent_at = now(),
             updated_at = now()
-        WHERE reference_no = \${referenceNo}
-          AND lower(email) = \${email}
+        WHERE reference_no = ${referenceNo}
+          AND lower(email) = ${email}
           AND email_verified_at IS NULL
           AND email_token_hash IS NOT NULL
           AND email_verification_sent_at <= now() - interval '2 minutes'
@@ -305,11 +305,11 @@ export async function resendPartnershipInquiryVerificationByToken(formData: Form
     const result = await sql`
       WITH updated AS (
         UPDATE v9.partnership_inquiries
-        SET email_token_hash = \${newTokenHash},
+        SET email_token_hash = ${newTokenHash},
             email_token_expires_at = now() + interval '48 hours',
             email_verification_sent_at = now(),
             updated_at = now()
-        WHERE email_token_hash = \${oldTokenHash}
+        WHERE email_token_hash = ${oldTokenHash}
           AND email_verified_at IS NULL
           AND email_verification_sent_at <= now() - interval '2 minutes'
         RETURNING email, reference_no
@@ -345,7 +345,7 @@ export async function verifyPartnershipInquiryEmail(formData: FormData): Promise
             email_token_hash = NULL,
             email_token_expires_at = NULL,
             updated_at = now()
-        WHERE email_token_hash = \${tokenHash}
+        WHERE email_token_hash = ${tokenHash}
           AND email_verified_at IS NULL
           AND email_token_expires_at > now()
         RETURNING id, organization_id, reference_no, institution_name
