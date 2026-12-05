@@ -304,7 +304,7 @@ try {
   assert.ok(queue.includes('requireIdentity()') && queue.includes('can(identity, "secretariat:read")') && queue.includes('assigned_unit = ANY') && queue.includes("email_verified_at"), "Internal queue is role, assignment and email-verification scoped");
   assert.ok(access.includes('if (path === "/app/kemitraan")'), "Navigation visibility mirrors workspace authorization");
   assert.ok(!/INSERT INTO v9\.role_assignments|government_viewer|ngo_viewer|partner_viewer/.test(actionSource), "Intake actions never grant external portal roles");
-  assert.ok(!/email_verified_at\s*=\s*now\(\)/.test(actionSource), "Contact email is not falsely marked verified");
+  assert.ok(actionSource.includes("email_verified_at = now()") && actionSource.includes("email_token_expires_at > now()") && actionSource.includes("email_token_hash = NULL"), "Only the valid single-use verification action marks email verified and consumes the token");
 
   console.log("Institutional partnership intake PASS: migration 0063, jurisdiction-aware routing, public validation, duplicate rate limit, role/assignment-scoped triage, due diligence attestation, audit rollback, CRM prospect conversion, tenant isolation and no automatic accounts/roles.");
 } finally {
