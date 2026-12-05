@@ -121,10 +121,10 @@ export default async function GabungPage() {
               ))}
             </ul>
             <p className="mt-5 text-[10.5px] leading-snug text-white/70">
-              Membuat akun belum menjadikan Anda anggota organisasi. Mencari jalur Keanggotaan
-              Resmi, komunitas, atau kemitraan lembaga? Buka halaman{" "}
+              Membuat akun belum menjadikan Anda anggota organisasi. Ingin terlibat lebih jauh
+              sebagai komunitas, anggota resmi, atau mitra lembaga? Buka halaman{" "}
               <Link href="/pendaftaran" className="font-semibold underline text-white/90">Pendaftaran</Link>
-              {" "}— satu popup untuk tiga jalur.
+              {" "}— satu formulir berjenjang.
             </p>
           </div>
         </div>

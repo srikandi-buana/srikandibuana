@@ -15,9 +15,9 @@ const config: NextConfig = {
   },
   async redirects() {
     return [
-      { source: "/pendaftaran/keanggotaan", destination: "/pendaftaran", permanent: true },
-      { source: "/pendaftaran/komunitas", destination: "/pendaftaran", permanent: true },
-      { source: "/pendaftaran/mitra", destination: "/pendaftaran", permanent: true },
+      { source: "/pendaftaran/keanggotaan", destination: "/pendaftaran?langkah=keanggotaan", permanent: true },
+      { source: "/pendaftaran/komunitas", destination: "/pendaftaran?langkah=daftar", permanent: true },
+      { source: "/pendaftaran/mitra", destination: "/pendaftaran?langkah=mitra", permanent: true },
     ];
   },
   async headers() {

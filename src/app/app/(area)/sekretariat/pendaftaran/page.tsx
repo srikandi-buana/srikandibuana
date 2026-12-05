@@ -11,6 +11,7 @@ interface Row {
   detail: string;
   status: string;
   created_at: string;
+  email_verified?: boolean | null;
 }
 
 const statusTone = (status: string) =>
@@ -33,7 +34,8 @@ export default async function PendaftaranSekretariatPage() {
     `,
     sql`
       SELECT id::text AS id, reference_no, full_name AS label,
-        participation_area AS detail, status, created_at::text AS created_at
+        participation_area AS detail, status, created_at::text AS created_at,
+        (email_verified_at IS NOT NULL) AS email_verified
       FROM v9.community_interests
       WHERE organization_id = ${identity.organizationId}
       ORDER BY created_at DESC LIMIT 20
@@ -59,7 +61,7 @@ export default async function PendaftaranSekretariatPage() {
     {
       key: "komunitas",
       title: "Komunitas & Partisipasi",
-      subtitle: "Pencatatan ringan peserta kegiatan — bukan keanggotaan resmi.",
+      subtitle: "Formulir berjenjang langkah 1 — otomatis tercatat setelah verifikasi email; bukan keanggotaan resmi.",
       rows: rowsFromResult<Row>(communityRows),
       empty: "Belum ada minat partisipasi",
       emptyBody: "Minat partisipasi komunitas akan tercatat di sini untuk diundang ke kegiatan.",
@@ -93,6 +95,11 @@ export default async function PendaftaranSekretariatPage() {
                     <span className="text-[12.5px] font-semibold text-ink">{row.label}</span>
                     <span className="text-[10.5px] text-muted">{row.detail}</span>
                     <Badge tone={statusTone(row.status)}>{statusLabel(row.status)}</Badge>
+                    {typeof row.email_verified === "boolean" ? (
+                      <Badge tone={row.email_verified ? "success" : "warning"}>
+                        {row.email_verified ? "Email terverifikasi" : "Menunggu verifikasi email"}
+                      </Badge>
+                    ) : null}
                     <span className="ml-auto text-[10px] text-muted2">{row.created_at}</span>
                   </article>
                 ))}

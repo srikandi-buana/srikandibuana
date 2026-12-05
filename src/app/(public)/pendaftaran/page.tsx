@@ -1,36 +1,50 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PendaftaranPanel } from "@/components/registration-popup";
+import { PendaftaranPanel, StagedFlowSteps, type RegistrationStep } from "@/components/registration-popup";
 
 export const metadata: Metadata = {
   title: "Pendaftaran",
   description:
-    "Satu Popup Pendaftaran untuk tiga jalur keterlibatan Srikandi Buana: Keanggotaan Resmi, Komunitas & Partisipasi, serta Mitra & Pemangku Kepentingan. Pilih jalur yang sesuai dengan peran Anda.",
+    "Formulir pendaftaran berjenjang Srikandi Buana: daftar dan setujui Syarat & Ketentuan, verifikasi email, otomatis masuk komunitas — lalu dapat mengajukan Keanggotaan Resmi atau mendaftar sebagai Mitra & Pemangku Kepentingan.",
 };
 
-export default function PendaftaranPage() {
+const STEPS: RegistrationStep[] = ["daftar", "keanggotaan", "mitra"];
+
+export default async function PendaftaranPage({ searchParams }: { searchParams: Promise<{ langkah?: string }> }) {
+  const { langkah } = await searchParams;
+  const initialStep: RegistrationStep = STEPS.includes(langkah as RegistrationStep)
+    ? (langkah as RegistrationStep)
+    : "daftar";
+
   return (
     <div className="sb-shell py-10">
       <div className="mx-auto max-w-3xl">
         <header>
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary-700">Pendaftaran</p>
           <h1 className="mt-2 font-display text-[30px] font-semibold leading-tight text-ink sm:text-[36px]">
-            Satu formulir, tiga jalur keterlibatan.
+            Satu formulir berjenjang, dari komunitas ke mana pun Anda melangkah.
           </h1>
           <p className="mt-4 text-[13.5px] leading-relaxed text-ink2">
-            Srikandi Buana bukan hanya sistem administrasi keanggotaan, tetapi juga ekosistem
-            operasional, wadah partisipasi masyarakat, dan pintu masuk kerja sama nasional maupun
-            internasional. Karena itu satu mekanisme pendaftaran tidak dipaksakan kepada semua
-            pihak — pilih jalur yang sesuai dengan peran Anda, semuanya dari satu popup pendaftaran.
+            Srikandi Buana adalah ekosistem operasional, wadah partisipasi masyarakat, dan pintu
+            masuk kerja sama nasional maupun internasional. Karena itu pendaftaran dirancang
+            berjenjang: siapa pun dapat mulai dari komunitas dengan mudah, lalu memilih langkah
+            yang sesuai dengan perannya — menjadi anggota resmi atau bermitra sebagai lembaga.
           </p>
         </header>
 
-        <PendaftaranPanel />
+        <StagedFlowSteps />
+        <PendaftaranPanel initialStep={initialStep} />
 
         <div className="mt-7 rounded-2xl border border-line bg-paper p-4 text-[11.5px] leading-relaxed text-muted">
           Prinsip yang kami pegang: seseorang dapat mulai dari komunitas tanpa harus langsung menjadi
-          anggota resmi; di sisi lain, mitra internasional dan pemerintah masuk melalui jalur
-          kelembagaan yang sesuai dengan peran masing-masing. Pertanyaan lain?{" "}
+          anggota resmi; keanggotaan resmi melalui verifikasi dan pengesahan yang berlaku; mitra
+          internasional dan pemerintah dicatat lewat rekam kelembagaannya masing-masing. Informasi
+          pemisahan jalur (komunitas, keanggotaan, mitra) hanya untuk keperluan sistem/administrasi.
+          Pendaftaran menyetujui{" "}
+          <Link href="/syarat" className="font-semibold text-primary-700 underline">Syarat &amp; Ketentuan</Link>
+          {" "}dan{" "}
+          <Link href="/privasi" className="font-semibold text-primary-700 underline">Kebijakan Privasi</Link>
+          . Pertanyaan lain?{" "}
           <Link href="/kontak" className="font-semibold text-primary-700 underline">Hubungi kami</Link>.
         </div>
       </div>

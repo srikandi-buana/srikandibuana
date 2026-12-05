@@ -12,15 +12,22 @@ function stamp(text: string) {
   return `${new Date(text).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB`;
 }
 
+type VerifiedKind = 'komunitas' | 'keanggotaan';
+
 /**
- * Verifikasi email pendaftaran anggota. Tautan sekali pakai (48 jam); token
- * dikonsumsi dalam satu pernyataan UPDATE sehingga tautan tidak dapat dipakai
- * ulang. Verifikasi email BUKAN pengesahan keanggotaan.
+ * Verifikasi email pendaftaran (formulir berjenjang). Tautan sekali pakai
+ * (48 jam); token dikonsumsi dalam satu pernyataan UPDATE sehingga tautan tidak
+ * dapat dipakai ulang.
+ * - Pendaftaran komunitas: setelah diverifikasi pendaftar OTOMATIS tercatat di
+ *   komunitas, lalu dapat memilih mengajukan Keanggotaan Resmi atau mendaftar
+ *   sebagai Mitra & Pemangku Kepentingan. Pencatatan komunitas BUKAN keanggotaan resmi.
+ * - Pengajuan keanggotaan resmi: verifikasi email BUKAN pengesahan keanggotaan.
  */
 export default async function VerifikasiEmailPendaftaran({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const valid = /^[a-f0-9]{64}$/.test(token);
-  let verified: { reference_no: string; applicant_name: string; email_verified_at: string } | undefined;
+  let kind: VerifiedKind | null = null;
+  let verified: { reference_no: string; name: string; email_verified_at: string } | undefined;
   let failed: string | null = null;
 
   if (!valid) {
@@ -30,9 +37,11 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
       const sql = getV9Sql();
       // DB menyimpan SHA-256(token); URL membawa token mentah — cocokkan lewat hash.
       const tokenHash = createHash('sha256').update(token).digest('hex');
-      const rows = rowsFromResult<{ reference_no: string; applicant_name: string; email_verified_at: string }>(await sql`
+
+      // 1) Pendaftaran komunitas (langkah 1 formulir berjenjang).
+      const communityRows = rowsFromResult<{ reference_no: string; full_name: string; email_verified_at: string }>(await sql`
         WITH consumed AS (
-          UPDATE v9.membership_interests
+          UPDATE v9.community_interests
           SET email_verified_at = now(),
               email_token_hash = NULL,
               email_token_expires_at = NULL,
@@ -40,27 +49,59 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           WHERE email_token_hash = ${tokenHash}
             AND email_verified_at IS NULL
             AND email_token_expires_at > now()
-          RETURNING reference_no, applicant_name, phone, email, organization_id, email_verified_at
-        ),
-        propagated AS (
-          UPDATE v9.people AS person
-          SET email = consumed.email,
-              email_verified_at = consumed.email_verified_at,
-              updated_at = now()
-          FROM consumed
-          WHERE lower(person.full_name) = lower(consumed.applicant_name)
-            AND person.phone = consumed.phone
-            AND EXISTS (
-              SELECT 1 FROM v9.memberships AS membership
-              WHERE membership.person_id = person.id
-                AND membership.organization_id = consumed.organization_id
-            )
-          RETURNING person.id
+          RETURNING reference_no, full_name, email_verified_at
         )
-        SELECT reference_no, applicant_name, to_char(email_verified_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS email_verified_at FROM consumed
+        SELECT reference_no, full_name, to_char(email_verified_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS email_verified_at FROM consumed
       `);
-      verified = rows[0];
-      if (!verified) failed = 'not-found';
+      if (communityRows[0]) {
+        kind = 'komunitas';
+        verified = {
+          reference_no: communityRows[0].reference_no,
+          name: communityRows[0].full_name,
+          email_verified_at: communityRows[0].email_verified_at,
+        };
+      } else {
+        // 2) Pengajuan keanggotaan resmi (alur formal; verifikasi ≠ pengesahan).
+        const rows = rowsFromResult<{ reference_no: string; applicant_name: string; email_verified_at: string }>(await sql`
+          WITH consumed AS (
+            UPDATE v9.membership_interests
+            SET email_verified_at = now(),
+                email_token_hash = NULL,
+                email_token_expires_at = NULL,
+                updated_at = now()
+            WHERE email_token_hash = ${tokenHash}
+              AND email_verified_at IS NULL
+              AND email_token_expires_at > now()
+            RETURNING reference_no, applicant_name, phone, email, organization_id, email_verified_at
+          ),
+          propagated AS (
+            UPDATE v9.people AS person
+            SET email = consumed.email,
+                email_verified_at = consumed.email_verified_at,
+                updated_at = now()
+            FROM consumed
+            WHERE lower(person.full_name) = lower(consumed.applicant_name)
+              AND person.phone = consumed.phone
+              AND EXISTS (
+                SELECT 1 FROM v9.memberships AS membership
+                WHERE membership.person_id = person.id
+                  AND membership.organization_id = consumed.organization_id
+              )
+            RETURNING person.id
+          )
+          SELECT reference_no, applicant_name, to_char(email_verified_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS email_verified_at FROM consumed
+        `);
+        if (rows[0]) {
+          kind = 'keanggotaan';
+          verified = {
+            reference_no: rows[0].reference_no,
+            name: rows[0].applicant_name,
+            email_verified_at: rows[0].email_verified_at,
+          };
+        } else {
+          failed = 'not-found';
+        }
+      }
     } catch {
       failed = 'error';
     }
@@ -70,15 +111,46 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
     <main className="mx-auto max-w-2xl break-words p-6">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/logo-srikandi-buana.png" alt="Logo Srikandi Buana" width={1200} height={430} style={{ width: 200, height: 'auto', objectFit: 'contain' }} />
-      <p className="mt-4 text-sm text-muted">Verifikasi email pendaftaran anggota</p>
+      <p className="mt-4 text-sm text-muted">
+        {kind === 'komunitas' ? 'Verifikasi email pendaftaran komunitas' : 'Verifikasi email pendaftaran anggota'}
+      </p>
 
-      {verified ? (
+      {verified && kind === 'komunitas' ? (
+        <>
+          <h1 className="mt-2 text-2xl font-semibold text-emerald-800">Email terverifikasi — selamat bergabung di komunitas</h1>
+          <section className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <h2 className="font-semibold text-emerald-900">Anda kini otomatis tercatat di komunitas Srikandi Buana</h2>
+            <p className="mt-2 text-sm leading-relaxed text-emerald-900">
+              Pendaftar: <strong>{verified.name}</strong> — nomor pencatatan <strong>{verified.reference_no}</strong>, diverifikasi pada {stamp(verified.email_verified_at)}.
+            </p>
+          </section>
+          <p className="mt-4 text-sm leading-relaxed">
+            Pencatatan komunitas <strong>tidak menjadikan Anda anggota resmi</strong> organisasi. Anda bebas
+            mengikuti kegiatan dan kontribusi komunitas; bila kelak ingin menjadi anggota resmi, prosesnya
+            tetap melalui verifikasi dan pengesahan yang berlaku.
+          </p>
+          <section className="mt-5 rounded-xl border border-line bg-paper p-4">
+            <h2 className="font-semibold text-ink">Langkah berikutnya (opsional — pilih sesuai peran Anda)</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Link href="/pendaftaran?langkah=keanggotaan" className="sb-btn sb-btn-primary min-h-11">Ajukan Keanggotaan Resmi</Link>
+              <Link href="/pendaftaran?langkah=mitra" className="sb-btn sb-btn-outline min-h-11">Daftar Mitra &amp; Pemangku Kepentingan</Link>
+              <Link href="/" className="sb-btn sb-btn-ghost min-h-11">Nanti saja</Link>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              Tidak harus sekarang — pintu ini selalu tersedia untuk Anda yang sudah masuk komunitas.
+            </p>
+          </section>
+          <p className="mt-4 text-sm leading-relaxed text-muted">
+            Diterbitkan oleh {ISSUER_SECRETARIAT}. Butuh bantuan? Hubungi Sekretariat organisasi Anda.
+          </p>
+        </>
+      ) : verified ? (
         <>
           <h1 className="mt-2 text-2xl font-semibold text-emerald-800">Email terverifikasi</h1>
           <section className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
             <h2 className="font-semibold text-emerald-900">Alamat email untuk pengajuan Anda sudah diverifikasi</h2>
             <p className="mt-2 text-sm leading-relaxed text-emerald-900">
-              Pendaftar: <strong>{verified.applicant_name}</strong> — nomor pengajuan <strong>{verified.reference_no}</strong>, diverifikasi pada {stamp(verified.email_verified_at)}.
+              Pendaftar: <strong>{verified.name}</strong> — nomor pengajuan <strong>{verified.reference_no}</strong>, diverifikasi pada {stamp(verified.email_verified_at)}.
             </p>
           </section>
           <p className="mt-4 text-sm leading-relaxed">
@@ -102,7 +174,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           <p className="mt-4 text-sm leading-relaxed text-muted">
             Jika tautan Anda kedaluwarsa, kirim ulang pengajuan melalui formulir pendaftaran atau hubungi {ISSUER_SECRETARIAT} untuk verifikasi manual. Jangan anggap pendaftaran gagal hanya karena halaman ini.
           </p>
-          <p className="mt-5"><Link href="/gabung" className="text-primary-700 underline">Kembali ke halaman pendaftaran</Link></p>
+          <p className="mt-5"><Link href="/pendaftaran" className="text-primary-700 underline">Kembali ke halaman pendaftaran</Link></p>
         </>
       )}
     </main>
