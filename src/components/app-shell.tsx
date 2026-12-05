@@ -306,7 +306,7 @@ export function AppShell({
                 <span className="mt-1 block truncate text-[10.5px] leading-tight text-[#64766a]">{app.audience}</span>
               </span>
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#42634b] ring-1 ring-inset ring-[#dce8dc]"><ChevronDown size={14} className={`transition ${launcher ? "rotate-180" : ""}`} /></span>
-            </button>   </button>
+            </button>
 
             {launcher && (
               <>
