@@ -82,6 +82,7 @@ export function PartnershipInquiryForm() {
               <option value="district">Kecamatan</option>
               <option value="village">Desa / kelurahan</option>
             </select>
+            <p className="mt-1 text-[10px] leading-relaxed text-muted2">Wajib dipilih bila jenis lembaga adalah Pemerintah; untuk lembaga lain pilih “Tidak berlaku”.</p>
           </Field>
           <Field id="country" label="Negara" required>
             <input id="country" name="country" required minLength={2} maxLength={120} defaultValue="Indonesia" className="sb-input" />
