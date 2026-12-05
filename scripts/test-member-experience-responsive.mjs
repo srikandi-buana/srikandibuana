@@ -72,7 +72,7 @@ try{
     assert.equal(await page.getByRole('link',{name:'Tumbuh bersama kami',exact:false}).getAttribute('href'),'/gabung');
    }else if(mode==='join'){
     await page.getByLabel('Nama lengkap',{exact:false}).fill('Pendaftar Uji');await page.getByLabel('Nomor WhatsApp',{exact:false}).fill('08123456789');await page.locator('input[name="email"]').fill('pendaftar@example.test');await page.getByLabel('Alamat / dusun',{exact:false}).fill('Desa Uji RT 01');await page.locator('input[name="setuju"]').check();
-    await page.getByRole('button',{name:'Kirim minat bergabung'}).click();await page.getByText('MGB-FIXTURE',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Ajukan keanggotaan resmi'}).click();await page.getByText('MGB-FIXTURE',{exact:true}).waitFor();
    }else if(mode==='activate'){
     await page.getByLabel('Kata sandi baru',{exact:true}).fill('Kata-Sandi-Uji-2026');await page.getByLabel('Ulangi kata sandi',{exact:true}).fill('Kata-Sandi-Uji-2026');await page.getByRole('button',{name:'Aktifkan akun portal'}).click();await page.getByRole('link',{name:'Masuk ke akun saya'}).waitFor();
    }else if(mode==='invite'){
