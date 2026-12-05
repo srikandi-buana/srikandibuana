@@ -15,14 +15,14 @@ const registrationMailUrl=moduleUrl(read('../src/lib/member-registration-email.t
  .replace("import 'server-only';",'')
  .replace("'nodemailer'",JSON.stringify(mailMock))
  .replace("'@/lib/email-branding'",JSON.stringify(brandingUrl))
- .replace("'@/lib/member-activation-email'",JSON.stringify(mailUrl)).replace("'@/lib/member-registration-email'",JSON.stringify(registrationMailUrl)));
+ .replace("'@/lib/member-activation-email'",JSON.stringify(mailUrl)));
 const mail=await import(mailUrl);
 const dbUrl=moduleUrl(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(strings,...params)=>{const s=globalThis.__memberEmailFixture;s.queries++;return (await s.db.query(strings.reduce((text,part,i)=>text+(i?'$'+i:'')+part,''),params)).rows;};`);
 const sessionUrl=moduleUrl(`export async function requireIdentity(permission){if(permission!=='membership:activate')throw Error('Wrong permission');return globalThis.__memberEmailFixture.identity;}`);
 const passwordUrl=moduleUrl(`export async function hashPassword(password){if(password.length<12)throw Error('Too short');return 'fixture-password-hash-not-real';}`);
 const cacheUrl=moduleUrl('export function revalidatePath(){}');
 const actionUrl=moduleUrl(read('../src/app/actions/member-onboarding.ts')
- .replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/password'",JSON.stringify(passwordUrl)).replace("'@/lib/member-activation-email'",JSON.stringify(mailUrl)));
+ .replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/password'",JSON.stringify(passwordUrl)).replace("'@/lib/member-activation-email'",JSON.stringify(mailUrl)).replace("'@/lib/member-registration-email'",JSON.stringify(registrationMailUrl)));
 const actions=await import(actionUrl);
 const configFixture={GMAIL_USER:'sender@example.test',GMAIL_APP_PASSWORD:'test-only-app-password',MEMBER_ACTIVATION_ORIGIN:'https://portal.example.test'};
 assert.equal(mail.memberMailConfiguration(configFixture).port,465);
