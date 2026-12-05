@@ -83,9 +83,15 @@ try {
         return {key, label:field.label, type:field.type, value:field.type==='date' ? '2026-12-01' : 'Isi terverifikasi ' + key};
       })})),
     };
-    const html=renderToStaticMarkup(createElement(SecretariatDocumentSheet,{content,number:null,date:content.documentDate,reference:'DOC-TEST',revision:1,draft:true}));
+    const html=renderToStaticMarkup(createElement(SecretariatDocumentSheet,{
+      content,number:null,date:content.documentDate,reference:'DOC-TEST',revision:1,draft:true,
+      signatories:{compiler:'Sekretaris Resmi Uji',approver:'Ketua Resmi Uji'},
+    }));
     assert.ok(html.includes('Srikandi Buana') && html.includes('DRAF — BELUM DISAHKAN'));
-    assert.ok(html.includes(template.code==='TPL-NOT' ? 'Isi terverifikasi notulis' : template.code==='TPL-LAP' ? 'Isi terverifikasi penyusun' : 'Isi terverifikasi penandatangan'));
+    const bodyField={ 'TPL-SK':'menetapkan','TPL-UND':'agenda_pembahasan','TPL-KEL':'isi_surat','TPL-NOT':'notulis','TPL-LAP':'pelaksanaan','TPL-SPR':'materi' }[template.code];
+    assert.ok(html.includes('Isi terverifikasi '+bodyField),template.code+' visible body content');
+    assert.ok(html.includes('Sekretaris Resmi Uji') && html.includes('Ketua Resmi Uji'),'official signer names come from role-linked accounts');
+    assert.ok(!html.includes('Isi terverifikasi penandatangan') && !html.includes('Isi terverifikasi penyusun'),'free-text signer names cannot replace official account signatories');
     assert.ok(!html.includes('undefined'));
     const escaped = renderToStaticMarkup(createElement(SecretariatDocumentSheet,{content:{...content,title:'<script>alert(1)</script>'},number:null,date:content.documentDate,reference:'DOC-TEST',revision:1,draft:true}));
     assert.ok(!escaped.includes('<script>'));
