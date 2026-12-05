@@ -110,9 +110,19 @@ export default async function KontakPage({
                 <p className="mt-1 text-muted">Tujuan saat ini: {inquiryLabel}. Permintaan resmi perlu dicatat dan ditinjau oleh Sekretariat.</p>
               </div>
               <div className="border-t border-line pt-3">
-                <div className="font-semibold text-ink">Minat bergabung</div>
-                <p className="mt-1 text-muted">Gunakan formulir minat bergabung. Pengajuan bukan keanggotaan resmi sampai diverifikasi pengurus.</p>
-                {siteSettings.features.membershipInterest ? <Link href="/gabung" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700">Formulir minat <UserPlus size={12} /></Link> : null}
+                <div className="font-semibold text-ink">Ikut komunitas</div>
+                <p className="mt-1 text-muted">Ingin mengenal Srikandi Buana, ikut diskusi, atau mengikuti kegiatan tanpa mengajukan keanggotaan resmi?</p>
+                <Link href="/gabung" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700">Gabung sebagai peserta komunitas <UserPlus size={12} /></Link>
+              </div>
+              <div className="border-t border-line pt-3">
+                <div className="font-semibold text-ink">Keanggotaan resmi</div>
+                <p className="mt-1 text-muted">Jalur ini untuk orang yang memang ingin menjadi anggota organisasi dan bersedia mengikuti proses verifikasi, peninjauan, serta pengesahan yang berlaku.</p>
+                {siteSettings.features.membershipInterest ? <Link href="/keanggotaan/daftar" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700">Ajukan keanggotaan resmi <UserPlus size={12} /></Link> : <p className="mt-2 text-[11px] text-muted2">Pengajuan keanggotaan resmi belum dibuka saat ini.</p>}
+              </div>
+              <div className="border-t border-line pt-3">
+                <div className="font-semibold text-ink">Kemitraan dan kerja sama</div>
+                <p className="mt-1 text-muted">Untuk NGO, yayasan, pemerintah, perusahaan, pembeli, lembaga riset, atau organisasi yang ingin membahas dukungan dan kolaborasi.</p>
+                {siteSettings.features.partnerships ? <Link href="/kemitraan" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700">Pelajari peluang kemitraan <FileText size={12} /></Link> : null}
               </div>
               <div className="border-t border-line pt-3">
                 <div className="font-semibold text-ink">Dokumen</div>
