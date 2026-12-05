@@ -87,9 +87,13 @@ try {
  const foreign=(await db.query("INSERT INTO v9.people(full_name,phone) VALUES('Pendaftar Uji','08123456789') RETURNING id")).rows[0].id;
  await db.query("INSERT INTO v9.memberships(organization_id,person_id,status) VALUES($1,$2,'active')",[other,foreign]);
  const interest=(await db.query('SELECT id FROM v9.membership_interests LIMIT 1')).rows[0].id;
- const review=await query('../src/app/actions/membership.ts','decideMembershipInterest',{'identity.organizationId':org,'identity.userId':user,id:interest,decision:'approved',reviewNote:'Sudah diverifikasi'});
+ const decisionContext={'identity.organizationId':org,'identity.userId':user,id:interest,decision:'approved',reviewNote:'Email sudah diverifikasi'};
+ const blockedReview=await query('../src/app/actions/membership.ts','decideMembershipInterest',decisionContext,1);
+ assert.equal(blockedReview.rows.length,0,'Unverified email cannot enter membership review decision');
+ await db.query('UPDATE v9.membership_interests SET email_verified_at=now() WHERE id=$1',[interest]);
+ const review=await query('../src/app/actions/membership.ts','decideMembershipInterest',decisionContext,1);
  const accepted=(await db.query('SELECT person_id,status FROM v9.memberships WHERE id=$1',[review.rows[0].membership_id])).rows[0];assert.notEqual(accepted.person_id,foreign);assert.equal(accepted.status,'pending');
- const personRow=(await db.query('SELECT email,email_verified_at FROM v9.people WHERE id=$1',[accepted.person_id])).rows[0];assert.equal(personRow.email,'pendaftar@example.test','Email pendaftaran dibawa ke people');assert.equal(personRow.email_verified_at,null,'Email mentah dibawa tanpa status verifikasi');
+ const personRow=(await db.query('SELECT email,email_verified_at FROM v9.people WHERE id=$1',[accepted.person_id])).rows[0];assert.equal(personRow.email,'pendaftar@example.test','Email pendaftaran dibawa ke people');assert.ok(personRow.email_verified_at,'Verifikasi email calon anggota dibawa ke profil orang');
  const audit=JSON.stringify((await db.query("SELECT after_state FROM v9.audit_events WHERE action LIKE 'member.portal.%'")).rows);
  assert.ok(!audit.includes(token)&&!audit.includes(passwordHash));
  console.log('Member onboarding PASS: identity/invitation migrations 0046–0053, tenant guard, rotation, hash-only tokens, expiry/replay, active membership recheck, scrypt password, member-only role, atomic audit rollback, registration email carried to people without staff input, rate limit/feature gate and tenant-safe review.');

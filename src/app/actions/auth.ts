@@ -18,11 +18,13 @@ interface AccountRow {
   status: "invited" | "active" | "suspended" | "disabled";
   email_verified_at: string | null;
   legacy_auth_eligible: boolean;
+  community_only: boolean;
 }
 
 interface RoleRow {
   role_key: string;
   field_key: string | null;
+  has_active_membership: boolean;
 }
 
 const ROLE_HOME: Record<string, string> = {
@@ -45,6 +47,7 @@ function hmac(pepper: string, value: string): string {
 }
 
 function homeFor(role: RoleRow): string {
+  if (role.role_key === "member" && !role.has_active_membership) return "/app/anggota/komunitas";
   if (
     (role.role_key === "field_coordinator" || role.role_key === "field_staff") &&
     role.field_key
@@ -156,7 +159,34 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
           SELECT set_config('v9.login_email', ${email}, true)
         )
         SELECT account.id, account.password_hash, account.status,
-          account.email_verified_at, account.legacy_auth_eligible
+          account.email_verified_at, account.legacy_auth_eligible,
+          (
+            EXISTS (
+              SELECT 1
+              FROM v9.role_assignments AS community_assignment
+              WHERE community_assignment.user_id = account.id
+                AND community_assignment.role_key = 'member'
+                AND community_assignment.is_active = true
+                AND community_assignment.valid_from <= now()
+                AND (community_assignment.valid_until IS NULL OR community_assignment.valid_until > now())
+                AND NOT EXISTS (
+                  SELECT 1 FROM v9.memberships AS membership
+                  WHERE membership.person_id = account.person_id
+                    AND membership.organization_id = community_assignment.organization_id
+                    AND membership.status = 'active'
+                    AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
+                    AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
+                )
+            )
+            AND NOT EXISTS (
+              SELECT 1 FROM v9.role_assignments AS elevated_assignment
+              WHERE elevated_assignment.user_id = account.id
+                AND elevated_assignment.is_active = true
+                AND elevated_assignment.role_key <> 'member'
+                AND elevated_assignment.valid_from <= now()
+                AND (elevated_assignment.valid_until IS NULL OR elevated_assignment.valid_until > now())
+            )
+          ) AS community_only
         FROM v9.user_accounts AS account
         CROSS JOIN login_context
         WHERE lower(account.email) = ${email}
@@ -170,7 +200,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
       !account ||
       !passwordValid ||
       account.status !== "active" ||
-      (!account.email_verified_at && !account.legacy_auth_eligible)
+      (!account.email_verified_at && !account.legacy_auth_eligible && !account.community_only)
     ) {
       await recordFailedAttempt(sql, subjectHash, ipHash);
       return { error: "Email atau kata sandi belum tepat, atau akun belum aktif." };
@@ -181,7 +211,18 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
         WITH login_context AS MATERIALIZED (
           SELECT set_config('v9.login_user_id', ${account.id}, true)
         )
-        SELECT assignment.role_key, field_app.field_key
+        SELECT assignment.role_key, field_app.field_key,
+          EXISTS (
+            SELECT 1
+            FROM v9.user_accounts AS account
+            INNER JOIN v9.memberships AS membership
+              ON membership.person_id = account.person_id
+             AND membership.organization_id = assignment.organization_id
+             AND membership.status = 'active'
+             AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
+             AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
+            WHERE account.id = assignment.user_id
+          ) AS has_active_membership
         FROM v9.role_assignments AS assignment
         INNER JOIN v9.organizations AS organization
           ON organization.id = assignment.organization_id

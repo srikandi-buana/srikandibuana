@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkflowGuide } from "@/components/workflow-guide";
 import type { Metadata } from "next";
 import { ArrowDownLeft, ArrowUpRight, CalendarClock } from "lucide-react";
 import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
@@ -63,6 +64,19 @@ export default async function EkspedisiPage() {
         title="Agenda surat & ekspedisi"
         description="Pemantauan maksimal 500 surat terbaru dari register Sekretariat. Status proses bukan bukti pengiriman atau penerimaan surat oleh tujuan."
         actions={<Link href="/app/sekretariat/surat" className="sb-btn sb-btn-outline">Buka register surat</Link>}
+      />
+
+      <WorkflowGuide
+        title="Cara membaca agenda ekspedisi"
+        summary="Halaman ini adalah pemantauan baca-saja atas register surat Sekretariat; bukan formulir pengiriman atau penerimaan paket."
+        steps={[
+          { title: "Registrasikan surat", owner: "Sekretariat", detail: "Catat surat masuk atau keluar terlebih dahulu pada Register Surat beserta tanggal, tujuan/pengirim, perihal, dan PIC." },
+          { title: "Tindak lanjuti", owner: "PIC surat", detail: "Perbarui status pada Register Surat dari Baru menjadi Diproses, lalu Selesai ketika pekerjaan terkait selesai." },
+          { title: "Pantau agenda", owner: "Sekretariat", detail: "Gunakan halaman ini untuk melihat surat keluar, surat masuk, PIC, tanggal, dan status yang bersumber dari register yang sama." },
+        ]}
+        input="Tidak ada input langsung di halaman ini. Data dibaca dari Register Surat dan diperbarui melalui halaman tersebut."
+        output="Daftar pantau surat masuk/keluar dan jumlah catatan yang masih memerlukan tindak lanjut."
+        note="Status Selesai bukan bukti surat telah dikirim atau diterima. Nomor resi, bukti serah-terima, dan konfirmasi penerima belum dicatat pada halaman ini."
       />
 
       <div id="register-ekspedisi" className="mt-5 grid gap-4 lg:grid-cols-2">

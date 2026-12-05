@@ -45,6 +45,10 @@ assert.ok(
 );
 assert.ok(launcherPage.includes("getV9Sql()"), "The launcher must read operational data from Neon.");
 assert.ok(
+  launcherPage.includes("                false\n              )\n            ) AS is_overdue"),
+  "The launcher task query must close COALESCE and its enclosing expression before the overdue alias.",
+);
+assert.ok(
   [
     "@/data/operations",
     "@/data/organization",
@@ -889,7 +893,6 @@ for (const [path, feature] of [
   ["src/app/(public)/kegiatan/page.tsx", "activities"],
   ["src/app/(public)/kemitraan/page.tsx", "partnerships"],
   ["src/app/(public)/dokumen/page.tsx", "documents"],
-  ["src/app/gabung/page.tsx", "membershipInterest"],
   ["src/app/(public)/galeri/page.tsx", "gallery"],
   ["src/app/(public)/kabar/page.tsx", "news"],
   ["src/app/(public)/faq/page.tsx", "faq"],
@@ -900,6 +903,20 @@ for (const [path, feature] of [
     path + " must enforce its public feature switch on the server.",
   );
 }
+const communitySignup = read("src/app/gabung/page.tsx");
+const formalMembershipSignup = read("src/app/(public)/keanggotaan/daftar/page.tsx");
+assert.ok(
+  communitySignup.includes("Buat akun komunitas") &&
+  !communitySignup.includes("getPublicSiteSettings") &&
+  !communitySignup.includes("membershipInterest"),
+  "Community account signup must stay available independently from the formal membership application switch.",
+);
+assert.ok(
+  formalMembershipSignup.includes("getPublicSiteSettings()") &&
+  formalMembershipSignup.includes("settings.features.membershipInterest") &&
+  formalMembershipSignup.includes("JoinForm"),
+  "The official membership application route must enforce the formal membership feature switch and own the official form.",
+);
 const internalProducts = read("src/components/field-business-catalog-section.tsx");
 assert.ok(
   internalProducts.includes("v9.business_products") &&
@@ -911,6 +928,13 @@ assert.ok(
 process.stdout.write("Public website settings, feature gates and footer contract: PASS\\n");
 
 const publicContactPage = read("src/app/(public)/kontak/page.tsx");
+const publicSiteSettingsSchema = read("src/lib/site-settings-schema.ts");
+assert.ok(
+  publicSiteSettingsSchema.includes('["/keanggotaan/daftar", "membershipInterest"]') &&
+  !publicSiteSettingsSchema.includes('["/gabung", "membershipInterest"]'),
+  "Public feature routing must gate formal membership applications without blocking community signup.",
+);
+
 const externalPortalPage = read("src/app/portal/page.tsx");
 const siteNavigationConfig = read("src/config/navigation.ts");
 const applicationConfig = read("src/config/apps.ts");
@@ -925,6 +949,14 @@ assert.ok(
   publicContactPage.includes("siteSettings.contact.whatsapp") &&
   !publicContactPage.includes("+62 812-0000-0000"),
   "The public contact page must use configured channels and must not publish blueprint placeholder phone numbers.",
+);
+assert.ok(
+  publicContactPage.includes('href="/gabung"') &&
+  publicContactPage.includes('href="/keanggotaan/daftar"') &&
+  publicContactPage.includes("Gabung sebagai peserta komunitas") &&
+  publicContactPage.includes("Ajukan keanggotaan resmi") &&
+  publicContactPage.includes('href="/kemitraan"'),
+  "The public contact page must present community, formal membership and institutional partnership as separate routes.",
 );
 assert.ok(
   externalPortalPage.includes("siteSettings.features.externalPortal") &&

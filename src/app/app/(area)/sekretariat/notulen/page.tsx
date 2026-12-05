@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CalendarDays, ClipboardCheck, FileText, Plus, ShieldCheck } from "lucide-react";
@@ -171,6 +172,15 @@ export default async function NotulenPage({
         title="Notulen & putusan"
         description="Catatan rapat dan keputusan tertulis. Notulen final tidak ditimpa; perubahan dilakukan melalui revisi baru dengan riwayat yang tetap tersimpan."
         actions={<Link href="/app/sekretariat/rapat" className="sb-btn sb-btn-outline">Rapat & undangan</Link>}
+      />
+
+      <WorkflowGuide
+        title="Alur pencatatan notulen dan keputusan"
+        summary="Notulen merangkum rapat; keputusan menjadi daftar pekerjaan dengan penanggung jawab dan tenggat."
+        steps={[{"title":"Pilih agenda","owner":"Notulis","detail":"Pilih rapat yang benar agar notulen dan presensi terhubung ke agenda yang tepat."},{"title":"Catat jalannya rapat","owner":"Notulis","detail":"Isi pembukaan, pokok pembahasan, penutup, dan penyusun notulen."},{"title":"Daftarkan keputusan","owner":"Notulis / PIC","detail":"Pisahkan setiap keputusan, lalu tetapkan penanggung jawab dan tanggal target."},{"title":"Finalkan","owner":"Sekretariat","detail":"Finalisasi setelah rapat berstatus terlaksana dan isi notulen/keputusan siap disahkan."}]}
+        input="Agenda rapat yang benar, catatan pembukaan/pembahasan/penutup, butir keputusan, PIC, dan tenggat."
+        output="Notulen final dengan nomor revisi resmi dan daftar keputusan yang dapat dipantau status penyelesaiannya."
+        note="Notulen final terkunci. Perubahan setelah final harus dibuat sebagai revisi baru agar versi lama dan jejak audit tetap terjaga."
       />
 
       {result && notices[result] ? (

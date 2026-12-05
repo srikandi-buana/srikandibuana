@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { WorkflowGuide } from "@/components/workflow-guide";
 import { Check, X, Clock3, ClipboardCheck, FileText, UsersRound, Wallet } from "lucide-react";
 import { Badge, Card, CardHeader, Notice, SummaryStrip } from "@/components/ui";
 import { Btn, SearchBox, SearchProvider, Segmented, useSearch, match } from "@/components/act";
@@ -156,6 +157,19 @@ function Inner({ data }: { data: ApprovalQueueData }) {
           <ClipboardCheck size={12} /> Antrean resmi
         </span>
       </header>
+
+      <WorkflowGuide
+        title="Alur keputusan pada kotak persetujuan"
+        summary="Antrean menggabungkan tiga jenis keputusan. Setiap keputusan tetap menjalankan aturan modul sumber dan tidak otomatis menyelesaikan tahap berikutnya."
+        steps={[
+          { title: "Periksa bahan", owner: "Pengurus berwenang", detail: "Tinjau jurnal dan keseimbangannya, data/email pengajuan anggota, atau periode serta tujuan rencana bidang." },
+          { title: "Putuskan", owner: "Pemberi persetujuan", detail: "Setujui atau tolak sesuai antrean. Jurnal tidak boleh disetujui oleh pembuatnya sendiri; penolakan mengikuti catatan pemeriksaan." },
+          { title: "Teruskan proses", owner: "Modul pemilik proses", detail: "Jurnal yang disetujui masih perlu diposting; minat anggota yang diterima masih menunggu aktivasi di Buku Induk; rencana bidang yang disetujui perlu dimulai oleh pengelola bidang." },
+        ]}
+        input="Bahan jurnal terajukan, pengajuan anggota beserta status email, atau rencana kerja bidang dengan tujuan dan periode."
+        output="Keputusan yang tercatat pada audit organisasi beserta status lanjutan yang harus ditangani oleh modul pemilik."
+        note="Persetujuan bukan posting jurnal, bukan aktivasi keanggotaan, dan bukan dimulainya program bidang. Periksa antrean dan tindak lanjut pada halaman modul asal."
+      />
 
       {data.errors.length > 0 ? (
         <div className="mb-4 space-y-2">

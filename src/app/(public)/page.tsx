@@ -348,12 +348,12 @@ export default async function HomePage() {
           </div>
           <div className="flex items-center gap-2 md:justify-end">
             {settings.features.documents ? <Link href="/dokumen" className="sb-btn sb-btn-outline">Dokumen publik <ArrowRight size={13} /></Link> : null}
-            {settings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary">Minat bergabung <ArrowRight size={13} /></Link> : null}
+            {settings.features.membershipInterest ? <Link href="/keanggotaan/daftar" className="sb-btn sb-btn-primary">Permohonan keanggotaan resmi <ArrowRight size={13} /></Link> : null}
           </div>
         </div>
       </section>
 
-      <section hidden={!settings.home.join || !settings.features.membershipInterest} className="pb-[clamp(2rem,5.4vh,4.25rem)] pt-[clamp(2rem,5.4vh,4.25rem)]">
+      <section hidden={!settings.home.join} className="pb-[clamp(2rem,5.4vh,4.25rem)] pt-[clamp(2rem,5.4vh,4.25rem)]">
         <div className="sb-shell">
           <div className="relative isolate overflow-hidden rounded-[24px] ring-1 ring-inset ring-white/10">
             <div className="absolute inset-0 -z-10 bg-[linear-gradient(118deg,#062b17_0%,#0b3a20_38%,#0f4b29_64%,#146033_100%)]" aria-hidden />
@@ -367,17 +367,24 @@ export default async function HomePage() {
                 <div data-contrast-bg="#0a3a20">
                   <div className="mb-1.5 flex items-center gap-2.5">
                     <span className="h-px w-7 bg-[#e6c56a]" aria-hidden />
-                    <span className="text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#f0d79a]">Bergabung</span>
+                    <span className="text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#f0d79a]">Komunitas terbuka</span>
                   </div>
                   <h2 className="max-w-[24ch] font-display text-[21px] leading-[1.15] text-white sm:text-[26px]">Mari bertumbuh dan berkarya bersama.</h2>
                   <p className="mt-1.5 max-w-xl text-[12.5px] leading-relaxed text-[#d6ead9]">
-                    Daftar akun gratis untuk mulai berdiskusi di komunitas dan mengenal kami lebih dekat — langsung aktif dalam satu langkah.
+                    Buat akun gratis untuk berdiskusi, mengenal kegiatan, dan mulai berpartisipasi. Akun komunitas tidak otomatis menjadi keanggotaan resmi organisasi.
                   </p>
                 </div>
               </div>
-              <Link href="/gabung" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f2d493] px-5 py-3 text-[13px] font-bold text-[#14351f] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition hover:bg-[#f8e3b4]">
-                Daftar <ArrowRight size={16} />
-              </Link>
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href="/gabung" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f2d493] px-5 py-3 text-[13px] font-bold text-[#14351f] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition hover:bg-[#f8e3b4]">
+                  Gabung komunitas <ArrowRight size={16} />
+                </Link>
+                {settings.features.membershipInterest ? (
+                  <Link href="/keanggotaan/daftar" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/35 px-5 py-3 text-[12px] font-semibold text-white transition hover:bg-white/10">
+                    Ajukan keanggotaan resmi
+                  </Link>
+                ) : null}
+              </div>
             </div>
           </div>
         </div>

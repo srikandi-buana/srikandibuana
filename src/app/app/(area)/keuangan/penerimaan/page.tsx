@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -348,6 +349,15 @@ export default async function PenerimaanPage({
         title="Penerimaan"
         description="Daftar jurnal yang mendebit akun kas atau bank organisasi. Nilai penerimaan yang diakui sebagai realisasi hanya berasal dari jurnal terposting."
         actions={<Badge tone="neutral">Baca dari buku jurnal</Badge>}
+      />
+
+      <WorkflowGuide
+        title="Kuitansi bukan jurnal penerimaan"
+        summary="Halaman ini membaca jurnal kas/bank dan membantu menautkan kuitansi POS ke jurnal Penjualan yang sudah terposting."
+        steps={[{"title":"Terima pembayaran","owner":"Kasir / POS","detail":"Catat pembayaran penuh atau cicilan ke register kas/bank aktif dan simpan kuitansinya."},{"title":"Buat jurnal Penjualan","owner":"Bendahara","detail":"Susun jurnal dengan sumber Penjualan serta referensi kuitansi yang sama persis, lalu ajukan dan posting."},{"title":"Tautkan kuitansi","owner":"Petugas berwenang","detail":"Pilih jurnal Penjualan terposting yang cocok; sistem memeriksa referensi, nilai, dan register."}]}
+        input="Nomor kuitansi, tanggal dan nilai pembayaran, register kas/bank, pelanggan, serta nomor jurnal Penjualan terposting yang cocok."
+        output="Kuitansi tertaut ke jurnal dan penerimaan masuk ke laporan berdasarkan jurnal terposting, bukan hanya berdasarkan kuitansi."
+        note="Kuitansi yang belum ditautkan tetap terlihat sebagai belum dibukukan. Sistem tidak membuat atau memposting jurnal otomatis dari kuitansi."
       />
 
       {paymentNotice ? (

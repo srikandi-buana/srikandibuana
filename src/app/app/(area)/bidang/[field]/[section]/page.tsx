@@ -73,7 +73,8 @@ function formatDate(value: string): string {
   }).format(date);
 }
 
-async function MembershipInterestQueue({ result }: { result?: string }) {
+async function MembershipInterestQueue({ result, q = "" }: { result?: string; q?: string }) {
+  const searchQuery = q.trim().slice(0, 80);
   const identity = await requireIdentity("field:organisasi:review");
   const sql = getV9Sql();
   const query = await sql`
@@ -94,6 +95,13 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
       review_note
     FROM v9.membership_interests
     WHERE organization_id = ${identity.organizationId}
+      AND (
+        ${searchQuery} = ''
+        OR applicant_name ILIKE ${'%' + searchQuery + '%'}
+        OR reference_no ILIKE ${'%' + searchQuery + '%'}
+        OR COALESCE(email, '') ILIKE ${'%' + searchQuery + '%'}
+        OR phone ILIKE ${'%' + searchQuery + '%'}
+      )
     ORDER BY
       CASE status
         WHEN 'submitted' THEN 1
@@ -112,6 +120,7 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
 
   const notices: Record<string, string> = {
     under_review: "Pengajuan ditandai sedang ditinjau.",
+    unverified: "Keputusan belum dapat disimpan. Pendaftar harus menyelesaikan verifikasi email otomatis terlebih dahulu.",
     approved:
       "Pengajuan disetujui. Data keanggotaan dibuat dan menunggu verifikasi.",
     rejected: "Pengajuan ditolak dan keputusan tercatat dalam riwayat.",
@@ -158,11 +167,22 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
         </div>
       ) : null}
 
+      <form method="get" action="/app/bidang/organisasi/pengajuan" className="mb-4 flex flex-col gap-2 rounded-[13px] border border-line bg-white p-3 sm:flex-row sm:items-end">
+        <div className="min-w-0 flex-1">
+          <label htmlFor="interest-search" className="mb-1 block text-[11.5px] font-semibold text-ink2">Cari pengajuan</label>
+          <input id="interest-search" name="q" type="search" maxLength={80} defaultValue={searchQuery} placeholder="Nama, nomor referensi, email, atau WhatsApp" className="sb-input min-h-11" />
+        </div>
+        <div className="flex gap-2">
+          <button type="submit" className="sb-btn sb-btn-primary min-h-11 flex-1 sm:flex-none">Cari</button>
+          {searchQuery ? <Link href="/app/bidang/organisasi/pengajuan" className="sb-btn sb-btn-outline min-h-11">Hapus</Link> : null}
+        </div>
+      </form>
+
       {rows.length === 0 ? (
         <section className="rounded-[14px] border border-dashed border-line bg-white px-6 py-12 text-center">
           <ClipboardCheck size={27} className="mx-auto text-muted2" />
           <h2 className="mt-3 text-[15px] font-semibold text-ink">
-            Belum ada pengajuan masuk
+            {searchQuery ? `Tidak ada pengajuan yang cocok dengan “${searchQuery}”.` : "Belum ada pengajuan masuk"}
           </h2>
           <p className="mt-1 text-[12.5px] text-muted">
             Pengajuan dari formulir website akan tampil di sini setelah tersimpan.
@@ -236,6 +256,8 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                       </td>
                       <td className="px-4 py-4">
                         {row.status === "submitted" || row.status === "under_review" ? (
+                          <>
+                          {!row.email_verified_at ? <p className="mb-2 max-w-[190px] text-[10.5px] leading-relaxed text-amber-800">Menunggu verifikasi email otomatis. Keputusan belum dapat diproses.</p> : null}
                           <form
                             action={decideMembershipInterest}
                             className="min-w-[170px] space-y-2"
@@ -243,6 +265,7 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                             <input type="hidden" name="id" value={row.id} />
                             <select
                               name="decision"
+                              disabled={!row.email_verified_at}
                               defaultValue="under_review"
                               className="sb-input !h-9 text-[11.5px]"
                               aria-label={`Keputusan untuk ${row.applicant_name}`}
@@ -253,17 +276,20 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                             </select>
                             <input
                               name="review_note"
+                              disabled={!row.email_verified_at}
                               maxLength={1000}
                               className="sb-input !h-9 text-[11px]"
                               placeholder="Catatan (opsional)"
                             />
                             <button
                               type="submit"
+                              disabled={!row.email_verified_at}
                               className="sb-btn sb-btn-primary !h-9 !w-full !px-3 text-[11.5px]"
                             >
                               Simpan keputusan
                             </button>
                           </form>
+                          </>
                         ) : (
                           <span className="text-[11px] text-muted2">Keputusan tersimpan</span>
                         )}
@@ -325,6 +351,8 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                   ) : null}
                 </div>
                 {row.status === "submitted" || row.status === "under_review" ? (
+                  <>
+                  {!row.email_verified_at ? <p className="mb-2 text-[11px] leading-relaxed text-amber-800">Menunggu verifikasi email otomatis. Keputusan belum dapat diproses.</p> : null}
                   <form
                     action={decideMembershipInterest}
                     className="mt-3 space-y-2 border-t border-line pt-3"
@@ -332,6 +360,7 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                     <input type="hidden" name="id" value={row.id} />
                     <select
                       name="decision"
+                      disabled={!row.email_verified_at}
                       defaultValue="under_review"
                       className="sb-input !h-10 text-[12px]"
                       aria-label={`Keputusan untuk ${row.applicant_name}`}
@@ -342,17 +371,20 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                     </select>
                     <input
                       name="review_note"
+                      disabled={!row.email_verified_at}
                       maxLength={1000}
                       className="sb-input !h-10 text-[12px]"
                       placeholder="Catatan (opsional)"
                     />
                     <button
                       type="submit"
+                      disabled={!row.email_verified_at}
                       className="sb-btn sb-btn-primary !h-10 !w-full text-[12px]"
                     >
                       Simpan keputusan
                     </button>
                   </form>
+                  </>
                 ) : null}
               </article>
             ))}
@@ -377,7 +409,7 @@ export default async function BidangSection({
   searchParams,
 }: {
   params: Promise<{ field: string; section: string }>;
-  searchParams?: Promise<{ result?: string; session_id?: string }>;
+  searchParams?: Promise<{ result?: string; session_id?: string; q?: string }>;
 }) {
   const { field: slug, section } = await params;
   const field = FIELDS_BY_SLUG[slug];
@@ -387,7 +419,7 @@ export default async function BidangSection({
     if (slug !== "organisasi") notFound();
     await requireIdentity("field:organisasi:review");
     const search = await searchParams;
-    return <MembershipInterestQueue result={search?.result} />;
+    return <MembershipInterestQueue result={search?.result} q={search?.q} />;
   }
 
   if (section === "tim") {

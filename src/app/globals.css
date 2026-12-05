@@ -782,10 +782,46 @@ body {
   .doc-endorsement { grid-template-columns: 30mm minmax(0, 1fr); gap: 2mm; }
 }
 @media print {
-  .doc-sheet:has(.doc-endorsement) { line-height: 1.45; }
-  .doc-sheet:has(.doc-endorsement) .doc-letterhead { margin-bottom: 5mm; }
-  .doc-sheet:has(.doc-endorsement) .doc-addressee { margin: 5mm 0; }
-  .doc-sheet:has(.doc-endorsement) .doc-prose { margin: 2.5mm 0; }
+  /* Compact only finalized, QR-bound sheets so short invitations retain one A4 page. */
+  .doc-sheet:has(.doc-endorsement) { line-height: 1.38; }
+  .doc-sheet:has(.doc-endorsement) .doc-letterhead {
+    padding-bottom: 3mm; margin-bottom: 3mm;
+  }
+  .doc-sheet:has(.doc-endorsement) .doc-date { margin-bottom: 2mm; }
+  .doc-sheet:has(.doc-endorsement) .doc-facts { margin: 2mm 0; }
+  .doc-sheet:has(.doc-endorsement) .doc-facts > div {
+    gap: 2mm; margin-bottom: .7mm;
+  }
+  .doc-sheet:has(.doc-endorsement) .doc-addressee { margin: 3mm 0; }
+  .doc-sheet:has(.doc-endorsement) .doc-body h3 { margin: 2mm 0 1mm; }
+  .doc-sheet:has(.doc-endorsement) .doc-prose { margin: 1.3mm 0; }
+  .doc-sheet:has(.doc-endorsement) .doc-list { margin: 1mm 0; }
+  .doc-sheet:has(.doc-endorsement) .doc-list li { margin-bottom: .5mm; }
+  .doc-sheet:has(.doc-endorsement) .doc-signatures {
+    margin-top: 4mm; gap: 7mm;
+  }
+  .doc-sheet:has(.doc-endorsement) .doc-signature { width: 63mm; }
+  .doc-sheet:has(.doc-endorsement) .doc-signature > p { margin: .5mm 0; }
+  .doc-sheet:has(.doc-endorsement) .doc-digital-mark {
+    min-width: 0; margin: 1mm auto 0; padding: 1mm 2mm;
+    font-size: 7pt; line-height: 1.25;
+  }
+  .doc-sheet:has(.doc-endorsement) .doc-digital-mark strong { font-size: 8pt; }
+  .doc-sheet:has(.doc-endorsement) .doc-endorsement {
+    grid-template-columns: 22mm minmax(0, 1fr); gap: 2mm;
+    margin-top: 3mm; padding-top: 1.5mm;
+  }
+  .doc-sheet:has(.doc-endorsement) .doc-endorsement > img {
+    width: 22mm; height: 22mm;
+  }
+  .doc-sheet:has(.doc-endorsement) .doc-endorsement-details {
+    font-size: 6.8pt; line-height: 1.25;
+  }
+  .doc-sheet:has(.doc-endorsement) .doc-endorsement-details p { margin: .4mm 0; }
+  .doc-sheet:has(.doc-endorsement) .doc-endorsement-details .doc-signer { font-size: 8pt; }
+  .doc-sheet:has(.doc-endorsement) .doc-trace {
+    margin-top: 3mm; padding-top: 1mm; font-size: 7pt;
+  }
 }
 
 /* Organization-scoped workspace density. Screen-only: document/print metrics
@@ -814,4 +850,94 @@ body {
 @media screen and (max-width: 767px), screen and (pointer: coarse) {
   [data-workspace-density] .sb-input:not(textarea),
   [data-workspace-density] .sb-btn { min-height: max(44px, var(--density-control-min)); }
+}
+
+
+/* SRIKANDI BUANA WORKSPACE EXPERIENCE — authenticated app surfaces only. */
+.sb-app-frame {
+  --sb-canvas: #f5f7f4;
+  --sb-paper: #ffffff;
+  --sb-card: #ffffff;
+  --sb-surface-2: #eff4ef;
+  --sb-border: #e2e9e1;
+  --sb-border-strong: #cbd8cc;
+  --sb-ink: #1d3024;
+  --sb-ink-2: #405448;
+  --sb-muted: #65766b;
+  --sb-muted-2: #75847a;
+  min-height: 100dvh;
+  background: var(--sb-canvas);
+  color: var(--sb-ink);
+}
+.sb-app-frame .sb-card {
+  border: 1px solid var(--sb-border);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(21 44 29 / 0.035), 0 14px 30px -26px rgb(21 44 29 / 0.22);
+}
+.sb-app-frame .sb-input {
+  min-height: 44px;
+  border: 1px solid var(--sb-border-strong);
+  border-radius: 12px;
+  background: #fff;
+  padding: 10px 13px;
+  color: var(--sb-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.sb-app-frame textarea.sb-input {
+  min-height: 120px;
+  padding-block: 12px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.sb-app-frame .sb-input:focus {
+  border-color: var(--sb-primary-600);
+  box-shadow: 0 0 0 3px rgb(18 126 47 / 0.13);
+}
+.sb-app-frame .sb-input:disabled,
+.sb-app-frame .sb-input[readonly] {
+  background: #f3f6f3;
+  color: var(--sb-muted);
+}
+.sb-app-frame .sb-btn {
+  min-height: 44px;
+  border-radius: 11px;
+  padding-inline: 14px;
+  box-shadow: none;
+}
+.sb-app-frame .sb-btn-primary {
+  background: #17603b;
+  color: #fff;
+}
+.sb-app-frame .sb-btn-primary:hover {
+  background: #124b30;
+  box-shadow: 0 5px 14px -9px rgb(18 75 48 / 0.75);
+}
+.sb-app-frame .sb-btn-outline {
+  border-color: var(--sb-border-strong);
+  background: #fff;
+}
+.sb-app-frame .sb-btn-outline:hover {
+  border-color: #9fc7a6;
+  background: #f4f9f3;
+}
+.sb-app-frame .sb-table th {
+  background: #f6f8f5;
+  color: #596b5e;
+  letter-spacing: 0.07em;
+}
+.sb-app-frame .sb-table td {
+  border-bottom-color: #edf1ec;
+  padding-block: 12px;
+}
+.sb-app-frame .sb-table tbody tr:hover {
+  background: #f7faf6;
+}
+.sb-app-frame :where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--sb-primary-600);
+  outline-offset: 2px;
+}
+@media (max-width: 639px) {
+  .sb-app-frame .sb-main-col { padding-inline: 16px; }
+  .sb-app-frame .sb-table { font-size: 13px; }
 }

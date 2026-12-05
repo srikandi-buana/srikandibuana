@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import Link from "next/link";
 import { ClipboardList, PackageCheck, UsersRound } from "lucide-react";
 import {
@@ -314,6 +315,14 @@ export async function FieldBusinessOrdersSection({
         title="Pelanggan & pesanan"
         description="Catat pelanggan, buat pesanan, cadangkan stok saat konfirmasi, dan catat pemenuhan melalui mutasi persediaan."
         actions={<Link href="/app/bidang/usaha/persediaan" className="sb-btn sb-btn-outline">Gudang & persediaan</Link>}
+      />
+      <WorkflowGuide
+        title="Alur pesanan pelanggan dan persediaan"
+        summary="Pesanan disimpan sebagai draf, stok dicadangkan saat konfirmasi, lalu stok fisik berkurang ketika pesanan dipenuhi."
+        steps={[{"title":"Buat draf","owner":"Petugas usaha","detail":"Pilih pelanggan, produk aktif, kuantitas, harga dari daftar produk, dan gudang bila stok dikelola."},{"title":"Konfirmasi","owner":"Petugas usaha","detail":"Periksa rincian pesanan. Sistem mencadangkan stok dan menolak konfirmasi bila persediaan tidak cukup."},{"title":"Proses & siapkan","owner":"Pelaksana pesanan","detail":"Perbarui tahap kerja hingga barang atau layanan siap diserahkan."},{"title":"Penuhi pesanan","owner":"Petugas gudang / usaha","detail":"Catat penyerahan. Stok fisik dan mutasi persediaan diperbarui pada tahap pemenuhan."}]}
+        input="Pelanggan, item dan jumlah, harga produk terdaftar, gudang pemenuhan, biaya kirim, serta catatan pelanggan/internal."
+        output="Nomor pesanan, rincian harga dan status, cadangan stok saat konfirmasi, serta mutasi stok saat pemenuhan."
+        note="Jangan menandai selesai sebelum barang diserahkan. Pembayaran dan pengakuan pada buku besar mengikuti proses kasir/penerimaan dan jurnal Keuangan."
       />
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan pesanan">{notice.text}</Notice></div> : null}
 

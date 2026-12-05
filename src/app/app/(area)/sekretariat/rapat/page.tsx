@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import { addMeetingEmailRecipient, removeMeetingEmailRecipient } from "@/app/actions/activity-email";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -181,6 +182,15 @@ export default async function RapatSekretariatPage({
             Notulen & putusan
           </Link>
         }
+      />
+
+      <WorkflowGuide
+        title="Dari jadwal rapat sampai tindak lanjut"
+        summary="Satu agenda menjadi titik taut untuk undangan, presensi, notulen, dan keputusan rapat."
+        steps={[{"title":"Buat agenda","owner":"Sekretariat","detail":"Isi nama rapat, tanggal, jenis, lingkup, waktu, lokasi, dan keterangan."},{"title":"Kelola undangan","owner":"Sekretariat","detail":"Tambahkan penerima dengan akun aktif dan email terverifikasi; pantau status antrean."},{"title":"Catat kehadiran","owner":"Petugas presensi","detail":"Gunakan daftar hadir yang terhubung dengan agenda rapat."},{"title":"Tulis notulen","owner":"Notulis","detail":"Catat pembahasan dan keputusan, tetapkan PIC serta tenggat, lalu finalkan setelah rapat terlaksana."}]}
+        input="Judul, tanggal dan lingkup rapat, waktu/lokasi, penerima undangan yang memenuhi syarat, serta catatan hasil rapat."
+        output="Referensi agenda, antrean email undangan, daftar hadir, notulen berversi, dan keputusan yang dapat ditindaklanjuti."
+        note="Status antrean berarti undangan masuk proses pengiriman, bukan bukti bahwa email sudah dibaca atau masuk Inbox penerima."
       />
 
       {result && messages[result] ? (

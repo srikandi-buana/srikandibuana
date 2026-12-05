@@ -27,7 +27,7 @@ if (!forms.includes("interval '48 hours'")) fail('token verifikasi wajib berlaku
 else ok('token verifikasi berlaku 48 jam');
 if (!forms.includes('sendMemberRegistrationEmail')) fail('submitJoinInterest wajib mengirim email verifikasi');
 else ok('submitJoinInterest mengirim email verifikasi');
-if (!forms.includes('pengajuan minat bergabung') && !forms.includes('Minat bergabung')) fail('pesan pendaftaran wajib jujur soal status pengajuan');
+if (!forms.includes('Permohonan keanggotaan resmi Anda tersimpan') || !forms.includes('Verifikasi email bukan persetujuan atau pengesahan keanggotaan resmi')) fail('pesan permohonan resmi wajib membedakan verifikasi email dari persetujuan/pengesahan');
 else ok('pesan pendaftaran jujur soal status pengajuan');
 
 // 3. Email verifikasi: jujur — verifikasi email BUKAN keanggotaan aktif.
@@ -89,13 +89,15 @@ else ok('migrasi 0053 memuat email_verified_at pada people');
 if (!migration53.includes('GRANT') || !migration53.includes('TO v9_app') || !migration53.includes('schema_migrations')) fail('migrasi 0053 wajib GRANT v9_app + mencatat schema_migrations');
 else ok('migrasi 0053: GRANT v9_app + schema_migrations');
 const joinForm = read('src/components/join-form.tsx');
-if (!joinForm.includes('name="email"')) fail('form pendaftaran publik (/gabung) wajib memuat kolom email');
+if (!joinForm.includes('name="email"')) fail('form permohonan keanggotaan resmi (/keanggotaan/daftar) wajib memuat kolom email');
 else ok('form pendaftaran publik memuat kolom email');
 const membership = read('src/app/actions/membership.ts');
 if (!membership.includes('INSERT INTO v9.people (full_name, phone, address, email') || !membership.includes('email_verified_at = COALESCE')) fail('decideMembershipInterest wajib membawa email pendaftaran ke people');
 else ok('keputusan pengajuan membawa email pendaftaran ke people');
-if (onboarding.includes("form.get('email')") || onboarding.includes('manual_email_verified') || onboarding.includes("form.get('delivery')")) fail('inviteMemberPortal tidak boleh lagi membaca isian email/delivery petugas');
-else ok('undangan portal tanpa isian email/delivery petugas');
+if (onboarding.includes("form.get('email')")) fail('inviteMemberPortal tidak boleh menerima alamat email dari input petugas');
+else ok('undangan portal mengambil alamat email dari record anggota, bukan input petugas');
+if (!onboarding.includes("form.get('delivery')") || !onboarding.includes("form.get('manual_email_verified')")) fail('fallback manual wajib eksplisit dan memakai attestation kepemilikan email petugas');
+else ok('fallback manual hanya melalui metode eksplisit dan attestation petugas');
 if (!onboarding.includes('person.email_verified_at IS NOT NULL')) fail('undangan portal wajib memakai email terverifikasi dari people');
 else ok('undangan portal memakai email terverifikasi pendaftaran');
 if (!onboarding.includes('resendMemberEmailVerification')) fail('aksi kirim ulang tautan verifikasi wajib ada');
@@ -105,13 +107,18 @@ if (onboardingForms.includes('name="email"') || onboardingForms.includes('type="
 else ok('panel undangan portal tanpa kolom email input');
 if (!onboardingForms.includes('Kirim email aktivasi') || !onboardingForms.includes('Kirim ulang tautan verifikasi')) fail('panel undangan wajib memuat tombol kirim undangan + kirim ulang verifikasi');
 else ok('panel undangan: tombol kirim undangan + kirim ulang verifikasi');
+if (!onboardingForms.includes('name="delivery" value="manual"') || !onboardingForms.includes('name="manual_email_verified" value="yes" required')) fail('jalur manual wajib tersedia dengan attestation petugas eksplisit');
+else ok('jalur manual tersedia dengan checkbox attestation wajib');
+if (!onboardingForms.includes('manualState.ok && manualState.path') || !onboardingForms.includes('Salin tautan aktivasi')) fail('tautan manual hanya boleh tampil setelah berhasil dibuat dan harus dapat disalin');
+else ok('tautan aktivasi manual hanya ditampilkan setelah berhasil dibuat');
 const aksesPage = read('src/app/app/(area)/sekretariat/anggota/akses/page.tsx');
 if (!aksesPage.includes('Email belum tercatat') || !aksesPage.includes('/gabung')) fail('halaman akses wajib memuat status email tidak tercatat + arahan /gabung');
 else ok('halaman akses: status email tidak tercatat + arahan /gabung');
 if (!verifyPage.includes('UPDATE v9.people')) fail('halaman verifikasi wajib mempropagasi verifikasi ke people');
 else ok('halaman verifikasi mempropagasi verifikasi ke people');
-if (verifyPage.includes('/publik/pendaftaran')) fail('tautan lama /publik/pendaftaran wajib diganti /gabung');
-else ok('tautan halaman verifikasi mengarah ke /gabung');
+if (verifyPage.includes('/publik/pendaftaran')) fail('tautan lama /publik/pendaftaran wajib dihapus');
+else if (!verifyPage.includes('/keanggotaan/daftar')) fail('halaman verifikasi harus kembali ke permohonan keanggotaan resmi');
+else ok('tautan halaman verifikasi mengarah ke /keanggotaan/daftar');
 
 // 10. Tambah pengurus via email + SK: undangan membawa payload penugasan, aktif otomatis.
 const migration54 = read('db/migrations/0054_member_pending_assignment.sql');

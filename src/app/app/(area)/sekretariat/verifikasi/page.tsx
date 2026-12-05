@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkflowGuide } from "@/components/workflow-guide";
 import type { Metadata } from "next";
 import { CalendarDays, ClipboardList, MapPin, Phone } from "lucide-react";
 import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
@@ -116,6 +117,20 @@ export default async function VerifikasiPage() {
             Buku Induk · Menunggu
           </Link>
         }
+      />
+
+      <WorkflowGuide
+        title="Alur pendaftaran sampai aktivasi keanggotaan"
+        summary="Verifikasi email, keputusan menerima calon anggota, aktivasi keanggotaan, dan aktivasi akun portal adalah tahap yang berbeda."
+        steps={[
+          { title: "Kirim minat bergabung", owner: "Pendaftar", detail: "Isi identitas, WhatsApp, email, alamat, minat, pengalaman, dan persetujuan pemrosesan data." },
+          { title: "Verifikasi email", owner: "Sistem email · pendaftar", detail: "Sistem mengirim tautan sekali pakai yang berlaku 48 jam. Email baru terverifikasi setelah tautan dibuka; jika pengiriman gagal, hubungi Sekretariat." },
+          { title: "Tinjau pengajuan", owner: "Bidang Organisasi / Pengurus berwenang", detail: "Periksa data dan minat, catat keputusan serta alasan bila perlu. Persetujuan menyiapkan keanggotaan berstatus menunggu, bukan aktif." },
+          { title: "Sahkan keanggotaan", owner: "Sekretariat", detail: "Periksa catatan di Buku Induk, tetapkan nomor anggota bila diperlukan, lalu aktifkan keanggotaan sebelum mengelola akses portal." },
+        ]}
+        input="Formulir minat, email yang dapat diakses pendaftar, data kontak/alamat, hasil tinjauan, dan keputusan resmi organisasi."
+        output="Nomor pengajuan, status verifikasi email, keputusan peninjauan, lalu catatan keanggotaan pending/aktif pada Buku Induk."
+        note="Verifikasi email tidak otomatis menjadikan pendaftar anggota aktif. Undangan aktivasi akun portal dilakukan setelah keanggotaan aktif dan email terverifikasi."
       />
 
 

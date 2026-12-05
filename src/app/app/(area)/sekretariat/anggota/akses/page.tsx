@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { WorkflowGuide } from "@/components/workflow-guide";
 import { can, requireIdentity } from '@/lib/session';
 import { getV9Sql, rowsFromResult } from '@/lib/db';
 import { MemberPortalInvitePanel } from '@/components/member-onboarding-forms';
@@ -24,6 +25,19 @@ export default async function MemberAccess({ searchParams }: { searchParams: Pro
     return <Notice tone="danger" title="Data belum dapat dibaca">Tidak dapat membuat undangan sebelum data anggota diperiksa. <Link href="/app/sekretariat/anggota">Kembali ke buku induk</Link>.</Notice>;
   }
   return <div className="pb-10"><PageHeader eyebrow="Sekretariat · akses anggota" title={member?.name || 'Anggota tidak ditemukan'} description="Aktivasi keanggotaan dan aktivasi akun adalah dua tahap berbeda. Tidak ada akun atau email yang dibuat otomatis saat pengajuan disetujui." actions={<Link href="/app/sekretariat/anggota" className="sb-btn sb-btn-outline">Kembali ke buku induk</Link>} />
+    <WorkflowGuide
+      title="Alur aktivasi akun portal anggota"
+      summary="Halaman ini menghubungkan anggota yang sudah aktif ke akun portal. Tautan aktivasi bukan tautan verifikasi email."
+      steps={[
+        { title: "Pastikan anggota aktif", owner: "Sekretariat", detail: "Keanggotaan harus sudah berstatus Aktif pada Buku Induk sebelum undangan portal diproses." },
+        { title: "Pastikan email terverifikasi", owner: "Anggota / Sekretariat", detail: "Gunakan email terdaftar milik anggota. Jika belum terverifikasi, kirim ulang tautan verifikasi; jangan melewati tahap ini." },
+        { title: "Kirim aktivasi portal", owner: "Sekretariat", detail: "Kirim undangan ke email terverifikasi. Tautan berlaku 48 jam dan hanya sekali pakai." },
+        { title: "Anggota membuat kata sandi", owner: "Anggota", detail: "Anggota membuka tautan dan membuat kata sandinya sendiri. Petugas tidak membuat atau meminta kata sandi anggota." },
+      ]}
+      input="Keanggotaan aktif, alamat email anggota yang tercatat, dan status verifikasi email."
+      output="Akun portal tertaut ke keanggotaan dan undangan aktivasi satu kali yang dapat digunakan anggota untuk membuat kata sandi."
+      note="Alternatif tautan aktivasi manual hanya mengubah cara menyerahkan tautan setelah email terverifikasi; itu bukan pengganti verifikasi email."
+    />
     <Card className="max-w-2xl space-y-3 p-5 sm:p-6">{!member ? <p>Periksa pilihan anggota dan organisasi aktif.</p> : member.account_status ? (
       <>
         <Notice tone="info" title="Akun sudah terhubung">Status akun: {member.account_status}. Jangan membuat ulang atau menimpa kata sandi anggota. Gunakan akun yang sudah terdaftar; masalah akses perlu pemeriksaan administrator.</Notice>

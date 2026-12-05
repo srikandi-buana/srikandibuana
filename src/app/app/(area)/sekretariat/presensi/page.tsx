@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkflowGuide } from "@/components/workflow-guide";
 import type { Metadata } from "next";
 import { CalendarDays, CheckCircle2, CircleUserRound, FileSignature, UsersRound } from "lucide-react";
 import {
@@ -223,6 +224,20 @@ export default async function PresensiPage({
         title="Daftar hadir rapat"
         description="Rekap kehadiran tersimpan bersama rapat dan dapat dihubungkan ke anggota pada Buku Induk atau dicatat sebagai tamu."
         actions={<Link href="/app/sekretariat/notulen" className="sb-btn sb-btn-outline">Notulen</Link>}
+      />
+
+      <WorkflowGuide
+        title="Alur pencatatan presensi rapat"
+        summary="Presensi melekat pada satu agenda rapat. Pilih rapat terlebih dahulu agar nama dan rekap kehadiran tidak masuk ke agenda yang keliru."
+        steps={[
+          { title: "Pilih rapat", owner: "Sekretariat", detail: "Pilih agenda yang benar dari daftar rapat yang belum dibatalkan." },
+          { title: "Pilih peserta", owner: "Petugas presensi", detail: "Tautkan peserta ke anggota pada Buku Induk atau isi nama dan asal untuk tamu." },
+          { title: "Catat kehadiran", owner: "Petugas presensi", detail: "Pilih status hadir, izin, sakit, atau tanpa keterangan; perbarui catatan peserta bila diperlukan." },
+          { title: "Gunakan rekap", owner: "Notulis / Sekretariat", detail: "Rekap hadir, izin, sakit, dan alpa tersimpan bersama rapat dan dapat dirujuk saat menyusun notulen." },
+        ]}
+        input="Agenda rapat, anggota terdaftar atau identitas tamu, status kehadiran, jabatan/asal tamu, serta catatan bila diperlukan."
+        output="Daftar hadir per rapat dan rekap jumlah hadir, izin, sakit, serta tanpa keterangan yang terhubung ke notulen."
+        note="Presensi bukan persetujuan keanggotaan. Peserta tamu dicatat sebagai tamu dan tidak otomatis dibuat menjadi anggota."
       />
 
       {result && notices[result] ? (

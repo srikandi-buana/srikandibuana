@@ -198,17 +198,17 @@ export function Field({
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-[12px] font-semibold text-ink2">
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold text-ink2">
         {label}
         {required ? <span className="ml-0.5 text-[var(--sb-danger)]">*</span> : null}
       </label>
       {children(id)}
       {error ? (
-        <p className="mt-1 text-[11.5px] font-medium text-[var(--sb-danger)]" role="alert">
+        <p className="mt-1.5 text-[12px] font-medium text-[var(--sb-danger)]" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-1 text-[11px] text-muted2">{hint}</p>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-muted2">{hint}</p>
       ) : null}
     </div>
   );

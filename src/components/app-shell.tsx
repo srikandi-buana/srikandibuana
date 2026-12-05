@@ -69,6 +69,9 @@ export function AppShell({
   }, [pathname]);
   const unread = notices.filter((n) => n.unread).length;
   const app = APPS.find((a) => a.key === activeApp)!;
+  const isCommunityParticipant = identity.role === "Peserta Komunitas";
+  const appShort = isCommunityParticipant ? "Komunitas" : app.short;
+  const appAudience = isCommunityParticipant ? "Ruang partisipasi dan diskusi" : app.audience;
   const availableApps = APPS.filter((candidate) => canAccessApp(identity, candidate.key));
   const visibleNav = nav
     .map((group) => ({ ...group, items: group.items.filter((item) => canAccessAppHref(identity, item.href)) }))
@@ -105,13 +108,13 @@ export function AppShell({
   }, []);
 
   return (
-    <div className="min-h-dvh bg-[#f7f9fc]">
-      {/* ── TOPBAR — deep green, matching the reference dashboard ── */}
-      <header className="no-print sticky top-0 z-40 bg-[#14351f] text-white shadow-[0_1px_0_rgba(255,255,255,0.08)]">
+    <div className="sb-app-frame min-h-dvh">
+      {/* ── TOPBAR — bright utility bar for the operational workspace ── */}
+      <header className="no-print sticky top-0 z-40 border-b border-[#e4ebe3] bg-white text-ink shadow-[0_1px_2px_rgba(21,44,29,0.035)]">
         <div className="sb-bar flex h-[68px] items-center gap-1 sm:gap-2 lg:gap-3">
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#dfe8df] bg-white text-[#315d41] transition hover:bg-[#f2f7f1] lg:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Buka navigasi"
             aria-expanded={mobileOpen}
@@ -133,11 +136,11 @@ export function AppShell({
                 every size — the emblem alone read as a broken logo on phones. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/wordmark-on-dark.png"
+              src="/brand/wordmark.png"
               alt="Srikandi Buana"
               width={900}
               height={329}
-              className="h-[26px] w-auto sm:h-[36px] lg:h-[42px]"
+              className="h-[30px] w-auto sm:h-[36px] lg:h-[40px]"
               decoding="async"
               fetchPriority="high"
             />
@@ -147,9 +150,11 @@ export function AppShell({
               search button that opens the search dialog (also ⌘K), then the
               bell and the person. The bar itself stays clean. */}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[#7ddc93] px-2 text-[12px] font-bold text-[#0e2a16] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)] transition hover:bg-[#9ae8ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3.5">
+            {!isCommunityParticipant ? (
+            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-10 min-w-9 shrink-0 items-center justify-center gap-1 rounded-xl bg-[#17603b] px-2.5 text-[12.5px] font-bold text-white shadow-sm transition hover:bg-[#124b30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17603b] sm:px-3.5">
               <Plus size={16} aria-hidden /><span className="hidden sm:inline">Tambah</span>
             </Link>
+            ) : null}
 
             <SearchButton />
 
@@ -158,7 +163,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => { setBell((v) => !v); setLauncher(false); setUser(false); }}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0d2b18]/55 text-white ring-1 ring-inset ring-white/20 hover:bg-[#0d2b18]/80"
+                className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#dfe8df] bg-white text-[#46604d] transition hover:bg-[#f2f7f1]"
                 aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ""}`}
                 aria-expanded={bell}
               >
@@ -212,18 +217,18 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => { setUser((v) => !v); setLauncher(false); setBell(false); }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0d2b18]/55 py-1 pl-1 pr-2.5 ring-1 ring-inset ring-white/20 hover:bg-[#0d2b18]/80"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#dfe8df] bg-white py-1 pl-1 pr-2.5 text-[#294b35] transition hover:bg-[#f6f9f5]"
                 aria-expanded={user}
                 aria-label="Menu akun"
               >
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#e6c56a] text-[11px] font-bold text-[#2a1f00]">
                   {identity.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
                 </span>
-                <span className="hidden text-left sm:block" data-contrast-bg="#12301c">
-                  <span className="block text-[11.5px] font-semibold leading-tight text-white">{identity.name}</span>
-                  <span className="block text-[9.5px] leading-tight text-[#d3e6d7]">{identity.role}</span>
+                <span className="hidden text-left sm:block">
+                  <span className="block text-[11.5px] font-semibold leading-tight text-[#203a29]">{identity.name}</span>
+                  <span className="block text-[10px] leading-tight text-[#68786c]">{identity.role}</span>
                 </span>
-                <ChevronDown size={12} className="hidden text-white/70 sm:block" />
+                <ChevronDown size={13} className="hidden text-[#738176] sm:block" />
               </button>
               {user && (
                 <div className="fixed inset-x-3 top-[76px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,300px)]">
@@ -283,49 +288,26 @@ export function AppShell({
                logo: the brand lives once, in the topbar. This panel opens by
                saying which application you are in. ── */}
         <aside
-          className={`no-print fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-hidden border-r border-line bg-white pt-[68px] transition-transform lg:sticky lg:top-[68px] lg:h-[calc(100dvh-68px)] lg:pt-0 lg:translate-x-0 ${
+          className={`no-print fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-hidden border-r border-[#e3eae2] bg-[#fbfcfa] pt-[68px] transition-transform lg:sticky lg:top-[68px] lg:h-[calc(100dvh-68px)] lg:pt-0 lg:translate-x-0 ${
             mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
           }`}
         >
-          {/* ── APLIKASI AKTIF — the app switcher lives here, inside the
-                 sidebar, as a card that mirrors the banner: same deep green,
-                 same photographic tint. The topbar keeps only the brand, the
-                 search and the person. ── */}
+          {/* ── APLIKASI AKTIF — a compact, non-photographic context switcher. ── */}
           <div className="relative z-20 shrink-0 px-2.5 pb-2 pt-2 sm:px-3">
             <button
               type="button"
               onClick={() => { setLauncher((v) => !v); }}
               aria-expanded={launcher}
-              aria-label={`Aplikasi aktif: ${app.short}. Ganti aplikasi`}
-              className="group relative flex w-full overflow-hidden rounded-[14px] text-left shadow-[0_10px_24px_-16px_rgba(9,32,19,0.9)] ring-1 ring-inset ring-white/10 transition hover:ring-white/25 lg:h-[124px]"
+              aria-label={`Aplikasi aktif: ${appShort}. Ganti aplikasi`}
+              className="group flex w-full items-center gap-3 rounded-[14px] border border-[#dbe7db] bg-[#f0f6ef] px-3 py-3 text-left transition hover:border-[#b8d4bd] hover:bg-[#eaf3e9]"
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/hero-kebun.jpg"
-                alt=""
-                aria-hidden
-                className="absolute inset-0 h-full w-full object-cover object-[60%_45%] transition duration-500 group-hover:scale-[1.03]"
-                decoding="async"
-              />
-              <span className="absolute inset-0 bg-[linear-gradient(105deg,rgba(9,32,19,0.94)_0%,rgba(12,45,26,0.86)_58%,rgba(14,54,30,0.62)_100%)]" aria-hidden />
-              {/* copy plate first, so it sits BEHIND the words (a scrim drawn
-                  after the text dimmed it instead of backing it) */}
-              <span className="pointer-events-none absolute inset-y-0 left-0 w-[86%] bg-[linear-gradient(90deg,rgba(9,32,19,0.90)_0%,rgba(9,32,19,0.80)_64%,rgba(9,32,19,0)_100%)]" aria-hidden />
-              <span className="relative flex h-full w-full items-center gap-2.5 px-2.5 py-3 lg:px-3 lg:py-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[#0d2b18]/85 text-[#e4f6e8] ring-1 ring-inset ring-white/25">
-                  <AppIcon name={app.icon} size={18} />
-                </span>
-                <span className="min-w-0 flex-1" data-contrast-bg="#0c2a16">
-                  <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-[#a6dab2]">Aplikasi aktif</span>
-                  <span className="mt-0.5 block truncate font-display text-[14px] font-bold leading-tight text-white">{app.short}</span>
-                  {/* font-sans: the display face's "&" is the ampersand above */}
-                  <span className="mt-[1px] block font-sans text-[10px] leading-[1.25] text-[#dbeadf]">{app.audience}</span>
-                </span>
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0d2b18]/70 text-white ring-1 ring-inset ring-white/25">
-                  <ChevronDown size={13} className={`transition ${launcher ? "rotate-180" : ""}`} />
-                </span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#17603b] text-white shadow-sm"><AppIcon name={app.icon} size={18} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#607c67]">Aplikasi aktif</span>
+                <span className="mt-0.5 block truncate font-display text-[14px] font-bold leading-tight text-[#1d3d2a]">{appShort}</span>
+                <span className="mt-1 block truncate text-[10.5px] leading-tight text-[#64766a]">{appAudience}</span>
               </span>
-
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white text-[#42634b] ring-1 ring-inset ring-[#dce8dc]"><ChevronDown size={14} className={`transition ${launcher ? "rotate-180" : ""}`} /></span>
             </button>
 
             {launcher && (
@@ -409,23 +391,23 @@ export function AppShell({
                       <li key={item.href}>
                         <Link
                           href={item.href}
-                          className={`group flex items-center gap-2.5 rounded-[10px] px-2 py-[9px] text-[12.5px] transition sm:px-2.5 ${
+                          className={`group relative flex items-center gap-3 rounded-[11px] border px-2.5 py-[10px] text-[13px] transition sm:px-3 ${
                             active
-                              ? "bg-[#127e2f] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(18,126,47,0.9)]"
-                              : "font-medium text-ink2 hover:bg-[#f4f7f2] hover:text-[#14351f]"
+                              ? "border-[#d7e8d7] bg-[#eaf4e9] font-semibold text-[#164b30] shadow-[inset_3px_0_0_#23814b]"
+                              : "border-transparent font-medium text-[#526459] hover:border-[#e7eee6] hover:bg-white hover:text-[#1d4f34]"
                           }`}
                         >
-                          <Icon size={15} strokeWidth={1.9} className={active ? "text-white" : "text-[#5f7a5c] group-hover:text-[#127e2f]"} aria-hidden />
+                          <Icon size={15} strokeWidth={1.9} className={active ? "text-[#17603b]" : "text-[#718477] group-hover:text-[#17603b]"} aria-hidden />
                           <span className="min-w-0 flex-1 truncate">{item.label}</span>
                           {(item.badge ?? 0) > 0 ? (
-                            <span className={`rounded-full px-1.5 text-[10px] font-bold ${active ? "bg-white/25 text-white" : "bg-[var(--sb-accent-500)] text-[#241500]"}`}>
+                            <span className={`rounded-full px-1.5 text-[10px] font-bold ${active ? "bg-[#d6e8d6] text-[#164b30]" : "bg-[var(--sb-accent-500)] text-[#241500]"}`}>
                               {item.badge}
                             </span>
                           ) : item.comingSoon ? (
                             <span
                               title={item.comingSoon + " · Segera Hadir"}
                               aria-label={item.comingSoon + " · Segera Hadir"}
-                              className={active ? "text-white" : "text-muted2"}
+                              className="text-[#718477]"
                             >
                               <LockKeyhole size={12} />
                             </span>
@@ -441,6 +423,8 @@ export function AppShell({
             ))}
           </nav>
 
+          {!isCommunityParticipant ? (
+          <>
           {/* Quick actions — the reference sidebar keeps its calls to action
               above the profile block, not at the very bottom of a long scroll. */}
           <div className="px-2.5 pb-1">
@@ -470,6 +454,19 @@ export function AppShell({
               Kelola Akun <ArrowRight size={11} />
             </Link>
           </div>
+          </>
+          ) : (
+            <div className="mx-2.5 mb-2.5 rounded-[12px] border border-line bg-white p-3">
+              <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted2">Akun komunitas</div>
+              <div className="mt-1.5 text-[12px] font-semibold text-ink">Ruang partisipasi terbuka</div>
+              <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
+                Anda dapat mengikuti diskusi dan kegiatan komunitas. Keanggotaan resmi diajukan melalui proses tersendiri.
+              </p>
+              <Link href="/keanggotaan/daftar" className="mt-2 inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[10.5px] font-semibold text-ink2 hover:border-primary-300 hover:text-primary-800">
+                Pelajari keanggotaan resmi <ArrowRight size={11} />
+              </Link>
+            </div>
+          )}
 
           {/* help card */}
           <div className="mx-2.5 mb-3 overflow-hidden rounded-[12px] bg-[#eaf6ec] p-3">
@@ -500,11 +497,11 @@ export function AppShell({
         {/* ── MAIN ── one container, shared with the topbar, so the content
                column lines up with the brand mark above it at every width. */}
         <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <div ref={scrollRef} className="sb-main-col min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 sm:py-6">{children}</div>
+          <div ref={scrollRef} className="sb-main-col min-h-0 flex-1 overflow-y-auto overscroll-contain py-6 sm:py-7 lg:py-8">{children}</div>
 
           {/* Workspace footer: always below the pane; revealed only when the
               scroll reaches its end so it never crowds the workspace. */}
-          <div className={`sb-main-col shrink-0 overflow-hidden bg-[#f7f9fc] transition-[max-height,opacity] duration-300 ${footerShown ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown}>
+          <div className={`sb-main-col shrink-0 overflow-hidden bg-[var(--sb-canvas)] transition-[max-height,opacity] duration-300 ${footerShown ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown}>
             <div className="flex flex-col items-center gap-2 rounded-[12px] border border-line bg-white px-4 py-2.5 text-center text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:text-left">
               <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[#22a34a] shadow-[0_0_0_3px_rgba(34,163,74,0.16)]" />

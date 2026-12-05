@@ -1,25 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { RegisterForm } from "@/components/register-form";
 
 export const metadata: Metadata = {
-  title: "Daftar",
-  description: "Daftar akun Srikandi Buana — gratis, langsung aktif, untuk ruang komunitas dan ruang kerja. Membuat akun belum menjadikan Anda anggota organisasi.",
+  title: "Gabung Komunitas",
+  description: "Buat akun komunitas Srikandi Buana secara sederhana. Pendaftaran komunitas bukan pengajuan atau pengesahan keanggotaan resmi organisasi.",
 };
 
 /**
  * Halaman "Daftar" memakai bahasa visual yang sama dengan halaman masuk: satu
  * layar dengan fotografi organisasi, janji manfaat di kiri, dan kartu
  * formulir putih di kanan — fixed pas di layar dari laptop sampai 4K.
- * Pendaftaran membuat akun terdaftar yang langsung aktif; keanggotaan
- * organisasi diurus lewat alur persetujuan tersendiri.
+ * Pendaftaran membuat akun untuk berpartisipasi dalam komunitas. Akun ini
+ * bukan permohonan, nomor, atau pengesahan keanggotaan resmi organisasi.
  */
-export default async function GabungPage() {
-  const siteSettings = await getPublicSiteSettings();
-  if (!siteSettings.features.membershipInterest) notFound();
-
+export default function GabungPage() {
   return (
     <div className="relative min-h-dvh bg-[#0b2417]">
       {/* ── Latar: dokumentasi organisasi yang sama dengan halaman masuk,
@@ -68,27 +63,27 @@ export default async function GabungPage() {
           <div className="hidden lg:block lg:col-start-1 lg:row-start-1">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#dff0e2] ring-1 ring-inset ring-white/20">
               <span className="h-1.5 w-1.5 rounded-full bg-[#7ddc93]" />
-              Daftar
+              Komunitas
             </span>
             <h1 className="mt-5 font-display text-[32px] leading-[1.08] font-extrabold tracking-[-0.03em] text-white sm:text-[38px] xl:text-[44px] min-[2560px]:text-[56px] min-[3840px]:text-[64px]">
-              Daftar sekali, lalu gunakan di mana saja.
+              Mulai dari komunitas. Terlibat sesuai minat dan kemampuan.
             </h1>
             <p className="mt-4 max-w-xl text-[13.5px] leading-relaxed text-[#cfe3d3]">
-              Buat akun gratis untuk masuk ke ruang komunitas dan ruang kerja Srikandi Buana —
-              langsung aktif, tanpa menunggu persetujuan. Membuat akun belum menjadikan Anda
-              anggota organisasi.
+              Buat akun gratis untuk masuk dan berpartisipasi di ruang komunitas Srikandi Buana.
+              Anda tidak sedang mengajukan keanggotaan resmi, tidak memperoleh nomor anggota,
+              dan tidak otomatis menerima jabatan atau kewenangan organisasi.
             </p>
           </div>
 
           {/* kartu formulir putih — kanan bila layar lebar, setelah intro bila sempit */}
           <div className="mx-auto max-h-full w-full max-w-[440px] overflow-y-auto lg:max-w-[clamp(420px,34vw,560px)] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-self-end">
             <div className="rounded-[18px] border border-white/15 bg-white/[0.98] p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65)] backdrop-blur sm:p-6">
-              <div className="sb-label mb-1.5">Pendaftaran akun</div>
+              <div className="sb-label mb-1.5">Akses komunitas</div>
               <h2 className="font-display text-[21px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[24px]">
-                Buat akun Anda
+                Buat akun komunitas
               </h2>
               <p className="mt-1 text-[12.5px] text-muted">
-                Email dipakai untuk masuk dan mengelola akun Anda.
+                Daftar sederhana untuk ikut berdiskusi dan mengikuti aktivitas komunitas.
               </p>
               <div className="mt-4">
                 <RegisterForm />
@@ -108,9 +103,9 @@ export default async function GabungPage() {
             </p>
             <ul className="mt-4 space-y-3">
               {[
-                "Langsung aktif — tanpa antrean persetujuan.",
-                "Gratis, tanpa biaya pendaftaran.",
-                "Satu akun untuk komunitas dan ruang kerja.",
+                "Tidak memerlukan proses pengesahan keanggotaan organisasi.",
+                "Gratis, tanpa biaya pendaftaran komunitas.",
+                "Keterlibatan dapat berkembang sesuai minat dan kegiatan.",
               ].map((line, index) => (
                 <li key={index} className="flex items-start gap-3">
                   <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7ddc93]/20 text-[10px] font-bold text-[#9ae8ac] ring-1 ring-inset ring-[#7ddc93]/30">
@@ -134,7 +129,7 @@ export default async function GabungPage() {
           <Link href="/masuk" className="font-semibold underline text-white/80">
             Masuk
           </Link>{" "}
-          untuk melanjutkan ke ruang kerja Anda.
+          untuk melanjutkan ke ruang komunitas Anda.
         </p>
       </div>
     </div>

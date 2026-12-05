@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkflowGuide } from "@/components/workflow-guide";
 import type { Metadata } from "next";
 import { Archive, Download, FileCheck2, FilePlus2, FileText, LockKeyhole, Printer } from "lucide-react";
 import {
@@ -224,6 +225,20 @@ export default async function DokumenPage({
             </Link>
           </div>
         }
+      />
+
+      <WorkflowGuide
+        title="Alur dokumen dari draf sampai arsip"
+        summary="Register menyimpan metadata, berkas, konten generator, klasifikasi akses, dan revisi dalam satu riwayat dokumen."
+        steps={[
+          { title: "Registrasikan", owner: "Sekretariat", detail: "Isi judul, kategori, tanggal, pemilik, nomor resmi bila ada, dan klasifikasi akses." },
+          { title: "Lengkapi isi", owner: "Penyusun", detail: "Unggah berkas atau buat konten melalui Generator Dokumen. Setiap unggahan revisi membuka draf untuk diperiksa ulang." },
+          { title: "Periksa & sahkan", owner: "Ketua / Sekretaris sesuai kewenangan", detail: "Tinjau versi terbaru. Konten generator memerlukan pengesahan pada halaman cetak agar memperoleh QR verifikasi." },
+          { title: "Finalkan atau arsipkan", owner: "Petugas berwenang", detail: "Finalisasi mengunci dokumen; dokumen publik memerlukan berkas final dan kewenangan publikasi. Dokumen lama dipindahkan ke arsip, bukan dihapus." },
+        ]}
+        input="Metadata dokumen, sumber/templat, berkas final, klasifikasi internal/terbatas/publik, serta nomor resmi sesuai tata naskah."
+        output="Register dokumen dengan revisi terlacak, status final, QR untuk naskah generator yang telah disahkan, atau dokumen publik yang memenuhi syarat."
+        note="Finalisasi biasa tidak menggantikan pengesahan Ketua/Sekretaris pada naskah generator. Perubahan isi atau unggahan revisi mengembalikan dokumen ke draf."
       />
 
       {result && notices[result] ? (

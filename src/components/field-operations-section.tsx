@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import Link from "next/link";
 import { ModalForm } from "@/components/modal-form";
 import { CalendarDays, FilePlus2, MapPin, Plus } from "lucide-react";
@@ -284,6 +285,14 @@ export async function FieldOperationsSection({
           eyebrow={field.name}
           title="Rencana Kerja"
           description="Rencana periode, program, target, dan indikator. Anggaran realisasi tidak dihitung di sini; pencatatan keuangan tetap berada pada Aplikasi Keuangan."
+        />
+        <WorkflowGuide
+          title="Alur rencana kerja sampai laporan bidang"
+          summary="Rencana kerja menjadi arah program. Kegiatan, tugas, dan indikator mencatat pelaksanaan serta capaian aktual."
+          steps={[{"title":"Susun rencana","owner":"Pengelola bidang","detail":"Tentukan periode, tujuan, sasaran, dan ruang lingkup; simpan sebagai draf."},{"title":"Ajukan persetujuan","owner":"Pengelola bidang","detail":"Kirim ke Pengurus. Jika ditolak, perbaiki berdasarkan catatan sebelum diajukan ulang."},{"title":"Mulai pelaksanaan","owner":"Pengelola bidang","detail":"Setelah disetujui, aktifkan rencana dan catat program yang terkait atau mandiri."},{"title":"Catat hasil","owner":"Pelaksana bidang","detail":"Jadwalkan kegiatan, buat tugas, isi capaian indikator, lalu susun laporan program."}]}
+          input="Periode, tujuan dan sasaran, program, target/indikator, jadwal kegiatan, PIC, tenggat, serta capaian aktual."
+          output="Rencana kerja dengan riwayat persetujuan, daftar program/kegiatan/tugas, capaian indikator, dan bahan laporan bidang."
+          note="Usulan biaya program bukan realisasi keuangan. Anggaran dan transaksi aktual tetap dicatat melalui Aplikasi Keuangan."
         />
         <FieldResult result={result} />
 
@@ -642,6 +651,19 @@ export async function FieldOperationsSection({
           title="Program & Kegiatan"
           description="Jadwal kegiatan, lokasi, penanggung jawab, serta status pelaksanaan yang dicatat oleh bidang."
         />
+        <WorkflowGuide
+          title="Alur program dan kegiatan bidang"
+          summary="Program mengubah rencana menjadi pekerjaan terjadwal. Kegiatan mencatat pelaksanaan lapangan dan dapat ditautkan ke program."
+          steps={[
+            { title: "Daftarkan program", owner: "Pengelola bidang", detail: "Isi tujuan, periode, dan usulan biaya bila ada. Program dapat ditautkan ke rencana kerja atau dicatat sebagai program mandiri." },
+            { title: "Jalankan program", owner: "Koordinator program", detail: "Ubah tahap sesuai pelaksanaan: draf, direncanakan, berjalan, ditangguhkan, selesai, atau dibatalkan." },
+            { title: "Jadwalkan kegiatan", owner: "Pelaksana bidang", detail: "Catat tanggal, waktu, lokasi, penanggung jawab, dan program terkait bila ada." },
+            { title: "Catat hasil", owner: "PIC kegiatan", detail: "Perbarui kegiatan dari terjadwal menjadi berjalan lalu selesai; susun laporan saat program/kegiatan memenuhi syarat." },
+          ]}
+          input="Tujuan dan periode program, rencana kerja terkait (opsional), usulan biaya, jadwal kegiatan, lokasi, PIC, dan keterangan pelaksanaan."
+          output="Register program dan kegiatan dengan referensi, status tahapan, keterkaitan rencana kerja, dan bahan laporan bidang."
+          note="Usulan biaya program bukan transaksi atau realisasi anggaran. Pencatatan dana tetap melalui Aplikasi Keuangan."
+        />
         <FieldResult result={result} />
 
         {canWriteActivities ? (
@@ -831,6 +853,19 @@ export async function FieldOperationsSection({
         eyebrow={field.name}
         title="Tugas & Kolaborasi"
         description="Papan tugas bidang dengan penanggung jawab, tenggat, prioritas, dan status yang tersimpan bersama."
+      />
+      <WorkflowGuide
+        title="Alur pembagian dan penyelesaian tugas"
+        summary="Papan ini mengubah program atau kegiatan menjadi pekerjaan yang memiliki penanggung jawab dan tenggat."
+        steps={[
+          { title: "Buat tugas", owner: "Koordinator bidang", detail: "Tulis hasil kerja yang diminta dan tautkan ke program atau kegiatan bila relevan." },
+          { title: "Tetapkan PIC", owner: "Koordinator bidang", detail: "Isi penanggung jawab, prioritas, serta tenggat agar ekspektasi pekerjaan jelas." },
+          { title: "Kerjakan & perbarui", owner: "PIC tugas", detail: "Pindahkan status dari Belum mulai ke Dikerjakan saat pekerjaan dimulai." },
+          { title: "Tutup tugas", owner: "PIC / koordinator", detail: "Tandai Selesai setelah hasil kerja diserahkan atau diverifikasi; tugas batal tetap dibedakan dari tugas selesai." },
+        ]}
+        input="Nama tugas, hubungan program/kegiatan (opsional), penanggung jawab, prioritas, tenggat, dan keterangan."
+        output="Papan tugas per status, daftar pekerjaan terbuka/terlambat/selesai, dan jejak perubahan status."
+        note="Status Selesai sebaiknya menandakan hasil kerja sudah tersedia, bukan hanya pekerjaan tidak lagi dikerjakan."
       />
       <FieldResult result={result} />
 

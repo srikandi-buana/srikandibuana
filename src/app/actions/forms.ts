@@ -217,8 +217,8 @@ export async function submitJoinInterest(
       name: nama.split(" ")[0],
       ref: submission.reference_no,
       message: emailSent
-        ? `Minat bergabung Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — email harus diverifikasi sebelum pengajuan ditindaklanjuti. Verifikasi email tidak menjadikan Anda anggota aktif.`
-        : `Minat bergabung Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim otomatis. Hubungi Sekretariat untuk verifikasi email. Verifikasi email tidak menjadikan Anda anggota aktif.`,
+        ? `Permohonan keanggotaan resmi Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — email harus diverifikasi sebelum pengajuan ditindaklanjuti. Verifikasi email bukan persetujuan atau pengesahan keanggotaan resmi.`
+        : `Permohonan keanggotaan resmi Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim otomatis. Hubungi Sekretariat untuk verifikasi email. Verifikasi email tidak menjadikan Anda anggota aktif.`,
     };
   } catch (error) {
     console.error(

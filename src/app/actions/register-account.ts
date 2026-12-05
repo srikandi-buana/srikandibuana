@@ -12,10 +12,10 @@ export interface RegisterState {
 }
 
 /**
- * Pendaftaran akun publik ("Daftar"): membuat orang + akun terdaftar yang
- * langsung aktif, lalu memasukkan pengguna ke sesi yang sama seperti halaman
- * masuk. Membuat akun BELUM menjadikan pendaftar anggota organisasi —
- * keanggotaan diurus lewat alur persetujuan tersendiri.
+ * Pendaftaran akun komunitas: membuat akun operasional komunitas tanpa
+ * mengajukan atau mengesahkan keanggotaan organisasi. Email yang diketik
+ * bukan bukti kepemilikan email; email_verified_at diwarisi hanya bila orang
+ * yang cocok memang sudah melewati verifikasi jalur resmi.
  */
 export async function submitRegistration(
   _prev: RegisterState,
@@ -75,7 +75,7 @@ export async function submitRegistration(
         LIMIT 1
       ),
       prior_person AS MATERIALIZED (
-        SELECT person.id
+        SELECT person.id, person.email_verified_at
         FROM v9.people AS person
         WHERE lower(person.email) = ${email}
           AND person.status = 'active'
@@ -88,16 +88,16 @@ export async function submitRegistration(
         FROM organization
         WHERE NOT EXISTS (SELECT 1 FROM existing_account)
           AND NOT EXISTS (SELECT 1 FROM prior_person)
-        RETURNING id
+        RETURNING id, email_verified_at
       ),
       target_person AS (
-        SELECT id FROM prior_person
+        SELECT id, email_verified_at FROM prior_person
         UNION ALL
-        SELECT id FROM created_person
+        SELECT id, email_verified_at FROM created_person
       ),
       account AS (
         INSERT INTO v9.user_accounts (person_id, email, password_hash, status, email_verified_at, must_change_password, password_changed_at)
-        SELECT target_person.id, ${email}, ${passwordHash}, 'active', now(), false, now()
+        SELECT target_person.id, ${email}, ${passwordHash}, 'active', target_person.email_verified_at, false, now()
         FROM target_person
         WHERE NOT EXISTS (SELECT 1 FROM existing_account)
         RETURNING id

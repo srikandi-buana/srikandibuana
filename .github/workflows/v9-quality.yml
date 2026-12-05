@@ -11,6 +11,7 @@ on:
       - 'rehab/**'
   pull_request:
     branches:
+      - fix/field-operations-audit-sql-2026-12-05
       - v9-rebuild
       - feat/v9-operational-core
       - feat/v9.2-production-integration

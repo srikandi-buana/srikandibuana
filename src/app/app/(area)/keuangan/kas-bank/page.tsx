@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { WorkflowGuide } from "@/components/workflow-guide";
 import { ArrowRight, Landmark, Wallet } from "lucide-react";
 import {
   Badge,
@@ -187,6 +188,20 @@ export default async function KasBankPage({
         title="Kas & bank"
         description="Kelola pemetaan rekening kas, bank, dan dompet digital ke akun buku besar. Saldo hanya dihitung dari jurnal yang sudah terposting."
         actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Terhubung ke buku besar</Badge><ComingSoonBadge label="Rekonsiliasi bank" /></div>}
+      />
+
+      <WorkflowGuide
+        title="Alur pembukaan register kas dan bank"
+        summary="Register menghubungkan satu akun aset buku besar ke satu kas, rekening bank, atau dompet digital. Saldo tidak dihitung dari input manual."
+        steps={[
+          { title: "Periksa bagan akun", owner: "Bendahara / pengelola akun", detail: "Pilih akun aset aktif yang dapat diposting dan belum dipetakan ke register lain." },
+          { title: "Buat pemetaan", owner: "Pengelola keuangan", detail: "Tentukan jenis register, nama, bank/penyedia, pemegang, dan empat digit terakhir bila diperlukan. Data tersimpan sebagai draf." },
+          { title: "Aktifkan register", owner: "Pemegang kewenangan persetujuan", detail: "Periksa kecocokan akun dan identitas register, lalu aktifkan agar dapat dipakai pada transaksi." },
+          { title: "Pantau saldo", owner: "Bendahara", detail: "Saldo berasal dari mutasi debit dikurangi kredit pada jurnal yang sudah terposting." },
+        ]}
+        input="Akun aset aktif, jenis rekening, nama register, bank/penyedia, pemegang, dan empat digit terakhir. Jangan masukkan nomor rekening lengkap atau kredensial."
+        output="Register kas/bank aktif yang terhubung ke akun buku besar, beserta saldo dan jumlah jurnal terposting."
+        note="Rekonsiliasi rekening koran belum tersedia. Saldo di sini belum boleh disebut saldo bank yang telah direkonsiliasi; saldo awal dicatat melalui jurnal pembukaan yang disahkan."
       />
 
       {notice ? (

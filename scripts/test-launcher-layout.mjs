@@ -11,13 +11,15 @@ assert.equal(validLauncherOrder(order),true);assert.equal(validLauncherOrder([..
 assert.deepEqual(normalizeLauncherLayout({columns:999,order:['unknown'],revision:-2}),normalizeLauncherLayout(null));
 assert.deepEqual(normalizeLauncherLayout({columns:1,order:reverse}).order,reverse);
 const db=new PGlite(),org='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002',user='20000000-0000-4000-8000-000000000001';
-const scope={db,identity:{organizationId:org,userId:user,roleKey:'organization_admin'},queries:0,fail:false,paths:[]};globalThis.__launcherFixture=scope;
+const scope={db,identity:{organizationId:org,userId:user,roleKey:'organization_admin'},queries:0,fail:false,paths:[],clearCacheCalls:0};globalThis.__launcherFixture=scope;
 const dbUrl=url(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(s,...v)=>{const f=globalThis.__launcherFixture;f.queries++;if(f.fail)throw Error('Fixture unavailable');return(await f.db.query(s.reduce((a,b,i)=>a+(i?'$'+i:'')+b,''),v)).rows;};`);
 const sessionUrl=url(`export async function requireRoles(roles){const f=globalThis.__launcherFixture;if(!roles.includes(f.identity.roleKey))throw Error('Forbidden');return f.identity;}`);
 const cacheUrl=url(`export function revalidatePath(path){globalThis.__launcherFixture.paths.push(path);}`);
-const actionSource=read('../src/app/actions/launcher-layout.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl));
+const ttlCacheUrl=url(`export function ttlCached(_key,_ttl,load){return load();}export function clearTtlCache(){globalThis.__launcherFixture.clearCacheCalls++;}`);
+const reactCacheUrl=url(`export const cache=fn=>fn;`);
+const actionSource=read('../src/app/actions/launcher-layout.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl));
 const {saveLauncherLayout}=await import(url(actionSource));
-const {getLauncherLayout}=await import(url(read('../src/lib/launcher-layout.ts').replace("import 'server-only';",'').replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl))));
+const {getLauncherLayout}=await import(url(read('../src/lib/launcher-layout.ts').replace("import 'server-only';",'').replace("'react'",JSON.stringify(reactCacheUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/launcher-layout-schema'",JSON.stringify(schemaUrl))));
 function form(revision=0,keys=order,columns=2){const f=new FormData();f.set('revision',String(revision));f.set('layout_json',JSON.stringify({order:keys,columns}));return f;}
 const save=f=>saveLauncherLayout({ok:false,message:''},f);
 const row=async()=>((await db.query("SELECT setting_value FROM v9.system_settings WHERE organization_id=$1 AND setting_key='launcher_layout'",[org])).rows[0]?.setting_value);
@@ -36,6 +38,7 @@ try{
  await db.exec("ALTER TABLE v9.audit_events ADD CONSTRAINT reject_layout CHECK(action<>'launcher_layout.settings.updated') NOT VALID");assert.equal((await save(form(2,reverse))).ok,false);assert.equal((await row()).revision,2,'Audit failure rolls back settings');
  await db.exec('ALTER TABLE v9.audit_events DROP CONSTRAINT reject_layout');assert.equal((await save(form(2))).ok,true);
  const audit=(await db.query('SELECT * FROM v9.audit_events ORDER BY id DESC LIMIT 1')).rows[0];assert.equal(audit.organization_id,org);assert.equal(audit.actor_user_id,user);assert.equal(audit.after_state.revision,3);
+ assert.equal(scope.clearCacheCalls,3,'successful layout saves invalidate cached widget settings');
  scope.fail=true;assert.equal((await save(form(3))).ok,false);assert.equal((await getLauncherLayout(org)).available,false);
  const page=read('../src/app/app/(launcher)/page.tsx');assert.match(page,/getLauncherLayout\(identity.organizationId\)/);assert.match(page,/fields: \(canReadAnyField \?/);assert.match(page,/approvals: \(canReadAnyApprovals \?/);assert.match(page,/app\.comingSoon \?/);
  console.log('Launcher layout PASS: allowlisted complete widget permutation, columns, role/tenant guards, real SQL CAS/update/reset, audit rollback, safe fallback and unchanged server permission guards. PGlite, not remote UAT.');

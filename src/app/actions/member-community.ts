@@ -740,7 +740,8 @@ export async function withdrawOwnCommunityReply(formData: FormData): Promise<voi
 /**
  * Apresiasi (tanda suka) pada topik komunitas yang sudah terbit.
  * Satu akun satu apresiasi per topik; dapat dicabut kembali (toggle).
- * Hanya anggota aktif yang dapat mengapresiasi, sama seperti membalas.
+ * Setiap akun komunitas aktif dapat mengapresiasi; membership_id hanya diisi
+ * bila akun tersebut juga memiliki keanggotaan resmi yang aktif.
  */
 export async function toggleMemberCommunityAppreciation(formData: FormData): Promise<void> {
   const identity = await requireIdentity();
@@ -761,7 +762,7 @@ export async function toggleMemberCommunityAppreciation(formData: FormData): Pro
         INNER JOIN v9.people AS person
           ON person.id = account.person_id
           AND person.status = 'active'
-        INNER JOIN v9.memberships AS membership
+        LEFT JOIN v9.memberships AS membership
           ON membership.person_id = account.person_id
           AND membership.organization_id = ${identity.organizationId}
           AND membership.status = 'active'
@@ -769,7 +770,7 @@ export async function toggleMemberCommunityAppreciation(formData: FormData): Pro
           AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
         WHERE account.id = ${identity.userId}
           AND account.status = 'active'
-        ORDER BY membership.created_at DESC
+        ORDER BY (membership.id IS NULL), membership.created_at DESC
         LIMIT 1
       ),
       inserted AS (

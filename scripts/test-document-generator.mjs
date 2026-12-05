@@ -34,13 +34,37 @@ const otherOrganization = '10000000-0000-4000-8000-000000000002';
 const user = '20000000-0000-4000-8000-000000000001';
 const db = new PGlite();
 const source = read('../src/app/actions/secretariat-documents.ts');
+// Each audit JSON object must close exactly once before the next SQL clause.
+for (let cursor = 0; (cursor = source.indexOf('jsonb_build_object(', cursor)) >= 0;) {
+  const open = cursor + 'jsonb_build_object'.length;
+  let depth = 0;
+  let inSqlString = false;
+  let end = -1;
+  for (let index = open; index < source.length; index++) {
+    const character = source[index];
+    if (character === "'") {
+      if (inSqlString && source[index + 1] === "'") { index++; continue; }
+      inSqlString = !inSqlString;
+      continue;
+    }
+    if (inSqlString) continue;
+    if (character === '(') depth++;
+    else if (character === ')') {
+      depth--;
+      if (depth === 0) { end = index; break; }
+    }
+  }
+  assert.ok(end >= 0, 'jsonb_build_object must be balanced');
+  assert.notEqual(source[end + 1], ')', 'jsonb_build_object must not have an extra closing parenthesis');
+  cursor = end + 1;
+}
 const query = source.match(/await sql`\s*(WITH organization AS \([\s\S]*?)`/)[1];
 const save = (content, overrides = {}) => {
   const context = {
     'identity.organizationId': organizationId, 'identity.userId': user,
     number: '', title: content.title, 'template.category': templates.find(t => t.code === content.templateCode).category,
     documentDate: content.documentDate, owner: content.ownerLabel, visibility: 'internal',
-    '"Dibuat melalui Generator " + template.name + ". Periksa isi dan kewenangan sebelum finalisasi."': 'Generated document test',
+    '"Dibuat melalui Generator " + template.name + ". Periksa isi dan hak penandatangan sebelum difinalkan."': 'Generated document test',
     sourceMeetingId: '', sourceMinutesId: '', sourceLetterId: '', sourceFieldActivityId: '', sourceFieldProgramId: '',
     resolvedSourceFieldKey: null, documentId: '', 'template.code': content.templateCode,
     'template.name': content.templateName, contentJson: JSON.stringify(content),
@@ -83,9 +107,15 @@ try {
         return {key, label:field.label, type:field.type, value:field.type==='date' ? '2026-12-01' : 'Isi terverifikasi ' + key};
       })})),
     };
-    const html=renderToStaticMarkup(createElement(SecretariatDocumentSheet,{content,number:null,date:content.documentDate,reference:'DOC-TEST',revision:1,draft:true}));
+    const html=renderToStaticMarkup(createElement(SecretariatDocumentSheet,{
+      content,number:null,date:content.documentDate,reference:'DOC-TEST',revision:1,draft:true,
+      signatories:{compiler:'Sekretaris Resmi Uji',approver:'Ketua Resmi Uji'},
+    }));
     assert.ok(html.includes('Srikandi Buana') && html.includes('DRAF — BELUM DISAHKAN'));
-    assert.ok(html.includes(template.code==='TPL-NOT' ? 'Isi terverifikasi notulis' : template.code==='TPL-LAP' ? 'Isi terverifikasi penyusun' : 'Isi terverifikasi penandatangan'));
+    const bodyField={ 'TPL-SK':'menetapkan','TPL-UND':'agenda_pembahasan','TPL-KEL':'isi_surat','TPL-NOT':'notulis','TPL-LAP':'pelaksanaan','TPL-SPR':'materi' }[template.code];
+    assert.ok(html.includes('Isi terverifikasi '+bodyField),template.code+' visible body content');
+    assert.ok(html.includes('Sekretaris Resmi Uji') && html.includes('Ketua Resmi Uji'),'official signer names come from role-linked accounts');
+    assert.ok(!html.includes('Isi terverifikasi penandatangan') && !html.includes('Isi terverifikasi penyusun'),'free-text signer names cannot replace official account signatories');
     assert.ok(!html.includes('undefined'));
     const escaped = renderToStaticMarkup(createElement(SecretariatDocumentSheet,{content:{...content,title:'<script>alert(1)</script>'},number:null,date:content.documentDate,reference:'DOC-TEST',revision:1,draft:true}));
     assert.ok(!escaped.includes('<script>'));

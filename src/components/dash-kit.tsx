@@ -606,94 +606,40 @@ export function AppBanner({
 }) {
   const Heading = heading;
   return (
-    <section
-      className={`relative isolate overflow-hidden rounded-[18px] bg-[#0f2c19] ${compact ? "" : "shadow-[0_1px_2px_rgba(15,26,43,0.06)]"}`}
-    >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={image}
-        alt={imageAlt}
-        className="absolute inset-0 h-full w-full object-cover object-[62%_38%]"
-        decoding="async"
-        fetchPriority="high"
-      />
-      {/* Readability scrim: solid on the copy side, feathered to nothing over the photograph. */}
-      <div
-        className="absolute inset-0 bg-[linear-gradient(96deg,rgba(8,35,20,0.97)_0%,rgba(11,43,25,0.94)_34%,rgba(13,49,28,0.72)_52%,rgba(15,55,32,0.34)_70%,rgba(16,58,34,0.10)_84%,rgba(16,58,34,0.02)_100%)]"
-        aria-hidden
-      />
-      <div className="absolute inset-x-0 bottom-0 h-px bg-white/10" aria-hidden />
-
-      <div
-        className={`relative flex flex-col ${compact ? "px-5 py-5 sm:px-6" : "px-5 py-6 sm:px-6"}`}
-        data-contrast-bg="#0b2b18"
-      >
-        <div className="min-w-0 max-w-[58ch]">
-          <div className="flex flex-wrap items-center gap-2 [&>*]:shrink-0">
-            <span className="rounded-full bg-white/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#dff0e2] ring-1 ring-inset ring-white/15">
-              {eyebrow}
-            </span>
+    <section className={`relative isolate overflow-hidden rounded-[20px] border border-[#e1e9df] bg-white shadow-[0_2px_8px_rgba(24,55,34,0.035)] ${compact ? "min-h-[172px]" : "min-h-[204px]"}`}>
+      <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[42%] sm:block">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image} alt={imageAlt} className="absolute inset-0 h-full w-full object-cover object-[62%_38%]" decoding="async" fetchPriority="high" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,#fff_0%,rgba(255,255,255,0.88)_22%,rgba(255,255,255,0.22)_72%,rgba(255,255,255,0.04)_100%)]" aria-hidden />
+        <div className="absolute inset-y-0 right-0 w-2 bg-[#e5c66f]/70" aria-hidden />
+      </div>
+      <div className={`relative px-5 py-5 sm:px-6 lg:px-7 ${compact ? "sm:py-5" : "sm:py-6"}`}>
+        <div className="max-w-[860px] sm:max-w-[68%] lg:max-w-[66%]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#dbe9db] bg-[#f1f7f0] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#42634b]"><span className="h-1.5 w-1.5 rounded-full bg-[#26834c]" aria-hidden />{eyebrow}</span>
             {badge ? <span className="inline-flex">{badge}</span> : null}
           </div>
-
-          <Heading
-            className={`mt-2.5 font-display font-extrabold leading-[1.1] tracking-[-0.03em] text-white ${
-              compact ? "text-[22px] sm:text-[26px]" : "text-[25px] sm:text-[31px]"
-            }`}
-          >
-            {title}
-          </Heading>
-          {lead ? (
-            <p className="mt-2 max-w-[56ch] text-[13px] leading-relaxed text-[#cfe3d3] sm:text-[13.5px]">{lead}</p>
-          ) : null}
-
+          <Heading className={`mt-3 font-display font-extrabold leading-[1.12] tracking-[-0.035em] text-[#1c3a29] ${compact ? "text-[23px] sm:text-[27px]" : "text-[27px] sm:text-[33px]"}`}>{title}</Heading>
+          {lead ? <p className="mt-2 max-w-[58ch] text-[13.5px] leading-relaxed text-[#5d7063] sm:text-[14px]">{lead}</p> : null}
           {facts.length ? (
-            <ul className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
-              {facts.map((f) => (
-                <li key={f} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#e8f3ea]">
-                  <span className="h-1 w-1 shrink-0 rounded-full bg-[#e6c56a]" aria-hidden />
-                  {f}
-                </li>
-              ))}
+            <ul className="mt-3.5 flex flex-wrap gap-1.5">
+              {facts.map((fact) => <li key={fact} className="inline-flex items-center gap-2 rounded-lg border border-[#e6ede4] bg-[#f8faf7] px-2.5 py-1.5 text-[11px] font-semibold text-[#45604c]"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#c49a3a]" aria-hidden />{fact}</li>)}
             </ul>
           ) : null}
-
           {actions.length ? (
             <div className="mt-4 flex flex-wrap items-center gap-2">
-              {actions.map((a) =>
-                a.primary ? (
-                  <Link
-                    key={a.href + a.label}
-                    href={a.href}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f2dda2] px-3.5 py-1.5 text-[11.5px] font-bold text-[#2a1f00] shadow-sm transition hover:bg-[#f7e8bb]"
-                  >
-                    {a.label} <ArrowRight size={13} />
-                  </Link>
-                ) : (
-                  <Link
-                    key={a.href + a.label}
-                    href={a.href}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1.5 text-[11.5px] font-semibold text-white transition hover:border-white/50 hover:bg-white/10"
-                  >
-                    {a.label}
-                  </Link>
-                ),
-              )}
+              {actions.map((action) => action.primary ? (
+                <Link key={action.href + action.label} href={action.href} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#17603b] px-4 py-2 text-[12px] font-bold text-white shadow-sm transition hover:bg-[#124b30]">{action.label} <ArrowRight size={14} /></Link>
+              ) : (
+                <Link key={action.href + action.label} href={action.href} className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#d6e2d5] bg-white/90 px-4 py-2 text-[12px] font-semibold text-[#345541] transition hover:border-[#9fc7a6] hover:bg-[#f4f9f3]">{action.label}</Link>
+              ))}
             </div>
           ) : null}
         </div>
-
         {quote ? (
-          /* The motto sits on its own translucent strip at the foot of the
-             banner: present on every screen size, but never laid over a face
-             in the photograph. */
-          <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-white/15 pt-2.5">
-            <blockquote className="font-display text-[12.5px] font-semibold italic leading-snug text-[#f4e7c3]">
-              &ldquo;{quote.text}&rdquo;
-            </blockquote>
-            {quote.source ? (
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#9dbfa6]">{quote.source}</span>
-            ) : null}
+          <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-[#e8eee6] pt-3 sm:max-w-[68%]">
+            <blockquote className="font-display text-[12.5px] font-semibold italic leading-snug text-[#42634b]">&ldquo;{quote.text}&rdquo;</blockquote>
+            {quote.source ? <span className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-[#829186]">{quote.source}</span> : null}
           </div>
         ) : null}
       </div>

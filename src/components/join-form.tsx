@@ -20,8 +20,8 @@ export function JoinForm() {
           Nomor pengajuan: <span className="font-mono font-semibold text-ink2">{state.ref}</span> · Status:{" "}
           <span className="font-semibold text-[var(--sb-warning)]">Menunggu verifikasi</span>
         </div>
-        <ol className="mt-5 space-y-2 text-sm text-ink2"><li>1. Simpan nomor pengajuan ini untuk komunikasi dengan petugas.</li><li>2. Buka tautan verifikasi yang kami kirim ke email Anda (berlaku 48 jam, sekali pakai).</li><li>3. Tunggu keputusan Bidang Organisasi &amp; Keanggotaan; kelengkapan data ditinjau petugas.</li><li>4. Jika diterima dan keanggotaan diaktifkan, undangan pembuatan akun dikirim otomatis ke email yang sama — buat kata sandi sendiri.</li></ol>
-        <p className="mt-4 text-xs text-muted">Pengajuan ini belum menjadi akun. Verifikasi email lebih dulu melalui tautan yang kami kirim; undangan aktivasi akun menyusul otomatis setelah keanggotaan aktif. Periksa Kotak Masuk/Spam; jangan mengirim pengajuan berulang hanya karena belum memiliki kata sandi.</p>
+        <ol className="mt-5 space-y-2 text-sm text-ink2"><li>1. Simpan nomor pengajuan ini untuk komunikasi dengan petugas.</li><li>2. Buka tautan verifikasi yang kami kirim ke email Anda (berlaku 48 jam, sekali pakai).</li><li>3. Tunggu keputusan Bidang Organisasi &amp; Keanggotaan; kelengkapan data ditinjau petugas.</li><li>4. Jika diterima dan keanggotaan diaktifkan, akses anggota resmi dibuka pada akun dengan email yang sama. Jika Anda belum memiliki akun komunitas, undangan aktivasi dikirim otomatis.</li></ol>
+        <p className="mt-4 text-xs text-muted">Pengajuan ini tidak otomatis menjadi keanggotaan resmi atau membuka akses anggota. Jika Anda sudah memiliki akun komunitas dengan email yang sama, akun tersebut tetap dapat digunakan untuk komunitas; akses anggota resmi baru berlaku setelah keanggotaan diaktifkan. Jika belum memiliki akun, undangan aktivasi dikirim setelah proses resmi selesai.</p>
         <Link href="/kontak" className="sb-btn sb-btn-outline mt-4 min-h-11">Hubungi organisasi</Link>
       </div>
     );
@@ -88,12 +88,12 @@ export function JoinForm() {
       </div>
       <label className="flex items-start gap-2.5 text-[12px] text-muted">
         <input type="checkbox" name="setuju" required className="mt-0.5 h-4 w-4 accent-[var(--sb-primary)]" />
-        <span>Saya menyetujui data ini diproses untuk peninjauan minat dan verifikasi keanggotaan. Saya telah membaca <Link href="/privasi" className="font-semibold text-primary-700 underline">Kebijakan Privasi</Link>.</span>
+        <span>Saya menyetujui data ini diproses untuk peninjauan permohonan keanggotaan resmi dan verifikasi email. Saya telah membaca <Link href="/privasi" className="font-semibold text-primary-700 underline">Kebijakan Privasi</Link>.</span>
       </label>
       <button type="submit" className="sb-btn sb-btn-primary" disabled={pending} title={pending ? "Formulir sedang dikirim — tunggu sebentar." : undefined} aria-busy={pending}>
-        {pending ? "Mengirim…" : "Kirim minat bergabung"}
+        {pending ? "Mengirim…" : "Ajukan keanggotaan resmi"}
       </button>
-      <p className="text-[11px] text-muted2">* Wajib diisi. Pengajuan disimpan untuk proses verifikasi keanggotaan.</p>
+      <p className="text-[11px] text-muted2">* Wajib diisi. Pengajuan ini adalah permohonan keanggotaan resmi, bukan pendaftaran akun komunitas.</p>
     </form>
   );
 }

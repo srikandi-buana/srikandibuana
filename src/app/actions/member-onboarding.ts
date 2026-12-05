@@ -8,18 +8,90 @@ import { hashPassword } from '@/lib/password';
 import { memberMailConfiguration, sendMemberActivationEmail } from '@/lib/member-activation-email';
 import { sendMemberRegistrationEmail } from '@/lib/member-registration-email';
 
-export interface MemberInvitationState { ok: boolean; message: string; }
+export interface MemberInvitationState { ok: boolean; message: string; path?: string; }
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 /**
- * Undangan portal anggota TANPA input petugas: email diambil dari data pendaftaran
- * yang sudah diverifikasi pemiliknya (people.email + people.email_verified_at).
- * Petugas cukup mengklik — tidak ada kolom yang diketik, tidak ada konfirmasi manual.
+ * Undangan portal anggota selalu memakai alamat email tersimpan yang sudah
+ * diverifikasi. Email otomatis adalah jalur utama; tautan manual hanya tersedia
+ * setelah petugas memberi attestasi pemeriksaan langsung. Tidak ada input email
+ * tujuan dari petugas.
  */
 export async function inviteMemberPortal(_previous: MemberInvitationState, form: FormData): Promise<MemberInvitationState> {
   const identity = await requireIdentity('membership:activate');
   const membershipId = String(form.get('membership_id') ?? '');
   if (!uuid.test(membershipId)) return { ok: false, message: 'Permintaan undangan tidak valid.' };
+  const delivery = String(form.get('delivery') ?? 'email');
+  if (delivery === 'manual') {
+    if (form.get('manual_email_verified') !== 'yes') {
+      return { ok: false, message: 'Verifikasi kepemilikan email secara langsung terlebih dahulu. Tanpa konfirmasi petugas, undangan manual tidak dibuat.' };
+    }
+    const token = randomBytes(32).toString('hex');
+    const tokenHash = createHash('sha256').update(token).digest('hex');
+    try {
+      const sql = getV9Sql();
+      const created = rowsFromResult(await sql`
+        WITH member AS MATERIALIZED (
+          SELECT membership.id, membership.organization_id, membership.person_id, person.email
+          FROM v9.memberships AS membership
+          JOIN v9.people AS person ON person.id = membership.person_id
+          JOIN v9.organizations AS organization ON organization.id = membership.organization_id
+          WHERE membership.id = ${membershipId}::uuid
+            AND membership.organization_id = ${identity.organizationId}
+            AND membership.status = 'active'
+            AND (membership.valid_from IS NULL OR membership.valid_from <= current_date)
+            AND (membership.valid_until IS NULL OR membership.valid_until >= current_date)
+            AND person.status = 'active' AND organization.status = 'active'
+            AND person.email IS NOT NULL AND person.email_verified_at IS NOT NULL
+            AND NOT EXISTS (
+              SELECT 1 FROM v9.user_accounts
+              WHERE person_id = membership.person_id OR lower(email) = lower(person.email)
+            )
+          FOR UPDATE OF membership
+        ), revoked AS (
+          UPDATE v9.member_portal_invitations
+          SET revoked_at = now()
+          WHERE membership_id IN (SELECT id FROM member)
+            AND consumed_at IS NULL AND revoked_at IS NULL
+          RETURNING id
+        ), invitation AS (
+          INSERT INTO v9.member_portal_invitations(
+            organization_id, membership_id, email, token_hash, created_by, delivery_method
+          )
+          SELECT organization_id, id, email, ${tokenHash}, ${identity.userId}, 'manual'
+          FROM member
+          WHERE (SELECT count(*) FROM revoked) >= 0
+          RETURNING id, organization_id
+        ), audit AS (
+          INSERT INTO v9.audit_events(
+            organization_id, actor_user_id, action, entity_type, entity_id, after_state
+          )
+          SELECT organization_id, ${identity.userId}, 'member.portal.invited',
+            'membership', ${membershipId},
+            jsonb_build_object(
+              'invitation_id', id,
+              'delivery_method', 'manual',
+              'contact_ownership_verified', true
+            )
+          FROM invitation
+          RETURNING id
+        )
+        SELECT invitation.id FROM invitation JOIN audit ON true
+      `);
+      if (!created.length) {
+        return { ok: false, message: 'Undangan manual tidak dibuat. Pastikan anggota aktif, email tercatat dan telah diverifikasi, serta belum memiliki akun.' };
+      }
+      return {
+        ok: true,
+        path: `/aktivasi-anggota/${token}`,
+        message: 'Undangan pribadi siap diserahkan langsung kepada pemilik alamat email yang telah diperiksa petugas. Tautan berlaku 48 jam dan hanya sekali pakai. Jangan kirim ke grup atau pihak lain.',
+      };
+    } catch {
+      console.warn('[member-onboarding] Manual invitation not persisted');
+      return { ok: false, message: 'Undangan manual belum dapat dibuat. Periksa koneksi, migrasi 0046/0047/0054, dan izin akun petugas.' };
+    }
+  }
+  if (delivery !== 'email') return { ok: false, message: 'Metode undangan tidak dikenal.' };
   try { memberMailConfiguration(); }
   catch { return { ok: false, message: 'Email otomatis belum dikonfigurasi. Periksa akun pengirim, App Password, dan MEMBER_ACTIVATION_ORIGIN pada pengaturan server.' }; }
   const token = randomBytes(32).toString('hex');

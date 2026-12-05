@@ -16,6 +16,7 @@ interface IdentityRow {
   organization_id: string;
   name: string;
   member_number: string | null;
+  active_membership_id: string | null;
   role_key: string;
   scope_kind: "organization" | "unit" | "self";
   unit_name: string | null;
@@ -158,6 +159,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       organization.id AS organization_id,
       COALESCE(person.full_name, account.email) AS name,
       membership.member_number,
+      membership.id AS active_membership_id,
       assignment.role_key,
       assignment.scope_kind,
       unit.name AS unit_name,
@@ -180,7 +182,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       ON field_app.unit_id = unit.id
       AND field_app.organization_id = assignment.organization_id
     LEFT JOIN LATERAL (
-      SELECT member.member_number
+      SELECT member.id, member.member_number
       FROM v9.memberships AS member
       WHERE member.person_id = person.id
         AND member.organization_id = assignment.organization_id
@@ -203,7 +205,29 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       AND session.revoked_at IS NULL
       AND session.expires_at > now()
       AND account.status = 'active'
-      AND (account.email_verified_at IS NOT NULL OR account.legacy_auth_eligible = true)
+      AND (
+        account.email_verified_at IS NOT NULL
+        OR account.legacy_auth_eligible = true
+        OR (
+          assignment.role_key = 'member'
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.memberships AS active_membership
+            WHERE active_membership.person_id = account.person_id
+              AND active_membership.organization_id = assignment.organization_id
+              AND active_membership.status = 'active'
+              AND (active_membership.valid_from IS NULL OR active_membership.valid_from <= current_date)
+              AND (active_membership.valid_until IS NULL OR active_membership.valid_until >= current_date)
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.role_assignments AS elevated_assignment
+            WHERE elevated_assignment.user_id = account.id
+              AND elevated_assignment.is_active = true
+              AND elevated_assignment.role_key <> 'member'
+              AND elevated_assignment.valid_from <= now()
+              AND (elevated_assignment.valid_until IS NULL OR elevated_assignment.valid_until > now())
+          )
+        )
+      )
       AND organization.status = 'active'
       AND assignment.is_active = true
       AND assignment.valid_from <= now()
@@ -238,10 +262,10 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
   const contexts: IdentityContext[] = rows.map((row) => ({
     assignmentId: row.assignment_id,
     roleKey: row.role_key,
-    role: ROLE_LABEL[row.role_key] ?? "Pengguna",
+    role: row.role_key === "member" && !row.active_membership_id ? "Peserta Komunitas" : ROLE_LABEL[row.role_key] ?? "Pengguna",
     scope: describeScope(row),
     field: row.field_key ?? undefined,
-    home: homeFor(row.role_key, row.field_key),
+    home: row.role_key === "member" && !row.active_membership_id ? "/app/anggota/komunitas" : homeFor(row.role_key, row.field_key),
   }));
 
   // Context switcher (Blueprint 13.2): one account, many role bindings; the
@@ -250,14 +274,15 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
   // unknown or expired value falls back to the highest-precedence binding.
   const row = rows.find((candidate) => candidate.assignment_id === requestedContext) ?? rows[0];
 
-  const roleLabel = ROLE_LABEL[row.role_key] ?? "Pengguna";
+  const isCommunityOnly = row.role_key === "member" && !row.active_membership_id;
+  const roleLabel = isCommunityOnly ? "Peserta Komunitas" : ROLE_LABEL[row.role_key] ?? "Pengguna";
   const scope = describeScope(row);
 
   // Delegasi persetujuan tercatat (Blueprint 7.4): kekuasaan yang
   // didelegasikan menyatu ke izin konteks aktif, selama rentang waktunya
   // berlaku. Guard "pengaju ≠ penyetuju" tetap berjalan di SQL tiap aksi.
-  const permissions = permissionsFor(row.role_key, row.field_key);
-  const delegated = (row.delegated_powers ?? []).filter((power) => !permissions.includes(power));
+  const permissions = isCommunityOnly ? ["member:community"] : permissionsFor(row.role_key, row.field_key);
+  const delegated = isCommunityOnly ? [] : (row.delegated_powers ?? []).filter((power) => !permissions.includes(power));
   permissions.push(...delegated);
 
   return {
@@ -268,7 +293,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
     role: roleLabel,
     roleKey: row.role_key,
     scope,
-    home: homeFor(row.role_key, row.field_key),
+    home: isCommunityOnly ? "/app/anggota/komunitas" : homeFor(row.role_key, row.field_key),
     field: row.field_key ?? undefined,
     permissions,
     note: `Hak akses ${roleLabel.toLowerCase()} pada lingkup ${scope.toLowerCase()}.` +
