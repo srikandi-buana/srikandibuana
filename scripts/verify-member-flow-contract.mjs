@@ -107,6 +107,10 @@ if (onboardingForms.includes('name="email"') || onboardingForms.includes('type="
 else ok('panel undangan portal tanpa kolom email input');
 if (!onboardingForms.includes('Kirim email aktivasi') || !onboardingForms.includes('Kirim ulang tautan verifikasi')) fail('panel undangan wajib memuat tombol kirim undangan + kirim ulang verifikasi');
 else ok('panel undangan: tombol kirim undangan + kirim ulang verifikasi');
+if (!onboardingForms.includes('name="delivery" value="manual"') || !onboardingForms.includes('name="manual_email_verified" value="yes" required')) fail('jalur manual wajib tersedia dengan attestation petugas eksplisit');
+else ok('jalur manual tersedia dengan checkbox attestation wajib');
+if (!onboardingForms.includes('manualState.ok && manualState.path') || !onboardingForms.includes('Salin tautan aktivasi')) fail('tautan manual hanya boleh tampil setelah berhasil dibuat dan harus dapat disalin');
+else ok('tautan aktivasi manual hanya ditampilkan setelah berhasil dibuat');
 const aksesPage = read('src/app/app/(area)/sekretariat/anggota/akses/page.tsx');
 if (!aksesPage.includes('Email belum tercatat') || !aksesPage.includes('/gabung')) fail('halaman akses wajib memuat status email tidak tercatat + arahan /gabung');
 else ok('halaman akses: status email tidak tercatat + arahan /gabung');
