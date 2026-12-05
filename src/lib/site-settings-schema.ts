@@ -98,7 +98,7 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: PublicSiteSettings = {
     variant: "cinematic", imageUrl: "/images/hero-pemanen.jpg", imageAssetId: "", imageAlt: "Aktivitas pertanian dan kebersamaan anggota Srikandi Buana", imagePositionX: 62, imagePositionY: 42,
     eyebrow: "Kelompok Wanita Tani", title: ORG.shortName, subtitle: "Bersama, Berkarya, Berdaya",
     description: "Tempat kami berkarya bersama: mengelola organisasi, memperkuat pertanian, dan membantu setiap anggota tumbuh lebih mandiri.",
-    primaryLabel: "Daftar", primaryHref: "/gabung", secondaryLabel: "Lihat profil", secondaryHref: "/profil",
+    primaryLabel: "Gabung komunitas", primaryHref: "/gabung", secondaryLabel: "Lihat profil", secondaryHref: "/profil",
   },
   contact: { email: "", phone: "", whatsapp: "", address: "", officeHours: "" },
   announcement: { enabled: false, text: "" },
@@ -134,7 +134,7 @@ export const SITE_HOME_LABELS: Record<SiteHomeSectionKey, { label: string; descr
   activities: { label: "Agenda publik", description: "Kegiatan yang ditandai terbuka untuk publik." },
   products: { label: "Sorotan produk", description: "Bagian produk beranda; memerlukan fitur Produk publik aktif." },
   transparency: { label: "Transparansi", description: "Penjelasan klasifikasi informasi dan dokumen publik." },
-  join: { label: "Ajakan bergabung", description: "Bagian formulir minat bergabung." },
+  join: { label: "Ajakan komunitas", description: "Ajakan publik untuk membuat akun dan berpartisipasi dalam komunitas; terpisah dari permohonan keanggotaan resmi." },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
