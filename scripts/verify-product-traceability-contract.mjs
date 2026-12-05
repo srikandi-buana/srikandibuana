@@ -3,7 +3,7 @@
  * asal usaha, label mitra, QR kemasan, dan kualifikasi jujur.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const root = new URL("..", import.meta.url).pathname;
 const migration = readFileSync(`${root}db/migrations/0060_product_story_traceability.sql`, "utf8");
@@ -109,8 +109,11 @@ assert.match(listing, /business_product_images/);
 const gallery = readFileSync(`${root}src/components/product-gallery.tsx`, "utf8");
 assert.match(gallery, /"use client"/);
 assert.match(gallery, /useState/);
-const seedImages = readFileSync(`${root}db/seeds/0002_sample_product_images.sql`, "utf8");
-assert.match(seedImages, /keripik-pisang-manis-gintung-kemasan\.jpg/);
-assert.match(seedImages, /DATA CONTOH/);
+// Foto mockup contoh sudah dibersihkan dari repo beserta seed galerinya;
+// hanya ilustrasi label yang tetap (dipakai lembar label cetak).
+assert.equal(existsSync(`${root}db/seeds/0002_sample_product_images.sql`), false, "seed foto contoh sudah dihapus");
+const produkImages = readdirSync(`${root}public/images/produk/`);
+assert.equal(produkImages.includes("keripik-pisang-manis-gintung-kemasan.jpg"), false, "foto produk contoh sudah dibersihkan");
+assert.ok(produkImages.includes("contoh-label-kemasan.jpg"), "ilustrasi label tetap tersedia");
 
-console.log("Verifikasi kontrak ketertelusuran produk: 62 pemeriksaan lulus");
+console.log("Verifikasi kontrak ketertelusuran produk: 63 pemeriksaan lulus");
