@@ -24,6 +24,10 @@ const governanceSource = read("src/lib/governance.ts");
 const appAccessSource = read("src/lib/app-access.ts");
 const serviceActionsSource = read("src/lib/service-actions.ts");
 const studioLayoutSource = read("src/app/studio/layout.tsx");
+const partnershipActions = read("src/app/actions/partnership-inquiries.ts");
+const partnershipWorkspace = read("src/app/app/(area)/kemitraan/page.tsx");
+const financeJournalUi = read("src/components/finance-journal-section.tsx");
+const financeBudgetUi = read("src/app/app/(area)/keuangan/anggaran/page.tsx");
 
 const block = (source, from, to) => {
   const start = source.indexOf(from);
@@ -40,7 +44,10 @@ const permissionsFor = block(sessionSource, "function permissionsFor", "function
 const platformAdmin = stripComments(block(permissionsFor, 'case "platform_admin":', 'case "organization_admin":'));
 const organizationAdmin = stripComments(block(permissionsFor, 'case "organization_admin":', 'case "chair":'));
 const chair = stripComments(block(permissionsFor, 'case "chair":', 'case "secretary":'));
+const secretary = stripComments(block(permissionsFor, 'case "secretary":', 'case "treasurer":'));
 const treasurer = stripComments(block(permissionsFor, 'case "treasurer":', 'case "field_coordinator":'));
+const fieldCoordinator = stripComments(block(permissionsFor, 'case "field_coordinator":', 'case "field_staff":'));
+const fieldStaff = stripComments(block(permissionsFor, 'case "field_staff":', 'case "cashier":'));
 
 // ── G1: the "*" superuser wildcard belongs to super_admin alone ──
 // Amandemen sadar (peran super user pendiri, Msg-25): wildcard "*" hanya
@@ -89,7 +96,18 @@ assert.doesNotMatch(
   "G1: treasurer is the maker — approve keys belong to the chair (P3).",
 );
 assert.match(treasurer, /finance:journal:write/, "G1: treasurer keeps journal writes.");
-assert.match(treasurer, /finance:journal:post/, "G1: treasurer keeps posting.");
+assert.match(treasurer, /finance:journal:post/, "G1: treasurer is the authorized journal poster.");
+assert.match(treasurer, /finance:budget:write/, "G1: treasurer prepares and submits budgets.");
+assert.doesNotMatch(chair, /finance:journal:write|finance:journal:post|finance:budget:write/, "G1: chair reviews but does not create or post journals or write budgets.");
+assert.match(chair, /finance:budget:approve/, "G1: chair approves budgets.");
+assert.doesNotMatch(secretary, /finance:journal:write|finance:journal:post|finance:journal:approve|finance:budget:write|finance:budget:approve/, "G1: secretary may read finance status but cannot create, approve, or post accounting records.");
+assert.match(secretary, /secretariat:\*/, "G1: secretary manages the Secretariat operational workspace.");
+assert.match(fieldCoordinator, /field:\$\{fieldKey\}:\*/, "G1: a field coordinator receives write authority only for its bound field.");
+assert.match(fieldCoordinator, /finance:request/, "G1: a field coordinator may request finance support but does not directly post.");
+assert.doesNotMatch(fieldCoordinator, /finance:journal:write|finance:journal:post|finance:journal:approve|finance:budget:approve|organization:team:approve/, "G1: field coordinators cannot create, approve, or post organization-wide finance records or approve team appointments.");
+assert.match(fieldStaff, /field:\$\{fieldKey\}:read/, "G1: field staff retain read access to their assigned field.");
+assert.match(fieldStaff, /field:\$\{fieldKey\}:activity:write/, "G1: field staff may record assigned-field activity.");
+assert.doesNotMatch(fieldStaff, /field:\$\{fieldKey\}:\*|team:write|business:write|finance:request|finance:journal:post/, "G1: field staff do not inherit coordinator, team-management, partnership-conversion, or journal-posting powers.");
 
 // ── Super user (pendiri): membuka semua fitur tanpa menjadi jalur SK ──
 const assignmentKeys = block(governanceSource, "ASSIGNMENT_ROLE_KEYS = [", "] as const");
@@ -151,6 +169,56 @@ assert.match(
   /created_by <> \$\{identity\.userId\}/,
   "G3: journal review must keep its maker-checker guard.",
 );
+
+// ── Cross-role operational chain: finance, Secretariat and assigned fields ──
+const reviewJournalAction = block(financeSource, "export async function reviewFinanceJournal", "export async function postFinanceJournal");
+const postJournalAction = block(financeSource, "export async function postFinanceJournal", "export async function reopenRejectedFinanceJournal");
+const reviewBudgetAction = block(financeSource, "export async function reviewFinanceBudget", "export async function reopenRejectedFinanceBudget");
+assert.match(reviewJournalAction, /finance:journal:approve/, "Finance reviewer action requires journal approval permission.");
+assert.match(reviewJournalAction, /journal\.created_by <> \$\{identity\.userId\}/, "Journal reviewer must not be its creator.");
+assert.match(reviewJournalAction, /journal\.organization_id = \$\{identity\.organizationId\}/, "Journal review is organization-scoped.");
+assert.match(postJournalAction, /finance:journal:post/, "Posting requires posting authority, not approval authority.");
+assert.match(postJournalAction, /journal\.status = 'approved'/, "Only an approved journal can be posted.");
+assert.match(postJournalAction, /journal\.organization_id = \$\{identity\.organizationId\}/, "Posting is organization-scoped.");
+assert.match(reviewBudgetAction, /finance:budget:approve/, "Budget review requires budget approval permission.");
+assert.match(reviewBudgetAction, /budget\.created_by <> \$\{identity\.userId\}/, "Budget reviewer must not be its creator.");
+assert.match(reviewBudgetAction, /budget\.organization_id = \$\{identity\.organizationId\}/, "Budget review is organization-scoped.");
+assert.match(financeJournalUi, /journal\.status === "submitted" && canReview && journal\.created_by !== identity\.userId/, "Journal approval controls are hidden from the creator.");
+assert.match(financeJournalUi, /journal\.status === "approved" && canPost/, "Journal posting controls require posting permission.");
+assert.match(financeBudgetUi, /budget\.status === "submitted" && canApprove && budget\.created_by !== identity\.userId/, "Budget approval controls are hidden from the creator.");
+
+assert.ok(
+  appAccessSource.includes('path === "/app/kemitraan"') &&
+  appAccessSource.includes('"secretariat:read"') &&
+  appAccessSource.includes("field:"),
+  "The partnership workspace has an explicit entry rule for Secretariat and field readers.",
+);
+assert.match(partnershipWorkspace, /const visibleUnits = \["organisasi", "pertanian", "pelatihan", "usaha"\]\.filter/, "Field views are derived from active identity field permissions.");
+assert.match(partnershipWorkspace, /assigned_unit = ANY\(\$\{allowedUnits\}::text\[\]\)/, "Partnership summary and records are restricted to assigned units for field roles.");
+assert.ok(
+  partnershipWorkspace.includes("canEditRow = canManageSecretariat || can(identity,") &&
+  partnershipWorkspace.includes("canUpdateAssignedUnit ? ("),
+  "Only Secretariat managers or the assigned field coordinator receive edit/routing controls.",
+);
+const updatePartnership = block(partnershipActions, "export async function updatePartnershipInquiry", "export async function convertPartnershipInquiryToProspect");
+assert.match(updatePartnership, /secretariat:letters:write/, "Partnership routing requires Secretariat management authority.");
+assert.match(updatePartnership, /editableUnits\.includes\(current\.assigned_unit\)/, "A field coordinator may only update an inquiry assigned to its field.");
+assert.match(updatePartnership, /nextAssignedUnit !== current\.assigned_unit/, "A field coordinator cannot reroute an inquiry to another unit.");
+assert.match(updatePartnership, /organization_id = \$\{identity\.organizationId\}/, "Partnership updates are organization-scoped.");
+assert.match(updatePartnership, /nextStatus === "qualified" && !current\.email_verified_at/, "Qualification is blocked until email verification.");
+assert.match(updatePartnership, /dueDiligenceBasis\.length < 12/, "Qualification requires a documented due-diligence basis.");
+const convertPartnership = block(partnershipActions, "export async function convertPartnershipInquiryToProspect", "const STATUS_TRANSITIONS");
+assert.match(convertPartnership, /requireIdentity\("field:usaha:business:write"\)/, "Only the Usaha business permission converts inquiries to CRM prospects.");
+assert.match(convertPartnership, /assigned_unit = 'usaha'/, "Only Usaha-assigned inquiries may be converted.");
+assert.match(convertPartnership, /email_verified_at IS NOT NULL/, "Prospect conversion requires verified email.");
+assert.match(convertPartnership, /due_diligence_verified_at IS NOT NULL/, "Prospect conversion requires due diligence.");
+assert.match(convertPartnership, /field_app\.is_enabled = true/, "Prospect conversion requires the Usaha app to be enabled.");
+assert.match(convertPartnership, /'prospect'/, "Conversion creates a prospect, never an active partner.");
+
+const approveTeamAction = block(fieldTeam, "export async function approveFieldTeamAssignment", "export async function endFieldTeamAssignment");
+assert.match(approveTeamAction, /organization:team:approve/, "Only organization decision authority approves field team appointments.");
+assert.match(approveTeamAction, /assignment\.created_by IS DISTINCT FROM \$\{identity\.userId\}/, "Field team appointments cannot be approved by their proposer.");
+assert.match(approveTeamAction, /assignment\.organization_id = \$\{identity\.organizationId\}/, "Field team approval is organization-scoped.");
 
 // ── Structural registry edits stay with leadership (Matriks 2.4) ──
 assert.doesNotMatch(
