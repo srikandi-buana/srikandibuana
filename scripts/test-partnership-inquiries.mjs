@@ -230,9 +230,10 @@ try {
     "UPDATE v9.partnership_inquiries SET status='qualified' WHERE id=$1",
     [unverifiedId],
   );
-  const blockedConversion = await db.query(conversionQuery.text, [
-    unverifiedId, organization.id, actorId,
-  ]);
+  const unverifiedConversionParams = [...conversionQuery.params];
+  unverifiedConversionParams[0] = unverifiedId;
+  unverifiedConversionParams[6] = unverifiedId;
+  const blockedConversion = await db.query(conversionQuery.text, unverifiedConversionParams);
   assert.equal(blockedConversion.rows.length, 0, "Due diligence timestamp is mandatory for CRM promotion");
   assert.equal((await db.query("SELECT count(*)::int AS count FROM v9.business_partners")).rows[0].count, 1);
 
