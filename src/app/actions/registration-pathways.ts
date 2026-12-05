@@ -1,11 +1,16 @@
 "use server";
 
+import { createHash, randomBytes } from "node:crypto";
 import { getV9Sql } from "@/lib/db";
+import { sendCommunityRegistrationEmail } from "@/lib/community-registration-email";
 
 /**
- * Jalur pendaftaran komunitas & mitra — sengaja terpisah dari keanggotaan resmi.
- * Pencatatan di sini TIDAK menjadikan pendaftar anggota organisasi dan tidak
- * melalui proses pengesahan; keanggotaan resmi memakai alur membership_interests.
+ * Pendaftaran berjenjang — langkah 1 (daftar komunitas + S&K + verifikasi email
+ * otomatis) dan langkah lanjutan (mitra). Pemisahan jalur komunitas/keanggotaan/
+ * mitra HANYA untuk sistem (pencatatan administrasi terpisah). Pendaftar mengalir:
+ * daftar → verifikasi email → otomatis masuk komunitas → dapat memilih mengajukan
+ * Keanggotaan Resmi (alur membership_interests, formal) atau mendaftar Mitra.
+ * Pencatatan komunitas TIDAK menjadikan pendaftar anggota organisasi.
  */
 
 export interface PathwayState {
@@ -13,9 +18,10 @@ export interface PathwayState {
   message: string;
   name?: string;
   ref?: string;
+  email?: string;
 }
 
-const CONSENT_VERSION = "v9.1-registration-pathways-2026-12-05";
+const CONSENT_VERSION = "v1-syarat-ketentuan-2026-12-06";
 
 const ALLOWED_PARTICIPATION = new Set([
   "kegiatan",
@@ -57,7 +63,7 @@ export async function submitCommunityInterest(
   const telepon = String(formData.get("telepon") ?? "").trim();
   const minat = String(formData.get("minat") ?? "").trim();
   const catatan = String(formData.get("catatan") ?? "").trim();
-  const setuju = formData.get("setuju") === "on" || formData.get("setuju") === "true";
+  const setuju = formData.get("setuju_syarat") === "on" || formData.get("setuju_syarat") === "true";
   const website = String(formData.get("website") ?? "").trim();
   const rateName = nama.toLowerCase();
   const ratePhone = phoneRateKey(telepon || email);
@@ -81,8 +87,13 @@ export async function submitCommunityInterest(
     return { ok: false, message: "Catatan maksimal 1.000 karakter." };
   }
   if (!setuju) {
-    return { ok: false, message: "Persetujuan pemrosesan data wajib dicentang." };
+    return { ok: false, message: "Persetujuan Syarat & Ketentuan wajib dicentang." };
   }
+
+  // Tautan verifikasi email: sekali pakai, 48 jam; hash disimpan — token mentah
+  // hanya dikirim ke email pendaftar dan tidak pernah dicatat.
+  const verificationToken = randomBytes(32).toString("hex");
+  const verificationHash = createHash("sha256").update(verificationToken).digest("hex");
 
   try {
     const sql = getV9Sql();
@@ -112,10 +123,10 @@ export async function submitCommunityInterest(
       submitted AS (
         INSERT INTO v9.community_interests (
           organization_id, full_name, email, phone, participation_area, message,
-          consent_version, consented_at
+          consent_version, consented_at, email_token_hash, email_token_expires_at
         )
         SELECT organization.id, ${nama}, ${email}, ${telepon || null}, ${minat}, ${catatan || null},
-          ${CONSENT_VERSION}, now()
+          ${CONSENT_VERSION}, now(), ${verificationHash}, now() + interval '48 hours'
         FROM organization
         CROSS JOIN lock_key
         WHERE NOT (SELECT rate_limited FROM recent_submission)
@@ -145,11 +156,22 @@ export async function submitCommunityInterest(
     if (!submission?.reference_no) {
       return { ok: false, message: "Pencatatan belum tersimpan. Silakan coba lagi." };
     }
+    // Kirim tautan verifikasi email (otomatis). Kegagalan SMTP TIDAK menghapus
+    // pencatatan — pesan disesuaikan jujur; petugas dapat memverifikasi manual.
+    let emailSent = false;
+    try {
+      emailSent = await sendCommunityRegistrationEmail(email, verificationToken);
+    } catch {
+      emailSent = false;
+    }
     return {
       ok: true,
       name: nama,
       ref: submission.reference_no,
-      message: `Minat partisipasi Anda tercatat (ref ${submission.reference_no}). Pencatatan ini bukan keanggotaan organisasi — untuk menjadi anggota resmi, gunakan jalur Keanggotaan Resmi.`,
+      email,
+      message: emailSent
+        ? `Pendaftaran Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — berlaku 48 jam, sekali pakai. Setelah diverifikasi, Anda otomatis tercatat di komunitas. Pencatatan komunitas bukan keanggotaan resmi.`
+        : `Pendaftaran Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim saat ini. Tunggu beberapa saat lalu daftar kembali, atau hubungi Sekretariat untuk verifikasi manual. Pencatatan komunitas bukan keanggotaan resmi.`,
     };
   } catch (error) {
     console.error("[community-interest] Persistence failed:", error);
@@ -171,7 +193,7 @@ export async function submitStakeholderInterest(
   const wilayah = String(formData.get("wilayah") ?? "").trim();
   const kewenangan = String(formData.get("kewenangan") ?? "").trim();
   const komitmen = String(formData.get("komitmen") ?? "").trim();
-  const setuju = formData.get("setuju") === "on" || formData.get("setuju") === "true";
+  const setuju = formData.get("setuju_syarat") === "on" || formData.get("setuju_syarat") === "true";
   const website = String(formData.get("website") ?? "").trim();
   const rateName = lembaga.toLowerCase();
   const ratePhone = phoneRateKey(telepon || email);
@@ -207,7 +229,7 @@ export async function submitStakeholderInterest(
     return { ok: false, message: "Catatan kewenangan/komitmen maksimal 1.000 karakter." };
   }
   if (!setuju) {
-    return { ok: false, message: "Persetujuan pemrosesan data wajib dicentang." };
+    return { ok: false, message: "Persetujuan Syarat & Ketentuan wajib dicentang." };
   }
 
   try {

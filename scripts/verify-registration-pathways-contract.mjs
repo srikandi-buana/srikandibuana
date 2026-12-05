@@ -1,108 +1,109 @@
-// Kontrak jalur pendaftaran terpisah: satu mekanisme tidak dipaksakan untuk semua pihak.
-// Jalur 1 Keanggotaan Resmi (formal), Jalur 2 Komunitas & Partisipasi (ringan),
-// Jalur 3 Mitra & Pemangku Kepentingan (kelembagaan, dicatat terpisah).
-// UI: SATU Popup Pendaftaran — formulir tidak bertebaran di halaman terpisah.
-import assert from "node:assert/strict";
+#!/usr/bin/env node
+// Verifikasi kontrak jalur pendaftaran (MSG-67/69): mekanisme terpisah + formulir
+// berjenjang (daftar + S&K → verifikasi email otomatis → masuk komunitas →
+// Keanggotaan Resmi / Mitra). Informasi pemisahan jalur hanya untuk sistem.
 import { readFileSync, existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+import assert from "node:assert/strict";
 
-const root = new URL("..", import.meta.url).pathname;
-const read = (p) => readFileSync(`${root}${p}`, "utf8");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (p) => readFileSync(path.join(root, p), "utf8");
 
-const migration = read("db/migrations/0063_registration_pathways.sql");
+// 1. Migrasi: ledger + kolom token verifikasi komunitas (berjenjang).
+const migration = read("db/migrations/0064_community_staged_verification.sql");
+assert.ok(existsSync(path.join(root, "db/migrations/0064_community_staged_verification.sql")));
+assert.match(migration, /0064_community_staged_verification\.sql/, "ledger wajib mencatat 0064");
+assert.match(migration, /email_token_hash/, "kolom token verifikasi wajib ada");
+assert.match(migration, /email_token_expires_at/, "kedaluwarsa token wajib ada");
+assert.match(migration, /email_verified_at/, "penanda verifikasi wajib ada");
+
+// 2. Aksi komunitas: token sekali pakai 48 jam + S&K wajib + verifikasi otomatis.
 const actions = read("src/app/actions/registration-pathways.ts");
-const forms = read("src/components/registration-pathway-forms.tsx");
-const hub = read("src/app/(public)/pendaftaran/page.tsx");
+assert.match(actions, /randomBytes/, "token verifikasi wajib acak");
+assert.match(actions, /createHash\("sha256"\)/, "hash token wajib SHA-256");
+assert.match(actions, /interval '48 hours'/, "token wajib 48 jam");
+assert.match(actions, /sendCommunityRegistrationEmail/, "email verifikasi komunitas wajib dikirim otomatis");
+assert.match(actions, /setuju_syarat/, "S&K wajib lewat field setuju_syarat");
+assert.match(actions, /Syarat & Ketentuan wajib dicentang/, "tolak tanpa S&K");
+assert.match(actions, /otomatis tercatat di komunitas/, "pesan wajib menjanjikan masuk komunitas otomatis");
+assert.match(actions, /Pencatatan komunitas bukan keanggotaan resmi/, "kejujuran status komunitas wajib ada");
+assert.match(actions, /HANYA untuk sistem/i, "informasi jalur hanya untuk sistem");
+assert.match(actions, /submitStakeholderInterest/, "mekanisme mitra tetap terpisah");
+assert.match(actions, /ALLOWED_INSTITUTION_TYPES/, "enum lembaga 7 nilai dijaga");
+assert.match(actions, /ALLOWED_WORKING_AREAS/, "wilayah kerja dijaga");
+
+// 3. Email verifikasi komunitas: 48 jam, sekali pakai, jujur.
+const communityEmail = read("src/lib/community-registration-email.ts");
+assert.match(communityEmail, /48 jam/, "email wajib menyebut 48 jam");
+assert.match(communityEmail, /sekali pakai/, "email wajib menyebut sekali pakai");
+assert.match(communityEmail, /\/verifikasi-email\//, "tautan verifikasi konsisten");
+assert.match(communityEmail, /BUKAN keanggotaan resmi/, "email wajib jujur soal status");
+const memberEmail = read("src/lib/member-registration-email.ts");
+assert.match(memberEmail, /48 jam/, "email keanggotaan wajib menyebut 48 jam");
+assert.match(memberEmail, /sekali pakai/, "email keanggotaan wajib menyebut sekali pakai");
+
+// 4. Halaman verifikasi: token dikonsumsi sekali pakai + panel jujur per tahap.
+const verifyPage = read("src/app/verifikasi-email/[token]/page.tsx");
+assert.match(verifyPage, /email_token_hash = NULL/, "token wajib dikonsumsi sekali pakai");
+assert.match(verifyPage, /community_interests/, "verifikasi komunitas wajib ditangani");
+assert.match(verifyPage, /otomatis tercatat di komunitas/, "panel komunitas wajib menjelaskan hasil otomatis");
+assert.match(verifyPage, /tidak menjadikan Anda anggota aktif/, "panel keanggotaan wajib jujur");
+assert.match(verifyPage, /\/pendaftaran\?langkah=keanggotaan/, "langkah lanjutan Keanggotaan wajib tersedia");
+assert.match(verifyPage, /\/pendaftaran\?langkah=mitra/, "langkah lanjutan Mitra wajib tersedia");
+
+// 5. Popup: SATU modal berisi formulir berjenjang; tanpa label jalur untuk publik.
 const popup = read("src/components/registration-popup.tsx");
-const joinForm = read("src/components/join-form.tsx");
-const admin = read("src/app/app/(area)/sekretariat/pendaftaran/page.tsx");
+assert.ok(existsSync(path.join(root, "src/components/registration-popup.tsx")));
+assert.match(popup, /PendaftaranPanel/, "PendaftaranPanel wajib ada");
+assert.match(popup, /CommunityInterestForm/, "langkah 1 daftar komunitas wajib ada");
+assert.match(popup, /JoinForm/, "langkah lanjutan Keanggotaan (JoinForm) wajib ada");
+assert.match(popup, /StakeholderInterestForm/, "langkah lanjutan Mitra wajib ada");
+assert.match(popup, /initialStep/, "pintu masuk per langkah wajib didukung");
+assert.match(popup, /Syarat & Ketentuan/, "popup wajib menuntun ke S&K");
+assert.doesNotMatch(popup, /JALUR 1/, "label jalur tidak boleh dipajang ke publik");
+
+// 6. Komponen formulir berjenjang: S&K wajib + email + tombol langkah lanjutan.
+const component = read("src/components/registration-pathway-forms.tsx");
+assert.match(component, /setuju_syarat/, "checkbox S&K wajib ada");
+assert.match(component, /name="email"/, "field email wajib dipertahankan");
+assert.match(component, /Syarat &amp; Ketentuan/, "tautan S&K wajib ada di persetujuan");
+assert.match(component, /onNext/, "langkah lanjutan wajib ditawarkan setelah daftar");
+assert.match(component, /StakeholderInterestForm/, "komponen mitra wajib ada");
+
+// 7. Halaman hub: narasi berjenjang + info jalur untuk sistem + S&K.
+const hub = read("src/app/(public)/pendaftaran/page.tsx");
+assert.match(hub, /berjenjang/, "halaman wajib menjelaskan alur berjenjang");
+assert.match(hub, /hanya untuk keperluan sistem/i, "informasi jalur hanya untuk sistem");
+assert.match(hub, /\/syarat/, "tautan S&K wajib ada di halaman pendaftaran");
+assert.match(hub, /PendaftaranPanel/, "hub wajib memuat PendaftaranPanel");
+
+// 8. Halaman S&K + redirect lama + sub-halaman tetap dirampingkan.
+assert.ok(existsSync(path.join(root, "src/app/(public)/syarat/page.tsx")), "halaman /syarat wajib ada");
+const syarat = read("src/app/(public)/syarat/page.tsx");
+assert.match(syarat, /Syarat &amp; Ketentuan/, "judul S&K wajib ada");
+assert.match(syarat, /48 jam/, "ketentuan verifikasi wajib disebut");
+const config = read("next.config.ts");
+assert.match(config, /\/pendaftaran\/keanggotaan", destination: "\/pendaftaran\?langkah=keanggotaan", permanent: true/, "redirect permanen menuju langkah keanggotaan");
+assert.match(config, /\/pendaftaran\/komunitas", destination: "\/pendaftaran\?langkah=daftar", permanent: true/, "redirect permanen menuju langkah daftar");
+assert.match(config, /\/pendaftaran\/mitra", destination: "\/pendaftaran\?langkah=mitra", permanent: true/, "redirect permanen menuju langkah mitra");
+assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/keanggotaan")), "sub-halaman tetap dirampingkan");
+assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/komunitas")), "sub-halaman tetap dirampingkan");
+assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/mitra")), "sub-halaman tetap dirampingkan");
+
+// 9. Halaman /gabung: daftar akun (sesi paralel) + jujur soal status + tautan berjenjang.
 const gabung = read("src/app/gabung/page.tsx");
-const navigation = read("src/config/navigation.ts");
-const nextConfig = read("next.config.ts");
+assert.match(gabung, /RegisterForm/, "halaman akun /gabung wajib dipertahankan");
+assert.match(gabung, /Membuat akun belum menjadikan Anda anggota organisasi/, "kejujuran status wajib dipertahankan");
+assert.match(gabung, /href="\/pendaftaran"/, "tautan ke pendaftaran berjenjang wajib ada");
+assert.match(gabung, /berjenjang/, "arahan pendaftaran wajib berjenjang");
+assert.doesNotMatch(gabung, /tiga jalur/, "informasi jalur tidak boleh dipajang ke publik");
 
-// Migrasi: dua tabel terpisah + sequence nomor + GRANT + ledger migrasi.
-assert.match(migration, /CREATE TABLE IF NOT EXISTS v9\.community_interests/);
-assert.match(migration, /CREATE TABLE IF NOT EXISTS v9\.stakeholder_interests/);
-assert.match(migration, /community_interest_reference_seq/);
-assert.match(migration, /stakeholder_interest_reference_seq/);
-assert.match(migration, /GRANT SELECT, INSERT, UPDATE ON v9\.community_interests TO v9_app/);
-assert.match(migration, /GRANT SELECT, INSERT, UPDATE ON v9\.stakeholder_interests TO v9_app/);
-assert.match(migration, /INSERT INTO v9\.schema_migrations/);
-assert.match(migration, /0063_registration_pathways\.sql/);
-assert.match(migration, /institution_type IN \('ngo', 'yayasan-internasional', 'perusahaan', 'kementerian', 'pemerintah-daerah', 'lembaga', 'pendukung'\)/);
-assert.match(migration, /working_area IN \('nasional', 'daerah', 'internasional'\)/);
+// 10. Papan sekretariat: status verifikasi email peserta komunitas tampil.
+const board = read("src/app/app/(area)/sekretariat/pendaftaran/page.tsx");
+assert.match(board, /email_verified/, "papan wajib menampilkan status verifikasi email");
+assert.match(board, /Menunggu verifikasi email/, "penanda belum verifikasi wajib ada");
+assert.match(board, /Keanggotaan Resmi/, "papan wajib menampilkan kolom keanggotaan");
+assert.match(board, /Mitra & Pemangku Kepentingan/, "papan wajib menampilkan kolom mitra");
 
-// Prinsip: satu mekanisme tidak dipaksakan; konteks ekosistem dipublikasikan.
-assert.match(hub, /ekosistem\s+operasional/);
-assert.match(hub, /wadah\s+partisipasi masyarakat/);
-assert.match(hub, /nasional maupun\s+internasional/);
-assert.match(hub, /tidak dipaksakan/);
-assert.match(hub, /satu popup pendaftaran/i);
-
-// UI wajib: SATU Popup Pendaftaran (Modal terkontrol), bukan formulir bertebaran.
-assert.match(popup, /import \{ Modal \} from "@\/components\/act"/);
-assert.match(popup, /title="Pendaftaran"/);
-assert.match(popup, /JoinForm/);
-assert.match(popup, /CommunityInterestForm/);
-assert.match(popup, /StakeholderInterestForm/);
-assert.match(popup, /"keanggotaan"/);
-assert.match(popup, /"komunitas"/);
-assert.match(popup, /"mitra"/);
-assert.match(hub, /PendaftaranPanel/);
-// Tepat satu dialog Modal di popup; form hanya dirender di dalamnya.
-assert.equal((popup.match(/<Modal/g) ?? []).length, 1);
-
-// Halaman form terpisah harus SUDAH TIDAK ADA; rute lama dialihkan ke /pendaftaran.
-assert.equal(existsSync(`${root}src/app/(public)/pendaftaran/keanggotaan`), false);
-assert.equal(existsSync(`${root}src/app/(public)/pendaftaran/komunitas`), false);
-assert.equal(existsSync(`${root}src/app/(public)/pendaftaran/mitra`), false);
-assert.match(nextConfig, /source: "\/pendaftaran\/keanggotaan", destination: "\/pendaftaran"/);
-assert.match(nextConfig, /source: "\/pendaftaran\/komunitas", destination: "\/pendaftaran"/);
-assert.match(nextConfig, /source: "\/pendaftaran\/mitra", destination: "\/pendaftaran"/);
-
-// Isi per jalur tetap (dipilih di dalam popup).
-assert.match(popup, /verifikasi identitas/i);
-assert.match(popup, /pengesahan/);
-assert.match(popup, /tidak otomatis menjadi anggota resmi/i);
-assert.match(popup, /yayasan internasional/i);
-assert.match(popup, /kementerian/i);
-assert.match(popup, /pemerintah daerah/i);
-assert.match(popup, /kewenangan/i);
-assert.match(popup, /komitmen/i);
-assert.match(popup, /terpisah/i);
-
-// Jalur 1 tetap memakai alur keanggotaan formal (JoinForm + verifikasi + persetujuan).
-// (Frasa "pengajuan minat bergabung"/"bukan membuat anggota aktif" dijaga di
-// src/app/app/(launcher)/cepat/buat-panel.tsx oleh verify-member-flow-contract.)
-assert.match(joinForm, /name="email"/);
-assert.match(joinForm, /minat bergabung/i);
-assert.match(joinForm, /verifikasi email/i);
-
-// Formulir + aksi: honeypot, persetujuan, validasi enum, audit terpisah.
-assert.match(forms, /name="website"/);
-assert.match(forms, /name="setuju"/);
-assert.match(forms, /participation_area|name="minat"/);
-assert.match(forms, /institution_type|name="jenis"/);
-assert.match(actions, /submitCommunityInterest/);
-assert.match(actions, /submitStakeholderInterest/);
-assert.match(actions, /ALLOWED_PARTICIPATION/);
-assert.match(actions, /ALLOWED_INSTITUTION_TYPES/);
-assert.match(actions, /community_interest\.submitted/);
-assert.match(actions, /stakeholder_interest\.submitted/);
-assert.match(actions, /bukan keanggotaan resmi|bukan keanggotaan organisasi/);
-
-// Pencatatan admin terpisah per jalur.
-assert.match(admin, /requireIdentity\("secretariat:read"\)/);
-assert.match(admin, /v9\.community_interests/);
-assert.match(admin, /v9\.stakeholder_interests/);
-assert.match(admin, /v9\.membership_interests/);
-assert.match(admin, /Keanggotaan Resmi/);
-assert.match(admin, /Komunitas & Partisipasi/);
-assert.match(admin, /Mitra & Pemangku Kepentingan/);
-
-// Navigasi & pintu masuk: jalur ditemukan publik, /gabung mengarahkan ke satu popup.
-assert.match(navigation, /"\/pendaftaran"/);
-assert.match(gabung, /\/pendaftaran/);
-assert.match(gabung, /Membuat akun belum menjadikan Anda anggota organisasi/);
-assert.doesNotMatch(gabung, /\/pendaftaran\/(keanggotaan|komunitas|mitra)/);
-
-console.log("Verifikasi kontrak jalur pendaftaran (satu popup): lulus");
+console.log("verify-registration-pathways-contract: OK — mekanisme terpisah + formulir berjenjang terjaga.");

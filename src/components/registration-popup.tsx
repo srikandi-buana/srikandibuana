@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronLeft, GraduationCap, Handshake, IdCard } from "lucide-react";
+import { ChevronLeft, GraduationCap, Handshake, MailCheck, UserPlus } from "lucide-react";
 import { Modal } from "@/components/act";
 import { JoinForm } from "@/components/join-form";
 import {
@@ -9,170 +9,122 @@ import {
   StakeholderInterestForm,
 } from "@/components/registration-pathway-forms";
 
-export type PathwayKey = "keanggotaan" | "komunitas" | "mitra";
+export type RegistrationStep = "daftar" | "keanggotaan" | "mitra";
 
-const PATHWAYS: Array<{
-  key: PathwayKey;
-  eyebrow: string;
-  title: string;
-  audience: string;
-  process: string;
-  cta: string;
-  icon: typeof IdCard;
-}> = [
-  {
-    key: "keanggotaan",
-    eyebrow: "JALUR 1",
-    title: "Keanggotaan Resmi",
-    audience: "Warga yang ingin menjadi anggota organisasi secara formal.",
-    process:
-      "Jalur formal — verifikasi identitas, persetujuan, dan status keanggotaan mengikuti proses pengesahan yang berlaku. Status keanggotaan hanya berlaku pada jalur ini.",
-    cta: "Ajukan keanggotaan resmi",
-    icon: IdCard,
-  },
-  {
-    key: "komunitas",
-    eyebrow: "JALUR 2",
-    title: "Komunitas & Partisipasi",
-    audience: "Masyarakat atau individu yang ingin ikut kegiatan, belajar, berkontribusi, atau terlibat komunitas.",
-    process:
-      "Sederhana, tanpa proses pengesahan. Peserta komunitas tidak otomatis menjadi anggota resmi — Anda dapat memulai dari sini tanpa harus langsung menjadi anggota.",
-    cta: "Ikut komunitas & kegiatan",
-    icon: GraduationCap,
-  },
-  {
-    key: "mitra",
-    eyebrow: "JALUR 3",
-    title: "Mitra & Pemangku Kepentingan",
-    audience:
-      "NGO, yayasan internasional, perusahaan, kementerian, pemerintah daerah, lembaga, maupun pihak pendukung.",
-    process:
-      "Jalur kelembagaan yang dicatat terpisah: bentuk keterlibatan, wilayah kerja, kewenangan, dan komitmen didokumentasikan untuk setiap mitra.",
-    cta: "Ajukan kemitraan lembaga",
-    icon: Handshake,
-  },
-];
+const STEP_TITLES: Record<RegistrationStep, string> = {
+  daftar: "Daftar komunitas",
+  keanggotaan: "Ajukan Keanggotaan Resmi",
+  mitra: "Mitra & Pemangku Kepentingan",
+};
 
-function PathwayChooser({ onPick }: { onPick: (key: PathwayKey) => void }) {
-  return (
-    <div>
-      <p className="text-[12px] leading-relaxed text-muted">
-        Satu mekanisme pendaftaran tidak dipaksakan kepada semua pihak. Pilih jalur yang sesuai
-        dengan peran Anda — semuanya dari formulir yang sama.
-      </p>
-      <div className="mt-3 space-y-2">
-        {PATHWAYS.map((pathway) => {
-          const Icon = pathway.icon;
-          return (
-            <button
-              key={pathway.key}
-              type="button"
-              onClick={() => onPick(pathway.key)}
-              className="flex w-full items-start gap-3 rounded-sb-sm border border-line bg-paper px-3.5 py-3 text-left transition hover:border-[var(--sb-success)] hover:bg-white"
-            >
-              <Icon size={18} className="mt-0.5 shrink-0 text-primary-700" />
-              <span className="min-w-0">
-                <span className="block text-[13px] font-semibold text-ink">{pathway.title}</span>
-                <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">{pathway.audience}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-function PathwayForm({ pathway, onBack }: { pathway: PathwayKey; onBack: () => void }) {
-  const meta = PATHWAYS.find((item) => item.key === pathway)!;
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={onBack}
-        className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700 hover:underline"
-      >
-        <ChevronLeft size={13} /> Ganti jalur
-      </button>
-      <p className="mt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted2">{meta.eyebrow}</p>
-      <h3 className="mt-1 font-display text-[17px] font-semibold text-ink">{meta.title}</h3>
-      <p className="mt-1 text-[11.5px] leading-relaxed text-muted">{meta.process}</p>
-      <div className="mt-4">
-        {pathway === "keanggotaan" ? <JoinForm /> : null}
-        {pathway === "komunitas" ? <CommunityInterestForm /> : null}
-        {pathway === "mitra" ? <StakeholderInterestForm /> : null}
-      </div>
-    </div>
-  );
-}
+const STEP_DESCRIPTIONS: Record<RegistrationStep, string> = {
+  daftar:
+    "Langkah 1 — isi data, setujui Syarat & Ketentuan, lalu verifikasi email (otomatis terkirim). Setelah diverifikasi Anda otomatis masuk komunitas.",
+  keanggotaan:
+    "Langkah lanjutan — pengajuan formal keanggotaan resmi. Verifikasi identitas, persetujuan, dan status keanggotaan mengikuti proses pengesahan yang berlaku.",
+  mitra:
+    "Langkah lanjutan — keterlibatan kelembagaan. Bentuk keterlibatan, wilayah kerja, kewenangan, dan komitmen dicatat terpisah untuk setiap mitra.",
+};
 
 /**
- * PendaftaranPanel — daftar ringkas tiga jalur + SATU Popup Pendaftaran.
- * Semua formulir hidup di dalam popup ini (jangan sebarkan formulir ke halaman
- * terpisah); tombol per jalur membuka popup yang sama dengan jalur terpilih.
+ * PendaftaranPanel — formulir berjenjang dalam SATU popup: daftar komunitas
+ * (+ S&K, verifikasi email otomatis) → setelah masuk komunitas memilih
+ * Keanggotaan Resmi atau Mitra & Pemangku Kepentingan. Pemisahan jalur di
+ * sistem hanya untuk keperluan administrasi.
  */
-export function PendaftaranPanel() {
+export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: RegistrationStep }) {
   const [open, setOpen] = useState(false);
-  const [pathway, setPathway] = useState<PathwayKey | null>(null);
+  const [step, setStep] = useState<RegistrationStep>(initialStep);
 
-  const openWith = (key: PathwayKey | null) => {
-    setPathway(key);
+  const openAt = (next: RegistrationStep) => {
+    setStep(next);
     setOpen(true);
   };
 
   return (
     <>
-      <div className="mt-6 rounded-2xl border border-line bg-white">
-        {PATHWAYS.map((pathwayItem) => {
-          const Icon = pathwayItem.icon;
-          return (
-            <article
-              key={pathwayItem.key}
-              className="flex flex-wrap items-start gap-x-4 gap-y-2.5 border-b border-line px-5 py-4 last:border-b-0"
-            >
-              <Icon size={18} className="mt-1 shrink-0 text-primary-700" />
-              <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted2">{pathwayItem.eyebrow}</p>
-                <h2 className="mt-0.5 font-display text-[16px] font-semibold text-ink">{pathwayItem.title}</h2>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-muted">
-                  <span className="font-semibold text-ink2">Untuk siapa:</span> {pathwayItem.audience}{" "}
-                  <span className="font-semibold text-ink2">Prosesnya:</span> {pathwayItem.process}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => openWith(pathwayItem.key)}
-                className="sb-btn sb-btn-outline min-h-10 shrink-0 text-[12px]"
-              >
-                {pathwayItem.cta}
-              </button>
-            </article>
-          );
-        })}
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => openWith(null)} className="sb-btn sb-btn-primary min-h-11">
-          Buka formulir pendaftaran
+      <div className="mt-6 rounded-2xl border border-line bg-white p-5">
+        <button type="button" onClick={() => openAt("daftar")} className="sb-btn sb-btn-primary min-h-11 w-full sm:w-auto">
+          <UserPlus size={16} /> Daftar sekarang
         </button>
-        <p className="text-[11px] leading-relaxed text-muted">
-          Satu popup untuk semua jalur — pilih jalurnya di dalam formulir.
+        <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
+          Satu formulir berjenjang: daftar &amp; setujui S&amp;K → verifikasi email → otomatis masuk
+          komunitas → pilih langkah lanjutan bila diperlukan.
         </p>
+        <div className="mt-4 border-t border-line pt-4">
+          <p className="text-[11px] font-semibold text-ink2">Sudah masuk komunitas?</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={() => openAt("keanggotaan")} className="sb-btn sb-btn-outline min-h-10 text-[12px]">
+              <GraduationCap size={15} /> Ajukan Keanggotaan Resmi
+            </button>
+            <button type="button" onClick={() => openAt("mitra")} className="sb-btn sb-btn-outline min-h-10 text-[12px]">
+              <Handshake size={15} /> Daftar Mitra &amp; Pemangku Kepentingan
+            </button>
+          </div>
+        </div>
       </div>
 
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Pendaftaran"
-        description="Satu formulir untuk tiga jalur keterlibatan. Pilih jalur yang sesuai dengan peran Anda."
+        title={STEP_TITLES[step]}
+        description={STEP_DESCRIPTIONS[step]}
         width={640}
       >
-        {pathway === null ? (
-          <PathwayChooser onPick={(key) => setPathway(key)} />
+        {step === "daftar" ? (
+          <CommunityInterestForm onNext={(next) => setStep(next)} />
         ) : (
-          <PathwayForm pathway={pathway} onBack={() => setPathway(null)} />
+          <div>
+            <button
+              type="button"
+              onClick={() => setStep("daftar")}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700 hover:underline"
+            >
+              <ChevronLeft size={13} /> Kembali ke daftar komunitas
+            </button>
+            <div className="mt-3">
+              {step === "keanggotaan" ? <JoinForm /> : null}
+              {step === "mitra" ? <StakeholderInterestForm /> : null}
+            </div>
+          </div>
         )}
       </Modal>
     </>
+  );
+}
+
+/** Peta langkah berjenjang untuk halaman (dibaca server): daftar → verifikasi → lanjutan. */
+export function StagedFlowSteps() {
+  return (
+    <ol className="mt-6 space-y-3">
+      {[
+        {
+          icon: UserPlus,
+          title: "1. Daftar & setujui S&K",
+          body: "Isi nama dan email di satu formulir, setujui Syarat & Ketentuan. Tidak ada pemilihan jalur yang membingungkan — semua pendaftar mulai dari sini.",
+        },
+        {
+          icon: MailCheck,
+          title: "2. Verifikasi email — otomatis masuk komunitas",
+          body: "Tautan verifikasi dikirim otomatis (berlaku 48 jam, sekali pakai). Setelah diverifikasi, Anda tercatat di komunitas Srikandi Buana.",
+        },
+        {
+          icon: Handshake,
+          title: "3. Pilih langkah lanjutan (opsional)",
+          body: "Setelah masuk komunitas, Anda dapat mengajukan Keanggotaan Resmi (proses formal) atau mendaftar sebagai Mitra & Pemangku Kepentingan — kapan saja, tidak harus sekarang.",
+        },
+      ].map((item) => {
+        const Icon = item.icon;
+        return (
+          <li key={item.title} className="flex items-start gap-3 rounded-2xl border border-line bg-white px-4 py-3.5">
+            <Icon size={18} className="mt-0.5 shrink-0 text-primary-700" />
+            <div>
+              <p className="text-[13px] font-semibold text-ink">{item.title}</p>
+              <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">{item.body}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
