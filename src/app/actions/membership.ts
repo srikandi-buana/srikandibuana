@@ -73,10 +73,39 @@ export async function decideMembershipInterest(formData: FormData): Promise<void
       LEFT JOIN LATERAL (
         SELECT person.id
         FROM v9.people AS person
-        WHERE lower(person.full_name) = lower(target.applicant_name)
-          AND person.phone = target.phone
-          AND EXISTS (SELECT 1 FROM v9.memberships WHERE person_id = person.id AND organization_id = ${identity.organizationId})
-        ORDER BY person.created_at DESC
+        WHERE (
+          (
+            target.email_verified_at IS NOT NULL
+            AND (
+              lower(person.email) = lower(target.email)
+              OR EXISTS (
+                SELECT 1 FROM v9.user_accounts AS account
+                WHERE account.person_id = person.id
+                  AND lower(account.email) = lower(target.email)
+              )
+            )
+          )
+          OR (
+            lower(person.full_name) = lower(target.applicant_name)
+            AND person.phone = target.phone
+            AND EXISTS (
+              SELECT 1 FROM v9.memberships
+              WHERE person_id = person.id
+                AND organization_id = ${identity.organizationId}
+            )
+          )
+        )
+        ORDER BY
+          CASE
+            WHEN target.email_verified_at IS NOT NULL
+              AND (lower(person.email) = lower(target.email) OR EXISTS (
+                SELECT 1 FROM v9.user_accounts AS account
+                WHERE account.person_id = person.id
+                  AND lower(account.email) = lower(target.email)
+              ))
+            THEN 0 ELSE 1
+          END,
+          person.created_at DESC
         LIMIT 1
       ) AS matched ON true
     ),
@@ -105,7 +134,18 @@ export async function decideMembershipInterest(formData: FormData): Promise<void
         AND matched.person_id IS NOT NULL
         AND ${decision} = 'approved'
         AND matched.email IS NOT NULL
-      RETURNING person.id
+      RETURNING person.id, person.email_verified_at
+    ),
+    updated_accounts AS (
+      UPDATE v9.user_accounts AS account
+      SET email_verified_at = COALESCE(account.email_verified_at, person.email_verified_at),
+          updated_at = now()
+      FROM updated_person AS person
+      WHERE account.person_id = person.id
+        AND account.email_verified_at IS NULL
+        AND person.email_verified_at IS NOT NULL
+        AND ${decision} = 'approved'
+      RETURNING account.id
     ),
     resolved_person AS (
       SELECT person_id AS id
