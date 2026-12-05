@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { getV9Sql, rowsFromResult } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Verifikasi Email Pendaftaran', robots: { index: false, follow: false } };
+export const metadata = { title: 'Verifikasi Email Permohonan Keanggotaan', robots: { index: false, follow: false } };
 
 // Identitas penerbit resmi — konsisten dengan halaman verifikasi lain (pesan 8).
 const ISSUER_SECRETARIAT = 'Sekretariat Srikandi Buana';
@@ -13,7 +13,7 @@ function stamp(text: string) {
 }
 
 /**
- * Verifikasi email pendaftaran anggota. Tautan sekali pakai (48 jam); token
+ * Verifikasi email permohonan keanggotaan resmi. Tautan sekali pakai (48 jam); token
  * dikonsumsi dalam satu pernyataan UPDATE sehingga tautan tidak dapat dipakai
  * ulang. Verifikasi email BUKAN pengesahan keanggotaan.
  */
@@ -87,7 +87,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Diterbitkan oleh {ISSUER_SECRETARIAT}. Butuh bantuan? Hubungi Sekretariat organisasi Anda.
           </p>
-          <p className="mt-5"><Link href="/gabung" className="text-primary-700 underline">Kembali ke halaman pendaftaran</Link></p>
+          <p className="mt-5"><Link href="/keanggotaan/daftar" className="text-primary-700 underline">Kembali ke halaman permohonan resmi</Link></p>
         </>
       ) : (
         <>
