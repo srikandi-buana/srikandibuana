@@ -44,7 +44,7 @@ try {
   reset(mode);const result=await auth.login({},form('member@example.invalid',mode==='wrong-password'?'incorrect':'fixture-password'));
   assert.match(result.error,/belum tepat/);assert.equal(fixture.cookie,null);assert.ok(fixture.queries.some(q=>q.text.includes('INSERT INTO v9.login_rate_limits')));
  }
- reset('no-role');assert.match((await auth.login({},form())).error,/penugasan/);assert.equal(fixture.cookie,null);
+ reset('no-role');assert.match((await auth.login({},form())).error,/akses aktif/);assert.equal(fixture.cookie,null);
  reset('no-session');assert.match((await auth.login({},form())).error,/tidak tersedia/);assert.equal(fixture.cookie,null);
  reset();await redirected(()=>auth.login({},form(' Member@Example.invalid ')),'/app/anggota');
  assert.ok(fixture.cookie.length>=40);assert.deepEqual(fixture.options,{httpOnly:true,sameSite:'lax',secure:true,path:'/',maxAge:28800});
