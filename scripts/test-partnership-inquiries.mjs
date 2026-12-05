@@ -11,17 +11,17 @@ function extractQuery(source, functionName, queryIndex, context) {
   const marker = `export async function ${functionName}(`;
   const offset = source.indexOf(marker);
   assert.ok(offset >= 0, `Function ${functionName} exists`);
-  const matches = [...source.slice(offset).matchAll(/await sql`([\\s\\S]*?)`/g)];
+  const matches = [...source.slice(offset).matchAll(/await sql`([\s\S]*?)`/g)];
   assert.ok(matches[queryIndex], `${functionName} query ${queryIndex} exists`);
   const params = [];
-  let text = matches[queryIndex][1].replace(/\\$\\{([^}]+)\\}/g, (_match, key) => {
+  let text = matches[queryIndex][1].replace(/\$\{([^}]+)\}/g, (_match, key) => {
     assert.ok(Object.hasOwn(context, key), `Interpolation context includes ${key}`);
     params.push(context[key]);
     return `$${params.length}`;
   });
   // PGlite does not need a real concurrency lock for deterministic single-connection tests.
   text = text.replace(
-    /SELECT pg_advisory_xact_lock\\([\\s\\S]*?\\) AS acquired/,
+    /SELECT pg_advisory_xact_lock\([\s\S]*?\) AS acquired/,
     "SELECT true AS acquired",
   );
   return { text, params };
@@ -73,7 +73,7 @@ try {
   assert.equal(inserted.rows.length, 1);
   assert.equal(inserted.rows[0].rate_limited, false);
   const referenceNo = inserted.rows[0].reference_no;
-  assert.match(referenceNo, /^KMI-\\d{4}-\\d{6}$/);
+  assert.match(referenceNo, /^KMI-\d{4}-\d{6}$/);
 
   const inquiry = (await db.query(
     "SELECT * FROM v9.partnership_inquiries WHERE reference_no=$1",
@@ -270,8 +270,8 @@ try {
   assert.ok(publicOverview.includes('href="/kemitraan/ajukan"'), "Partnership overview opens the structured intake form");
   assert.ok(queue.includes('requireIdentity()') && queue.includes('can(identity, "secretariat:read")') && queue.includes('assigned_unit = ANY'), "Internal queue is role and assignment scoped");
   assert.ok(access.includes('if (path === "/app/kemitraan")'), "Navigation visibility mirrors workspace authorization");
-  assert.ok(!/INSERT INTO v9\\.role_assignments|government_viewer|ngo_viewer|partner_viewer/.test(actionSource), "Intake actions never grant external portal roles");
-  assert.ok(!/email_verified_at\\s*=\\s*now\\(\\)/.test(actionSource), "Contact email is not falsely marked verified");
+  assert.ok(!/INSERT INTO v9\.role_assignments|government_viewer|ngo_viewer|partner_viewer/.test(actionSource), "Intake actions never grant external portal roles");
+  assert.ok(!/email_verified_at\s*=\s*now\(\)/.test(actionSource), "Contact email is not falsely marked verified");
 
   console.log("Institutional partnership intake PASS: migration 0063, jurisdiction-aware routing, public validation, duplicate rate limit, role/assignment-scoped triage, due diligence attestation, audit rollback, CRM prospect conversion, tenant isolation and no automatic accounts/roles.");
 } finally {
