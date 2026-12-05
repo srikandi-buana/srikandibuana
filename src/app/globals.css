@@ -900,7 +900,7 @@ body {
   color: var(--sb-muted);
 }
 .sb-app-frame .sb-btn {
-  min-height: 40px;
+  min-height: 44px;
   border-radius: 11px;
   padding-inline: 14px;
   box-shadow: none;

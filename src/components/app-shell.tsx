@@ -106,7 +106,7 @@ export function AppShell({
 
   return (
     <div className="sb-app-frame min-h-dvh">
-      {/* ── TOPBAR — deep green, matching the reference dashboard ── */}
+      {/* ── TOPBAR — bright utility bar for the operational workspace ── */}
       <header className="no-print sticky top-0 z-40 border-b border-[#e4ebe3] bg-white text-ink shadow-[0_1px_2px_rgba(21,44,29,0.035)]">
         <div className="sb-bar flex h-[68px] items-center gap-1 sm:gap-2 lg:gap-3">
           <button
@@ -147,7 +147,7 @@ export function AppShell({
               search button that opens the search dialog (also ⌘K), then the
               bell and the person. The bar itself stays clean. */}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1 rounded-xl bg-[#17603b] px-2.5 text-[12.5px] font-bold text-white shadow-sm transition hover:bg-[#124b30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17603b] sm:px-3.5">
+            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-10 min-w-9 shrink-0 items-center justify-center gap-1 rounded-xl bg-[#17603b] px-2.5 text-[12.5px] font-bold text-white shadow-sm transition hover:bg-[#124b30] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#17603b] sm:px-3.5">
               <Plus size={16} aria-hidden /><span className="hidden sm:inline">Tambah</span>
             </Link>
 
@@ -287,10 +287,7 @@ export function AppShell({
             mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
           }`}
         >
-          {/* ── APLIKASI AKTIF — the app switcher lives here, inside the
-                 sidebar, as a card that mirrors the banner: same deep green,
-                 same photographic tint. The topbar keeps only the brand, the
-                 search and the person. ── */}
+          {/* ── APLIKASI AKTIF — a compact, non-photographic context switcher. ── */}
           <div className="relative z-20 shrink-0 px-2.5 pb-2 pt-2 sm:px-3">
             <button
               type="button"
@@ -398,14 +395,14 @@ export function AppShell({
                           <Icon size={15} strokeWidth={1.9} className={active ? "text-[#17603b]" : "text-[#718477] group-hover:text-[#17603b]"} aria-hidden />
                           <span className="min-w-0 flex-1 truncate">{item.label}</span>
                           {(item.badge ?? 0) > 0 ? (
-                            <span className={`rounded-full px-1.5 text-[10px] font-bold ${active ? "bg-white/25 text-white" : "bg-[var(--sb-accent-500)] text-[#241500]"}`}>
+                            <span className={`rounded-full px-1.5 text-[10px] font-bold ${active ? "bg-[#d6e8d6] text-[#164b30]" : "bg-[var(--sb-accent-500)] text-[#241500]"}`}>
                               {item.badge}
                             </span>
                           ) : item.comingSoon ? (
                             <span
                               title={item.comingSoon + " · Segera Hadir"}
                               aria-label={item.comingSoon + " · Segera Hadir"}
-                              className={active ? "text-white" : "text-muted2"}
+                              className="text-[#718477]"
                             >
                               <LockKeyhole size={12} />
                             </span>
