@@ -13,17 +13,18 @@ function extractQuery(source, functionName, queryIndex, context) {
   assert.ok(offset >= 0, `Function ${functionName} exists`);
   const matches = [...source.slice(offset).matchAll(/await sql`([\s\S]*?)`/g)];
   assert.ok(matches[queryIndex], `${functionName} query ${queryIndex} exists`);
-  const params = [];
-  let text = matches[queryIndex][1].replace(/\$\{([^}]+)\}/g, (_match, key) => {
-    assert.ok(Object.hasOwn(context, key), `Interpolation context includes ${key}`);
-    params.push(context[key]);
-    return `$${params.length}`;
-  });
-  // PGlite does not need a real concurrency lock for deterministic single-connection tests.
-  text = text.replace(
+  // Remove the advisory lock before assigning placeholders so its now-unused
+  // key parameter is not sent to PostgreSQL/PGlite.
+  const querySource = matches[queryIndex][1].replace(
     /SELECT pg_advisory_xact_lock\([\s\S]*?\) AS acquired/,
     "SELECT true AS acquired",
   );
+  const params = [];
+  const text = querySource.replace(/\$\{([^}]+)\}/g, (_match, key) => {
+    assert.ok(Object.hasOwn(context, key), `Interpolation context includes ${key}`);
+    params.push(context[key]);
+    return `${params.length}`;
+  });
   return { text, params };
 }
 
