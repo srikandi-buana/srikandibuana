@@ -40,7 +40,7 @@ const result=await build({stdin:{resolveDir:root,loader:'tsx',contents:String.ra
 `.replace('__QR__',JSON.stringify(fixtureQr)).replace('__URL__',JSON.stringify(fixtureUrl))},bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'}});
 const css=readdirSync(root+'/.next/static/chunks').filter(file=>file.endsWith('.css')).map(file=>readFileSync(root+'/.next/static/chunks/'+file,'utf8')).join('\n');
 const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style></head><body><div id="root"></div><script>${result.outputFiles[0].text.replaceAll('</script>','<\\/script>')}</script></body></html>`;
-const server=createServer((request,response)=>{if(request.url==='/brand/mark.png'){response.setHeader('Content-Type','image/png');response.end(readFileSync(root+'/public/brand/mark.png'));return;}response.setHeader('Content-Type','text/html');response.end(html);});
+const server=createServer((request,response)=>{if(request.url==='/brand/logo-srikandi-buana.png'){response.setHeader('Content-Type','image/png');response.end(readFileSync(root+'/public/brand/logo-srikandi-buana.png'));return;}response.setHeader('Content-Type','text/html');response.end(html);});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try {
