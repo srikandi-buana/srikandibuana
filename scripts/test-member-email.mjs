@@ -44,7 +44,7 @@ const tokenFrom=message=>message.text.match(/\/aktivasi-anggota\/([a-f0-9]{64})/
 try{
  await db.exec('CREATE ROLE v9_app');
  for(const k of envNames)delete process.env[k];Object.assign(process.env,configFixture);
- for(const name of ['0001_v9_identity_and_membership.sql','0002_membership_interest_context.sql','0004_membership_interest_org_scope.sql','0052_membership_interest_email.sql','0053_people_email_verification.sql','0046_member_portal_invitations.sql','0047_member_invitation_email_delivery.sql'])await db.exec(read('../db/migrations/'+name));
+ for(const name of ['0001_v9_identity_and_membership.sql','0002_membership_interest_context.sql','0004_membership_interest_org_scope.sql','0052_membership_interest_email.sql','0053_people_email_verification.sql','0046_member_portal_invitations.sql','0047_member_invitation_email_delivery.sql','0054_member_pending_assignment.sql'])await db.exec(read('../db/migrations/'+name));
  org=(await db.query("SELECT id FROM v9.organizations WHERE slug='srikandi-buana'")).rows[0].id;
  staff=(await db.query("INSERT INTO v9.user_accounts(email,password_hash,status) VALUES('staff@example.test','fixture','active') RETURNING id")).rows[0].id;
  scope.identity={organizationId:org,userId:staff,roleKey:'secretary'};
