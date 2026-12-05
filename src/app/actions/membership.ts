@@ -32,6 +32,16 @@ export async function decideMembershipInterest(formData: FormData): Promise<void
   }
 
   const sql = getV9Sql();
+  const verificationRows = rowsFromResult<{ email_verified_at: string | null }>(await sql`
+    SELECT email_verified_at
+    FROM v9.membership_interests
+    WHERE id = ${id}
+      AND organization_id = ${identity.organizationId}
+    LIMIT 1
+  `);
+  if (verificationRows.length !== 1) redirect(returnPath("stale"));
+  if (!verificationRows[0].email_verified_at) redirect(returnPath("unverified"));
+
   const result = await sql`
     WITH target AS (
       SELECT *
@@ -39,6 +49,7 @@ export async function decideMembershipInterest(formData: FormData): Promise<void
       WHERE id = ${id}
         AND organization_id = ${identity.organizationId}
         AND status IN ('submitted', 'under_review')
+        AND email_verified_at IS NOT NULL
         AND EXISTS (SELECT 1 FROM v9.organizations WHERE id = ${identity.organizationId} AND status = 'active')
       FOR UPDATE
     ),
