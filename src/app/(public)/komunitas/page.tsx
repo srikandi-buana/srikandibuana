@@ -49,17 +49,17 @@ const RESULT_NOTES: Record<string, { tone: "info" | "warning"; text: string }> =
   "appreciation-invalid": { tone: "warning", text: "Apresiasi belum dapat dicatat untuk topik tersebut." },
   "topic-rate-or-membership-blocked": {
     tone: "warning",
-    text: "Anda belum dapat membuat topik saat ini. Batasnya 3 topik per jam, dan hanya anggota aktif yang dapat menulis.",
+    text: "Anda belum dapat membuat topik saat ini. Batasnya 3 topik per jam, dan akun komunitas yang aktif dapat menulis setelah masuk.",
   },
   "reply-rate-or-topic-blocked": {
     tone: "warning",
-    text: "Balasan belum dapat dikirim. Pastikan topik masih terbit dan Anda anggota aktif.",
+    text: "Balasan belum dapat dikirim. Pastikan topik masih terbit dan Anda sudah masuk dengan akun komunitas.",
   },
   "topic-blocked": { tone: "warning", text: "Topik belum dapat dikirim. Silakan coba lagi beberapa saat." },
   "reply-blocked": { tone: "warning", text: "Balasan belum dapat dikirim. Silakan coba lagi beberapa saat." },
   "appreciation-blocked": {
     tone: "warning",
-    text: "Apresiasi belum dapat dicatat. Pastikan Anda anggota aktif dan topik masih terbit.",
+    text: "Apresiasi belum dapat dicatat. Pastikan akun komunitas Anda aktif dan topik masih terbit.",
   },
 };
 
