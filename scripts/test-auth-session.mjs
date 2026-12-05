@@ -25,9 +25,10 @@ const db=moduleUrl(`export const rowsFromResult=x=>x;export const getV9Sql=()=>a
 };`);
 const headers=moduleUrl(`export const headers=async()=>new Headers({'x-forwarded-for':'192.0.2.1','user-agent':'test'});export const cookies=async()=>({get:()=>globalThis.__authFixture.cookie?{value:globalThis.__authFixture.cookie}:undefined,set:(name,value,options)=>{const f=globalThis.__authFixture;f.cookie=value;f.options=options;},delete:()=>{globalThis.__authFixture.cookie=null;globalThis.__authFixture.deleted++;}});`);
 const navigation=moduleUrl(`export function redirect(url){throw Object.assign(new Error('test-redirect'),{url});}`);
+const reactCache=moduleUrl('export const cache=fn=>fn;');
 const password=moduleUrl(`export async function verifyPasswordOrDummy(password,hash){return password==='fixture-password'&&!!hash;}export function isLegacyPasswordHash(){return false;}export async function hashPassword(){throw Error('Unexpected legacy upgrade');}`);
 const identity=moduleUrl(read('../src/lib/identity.ts'));
-function prepare(source){return source.replace('import "server-only";','').replaceAll('"@/lib/db"',JSON.stringify(db)).replaceAll('"next/headers"',JSON.stringify(headers)).replaceAll('"next/navigation"',JSON.stringify(navigation)).replaceAll('"@/lib/identity"',JSON.stringify(identity));}
+function prepare(source){return source.replace('import "server-only";','').replaceAll('"@/lib/db"',JSON.stringify(db)).replaceAll('"react"',JSON.stringify(reactCache)).replaceAll('"next/headers"',JSON.stringify(headers)).replaceAll('"next/navigation"',JSON.stringify(navigation)).replaceAll('"@/lib/identity"',JSON.stringify(identity));}
 const sessionUrl=moduleUrl(prepare(read('../src/lib/session.ts')));
 const session=await import(sessionUrl);
 const auth=await import(moduleUrl(prepare(read('../src/app/actions/auth.ts')).replace('"@/lib/password"',JSON.stringify(password)).replace('"@/lib/session"',JSON.stringify(sessionUrl))));
