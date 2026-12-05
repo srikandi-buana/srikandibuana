@@ -2,7 +2,7 @@ import { WorkflowGuide } from "@/components/workflow-guide";
 import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
-import { ArrowRight, ClipboardList, LockKeyhole, ShoppingBag } from "lucide-react";
+import { ClipboardList, ShoppingBag } from "lucide-react";
 import {
   Badge,
   Card,
@@ -327,13 +327,7 @@ export default async function PosPage({
         note="Kuitansi POS belum otomatis menjadi jurnal atau saldo buku besar. Bendahara tetap membuat, memeriksa, dan memposting jurnal Penjualan."
       />
 
-      <div className="mt-4">
-        <Notice tone="info" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Posting otomatis" /> Kuitansi pembayaran terpisah dari jurnal penjualan</span>}>
-          Setelah pesanan terpenuhi, kasir dapat mencatat penerimaan penuh atau cicilan ke register kas/bank aktif.
-          Kuitansi tidak mengubah saldo buku besar. Bendahara tetap membuat, memeriksa, dan memposting jurnal penjualan
-          sebelum penerimaan diakui pada laporan keuangan.
-        </Notice>
-      </div>
+
 
       {resultNotice ? (
         <div className="mt-3">
@@ -390,39 +384,6 @@ export default async function PosPage({
         </Card>
 
         <div className="space-y-4">
-          <Card>
-            <CardHeader title="Alur setelah pesanan dibuat" action={<LockKeyhole size={15} className="text-muted2" />} />
-            <ol className="space-y-3 px-4 py-4 text-[11.5px]">
-              <li className="flex gap-2.5">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-paper font-bold text-ink2">1</span>
-                <span><strong className="text-ink">Kasir mencatat draf.</strong><span className="mt-0.5 block text-muted">Harga dan nama produk disalin sebagai snapshot pesanan.</span></span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-paper font-bold text-ink2">2</span>
-                <span><strong className="text-ink">Bidang Usaha mengonfirmasi.</strong><span className="mt-0.5 block text-muted">Sistem memeriksa saldo stok dan mencadangkan barang secara transaksional.</span></span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-paper font-bold text-ink2">3</span>
-                <span><strong className="text-ink">Petugas mencatat pemenuhan.</strong><span className="mt-0.5 block text-muted">Mutasi persediaan penjualan dicatat tanpa pengurangan parsial.</span></span>
-              </li>
-              <li className="flex gap-2.5">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-paper font-bold text-ink2">4</span>
-                <span><strong className="text-ink">Bendahara mencatat penerimaan.</strong><span className="mt-0.5 block text-muted">Penerimaan kas dan jurnal penjualan tetap menunggu alur pembayaran yang disahkan.</span></span>
-              </li>
-            </ol>
-            <div className="border-t border-line px-4 py-3">
-              {canViewBusinessWorkspace ? (
-                <Link href="/app/bidang/usaha/pesanan" className="flex items-center justify-between gap-2 text-[11px] font-semibold text-primary-700">
-                  Register pesanan Bidang Usaha <ArrowRight size={13} />
-                </Link>
-              ) : (
-                <p className="text-[10.5px] leading-relaxed text-muted2">
-                  Akses register lengkap tersedia bagi petugas Bidang Usaha yang berwenang.
-                </p>
-              )}
-            </div>
-          </Card>
-
           <Card>
             <CardHeader title="Batas kewenangan POS" />
             <div className="space-y-2 px-4 py-3">

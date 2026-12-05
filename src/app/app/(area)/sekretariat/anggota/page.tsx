@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { WorkflowGuide } from "@/components/workflow-guide";
 import type { Metadata } from "next";
 import { CalendarDays, Phone } from "lucide-react";
 import {
@@ -143,6 +144,20 @@ export default async function BukuIndukPage({
             </Link>
           ) : undefined
         }
+      />
+
+      <WorkflowGuide
+        title="Alur pengesahan pada Buku Induk"
+        summary="Buku Induk adalah sumber status resmi anggota. Pengajuan yang disetujui belum aktif sampai Sekretariat mengesahkannya di sini."
+        steps={[
+          { title: "Pilih antrean menunggu", owner: "Sekretariat", detail: "Buka tab Menunggu dan cocokkan identitas, kontak, serta hasil persetujuan pengajuan." },
+          { title: "Lengkapi nomor anggota", owner: "Petugas Buku Induk", detail: "Tetapkan nomor induk bila diperlukan dan catat perubahan penting pada catatan audit." },
+          { title: "Aktifkan keanggotaan", owner: "Sekretariat berwenang", detail: "Ubah status menjadi Aktif setelah pemeriksaan selesai. Status aktif menetapkan tanggal mulai keanggotaan." },
+          { title: "Kelola akses portal", owner: "Sekretariat", detail: "Setelah status aktif, buka Kelola akses portal. Undangan akun mengikuti status email terverifikasi dan tidak mengganti status keanggotaan." },
+        ]}
+        input="Catatan keanggotaan yang menunggu, identitas dan kontak, nomor induk bila ada, keputusan aktivasi, serta catatan audit."
+        output="Data keanggotaan resmi dengan status aktif/nonaktif/keluar, nomor induk, tanggal mulai/akhir, dan jalur pengelolaan akses portal."
+        note="Persetujuan minat bergabung hanya membuat keanggotaan berstatus menunggu. Aktivasi akun portal merupakan proses terpisah dan anggota membuat kata sandinya sendiri."
       />
 
       {result && resultMessages[result] ? (
