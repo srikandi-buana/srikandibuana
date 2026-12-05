@@ -256,6 +256,7 @@ async function MembershipInterestQueue({ result, q = "" }: { result?: string; q?
                       </td>
                       <td className="px-4 py-4">
                         {row.status === "submitted" || row.status === "under_review" ? (
+                          <>
                           {!row.email_verified_at ? <p className="mb-2 max-w-[190px] text-[10.5px] leading-relaxed text-amber-800">Menunggu verifikasi email otomatis. Keputusan belum dapat diproses.</p> : null}
                           <form
                             action={decideMembershipInterest}
@@ -288,6 +289,7 @@ async function MembershipInterestQueue({ result, q = "" }: { result?: string; q?
                               Simpan keputusan
                             </button>
                           </form>
+                          </>
                         ) : (
                           <span className="text-[11px] text-muted2">Keputusan tersimpan</span>
                         )}
@@ -349,6 +351,7 @@ async function MembershipInterestQueue({ result, q = "" }: { result?: string; q?
                   ) : null}
                 </div>
                 {row.status === "submitted" || row.status === "under_review" ? (
+                  <>
                   {!row.email_verified_at ? <p className="mb-2 text-[11px] leading-relaxed text-amber-800">Menunggu verifikasi email otomatis. Keputusan belum dapat diproses.</p> : null}
                   <form
                     action={decideMembershipInterest}
@@ -381,6 +384,7 @@ async function MembershipInterestQueue({ result, q = "" }: { result?: string; q?
                       Simpan keputusan
                     </button>
                   </form>
+                  </>
                 ) : null}
               </article>
             ))}
