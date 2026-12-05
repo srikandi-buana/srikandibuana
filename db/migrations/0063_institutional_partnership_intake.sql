@@ -23,7 +23,7 @@ CREATE TABLE IF NOT EXISTS v9.partnership_inquiries (
   email text NOT NULL,
   email_token_hash char(64),
   email_token_expires_at timestamptz,
-  email_verification_sent_at timestamptz,
+  email_verification_sent_at timestamptz NOT NULL DEFAULT now(),
   email_verified_at timestamptz,
   phone text,
   website text,
@@ -105,7 +105,6 @@ VALUES ('0063_institutional_partnership_intake.sql', 'sha256:institutional-partn
 ON CONFLICT (name) DO NOTHING;
 ),
   CHECK (email_verified_at IS NULL OR (email_token_hash IS NULL AND email_token_expires_at IS NULL)),
-  CHECK (email_verification_sent_at IS NULL OR email_verification_sent_at <= now() + interval '5 minutes'),
   CHECK ((due_diligence_verified_by IS NULL) = (due_diligence_verified_at IS NULL)),
   CHECK (due_diligence_basis IS NULL OR length(btrim(due_diligence_basis)) BETWEEN 12 AND 3000),
   CHECK ((due_diligence_verified_at IS NULL AND due_diligence_basis IS NULL) OR (due_diligence_verified_at IS NOT NULL AND due_diligence_basis IS NOT NULL)),
