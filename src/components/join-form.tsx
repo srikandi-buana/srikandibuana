@@ -88,12 +88,12 @@ export function JoinForm() {
       </div>
       <label className="flex items-start gap-2.5 text-[12px] text-muted">
         <input type="checkbox" name="setuju" required className="mt-0.5 h-4 w-4 accent-[var(--sb-primary)]" />
-        <span>Saya menyetujui data ini diproses untuk peninjauan minat dan verifikasi keanggotaan. Saya telah membaca <Link href="/privasi" className="font-semibold text-primary-700 underline">Kebijakan Privasi</Link>.</span>
+        <span>Saya menyetujui data ini diproses untuk peninjauan permohonan keanggotaan resmi dan verifikasi email. Saya telah membaca <Link href="/privasi" className="font-semibold text-primary-700 underline">Kebijakan Privasi</Link>.</span>
       </label>
       <button type="submit" className="sb-btn sb-btn-primary" disabled={pending} title={pending ? "Formulir sedang dikirim — tunggu sebentar." : undefined} aria-busy={pending}>
-        {pending ? "Mengirim…" : "Kirim minat bergabung"}
+        {pending ? "Mengirim…" : "Ajukan keanggotaan resmi"}
       </button>
-      <p className="text-[11px] text-muted2">* Wajib diisi. Pengajuan disimpan untuk proses verifikasi keanggotaan.</p>
+      <p className="text-[11px] text-muted2">* Wajib diisi. Pengajuan ini adalah permohonan keanggotaan resmi, bukan pendaftaran akun komunitas.</p>
     </form>
   );
 }
