@@ -1,0 +1,55 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import ts from 'typescript';
+import {PGlite} from '@electric-sql/pglite';
+const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
+const url=source=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
+const schemaUrl=url(read('../src/lib/workspace-density-schema.ts'));
+const {DENSITY_APPS,normalizeWorkspaceDensity,densityAppForPath}=await import(schemaUrl);
+assert.equal(normalizeWorkspaceDensity(null).apps.studio,'standard');
+assert.equal(normalizeWorkspaceDensity({revision:-1,apps:{studio:'javascript:bad',pos:'compact',unknown:'comfortable'}}).revision,0);
+assert.equal(normalizeWorkspaceDensity({apps:{pos:'compact'}}).apps.pos,'compact');
+assert.equal(normalizeWorkspaceDensity({apps:[]}).apps.pos,'standard');
+for(const [path,key] of [['/studio','studio'],['/studio/tema','studio'],['/app/bidang/pertanian/tugas','pertanian'],['/app/keuangan/jurnal','keuangan'],['/app/anggota/profil','anggota'],['/app/notifikasi','launcher'],['/app','launcher'],['/',''],['/studio-other',''],['/app-other','']])assert.equal(densityAppForPath(path),key||null);
+const db=new PGlite();const org='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002',user='20000000-0000-4000-8000-000000000001';
+const scope={db,identity:{organizationId:org,userId:user,roleKey:'organization_admin'},queries:0,fail:false,paths:[],clearCacheCalls:0};globalThis.__densityFixture=scope;
+const dbUrl=url(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(s,...v)=>{const f=globalThis.__densityFixture;f.queries++;if(f.fail)throw Error('Fixture unavailable');return(await f.db.query(s.reduce((a,b,i)=>a+(i?'$'+i:'')+b,''),v)).rows;};`);
+const sessionUrl=url(`export async function requireRoles(roles){const f=globalThis.__densityFixture;if(!roles.includes(f.identity.roleKey))throw Error('Forbidden');return f.identity;}`);
+const cacheUrl=url(`export function revalidatePath(path){globalThis.__densityFixture.paths.push(path);}`);
+const ttlCacheUrl=url(`export function ttlCached(_key,_ttl,load){return load();}export function clearTtlCache(){globalThis.__densityFixture.clearCacheCalls++;}`);
+const reactCacheUrl=url(`export const cache=fn=>fn;`);
+const actionSource=read('../src/app/actions/workspace-density.ts').replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl));
+const {saveWorkspaceDensity}=await import(url(actionSource));
+const settingsSource=read('../src/lib/workspace-density.ts').replace("import 'server-only';",'').replace("'react'",JSON.stringify(reactCacheUrl)).replace("'@/lib/ttl-cache'",JSON.stringify(ttlCacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/workspace-density-schema'",JSON.stringify(schemaUrl));
+const {getWorkspaceDensity}=await import(url(settingsSource));
+function form(revision=0,density='compact'){const f=new FormData();f.set('revision',String(revision));for(const [key]of DENSITY_APPS)f.set('density_'+key,density);return f;}
+const save=f=>saveWorkspaceDensity({ok:false,message:''},f);
+const row=async()=>((await db.query("SELECT setting_value FROM v9.system_settings WHERE organization_id=$1 AND setting_key='workspace_density'",[org])).rows[0]?.setting_value);
+const auditCount=async()=>Number((await db.query('SELECT count(*) AS n FROM v9.audit_events')).rows[0].n);
+try{
+ await db.exec(`CREATE SCHEMA v9;
+ CREATE TABLE v9.system_settings(organization_id uuid,setting_key text,setting_value jsonb,visibility text,updated_by uuid,updated_at timestamptz,PRIMARY KEY(organization_id,setting_key));
+ CREATE TABLE v9.audit_events(id bigint GENERATED ALWAYS AS IDENTITY,organization_id uuid,actor_user_id uuid,action text,entity_type text,entity_id text,before_state jsonb,after_state jsonb);`);
+ await db.query("INSERT INTO v9.system_settings VALUES($1,'workspace_density',$2::jsonb,'internal',$3,now())",[other,JSON.stringify({revision:7,apps:{studio:'comfortable'}}),user]);
+ assert.equal((await getWorkspaceDensity(org)).settings.revision,0);
+ for(const role of ['member','secretary','chair']){scope.identity.roleKey=role;const before=scope.queries;await assert.rejects(save(form()),/Forbidden/);assert.equal(scope.queries,before);}
+ scope.identity.roleKey='organization_admin';
+ let f=form();f.set('density_pos','invalid');assert.equal((await save(f)).ok,false);assert.equal(await auditCount(),0);
+ f=form();f.append('density_pos','compact');assert.equal((await save(f)).ok,false);
+ assert.equal((await save(form(3))).ok,false,'Cannot insert missing row at stale nonzero revision');
+ f=form();f.set('organizationId',other);f.set('userId','forged');let result=await save(f);assert.equal(result.ok,true);assert.equal(result.revision,1);
+ assert.equal((await row()).apps.studio,'compact');assert.equal(await auditCount(),1);
+ assert.equal((await getWorkspaceDensity(other)).settings.revision,7,'Unrelated tenant unchanged');
+ result=await save(form(0,'comfortable'));assert.equal(result.ok,false,'Concurrent initial save rejected');assert.equal(await auditCount(),1);
+ assert.equal((await save(form(1,'comfortable'))).ok,true);assert.equal((await row()).revision,2);
+ assert.equal((await save(form(1,'standard'))).ok,false,'Stale update rejected');assert.equal((await row()).apps.pos,'comfortable');
+ await db.exec("ALTER TABLE v9.audit_events ADD CONSTRAINT reject_density CHECK(action<>'workspace_density.settings.updated') NOT VALID");
+ assert.equal((await save(form(2,'compact'))).ok,false);assert.equal((await row()).revision,2,'Audit failure rolls settings back');
+ await db.exec('ALTER TABLE v9.audit_events DROP CONSTRAINT reject_density');
+ assert.equal((await save(form(2,'standard'))).ok,true);assert.equal((await row()).apps.pos,'standard');assert.equal(await auditCount(),3);
+ const audit=(await db.query('SELECT * FROM v9.audit_events ORDER BY id DESC LIMIT 1')).rows[0];assert.equal(audit.organization_id,org);assert.equal(audit.actor_user_id,user);assert.equal(audit.before_state.apps.pos,'comfortable');assert.equal(audit.after_state.apps.pos,'standard');
+ assert.ok(scope.paths.includes('/app')&&scope.paths.includes('/studio'));
+ assert.equal(scope.clearCacheCalls,3,'successful creates/updates clear cached workspace density');
+ scope.fail=true;assert.equal((await save(form(3))).ok,false);const unavailable=await getWorkspaceDensity(org);assert.equal(unavailable.available,false);assert.equal(unavailable.settings.apps.studio,'standard');
+ console.log('Workspace density PASS: schema normalization, route boundaries, actual action SQL, admin-only/tenant guards, create/update/reset, optimistic conflict checks, atomic audit rollback and unavailable-service fallback. PGlite; no remote writes.');
+}finally{delete globalThis.__densityFixture;await db.close();}
