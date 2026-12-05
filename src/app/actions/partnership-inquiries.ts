@@ -416,7 +416,7 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
 
   const sql = getV9Sql();
   const currentResult = await sql`
-    SELECT id::text AS id, assigned_unit, status, due_diligence_verified_at
+    SELECT id::text AS id, assigned_unit, status, email_verified_at, due_diligence_verified_at
     FROM v9.partnership_inquiries
     WHERE id = ${inquiryId}
       AND organization_id = ${identity.organizationId}
@@ -426,6 +426,7 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
     id: string;
     assigned_unit: string;
     status: string;
+    email_verified_at: string | null;
     due_diligence_verified_at: string | null;
   }>(currentResult)[0];
   if (!current) redirect(internalPath("stale"));
@@ -436,6 +437,9 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
     redirect(internalPath("transition-blocked"));
   }
   if (!canSecretariatManage && nextAssignedUnit !== current.assigned_unit) redirect("/app");
+  if (nextStatus === "qualified" && !current.email_verified_at) {
+    redirect(internalPath("email-unverified"));
+  }
   if (nextStatus === "qualified" && !current.due_diligence_verified_at && !confirmedDueDiligence) {
     redirect(internalPath("verification-required"));
   }
@@ -466,6 +470,7 @@ export async function updatePartnershipInquiry(formData: FormData): Promise<void
         AND organization_id = ${identity.organizationId}
         AND assigned_unit = ${current.assigned_unit}
         AND status = ${current.status}
+        AND (${nextStatus} <> 'qualified' OR email_verified_at IS NOT NULL)
         AND (
           ${canSecretariatManage}
           OR assigned_unit = ANY(${editableUnits}::text[])
@@ -514,6 +519,7 @@ export async function convertPartnershipInquiryToProspect(formData: FormData): P
         AND inquiry.organization_id = ${identity.organizationId}
         AND inquiry.assigned_unit = 'usaha'
         AND inquiry.status IN ('qualified','proposal','negotiation')
+        AND inquiry.email_verified_at IS NOT NULL
         AND inquiry.due_diligence_verified_at IS NOT NULL
         AND inquiry.business_partner_id IS NULL
       FOR UPDATE
@@ -583,6 +589,7 @@ export async function convertPartnershipInquiryToProspect(formData: FormData): P
       WHERE inquiry.id = ${inquiryId}
         AND inquiry.organization_id = ${identity.organizationId}
         AND inquiry.status IN ('qualified','proposal','negotiation')
+        AND inquiry.email_verified_at IS NOT NULL
         AND inquiry.due_diligence_verified_at IS NOT NULL
         AND inquiry.business_partner_id IS NULL
       RETURNING inquiry.id, inquiry.organization_id, inquiry.reference_no,
