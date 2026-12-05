@@ -200,7 +200,7 @@ function SectionHeading({ icon, number, title, description }: { icon: React.Reac
 function Field({ id, label, required = false, full = false, children }: { id: string; label: string; required?: boolean; full?: boolean; children: React.ReactNode }) {
   return (
     <div className={full ? "sm:col-span-2" : ""}>
-      <label className="mb-1.5 block text-[11px] font-semibold text-ink2">
+      <label htmlFor={id} className="mb-1.5 block text-[11px] font-semibold text-ink2">
         {label}{required ? <span className="ml-1 text-[var(--sb-danger)]">*</span> : null}
       </label>
       {children}
