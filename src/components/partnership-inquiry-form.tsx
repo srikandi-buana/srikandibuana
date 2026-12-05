@@ -56,11 +56,11 @@ export function PartnershipInquiryForm() {
       <section>
         <SectionHeading icon={<Landmark size={16} />} number="01" title="Identitas lembaga" description="Gunakan nama resmi instansi, organisasi, perusahaan, atau lembaga yang mengajukan." />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nama resmi lembaga" required>
-            <input name="institution_name" required minLength={2} maxLength={240} className="sb-input" placeholder="Nama instansi / organisasi / perusahaan" />
+          <Field id="institution_name" label="Nama resmi lembaga" required>
+            <input id="institution_name" name="institution_name" required minLength={2} maxLength={240} className="sb-input" placeholder="Nama instansi / organisasi / perusahaan" />
           </Field>
-          <Field label="Jenis lembaga" required>
-            <select name="institution_type" required defaultValue="" className="sb-input">
+          <Field id="institution_type" label="Jenis lembaga" required>
+            <select id="institution_type" name="institution_type" required defaultValue="" className="sb-input">
               <option value="" disabled>Pilih jenis lembaga</option>
               <option value="government">Pemerintah / kementerian / dinas</option>
               <option value="ngo_foundation">NGO / yayasan / lembaga pembangunan</option>
@@ -73,8 +73,8 @@ export function PartnershipInquiryForm() {
               <option value="other">Lainnya</option>
             </select>
           </Field>
-          <Field label="Tingkat kewenangan (khusus pemerintah)">
-            <select name="government_level" defaultValue="" className="sb-input">
+          <Field id="government_level" label="Tingkat kewenangan (khusus pemerintah)">
+            <select id="government_level" name="government_level" defaultValue="" className="sb-input">
               <option value="">Tidak berlaku / bukan lembaga pemerintah</option>
               <option value="national">Pusat / kementerian / lembaga nasional</option>
               <option value="province">Provinsi</option>
@@ -83,11 +83,11 @@ export function PartnershipInquiryForm() {
               <option value="village">Desa / kelurahan</option>
             </select>
           </Field>
-          <Field label="Negara" required>
-            <input name="country" required minLength={2} maxLength={120} defaultValue="Indonesia" className="sb-input" />
+          <Field id="country" label="Negara" required>
+            <input id="country" name="country" required minLength={2} maxLength={120} defaultValue="Indonesia" className="sb-input" />
           </Field>
-          <Field label="Cakupan wilayah kerja" required>
-            <select name="coverage_scope" required defaultValue="regency_city" className="sb-input">
+          <Field id="coverage_scope" label="Cakupan wilayah kerja" required>
+            <select id="coverage_scope" name="coverage_scope" required defaultValue="regency_city" className="sb-input">
               <option value="international">Internasional / lintas negara</option>
               <option value="national">Nasional</option>
               <option value="province">Provinsi</option>
@@ -97,8 +97,8 @@ export function PartnershipInquiryForm() {
               <option value="multi_region">Beberapa wilayah</option>
             </select>
           </Field>
-          <Field label="Wilayah kewenangan / cakupan program" required full>
-            <textarea name="coverage_description" required minLength={5} maxLength={1500} rows={3} className="sb-input" placeholder="Contoh: Indonesia; Provinsi ..., Kabupaten ..., kecamatan/desa sasaran; atau negara/wilayah program internasional." />
+          <Field id="coverage_description" label="Wilayah kewenangan / cakupan program" required full>
+            <textarea id="coverage_description" name="coverage_description" required minLength={5} maxLength={1500} rows={3} className="sb-input" placeholder="Contoh: Indonesia; Provinsi ..., Kabupaten ..., kecamatan/desa sasaran; atau negara/wilayah program internasional." />
           </Field>
         </div>
       </section>
@@ -108,21 +108,21 @@ export function PartnershipInquiryForm() {
       <section>
         <SectionHeading icon={<ShieldCheck size={16} />} number="02" title="Kontak yang berwenang" description="Cantumkan orang yang dapat menjelaskan mandat dan menindaklanjuti pembicaraan kelembagaan." />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Nama lengkap kontak" required>
-            <input name="contact_name" required minLength={3} maxLength={160} autoComplete="name" className="sb-input" placeholder="Nama perwakilan" />
+          <Field id="contact_name" label="Nama lengkap kontak" required>
+            <input id="contact_name" name="contact_name" required minLength={3} maxLength={160} autoComplete="name" className="sb-input" placeholder="Nama perwakilan" />
           </Field>
-          <Field label="Jabatan / kapasitas" required>
-            <input name="contact_role" required minLength={2} maxLength={160} className="sb-input" placeholder="Contoh: Program Manager, Kepala Dinas, Direktur" />
+          <Field id="contact_role" label="Jabatan / kapasitas" required>
+            <input id="contact_role" name="contact_role" required minLength={2} maxLength={160} className="sb-input" placeholder="Contoh: Program Manager, Kepala Dinas, Direktur" />
           </Field>
-          <Field label="Email resmi kontak" required>
-            <input name="email" type="email" required maxLength={254} autoComplete="email" className="sb-input" placeholder="nama@lembaga.org" />
+          <Field id="email" label="Email resmi kontak" required>
+            <input id="email" name="email" type="email" required maxLength={254} autoComplete="email" className="sb-input" placeholder="nama@lembaga.org" />
             <p className="mt-1 text-[10.5px] leading-relaxed text-muted2">Digunakan untuk tindak lanjut. Mengisi email bukan bukti verifikasi identitas atau kewenangan lembaga.</p>
           </Field>
-          <Field label="Telepon / WhatsApp">
-            <input name="phone" type="tel" maxLength={40} autoComplete="tel" className="sb-input" placeholder="+62 ..." />
+          <Field id="phone" label="Telepon / WhatsApp">
+            <input id="phone" name="phone" type="tel" maxLength={40} autoComplete="tel" className="sb-input" placeholder="+62 ..." />
           </Field>
-          <Field label="Situs resmi lembaga">
-            <input name="website" type="url" maxLength={500} className="sb-input" placeholder="https://..." />
+          <Field id="website" label="Situs resmi lembaga">
+            <input id="website" name="website" type="url" maxLength={500} className="sb-input" placeholder="https://..." />
           </Field>
         </div>
       </section>
@@ -132,8 +132,8 @@ export function PartnershipInquiryForm() {
       <section>
         <SectionHeading icon={<ClipboardCheck size={16} />} number="03" title="Usulan kerja sama" description="Jelaskan ruang kerja sama yang ditawarkan atau dukungan yang dibutuhkan." />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Bidang kerja sama" required>
-            <select name="cooperation_area" required defaultValue="" className="sb-input">
+          <Field id="cooperation_area" label="Bidang kerja sama" required>
+            <select id="cooperation_area" name="cooperation_area" required defaultValue="" className="sb-input">
               <option value="" disabled>Pilih bidang kerja sama</option>
               <option value="program_support">Program pemberdayaan / pembangunan</option>
               <option value="funding">Pendanaan / hibah / dukungan program</option>
@@ -147,20 +147,20 @@ export function PartnershipInquiryForm() {
               <option value="other">Lainnya</option>
             </select>
           </Field>
-          <Field label="Judul usulan" required>
-            <input name="cooperation_title" required minLength={3} maxLength={240} className="sb-input" placeholder="Ringkas tujuan pembicaraan" />
+          <Field id="cooperation_title" label="Judul usulan" required>
+            <input id="cooperation_title" name="cooperation_title" required minLength={3} maxLength={240} className="sb-input" placeholder="Ringkas tujuan pembicaraan" />
           </Field>
-          <Field label="Ringkasan tujuan dan rencana kerja" required full>
-            <textarea name="cooperation_summary" required minLength={10} maxLength={5000} rows={4} className="sb-input" placeholder="Latar belakang, tujuan, rencana, wilayah, perkiraan tahapan, dan hasil yang diharapkan." />
+          <Field id="cooperation_summary" label="Ringkasan tujuan dan rencana kerja" required full>
+            <textarea id="cooperation_summary" name="cooperation_summary" required minLength={10} maxLength={5000} rows={4} className="sb-input" placeholder="Latar belakang, tujuan, rencana, wilayah, perkiraan tahapan, dan hasil yang diharapkan." />
           </Field>
-          <Field label="Kontribusi yang ditawarkan" full>
-            <textarea name="contribution_offer" maxLength={3000} rows={3} className="sb-input" placeholder="Contoh: pendampingan, akses pembeli, pelatihan, riset, pembiayaan, teknologi, atau jaringan." />
+          <Field id="contribution_offer" label="Kontribusi yang ditawarkan" full>
+            <textarea id="contribution_offer" name="contribution_offer" maxLength={3000} rows={3} className="sb-input" placeholder="Contoh: pendampingan, akses pembeli, pelatihan, riset, pembiayaan, teknologi, atau jaringan." />
           </Field>
-          <Field label="Dukungan yang dibutuhkan dari Srikandi Buana" full>
-            <textarea name="requested_support" maxLength={3000} rows={3} className="sb-input" placeholder="Jelaskan dukungan, koordinasi, data, lokasi, atau pihak yang dibutuhkan." />
+          <Field id="requested_support" label="Dukungan yang dibutuhkan dari Srikandi Buana" full>
+            <textarea id="requested_support" name="requested_support" maxLength={3000} rows={3} className="sb-input" placeholder="Jelaskan dukungan, koordinasi, data, lokasi, atau pihak yang dibutuhkan." />
           </Field>
-          <Field label="Kelompok / penerima manfaat yang dituju" full>
-            <textarea name="expected_beneficiaries" maxLength={1500} rows={2} className="sb-input" placeholder="Contoh: kelompok tani perempuan, petani kopi, pelaku usaha, atau desa sasaran." />
+          <Field id="expected_beneficiaries" label="Kelompok / penerima manfaat yang dituju" full>
+            <textarea id="expected_beneficiaries" name="expected_beneficiaries" maxLength={1500} rows={2} className="sb-input" placeholder="Contoh: kelompok tani perempuan, petani kopi, pelaku usaha, atau desa sasaran." />
           </Field>
         </div>
       </section>
@@ -196,7 +196,7 @@ function SectionHeading({ icon, number, title, description }: { icon: React.Reac
   );
 }
 
-function Field({ label, required = false, full = false, children }: { label: string; required?: boolean; full?: boolean; children: React.ReactNode }) {
+function Field({ id, label, required = false, full = false, children }: { id: string; label: string; required?: boolean; full?: boolean; children: React.ReactNode }) {
   return (
     <div className={full ? "sm:col-span-2" : ""}>
       <label className="mb-1.5 block text-[11px] font-semibold text-ink2">
@@ -210,7 +210,7 @@ function Field({ label, required = false, full = false, children }: { label: str
 function NoticeBlock() {
   return (
     <div className="mt-4 rounded-[12px] border border-[#e1e9dc] bg-[#fbfcfa] p-3 text-[11px] leading-relaxed text-ink2">
-      **Penegasan status:** pengajuan ini masih berstatus prospek untuk ditinjau. Status kemitraan resmi hanya dapat ditetapkan setelah pemeriksaan mandat, persetujuan organisasi, dan dokumen kesepakatan yang diperlukan.
+      <strong>Penegasan status:</strong> pengajuan ini masih berstatus prospek untuk ditinjau. Status kemitraan resmi hanya dapat ditetapkan setelah pemeriksaan mandat, persetujuan organisasi, dan dokumen kesepakatan yang diperlukan.
     </div>
   );
 }
