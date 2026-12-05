@@ -11,6 +11,11 @@ const mailMock=moduleUrl(`export default {createTransport(options){const s=globa
 const settingsUrl=moduleUrl(read('../src/lib/activity-email-settings.ts'));
 const brandingUrl=moduleUrl(read('../src/lib/email-branding.ts').replace("'@/lib/activity-email-settings'",JSON.stringify(settingsUrl)));
 const mailUrl=moduleUrl(read('../src/lib/member-activation-email.ts').replace("import 'server-only';",'').replace("'nodemailer'",JSON.stringify(mailMock)).replace("'@/lib/email-branding'",JSON.stringify(brandingUrl)));
+const registrationMailUrl=moduleUrl(read('../src/lib/member-registration-email.ts')
+ .replace("import 'server-only';",'')
+ .replace("'nodemailer'",JSON.stringify(mailMock))
+ .replace("'@/lib/email-branding'",JSON.stringify(brandingUrl))
+ .replace("'@/lib/member-activation-email'",JSON.stringify(mailUrl)).replace("'@/lib/member-registration-email'",JSON.stringify(registrationMailUrl)));
 const mail=await import(mailUrl);
 const dbUrl=moduleUrl(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(strings,...params)=>{const s=globalThis.__memberEmailFixture;s.queries++;return (await s.db.query(strings.reduce((text,part,i)=>text+(i?'$'+i:'')+part,''),params)).rows;};`);
 const sessionUrl=moduleUrl(`export async function requireIdentity(permission){if(permission!=='membership:activate')throw Error('Wrong permission');return globalThis.__memberEmailFixture.identity;}`);
