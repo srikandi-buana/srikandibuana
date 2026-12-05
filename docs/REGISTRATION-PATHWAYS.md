@@ -43,16 +43,19 @@ Karena itu tersedia tiga jalur keterlibatan yang dipisahkan secara tegas.
 
 ## Halaman & pintu masuk
 
+Semua formulir hidup di **satu Popup Pendaftaran** — tidak ada formulir bertebaran di banyak
+halaman. Halaman `/pendaftaran` cukup ramping: penjelasan singkat tiga jalur + tombol yang
+membuka popup yang sama (jalur dapat dipilih langsung di dalam popup).
+
 | Halaman | Isi |
 | --- | --- |
-| `/pendaftaran` | Hub tiga jalur + penjelasan "untuk siapa" dan "prosesnya" per jalur |
-| `/pendaftaran/keanggotaan` | Formulir pengajuan keanggotaan resmi (JoinForm) |
-| `/pendaftaran/komunitas` | Formulir minat partisipasi + tautan `/gabung` |
-| `/pendaftaran/mitra` | Formulir keterlibatan lembaga |
+| `/pendaftaran` | Halaman ramping + **satu Popup Pendaftaran** (pilih jalur → isi formulir di dalam popup) |
 | `/app/sekretariat/pendaftaran` | Papan tinjau sekretariat: tiga daftar terpisah per jalur |
-| `/gabung` | Daftar akun (bukan keanggotaan) — kini menunjuk ke jalur lain |
+| `/gabung` | Daftar akun (bukan keanggotaan) — mengarahkan ke `/pendaftaran` |
 
-Menu publik "Pendaftaran" berada di grup **Kelembagaan & kolaborasi**.
+Rute lama `/pendaftaran/keanggotaan`, `/pendaftaran/komunitas`, dan `/pendaftaran/mitra` dialihkan
+permanen ke `/pendaftaran` (lihat `redirects()` di `next.config.ts`). Menu publik "Pendaftaran"
+berada di grup **Kelembagaan & kolaborasi**.
 
 ## Teknis
 
@@ -63,7 +66,9 @@ Menu publik "Pendaftaran" berada di grup **Kelembagaan & kolaborasi**.
   audit `community_interest.submitted` / `stakeholder_interest.submitted`
   (`actor_user_id` NULL — aksi publik).
 - **Formulir klien**: `src/components/registration-pathway-forms.tsx` (React 19
-  `useActionState`).
+  `useActionState`) + `src/components/registration-popup.tsx` — **satu Popup Pendaftaran**
+  (komponen `Modal` terkontrol dari `src/components/act.tsx`) berisi pemilih jalur + ketiga
+  formulir; tombol per jalur membuka popup yang sama dengan jalur terpilih.
 - **Kontrak**: `scripts/verify-registration-pathways-contract.mjs` (bagian baterai verifikasi).
 - Kedua jalur non-keanggotaan tidak menyentuh `v9.membership_interests` — pemisahan status
   keanggotaan dijaga di tingkat skema maupun UI.
