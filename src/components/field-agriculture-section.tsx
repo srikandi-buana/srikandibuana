@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import Link from "next/link";
 import { ModalForm } from "@/components/modal-form";
 import { CalendarDays, ClipboardCheck, MapPin, Sprout, Wheat } from "lucide-react";
@@ -349,6 +350,15 @@ export async function FieldAgricultureSection({
         title="Data lahan & produksi"
         description="Register petak, siklus budidaya, kunjungan lapangan, dan catatan panen. Data produksi berasal dari pencatatan petugas, bukan angka contoh."
         actions={<Link href={field.appHref} className="sb-btn sb-btn-outline">Ringkasan bidang</Link>}
+      />
+
+      <WorkflowGuide
+        title="Alur pencatatan lahan dan produksi"
+        summary="Produksi mengikuti siklus pada petak terdaftar; kunjungan dan panen menjadi bukti perkembangan di lapangan."
+        steps={[{"title":"Daftarkan petak","owner":"Petugas pertanian","detail":"Isi kode petak, pemilik, lokasi, komoditas, penggunaan lahan, dan luas."},{"title":"Buat siklus budidaya","owner":"Petugas pertanian","detail":"Pilih petak dan tanaman, lalu isi varietas serta rencana tanam dan panen."},{"title":"Catat kunjungan","owner":"Petugas lapangan","detail":"Simpan tanggal, jenis kunjungan, temuan, dan rekomendasi tindak lanjut."},{"title":"Catat hasil panen","owner":"Petugas pertanian","detail":"Masukkan tanggal, berat dan mutu hasil. Siklus baru dapat ditandai panen setelah catatan hasil tersedia."}]}
+        input="Identitas petak dan pemilik, luas/lokasi, komoditas, tanggal siklus, catatan pemantauan, serta berat dan mutu hasil panen."
+        output="Register petak, riwayat siklus, kunjungan lapangan, dan rekap produksi berdasarkan hasil yang benar-benar dicatat."
+        note="Petak tidak dapat diarsipkan ketika masih memiliki siklus aktif. Nilai produksi tidak dibuat otomatis dari luas lahan."
       />
 
       {message ? (

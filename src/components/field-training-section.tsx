@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import Link from "next/link";
 import { ModalForm } from "@/components/modal-form";
 import { Award, BookOpen, CalendarDays, CheckCircle2, GraduationCap, UsersRound } from "lucide-react";
@@ -398,6 +399,15 @@ export async function FieldTrainingSection({
         title="Kelas & pelatihan"
         description="Kelola sesi, peserta, presensi, asesmen, dan register sertifikat internal. Setiap hasil dicatat oleh petugas dan memiliki riwayat perubahan."
         actions={<Link href={field.appHref} className="sb-btn sb-btn-outline">Ringkasan bidang</Link>}
+      />
+
+      <WorkflowGuide
+        title="Alur pelatihan dari sesi sampai sertifikat"
+        summary="Pendaftaran, presensi, asesmen, dan sertifikat mengikuti kesiapan serta status sesi pelatihan."
+        steps={[{"title":"Buat sesi","owner":"Pengelola pelatihan","detail":"Isi topik, program terkait, tanggal, lokasi, pelatih, dan kapasitas peserta."},{"title":"Buka pendaftaran","owner":"Pengelola pelatihan","detail":"Ubah status sesi menjadi pendaftaran dibuka, lalu daftarkan anggota sebagai peserta."},{"title":"Catat presensi & nilai","owner":"Petugas pelatihan","detail":"Saat sesi berlangsung atau selesai, tandai kehadiran dan isi asesmen yang memenuhi syarat."},{"title":"Selesaikan & terbitkan","owner":"Pengelola pelatihan","detail":"Tutup sesi setelah siap. Register sertifikat internal hanya untuk peserta hadir pada sesi selesai."}]}
+        input="Program, topik, jadwal, tempat, pelatih, kapasitas, peserta, presensi, dan nilai asesmen."
+        output="Daftar peserta dengan status pendaftaran, rekap kehadiran, hasil asesmen, dan register sertifikat internal bagi peserta yang memenuhi syarat."
+        note="Peserta daftar tunggu tidak otomatis menjadi peserta terkonfirmasi kecuali tersedia slot. Sertifikat yang dicabut tetap memiliki riwayat."
       />
 
       {message ? (

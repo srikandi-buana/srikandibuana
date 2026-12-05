@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkflowGuide } from "@/components/workflow-guide";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Plus, ArrowRight, Inbox, Send, CheckCheck } from "lucide-react";
@@ -154,6 +155,23 @@ function Inner({
           </Btn>
         ) : null}
       </header>
+
+      <WorkflowGuide
+        title={dir === "masuk" ? "Alur penanganan surat masuk" : "Alur penyiapan surat keluar"}
+        summary={dir === "masuk" ? "Catat surat yang diterima, tetapkan penanggung jawab, lalu tutup tindak lanjutnya." : "Catat surat yang akan dikirim, susun naskah pada template, kemudian pantau status pengirimannya."}
+        steps={dir === "masuk" ? [
+          { title: "Registrasi", owner: "Sekretariat", detail: "Catat tanggal, nomor surat sumber bila tersedia, pengirim, perihal, dan PIC." },
+          { title: "Tindak lanjut", owner: "PIC surat", detail: "Ubah status dari Baru menjadi Diproses saat pekerjaan mulai dilakukan." },
+          { title: "Penyelesaian", owner: "PIC / Sekretariat", detail: "Tutup surat sebagai Selesai setelah tindak lanjut benar-benar selesai." },
+        ] : [
+          { title: "Registrasi", owner: "Sekretariat", detail: "Catat tujuan, perihal, tanggal, nomor resmi bila sudah ditetapkan, dan PIC." },
+          { title: "Susun naskah", owner: "Penyusun", detail: "Buka template surat keluar dari baris register untuk membuat naskah terhubung." },
+          { title: "Kirim & tutup", owner: "PIC surat", detail: "Perbarui status setelah surat dikirim dan tindak lanjutnya selesai." },
+        ]}
+        input={dir === "masuk" ? "Tanggal diterima, nomor pada surat (bila ada), pengirim, perihal, dan nama penanggung jawab tindak lanjut." : "Tanggal surat, tujuan/penerima, perihal, PIC, serta nomor resmi sesuai tata naskah organisasi."}
+        output={dir === "masuk" ? "Baris register dengan referensi internal, PIC, dan status Baru → Diproses → Selesai." : "Baris register dan referensi internal. Naskah resmi dibuat terpisah melalui template dan ditautkan ke surat."}
+        note="Referensi internal bukan nomor surat resmi. Sistem tidak mengarang nomor surat; naskah yang sudah dibuat juga tidak berubah otomatis saat data register dikoreksi."
+      />
 
       {result && messages[result] ? (
         <div

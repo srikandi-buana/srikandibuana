@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import { BookOpenCheck, CircleCheck, ClipboardCheck, Scale } from "lucide-react";
 import {
   Badge,
@@ -271,6 +272,14 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
         eyebrow="Keuangan"
         title="Jurnal & posting"
         description="Catat transaksi dengan prinsip debit-kredit, ajukan pemeriksaan, lalu posting setelah disetujui. Jurnal terposting tidak dapat diubah."
+      />
+      <WorkflowGuide
+        title="Siklus jurnal keuangan"
+        summary="Jurnal draf hanya menjadi usulan pencatatan. Saldo buku besar berubah setelah jurnal disetujui dan diposting."
+        steps={[{"title":"Susun jurnal","owner":"Pembuat / Bendahara","detail":"Pilih akun aktif dan sumber transaksi; pastikan total debit sama dengan kredit."},{"title":"Ajukan pemeriksaan","owner":"Pembuat","detail":"Kirim jurnal yang seimbang. Isinya terkunci selama menunggu pemeriksaan."},{"title":"Periksa & putuskan","owner":"Pemeriksa berbeda","detail":"Akun selain pembuat menyetujui atau menolak dengan catatan perbaikan."},{"title":"Posting","owner":"Petugas berwenang","detail":"Posting jurnal yang disetujui agar masuk ke buku besar dan laporan."}]}
+        input="Tanggal, uraian, sumber/referensi bukti, akun debit-kredit aktif, nilai setiap baris, dan anggaran terkait bila ada."
+        output="Jurnal terposting, saldo akun, dan mutasi pada buku besar. Jurnal draf/menunggu persetujuan belum mengubah saldo."
+        note="Jurnal terposting tidak diedit atau dihapus. Koreksi dilakukan dengan jurnal pembalik melalui alur pemeriksaan dan posting yang sama."
       />
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan jurnal">{notice.text}</Notice></div> : null}
 

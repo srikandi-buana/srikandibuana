@@ -1,3 +1,4 @@
+import { WorkflowGuide } from "@/components/workflow-guide";
 import Link from "next/link";
 import { ModalForm } from "@/components/modal-form";
 import { CalendarDays, FilePlus2, MapPin, Plus } from "lucide-react";
@@ -284,6 +285,14 @@ export async function FieldOperationsSection({
           eyebrow={field.name}
           title="Rencana Kerja"
           description="Rencana periode, program, target, dan indikator. Anggaran realisasi tidak dihitung di sini; pencatatan keuangan tetap berada pada Aplikasi Keuangan."
+        />
+        <WorkflowGuide
+          title="Alur rencana kerja sampai laporan bidang"
+          summary="Rencana kerja menjadi arah program. Kegiatan, tugas, dan indikator mencatat pelaksanaan serta capaian aktual."
+          steps={[{"title":"Susun rencana","owner":"Pengelola bidang","detail":"Tentukan periode, tujuan, sasaran, dan ruang lingkup; simpan sebagai draf."},{"title":"Ajukan persetujuan","owner":"Pengelola bidang","detail":"Kirim ke Pengurus. Jika ditolak, perbaiki berdasarkan catatan sebelum diajukan ulang."},{"title":"Mulai pelaksanaan","owner":"Pengelola bidang","detail":"Setelah disetujui, aktifkan rencana dan catat program yang terkait atau mandiri."},{"title":"Catat hasil","owner":"Pelaksana bidang","detail":"Jadwalkan kegiatan, buat tugas, isi capaian indikator, lalu susun laporan program."}]}
+          input="Periode, tujuan dan sasaran, program, target/indikator, jadwal kegiatan, PIC, tenggat, serta capaian aktual."
+          output="Rencana kerja dengan riwayat persetujuan, daftar program/kegiatan/tugas, capaian indikator, dan bahan laporan bidang."
+          note="Usulan biaya program bukan realisasi keuangan. Anggaran dan transaksi aktual tetap dicatat melalui Aplikasi Keuangan."
         />
         <FieldResult result={result} />
 
