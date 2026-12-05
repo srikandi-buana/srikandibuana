@@ -27,7 +27,7 @@ if (!forms.includes("interval '48 hours'")) fail('token verifikasi wajib berlaku
 else ok('token verifikasi berlaku 48 jam');
 if (!forms.includes('sendMemberRegistrationEmail')) fail('submitJoinInterest wajib mengirim email verifikasi');
 else ok('submitJoinInterest mengirim email verifikasi');
-if (!forms.includes('pengajuan minat bergabung') && !forms.includes('Minat bergabung')) fail('pesan pendaftaran wajib jujur soal status pengajuan');
+if (!forms.includes('Permohonan keanggotaan resmi Anda tersimpan') || !forms.includes('Verifikasi email bukan persetujuan atau pengesahan keanggotaan resmi')) fail('pesan permohonan resmi wajib membedakan verifikasi email dari persetujuan/pengesahan');
 else ok('pesan pendaftaran jujur soal status pengajuan');
 
 // 3. Email verifikasi: jujur — verifikasi email BUKAN keanggotaan aktif.
