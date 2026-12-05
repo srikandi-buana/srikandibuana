@@ -62,15 +62,17 @@ assert.match(popup, /StakeholderInterestForm/, "langkah lanjutan Mitra wajib ada
 assert.match(popup, /initialStep/, "pintu masuk per langkah wajib didukung");
 assert.doesNotMatch(popup, /JALUR 1/, "label jalur tidak boleh dipajang ke publik");
 
-// 6. Formulir gabungan /gabung: akun + komunitas + S&K dalam SATU alur,
-//    lewat popup sakelar mode Daftar | Masuk.
-const popupAuth = read("src/components/daftar-masuk-popup.tsx");
-assert.match(popupAuth, /Modal/, "popup wajib memakai Modal");
-assert.match(popupAuth, /GabungForm/, "mode Daftar wajib memuat formulir gabungan");
-assert.match(popupAuth, /LoginForm/, "mode Masuk wajib memuat login yang sama dengan /masuk");
-assert.match(popupAuth, /role="tablist"/, "sakelar mode wajib berupa tablist");
-assert.match(popupAuth, /"daftar"/, "mode daftar wajib ada");
-assert.match(popupAuth, /"masuk"/, "mode masuk wajib ada");
+// 6. Kartu split page /masuk: sakelar Masuk | Daftar; akun + komunitas + S&K
+//    dalam SATU alur.
+const card = read("src/components/daftar-masuk-card.tsx");
+assert.match(card, /GabungForm/, "mode Daftar wajib memuat formulir gabungan");
+assert.match(card, /LoginForm/, "mode Masuk wajib memuat login yang sama dengan /masuk");
+assert.match(card, /role="tablist"/, "sakelar mode wajib berupa tablist");
+assert.match(card, /Pencatatan komunitas belum menjadikan Anda anggota organisasi/, "kejujuran status wajib ada di kartu daftar");
+const masukPage = read("src/app/masuk/page.tsx");
+assert.match(masukPage, /DaftarMasukCard/, "split page /masuk wajib memuat kartu sakelar daftar/masuk");
+assert.match(masukPage, /mode=daftar|"daftar"/, "split page wajib mendukung mode daftar via ?mode=");
+assert.match(masukPage, /siteSettings\.features\.membershipInterest/, "mode daftar wajib mengikuti fitur-toggle membershipInterest");
 const gabungForm = read("src/components/gabung-form.tsx");
 assert.match(gabungForm, /submitGabungGabungan/, "formulir gabungan wajib memakai aksi gabungan");
 assert.match(gabungForm, /setuju_syarat/, "checkbox S&K wajib ada");
@@ -108,14 +110,19 @@ assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/keanggotaan"
 assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/komunitas")), "sub-halaman tetap dirampingkan");
 assert.ok(!existsSync(path.join(root, "src/app/(public)/pendaftaran/mitra")), "sub-halaman tetap dirampingkan");
 
-// 9. Halaman /gabung: bersih — popup sakelar Daftar | Masuk + jejak minimal.
+// 9. /gabung = pintu lama yang mengarahkan ke split page (bukan halaman
+//    terpisah); sakelar hanya ada di kartu /masuk.
 const gabung = read("src/app/gabung/page.tsx");
-assert.match(gabung, /DaftarMasukPopup/, "halaman /gabung wajib memuat popup daftar/masuk");
-assert.match(gabung, /Pencatatan komunitas belum menjadikan Anda anggota organisasi/, "kejujuran status wajib dipertahankan");
-assert.match(gabung, /href="\/syarat"/, "tautan S&K wajib ada di /gabung");
-assert.match(gabung, /href="\/pendaftaran"/, "tautan ke langkah lanjutan wajib ada");
+assert.ok(
+  gabung.includes('redirect("/masuk?mode=daftar")'),
+  "/gabung wajib mengarahkan ke split page /masuk mode daftar",
+);
 assert.match(gabung, /siteSettings\.features\.membershipInterest/, "fitur-toggle membershipInterest wajib dijaga");
 assert.doesNotMatch(gabung, /tiga jalur/, "informasi jalur tidak boleh dipajang ke publik");
+assert.ok(
+  !existsSync(path.join(root, "src/components/daftar-masuk-popup.tsx")),
+  "popup tambahan tidak boleh ada — sakelar hanya di split page",
+);
 
 // 10. Papan sekretariat: status verifikasi email peserta komunitas tampil.
 const board = read("src/app/app/(area)/sekretariat/pendaftaran/page.tsx");

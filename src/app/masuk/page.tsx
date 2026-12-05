@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getIdentity } from "@/lib/session";
-import { LoginForm } from "@/components/login-form";
+import { DaftarMasukCard } from "@/components/daftar-masuk-card";
 import { getLoginPageContent } from "@/lib/login-page-content";
+import { getPublicSiteSettings } from "@/lib/public-site-settings";
 
 export const metadata: Metadata = {
   title: "Masuk",
@@ -16,10 +17,21 @@ export const metadata: Metadata = {
  * green bar), the form is compact enough to fit 360×640 once the role picker
  * is behind its own step.
  */
-export default async function MasukPage() {
+export default async function MasukPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ mode?: string }>;
+}) {
   // Dua sumber data berjalan paralel: waktu muat = yang terlambat, bukan jumlah.
-  const [identity, content] = await Promise.all([getIdentity(), getLoginPageContent()]);
+  const { mode } = await searchParams;
+  const [identity, content, siteSettings] = await Promise.all([
+    getIdentity(),
+    getLoginPageContent(),
+    getPublicSiteSettings(),
+  ]);
   if (identity) redirect(identity.home);
+  const allowDaftar = siteSettings.features.membershipInterest;
+  const initialMode = mode === "daftar" && allowDaftar ? "daftar" : "masuk";
 
   return (
     <div className="relative min-h-dvh bg-[#0b2417] [@media(min-height:520px)]:h-dvh [@media(min-height:520px)]:overflow-hidden">
@@ -97,26 +109,8 @@ export default async function MasukPage() {
             </ul>
           </div>
 
-          {/* the form card — compact: 8 role names live behind the picker */}
-          <div className="mx-auto max-h-full w-full max-w-[480px] overflow-y-auto rounded-[18px] border border-white/15 bg-white/[0.98] p-4 shadow-[0_30px_70px_-30px_rgba(0,0,0,0.65)] backdrop-blur sm:p-6 lg:justify-self-end">
-            <div className="sb-label mb-1.5">{content.cardEyebrow}</div>
-            <h2 className="font-display text-[23px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[26px]">
-              {content.cardTitle}
-            </h2>
-            <p className="mt-1 text-[12.5px] text-muted">
-              {content.cardDescription}
-            </p>
-            <LoginForm content={content} />
-            <p className="mt-3 border-t border-line pt-2.5 text-[10.5px] leading-snug text-muted2">
-              {content.securityNote}
-            </p>
-            <p className="mt-2 text-[11px] text-muted">
-              Belum punya akun?{" "}
-              <Link href="/gabung" className="font-semibold text-primary-700 underline">
-                Daftar
-              </Link>
-            </p>
-          </div>
+          {/* the form card — sakelar Masuk | Daftar di dalam kartu split page */}
+          <DaftarMasukCard content={content} initialMode={initialMode} allowDaftar={allowDaftar} />
         </div>
 
         <p className="hidden shrink-0 text-center text-[10.5px] text-white/55 lg:block">{content.footerNote}</p>

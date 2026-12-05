@@ -13,8 +13,9 @@ maupun internasional. Karena itu pendaftaran dirancang **berjenjang**.
 
 ## Alur berjenjang (yang dialami pengguna)
 
-1. **Daftar — satu formulir gabungan di `/gabung`** (akun + komunitas + S&K):
-   data diri, **kata sandi akun** (langsung aktif + sesi masuk), dan
+1. **Daftar — satu formulir gabungan** (mode Daftar di split page `/masuk`;
+   `/gabung` mengarah ke sana): data diri, **kata sandi akun** (langsung aktif
+   + sesi masuk), dan
    **persetujuan Syarat & Ketentuan wajib** (`setuju_syarat`, versi consent
    `v1-syarat-ketentuan-2026-12-06`; halaman `/syarat`). Satu pengiriman membuat
    akun (`v9.user_accounts`) **dan** pencatatan komunitas
@@ -79,11 +80,14 @@ peserta komunitas ("Menunggu verifikasi email" / "Email terverifikasi").
 
 ## Halaman & pintu masuk
 
-- **Pintu pendaftaran tunggal: `/gabung`** — halaman bersih dengan **popup
-  sakelar mode Daftar | Masuk** (`DaftarMasukPopup`): mode Daftar = formulir
-  gabungan (`GabungForm` → `submitGabungGabungan`: buat akun + pencatatan
-  komunitas + S&K dalam satu alur), mode Masuk = login akun (`LoginForm`,
-  sama dengan `/masuk`).
+- **Split page `/masuk`** — satu-satunya antarmuka daftar/masuk: kartu
+  autentikasi yang sudah ada sejak lama kini memuat **sakelar Masuk | Daftar**.
+  Mode Masuk = `LoginForm` (akun), mode Daftar = formulir gabungan
+  (`GabungForm` → `submitGabungGabungan`: buat akun + pencatatan komunitas +
+  S&K dalam satu alur). Mengikuti fitur-toggle `membershipInterest` (mode
+  Daftar disembunyikan bila fitur mati).
+- `/gabung` — pintu lama, **mengarahkan** ke `/masuk?mode=daftar` (bukan
+  halaman/antarmuka terpisah).
 - `/pendaftaran` — halaman **langkah lanjutan** (info + popup `PendaftaranPanel`
   berisi JoinForm Keanggotaan Resmi / StakeholderInterestForm Mitra; pintu
   `?langkah=daftar|keanggotaan|mitra`). Redirect lama
