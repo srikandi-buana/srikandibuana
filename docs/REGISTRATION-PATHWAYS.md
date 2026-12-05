@@ -13,10 +13,12 @@ maupun internasional. Karena itu pendaftaran dirancang **berjenjang**.
 
 ## Alur berjenjang (yang dialami pengguna)
 
-1. **Daftar + setujui S&K** — satu formulir langkah 1 (`/pendaftaran`, popup
-   `PendaftaranPanel`): nama, email, WA (opsional), minat partisipasi, dan
+1. **Daftar — satu formulir gabungan di `/gabung`** (akun + komunitas + S&K):
+   data diri, **kata sandi akun** (langsung aktif + sesi masuk), dan
    **persetujuan Syarat & Ketentuan wajib** (`setuju_syarat`, versi consent
-   `v1-syarat-ketentuan-2026-12-06`). Halaman S&K: `/syarat`.
+   `v1-syarat-ketentuan-2026-12-06`; halaman `/syarat`). Satu pengiriman membuat
+   akun (`v9.user_accounts`) **dan** pencatatan komunitas
+   (`v9.community_interests`) — data tetap terpisah di sistem.
 2. **Verifikasi email — otomatis** — tautan dikirim otomatis ke email pendaftar:
    **48 jam, sekali pakai**, hash SHA-256 disimpan (token mentah tidak dicatat).
    Email & halaman verifikasi menyebut masa berlaku dengan jujur.
@@ -77,10 +79,13 @@ peserta komunitas ("Menunggu verifikasi email" / "Email terverifikasi").
 
 ## Halaman & pintu masuk
 
-- **Pintu publik tunggal**: `/pendaftaran` — satu popup (`PendaftaranPanel`)
-  berisi formulir berjenjang; halaman tetap ramping (tidak bertebaran).
-- `/gabung` — pendaftaran **akun** (terpisah dari pencatatan organisasi);
-  mengarahkan ke `/pendaftaran` untuk keterlibatan lebih jauh.
+- **Pintu pendaftaran tunggal: `/gabung`** — SATU formulir gabungan
+  (`GabungForm` → `submitGabungGabungan`): buat akun + pencatatan komunitas +
+  S&K dalam satu alur, lalu verifikasi email → otomatis masuk komunitas.
+- `/pendaftaran` — halaman **langkah lanjutan** (info + popup `PendaftaranPanel`
+  berisi JoinForm Keanggotaan Resmi / StakeholderInterestForm Mitra; pintu
+  `?langkah=daftar|keanggotaan|mitra`). Redirect lama
+  `/pendaftaran/{keanggotaan,komunitas,mitra}` → langkah yang sesuai.
 - `/syarat` — Syarat & Ketentuan (dirujuk checkbox S&K).
 - `/verifikasi-email/[token]` — konsumsi token sekali pakai: komunitas
   (otomatis masuk + pilihan langkah lanjutan) atau keanggotaan (jujur: bukan

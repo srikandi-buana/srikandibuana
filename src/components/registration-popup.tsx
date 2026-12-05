@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { ChevronLeft, GraduationCap, Handshake, MailCheck, UserPlus } from "lucide-react";
 import { Modal } from "@/components/act";
 import { JoinForm } from "@/components/join-form";
-import {
-  CommunityInterestForm,
-  StakeholderInterestForm,
-} from "@/components/registration-pathway-forms";
+import { StakeholderInterestForm } from "@/components/registration-pathway-forms";
 
 export type RegistrationStep = "daftar" | "keanggotaan" | "mitra";
 
@@ -19,7 +17,7 @@ const STEP_TITLES: Record<RegistrationStep, string> = {
 
 const STEP_DESCRIPTIONS: Record<RegistrationStep, string> = {
   daftar:
-    "Langkah 1 — isi data, setujui Syarat & Ketentuan, lalu verifikasi email (otomatis terkirim). Setelah diverifikasi Anda otomatis masuk komunitas.",
+    "Langkah 1 — pendaftaran akun + komunitas (dengan persetujuan S&K) ada di halaman Daftar. Setelah verifikasi email Anda otomatis masuk komunitas.",
   keanggotaan:
     "Langkah lanjutan — pengajuan formal keanggotaan resmi. Verifikasi identitas, persetujuan, dan status keanggotaan mengikuti proses pengesahan yang berlaku.",
   mitra:
@@ -44,12 +42,12 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
   return (
     <>
       <div className="mt-6 rounded-2xl border border-line bg-white p-5">
-        <button type="button" onClick={() => openAt("daftar")} className="sb-btn sb-btn-primary min-h-11 w-full sm:w-auto">
+        <Link href="/gabung" className="sb-btn sb-btn-primary min-h-11 w-full sm:w-auto">
           <UserPlus size={16} /> Daftar sekarang
-        </button>
+        </Link>
         <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-          Satu formulir berjenjang: daftar &amp; setujui S&amp;K → verifikasi email → otomatis masuk
-          komunitas → pilih langkah lanjutan bila diperlukan.
+          Satu formulir di halaman Daftar: akun + setujui S&amp;K → verifikasi email → otomatis
+          masuk komunitas → pilih langkah lanjutan bila diperlukan.
         </p>
         <div className="mt-4 border-t border-line pt-4">
           <p className="text-[11px] font-semibold text-ink2">Sudah masuk komunitas?</p>
@@ -72,7 +70,15 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
         width={640}
       >
         {step === "daftar" ? (
-          <CommunityInterestForm onNext={(next) => setStep(next)} />
+          <div>
+            <p className="text-[13px] leading-relaxed text-ink2">
+              Pendaftaran (akun + komunitas, dengan persetujuan S&amp;K) berada di halaman
+              Daftar — satu formulir, satu alur.
+            </p>
+            <Link href="/gabung" className="sb-btn sb-btn-primary mt-3 min-h-11">
+              <UserPlus size={16} /> Buka halaman Daftar
+            </Link>
+          </div>
         ) : (
           <div>
             <button
@@ -80,7 +86,7 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
               onClick={() => setStep("daftar")}
               className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700 hover:underline"
             >
-              <ChevronLeft size={13} /> Kembali ke daftar komunitas
+              <ChevronLeft size={13} /> Informasi pendaftaran
             </button>
             <div className="mt-3">
               {step === "keanggotaan" ? <JoinForm /> : null}
@@ -100,8 +106,8 @@ export function StagedFlowSteps() {
       {[
         {
           icon: UserPlus,
-          title: "1. Daftar & setujui S&K",
-          body: "Isi nama dan email di satu formulir, setujui Syarat & Ketentuan. Tidak ada pemilihan jalur yang membingungkan — semua pendaftar mulai dari sini.",
+          title: "1. Daftar — data, kata sandi, setujui S&K",
+          body: "Satu formulir di halaman Daftar: data diri, kata sandi untuk akun (langsung aktif), dan persetujuan Syarat & Ketentuan. Tidak ada pemilihan jalur yang membingungkan — semua pendaftar mulai dari sini.",
         },
         {
           icon: MailCheck,
