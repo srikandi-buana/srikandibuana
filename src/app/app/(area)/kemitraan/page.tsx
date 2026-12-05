@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader, WorkflowGuide } from "@/components/ui";
+import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader } from "@/components/ui";
 import { CoreShell } from "@/components/core-shell";
 import { CORE_NAV, type AppKey } from "@/config/apps";
 import { can, requireIdentity } from "@/lib/session";
@@ -510,6 +510,57 @@ export default async function InstitutionalPartnershipWorkspace({
         </div>
       </div>
     </CoreShell>
+  );
+}
+
+
+function WorkflowGuide({
+  title,
+  summary,
+  steps,
+  input,
+  output,
+  note,
+}: {
+  title: string;
+  summary: string;
+  steps: { title: string; owner: string; detail: string }[];
+  input: string;
+  output: string;
+  note: string;
+}) {
+  return (
+    <section className="mt-4 rounded-[14px] border border-line bg-white p-4 sm:p-5">
+      <div className="max-w-3xl">
+        <h2 className="text-[13px] font-bold text-ink">{title}</h2>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted">{summary}</p>
+      </div>
+      <ol className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {steps.map((step, index) => (
+          <li key={step.title} className="rounded-[11px] border border-line bg-[#fafbf9] p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-[#edf4ed] text-[10px] font-bold text-[#24583a]">
+                {index + 1}
+              </span>
+              <span className="text-[9px] font-semibold uppercase tracking-[0.1em] text-muted2">{step.owner}</span>
+            </div>
+            <h3 className="mt-2 text-[11.5px] font-bold text-ink">{step.title}</h3>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{step.detail}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+        <div className="rounded-[10px] bg-[#f4f7f3] p-3">
+          <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#376247]">Input</div>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink2">{input}</p>
+        </div>
+        <div className="rounded-[10px] bg-[#f4f7f3] p-3">
+          <div className="text-[9px] font-bold uppercase tracking-[0.12em] text-[#376247]">Output</div>
+          <p className="mt-1 text-[10.5px] leading-relaxed text-ink2">{output}</p>
+        </div>
+      </div>
+      <p className="mt-3 border-t border-line pt-3 text-[10px] leading-relaxed text-muted2">{note}</p>
+    </section>
   );
 }
 
