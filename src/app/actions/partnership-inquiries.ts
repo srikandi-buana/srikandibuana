@@ -292,6 +292,44 @@ export async function resendPartnershipInquiryVerification(
   }
 }
 
+export async function resendPartnershipInquiryVerificationByToken(formData: FormData): Promise<void> {
+  const token = clean(formData.get("token"));
+  if (!/^[a-f0-9]{64}$/.test(token)) redirect("/kemitraan/verifikasi/tidak-valid");
+
+  const oldTokenHash = createHash("sha256").update(token).digest("hex");
+  const newToken = randomBytes(32).toString("hex");
+  const newTokenHash = createHash("sha256").update(newToken).digest("hex");
+  let target: { email: string; reference_no: string } | undefined;
+  try {
+    const sql = getV9Sql();
+    const result = await sql`
+      WITH updated AS (
+        UPDATE v9.partnership_inquiries
+        SET email_token_hash = \${newTokenHash},
+            email_token_expires_at = now() + interval '48 hours',
+            email_verification_sent_at = now(),
+            updated_at = now()
+        WHERE email_token_hash = \${oldTokenHash}
+          AND email_verified_at IS NULL
+          AND email_verification_sent_at <= now() - interval '2 minutes'
+        RETURNING email, reference_no
+      )
+      SELECT email, reference_no FROM updated
+    `;
+    target = rowsFromResult<{ email: string; reference_no: string }>(result)[0];
+  } catch {
+    redirect("/kemitraan/verifikasi/pengiriman");
+  }
+  if (!target) redirect("/kemitraan/verifikasi/tidak-valid");
+
+  try {
+    await sendPartnershipInquiryVerificationEmail(target.email, newToken, target.reference_no);
+  } catch {
+    // The token remains stored and can be resent after the two-minute cooldown.
+  }
+  redirect("/kemitraan/verifikasi/pengiriman");
+}
+
 export async function verifyPartnershipInquiryEmail(formData: FormData): Promise<void> {
   const token = clean(formData.get("token"));
   if (!/^[a-f0-9]{64}$/.test(token)) redirect("/kemitraan/verifikasi/tidak-valid");
