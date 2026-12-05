@@ -277,7 +277,7 @@ export function isSitePathEnabled(path: string, settings: PublicSiteSettings): b
     ["/produk", "productCatalogue"], ["/program", "programs"], ["/pelatihan", "training"],
     ["/kegiatan", "activities"], ["/kabar", "news"], ["/galeri", "gallery"],
     ["/kemitraan", "partnerships"], ["/dokumen", "documents"], ["/faq", "faq"],
-    ["/gabung", "membershipInterest"], ["/portal", "externalPortal"],
+    ["/keanggotaan/daftar", "membershipInterest"], ["/portal", "externalPortal"],
   ];
   const match = checks.find(([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/"));
   return match ? Boolean(settings.features[match[1]]) : true;
