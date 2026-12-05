@@ -944,6 +944,14 @@ assert.ok(
   "The public contact page must use configured channels and must not publish blueprint placeholder phone numbers.",
 );
 assert.ok(
+  publicContactPage.includes('href="/gabung"') &&
+  publicContactPage.includes('href="/keanggotaan/daftar"') &&
+  publicContactPage.includes("Gabung sebagai peserta komunitas") &&
+  publicContactPage.includes("Ajukan keanggotaan resmi") &&
+  publicContactPage.includes('href="/kemitraan"'),
+  "The public contact page must present community, formal membership and institutional partnership as separate routes.",
+);
+assert.ok(
   externalPortalPage.includes("siteSettings.features.externalPortal") &&
   externalPortalPage.includes("requireRoles"),
   "The external portal feature switch must complement, not replace, its server-side role requirement.",
