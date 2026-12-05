@@ -89,7 +89,7 @@ else ok('migrasi 0053 memuat email_verified_at pada people');
 if (!migration53.includes('GRANT') || !migration53.includes('TO v9_app') || !migration53.includes('schema_migrations')) fail('migrasi 0053 wajib GRANT v9_app + mencatat schema_migrations');
 else ok('migrasi 0053: GRANT v9_app + schema_migrations');
 const joinForm = read('src/components/join-form.tsx');
-if (!joinForm.includes('name="email"')) fail('form pendaftaran publik (/gabung) wajib memuat kolom email');
+if (!joinForm.includes('name="email"')) fail('form permohonan keanggotaan resmi (/keanggotaan/daftar) wajib memuat kolom email');
 else ok('form pendaftaran publik memuat kolom email');
 const membership = read('src/app/actions/membership.ts');
 if (!membership.includes('INSERT INTO v9.people (full_name, phone, address, email') || !membership.includes('email_verified_at = COALESCE')) fail('decideMembershipInterest wajib membawa email pendaftaran ke people');
@@ -116,7 +116,8 @@ if (!aksesPage.includes('Email belum tercatat') || !aksesPage.includes('/gabung'
 else ok('halaman akses: status email tidak tercatat + arahan /gabung');
 if (!verifyPage.includes('UPDATE v9.people')) fail('halaman verifikasi wajib mempropagasi verifikasi ke people');
 else ok('halaman verifikasi mempropagasi verifikasi ke people');
-if (verifyPage.includes('/publik/pendaftaran')) fail('tautan lama /publik/pendaftaran wajib diganti /gabung');
+if (verifyPage.includes('/publik/pendaftaran')) fail('tautan lama /publik/pendaftaran wajib dihapus');
+else if (!verifyPage.includes('/keanggotaan/daftar')) fail('halaman verifikasi harus kembali ke permohonan keanggotaan resmi');
 else ok('tautan halaman verifikasi mengarah ke /keanggotaan/daftar');
 
 // 10. Tambah pengurus via email + SK: undangan membawa payload penugasan, aktif otomatis.
