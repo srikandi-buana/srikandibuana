@@ -295,3 +295,138 @@ export function buatSlugTopik(judul: string): string {
     .slice(0, 60) || "topik";
   return `${dasar}-${Math.random().toString(36).slice(2, 8)}`;
 }
+
+// ===== Zona wadah Komunitas (docs/ARSITEKTUR-KOMUNITAS.md §7) =====
+
+export interface KomunitasPengumuman {
+  id: string;
+  judul: string;
+  isi: string;
+  waktu: string;
+}
+
+export interface KomunitasAgenda {
+  id: string;
+  judul: string;
+  deskripsi: string | null;
+  lokasi: string | null;
+  mulai: string;
+  selesai: string | null;
+  mendatang: boolean;
+}
+
+export interface KomunitasWadahData {
+  statistik: ForumStatistik;
+  pengumuman: KomunitasPengumuman[];
+  agenda: KomunitasAgenda[];
+  peranSaya: string | null;
+  jumlahAnggota: number;
+}
+
+/** Data halaman /komunitas (zona wadah): identitas, pengumuman resmi, agenda. */
+export async function getKomunitasWadahData(): Promise<KomunitasWadahData> {
+  const sql = getV9Sql();
+  const user = await getCurrentForumUser();
+
+  const pengumumanRows = rowsFromResult<{ id: string; judul: string; isi: string; waktu: string }>(await sql`
+    SELECT id, judul, isi,
+      to_char(dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'DD MMM YYYY, HH24:MI') AS waktu
+    FROM komunitas.pengumuman
+    WHERE aktif
+    ORDER BY dibuat_pada DESC
+    LIMIT 5
+  `);
+
+  const agendaRows = rowsFromResult<{
+    id: string; judul: string; deskripsi: string | null; lokasi: string | null;
+    mulai: string; selesai: string | null; mendatang: boolean;
+  }>(await sql`
+    SELECT id, judul, deskripsi, lokasi,
+      to_char(mulai_pada AT TIME ZONE 'Asia/Jakarta', 'DD MMM YYYY, HH24:MI') AS mulai,
+      to_char(selesai_pada AT TIME ZONE 'Asia/Jakarta', 'DD MMM YYYY, HH24:MI') AS selesai,
+      (mulai_pada >= now()) AS mendatang
+    FROM komunitas.agenda
+    WHERE aktif
+    ORDER BY (mulai_pada >= now()) DESC, mulai_pada ASC
+    LIMIT 6
+  `);
+
+  const statistikRows = rowsFromResult<{ topik: number; balasan: number; anggota: number; kategori: number }>(await sql`
+    SELECT
+      (SELECT count(*) FROM komunitas.topik WHERE status = 'aktif') AS topik,
+      (SELECT count(*) FROM komunitas.balasan WHERE status = 'aktif') AS balasan,
+      (SELECT count(*) FROM komunitas.anggota_komunitas) AS anggota,
+      (SELECT count(*) FROM komunitas.kategori) AS kategori
+  `);
+
+  return {
+    statistik: {
+      totalTopik: Number(statistikRows[0]?.topik ?? 0),
+      totalBalasan: Number(statistikRows[0]?.balasan ?? 0),
+      totalAnggota: Number(statistikRows[0]?.anggota ?? 0),
+      totalKategori: Number(statistikRows[0]?.kategori ?? 0),
+    },
+    pengumuman: pengumumanRows.map((p) => ({ id: p.id, judul: p.judul, isi: p.isi, waktu: p.waktu })),
+    agenda: agendaRows.map((a) => ({
+      id: a.id, judul: a.judul, deskripsi: a.deskripsi, lokasi: a.lokasi,
+      mulai: a.mulai, selesai: a.selesai, mendatang: a.mendatang,
+    })),
+    peranSaya: user?.peran ?? null,
+    jumlahAnggota: Number(statistikRows[0]?.anggota ?? 0),
+  };
+}
+
+export interface KelolaAnggotaRow {
+  userId: string;
+  nama: string;
+  peran: string;
+  bergabung: string;
+  sumber: string;
+}
+
+/** Daftar anggota untuk panel kelola (hanya moderator/pengelola). */
+export async function getAnggotaUntukKelola(): Promise<KelolaAnggotaRow[]> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    user_id: string; nama: string; peran: string; bergabung: string; sumber: string;
+  }>(await sql`
+    SELECT a.user_id,
+      COALESCE(person.full_name, account.email) AS nama,
+      a.peran,
+      to_char(a.bergabung_pada AT TIME ZONE 'Asia/Jakarta', 'DD MMM YYYY') AS bergabung,
+      a.sumber
+    FROM komunitas.anggota_komunitas AS a
+    INNER JOIN v9.user_accounts AS account ON account.id = a.user_id
+    LEFT JOIN v9.people AS person ON person.id = account.person_id
+    ORDER BY a.bergabung_pada ASC
+  `);
+  return rows.map((r) => ({
+    userId: r.user_id, nama: r.nama, peran: r.peran, bergabung: r.bergabung, sumber: r.sumber,
+  }));
+}
+
+export interface KelolaKontenRow {
+  id: string;
+  judul: string;
+  waktu: string;
+}
+
+export async function getPengumumanUntukKelola(): Promise<KelolaKontenRow[]> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<KelolaKontenRow>(await sql`
+    SELECT id, judul,
+      to_char(dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'DD MMM YYYY, HH24:MI') AS waktu
+    FROM komunitas.pengumuman WHERE aktif ORDER BY dibuat_pada DESC LIMIT 20
+  `);
+  return rows;
+}
+
+export async function getAgendaUntukKelola(): Promise<KelolaKontenRow[]> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<KelolaKontenRow>(await sql`
+    SELECT id, judul,
+      to_char(mulai_pada AT TIME ZONE 'Asia/Jakarta', 'DD MMM YYYY, HH24:MI') AS waktu
+    FROM komunitas.agenda WHERE aktif ORDER BY mulai_pada ASC LIMIT 20
+  `);
+  return rows;
+}
