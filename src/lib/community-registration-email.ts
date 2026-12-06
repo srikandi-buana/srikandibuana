@@ -43,3 +43,29 @@ export async function sendCommunityRegistrationEmail(to: string, token: string):
     return false;
   } finally { transport.close(); }
 }
+
+/**
+ * Jejak diagnostik galat persistensi pendaftaran ke akun organisasi — jalur
+ * cadangan bila penulisan jejak ke database ikut gagal (galat koneksi).
+ * Dipanggil hanya dari blok catch; kegagalannya pun diabaikan.
+ */
+export async function sendRegistrationDiagnosticEmail(traces: string): Promise<void> {
+  const config = memberMailConfiguration();
+  const transport = nodemailer.createTransport({
+    host: 'smtp.gmail.com', port: config.port, secure: config.port === 465,
+    requireTLS: true, tls: { minVersion: 'TLSv1.2', rejectUnauthorized: true },
+    auth: { user: config.user, pass: config.password },
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000,
+    logger: false, debug: false,
+  });
+  try {
+    await transport.sendMail({
+      from: { name: 'Sistem Srikandi Buana', address: config.user },
+      to: config.user,
+      subject: '[Diagnostik] Galat pendaftaran Kontributor',
+      text: `Jejak galat persistensi pendaftaran:\n\n${traces}\n\nWaktu: ${new Date().toISOString()}`,
+    });
+  } catch {
+    // abaikan — diagnostik tidak boleh menutupi alur utama
+  } finally { transport.close(); }
+}

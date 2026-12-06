@@ -76,7 +76,11 @@ const card = read("src/components/daftar-masuk-card.tsx");
 assert.match(card, /GabungForm/, "mode Daftar wajib memuat formulir gabungan");
 assert.match(card, /LoginForm/, "mode Masuk wajib memuat login yang sama dengan /masuk");
 assert.match(card, /role="tablist"/, "sakelar mode wajib berupa tablist");
-assert.match(card, /Pendaftaran Kontributor belum menjadikan Anda anggota organisasi/, "kejujuran status wajib ada di kartu daftar");
+// Footer kartu = "Lupa sandi?" (permintaan pengguna 2026-12-06 — frasa
+// kejujuran lama diganti; frasa jujur tetap ada di hasil daftar & verifikasi).
+assert.match(card, /Lupa sandi/, "footer kartu wajib memuat tautan Lupa sandi");
+assert.match(card, /LupaSandiForm/, "kartu wajib memuat panel lupa sandi");
+assert.match(card, /submitLupaSandi|lupa-sandi/, "panel lupa sandi terhubung ke aksinya");
 const masukPage = read("src/app/masuk/page.tsx");
 assert.match(masukPage, /DaftarMasukCard/, "split page /masuk wajib memuat kartu sakelar daftar/masuk");
 assert.match(masukPage, /mode=daftar|"daftar"/, "split page wajib mendukung mode daftar via ?mode=");
@@ -143,5 +147,17 @@ assert.match(board, /Mitra & Pemangku Kepentingan/, "papan wajib menampilkan kol
 const mig65 = read("db/migrations/0065_grant_reference_sequence_usage.sql");
 assert.match(mig65, /GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA v9 TO v9_app;/, "0065 wajib memberi USAGE sekuens ke v9_app");
 assert.match(mig65, /ALTER DEFAULT PRIVILEGES IN SCHEMA v9 GRANT USAGE, SELECT ON SEQUENCES TO v9_app;/, "0065 wajib memasang default privileges sekuens");
+
+// 12. Alur lupa sandi: aksi, halaman reset, dan migrasi token wajib ada.
+const lupaAksi = read("src/app/actions/lupa-sandi.ts");
+assert.match(lupaAksi, /submitLupaSandi/, "aksi permintaan reset wajib ada");
+assert.match(lupaAksi, /submitResetSandi/, "aksi konsumsi reset wajib ada");
+assert.match(lupaAksi, /password_reset_tokens/, "aksi reset wajib memakai tabel token");
+assert.match(lupaAksi, /sha256/i, "token reset wajib disimpan sebagai hash");
+const resetPage = read("src/app/reset-sandi/[token]/page.tsx");
+assert.match(resetPage, /ResetSandiForm/, "halaman reset wajib memuat formulir sandi baru");
+const mig66 = read("db/migrations/0066_password_reset_tokens.sql");
+assert.match(mig66, /token_hash/, "0066 wajib menyimpan hash token");
+assert.match(mig66, /GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE v9\.password_reset_tokens TO v9_app;/, "0066 wajib memberi hak v9_app");
 
 console.log("verify-registration-pathways-contract: OK — mekanisme terpisah + formulir berjenjang terjaga.");
