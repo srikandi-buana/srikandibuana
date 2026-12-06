@@ -1,6 +1,6 @@
 import 'server-only';
 import nodemailer from 'nodemailer';
-import {brandedEmailFrame,emailBrandText,escapeEmailHtml} from '@/lib/email-branding';
+import {brandedEmailFrame,emailBrandText,escapeEmailHtml, emailColorScheme} from '@/lib/email-branding';
 import {memberMailConfiguration} from '@/lib/member-activation-email';
 
 /**
@@ -13,12 +13,13 @@ export function communityRegistrationMessage(to: string, token: string, origin: 
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(to) || to.length > 254 || !/^[a-f0-9]{64}$/.test(token)) throw new Error('Invalid community registration message');
   const url = `${origin}/verifikasi-email/${token}`;
   const e=escapeEmailHtml;
+  const c = emailColorScheme();
   return {
     to,
     subject: 'Verifikasi email pendaftaran Kontributor — Srikandi Buana',
     text: `Terima kasih telah mendaftar sebagai Kontributor Srikandi Buana.\n\nBuka tautan berikut untuk memverifikasi alamat email Anda:\n${url}\n\nTautan berlaku 48 jam dan hanya sekali pakai. Setelah diverifikasi, Anda otomatis tercatat sebagai Kontributor. Status Kontributor BUKAN keanggotaan resmi — bila kelak ingin menjadi anggota resmi atau mitra, Anda dapat memilihnya setelah terdaftar.\n\nJika Anda tidak merasa mendaftar, jangan buka tautannya dan hubungi Sekretariat. Jangan teruskan email ini. Petugas tidak meminta kata sandi Anda. Pendaftaran tidak memerlukan pembayaran.\n\n${emailBrandText(origin)}`,
     html: brandedEmailFrame({origin,preheader:'Verifikasi alamat email pendaftaran Kontributor Anda. Tautan berlaku 48 jam, sekali pakai.',category:'PENDAFTARAN KONTRIBUTOR',
-      contentHtml:`<h1 style="font-size:26px;line-height:1.3;margin:0 0 18px">Verifikasi email pendaftaran Kontributor Anda.</h1><p style="font-size:15px;line-height:1.8">Terima kasih telah mendaftar sebagai Kontributor Srikandi Buana. Buka tautan berikut untuk memverifikasi alamat email Anda.</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:24px 0;background:#f4f7f2;border-radius:10px"><tr><td style="padding:18px;font-size:13px;line-height:1.8">Tautan berlaku <strong>48 jam</strong> dan hanya <strong>sekali pakai</strong>. Setelah diverifikasi, Anda <strong>otomatis tercatat sebagai Kontributor</strong>. Status Kontributor <strong>BUKAN keanggotaan resmi</strong> — setelah terdaftar Anda dapat mengajukan Keanggotaan Resmi atau mendaftar sebagai Mitra &amp; Pemangku Kepentingan.</td></tr></table><table role="presentation" cellspacing="0" cellpadding="0" style="margin:26px 0"><tr><td style="border-radius:8px;background:#143d2b"><a href="${e(url)}" style="display:inline-block;padding:15px 24px;color:#fff;text-decoration:none;font-size:14px;font-bold">Verifikasi email sekarang →</a></td></tr></table><p style="font-size:12px;line-height:1.8;color:#647368;word-break:break-all">Jika tombol tidak terbuka, salin tautan ini:<br>${e(url)}</p>`,
+      contentHtml:`<h1 style="font-size:26px;line-height:1.3;margin:0 0 18px">Verifikasi email pendaftaran Kontributor Anda.</h1><p style="font-size:15px;line-height:1.8">Terima kasih telah mendaftar sebagai Kontributor Srikandi Buana. Buka tautan berikut untuk memverifikasi alamat email Anda.</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:24px 0;background:${c.panelBg};border-radius:10px"><tr><td style="padding:18px;font-size:13px;line-height:1.8">Tautan berlaku <strong>48 jam</strong> dan hanya <strong>sekali pakai</strong>. Setelah diverifikasi, Anda <strong>otomatis tercatat sebagai Kontributor</strong>. Status Kontributor <strong>BUKAN keanggotaan resmi</strong> — setelah terdaftar Anda dapat mengajukan Keanggotaan Resmi atau mendaftar sebagai Mitra &amp; Pemangku Kepentingan.</td></tr></table><table role="presentation" cellspacing="0" cellpadding="0" style="margin:26px 0"><tr><td style="border-radius:8px;background:${c.buttonBg}"><a href="${e(url)}" style="display:inline-block;padding:15px 24px;color:#fff;text-decoration:none;font-size:14px;font-bold">Verifikasi email sekarang →</a></td></tr></table><p style="font-size:12px;line-height:1.8;color:${c.muted};word-break:break-all">Jika tombol tidak terbuka, salin tautan ini:<br>${e(url)}</p>`,
       footerHtml:'<p style="margin:0">Tidak merasa mendaftar? Abaikan tautannya dan hubungi Sekretariat. Jangan teruskan email ini. Petugas tidak meminta kata sandi Anda. <strong>Pendaftaran tidak memerlukan pembayaran.</strong></p>',
     }),
   };

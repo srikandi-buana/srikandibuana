@@ -29,6 +29,14 @@
   --sb-accent-700: #694a00; /* WCAG AA on accent-100 */
   --sb-accent-600: #a57300;
   --sb-accent-500: #e5a000;
+  --sb-data-blue: #1f6fd0;
+  --sb-data-blue-soft: #eef5fd;
+  --sb-data-gold: #e8a012;
+  --sb-data-gold-soft: #fbf1da;
+  --sb-data-violet: #6b45c9;
+  --sb-data-violet-soft: #efeafd;
+  --sb-data-violet-deep: #462b82;
+  --sb-data-lilac: #7b5cd6;
   --sb-accent-300: #eec25c;
   --sb-accent-200: #f6dfa8;
   --sb-accent-100: #faeed1;

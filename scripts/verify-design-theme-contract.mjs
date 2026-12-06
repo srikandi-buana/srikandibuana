@@ -15,6 +15,9 @@ for (const presetId of ["srikandi", "forest-gold", "emerald-clean", "blue-instit
   assert.ok(schema.includes('presetId: "' + presetId + '"'), "Missing theme preset: " + presetId);
 }
 assert.match(schema, /normalizeDesignTheme/);
+assert.match(schema, /DEFAULT_DATA_COLORS/);
+assert.match(schema, /--sb-data-blue/);
+assert.match(schema, /normalizeDataColors/);
 assert.match(schema, /validateDesignTheme/);
 assert.match(schema, /contrastRatio/);
 assert.match(schema, /contrastRatio\(.*< 4\.5\)/s);
@@ -94,7 +97,7 @@ assert.match(studioPage, /requireRoles\(\["platform_admin", "organization_admin"
 
 assert.match(rootLayout, /getPublicDesignThemeVariables/);
 assert.match(rootLayout, /style=\{designThemeVariables as React\.CSSProperties\}/);
-for (const token of ["--sb-primary", "--sb-accent", "--sb-canvas", "--sb-surface-2", "--sb-radius"]) {
+for (const token of ["--sb-primary", "--sb-accent", "--sb-canvas", "--sb-surface-2", "--sb-radius", "--sb-data-blue", "--sb-data-gold", "--sb-data-violet", "--sb-data-lilac"]) {
   assert.ok(css.includes(token), "Missing root CSS token: " + token);
 }
 

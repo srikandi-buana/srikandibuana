@@ -94,8 +94,8 @@ export function ActivityChart({
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full max-w-full" role="img" aria-label={`${title}: ${series.map((s) => `${s.label} ${s.points.join(", ")}`).join("; ")}`}>
           <defs>
             <linearGradient id={`g-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={series[0]?.color ?? "var(--sb-primary)"} stopOpacity="0.16" />
-              <stop offset="100%" stopColor={series[0]?.color ?? "var(--sb-primary)"} stopOpacity="0" />
+              <stop offset="0%" style={{ stopColor: series[0]?.color ?? "var(--sb-primary)" }} stopOpacity="0.16" />
+              <stop offset="100%" style={{ stopColor: series[0]?.color ?? "var(--sb-primary)" }} stopOpacity="0" />
             </linearGradient>
           </defs>
           {grid.map((v) => (
@@ -125,7 +125,7 @@ export function ActivityChart({
 
           {series[0] ? <path d={area(series[0].points)} fill={`url(#g-${uid})`} /> : null}
           {series.map((s) => (
-            <path key={s.key} d={path(s.points)} fill="none" stroke={s.color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path key={s.key} d={path(s.points)} fill="none" style={{ stroke: s.color }} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
           ))}
 
           {series.map((s) =>
@@ -134,7 +134,7 @@ export function ActivityChart({
                 key={`${s.key}-${i}`}
                 cx={x(i)} cy={y(v)}
                 r={hover === i ? 4.6 : 2.8}
-                fill="#fff" stroke={s.color} strokeWidth="2"
+                fill="#fff" style={{ stroke: s.color }} strokeWidth="2"
               />
             )),
           )}
@@ -220,7 +220,7 @@ export function DonutCard({
               const el = (
                 <circle
                   key={s.label}
-                  cx="70" cy="70" r={R} fill="none" stroke={s.color} strokeWidth="14"
+                  cx="70" cy="70" r={R} fill="none" style={{ stroke: s.color }} strokeWidth="14"
                   strokeDasharray={`${Math.max(len - 2, 0)} ${C}`}
                   strokeDashoffset={-offset}
                   strokeLinecap="butt"
@@ -352,8 +352,8 @@ export function RecentCard({
 
 const TILE: Record<string, string> = {
   green: "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
-  blue: "bg-[var(--sb-surface-2)] text-[#1f6fd0]",
-  violet: "bg-[var(--sb-surface-2)] text-[#6b45c9]",
+  blue: "bg-[var(--sb-surface-2)] text-[var(--sb-data-blue)]",
+  violet: "bg-[var(--sb-surface-2)] text-[var(--sb-data-violet)]",
   orange: "bg-[var(--sb-danger-bg)] text-[#c96a17]",
   teal: "bg-[var(--sb-success-bg)] text-[#0f7f6c]",
   slate: "bg-[var(--sb-surface-2)] text-[#3f5670]",
@@ -367,7 +367,7 @@ export function QuickAccess({
   return (
     <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
       <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-surface-2)] text-[#6b45c9]">
+        <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-surface-2)] text-[var(--sb-data-violet)]">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
           </svg>

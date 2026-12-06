@@ -92,13 +92,13 @@ export function PengurusDashboardClient() {
       {
         key: "tugas",
         label: "Tugas jatuh tempo",
-        color: "#1f6fd0",
+        color: "var(--sb-data-blue)",
         points: days.map((iso) => state.tasks.filter((t) => t.due === iso).length),
       },
       {
         key: "keuangan",
         label: "Transaksi",
-        color: "#e8a012",
+        color: "var(--sb-data-gold)",
         points: days.map((iso) => state.journals.filter((j) => j.date === iso).length),
       },
     ];
@@ -200,7 +200,7 @@ export function PengurusDashboardClient() {
         time: ["10.00", "13.00", "15.30"][i] ?? "16.00",
         title: t.title,
         place: `${t.assignee} · tenggat ${relativeID(t.due).toLowerCase()}`,
-        color: ["#1f6fd0", "#e8a012", "#7b5cd6"][i] ?? "#7b5cd6",
+        color: ["var(--sb-data-blue)", "var(--sb-data-gold)", "var(--sb-data-lilac)"][i] ?? "var(--sb-data-lilac)",
         href: "/app/pengurus/tugas",
       })),
   ].slice(0, 4);
@@ -218,7 +218,7 @@ export function PengurusDashboardClient() {
           ? "bg-[var(--sb-surface-2)] text-[#0f3f6d] ring-[var(--sb-border-strong)]"
           : "bg-[var(--sb-primary-50)] text-[var(--sb-primary-800)] ring-[var(--sb-primary-200)]",
       icon: isMoney ? <Wallet size={13} /> : e.app === "sekretariat" ? <FileText size={13} /> : <Check size={13} />,
-      iconClass: isMoney ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-600)]" : e.app === "sekretariat" ? "bg-[var(--sb-surface-2)] text-[#1f6fd0]" : "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
+      iconClass: isMoney ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-600)]" : e.app === "sekretariat" ? "bg-[var(--sb-surface-2)] text-[var(--sb-data-blue)]" : "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
     };
   });
 
@@ -374,8 +374,8 @@ export function PengurusDashboardClient() {
             segments={[
               { label: "Berjalan", value: runPrograms, color: "var(--sb-primary-500)" },
               { label: "Selesai", value: donePrograms, color: "var(--sb-primary)" },
-              { label: "Direncanakan", value: planPrograms, color: "#1f6fd0" },
-              { label: "Tertunda", value: Math.max(programTotal - runPrograms - donePrograms - planPrograms, 0), color: "#e8a012" },
+              { label: "Direncanakan", value: planPrograms, color: "var(--sb-data-blue)" },
+              { label: "Tertunda", value: Math.max(programTotal - runPrograms - donePrograms - planPrograms, 0), color: "var(--sb-data-gold)" },
             ]}
             legendNote={`${runPrograms + donePrograms} dari ${programTotal} program sudah berjalan`}
           />

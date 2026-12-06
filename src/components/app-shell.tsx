@@ -455,7 +455,7 @@ export function AppShell({
                 ) : null}
               </Link>
               <Link href="/app/keuangan/jurnal" className="flex items-center gap-1.5 rounded-[9px] border border-line bg-white px-2 py-1.5 text-[11px] font-semibold text-ink2 transition hover:border-primary-300 hover:text-primary-800">
-                <FileText size={13} className="text-[#1f6fd0]" /> Jurnal
+                <FileText size={13} className="text-[var(--sb-data-blue)]" /> Jurnal
               </Link>
             </div>
           </div>

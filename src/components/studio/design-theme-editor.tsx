@@ -8,7 +8,9 @@ import {
   buildDesignThemeCssVariables,
   createThemeFromPreset,
   DESIGN_THEME_PRESETS,
+  normalizeDataColors,
   type DesignThemeColors,
+  type DesignThemeDataColors,
   type DesignThemeRadius,
   type DesignThemeSettings,
 } from "@/lib/design-theme-schema";
@@ -31,6 +33,13 @@ const RADIUS_OPTIONS: Array<{ value: DesignThemeRadius; label: string; descripti
   { value: "sharp", label: "Tegas", description: "10 px · tampilan institusional" },
   { value: "balanced", label: "Seimbang", description: "16 px · proporsi standar" },
   { value: "soft", label: "Lembut", description: "20 px · tampilan lebih ramah" },
+];
+
+const DATA_COLOR_FIELDS: Array<{ key: keyof DesignThemeDataColors; label: string; description: string }> = [
+  { key: "blue", label: "Kategori biru", description: "Seri grafik dan label kategori biru" },
+  { key: "gold", label: "Kategori emas", description: "Seri grafik jurnal, tugas tertunda, dan sorotan data" },
+  { key: "violet", label: "Kategori ungu", description: "Ikon dan label kategori ungu" },
+  { key: "lilac", label: "Seri lilac", description: "Seri grafik ketiga pada diagram" },
 ];
 
 function ColorControl({
@@ -105,6 +114,14 @@ export function DesignThemeEditor({
     setTheme((current) => ({ ...current, radius }));
   }
 
+  function patchData(key: keyof DesignThemeDataColors, value: string) {
+    setTheme((current) => ({
+      ...current,
+      data: { ...normalizeDataColors(current.data), [key]: value },
+    }));
+  }
+
+  const dataColors = normalizeDataColors(theme.data);
   const previewStyle = buildDesignThemeCssVariables(theme) as CSSProperties;
 
   return (
@@ -181,6 +198,22 @@ export function DesignThemeEditor({
               ))}
             </div>
           </div>
+
+          <div className="mt-5 border-t border-line pt-4">
+            <div className="text-[12px] font-semibold text-ink">Warna data &amp; kategori</div>
+            <p className="mt-1 text-[10.5px] leading-relaxed text-muted">Warna pembeda kategori modul dan seri grafik. Tidak ikut berubah saat ganti tema utama — atur di sini bila perlu disesuaikan.</p>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {DATA_COLOR_FIELDS.map((field) => (
+                <ColorControl
+                  key={field.key}
+                  label={field.label}
+                  description={field.description}
+                  value={dataColors[field.key]}
+                  onChange={(value) => patchData(field.key, value)}
+                />
+              ))}
+            </div>
+          </div>
         </section>
 
         <section className="space-y-4">
@@ -207,6 +240,17 @@ export function DesignThemeEditor({
                 </div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: theme.colors.surface }}>
                   <div className="h-full w-2/3 rounded-full" style={{ backgroundColor: theme.colors.accent }} />
+                </div>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  <span className="rounded-full px-2 py-0.5 text-[8.5px] font-bold text-white" style={{ backgroundColor: dataColors.blue }}>Tugas</span>
+                  <span className="rounded-full px-2 py-0.5 text-[8.5px] font-bold text-white" style={{ backgroundColor: dataColors.gold }}>Jurnal</span>
+                  <span className="rounded-full px-2 py-0.5 text-[8.5px] font-bold text-white" style={{ backgroundColor: dataColors.violet }}>Keuangan</span>
+                  <span className="rounded-full px-2 py-0.5 text-[8.5px] font-bold text-white" style={{ backgroundColor: dataColors.lilac }}>Program</span>
+                </div>
+                <div className="mt-2 flex h-8 items-end gap-1">
+                  {[0.9, 0.55, 0.75, 0.4, 0.85, 0.6].map((h, i) => (
+                    <span key={i} className="flex-1 rounded-t-[3px]" style={{ height: `${h * 100}%`, backgroundColor: [dataColors.blue, dataColors.gold, dataColors.lilac][i % 3] }} />
+                  ))}
                 </div>
               </div>
             </div>

@@ -1,7 +1,7 @@
 import "server-only";
 
 import nodemailer from "nodemailer";
-import { brandedEmailFrame, emailBrandText, escapeEmailHtml } from "@/lib/email-branding";
+import { brandedEmailFrame, emailBrandText, escapeEmailHtml, emailColorScheme} from '@/lib/email-branding';
 import { memberMailConfiguration } from "@/lib/member-activation-email";
 
 /** Token verification confirms control of this email inbox, not institutional authority or partner status. */
@@ -22,6 +22,7 @@ export function partnershipInquiryVerificationMessage(
 
   const url = `${origin}/kemitraan/verifikasi/${token}`;
   const e = escapeEmailHtml;
+  const c = emailColorScheme();
   return {
     to,
     subject: "Verifikasi email pengajuan kerja sama — Srikandi Buana",
@@ -30,7 +31,7 @@ export function partnershipInquiryVerificationMessage(
       origin,
       preheader: "Verifikasi akses email kontak pengajuan kerja sama. Tautan berlaku 48 jam dan sekali pakai.",
       category: "PENJAJAKAN KERJA SAMA KELEMBAGAAN",
-      contentHtml: `<h1 style="font-size:26px;line-height:1.3;margin:0 0 18px">Verifikasi email kontak pengajuan kerja sama.</h1><p style="font-size:15px;line-height:1.8">Terima kasih telah mengajukan penjajakan kerja sama kelembagaan kepada Srikandi Buana.</p><p style="font-size:13px;line-height:1.8">Nomor referensi: <strong>${e(referenceNo)}</strong></p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:24px 0;background:#f4f7f2;border-radius:10px"><tr><td style="padding:18px;font-size:13px;line-height:1.8">Tautan berlaku <strong>48 jam</strong> dan hanya <strong>sekali pakai</strong>. Verifikasi email hanya membuktikan kendali atas alamat email — bukan bukti jabatan, mandat, kewenangan lembaga, persetujuan kerja sama, atau status mitra aktif. Pengajuan tetap ditinjau Sekretariat dan bidang terkait.</td></tr></table><table role="presentation" cellspacing="0" cellpadding="0" style="margin:26px 0"><tr><td style="border-radius:8px;background:#143d2b"><a href="${e(url)}" style="display:inline-block;padding:15px 24px;color:#fff;text-decoration:none;font-size:14px;font-weight:bold">Verifikasi alamat email →</a></td></tr></table><p style="font-size:12px;line-height:1.8;color:#647368;word-break:break-all">Jika tombol tidak terbuka, salin tautan ini:<br>${e(url)}</p>`,
+      contentHtml: `<h1 style="font-size:26px;line-height:1.3;margin:0 0 18px">Verifikasi email kontak pengajuan kerja sama.</h1><p style="font-size:15px;line-height:1.8">Terima kasih telah mengajukan penjajakan kerja sama kelembagaan kepada Srikandi Buana.</p><p style="font-size:13px;line-height:1.8">Nomor referensi: <strong>${e(referenceNo)}</strong></p><table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:24px 0;background:${c.panelBg};border-radius:10px"><tr><td style="padding:18px;font-size:13px;line-height:1.8">Tautan berlaku <strong>48 jam</strong> dan hanya <strong>sekali pakai</strong>. Verifikasi email hanya membuktikan kendali atas alamat email — bukan bukti jabatan, mandat, kewenangan lembaga, persetujuan kerja sama, atau status mitra aktif. Pengajuan tetap ditinjau Sekretariat dan bidang terkait.</td></tr></table><table role="presentation" cellspacing="0" cellpadding="0" style="margin:26px 0"><tr><td style="border-radius:8px;background:${c.buttonBg}"><a href="${e(url)}" style="display:inline-block;padding:15px 24px;color:#fff;text-decoration:none;font-size:14px;font-weight:bold">Verifikasi alamat email →</a></td></tr></table><p style="font-size:12px;line-height:1.8;color:${c.muted};word-break:break-all">Jika tombol tidak terbuka, salin tautan ini:<br>${e(url)}</p>`,
       footerHtml: "<p style=\"margin:0\">Tidak merasa mengajukan kerja sama? Abaikan tautannya. Jangan teruskan email ini. Petugas tidak meminta kata sandi Anda. <strong>Pengajuan awal tidak memerlukan pembayaran.</strong></p>",
     }),
   };

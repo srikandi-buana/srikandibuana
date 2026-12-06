@@ -305,8 +305,8 @@ export default async function PengurusDashboard() {
   const chartLabels = { "14d": chartDays14.map((row) => dateLabel(row.day)) };
   const chartSeries = [
     { key: "kegiatan", label: "Kegiatan", color: "var(--sb-primary)", points: chartDays14.map((row) => row.activity_count) },
-    { key: "tugas", label: "Tugas dibuat", color: "#1f6fd0", points: chartDays14.map((row) => row.task_count) },
-    { key: "jurnal", label: "Jurnal dibuat", color: "#e8a012", points: chartDays14.map((row) => row.journal_count) },
+    { key: "tugas", label: "Tugas dibuat", color: "var(--sb-data-blue)", points: chartDays14.map((row) => row.task_count) },
+    { key: "jurnal", label: "Jurnal dibuat", color: "var(--sb-data-gold)", points: chartDays14.map((row) => row.journal_count) },
   ];
 
   const visiblePendingCount = summary
@@ -380,7 +380,7 @@ export default async function PengurusDashboard() {
           ? "bg-[var(--sb-surface-2)] text-[#0f3f6d] ring-[var(--sb-border-strong)]"
           : "bg-[var(--sb-primary-50)] text-[var(--sb-primary-800)] ring-[var(--sb-primary-200)]",
       icon: isMoney ? <Wallet size={13} /> : isSecretary ? <FileText size={13} /> : <Check size={13} />,
-      iconClass: isMoney ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-600)]" : isSecretary ? "bg-[var(--sb-surface-2)] text-[#1f6fd0]" : "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
+      iconClass: isMoney ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-600)]" : isSecretary ? "bg-[var(--sb-surface-2)] text-[var(--sb-data-blue)]" : "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
     };
   });
 
@@ -481,8 +481,8 @@ export default async function PengurusDashboard() {
                 segments={[
                   { label: "Aktif", value: programActive, color: "var(--sb-primary-500)" },
                   { label: "Selesai", value: programCompleted, color: "var(--sb-primary)" },
-                  { label: "Direncanakan", value: programPlanned, color: "#1f6fd0" },
-                  { label: "Ditunda", value: programPaused, color: "#e8a012" },
+                  { label: "Direncanakan", value: programPlanned, color: "var(--sb-data-blue)" },
+                  { label: "Ditunda", value: programPaused, color: "var(--sb-data-gold)" },
                   { label: "Draf", value: programDraft, color: "#87949a" },
                   { label: "Dibatalkan", value: programCancelled, color: "#c65d5d" },
                 ]}

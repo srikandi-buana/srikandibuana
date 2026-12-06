@@ -11,17 +11,44 @@ export interface DesignThemeColors {
   muted: string;
 }
 
+export interface DesignThemeDataColors {
+  blue: string;
+  gold: string;
+  violet: string;
+  lilac: string;
+}
+
 export interface DesignThemeSettings {
   schemaVersion: 1;
   presetId: string;
   presetName: string;
   radius: DesignThemeRadius;
   colors: DesignThemeColors;
+  data?: DesignThemeDataColors;
 }
 
 export interface DesignThemeHistoryItem {
   changedAt: string;
   presetName: string;
+}
+
+/** Warna kategori modul & seri grafik — pembeda data, tidak mengikuti
+ *  pergantian tema utama; dapat disetel per organisasi di Studio. */
+export const DEFAULT_DATA_COLORS: DesignThemeDataColors = {
+  blue: "#1f6fd0",
+  gold: "#e8a012",
+  violet: "#6b45c9",
+  lilac: "#7b5cd6",
+};
+
+export function normalizeDataColors(input?: Partial<DesignThemeDataColors>): DesignThemeDataColors {
+  const source = input ?? {};
+  return {
+    blue: isHexColor(source.blue) ? source.blue : DEFAULT_DATA_COLORS.blue,
+    gold: isHexColor(source.gold) ? source.gold : DEFAULT_DATA_COLORS.gold,
+    violet: isHexColor(source.violet) ? source.violet : DEFAULT_DATA_COLORS.violet,
+    lilac: isHexColor(source.lilac) ? source.lilac : DEFAULT_DATA_COLORS.lilac,
+  };
 }
 
 export const DESIGN_THEME_PRESETS: readonly DesignThemeSettings[] = [
@@ -157,12 +184,16 @@ export function normalizeDesignTheme(value: unknown): DesignThemeSettings {
   const radius: DesignThemeRadius =
     source.radius === "sharp" || source.radius === "soft" ? source.radius : "balanced";
 
+  const sourceData =
+    source.data && typeof source.data === "object" ? (source.data as Partial<DesignThemeDataColors>) : {};
+
   return {
     schemaVersion: 1,
     presetId: isCustom ? "custom" : preset.presetId,
     presetName: isCustom ? "Tema khusus" : preset.presetName,
     radius,
     colors,
+    data: normalizeDataColors(sourceData),
   };
 }
 
@@ -242,7 +273,17 @@ export function buildDesignThemeCssVariables(theme: DesignThemeSettings): Record
       ? { large: "20px", small: "12px" }
       : { large: "16px", small: "10px" };
 
+  const d = normalizeDataColors(theme.data);
+
   return {
+    "--sb-data-blue": d.blue,
+    "--sb-data-blue-soft": mix(d.blue, "#ffffff", 0.88),
+    "--sb-data-gold": d.gold,
+    "--sb-data-gold-soft": mix(d.gold, "#ffffff", 0.88),
+    "--sb-data-violet": d.violet,
+    "--sb-data-violet-soft": mix(d.violet, "#ffffff", 0.88),
+    "--sb-data-violet-deep": mix(d.violet, "#000000", 0.35),
+    "--sb-data-lilac": d.lilac,
     "--sb-primary": c.primary,
     "--sb-primary-950": mix(c.primary, "#000000", 0.44),
     "--sb-primary-900": mix(c.primary, "#000000", 0.31),
