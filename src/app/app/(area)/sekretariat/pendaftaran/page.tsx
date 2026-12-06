@@ -60,11 +60,11 @@ export default async function PendaftaranSekretariatPage() {
     },
     {
       key: "komunitas",
-      title: "Komunitas & Partisipasi",
+      title: "Kontributor & Partisipasi",
       subtitle: "Formulir berjenjang langkah 1 — otomatis tercatat setelah verifikasi email; bukan keanggotaan resmi.",
       rows: rowsFromResult<Row>(communityRows),
       empty: "Belum ada minat partisipasi",
-      emptyBody: "Minat partisipasi komunitas akan tercatat di sini untuk diundang ke kegiatan.",
+      emptyBody: "Minat partisipasi Kontributor akan tercatat di sini untuk diundang ke kegiatan.",
     },
     {
       key: "mitra",
@@ -81,7 +81,7 @@ export default async function PendaftaranSekretariatPage() {
       <PageHeader
         eyebrow="Sekretariat"
         title="Pendaftaran"
-        description="Tiga jalur keterlibatan yang dicatat terpisah: keanggotaan resmi, komunitas & partisipasi, serta mitra & pemangku kepentingan."
+        description="Tiga bentuk keterlibatan yang dicatat terpisah: keanggotaan resmi, kontributor & partisipasi, serta mitra & pemangku kepentingan."
       />
       <div className="mt-5 grid gap-4">
         {lanes.map((lane) => (

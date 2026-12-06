@@ -11,6 +11,13 @@ Srikandi Buana bukan hanya sistem administrasi keanggotaan, tetapi juga ekosiste
 operasional, wadah partisipasi masyarakat, dan pintu masuk kerja sama nasional
 maupun internasional. Karena itu pendaftaran dirancang **berjenjang**.
 
+## Terminologi (permintaan pengguna)
+
+Istilah resmi organisasi untuk pendaftar tingkat pertama adalah **Kontributor**
+(bukan "komunitas") — copy UI, email, dan S&K memakai "Kontributor" secara
+konsisten dan profesional. Nama mekanisme sistem (`v9.community_interests`,
+nomor `KMT-`, enum `ALLOWED_PARTICIPATION`) tetap tidak berubah.
+
 ## Alur berjenjang (yang dialami pengguna)
 
 1. **Daftar — satu formulir gabungan** (mode Daftar di split page `/masuk`;

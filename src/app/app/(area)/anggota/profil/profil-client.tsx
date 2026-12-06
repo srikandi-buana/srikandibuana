@@ -331,14 +331,13 @@ export function ProfilClient({
               <Card>
                 <CardHeader
                   title="Langkah lanjutan"
-                  subtitle="Tersedia kapan saja — tidak wajib, tidak ada tenggat"
+                  subtitle="Opsional — tidak wajib, dapat diajukan kapan saja"
                   action={<Sparkles size={14} className="text-muted2" />}
                 />
                 <div className="space-y-3 p-4">
                   <p className="text-[12px] leading-relaxed text-muted">
-                    Anda tercatat dalam komunitas. Bila kelak siap melangkah lebih jauh, dua opsi
-                    berikut tersedia kapan pun — tidak memilih pun tidak mengurangi status Anda
-                    saat ini.
+                    Sebagai Kontributor, Anda dapat mengajukan salah satu langkah berikut kapan
+                    saja. Pengajuan bersifat opsional dan tidak memengaruhi status Anda saat ini.
                   </p>
                   <div className="rounded-sb-sm border border-line bg-paper p-3.5">
                     <p className="text-[13px] font-semibold text-ink">Ajukan Keanggotaan Resmi</p>
@@ -349,7 +348,7 @@ export function ProfilClient({
                       href="/pendaftaran?langkah=keanggotaan"
                       className="sb-btn sb-btn-outline mt-2.5 min-h-9 text-[12px]"
                     >
-                      Ajukan kapan saja
+                      Ajukan
                     </Link>
                   </div>
                   <div className="rounded-sb-sm border border-line bg-paper p-3.5">
@@ -364,12 +363,12 @@ export function ProfilClient({
                       href="/pendaftaran?langkah=mitra"
                       className="sb-btn sb-btn-outline mt-2.5 min-h-9 text-[12px]"
                     >
-                      Daftar kapan saja
+                      Daftar
                     </Link>
                   </div>
                   <p className="text-[10.5px] leading-relaxed text-muted2">
-                    Pencatatan komunitas bukan keanggotaan resmi. Status keanggotaan resmi dikelola
-                    dan diputuskan oleh organisasi melalui Sekretariat.
+                    Status Kontributor bukan keanggotaan resmi. Keanggotaan resmi dikelola dan
+                    diputuskan oleh organisasi melalui Sekretariat.
                   </p>
                 </div>
               </Card>

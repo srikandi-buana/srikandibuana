@@ -14,12 +14,12 @@ export interface GabungState {
 
 /**
  * Pendaftaran gabungan halaman /gabung — SATU formulir, satu alur:
- * data + kata sandi + persetujuan S&K → pencatatan komunitas + email verifikasi
+ * data + kata sandi + persetujuan S&K → pencatatan Kontributor + email verifikasi
  * otomatis → pembuatan akun (langsung aktif, sesi masuk). Setelah tautan
- * verifikasi diklik pendaftar otomatis masuk komunitas, lalu bebas memilih
- * langkah lanjutan (Keanggotaan Resmi / Mitra & Pemangku Kepentingan).
- * Data akun (`v9.user_accounts`) dan pencatatan komunitas
- * (`v9.community_interests`) tetap terpisah di sistem — pencatatan komunitas
+ * verifikasi diklik pendaftar otomatis tercatat sebagai Kontributor, lalu bebas
+ * memilih langkah lanjutan (Keanggotaan Resmi / Mitra & Pemangku Kepentingan).
+ * Data akun (`v9.user_accounts`) dan pencatatan Kontributor
+ * (`v9.community_interests`) tetap terpisah di sistem — status Kontributor
  * bukan keanggotaan resmi.
  */
 export async function submitGabungGabungan(

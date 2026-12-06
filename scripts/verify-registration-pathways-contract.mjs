@@ -26,8 +26,8 @@ assert.match(actions, /interval '48 hours'/, "token wajib 48 jam");
 assert.match(actions, /sendCommunityRegistrationEmail/, "email verifikasi komunitas wajib dikirim otomatis");
 assert.match(actions, /setuju_syarat/, "S&K wajib lewat field setuju_syarat");
 assert.match(actions, /Syarat & Ketentuan wajib dicentang/, "tolak tanpa S&K");
-assert.match(actions, /otomatis tercatat di komunitas/, "pesan wajib menjanjikan masuk komunitas otomatis");
-assert.match(actions, /Pencatatan komunitas bukan keanggotaan resmi/, "kejujuran status komunitas wajib ada");
+assert.match(actions, /otomatis tercatat sebagai Kontributor/, "pesan wajib menjanjikan pencatatan Kontributor otomatis");
+assert.match(actions, /Status Kontributor bukan keanggotaan resmi/, "kejujuran status wajib ada");
 assert.match(actions, /HANYA untuk sistem/i, "informasi jalur hanya untuk sistem");
 assert.match(actions, /submitStakeholderInterest/, "mekanisme mitra tetap terpisah");
 assert.match(actions, /ALLOWED_INSTITUTION_TYPES/, "enum lembaga 7 nilai dijaga");
@@ -47,7 +47,7 @@ assert.match(memberEmail, /sekali pakai/, "email keanggotaan wajib menyebut seka
 const verifyPage = read("src/app/verifikasi-email/[token]/page.tsx");
 assert.match(verifyPage, /email_token_hash = NULL/, "token wajib dikonsumsi sekali pakai");
 assert.match(verifyPage, /community_interests/, "verifikasi komunitas wajib ditangani");
-assert.match(verifyPage, /otomatis tercatat di komunitas/, "panel komunitas wajib menjelaskan hasil otomatis");
+assert.match(verifyPage, /otomatis tercatat sebagai Kontributor/, "panel Kontributor wajib menjelaskan hasil otomatis");
 assert.match(verifyPage, /tidak menjadikan Anda anggota aktif/, "panel keanggotaan wajib jujur");
 assert.match(verifyPage, /\/app\/profil/, "langkah lanjutan wajib diarahkan ke Akun & profil (tidak memaksa)");
 assert.match(verifyPage, /Akun &amp; profil/, "penunjuk Akun & profil wajib ada");
@@ -58,7 +58,7 @@ assert.match(profilClient, /Langkah lanjutan/, "kartu langkah lanjutan wajib ada
 assert.match(profilClient, /\/pendaftaran\?langkah=keanggotaan/, "opsi Keanggotaan Resmi wajib tersedia di profil");
 assert.match(profilClient, /\/pendaftaran\?langkah=mitra/, "opsi Mitra wajib tersedia di profil");
 assert.match(profilClient, /tidak wajib/, "penawaran wajib tidak memaksa");
-assert.match(profilClient, /Pencatatan komunitas bukan keanggotaan resmi/, "kejujuran status wajib ada di kartu upgrade");
+assert.match(profilClient, /Status Kontributor bukan keanggotaan resmi/, "kejujuran status wajib ada di kartu upgrade");
 
 // 5. Popup: SATU modal langkah lanjutan; pintu daftar gabungan di /gabung.
 const popup = read("src/components/registration-popup.tsx");
@@ -76,7 +76,7 @@ const card = read("src/components/daftar-masuk-card.tsx");
 assert.match(card, /GabungForm/, "mode Daftar wajib memuat formulir gabungan");
 assert.match(card, /LoginForm/, "mode Masuk wajib memuat login yang sama dengan /masuk");
 assert.match(card, /role="tablist"/, "sakelar mode wajib berupa tablist");
-assert.match(card, /Pencatatan komunitas belum menjadikan Anda anggota organisasi/, "kejujuran status wajib ada di kartu daftar");
+assert.match(card, /Pendaftaran Kontributor belum menjadikan Anda anggota organisasi/, "kejujuran status wajib ada di kartu daftar");
 const masukPage = read("src/app/masuk/page.tsx");
 assert.match(masukPage, /DaftarMasukCard/, "split page /masuk wajib memuat kartu sakelar daftar/masuk");
 assert.match(masukPage, /mode=daftar|"daftar"/, "split page wajib mendukung mode daftar via ?mode=");
@@ -93,7 +93,7 @@ const wrapper = read("src/app/actions/gabung-registration.ts");
 assert.match(wrapper, /submitCommunityInterest/, "aksi gabungan wajib memanggil pencatatan komunitas");
 assert.match(wrapper, /submitRegistration/, "aksi gabungan wajib memanggil pembuatan akun");
 assert.match(wrapper, /setuju_syarat/, "aksi gabungan wajib menuntut S&K");
-assert.match(wrapper, /otomatis masuk komunitas/, "pesan gabungan wajib menjanjikan masuk komunitas otomatis");
+assert.match(wrapper, /tercatat sebagai Kontributor/, "istilah resmi organisasi: Kontributor");
 const component = read("src/components/registration-pathway-forms.tsx");
 assert.match(component, /StakeholderInterestForm/, "komponen mitra wajib ada");
 assert.match(component, /setuju_syarat/, "checkbox S&K wajib ada di form mitra");

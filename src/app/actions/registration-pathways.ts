@@ -170,8 +170,8 @@ export async function submitCommunityInterest(
       ref: submission.reference_no,
       email,
       message: emailSent
-        ? `Pendaftaran Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — berlaku 48 jam, sekali pakai. Setelah diverifikasi, Anda otomatis tercatat di komunitas. Pencatatan komunitas bukan keanggotaan resmi.`
-        : `Pendaftaran Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim saat ini. Tunggu beberapa saat lalu daftar kembali, atau hubungi Sekretariat untuk verifikasi manual. Pencatatan komunitas bukan keanggotaan resmi.`,
+        ? `Pendaftaran Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — berlaku 48 jam, sekali pakai. Setelah diverifikasi, Anda otomatis tercatat sebagai Kontributor. Status Kontributor bukan keanggotaan resmi.`
+        : `Pendaftaran Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim saat ini. Tunggu beberapa saat lalu daftar kembali, atau hubungi Sekretariat untuk verifikasi manual. Status Kontributor bukan keanggotaan resmi.`,
     };
   } catch (error) {
     console.error("[community-interest] Persistence failed:", error);

@@ -10,14 +10,14 @@ import { StakeholderInterestForm } from "@/components/registration-pathway-forms
 export type RegistrationStep = "daftar" | "keanggotaan" | "mitra";
 
 const STEP_TITLES: Record<RegistrationStep, string> = {
-  daftar: "Daftar komunitas",
+  daftar: "Daftar Kontributor",
   keanggotaan: "Ajukan Keanggotaan Resmi",
   mitra: "Mitra & Pemangku Kepentingan",
 };
 
 const STEP_DESCRIPTIONS: Record<RegistrationStep, string> = {
   daftar:
-    "Langkah 1 — pendaftaran akun + komunitas (dengan persetujuan S&K) ada di halaman Daftar. Setelah verifikasi email Anda otomatis masuk komunitas.",
+    "Langkah 1 — pendaftaran akun + Kontributor (dengan persetujuan S&K) ada di halaman Daftar. Setelah verifikasi email Anda tercatat sebagai Kontributor.",
   keanggotaan:
     "Langkah lanjutan — pengajuan formal keanggotaan resmi. Verifikasi identitas, persetujuan, dan status keanggotaan mengikuti proses pengesahan yang berlaku.",
   mitra:
@@ -26,7 +26,7 @@ const STEP_DESCRIPTIONS: Record<RegistrationStep, string> = {
 
 /**
  * PendaftaranPanel — formulir berjenjang dalam SATU popup: daftar komunitas
- * (+ S&K, verifikasi email otomatis) → setelah masuk komunitas memilih
+ * (+ S&K, verifikasi email otomatis) → setelah terdaftar sebagai Kontributor memilih
  * Keanggotaan Resmi atau Mitra & Pemangku Kepentingan. Pemisahan jalur di
  * sistem hanya untuk keperluan administrasi.
  */
@@ -46,11 +46,11 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
           <UserPlus size={16} /> Daftar sekarang
         </Link>
         <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-          Satu formulir di halaman Daftar: akun + setujui S&amp;K → verifikasi email → otomatis
-          masuk komunitas → pilih langkah lanjutan bila diperlukan.
+          Satu formulir di halaman Daftar: akun + setujui S&amp;K → verifikasi email → tercatat
+          sebagai Kontributor → pilih langkah lanjutan bila diperlukan.
         </p>
         <div className="mt-4 border-t border-line pt-4">
-          <p className="text-[11px] font-semibold text-ink2">Sudah masuk komunitas?</p>
+          <p className="text-[11px] font-semibold text-ink2">Sudah terdaftar sebagai Kontributor?</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => openAt("keanggotaan")} className="sb-btn sb-btn-outline min-h-10 text-[12px]">
               <GraduationCap size={15} /> Ajukan Keanggotaan Resmi
@@ -72,7 +72,7 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
         {step === "daftar" ? (
           <div>
             <p className="text-[13px] leading-relaxed text-ink2">
-              Pendaftaran (akun + komunitas, dengan persetujuan S&amp;K) berada di halaman
+              Pendaftaran (akun + Kontributor, dengan persetujuan S&amp;K) berada di halaman
               Daftar — satu formulir, satu alur.
             </p>
             <Link href="/gabung" className="sb-btn sb-btn-primary mt-3 min-h-11">
@@ -111,13 +111,13 @@ export function StagedFlowSteps() {
         },
         {
           icon: MailCheck,
-          title: "2. Verifikasi email — otomatis masuk komunitas",
-          body: "Tautan verifikasi dikirim otomatis (berlaku 48 jam, sekali pakai). Setelah diverifikasi, Anda tercatat di komunitas Srikandi Buana.",
+          title: "2. Verifikasi email — otomatis tercatat sebagai Kontributor",
+          body: "Tautan verifikasi dikirim otomatis (berlaku 48 jam, sekali pakai). Setelah diverifikasi, Anda tercatat sebagai Kontributor Srikandi Buana.",
         },
         {
           icon: Handshake,
           title: "3. Pilih langkah lanjutan (opsional)",
-          body: "Setelah masuk komunitas, Anda dapat mengajukan Keanggotaan Resmi (proses formal) atau mendaftar sebagai Mitra & Pemangku Kepentingan — kapan saja, tidak harus sekarang.",
+          body: "Setelah terdaftar, Anda dapat mengajukan Keanggotaan Resmi (proses formal) atau mendaftar sebagai Mitra & Pemangku Kepentingan — kapan saja, tidak harus sekarang.",
         },
       ].map((item) => {
         const Icon = item.icon;
