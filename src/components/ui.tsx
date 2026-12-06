@@ -75,7 +75,7 @@ export function StatCard({
     success: { bg: "var(--sb-tint-green)", icon: "var(--sb-primary-700)", value: "var(--sb-primary-900)" },
     info: { bg: "var(--sb-tint-blue)", icon: "#1d6fa5", value: "#12405e" },
     warning: { bg: "var(--sb-tint-amber)", icon: "var(--sb-accent-700)", value: "#5e3f0c" },
-    accent: { bg: "var(--sb-tint-violet)", icon: "#6b45c9", value: "#412a86" },
+    accent: { bg: "var(--sb-tint-violet)", icon: "var(--sb-data-violet)", value: "var(--sb-data-violet-deep)" },
     danger: { bg: "var(--sb-tint-rose)", icon: "var(--sb-danger)", value: "#7d1a14" },
     neutral: { bg: "var(--sb-surface-2)", icon: "var(--sb-muted)", value: "var(--sb-ink)" },
   };
@@ -203,9 +203,9 @@ export function Sparkline({ points, label }: { points: number[]; label: string }
       role="img"
       aria-label={`${label}. Nilai ${points.join(", ")}`}
     >
-      <path d={area} fill={color} opacity="0.10" />
-      <path d={line} fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={x(n - 1)} cy={y(points[n - 1])} r="2.4" fill={color} />
+      <path d={area} style={{ fill: color }} opacity="0.10" />
+      <path d={line} fill="none" style={{ stroke: color }} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={x(n - 1)} cy={y(points[n - 1])} r="2.4" style={{ fill: color }} />
     </svg>
   );
 }

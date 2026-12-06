@@ -19,9 +19,9 @@ import type { WidgetData } from "@/lib/dashboard-data";
 const WIDGET_TINT: Record<string, { bg: string; fg: string }> = {
   amber: { bg: "var(--sb-accent-50)", fg: "var(--sb-accent-700)" },
   green: { bg: "var(--sb-success-bg)", fg: "var(--sb-primary)" },
-  violet: { bg: "var(--sb-surface-2)", fg: "#6b45c9" },
+  violet: { bg: "var(--sb-surface-2)", fg: "var(--sb-data-violet)" },
   teal: { bg: "var(--sb-border)", fg: "#0d6b70" },
-  blue: { bg: "var(--sb-surface-2)", fg: "#1f6fd0" },
+  blue: { bg: "var(--sb-surface-2)", fg: "var(--sb-data-blue)" },
   rose: { bg: "var(--sb-danger-bg)", fg: "var(--sb-danger)" },
 };
 
