@@ -22,3 +22,4 @@ local-release/
 # Fresh-install private generated SQL (contains runtime password)
 .install/
 tmp-humanize.py
+.session-memory.md
