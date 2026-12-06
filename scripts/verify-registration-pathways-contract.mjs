@@ -160,4 +160,11 @@ const mig66 = read("db/migrations/0066_password_reset_tokens.sql");
 assert.match(mig66, /token_hash/, "0066 wajib menyimpan hash token");
 assert.match(mig66, /GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE v9\.password_reset_tokens TO v9_app;/, "0066 wajib memberi hak v9_app");
 
+// 13. Parameter jsonb WAJIB ber-cast tipe eksplisit — tanpa cast, PG menolak
+//     "any" argumen (42P18) karena parameter tidak punya konteks inferensi.
+assert.match(read("src/app/actions/registration-pathways.ts"), /\$\{minat\}::text/, "minat di jsonb wajib ::text");
+assert.match(read("src/app/actions/registration-pathways.ts"), /\$\{jejak\}::text/, "jejak di jsonb wajib ::text");
+assert.match(read("src/app/actions/registration-pathways.ts"), /\$\{jenis\}::text/, "jenis di jsonb wajib ::text");
+assert.match(read("src/app/actions/registration-pathways.ts"), /\$\{wilayah\}::text/, "wilayah di jsonb wajib ::text");
+
 console.log("verify-registration-pathways-contract: OK — mekanisme terpisah + formulir berjenjang terjaga.");
