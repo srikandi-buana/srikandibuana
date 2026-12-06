@@ -175,7 +175,7 @@ export async function submitCommunityInterest(
     };
   } catch (error) {
     console.error("[community-interest] Persistence failed:", error);
-    return { ok: false, message: "Terjadi gangguan saat menyimpan. Silakan coba lagi." };
+    return { ok: false, message: "Pendaftaran belum dapat disimpan saat ini. Silakan coba lagi; bila gangguan berlanjut, hubungi Sekretariat." };
   }
 }
 
@@ -303,6 +303,6 @@ export async function submitStakeholderInterest(
     };
   } catch (error) {
     console.error("[stakeholder-interest] Persistence failed:", error);
-    return { ok: false, message: "Terjadi gangguan saat menyimpan. Silakan coba lagi." };
+    return { ok: false, message: "Pendaftaran belum dapat disimpan saat ini. Silakan coba lagi; bila gangguan berlanjut, hubungi Sekretariat." };
   }
 }

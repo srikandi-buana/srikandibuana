@@ -139,4 +139,9 @@ assert.match(board, /Menunggu verifikasi email/, "penanda belum verifikasi wajib
 assert.match(board, /Keanggotaan Resmi/, "papan wajib menampilkan kolom keanggotaan");
 assert.match(board, /Mitra & Pemangku Kepentingan/, "papan wajib menampilkan kolom mitra");
 
+// 11. Hak sekuens pendaftaran: nextval() butuh USAGE — 0065 mewajibkannya.
+const mig65 = read("db/migrations/0065_grant_reference_sequence_usage.sql");
+assert.match(mig65, /GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA v9 TO v9_app;/, "0065 wajib memberi USAGE sekuens ke v9_app");
+assert.match(mig65, /ALTER DEFAULT PRIVILEGES IN SCHEMA v9 GRANT USAGE, SELECT ON SEQUENCES TO v9_app;/, "0065 wajib memasang default privileges sekuens");
+
 console.log("verify-registration-pathways-contract: OK — mekanisme terpisah + formulir berjenjang terjaga.");
