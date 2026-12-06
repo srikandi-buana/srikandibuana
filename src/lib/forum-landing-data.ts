@@ -62,6 +62,16 @@ export const FORUM_DISKUSI_CONTOH: ForumDiskusiContoh[] = [
   },
 ];
 
+export type ForumTabKey = "terbaru" | "terpopuler" | "belum";
+
+/** Urutan daftar diskusi per tab (server-side, mengikuti komponen Tabs situs). */
+export function urutkanDiskusi(items: ForumDiskusiContoh[], tab: ForumTabKey): ForumDiskusiContoh[] {
+  const salinan = [...items];
+  if (tab === "terpopuler") return salinan.sort((a, b) => b.dilihat - a.dilihat);
+  if (tab === "belum") return salinan.sort((a, b) => a.balasan - b.balasan);
+  return salinan;
+}
+
 export const FORUM_STATISTIK_CONTOH = [
   { nilai: "4.008", label: "Total Diskusi", ikon: "message" },
   { nilai: "18.707", label: "Total Balasan", ikon: "reply" },
