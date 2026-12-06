@@ -1,0 +1,3 @@
+{
+  "/(public)/kemitraan/verifikasi/[token]/page": "app/(public)/kemitraan/verifikasi/[token]/page.js"
+}

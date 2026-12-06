@@ -1,0 +1,55 @@
+{
+  "node": {
+    "00a2e4197f58a9a2ba29c3c580f0502a28cd20ee4a": {
+      "workers": {
+        "app/app/(area)/sekretariat/anggota/akses/page": {
+          "moduleId": 5780,
+          "async": false
+        }
+      },
+      "exportedName": "logout",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40f93d2f7a9cfbf82557ec6834d793f8d546d3bf85": {
+      "workers": {
+        "app/app/(area)/sekretariat/anggota/akses/page": {
+          "moduleId": 5780,
+          "async": false
+        }
+      },
+      "exportedName": "switchIdentityContext",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "6013e6761fa212364360bbf1f999c93b421deda5a5": {
+      "workers": {
+        "app/app/(area)/sekretariat/anggota/akses/page": {
+          "moduleId": 5780,
+          "async": false
+        }
+      },
+      "exportedName": "inviteMemberPortal",
+      "filename": "src/app/actions/member-onboarding.ts"
+    },
+    "60768d394ae4e97bdfccfeda111000b4e7ea233ee3": {
+      "workers": {
+        "app/app/(area)/sekretariat/anggota/akses/page": {
+          "moduleId": 5780,
+          "async": false
+        }
+      },
+      "exportedName": "resendMemberEmailVerification",
+      "filename": "src/app/actions/member-onboarding.ts"
+    },
+    "60337e3b07c495ee379de12a64824595be35d9fb66": {
+      "workers": {
+        "app/app/(area)/sekretariat/anggota/akses/page": {
+          "moduleId": 5780,
+          "async": false
+        }
+      },
+      "exportedName": "activateMemberPortal",
+      "filename": "src/app/actions/member-onboarding.ts"
+    }
+  },
+  "edge": {}
+}

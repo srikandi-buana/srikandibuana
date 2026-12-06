@@ -1,0 +1,85 @@
+{
+  "node": {
+    "00a2e4197f58a9a2ba29c3c580f0502a28cd20ee4a": {
+      "workers": {
+        "app/app/(area)/sekretariat/template/[code]/page": {
+          "moduleId": 13607,
+          "async": false
+        }
+      },
+      "exportedName": "logout",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40f93d2f7a9cfbf82557ec6834d793f8d546d3bf85": {
+      "workers": {
+        "app/app/(area)/sekretariat/template/[code]/page": {
+          "moduleId": 13607,
+          "async": false
+        }
+      },
+      "exportedName": "switchIdentityContext",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40545e673c6d89591876dbc8d93206cf0eb8e32d62": {
+      "workers": {
+        "app/app/(area)/sekretariat/template/[code]/page": {
+          "moduleId": 13607,
+          "async": false
+        }
+      },
+      "exportedName": "registerSecretariatDocument",
+      "filename": "src/app/actions/secretariat-documents.ts"
+    },
+    "406674fadcacd8a120cf0a0a7180faa80c8ff4e6c2": {
+      "workers": {
+        "app/app/(area)/sekretariat/template/[code]/page": {
+          "moduleId": 13607,
+          "async": false
+        }
+      },
+      "exportedName": "archiveSecretariatDocument",
+      "filename": "src/app/actions/secretariat-documents.ts"
+    },
+    "40809474b4e980c85fee1bf5ec173fccca7d274d9a": {
+      "workers": {
+        "app/app/(area)/sekretariat/template/[code]/page": {
+          "moduleId": 13607,
+          "async": false
+        }
+      },
+      "exportedName": "updateSecretariatDocument",
+      "filename": "src/app/actions/secretariat-documents.ts"
+    },
+    "408fb2db8ac69eb38328d87e7dbb04f7a0d87ccfa6": {
+      "workers": {
+        "app/app/(area)/sekretariat/template/[code]/page": {
+          "moduleId": 13607,
+          "async": false
+        }
+      },
+      "exportedName": "finalizeSecretariatDocument",
+      "filename": "src/app/actions/secretariat-documents.ts"
+    },
+    "40db18b7384f2ce9a211c454cf8465ec41d851b563": {
+      "workers": {
+        "app/app/(area)/sekretariat/template/[code]/page": {
+          "moduleId": 13607,
+          "async": false
+        }
+      },
+      "exportedName": "uploadSecretariatDocumentRevision",
+      "filename": "src/app/actions/secretariat-documents.ts"
+    },
+    "40e3402092ae73342e1a39add4c65a4c1764a0a57e": {
+      "workers": {
+        "app/app/(area)/sekretariat/template/[code]/page": {
+          "moduleId": 13607,
+          "async": false
+        }
+      },
+      "exportedName": "saveGeneratedSecretariatDocument",
+      "filename": "src/app/actions/secretariat-documents.ts"
+    }
+  },
+  "edge": {}
+}

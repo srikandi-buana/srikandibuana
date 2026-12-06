@@ -1,0 +1,19 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /verifikasi-surat/
+Disallow: /app/
+Disallow: /studio/
+Disallow: /portal/
+Disallow: /portal-eksternal/
+Disallow: /dashboard/
+Disallow: /media/
+Disallow: /masuk
+Disallow: /keluar
+Disallow: /aktivasi
+Disallow: /aktivasi-anggota/
+Disallow: /aktivasi-admin
+Disallow: /qa-pulihkan
+
+Host: https://srikandibuana.vercel.app
+Sitemap: https://srikandibuana.vercel.app/sitemap.xml

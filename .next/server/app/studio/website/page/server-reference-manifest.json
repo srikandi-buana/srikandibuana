@@ -1,0 +1,85 @@
+{
+  "node": {
+    "00a2e4197f58a9a2ba29c3c580f0502a28cd20ee4a": {
+      "workers": {
+        "app/studio/website/page": {
+          "moduleId": 85697,
+          "async": false
+        }
+      },
+      "exportedName": "logout",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40f93d2f7a9cfbf82557ec6834d793f8d546d3bf85": {
+      "workers": {
+        "app/studio/website/page": {
+          "moduleId": 85697,
+          "async": false
+        }
+      },
+      "exportedName": "switchIdentityContext",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "60076a8c18fca0f649356d48080b398c78144d97ad": {
+      "workers": {
+        "app/studio/website/page": {
+          "moduleId": 85697,
+          "async": false
+        }
+      },
+      "exportedName": "savePublicSiteSettings",
+      "filename": "src/app/actions/public-site-settings.ts"
+    },
+    "60025c3ed31e62e4605a3397055ccae8f966691563": {
+      "workers": {
+        "app/studio/website/page": {
+          "moduleId": 85697,
+          "async": false
+        }
+      },
+      "exportedName": "savePublicPolicies",
+      "filename": "src/app/actions/public-policies.ts"
+    },
+    "6029136d0dd951ac1080381319ed2a480cf57d5197": {
+      "workers": {
+        "app/studio/website/page": {
+          "moduleId": 85697,
+          "async": false
+        }
+      },
+      "exportedName": "saveLoginPageContent",
+      "filename": "src/app/actions/login-page-content.ts"
+    },
+    "60544b9a291c982ca8ffd853abc074f1a9ac414495": {
+      "workers": {
+        "app/studio/website/page": {
+          "moduleId": 85697,
+          "async": false
+        }
+      },
+      "exportedName": "saveWebsitePage",
+      "filename": "src/app/actions/website-pages.ts"
+    },
+    "602c406ecf19161e4c9430ec802429bb84a278c124": {
+      "workers": {
+        "app/studio/website/page": {
+          "moduleId": 85697,
+          "async": false
+        }
+      },
+      "exportedName": "restoreWebsitePageRevision",
+      "filename": "src/app/actions/website-pages.ts"
+    },
+    "60ea2cbabf230477139117cec722193de30bd2a7f3": {
+      "workers": {
+        "app/studio/website/page": {
+          "moduleId": 85697,
+          "async": false
+        }
+      },
+      "exportedName": "deleteWebsitePage",
+      "filename": "src/app/actions/website-pages.ts"
+    }
+  },
+  "edge": {}
+}

@@ -1,0 +1,35 @@
+{
+  "node": {
+    "00a2e4197f58a9a2ba29c3c580f0502a28cd20ee4a": {
+      "workers": {
+        "app/app/(area)/sekretariat/dokumen/[id]/cetak/page": {
+          "moduleId": 82349,
+          "async": false
+        }
+      },
+      "exportedName": "logout",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40f93d2f7a9cfbf82557ec6834d793f8d546d3bf85": {
+      "workers": {
+        "app/app/(area)/sekretariat/dokumen/[id]/cetak/page": {
+          "moduleId": 82349,
+          "async": false
+        }
+      },
+      "exportedName": "switchIdentityContext",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40d0e882e7a6d40b8bc1fb6652b1257dd29570b88d": {
+      "workers": {
+        "app/app/(area)/sekretariat/dokumen/[id]/cetak/page": {
+          "moduleId": 82349,
+          "async": false
+        }
+      },
+      "exportedName": "endorseSecretariatDocument",
+      "filename": "src/app/actions/document-endorsements.ts"
+    }
+  },
+  "edge": {}
+}

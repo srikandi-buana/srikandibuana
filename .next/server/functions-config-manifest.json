@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "functions": {
+    "/api/cron/activity-email": {
+      "maxDuration": 300
+    },
+    "/api/files": {},
+    "/api/ops/email-selftest": {
+      "maxDuration": 300
+    },
+    "/api/public-site/banner/[id]": {},
+    "/api/search": {},
+    "/studio/rilis/ekspor": {}
+  }
+}

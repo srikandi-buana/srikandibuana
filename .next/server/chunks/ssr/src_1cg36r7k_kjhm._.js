@@ -1,0 +1,58 @@
+module.exports=[58273,a=>{"use strict";var b=a.i(7997),c=a.i(95936);a.i(70396);var d=a.i(73727),e=a.i(56092),f=a.i(13743),g=a.i(87953),h=a.i(1476),i=a.i(40446),j=a.i(61469),k=a.i(60515),l=a.i(66497),m=a.i(69950),n=a.i(90825);async function o(a){return(0,k.f)("product-detail",async()=>{let b=(0,j.y)(),c=await b`
+        SELECT
+          product.id::text AS id,
+          product.slug,
+          product.reference_no,
+          product.product_name,
+          product.category_label,
+          product.product_kind,
+          product.unit_label,
+          product.selling_price::text AS selling_price,
+          product.description,
+          product.producer_label,
+          product.origin_label,
+          product.farmer_story,
+          product.partner_labels
+        FROM v9.business_products AS product
+        INNER JOIN v9.organizations AS organization
+          ON organization.id = product.organization_id
+        WHERE organization.slug = 'srikandi-buana'
+          AND organization.status = 'active'
+          AND product.field_key = 'usaha'
+          AND product.slug = ${a}
+          AND product.status = 'active'
+          AND product.publication_status = 'published'
+        LIMIT 1
+      `;return(0,j._)(c)[0]??null},null)}function p(a){let b=Number(a);return Number.isFinite(b)&&b>0?new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(b):"Hubungi Sekretariat untuk informasi harga"}async function q({params:a}){if(!(await (0,e.f)()).features.productCatalogue)return{title:"Informasi tidak tersedia"};let{slug:b}=await a,c=await o(b);if(c.unavailable)return{title:"Informasi produk sedang tidak tersedia",description:"Informasi produk kami sedang tidak dapat dimuat. Silakan coba lagi nanti."};let d=c.data;return d?{title:d.product_name,description:d.description??`Informasi produk ${d.product_name} dari KWT Srikandi Buana.`}:{title:"Produk tidak ditemukan"}}async function r({params:a}){(await (0,e.f)()).features.productCatalogue||(0,d.notFound)();let{slug:q}=await a,s=await o(q);if(s.unavailable)return(0,b.jsx)("div",{className:"sb-shell py-10",children:(0,b.jsx)(l.f,{resource:"Informasi produk",retryHref:`/produk/${encodeURIComponent(q)}`})});let t=s.data;t||(0,d.notFound)();let u=(await (0,k.f)("related-products",async()=>{if(!t.category_label)return[];let a=(0,j.y)(),b=await a`
+        SELECT id::text AS id, slug, product_name, category_label, unit_label, selling_price::text AS selling_price
+        FROM v9.business_products
+        WHERE organization_id = (
+          SELECT id FROM v9.organizations
+          WHERE slug = 'srikandi-buana' AND status = 'active'
+          LIMIT 1
+        )
+          AND field_key = 'usaha'
+          AND publication_status = 'published'
+          AND status = 'active'
+          AND category_label = ${t.category_label}
+          AND id <> ${t.id}::uuid
+        ORDER BY product_name
+        LIMIT 3
+      `;return(0,j._)(b)},[])).data,v=await (0,m.F)(t.slug),w=(0,j.y)(),x=await w`
+    SELECT id::text AS id, image_path, alt_text, caption
+    FROM v9.business_product_images
+    WHERE product_id = ${t.id}
+    ORDER BY position, created_at
+    LIMIT 10
+  `,y=(0,j._)(x),z=await w`
+    SELECT lot.lot_code, lot.slug, lot.harvest_date::text AS harvest_date,
+      lot.plot_label, lot.quantity_label
+    FROM v9.business_product_lots AS lot
+    WHERE lot.product_id = ${t.id}
+      AND lot.status = 'active'
+      AND lot.publication_status = 'published'
+    ORDER BY lot.harvest_date DESC NULLS LAST
+    LIMIT 6
+  `,A=(0,j._)(z);return(0,b.jsxs)("div",{className:"sb-shell py-10",children:[(0,b.jsxs)("nav",{className:"mb-5 flex items-center gap-2 text-[12px] text-muted",children:[(0,b.jsxs)(c.default,{href:"/produk",className:"inline-flex items-center gap-1 hover:underline",children:[(0,b.jsx)(f.f,{size:13})," Daftar produk"]}),(0,b.jsx)("span",{children:"/"}),(0,b.jsx)("span",{className:"text-ink2",children:t.product_name})]}),(0,b.jsxs)("div",{className:"grid gap-7 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]",children:[y.length?(0,b.jsx)(i.N,{className:"h-fit bg-paper p-4",children:(0,b.jsx)(n.ProductGallery,{images:y,productName:t.product_name})}):(0,b.jsxs)(i.N,{className:"flex min-h-[300px] flex-col items-center justify-center bg-paper p-8 text-center",children:[(0,b.jsx)("div",{className:"flex size-20 items-center justify-center rounded-full border border-line bg-white text-primary-800",children:"physical"===t.product_kind?(0,b.jsx)(g.f,{size:34,strokeWidth:1.4}):(0,b.jsx)(h.f,{size:32,strokeWidth:1.4})}),(0,b.jsx)("div",{className:"mt-5 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted2",children:t.reference_no}),(0,b.jsx)("div",{className:"mt-2 font-display text-[20px] font-semibold text-ink",children:t.product_name}),(0,b.jsx)("div",{className:"mt-1 text-[11px] text-muted",children:t.category_label??"Produk anggota"})]}),(0,b.jsxs)("div",{children:[(0,b.jsx)(i.t,{tone:"neutral",children:t.category_label??"Produk"}),(0,b.jsx)("h1",{className:"mt-3 font-display text-[32px] font-semibold leading-tight text-ink sm:text-[38px]",children:t.product_name}),(0,b.jsxs)("p",{className:"mt-2 text-[12px] text-muted",children:[t.producer_label?(0,b.jsxs)(b.Fragment,{children:["Diproduksi oleh ",(0,b.jsx)("span",{className:"font-semibold text-ink2",children:t.producer_label})," · "]}):null,t.origin_label?(0,b.jsxs)(b.Fragment,{children:["Asal ",(0,b.jsx)("span",{className:"font-semibold text-ink2",children:t.origin_label})," · "]}):null,t.unit_label]}),(0,b.jsx)("div",{className:"mt-5 font-display text-[26px] font-semibold text-primary-800",children:p(t.selling_price)}),t.description?(0,b.jsx)("p",{className:"mt-4 max-w-lg whitespace-pre-wrap text-[14px] leading-relaxed text-ink2",children:t.description}):null,(0,b.jsx)("div",{className:"mt-6",children:(0,b.jsx)(i.m,{tone:"info",title:"Konfirmasi pesanan",children:"Sebelum pesanan disepakati, ketersediaan, harga akhir, dan jadwal pengiriman akan kami konfirmasi bersama Anda. Stok gudang tidak kami tampilkan di sini."})}),(0,b.jsxs)("div",{className:"mt-6 flex flex-wrap gap-3",children:[(0,b.jsx)(c.default,{href:"/kontak?tujuan=produk",className:"sb-btn sb-btn-primary",children:"Hubungi Sekretariat"}),(0,b.jsx)(c.default,{href:"/produk",className:"sb-btn sb-btn-outline",children:"Kembali ke daftar produk"})]}),(0,b.jsxs)("dl",{className:"mt-7 grid grid-cols-2 gap-3 border-t border-line pt-5 text-[12px]",children:[(0,b.jsxs)("div",{children:[(0,b.jsx)("dt",{className:"text-muted",children:"Kategori"}),(0,b.jsx)("dd",{className:"font-semibold text-ink2",children:t.category_label??"Produk anggota"})]}),(0,b.jsxs)("div",{children:[(0,b.jsx)("dt",{className:"text-muted",children:"Kemasan / satuan"}),(0,b.jsx)("dd",{className:"font-semibold text-ink2",children:t.unit_label})]}),(0,b.jsxs)("div",{children:[(0,b.jsx)("dt",{className:"text-muted",children:"Pelaku usaha"}),(0,b.jsx)("dd",{className:"font-semibold text-ink2",children:t.producer_label??"Belum dicatat"})]}),(0,b.jsxs)("div",{children:[(0,b.jsx)("dt",{className:"text-muted",children:"Asal usaha"}),(0,b.jsx)("dd",{className:"font-semibold text-ink2",children:t.origin_label??"Belum dicatat"})]}),(0,b.jsxs)("div",{children:[(0,b.jsx)("dt",{className:"text-muted",children:"Asal organisasi"}),(0,b.jsx)("dd",{className:"font-semibold text-ink2",children:"KWT Srikandi Buana"})]})]}),t.farmer_story?(0,b.jsxs)("section",{"aria-label":"Cerita petani",className:"mt-8 border-t border-line pt-5",children:[(0,b.jsx)("h2",{className:"font-display text-[18px] font-semibold text-ink",children:"Cerita dari kebun"}),(0,b.jsx)("p",{className:"mt-2 max-w-lg whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink2",children:t.farmer_story})]}):null,t.partner_labels.length?(0,b.jsxs)("section",{"aria-label":"Mitra dan sertifikasi",className:"mt-8 border-t border-line pt-5",children:[(0,b.jsx)("h2",{className:"font-display text-[18px] font-semibold text-ink",children:"Mitra & sertifikasi"}),(0,b.jsx)("div",{className:"mt-3 flex flex-wrap gap-2",children:t.partner_labels.map(a=>(0,b.jsx)(i.t,{tone:"neutral",children:a},a))}),(0,b.jsx)("p",{className:"mt-2 max-w-lg text-[11px] leading-relaxed text-muted",children:"Keterangan mitra yang dicatat oleh kelompok. Label ini bukan sertifikat ketertelusuran dan tidak menyatakan status sertifikasi resmi."})]}):null,(0,b.jsxs)("section",{"aria-label":"QR kemasan",className:"mt-8 border-t border-line pt-5",children:[(0,b.jsx)("h2",{className:"font-display text-[18px] font-semibold text-ink",children:"QR kemasan"}),(0,b.jsxs)("div",{className:"mt-3 flex items-start gap-4",children:[(0,b.jsx)("img",{src:v,alt:`Kode QR menuju halaman produk ${t.product_name}`,width:132,height:132,className:"rounded-lg border border-line bg-white p-1.5"}),(0,b.jsx)("div",{className:"min-w-0",children:(0,b.jsx)("p",{className:"text-[12px] leading-relaxed text-ink2",children:"Kode tercetak pada kemasan. Pindai untuk membuka halaman ini lengkap dengan cerita petani dan asal usaha produk. Lembar label siap cetak tersedia di dashboard pengelola."})})]}),(0,b.jsx)("p",{className:"mt-2 text-[11px] leading-relaxed text-muted",children:"Kode ini menaut ke halaman publik produk; bukan sertifikat ketertelusuran."})]}),A.length?(0,b.jsxs)("section",{"aria-label":"Riwayat lot panen",className:"mt-8 border-t border-line pt-5",children:[(0,b.jsx)("h2",{className:"font-display text-[18px] font-semibold text-ink",children:"Riwayat lot panen"}),(0,b.jsx)("ul",{className:"mt-3 space-y-2",children:A.map(a=>(0,b.jsxs)("li",{className:"flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px]",children:[(0,b.jsx)(c.default,{href:`/lot/${a.slug}`,className:"font-semibold text-primary-700 underline",children:a.lot_code}),(0,b.jsxs)("span",{className:"text-muted",children:["· panen ",a.harvest_date?new Date(`${a.harvest_date}T00:00:00Z`).toLocaleDateString("id-ID",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):"belum dicatat",a.plot_label?` \xb7 ${a.plot_label}`:"",a.quantity_label?` \xb7 ${a.quantity_label}`:""]})]},a.slug))}),(0,b.jsx)("p",{className:"mt-2 text-[11px] leading-relaxed text-muted",children:"Rantai petak → lot → produk dicatat kelompok; bukan sertifikat ketertelusuran."})]}):null]})]}),u.length?(0,b.jsxs)("section",{className:"mt-14",children:[(0,b.jsx)("h2",{className:"font-display text-[22px] font-semibold text-ink",children:"Produk dalam kategori yang sama"}),(0,b.jsx)("div",{className:"mt-4 grid gap-3 sm:grid-cols-3",children:u.map(a=>(0,b.jsx)(c.default,{href:`/produk/${a.slug}`,className:"group",children:(0,b.jsxs)(i.N,{className:"h-full p-4 transition-shadow group-hover:shadow-md",children:[(0,b.jsx)(i.t,{tone:"neutral",children:a.category_label??"Produk"}),(0,b.jsx)("div",{className:"mt-3 font-display text-[16px] font-semibold text-ink group-hover:text-primary-800",children:a.product_name}),(0,b.jsx)("div",{className:"mt-1 text-[10.5px] text-muted",children:a.unit_label}),(0,b.jsx)("div",{className:"mt-3 text-[13px] font-semibold text-primary-800",children:p(a.selling_price)})]})},a.id))})]}):null]})}a.s(["default",0,r,"dynamic",0,"force-dynamic","generateMetadata",0,q])},41380,function(a){a.n(a.i(58273))},88986,a=>{"use strict";let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call ProductGallery() from the server but ProductGallery is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/src/components/product-gallery.tsx","ProductGallery");a.s(["ProductGallery",0,b])},90825,a=>{"use strict";var b=a.i(88986);a.n(b)}];
+
+//# sourceMappingURL=src_1cg36r7k_kjhm._.js.map

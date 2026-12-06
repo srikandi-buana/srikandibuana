@@ -1,0 +1,95 @@
+{
+  "node": {
+    "00a2e4197f58a9a2ba29c3c580f0502a28cd20ee4a": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "logout",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40f93d2f7a9cfbf82557ec6834d793f8d546d3bf85": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "switchIdentityContext",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40107a4dfebcbc319fcf3c375344228bb0926a93c1": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "addSecretariatDecision",
+      "filename": "src/app/actions/secretariat-meetings.ts"
+    },
+    "401f34b47544b16ab74872eafa7dbc430b8fae5ed2": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "finalizeSecretariatMinutes",
+      "filename": "src/app/actions/secretariat-meetings.ts"
+    },
+    "4057566013131ac8d68b70262525177855a9616da5": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "recordSecretariatAttendance",
+      "filename": "src/app/actions/secretariat-meetings.ts"
+    },
+    "40617657c942d0e232c13817167328abd82cfc4336": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "createSecretariatMinutesRevision",
+      "filename": "src/app/actions/secretariat-meetings.ts"
+    },
+    "4098e4f76d47ddf2d51115be1c95e393de43a890de": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "createSecretariatMeeting",
+      "filename": "src/app/actions/secretariat-meetings.ts"
+    },
+    "40abbcd7e9fa3502ab000ca9b7bc16c35440cdee31": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "updateSecretariatMeetingStatus",
+      "filename": "src/app/actions/secretariat-meetings.ts"
+    },
+    "40ecf628a8065a7e829a880c64c5caf8259d67a97d": {
+      "workers": {
+        "app/app/(area)/sekretariat/notulen/page": {
+          "moduleId": 14088,
+          "async": false
+        }
+      },
+      "exportedName": "saveSecretariatMinutes",
+      "filename": "src/app/actions/secretariat-meetings.ts"
+    }
+  },
+  "edge": {}
+}

@@ -1,0 +1,3 @@
+{
+  "/(public)/kebijakan/[slug]/page": "app/(public)/kebijakan/[slug]/page.js"
+}

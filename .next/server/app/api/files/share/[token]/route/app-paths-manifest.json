@@ -1,0 +1,3 @@
+{
+  "/api/files/share/[token]/route": "app/api/files/share/[token]/route.js"
+}

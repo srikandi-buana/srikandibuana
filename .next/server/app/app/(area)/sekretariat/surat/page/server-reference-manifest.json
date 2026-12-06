@@ -1,0 +1,55 @@
+{
+  "node": {
+    "00a2e4197f58a9a2ba29c3c580f0502a28cd20ee4a": {
+      "workers": {
+        "app/app/(area)/sekretariat/surat/page": {
+          "moduleId": 37713,
+          "async": false
+        }
+      },
+      "exportedName": "logout",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40f93d2f7a9cfbf82557ec6834d793f8d546d3bf85": {
+      "workers": {
+        "app/app/(area)/sekretariat/surat/page": {
+          "moduleId": 37713,
+          "async": false
+        }
+      },
+      "exportedName": "switchIdentityContext",
+      "filename": "src/app/actions/auth.ts"
+    },
+    "40ec2e691e6b78941719edbdb3331ca51f10a66641": {
+      "workers": {
+        "app/app/(area)/sekretariat/surat/page": {
+          "moduleId": 37713,
+          "async": false
+        }
+      },
+      "exportedName": "advanceSecretariatLetter",
+      "filename": "src/app/actions/secretariat-letters.ts"
+    },
+    "4060fc9e6982b67e4cee4c26f7d2cf0db8213d652c": {
+      "workers": {
+        "app/app/(area)/sekretariat/surat/page": {
+          "moduleId": 37713,
+          "async": false
+        }
+      },
+      "exportedName": "registerSecretariatLetter",
+      "filename": "src/app/actions/secretariat-letters.ts"
+    },
+    "40a7dfda9f29f8c368dc0d61c4d2a5e920f033db6b": {
+      "workers": {
+        "app/app/(area)/sekretariat/surat/page": {
+          "moduleId": 37713,
+          "async": false
+        }
+      },
+      "exportedName": "correctSecretariatLetter",
+      "filename": "src/app/actions/secretariat-letter-corrections.ts"
+    }
+  },
+  "edge": {}
+}

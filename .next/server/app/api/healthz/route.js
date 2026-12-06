@@ -1,0 +1,10 @@
+var R=require("../../../chunks/[turbopack]_runtime.js")("server/app/api/healthz/route.js")
+R.c("server/chunks/[root-of-the-server]__1xk2yb7d44ru5._.js")
+R.c("server/chunks/_0k-vq9ow09nya._.js")
+R.c("server/chunks/node_modules_next_dist_compiled_@edge-runtime_cookies_index_03l45n-uz3kdi.js")
+R.c("server/chunks/src_lib_db_ts_12rrbm4_je1ts._.js")
+R.c("server/chunks/[root-of-the-server]__12uj0887q1ayr._.js")
+R.c("server/chunks/node_modules_next_dist_compiled_@opentelemetry_api_index_1flpc8x6dsfp6.js")
+R.c("server/chunks/_next-internal_server_app_api_healthz_route_actions_1oibm89vut68q.js")
+R.m(77876)
+module.exports=R.m(77876).exports

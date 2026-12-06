@@ -1,0 +1,3 @@
+{
+  "/api/ops/email-selftest/route": "app/api/ops/email-selftest/route.js"
+}

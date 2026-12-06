@@ -1,0 +1,95 @@
+{
+  "node": {
+    "6022daeae8a0ed32c5ebde4d6b45710675c14c583f": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "ubahTopik",
+      "filename": "src/app/actions/forum.ts"
+    },
+    "60e3b2e511b8da736aa10547931ed0d3a79ee003fa": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "tarikTopik",
+      "filename": "src/app/actions/forum.ts"
+    },
+    "6089df84717fabe67a729cc1aaac9ea00c7caeb37a": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "ubahBalasan",
+      "filename": "src/app/actions/forum.ts"
+    },
+    "60740a3e1eb8a28152a2e96c9eb47f9c4e8d5f77fb": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "tarikBalasan",
+      "filename": "src/app/actions/forum.ts"
+    },
+    "60c7ebf69f2de063993eeea94ce040892367c22b7f": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "laporKonten",
+      "filename": "src/app/actions/forum.ts"
+    },
+    "6078222b845c9863a0003b1c58220ed1d0c6b1ceeb": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "toggleSuka",
+      "filename": "src/app/actions/forum.ts"
+    },
+    "601875bdaca5f95024e46d804cc806bf7a970dfa93": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "moderasiTopik",
+      "filename": "src/app/actions/forum.ts"
+    },
+    "602412ba226ffe00a0cb27dd86d7e53f28a5b7ee07": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "moderasiBalasan",
+      "filename": "src/app/actions/forum.ts"
+    },
+    "60272dc5106199c5c674c3bf0fd9897010815a4afd": {
+      "workers": {
+        "app/forum/laporan/page": {
+          "moduleId": 42975,
+          "async": false
+        }
+      },
+      "exportedName": "tindakLaporan",
+      "filename": "src/app/actions/forum.ts"
+    }
+  },
+  "edge": {}
+}

@@ -1,0 +1,994 @@
+{
+  "version": 3,
+  "pages404": true,
+  "appType": "app",
+  "caseSensitive": false,
+  "basePath": "",
+  "redirects": [
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "internal": true,
+      "priority": true,
+      "statusCode": 308,
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))/$"
+    },
+    {
+      "source": "/pendaftaran/keanggotaan",
+      "destination": "/pendaftaran?langkah=keanggotaan",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/pendaftaran/keanggotaan(?:/)?$"
+    },
+    {
+      "source": "/pendaftaran/komunitas",
+      "destination": "/pendaftaran?langkah=daftar",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/pendaftaran/komunitas(?:/)?$"
+    },
+    {
+      "source": "/pendaftaran/mitra",
+      "destination": "/pendaftaran?langkah=mitra",
+      "statusCode": 308,
+      "regex": "^(?!/_next)/pendaftaran/mitra(?:/)?$"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/app/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ],
+      "regex": "^/app(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/:path*",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        }
+      ],
+      "regex": "^(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/aktivasi-anggota/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ],
+      "regex": "^/aktivasi-anggota(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    },
+    {
+      "source": "/verifikasi-surat/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store, max-age=0"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ],
+      "regex": "^/verifikasi-surat(?:/((?:[^/]+?)(?:/(?:[^/]+?))*))?(?:/)?$"
+    }
+  ],
+  "onMatchHeaders": [],
+  "rewrites": {
+    "beforeFiles": [],
+    "afterFiles": [],
+    "fallback": []
+  },
+  "dynamicRoutes": [
+    {
+      "page": "/aktivasi-anggota/[token]",
+      "regex": "^/aktivasi\\-anggota/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtoken": "nxtPtoken"
+      },
+      "namedRegex": "^/aktivasi\\-anggota/(?<nxtPtoken>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/files/share/[token]",
+      "regex": "^/api/files/share/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtoken": "nxtPtoken"
+      },
+      "namedRegex": "^/api/files/share/(?<nxtPtoken>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/files/[id]",
+      "regex": "^/api/files/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/files/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/files/[id]/share",
+      "regex": "^/api/files/([^/]+?)/share(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/files/(?<nxtPid>[^/]+?)/share(?:/)?$"
+    },
+    {
+      "page": "/api/public-site/banner/[id]",
+      "regex": "^/api/public\\-site/banner/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/public\\-site/banner/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/api/secretariat/documents/[id]/file",
+      "regex": "^/api/secretariat/documents/([^/]+?)/file(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/api/secretariat/documents/(?<nxtPid>[^/]+?)/file(?:/)?$"
+    },
+    {
+      "page": "/app/berkas/[id]",
+      "regex": "^/app/berkas/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/app/berkas/(?<nxtPid>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/app/bidang/[field]",
+      "regex": "^/app/bidang/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPfield": "nxtPfield"
+      },
+      "namedRegex": "^/app/bidang/(?<nxtPfield>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/app/bidang/[field]/label/lot/[slug]",
+      "regex": "^/app/bidang/([^/]+?)/label/lot/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPfield": "nxtPfield",
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/app/bidang/(?<nxtPfield>[^/]+?)/label/lot/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/app/bidang/[field]/label/produk/[slug]",
+      "regex": "^/app/bidang/([^/]+?)/label/produk/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPfield": "nxtPfield",
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/app/bidang/(?<nxtPfield>[^/]+?)/label/produk/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/app/bidang/[field]/[section]",
+      "regex": "^/app/bidang/([^/]+?)/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPfield": "nxtPfield",
+        "nxtPsection": "nxtPsection"
+      },
+      "namedRegex": "^/app/bidang/(?<nxtPfield>[^/]+?)/(?<nxtPsection>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/app/pos/penerimaan/[paymentId]",
+      "regex": "^/app/pos/penerimaan/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPpaymentId": "nxtPpaymentId"
+      },
+      "namedRegex": "^/app/pos/penerimaan/(?<nxtPpaymentId>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/dokumen/[id]/cetak",
+      "regex": "^/app/sekretariat/dokumen/([^/]+?)/cetak(?:/)?$",
+      "routeKeys": {
+        "nxtPid": "nxtPid"
+      },
+      "namedRegex": "^/app/sekretariat/dokumen/(?<nxtPid>[^/]+?)/cetak(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/template/[code]",
+      "regex": "^/app/sekretariat/template/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPcode": "nxtPcode"
+      },
+      "namedRegex": "^/app/sekretariat/template/(?<nxtPcode>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/forum/topik/[slug]",
+      "regex": "^/forum/topik/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/forum/topik/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/kabar/[slug]",
+      "regex": "^/kabar/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/kabar/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/kebijakan/[slug]",
+      "regex": "^/kebijakan/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/kebijakan/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/kemitraan/verifikasi/[token]",
+      "regex": "^/kemitraan/verifikasi/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtoken": "nxtPtoken"
+      },
+      "namedRegex": "^/kemitraan/verifikasi/(?<nxtPtoken>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/lot/[slug]",
+      "regex": "^/lot/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/lot/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/lot/[slug]/qr",
+      "regex": "^/lot/([^/]+?)/qr(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/lot/(?<nxtPslug>[^/]+?)/qr(?:/)?$"
+    },
+    {
+      "page": "/produk/[slug]",
+      "regex": "^/produk/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/produk/(?<nxtPslug>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/produk/[slug]/qr",
+      "regex": "^/produk/([^/]+?)/qr(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/produk/(?<nxtPslug>[^/]+?)/qr(?:/)?$"
+    },
+    {
+      "page": "/reset-sandi/[token]",
+      "regex": "^/reset\\-sandi/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtoken": "nxtPtoken"
+      },
+      "namedRegex": "^/reset\\-sandi/(?<nxtPtoken>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/verifikasi-email/[token]",
+      "regex": "^/verifikasi\\-email/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtoken": "nxtPtoken"
+      },
+      "namedRegex": "^/verifikasi\\-email/(?<nxtPtoken>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/verifikasi-surat/[token]",
+      "regex": "^/verifikasi\\-surat/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPtoken": "nxtPtoken"
+      },
+      "namedRegex": "^/verifikasi\\-surat/(?<nxtPtoken>[^/]+?)(?:/)?$"
+    },
+    {
+      "page": "/[slug]",
+      "regex": "^/([^/]+?)(?:/)?$",
+      "routeKeys": {
+        "nxtPslug": "nxtPslug"
+      },
+      "namedRegex": "^/(?<nxtPslug>[^/]+?)(?:/)?$"
+    }
+  ],
+  "staticRoutes": [
+    {
+      "page": "/",
+      "regex": "^/(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/(?:/)?$"
+    },
+    {
+      "page": "/_global-error",
+      "regex": "^/_global\\-error(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_global\\-error(?:/)?$"
+    },
+    {
+      "page": "/_not-found",
+      "regex": "^/_not\\-found(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/_not\\-found(?:/)?$"
+    },
+    {
+      "page": "/api/cron/activity-email",
+      "regex": "^/api/cron/activity\\-email(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/cron/activity\\-email(?:/)?$"
+    },
+    {
+      "page": "/api/files",
+      "regex": "^/api/files(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/files(?:/)?$"
+    },
+    {
+      "page": "/api/healthz",
+      "regex": "^/api/healthz(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/healthz(?:/)?$"
+    },
+    {
+      "page": "/api/ops/email-selftest",
+      "regex": "^/api/ops/email\\-selftest(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ops/email\\-selftest(?:/)?$"
+    },
+    {
+      "page": "/api/ops/identity-diag",
+      "regex": "^/api/ops/identity\\-diag(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/ops/identity\\-diag(?:/)?$"
+    },
+    {
+      "page": "/api/search",
+      "regex": "^/api/search(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/api/search(?:/)?$"
+    },
+    {
+      "page": "/app",
+      "regex": "^/app(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app(?:/)?$"
+    },
+    {
+      "page": "/app/agenda-saya",
+      "regex": "^/app/agenda\\-saya(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/agenda\\-saya(?:/)?$"
+    },
+    {
+      "page": "/app/anggota",
+      "regex": "^/app/anggota(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/anggota(?:/)?$"
+    },
+    {
+      "page": "/app/anggota/agenda",
+      "regex": "^/app/anggota/agenda(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/anggota/agenda(?:/)?$"
+    },
+    {
+      "page": "/app/anggota/komunitas",
+      "regex": "^/app/anggota/komunitas(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/anggota/komunitas(?:/)?$"
+    },
+    {
+      "page": "/app/anggota/kontribusi",
+      "regex": "^/app/anggota/kontribusi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/anggota/kontribusi(?:/)?$"
+    },
+    {
+      "page": "/app/anggota/profil",
+      "regex": "^/app/anggota/profil(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/anggota/profil(?:/)?$"
+    },
+    {
+      "page": "/app/anggota/tugas",
+      "regex": "^/app/anggota/tugas(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/anggota/tugas(?:/)?$"
+    },
+    {
+      "page": "/app/berkas",
+      "regex": "^/app/berkas(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/berkas(?:/)?$"
+    },
+    {
+      "page": "/app/bidang",
+      "regex": "^/app/bidang(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/bidang(?:/)?$"
+    },
+    {
+      "page": "/app/cari",
+      "regex": "^/app/cari(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/cari(?:/)?$"
+    },
+    {
+      "page": "/app/cepat",
+      "regex": "^/app/cepat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/cepat(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan",
+      "regex": "^/app/keuangan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/anggaran",
+      "regex": "^/app/keuangan/anggaran(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/anggaran(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/bagan-akun",
+      "regex": "^/app/keuangan/bagan\\-akun(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/bagan\\-akun(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/buku-besar",
+      "regex": "^/app/keuangan/buku\\-besar(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/buku\\-besar(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/iuran",
+      "regex": "^/app/keuangan/iuran(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/iuran(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/jurnal",
+      "regex": "^/app/keuangan/jurnal(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/jurnal(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/kas-bank",
+      "regex": "^/app/keuangan/kas\\-bank(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/kas\\-bank(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/laporan",
+      "regex": "^/app/keuangan/laporan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/laporan(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/neraca-saldo",
+      "regex": "^/app/keuangan/neraca\\-saldo(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/neraca\\-saldo(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/pembayaran",
+      "regex": "^/app/keuangan/pembayaran(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/pembayaran(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/penerimaan",
+      "regex": "^/app/keuangan/penerimaan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/penerimaan(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/pengaturan",
+      "regex": "^/app/keuangan/pengaturan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/pengaturan(?:/)?$"
+    },
+    {
+      "page": "/app/keuangan/piutang-utang",
+      "regex": "^/app/keuangan/piutang\\-utang(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/keuangan/piutang\\-utang(?:/)?$"
+    },
+    {
+      "page": "/app/notifikasi",
+      "regex": "^/app/notifikasi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/notifikasi(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus",
+      "regex": "^/app/pengurus(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/anggota",
+      "regex": "^/app/pengurus/anggota(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/anggota(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/bidang",
+      "regex": "^/app/pengurus/bidang(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/bidang(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/dokumen",
+      "regex": "^/app/pengurus/dokumen(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/dokumen(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/indikator",
+      "regex": "^/app/pengurus/indikator(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/indikator(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/laporan",
+      "regex": "^/app/pengurus/laporan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/laporan(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/pengaturan",
+      "regex": "^/app/pengurus/pengaturan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/pengaturan(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/penugasan",
+      "regex": "^/app/pengurus/penugasan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/penugasan(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/persetujuan",
+      "regex": "^/app/pengurus/persetujuan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/persetujuan(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/program",
+      "regex": "^/app/pengurus/program(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/program(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/rapat",
+      "regex": "^/app/pengurus/rapat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/rapat(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/struktur",
+      "regex": "^/app/pengurus/struktur(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/struktur(?:/)?$"
+    },
+    {
+      "page": "/app/pengurus/tugas",
+      "regex": "^/app/pengurus/tugas(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pengurus/tugas(?:/)?$"
+    },
+    {
+      "page": "/app/pos",
+      "regex": "^/app/pos(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/pos(?:/)?$"
+    },
+    {
+      "page": "/app/preferensi-email",
+      "regex": "^/app/preferensi\\-email(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/preferensi\\-email(?:/)?$"
+    },
+    {
+      "page": "/app/profil",
+      "regex": "^/app/profil(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/profil(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat",
+      "regex": "^/app/sekretariat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/agenda",
+      "regex": "^/app/sekretariat/agenda(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/agenda(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/anggota",
+      "regex": "^/app/sekretariat/anggota(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/anggota(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/anggota/akses",
+      "regex": "^/app/sekretariat/anggota/akses(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/anggota/akses(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/dokumen",
+      "regex": "^/app/sekretariat/dokumen(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/dokumen(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/ekspedisi",
+      "regex": "^/app/sekretariat/ekspedisi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/ekspedisi(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/impor",
+      "regex": "^/app/sekretariat/impor(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/impor(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/laporan",
+      "regex": "^/app/sekretariat/laporan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/laporan(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/notulen",
+      "regex": "^/app/sekretariat/notulen(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/notulen(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/pendaftaran",
+      "regex": "^/app/sekretariat/pendaftaran(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/pendaftaran(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/presensi",
+      "regex": "^/app/sekretariat/presensi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/presensi(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/rapat",
+      "regex": "^/app/sekretariat/rapat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/rapat(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/sk",
+      "regex": "^/app/sekretariat/sk(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/sk(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/surat",
+      "regex": "^/app/sekretariat/surat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/surat(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/template",
+      "regex": "^/app/sekretariat/template(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/template(?:/)?$"
+    },
+    {
+      "page": "/app/sekretariat/verifikasi",
+      "regex": "^/app/sekretariat/verifikasi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app/sekretariat/verifikasi(?:/)?$"
+    },
+    {
+      "page": "/bantuan",
+      "regex": "^/bantuan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/bantuan(?:/)?$"
+    },
+    {
+      "page": "/dokumen",
+      "regex": "^/dokumen(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/dokumen(?:/)?$"
+    },
+    {
+      "page": "/faq",
+      "regex": "^/faq(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/faq(?:/)?$"
+    },
+    {
+      "page": "/forum",
+      "regex": "^/forum(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/forum(?:/)?$"
+    },
+    {
+      "page": "/forum/laporan",
+      "regex": "^/forum/laporan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/forum/laporan(?:/)?$"
+    },
+    {
+      "page": "/forum/tulis",
+      "regex": "^/forum/tulis(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/forum/tulis(?:/)?$"
+    },
+    {
+      "page": "/gabung",
+      "regex": "^/gabung(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/gabung(?:/)?$"
+    },
+    {
+      "page": "/galeri",
+      "regex": "^/galeri(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/galeri(?:/)?$"
+    },
+    {
+      "page": "/kabar",
+      "regex": "^/kabar(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kabar(?:/)?$"
+    },
+    {
+      "page": "/kebijakan",
+      "regex": "^/kebijakan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kebijakan(?:/)?$"
+    },
+    {
+      "page": "/kegiatan",
+      "regex": "^/kegiatan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kegiatan(?:/)?$"
+    },
+    {
+      "page": "/keluar",
+      "regex": "^/keluar(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/keluar(?:/)?$"
+    },
+    {
+      "page": "/kemitraan",
+      "regex": "^/kemitraan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kemitraan(?:/)?$"
+    },
+    {
+      "page": "/kemitraan/verifikasi/berhasil",
+      "regex": "^/kemitraan/verifikasi/berhasil(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kemitraan/verifikasi/berhasil(?:/)?$"
+    },
+    {
+      "page": "/kemitraan/verifikasi/pengiriman",
+      "regex": "^/kemitraan/verifikasi/pengiriman(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kemitraan/verifikasi/pengiriman(?:/)?$"
+    },
+    {
+      "page": "/komunitas",
+      "regex": "^/komunitas(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/komunitas(?:/)?$"
+    },
+    {
+      "page": "/komunitas/kelola",
+      "regex": "^/komunitas/kelola(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/komunitas/kelola(?:/)?$"
+    },
+    {
+      "page": "/kontak",
+      "regex": "^/kontak(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/kontak(?:/)?$"
+    },
+    {
+      "page": "/masuk",
+      "regex": "^/masuk(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/masuk(?:/)?$"
+    },
+    {
+      "page": "/pelatihan",
+      "regex": "^/pelatihan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/pelatihan(?:/)?$"
+    },
+    {
+      "page": "/pendaftaran",
+      "regex": "^/pendaftaran(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/pendaftaran(?:/)?$"
+    },
+    {
+      "page": "/portal",
+      "regex": "^/portal(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/portal(?:/)?$"
+    },
+    {
+      "page": "/privasi",
+      "regex": "^/privasi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/privasi(?:/)?$"
+    },
+    {
+      "page": "/produk",
+      "regex": "^/produk(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/produk(?:/)?$"
+    },
+    {
+      "page": "/produk/pemesanan",
+      "regex": "^/produk/pemesanan(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/produk/pemesanan(?:/)?$"
+    },
+    {
+      "page": "/profil",
+      "regex": "^/profil(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/profil(?:/)?$"
+    },
+    {
+      "page": "/program",
+      "regex": "^/program(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/program(?:/)?$"
+    },
+    {
+      "page": "/robots.txt",
+      "regex": "^/robots\\.txt(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/robots\\.txt(?:/)?$"
+    },
+    {
+      "page": "/sitemap.xml",
+      "regex": "^/sitemap\\.xml(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/sitemap\\.xml(?:/)?$"
+    },
+    {
+      "page": "/studio",
+      "regex": "^/studio(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio(?:/)?$"
+    },
+    {
+      "page": "/studio/aplikasi",
+      "regex": "^/studio/aplikasi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/aplikasi(?:/)?$"
+    },
+    {
+      "page": "/studio/dashboard",
+      "regex": "^/studio/dashboard(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/dashboard(?:/)?$"
+    },
+    {
+      "page": "/studio/data",
+      "regex": "^/studio/data(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/data(?:/)?$"
+    },
+    {
+      "page": "/studio/email",
+      "regex": "^/studio/email(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/email(?:/)?$"
+    },
+    {
+      "page": "/studio/modul",
+      "regex": "^/studio/modul(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/modul(?:/)?$"
+    },
+    {
+      "page": "/studio/organisasi",
+      "regex": "^/studio/organisasi(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/organisasi(?:/)?$"
+    },
+    {
+      "page": "/studio/rilis",
+      "regex": "^/studio/rilis(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/rilis(?:/)?$"
+    },
+    {
+      "page": "/studio/rilis/ekspor",
+      "regex": "^/studio/rilis/ekspor(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/rilis/ekspor(?:/)?$"
+    },
+    {
+      "page": "/studio/tema",
+      "regex": "^/studio/tema(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/tema(?:/)?$"
+    },
+    {
+      "page": "/studio/website",
+      "regex": "^/studio/website(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/website(?:/)?$"
+    },
+    {
+      "page": "/studio/workflow",
+      "regex": "^/studio/workflow(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/studio/workflow(?:/)?$"
+    },
+    {
+      "page": "/syarat",
+      "regex": "^/syarat(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/syarat(?:/)?$"
+    }
+  ],
+  "dataRoutes": [],
+  "rsc": {
+    "header": "rsc",
+    "varyHeader": "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    "prefetchHeader": "next-router-prefetch",
+    "didPostponeHeader": "x-nextjs-postponed",
+    "contentTypeHeader": "text/x-component",
+    "suffix": ".rsc",
+    "prefetchSegmentHeader": "next-router-segment-prefetch",
+    "prefetchSegmentSuffix": ".segment.rsc",
+    "prefetchSegmentDirSuffix": ".segments",
+    "clientParamParsing": false,
+    "dynamicRSCPrerender": false
+  },
+  "rewriteHeaders": {
+    "pathHeader": "x-nextjs-rewritten-path",
+    "queryHeader": "x-nextjs-rewritten-query"
+  }
+}
