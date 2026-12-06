@@ -93,7 +93,7 @@ komunitas, pengaturan komunitas. Berdiri sendiri dari pengelolaan organisasi.
 
 ---
 
-## 6. Penyatuan Forum & Komunitas (2026-12-06)
+## 6. Penyatuan Forum & Komunitas (2026-12-06 — DILAKSANAKAN)
 
 **Prinsip:** Komunitas dan Forum bukan dua hal yang digabung paksa, melainkan
 satu produk dengan pembagian peran yang jelas:
@@ -103,34 +103,38 @@ satu produk dengan pembagian peran yang jelas:
 - **Forum = ruang percakapannya** — *apa yang mereka lakukan*: diskusi
   (kategori, topik, balasan, moderasi).
 
-Menyatukan keduanya = menjadikan **satu "Rumah Komunitas"**: aplikasi
-Komunitas Srikandi Buana yang Forum-nya adalah ruang utama di dalamnya.
+**Status: SUDAH SATU FORUM.** Dua forum yang tumpang tindih (`/forum` +
+`/app/anggota/komunitas`) menyatu ke `/forum` (migrasi 0069, PR #125):
+tabel `v9.member_community_*` (kosong, 0 baris) dilepas, fiturnya pindah ke
+skema `komunitas`. `/app/anggota/komunitas` kini redirect ke `/forum`.
 
 ### 6.1 Lima lapis penyatuan
-| Lapis | Isi penyatuan |
-|---|---|
-| Identitas | Satu akun (SSO) + satu pintu masuk (KMT-) → otomatis Anggota Komunitas |
-| Alamat | Landing `/forum` + aplikasi komunitas + (nanti) subdomain `komunitas.<domain>` = satu rumah; `/forum` adalah pintu depannya |
-| Data | Satu skema `komunitas`: anggota_komunitas (user_id), kategori, topik, balasan, laporan, notifikasi — tabel `member_community_*` (topik/balasan/laporan moderasi) menjadi sumber migrasi awal |
-| Fitur | Forum diskusi = fitur inti; menyatu dengan profil komunitas, agenda, statistik |
-| Pengelolaan | Satu panel admin komunitas (moderasi melanjutkan mekanisme laporan yang sudah ada) |
+| Lapis | Isi penyatuan | Status |
+|---|---|---|
+| Identitas | Satu akun (SSO) + satu pintu masuk (KMT-) → otomatis Anggota Komunitas | berjalan |
+| Alamat | `/forum` = satu-satunya forum; `/komunitas` = papan pengumuman & agenda; `/app/anggota/komunitas` → redirect `/forum` | berjalan |
+| Data | Satu skema `komunitas`: anggota_komunitas, kategori, topik, balasan, laporan, suka, pengumuman, agenda — `member_community_*` dilepas (0069) | berjalan |
+| Fitur | Forum tunggal: kategori/topik/balasan + jenis topik (diskusi/pengetahuan/kolaborasi), sunting/tarik milik sendiri, lapor, moderasi pengurus, apresiasi | berjalan |
+| Pengelolaan | Antrean moderasi `/forum/laporan` (laporan anggota → ditindak → tercatat di audit) | berjalan |
 
 ### 6.2 Langkah bertahap
 1. **Fase 1 — Fondasi:** skema `komunitas` + jembatan SSO + KMT- memberi peran
-   Anggota Komunitas.
+   Anggota Komunitas. *(selesai)*
 2. **Fase 2 — Forum nyata:** CRUD kategori/topik/balasan; `/forum` terhubung
-   data asli (menggantikan data contoh).
-3. **Fase 3 — Penyatuan modul lama:** migrasi data `member_community_*` ke
-   skema komunitas; menu `/app/anggota/komunitas` dialihkan ke aplikasi
-   komunitas; panel moderasi.
+   data asli. *(selesai)*
+3. **Fase 3 — Penyatuan modul lama:** migrasi fitur `member_community_*` ke
+   skema komunitas (0069); menu lama dialihkan ke `/forum`; panel moderasi
+   `/forum/laporan`. *(selesai — data lama kosong sehingga cukup pelepasan tabel)*
 4. **Fase 4 — Pematangan:** subdomain sendiri, notifikasi, statistik.
+   *(menunggu keputusan)*
 
 ### 6.3 Keputusan yang menunggu pemilik proyek
 1. Nama final produk gabungan: "Forum Srikandi Buana" / "Komunitas Srikandi
-   Buana" / "Rumah Komunitas Srikandi Buana"?
-2. Persetujuan migrasi modul lama (`member_community_*`) + pengalihan menu lama.
+   Buana" / lainnya?
+2. ~~Persetujuan migrasi modul lama (`member_community_*`) + pengalihan menu
+   lama.~~ *(DIPUTUSKAN 2026-12-06: disetujui & dilaksanakan.)*
 3. Tingkat pemisahan basis data (Tingkat 1 schema terpisah / Tingkat 2 DB
-   terpisah penuh).
+   terpisah penuh) + rencana subdomain.
 
 ---
 
@@ -166,22 +170,28 @@ Keduanya satu rumah, tetapi dua zona yang berbeda PERTANYAAN KUNCINYA:
   pengumuman resmi hanya dari Pengelola (jelas berbeda dari diskusi forum);
   data anggota hanya untuk keperluan sistem.
 
-### 7.4 Peran & kewenangan (rencana pengelolaan)
+### 7.4 Peran & kewenangan (implementasi 0069)
 | Peran | Cara memperoleh | Kewenangan |
 |---|---|---|
-| Anggota Komunitas | otomatis (Kontributor/KMT-) | membuat topik & balasan, melaporkan konten |
-| Moderator | ditunjuk Pengelola | moderasi forum (pin, kunci, pindah, hapus), menangani laporan |
-| Pengelola Komunitas | organisasi (sekretariat) | kelola anggota & peran, kategori, pengumuman, agenda, statistik, pengaturan |
+| Anggota Komunitas | otomatis (Kontributor/KMT-) | membuat topik & balasan, sunting/tarik konten sendiri, melaporkan konten penulis lain, apresiasi |
+| Moderator komunitas | peran `moderator`/`pengelola` di `komunitas.anggota_komunitas` | moderasi forum (terbitkan/sembunyikan/tolak/hapus + catatan), menangani laporan |
+| Pengurus (sekretaris/admin organisasi) | izin `member:community:moderate` (session) | kewenangan moderasi yang sama |
 
-Alur moderasi: laporan anggota → antrean (komunitas.laporan) → ditindak →
-tercatat. Ritme komunitas: sapaan/pengumuman rutin, agenda bulanan, ringkasan
-diskusi. Ukuran kesehatan: anggota aktif, topik per minggu, rasio terjawab,
-laporan selesai.
+Kebijakan moderasi: **post-moderation** — konten langsung terbit; pengurus
+dapat menolak/menyembunyikan dengan catatan; penulis dapat menarik dan
+menerbitkan ulang kontennya. Penjagaan basis data (0069): moderator tidak
+memoderasi konten sendiri, pelapor tidak melaporkan konten sendiri, pelapor
+tidak meninjau laporannya sendiri.
+
+Alur moderasi: laporan anggota → antrean `/forum/laporan`
+(komunitas.laporan) → ditindak → tercatat di audit. Ritme komunitas:
+sapaan/pengumuman rutin, agenda bulanan, ringkasan diskusi. Ukuran
+kesehatan: anggota aktif, topik per minggu, rasio terjawab, laporan selesai.
 
 ### 7.5 Konsekuensi UI/UX
-- **/komunitas (zona wadah)**: siapa kita, agenda kegiatan, pengumuman resmi,
+- **/komunitas (papan resmi)**: siapa kita, agenda kegiatan, pengumuman resmi,
   statistik anggota — visual "portal kegiatan" (kartu agenda, pengumuman).
-- **/forum (zona percakapan)**: feed diskusi per kategori/thread — visual
-  "percakapan" (sudah berjalan).
+- **/forum (ruang percakapan)**: feed diskusi per kategori — satu-satunya
+  forum; termasuk panel moderasi pengurus (`/forum/laporan`).
 - Jangan ada dua menu berisi sama; setiap konten punya satu tempat wajar.
-- Modul lama `/app/anggota/komunitas` (Fase 3) akan menyatu ke zona ini.
+- Modul lama `/app/anggota/komunitas` kini redirect ke `/forum` (0069).

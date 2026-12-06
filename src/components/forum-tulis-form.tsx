@@ -35,6 +35,14 @@ export function ForumTulisForm({
         </select>
       </div>
       <div>
+        <label htmlFor="jenis" className="mb-1.5 block text-[12.5px] font-bold text-ink">Jenis topik</label>
+        <select id="jenis" name="jenis" required className="sb-input">
+          <option value="diskusi">Diskusi — tanya jawab dan pengalaman</option>
+          <option value="pengetahuan">Pengetahuan — berbagi ilmu dan praktik</option>
+          <option value="kolaborasi">Kolaborasi — ajakan kerja bersama</option>
+        </select>
+      </div>
+      <div>
         <label htmlFor="judul" className="mb-1.5 block text-[12.5px] font-bold text-ink">Judul diskusi</label>
         <input
           id="judul"

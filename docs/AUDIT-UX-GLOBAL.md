@@ -17,7 +17,7 @@ Tanggal: 2026-11-30 · Metode: pemindaian statis otomatis atas 117 halaman (`src
 
 ### P1 — Arsitektur informasi & navigasi (global, berat)
 1. **Menu publik berisi duplikat href dan tidak memuat `/forum`**. *Status: SELESAI (2026-11-30) — item `Forum diskusi` (/forum) ditambahkan di grup Organisasi dengan deskripsi yang membedakan wadah (Komunitas) vs percakapan (Forum); deskripsi usang `/komunitas` diperbaiki; 2 item duplikat dihapus (`layanan-2-1` Hak data pribadi = anchor sama dengan Kebijakan privasi; `layanan-3-1` Pusat bantuan = ganda dengan grup Informasi); `Masuk ruang kerja` diperbaiki `external:false`. Duplikat lintas-grup yang disengaja (Kemitraan di Organisasi & Program dsb.) dipertahankan untuk discoverability.*
-2. **Dua forum aktif untuk pengguna login**: `/forum` (baru) dan `/app/anggota/komunitas` (modul lama, dikunci kontrak `verify-core-shell-contract:599-686`). *Status: terbuka — butuh keputusan revisi kontrak (pin) sebelum bisa dialihkan.*
+2. **Dua forum aktif untuk pengguna login**: `/forum` (baru) dan `/app/anggota/komunitas` (modul lama, dikunci kontrak `verify-core-shell-contract`). *Status: SELESAI (2026-12-06) — dengan izin revisi pin, kedua forum menyatu jadi SATU forum di `/forum` (migrasi 0069, kontrak inti diperbarui tanpa mengurangi jaminan: akses akun terdaftar, moderasi berbasis peran, kendali konten milik sendiri, antrean laporan, kendali laju per penulis). Tabel `v9.member_community_*` (kosong) dilepas; fiturnya (jenis topik, sunting/tarik/ajukan ulang, lapor, moderasi, apresiasi) pindah ke skema `komunitas`; `/app/anggota/komunitas` kini redirect ke `/forum`; antrean moderasi di `/forum/laporan`.*
 3. Tidak ada journey map resmi (pengunjung → Kontributor → anggota aktif; pengurus → sekretariat/keuangan). Alur inti berfungsi, tetapi tidak dirancang & diuji sebagai satu perjalanan.
 
 ### P2 — Konsistensi komponen (global, sedang)
@@ -41,6 +41,6 @@ Tanggal: 2026-11-30 · Metode: pemindaian statis otomatis atas 117 halaman (`src
 
 ## Rencana lanjutan (belum dikerjakan)
 1. ~~Restrukturisasi `public_site.navigation`~~ — SELESAI (lihat Temuan P1-1).
-2. Pengalihan `/app/anggota/komunitas` → `/forum` (menunggu izin revisi pin kontrak).
+2. ~~Pengalihan `/app/anggota/komunitas` → `/forum`~~ — SELESAI (2026-12-06, lihat Temuan P1-2): satu forum tunggal, redirect + penyatuan data/fitur (0069).
 3. Aturan otomatis yang menandai tombol & input rakitan baru — SELESAI: `scripts/verify-ui-consistency.mjs` (dijalankan di baterai kontrak).
 4. Audit serupa untuk 66 halaman modul `/app` (keuangan, sekretariat, bidang usaha) secara mendalam.

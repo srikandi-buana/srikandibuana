@@ -114,7 +114,7 @@ export default async function KeanggotaanPage() {
                 </p>
               </div>
             </div>
-            <Link href="/app/anggota/komunitas" className="sb-btn sb-btn-primary !h-8.5 shrink-0 px-3.5 text-[11.5px]">
+            <Link href="/forum" className="sb-btn sb-btn-primary !h-8.5 shrink-0 px-3.5 text-[11.5px]">
               Buka Ruang komunitas
             </Link>
           </div>

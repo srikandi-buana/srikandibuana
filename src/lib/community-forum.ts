@@ -103,11 +103,35 @@ export interface ForumTopikRingkas {
   penulis: string;
   kategori: string;
   kategoriSlug: string;
+  jenis: string;
   waktu: string;
   balasan: number;
   dilihat: number;
   aktivitasTerakhir: string;
   penulisTerakhir: string | null;
+}
+
+/** Label jenis topik (migrasi 0069). */
+export const JENIS_TOPIK: Record<string, string> = {
+  diskusi: "Diskusi",
+  pengetahuan: "Pengetahuan",
+  kolaborasi: "Kolaborasi",
+};
+
+/** Label status moderasi (migrasi 0069). */
+export const STATUS_TOPIK: Record<string, string> = {
+  aktif: "Terbit",
+  terkunci: "Terkunci",
+  menunggu: "Menunggu moderasi",
+  ditolak: "Ditolak",
+  disembunyikan: "Disembunyikan",
+  ditarik: "Ditarik penulis",
+  dihapus: "Dihapus",
+};
+
+/** Apakah pengguna forum berwenang memoderasi (peran komunitas). */
+export function peranBolehModerasi(peran: string | null): boolean {
+  return peran === "moderator" || peran === "pengelola";
 }
 
 export interface ForumStatistik {
@@ -145,6 +169,7 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
     penulis: string;
     kategori: string;
     kategori_slug: string;
+    jenis: string;
     dibuat_pada: string;
     jumlah_balasan: number;
     jumlah_dilihat: number;
@@ -155,6 +180,7 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
       topik.slug, topik.judul,
       COALESCE(person.full_name, account.email) AS penulis,
       kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      topik.jenis,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS dibuat_pada,
       topik.jumlah_balasan, topik.jumlah_dilihat,
       (SELECT to_char(b.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
@@ -209,6 +235,7 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
       penulis: t.penulis,
       kategori: t.kategori,
       kategoriSlug: t.kategori_slug,
+      jenis: t.jenis,
       waktu: t.dibuat_pada,
       balasan: Number(t.jumlah_balasan),
       dilihat: Number(t.jumlah_dilihat),
@@ -218,70 +245,201 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
   };
 }
 
+export interface ForumBalasanDetail {
+  id: string;
+  penulis: string;
+  penulisId: string;
+  isi: string;
+  waktu: string;
+  status: string;
+  catatanModerasi: string | null;
+  jumlahSuka: number;
+  disukaiSaya: boolean;
+}
+
 export interface ForumTopikDetail {
+  id: string;
   slug: string;
   judul: string;
   isi: string;
   penulis: string;
+  penulisId: string;
   kategori: string;
   kategoriSlug: string;
+  jenis: string;
+  status: string;
+  catatanModerasi: string | null;
   waktu: string;
   dilihat: number;
-  balasan: {
-    penulis: string;
-    isi: string;
-    waktu: string;
-  }[];
+  jumlahSuka: number;
+  disukaiSaya: boolean;
+  balasan: ForumBalasanDetail[];
 }
 
-/** Detail topik + balasan; sekaligus menambah hitungan dilihat. */
-export async function getTopikDetail(slug: string): Promise<ForumTopikDetail | null> {
+/**
+ * Detail topik + balasan dari skema `komunitas` (migrasi 0067 + 0069).
+ * Berlaku untuk semua status (penulis & moderator perlu melihat konten yang
+ * ditarik/ditolak); hitungan dilihat hanya naik untuk topik 'aktif'.
+ */
+export async function getTopikDetail(
+  slug: string,
+  viewerId?: string | null,
+): Promise<ForumTopikDetail | null> {
   const sql = getV9Sql();
   const rows = rowsFromResult<{
-    slug: string; judul: string; isi: string; penulis: string;
-    kategori: string; kategori_slug: string; waktu: string; jumlah_dilihat: number;
+    id: string;
+    slug: string; judul: string; isi: string; penulis: string; penulis_id: string;
+    kategori: string; kategori_slug: string; jenis: string;
+    status: string; catatan_moderasi: string | null;
+    waktu: string; jumlah_dilihat: number; jumlah_suka: number; disukai_saya: boolean;
   }>(await sql`
-    UPDATE komunitas.topik AS topik
-    SET jumlah_dilihat = jumlah_dilihat + 1
-    FROM komunitas.kategori AS kategori,
-         v9.user_accounts AS account
+    SELECT
+      topik.id, topik.slug, topik.judul, topik.isi,
+      COALESCE(person.full_name, account.email) AS penulis,
+      topik.penulis_id,
+      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      topik.jenis, topik.status, topik.catatan_moderasi,
+      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+      topik.jumlah_dilihat,
+      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id) AS jumlah_suka,
+      (SELECT count(*) > 0 FROM komunitas.suka AS s
+        WHERE s.topik_id = topik.id AND s.pengguna_id = ${viewerId ?? null}::uuid) AS disukai_saya
+    FROM komunitas.topik AS topik
+    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     WHERE topik.slug = ${slug}
-      AND topik.status = 'aktif'
-      AND kategori.id = topik.kategori_id
-      AND account.id = topik.penulis_id
-    RETURNING topik.slug, topik.judul, topik.isi,
-      COALESCE(person.full_name, account.email) AS penulis,
-      kategori.nama AS kategori, kategori.slug AS kategori_slug,
-      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
-      topik.jumlah_dilihat
+    LIMIT 1
   `);
   const topik = rows[0];
   if (!topik) return null;
 
-  const balasanRows = rowsFromResult<{ penulis: string; isi: string; waktu: string }>(await sql`
+  if (topik.status === "aktif") {
+    await sql`
+      UPDATE komunitas.topik SET jumlah_dilihat = jumlah_dilihat + 1
+      WHERE id = ${topik.id}
+    `;
+  }
+
+  const balasanRows = rowsFromResult<{
+    id: string; penulis: string; penulis_id: string; isi: string; waktu: string;
+    status: string; catatan_moderasi: string | null; jumlah_suka: number; disukai_saya: boolean;
+  }>(await sql`
     SELECT
+      b.id,
       COALESCE(person.full_name, account.email) AS penulis,
+      b.penulis_id,
       b.isi,
-      to_char(b.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu
+      to_char(b.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+      b.status, b.catatan_moderasi,
+      (SELECT count(*) FROM komunitas.suka AS s WHERE s.balasan_id = b.id) AS jumlah_suka,
+      (SELECT count(*) > 0 FROM komunitas.suka AS s
+        WHERE s.balasan_id = b.id AND s.pengguna_id = ${viewerId ?? null}::uuid) AS disukai_saya
     FROM komunitas.balasan AS b
     INNER JOIN v9.user_accounts AS account ON account.id = b.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
-    WHERE b.topik_id = (SELECT id FROM komunitas.topik WHERE slug = ${slug})
-      AND b.status = 'aktif'
+    WHERE b.topik_id = ${topik.id}
     ORDER BY b.dibuat_pada ASC
   `);
 
   return {
+    id: topik.id,
     slug: topik.slug,
     judul: topik.judul,
     isi: topik.isi,
     penulis: topik.penulis,
+    penulisId: topik.penulis_id,
     kategori: topik.kategori,
     kategoriSlug: topik.kategori_slug,
+    jenis: topik.jenis,
+    status: topik.status,
+    catatanModerasi: topik.catatan_moderasi,
     waktu: topik.waktu,
     dilihat: Number(topik.jumlah_dilihat),
-    balasan: balasanRows.map((b) => ({ penulis: b.penulis, isi: b.isi, waktu: b.waktu })),
+    jumlahSuka: Number(topik.jumlah_suka),
+    disukaiSaya: Boolean(topik.disukai_saya),
+    balasan: balasanRows.map((b) => ({
+      id: b.id,
+      penulis: b.penulis,
+      penulisId: b.penulis_id,
+      isi: b.isi,
+      waktu: b.waktu,
+      status: b.status,
+      catatanModerasi: b.catatan_moderasi,
+      jumlahSuka: Number(b.jumlah_suka),
+      disukaiSaya: Boolean(b.disukai_saya),
+    })),
+  };
+}
+
+// ===== Antrean moderasi forum (migrasi 0069) =====
+
+export interface ForumLaporanRow {
+  id: string;
+  sasaran: "topik" | "balasan";
+  sasaranId: string;
+  judulTopik: string;
+  slugTopik: string;
+  cuplikan: string;
+  penulis: string;
+  pelapor: string;
+  alasan: string;
+  detail: string | null;
+  status: string;
+  waktu: string;
+}
+
+/** Data antrean moderasi: seluruh laporan + ringkasan jumlah. */
+export async function getForumLaporanData(): Promise<{
+  laporan: ForumLaporanRow[];
+  terbuka: number;
+  total: number;
+}> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    id: string; sasaran: string; sasaran_id: string;
+    judul_topik: string; slug_topik: string; cuplikan: string;
+    penulis: string; pelapor: string;
+    alasan: string; detail: string | null; status: string; waktu: string;
+  }>(await sql`
+    SELECT
+      l.id,
+      CASE WHEN l.topik_id IS NOT NULL THEN 'topik' ELSE 'balasan' END AS sasaran,
+      COALESCE(l.topik_id, l.balasan_id)::text AS sasaran_id,
+      t.judul AS judul_topik, t.slug AS slug_topik,
+      LEFT(COALESCE(t.isi, b.isi), 180) AS cuplikan,
+      COALESCE(pa.full_name, aa.email) AS penulis,
+      COALESCE(pl.full_name, al.email) AS pelapor,
+      l.alasan, l.detail, l.status,
+      to_char(l.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu
+    FROM komunitas.laporan AS l
+    LEFT JOIN komunitas.topik AS t ON t.id = l.topik_id
+    LEFT JOIN komunitas.balasan AS b ON b.id = l.balasan_id
+    INNER JOIN v9.user_accounts AS aa ON aa.id = COALESCE(t.penulis_id, b.penulis_id)
+    LEFT JOIN v9.people AS pa ON pa.id = aa.person_id
+    INNER JOIN v9.user_accounts AS al ON al.id = l.pelapor_id
+    LEFT JOIN v9.people AS pl ON pl.id = al.person_id
+    ORDER BY (l.status = 'terbuka') DESC, l.dibuat_pada DESC
+    LIMIT 60
+  `);
+
+  return {
+    laporan: rows.map((r) => ({
+      id: r.id,
+      sasaran: r.sasaran === "topik" ? "topik" : "balasan",
+      sasaranId: r.sasaran_id,
+      judulTopik: r.judul_topik,
+      slugTopik: r.slug_topik,
+      cuplikan: r.cuplikan,
+      penulis: r.penulis,
+      pelapor: r.pelapor,
+      alasan: r.alasan,
+      detail: r.detail,
+      status: r.status,
+      waktu: r.waktu,
+    })),
+    terbuka: rows.filter((r) => r.status === "terbuka").length,
+    total: rows.length,
   };
 }
 
