@@ -1,3 +1,0 @@
-module.exports=[71931,a=>{"use strict";let b=(0,a.i(70106).f)("printer",[["path",{d:"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2",key:"143wyd"}],["path",{d:"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6",key:"1itne7"}],["rect",{x:"6",y:"14",width:"12",height:"8",rx:"1",key:"1ue0tg"}]]);a.s(["f",0,b],71931)},40012,a=>{"use strict";var b=a.i(87924),c=a.i(71931);a.s(["PrintPageButton",0,function({label:a="Cetak kuitansi"}){return(0,b.jsxs)("button",{type:"button",onClick:()=>window.print(),className:"sb-btn sb-btn-primary no-print",children:[(0,b.jsx)(c.f,{size:14})," ",a]})}])}];
-
-//# sourceMappingURL=_149n8qcvzq0py._.js.map

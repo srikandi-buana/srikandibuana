@@ -1,3 +1,0 @@
-module.exports=[1160,a=>{"use strict";var b=a.i(87924),c=a.i(72131),d=a.i(5050);let e=(0,d.createServerReference)("602e5ce006f60a72cfc460cb48a7a7c5ed9fadb99d",d.callServer,void 0,d.findSourceMapURL,"markTaskNotificationRead");a.s(["NotificationReadButton",0,function({taskId:a}){let[d,f,g]=(0,c.useActionState)(e,{message:""});return(0,b.jsxs)("form",{action:f,children:[(0,b.jsx)("input",{type:"hidden",name:"taskId",value:a}),(0,b.jsx)("button",{disabled:g,className:"sb-btn sb-btn-outline",type:"submit",children:g?"Menyimpan…":"Tandai dibaca"}),(0,b.jsx)("p",{role:"status",className:"mt-1 text-xs text-muted",children:d.message})]})}],1160)}];
-
-//# sourceMappingURL=src_components_notification-read-button_tsx_0kawwjwo8r_bv._.js.map

@@ -1,1 +1,0 @@
-{"version":3,"sources":["../../../../.next-internal/server/app/reset-sandi/%5Btoken%5D/page/actions.js%20%28server%20actions%20loader%29"],"sourcesContent":["export {submitResetSandi as '600d7496dbd96b3fddbe27ca7615bdc81e566b7a07'} from 'ACTIONS_MODULE0'\n"],"names":[],"mappings":"uCAAA,IAAA,EAAA,EAAA,CAAA,CAAA"}

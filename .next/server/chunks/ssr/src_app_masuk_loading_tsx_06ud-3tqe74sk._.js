@@ -1,3 +1,0 @@
-module.exports=[22416,a=>{"use strict";var b=a.i(7997);a.s(["default",0,function(){return(0,b.jsx)("div",{className:"flex min-h-dvh items-center justify-center bg-[var(--sb-primary-950)]",children:(0,b.jsxs)("div",{className:"flex flex-col items-center gap-4",children:[(0,b.jsx)("img",{src:"/brand/wordmark-on-dark.png",alt:"Srikandi Buana",width:900,height:329,className:"h-[30px] w-auto sm:h-[36px]"}),(0,b.jsx)("p",{className:"text-[11px] font-semibold uppercase tracking-[0.22em] text-white/70",children:"Memuat…"})]})})}])},2129,function(a){a.n(a.i(22416))}];
-
-//# sourceMappingURL=src_app_masuk_loading_tsx_06ud-3tqe74sk._.js.map

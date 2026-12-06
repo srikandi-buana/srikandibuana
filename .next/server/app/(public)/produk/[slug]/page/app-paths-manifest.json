@@ -1,3 +1,0 @@
-{
-  "/(public)/produk/[slug]/page": "app/(public)/produk/[slug]/page.js"
-}

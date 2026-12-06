@@ -1,6 +1,0 @@
-(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["chunks/[root-of-the-server]__1n2yr83vkh3v0._.js",12057,(e,t,n)=>{t.exports=e.x("node:util",()=>require("node:util"))},85841,(e,t,n)=>{self._ENTRIES||={};let r=Promise.resolve().then(()=>e.i(32714));r.catch(()=>{}),self._ENTRIES.middleware_instrumentation=new Proxy(r,{get(e,t){if("then"===t)return(t,n)=>e.then(t,n);let n=(...n)=>e.then(e=>(0,e[t])(...n));return n.then=(n,r)=>e.then(e=>e[t]).then(n,r),n}})},32714,e=>{"use strict";async function t(){}async function n(t,n,r){try{let i=JSON.stringify({name:String(t?.name??"unknown").slice(0,80),message:String(t?.message??t).slice(0,500),digest:t?.digest??null,stack:String(t?.stack??"").split("\n").slice(0,12).join(" | ").slice(0,800),route:String(n?.url??"?").slice(0,300),method:String(n?.method??"?"),routerKind:String(r?.routerKind??"?"),routePath:String(r?.routePath??"?")}),{getV9Sql:s}=await Promise.resolve().then(()=>e.i(36266)),o=s();await o`
-      INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
-      VALUES (NULL, NULL, 'runtime.page_error', 'http_request', ${String(n?.url??"unknown").slice(0,300)}, ${i}::jsonb)
-    `}catch{}}e.s(["onRequestError",0,n,"register",0,t])}]);
-
-//# sourceMappingURL=%5Broot-of-the-server%5D__1n2yr83vkh3v0._.js.map
