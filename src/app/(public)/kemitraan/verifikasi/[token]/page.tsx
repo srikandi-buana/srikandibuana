@@ -47,7 +47,7 @@ export default async function VerifyPartnershipEmailPage({
             <p className="mt-2 text-[12px] leading-relaxed text-muted">
               Anda membuka tautan verifikasi untuk kontak pengajuan kerja sama. Tekan tombol berikut untuk mengonfirmasi bahwa Anda memiliki akses ke alamat email ini. Halaman dibuka tanpa mengonsumsi token.
             </p>
-            <div className="mt-4 rounded-xl bg-[#f5f8f4] p-4 text-[11px] leading-relaxed text-ink2">
+            <div className="mt-4 rounded-xl bg-[var(--sb-primary-50)] p-4 text-[11px] leading-relaxed text-ink2">
               Tautan hanya berlaku 48 jam dan sekali pakai. Verifikasi email membuktikan kendali atas inbox, bukan jabatan, mandat, kewenangan lembaga, atau persetujuan kerja sama.
             </div>
             <form action={verifyPartnershipInquiryEmail} className="mt-5">

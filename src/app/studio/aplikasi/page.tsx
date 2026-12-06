@@ -143,7 +143,7 @@ export default async function AplikasiStudio() {
               ["POS", "/app/pos"],
               ["Portal", "/portal"],
             ].map(([name, href]) => name === "Portal" ? (
-              <span key={href} className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-[#f6f7f8] px-2.5 py-1 text-[10.5px] font-semibold text-muted">
+              <span key={href} className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-[var(--sb-surface-2)] px-2.5 py-1 text-[10.5px] font-semibold text-muted">
                 {name}<ComingSoonBadge label="Data sharing" />
               </span>
             ) : (

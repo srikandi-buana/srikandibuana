@@ -93,7 +93,7 @@ export function PublicPoliciesEditor({ initialSettings }: { initialSettings: Pub
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-line pt-3">
           <label className="flex items-center gap-2 text-[11px] font-semibold text-ink">
-            <input type="checkbox" checked={settings.enabled} onChange={(event) => setSettings((s) => ({ ...s, enabled: event.target.checked }))} className="h-4 w-4 accent-[#127e2f]" />
+            <input type="checkbox" checked={settings.enabled} onChange={(event) => setSettings((s) => ({ ...s, enabled: event.target.checked }))} className="h-4 w-4 accent-[var(--sb-primary)]" />
             Aktifkan halaman kebijakan publik
           </label>
           <span className="text-[10.5px] text-muted">{published} terbit · {drafts} draf · {settings.documents.length} dokumen tersimpan</span>

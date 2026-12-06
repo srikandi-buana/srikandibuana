@@ -46,7 +46,7 @@ export function AnggotaHomeClient({
         title={`Halo, ${firstName}.`}
         lead="Ringkasan keanggotaan, agenda, pelatihan, dan tugas yang diberikan kepada Anda."
         badge={
-          <span className="rounded-full bg-[#e6c56a]/18 px-2.5 py-1 text-[10px] font-bold text-[#f2dda2] ring-1 ring-inset ring-[#e6c56a]/30">
+          <span className="rounded-full bg-[var(--sb-accent-300)]/18 px-2.5 py-1 text-[10px] font-bold text-[var(--sb-accent-200)] ring-1 ring-inset ring-[var(--sb-accent-300)]/30">
             {memberActive ? "Anggota aktif" : profile ? "Status perlu ditinjau" : "Profil belum terhubung"}
           </span>
         }

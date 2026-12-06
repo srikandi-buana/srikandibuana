@@ -4,7 +4,7 @@
  */
 export default function MasukLoading() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-[#0b2417]">
+    <div className="flex min-h-dvh items-center justify-center bg-[var(--sb-primary-950)]">
       <div className="flex flex-col items-center gap-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img

@@ -57,13 +57,13 @@ export function ActivityChart({
     <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#eaf6ec] text-[#127e2f]">{icon ?? <TrendingUp size={16} />}</span>
+          <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-success-bg)] text-[var(--sb-primary)]">{icon ?? <TrendingUp size={16} />}</span>
           <div>
             <h3 className="font-display text-[15px] font-bold text-ink">{title}</h3>
             {subtitle ? <p className="text-[11px] text-muted">{subtitle}</p> : null}
           </div>
         </div>
-        <div className="flex items-center gap-0.5 rounded-full bg-[#f4f7f2] p-0.5" role="tablist" aria-label={`Rentang ${title}`}>
+        <div className="flex items-center gap-0.5 rounded-full bg-[var(--sb-primary-50)] p-0.5" role="tablist" aria-label={`Rentang ${title}`}>
           {ranges.map((r) => (
             <button
               key={r.key}
@@ -72,7 +72,7 @@ export function ActivityChart({
               aria-selected={range === r.key}
               onClick={() => { setRange(r.key); setHover(null); }}
               className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
-                range === r.key ? "bg-white text-[#127e2f] shadow-sm ring-1 ring-[#d7e7d6]" : "text-muted hover:text-ink"
+                range === r.key ? "bg-white text-[var(--sb-primary)] shadow-sm ring-1 ring-[var(--sb-primary-200)]" : "text-muted hover:text-ink"
               }`}
             >
               {r.label}
@@ -94,13 +94,13 @@ export function ActivityChart({
         <svg viewBox={`0 0 ${W} ${H}`} className="block w-full max-w-full" role="img" aria-label={`${title}: ${series.map((s) => `${s.label} ${s.points.join(", ")}`).join("; ")}`}>
           <defs>
             <linearGradient id={`g-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={series[0]?.color ?? "#127e2f"} stopOpacity="0.16" />
-              <stop offset="100%" stopColor={series[0]?.color ?? "#127e2f"} stopOpacity="0" />
+              <stop offset="0%" stopColor={series[0]?.color ?? "var(--sb-primary)"} stopOpacity="0.16" />
+              <stop offset="100%" stopColor={series[0]?.color ?? "var(--sb-primary)"} stopOpacity="0" />
             </linearGradient>
           </defs>
           {grid.map((v) => (
             <g key={v}>
-              <line x1={PAD_L} x2={W - PAD_R} y1={y(v)} y2={y(v)} stroke="#eef1ee" strokeWidth="1" />
+              <line x1={PAD_L} x2={W - PAD_R} y1={y(v)} y2={y(v)} style={{ stroke: "var(--sb-success-bg)" }} strokeWidth="1" />
               <text x={PAD_L - 8} y={y(v) + 3.5} textAnchor="end" fontSize="9.5" fill="#8a958a">{v}</text>
             </g>
           ))}
@@ -120,7 +120,7 @@ export function ActivityChart({
           ))}
 
           {hover !== null ? (
-            <line x1={x(hover)} x2={x(hover)} y1={PAD_T} y2={H - PAD_B} stroke="#c9d4c6" strokeWidth="1" strokeDasharray="3 3" />
+            <line x1={x(hover)} x2={x(hover)} y1={PAD_T} y2={H - PAD_B} style={{ stroke: "var(--sb-primary-200)" }} strokeWidth="1" strokeDasharray="3 3" />
           ) : null}
 
           {series[0] ? <path d={area(series[0].points)} fill={`url(#g-${uid})`} /> : null}
@@ -206,7 +206,7 @@ export function DonutCard({
   return (
     <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
       <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#eaf6ec] text-[#127e2f]">
+        <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-success-bg)] text-[var(--sb-primary)]">
           <TrendingUp size={16} />
         </span>
         <h3 className="font-display text-[15px] font-bold text-ink">{title}</h3>
@@ -214,7 +214,7 @@ export function DonutCard({
       <div className="mt-2 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
         <div className="relative">
           <svg viewBox="0 0 140 140" className="h-[132px] w-[132px]" role="img" aria-label={`${title}: ${segments.map((s) => `${s.label} ${s.value}`).join(", ")}`}>
-            <circle cx="70" cy="70" r={R} fill="none" stroke="#eef1ee" strokeWidth="14" />
+            <circle cx="70" cy="70" r={R} fill="none" style={{ stroke: "var(--sb-success-bg)" }} strokeWidth="14" />
             {segments.map((s) => {
               const len = total > 0 ? (s.value / total) * C : 0;
               const el = (
@@ -233,7 +233,7 @@ export function DonutCard({
           </svg>
           <div className="absolute inset-0 grid place-items-center text-center">
             <div>
-              <div className="font-display text-[24px] font-extrabold leading-none text-[#14351f]">{pct}%</div>
+              <div className="font-display text-[24px] font-extrabold leading-none text-[var(--sb-primary-950)]">{pct}%</div>
               <div className="mt-0.5 text-[10.5px] text-muted">{centerLabel}</div>
             </div>
           </div>
@@ -270,24 +270,24 @@ export function AgendaCard({
     <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#eaf6ec] text-[#127e2f]">
+          <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-success-bg)] text-[var(--sb-primary)]">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <rect x="3" y="4" width="18" height="17" rx="2.5" /><path d="M8 2v4M16 2v4M3 10h18" />
             </svg>
           </span>
           <h3 className="font-display text-[15px] font-bold text-ink">Agenda Hari Ini</h3>
         </div>
-        <Link href={href} className="text-[11px] font-semibold text-[#127e2f] hover:underline">{linkLabel}</Link>
+        <Link href={href} className="text-[11px] font-semibold text-[var(--sb-primary)] hover:underline">{linkLabel}</Link>
       </div>
       <ol className="relative mt-3 space-y-0 overflow-hidden">
         {items.map((it, i) => (
           <li key={it.title + i} className="relative flex gap-3 pb-3 last:pb-0">
-            {i < items.length - 1 && <span className="absolute left-[calc(44px+5px)] top-4 h-full w-px bg-[#e4ebe3]" aria-hidden />}
+            {i < items.length - 1 && <span className="absolute left-[calc(44px+5px)] top-4 h-full w-px bg-[var(--sb-primary-100)]" aria-hidden />}
             <span className="w-[44px] shrink-0 pt-0.5 text-[11px] font-semibold tabular-nums text-ink2">{it.time}</span>
             <span className="relative z-10 mt-1 h-2.5 w-2.5 shrink-0 rounded-full ring-2 ring-white" style={{ background: it.color }} />
             <span className="min-w-0 flex-1">
               {it.href ? (
-                <Link href={it.href} className="block text-[12.5px] font-semibold leading-snug text-ink hover:text-[#127e2f]">{it.title}</Link>
+                <Link href={it.href} className="block text-[12.5px] font-semibold leading-snug text-ink hover:text-[var(--sb-primary)]">{it.title}</Link>
               ) : (
                 <span className="block text-[12.5px] font-semibold leading-snug text-ink">{it.title}</span>
               )}
@@ -320,16 +320,16 @@ export function RecentCard({
     <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#fdf3d2] text-[#b07c0a]">
+          <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-accent-100)] text-[var(--sb-accent-600)]">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M13 2 4.5 13.5H11l-1 8.5L19.5 10H13z" /></svg>
           </span>
           <h3 className="font-display text-[15px] font-bold text-ink">{title}</h3>
         </div>
-        <Link href={href} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#127e2f] hover:underline">
+        <Link href={href} className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--sb-primary)] hover:underline">
           {linkLabel} <ArrowRight size={12} />
         </Link>
       </div>
-      <ul className="mt-3 divide-y divide-[#f0f3ef]">
+      <ul className="mt-3 divide-y divide-[var(--sb-primary-50)]">
         {items.map((it, i) => (
           <li key={i} className="flex items-center gap-2.5 py-2 first:pt-0 last:pb-0">
             <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full ${it.iconClass}`}>{it.icon}</span>
@@ -351,12 +351,12 @@ export function RecentCard({
 /* ------------------------------------------------------------------ */
 
 const TILE: Record<string, string> = {
-  green: "bg-[#eaf6ec] text-[#127e2f]",
-  blue: "bg-[#e8f2fd] text-[#1f6fd0]",
-  violet: "bg-[#f2ecfd] text-[#6b45c9]",
-  orange: "bg-[#fdf0e6] text-[#c96a17]",
-  teal: "bg-[#e6f6f3] text-[#0f7f6c]",
-  slate: "bg-[#eef1f6] text-[#3f5670]",
+  green: "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
+  blue: "bg-[var(--sb-surface-2)] text-[#1f6fd0]",
+  violet: "bg-[var(--sb-surface-2)] text-[#6b45c9]",
+  orange: "bg-[var(--sb-danger-bg)] text-[#c96a17]",
+  teal: "bg-[var(--sb-success-bg)] text-[#0f7f6c]",
+  slate: "bg-[var(--sb-surface-2)] text-[#3f5670]",
 };
 
 export function QuickAccess({
@@ -367,7 +367,7 @@ export function QuickAccess({
   return (
     <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
       <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#f2ecfd] text-[#6b45c9]">
+        <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-surface-2)] text-[#6b45c9]">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
             <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />
           </svg>
@@ -407,14 +407,14 @@ export function NewsCard({
     <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#eaf6ec] text-[#127e2f]">
+          <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-success-bg)] text-[var(--sb-primary)]">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
               <path d="M4 5h13v14H6a2 2 0 0 1-2-2z" /><path d="M17 9h3v8a2 2 0 0 1-2 2" /><path d="M7 9h7M7 12.5h7M7 16h4" />
             </svg>
           </span>
           <h3 className="font-display text-[15px] font-bold text-ink">Berita &amp; Informasi</h3>
         </div>
-        <Link href="/kabar" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#127e2f] hover:underline">
+        <Link href="/kabar" className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--sb-primary)] hover:underline">
           Lihat Semua <ArrowRight size={12} />
         </Link>
       </div>
@@ -425,7 +425,7 @@ export function NewsCard({
         </Link>
         <div className="min-w-0">
           <span className="sb-chip !py-0.5 !text-[10px]">{item.tag}</span>
-          <Link href={item.href} className="mt-1 block text-[13px] font-bold leading-snug text-ink hover:text-[#127e2f]">
+          <Link href={item.href} className="mt-1 block text-[13px] font-bold leading-snug text-ink hover:text-[var(--sb-primary)]">
             {item.title}
           </Link>
           <div className="mt-0.5 text-[10.5px] text-muted2">{item.date}</div>
@@ -440,7 +440,7 @@ export function NewsCard({
             aria-label={`Berita ${i + 1}`}
             aria-current={i === idx}
             onClick={() => setIdx(i)}
-            className={`h-1.5 rounded-full transition-all ${i === idx ? "w-5 bg-[#127e2f]" : "w-1.5 bg-[#dfe6dd] hover:bg-[#c9d4c6]"}`}
+            className={`h-1.5 rounded-full transition-all ${i === idx ? "w-5 bg-[var(--sb-primary)]" : "w-1.5 bg-[var(--sb-primary-100)] hover:bg-[var(--sb-primary-200)]"}`}
           />
         ))}
       </div>
@@ -454,16 +454,16 @@ export function NewsCard({
 
 export function GrowthCard({ href }: { href: string }) {
   return (
-    <div className="relative overflow-hidden rounded-[16px] bg-[#1d5c26] p-4 text-white shadow-[0_18px_35px_-22px_rgba(18,61,50,0.7)]">
+    <div className="relative overflow-hidden rounded-[16px] bg-[var(--sb-primary-800)] p-4 text-white shadow-[0_18px_35px_-22px_rgba(18,61,50,0.7)]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/images/galeri-pelatihan.jpg" alt="" aria-hidden className="absolute inset-y-0 right-0 h-full w-[52%] object-cover opacity-70" style={{ maskImage: "linear-gradient(90deg, transparent, #000 55%)", WebkitMaskImage: "linear-gradient(90deg, transparent, #000 55%)" }} />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#1d5c26] via-[#1d5c26]/90 to-transparent" aria-hidden />
+      <div className="absolute inset-0 bg-gradient-to-r from-[var(--sb-primary-800)] via-[var(--sb-primary-800)]/90 to-transparent" aria-hidden />
       <div className="relative">
         <h3 className="font-display text-[17px] leading-tight font-extrabold">Mari Bertumbuh<br />Bersama</h3>
         <p className="mt-1.5 max-w-[24ch] text-[11.5px] leading-relaxed text-white/85">
           Bergabunglah dalam berbagai program pemberdayaan dan kemitraan.
         </p>
-        <Link href={href} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-bold text-[#14351f] transition hover:bg-[#f4f8f3]">
+        <Link href={href} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-bold text-[var(--sb-primary-950)] transition hover:bg-[var(--sb-primary-50)]">
           Jelajahi Peluang <ArrowRight size={13} />
         </Link>
       </div>
@@ -487,11 +487,11 @@ export type Kpi = {
 };
 
 const KPI_TINT: Record<Kpi["tone"], { bg: string; ink: string; sub: string; mark: string }> = {
-  green: { bg: "#eef8ef", ink: "#14532a", sub: "#3f6b48", mark: "#bfe2c4" },
-  blue: { bg: "#eef5fd", ink: "#0f3f6d", sub: "#3c5f80", mark: "#bfd6ee" },
-  amber: { bg: "#fdf6e8", ink: "#6d4708", sub: "#7a6231", mark: "#ecd9a6" },
-  violet: { bg: "#f5f1fe", ink: "#45307f", sub: "#5e5185", mark: "#d7cbef" },
-  teal: { bg: "#ecf7f8", ink: "#0d5257", sub: "#356a6d", mark: "#bde0e2" },
+  green: { bg: "var(--sb-primary-50)", ink: "var(--sb-primary-800)", sub: "#3f6b48", mark: "var(--sb-primary-200)" },
+  blue: { bg: "var(--sb-surface-2)", ink: "#0f3f6d", sub: "#3c5f80", mark: "var(--sb-border-strong)" },
+  amber: { bg: "var(--sb-accent-50)", ink: "#6d4708", sub: "#7a6231", mark: "var(--sb-accent-200)" },
+  violet: { bg: "var(--sb-surface-2)", ink: "#45307f", sub: "var(--sb-muted)", mark: "var(--sb-border-strong)" },
+  teal: { bg: "var(--sb-surface-2)", ink: "#0d5257", sub: "#356a6d", mark: "var(--sb-border-strong)" },
 };
 
 export function KpiStrip({ items }: { items: Kpi[] }) {
@@ -517,7 +517,7 @@ export function KpiStrip({ items }: { items: Kpi[] }) {
                 <div className="text-[11px] font-semibold leading-tight" style={{ color: t.sub }}>{k.label}</div>
                 <div className="mt-0.5 font-display text-[19px] font-extrabold leading-tight tabular-nums" style={{ color: t.ink }}>{k.value}</div>
                 {k.delta ? (
-                  <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold" style={{ color: "#127e2f" }}>
+                  <div className="mt-0.5 inline-flex items-center gap-1 text-[10px] font-bold" style={{ color: "var(--sb-primary)" }}>
                     <ArrowUpRight size={10} /> {k.delta}
                   </div>
                 ) : null}
@@ -540,16 +540,16 @@ export function WorkspaceCard({ pct, label, name, role, href }: { pct: number; l
     <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
       <div className="flex items-center justify-between">
         <h3 className="font-display text-[13.5px] font-bold text-ink">Workspace Anda</h3>
-        <span className="rounded-full bg-[#eaf6ec] px-2 py-0.5 text-[10px] font-semibold text-[#127e2f]">Profil Lengkap</span>
+        <span className="rounded-full bg-[var(--sb-success-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--sb-primary)]">Profil Lengkap</span>
       </div>
       <div className="mt-2.5 flex items-center gap-3">
         <div
           className="relative grid h-[64px] w-[64px] shrink-0 place-items-center rounded-full"
-          style={{ background: `conic-gradient(#127e2f 0 ${pct}%, #e9b91c ${pct}% ${Math.min(pct + 4, 100)}%, #e8eee6 ${Math.min(pct + 4, 100)}% 100%)` }}
+          style={{ background: `conic-gradient(var(--sb-primary) 0 ${pct}%, var(--sb-accent) ${pct}% ${Math.min(pct + 4, 100)}%, var(--sb-primary-100) ${Math.min(pct + 4, 100)}% 100%)` }}
           role="img"
           aria-label={`Kelengkapan profil ${pct} persen`}
         >
-          <span className="grid h-[50px] w-[50px] place-items-center rounded-full bg-white font-display text-[14px] font-extrabold text-[#14351f]">{pct}%</span>
+          <span className="grid h-[50px] w-[50px] place-items-center rounded-full bg-white font-display text-[14px] font-extrabold text-[var(--sb-primary-950)]">{pct}%</span>
         </div>
         <div className="min-w-0">
           <div className="truncate text-[12px] font-semibold text-ink">{name}</div>
@@ -607,7 +607,7 @@ export function AppBanner({
   const Heading = heading;
   return (
     <section
-      className={`relative isolate overflow-hidden rounded-[18px] bg-[#0f2c19] ${compact ? "" : "shadow-[0_1px_2px_rgba(15,26,43,0.06)]"}`}
+      className={`relative isolate overflow-hidden rounded-[18px] bg-[var(--sb-primary-950)] ${compact ? "" : "shadow-[0_1px_2px_rgba(15,26,43,0.06)]"}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -626,11 +626,11 @@ export function AppBanner({
 
       <div
         className={`relative flex flex-col ${compact ? "px-5 py-5 sm:px-6" : "px-5 py-6 sm:px-6"}`}
-        data-contrast-bg="#0b2b18"
+        data-contrast-bg="var(--sb-primary-950)"
       >
         <div className="min-w-0 max-w-[58ch]">
           <div className="flex flex-wrap items-center gap-2 [&>*]:shrink-0">
-            <span className="rounded-full bg-white/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#dff0e2] ring-1 ring-inset ring-white/15">
+            <span className="rounded-full bg-white/12 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[var(--sb-primary-100)] ring-1 ring-inset ring-white/15">
               {eyebrow}
             </span>
             {badge ? <span className="inline-flex">{badge}</span> : null}
@@ -644,14 +644,14 @@ export function AppBanner({
             {title}
           </Heading>
           {lead ? (
-            <p className="mt-2 max-w-[56ch] text-[13px] leading-relaxed text-[#cfe3d3] sm:text-[13.5px]">{lead}</p>
+            <p className="mt-2 max-w-[56ch] text-[13px] leading-relaxed text-[var(--sb-primary-200)] sm:text-[13.5px]">{lead}</p>
           ) : null}
 
           {facts.length ? (
             <ul className="mt-3.5 flex flex-wrap items-center gap-x-4 gap-y-1.5">
               {facts.map((f) => (
-                <li key={f} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#e8f3ea]">
-                  <span className="h-1 w-1 shrink-0 rounded-full bg-[#e6c56a]" aria-hidden />
+                <li key={f} className="inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[var(--sb-success-bg)]">
+                  <span className="h-1 w-1 shrink-0 rounded-full bg-[var(--sb-accent-300)]" aria-hidden />
                   {f}
                 </li>
               ))}
@@ -665,7 +665,7 @@ export function AppBanner({
                   <Link
                     key={a.href + a.label}
                     href={a.href}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#f2dda2] px-3.5 py-1.5 text-[11.5px] font-bold text-[#2a1f00] shadow-sm transition hover:bg-[#f7e8bb]"
+                    className="sb-btn sb-btn-accent-soft !gap-1.5 !px-3.5 !py-1.5 text-[11.5px] shadow-sm"
                   >
                     {a.label} <ArrowRight size={13} />
                   </Link>
@@ -688,11 +688,11 @@ export function AppBanner({
              banner: present on every screen size, but never laid over a face
              in the photograph. */
           <div className="mt-4 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-t border-white/15 pt-2.5">
-            <blockquote className="font-display text-[12.5px] font-semibold italic leading-snug text-[#f4e7c3]">
+            <blockquote className="font-display text-[12.5px] font-semibold italic leading-snug text-[var(--sb-accent-100)]">
               &ldquo;{quote.text}&rdquo;
             </blockquote>
             {quote.source ? (
-              <span className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#9dbfa6]">{quote.source}</span>
+              <span className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[var(--sb-primary-300)]">{quote.source}</span>
             ) : null}
           </div>
         ) : null}

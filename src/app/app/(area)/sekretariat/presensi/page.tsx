@@ -272,17 +272,17 @@ export default async function PresensiPage({
                 action={<Badge tone={selected.status === "completed" ? "success" : "info"}>{meetingStatusLabel[selected.status]}</Badge>}
               />
               <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4">
-                <div className="rounded-[9px] bg-[#edf5e8] px-3 py-2">
+                <div className="rounded-[9px] bg-[var(--sb-success-bg)] px-3 py-2">
                   <div className="text-[10px] text-[#4b673b]">Hadir</div>
                   <div className="text-[20px] font-bold tabular-nums text-[#38571a]">{selectedSummary.present_count}</div>
                 </div>
-                <div className="rounded-[9px] bg-[#eef4f8] px-3 py-2">
-                  <div className="text-[10px] text-[#47657a]">Izin</div>
+                <div className="rounded-[9px] bg-[var(--sb-surface-2)] px-3 py-2">
+                  <div className="text-[10px] text-[var(--sb-muted)]">Izin</div>
                   <div className="text-[20px] font-bold tabular-nums text-[#3d5a70]">{selectedSummary.excused_count}</div>
                 </div>
-                <div className="rounded-[9px] bg-[#fff4e2] px-3 py-2">
+                <div className="rounded-[9px] bg-[var(--sb-accent-50)] px-3 py-2">
                   <div className="text-[10px] text-[#856020]">Sakit</div>
-                  <div className="text-[20px] font-bold tabular-nums text-[#80540a]">{selectedSummary.sick_count}</div>
+                  <div className="text-[20px] font-bold tabular-nums text-[var(--sb-accent-700)]">{selectedSummary.sick_count}</div>
                 </div>
                 <div className="rounded-[9px] bg-paper px-3 py-2">
                   <div className="text-[10px] text-muted">Tanpa keterangan</div>

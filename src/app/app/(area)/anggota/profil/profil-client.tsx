@@ -213,17 +213,17 @@ export function ProfilClient({
     : "Belum tercatat";
   return (
     <div className="pb-10">
-      <section className="relative mb-6 overflow-hidden rounded-3xl bg-[#123c2b] p-5 text-white sm:p-8">
+      <section className="relative mb-6 overflow-hidden rounded-3xl bg-[var(--sb-primary-900)] p-5 text-white sm:p-8">
         <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full border-[32px] border-white/5" />
         <div className="relative flex flex-wrap items-center gap-4">
-          <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-[#e6c56a] font-display text-3xl font-semibold text-[#123c2b]">{(profile.preferredName || profile.legalName).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</div>
-          <div className="min-w-0 flex-1 break-words"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[#e6c56a]">Ruang pribadi anggota</p><h1 className="mt-2 font-display text-3xl font-semibold">{profile.preferredName || profile.legalName}</h1><p className="mt-1 text-sm text-white/75">{profile.role} · {profile.scope}</p></div>
+          <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-[var(--sb-accent-300)] font-display text-3xl font-semibold text-[var(--sb-primary-900)]">{(profile.preferredName || profile.legalName).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</div>
+          <div className="min-w-0 flex-1 break-words"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--sb-accent-300)]">Ruang pribadi anggota</p><h1 className="mt-2 font-display text-3xl font-semibold">{profile.preferredName || profile.legalName}</h1><p className="mt-1 text-sm text-white/75">{profile.role} · {profile.scope}</p></div>
           <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs">{membershipStatus}</span>
         </div>
         <div className="relative mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
           {[["Nomor anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", saved.village || "Lengkapi desa Anda"]].map(([label,value])=><div key={label} className="min-w-0 break-words"><p className="text-xs text-white/60">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}
         </div>
-        <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[#123c2b]">Perbarui profil</a><a href="#keamanan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Keamanan akun</a><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
+        <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[var(--sb-primary-900)]">Perbarui profil</a><a href="#keamanan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Keamanan akun</a><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
       </section>
       <section className="mb-5 grid gap-3 sm:grid-cols-3" aria-label="Panduan profil">
         {[["Kontak Anda", saved.phone ? "Nomor kontak tersimpan" : "Lengkapi kontak agar petugas dapat menghubungi"], ["Minat & keterampilan", saved.interests.length ? `${saved.interests.length} pilihan tersimpan` : "Pilih sesuai kegiatan yang Anda minati"], ["Data tetap pribadi", "Kontak dan data akun tidak ditampilkan pada profil organisasi publik"]].map(([title,text])=><div key={title} className="rounded-2xl border border-line bg-white p-4"><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-xs leading-relaxed text-muted">{text}</p></div>)}

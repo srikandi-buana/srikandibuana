@@ -250,8 +250,8 @@ export function Toaster() {
         aria-live="polite"
         className={`pointer-events-auto flex w-full max-w-lg items-start gap-3 rounded-sb border px-4 py-3 shadow-[var(--sb-shadow-lg)] ${
           toast.ok
-            ? "border-[#cfe3cd] bg-[var(--sb-success-bg)] text-[var(--sb-success)]"
-            : "border-[#ecc9c3] bg-[var(--sb-danger-bg)] text-[var(--sb-danger)]"
+            ? "border-[var(--sb-primary-200)] bg-[var(--sb-success-bg)] text-[var(--sb-success)]"
+            : "border-[var(--sb-danger-border)] bg-[var(--sb-danger-bg)] text-[var(--sb-danger)]"
         }`}
       >
         <span className="mt-0.5 shrink-0">
@@ -287,9 +287,9 @@ export function DemoStateChip({ compact = false, tone = "light" }: { compact?: b
   const pending = state.approvals.filter((a) => a.status === "menunggu").length;
   const skin =
     tone === "dark"
-      ? "border-white/20 bg-white/10 text-[#dfeadd] backdrop-blur-sm"
+      ? "border-white/20 bg-white/10 text-[var(--sb-primary-100)] backdrop-blur-sm"
       : "border-line bg-paper text-muted";
-  const dot = tone === "dark" ? "bg-[#7ddc93]" : "bg-[var(--sb-primary-500)]";
+  const dot = tone === "dark" ? "bg-[var(--sb-primary-300)]" : "bg-[var(--sb-primary-500)]";
   const sep = tone === "dark" ? "text-white/30" : "text-line-strong";
   return (
     <span className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border px-2.5 py-1 text-[10.5px] font-medium ${skin}`}>

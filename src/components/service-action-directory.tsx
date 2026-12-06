@@ -72,7 +72,7 @@ export function ServiceActionDirectory({ actions }: { actions: ServiceAction[] }
                 }`}
               >
                 {group}
-                <span className={`rounded-full px-1.5 text-[10px] font-bold ${selected ? "bg-white/20 text-white" : "bg-[#eef2ef] text-muted"}`}>{count}</span>
+                <span className={`rounded-full px-1.5 text-[10px] font-bold ${selected ? "bg-white/20 text-white" : "bg-[var(--sb-primary-50)] text-muted"}`}>{count}</span>
               </button>
             );
           })}

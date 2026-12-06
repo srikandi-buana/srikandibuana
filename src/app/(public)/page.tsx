@@ -356,26 +356,26 @@ export default async function HomePage() {
       <section hidden={!settings.home.join || !settings.features.membershipInterest} className="pb-[clamp(2rem,5.4vh,4.25rem)] pt-[clamp(2rem,5.4vh,4.25rem)]">
         <div className="sb-shell">
           <div className="relative isolate overflow-hidden rounded-[24px] ring-1 ring-inset ring-white/10">
-            <div className="absolute inset-0 -z-10 bg-[linear-gradient(118deg,#062b17_0%,#0b3a20_38%,#0f4b29_64%,#146033_100%)]" aria-hidden />
+            <div className="absolute inset-0 -z-10 bg-[linear-gradient(118deg,var(--sb-primary-950)_0%,var(--sb-primary-950)_38%,var(--sb-primary-800)_64%,var(--sb-primary-800)_100%)]" aria-hidden />
             <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-px bg-[linear-gradient(90deg,rgba(230,197,106,0.55),rgba(230,197,106,0.1)_40%,transparent)]" aria-hidden />
             <div className="relative flex flex-wrap items-center justify-between gap-6 px-6 py-8 sm:px-9 sm:py-9">
               <div className="flex items-center gap-4 sm:gap-5">
-                <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-white/[0.07] ring-1 ring-inset ring-[#e6c56a]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_16px_30px_-20px_rgba(0,0,0,0.9)] sm:h-[72px] sm:w-[72px]">
+                <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-[18px] bg-white/[0.07] ring-1 ring-inset ring-[var(--sb-accent-300)]/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_16px_30px_-20px_rgba(0,0,0,0.9)] sm:h-[72px] sm:w-[72px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src="/brand/emblem-gold.png" alt="" aria-hidden width={400} height={400} loading="lazy" className="h-10 w-10 drop-shadow-[0_4px_10px_rgba(0,0,0,0.35)] sm:h-11 sm:w-11" />
                 </span>
-                <div data-contrast-bg="#0a3a20">
+                <div data-contrast-bg="var(--sb-primary-950)">
                   <div className="mb-1.5 flex items-center gap-2.5">
-                    <span className="h-px w-7 bg-[#e6c56a]" aria-hidden />
-                    <span className="text-[9.5px] font-bold uppercase tracking-[0.22em] text-[#f0d79a]">Bergabung</span>
+                    <span className="h-px w-7 bg-[var(--sb-accent-300)]" aria-hidden />
+                    <span className="text-[9.5px] font-bold uppercase tracking-[0.22em] text-[var(--sb-accent-200)]">Bergabung</span>
                   </div>
                   <h2 className="max-w-[24ch] font-display text-[21px] leading-[1.15] text-white sm:text-[26px]">Mari bertumbuh dan berkarya bersama.</h2>
-                  <p className="mt-1.5 max-w-xl text-[12.5px] leading-relaxed text-[#d6ead9]">
+                  <p className="mt-1.5 max-w-xl text-[12.5px] leading-relaxed text-[var(--sb-primary-100)]">
                     Daftar akun gratis untuk mulai berdiskusi di komunitas dan mengenal kami lebih dekat — langsung aktif dalam satu langkah.
                   </p>
                 </div>
               </div>
-              <Link href="/gabung" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-[#f2d493] px-5 py-3 text-[13px] font-bold text-[#14351f] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)] transition hover:bg-[#f8e3b4]">
+              <Link href="/gabung" className="sb-btn sb-btn-accent-soft !min-h-11 !px-5 text-[13px] shadow-[0_14px_28px_-16px_rgba(0,0,0,0.8)]">
                 Daftar <ArrowRight size={16} />
               </Link>
             </div>

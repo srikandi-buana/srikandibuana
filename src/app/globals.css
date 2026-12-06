@@ -11,48 +11,51 @@
 
 :root {
   /* Brand green — sampled #1e4e1f (sidebar) and #127e2f (active nav) */
-  --sb-primary: #127e2f;
-  --sb-primary-950: #10331a;
-  --sb-primary-900: #16421f;
-  --sb-primary-800: #1a5426;
-  --sb-primary-700: #127e2f;
-  --sb-primary-600: #17913a;
-  --sb-primary-500: #22a34a;
-  --sb-primary-400: #4fbf6e;
-  --sb-primary-300: #8ed4a2;
-  --sb-primary-200: #c2e8cd;
-  --sb-primary-100: #e3f5e8;
-  --sb-primary-50: #f1faf3;
+  --sb-primary: #087f5b;
+  --sb-primary-950: #044733;
+  --sb-primary-900: #06583f;
+  --sb-primary-800: #07694c;
+  --sb-primary-700: #087f5b;
+  --sb-primary-600: #309375;
+  --sb-primary-500: #4da389;
+  --sb-primary-400: #70b5a0;
+  --sb-primary-300: #97c9ba;
+  --sb-primary-200: #bfded4;
+  --sb-primary-100: #e1f0eb;
+  --sb-primary-50: #f3f9f7;
 
   /* Accent — sampled #efdc72 (hero button) and #feac00 (icon tint) */
-  --sb-accent: #f0b429;
-  --sb-accent-700: #8a5300; /* WCAG AA on accent-100 */
-  --sb-accent-600: #c98a10;
-  --sb-accent-500: #f0b429;
-  --sb-accent-100: #fdf3d2;
-  --sb-accent-50: #fefae8;
+  --sb-accent: #e5a000;
+  --sb-accent-700: #694a00; /* WCAG AA on accent-100 */
+  --sb-accent-600: #a57300;
+  --sb-accent-500: #e5a000;
+  --sb-accent-300: #eec25c;
+  --sb-accent-200: #f6dfa8;
+  --sb-accent-100: #faeed1;
+  --sb-accent-50: #fdf8ed;
 
   /* Cool page surfaces — sampled #f8fafe / #f3f7fe */
-  --sb-canvas: #f8fafe;
+  --sb-canvas: #f7faf9;
   --sb-paper: #ffffff;
   --sb-card: #ffffff;
-  --sb-surface-2: #f1f4f9;
-  --sb-border: #e6ebf3;
-  --sb-border-strong: #cbd4e2;
-  --sb-ink: #0f1a2b;
-  --sb-ink-2: #2a3443;   /* sampled mockup sidebar navy */
-  --sb-muted: #5c6a7d;
-  --sb-muted-2: #5f6b7c; /* WCAG AA (≥4.5:1) on white and canvas */
+  --sb-surface-2: #edf4f1;
+  --sb-border: #e1e8e5;
+  --sb-border-strong: #cbd8d2;
+  --sb-ink: #10231c;
+  --sb-ink-2: #2c3e37;   /* sampled mockup sidebar navy */
+  --sb-muted: #52645c;
+  --sb-muted-2: #52645c; /* WCAG AA (≥4.5:1) on white and canvas */
 
   /* Deep forest used by footer / CTA band — sampled #223721 */
-  --sb-forest: #1f3a24;
+  --sb-forest: #066145;
 
-  --sb-success: #127e2f;
-  --sb-success-bg: #e6f6ea;
-  --sb-warning: #8a5300;
-  --sb-warning-bg: #fdf3df;
+  --sb-success: var(--sb-primary);
+  --sb-success-bg: var(--sb-primary-50);
+  --sb-warning: var(--sb-accent-700);
+  --sb-warning-bg: var(--sb-accent-50);
   --sb-danger: #b3261e;
   --sb-danger-bg: #fdecea;
+  --sb-danger-border: #ecc9c3;
   --sb-info: #1d5f8a;
   --sb-info-bg: #e8f3fa;
 
@@ -245,12 +248,6 @@ body {
 .sb-btn-primary:hover { background: var(--sb-primary-800); box-shadow: 0 8px 20px -8px rgb(18 126 47 / 0.6); }
 .sb-btn-accent { background: var(--sb-accent-500); color: #241500; box-shadow: 0 6px 16px -8px rgb(240 180 41 / 0.6); }
 .sb-btn-accent:hover { background: var(--sb-accent-600); }
-.sb-btn-outline { background: #fff; border-color: var(--sb-border-strong); color: var(--sb-ink); }
-.sb-btn-outline:hover { border-color: var(--sb-primary-400); background: var(--sb-primary-50); }
-.sb-btn-ghost { background: transparent; color: var(--sb-ink-2); }
-.sb-btn-ghost:hover { background: var(--sb-surface-2); }
-.sb-btn-danger { background: var(--sb-danger-bg); color: var(--sb-danger); border-color: #ecc9c3; }
-.sb-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
 
 .sb-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .sb-table th {
@@ -396,7 +393,12 @@ body {
 .sb-btn-outline:hover { border-color: var(--sb-primary-400); background: var(--sb-primary-50); }
 .sb-btn-ghost { background: transparent; color: var(--sb-ink-2); }
 .sb-btn-ghost:hover { background: var(--sb-surface-2); }
-.sb-btn-danger { background: var(--sb-danger-bg); color: var(--sb-danger); border-color: #ecc9c3; }
+.sb-btn-danger { background: var(--sb-danger-bg); color: var(--sb-danger); border-color: var(--sb-danger-border); }
+.sb-btn-danger:hover { background: var(--sb-danger-bg); border-color: var(--sb-danger); }
+.sb-btn-accent-soft { background: var(--sb-accent-200); color: var(--sb-primary-950); }
+.sb-btn-accent-soft:hover { background: var(--sb-accent-300); }
+.sb-btn-glass { background: color-mix(in srgb, var(--sb-primary-950) 55%, transparent); color: #ffffff; }
+.sb-btn-glass:hover { background: color-mix(in srgb, var(--sb-primary-950) 80%, transparent); }
 .sb-btn[disabled] { opacity: 0.55; cursor: not-allowed; }
 
 .sb-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }

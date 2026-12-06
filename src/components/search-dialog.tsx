@@ -14,14 +14,14 @@ import { AppIcon } from "@/components/brand";
 import { searchAll, countHits, type SearchGroup, type SearchHit } from "@/lib/search";
 
 const TONE: Record<SearchGroup, string> = {
-  Menu: "bg-[#eef4ff] text-[#1f4f8f]",
-  Anggota: "bg-[#e8f2ff] text-[#1f5fa0]",
-  Program: "bg-[#efe9ff] text-[#5b3fa8]",
-  Produk: "bg-[#fff2e0] text-[#8a5a00]",
-  Dokumen: "bg-[#e9f5ea] text-[#2c6b39]",
-  Lahan: "bg-[#eaf6ec] text-[#127e2f]",
-  Jurnal: "bg-[#fdeaea] text-[#a33a36]",
-  Kabar: "bg-[#eef1f5] text-[#44516380]",
+  Menu: "bg-[var(--sb-surface-2)] text-[#1f4f8f]",
+  Anggota: "bg-[var(--sb-surface-2)] text-[#1f5fa0]",
+  Program: "bg-[var(--sb-surface-2)] text-[#5b3fa8]",
+  Produk: "bg-[var(--sb-accent-50)] text-[var(--sb-accent-700)]",
+  Dokumen: "bg-[var(--sb-success-bg)] text-[#2c6b39]",
+  Lahan: "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
+  Jurnal: "bg-[var(--sb-danger-bg)] text-[#a33a36]",
+  Kabar: "bg-[var(--sb-surface-2)] text-[#44516380]",
 };
 
 /** A few destinations worth reaching in one keystroke, mirroring the old
@@ -91,7 +91,7 @@ export function SearchButton() {
       aria-haspopup="dialog"
       aria-expanded={open}
       title="Cari · Ctrl/⌘ K"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0d2b18]/55 text-white ring-1 ring-inset ring-white/20 transition hover:bg-[#0d2b18]/80"
+      className="sb-btn sb-btn-glass !h-9 !w-9 shrink-0 ring-1 ring-inset ring-white/20"
     >
       <Search size={16} />
     </button>
@@ -257,11 +257,11 @@ function SearchDialog() {
             first.focus();
           }
         }}
-        className="absolute left-1/2 top-[8vh] w-[min(92vw,780px)] -translate-x-1/2 overflow-hidden rounded-[18px] border border-[#d8e3da] bg-white shadow-[0_40px_90px_-30px_rgba(6,22,12,0.6)] animate-rise"
+        className="absolute left-1/2 top-[8vh] w-[min(92vw,780px)] -translate-x-1/2 overflow-hidden rounded-[18px] border border-[var(--sb-border-strong)] bg-white shadow-[0_40px_90px_-30px_rgba(6,22,12,0.6)] animate-rise"
       >
         <div className="flex items-start justify-between gap-4 px-5 pb-1 pt-4">
           <div className="min-w-0">
-            <h2 id="search-dialog-title" className="font-display text-[17px] font-bold leading-tight text-[#0e2a16]">Pencarian</h2>
+            <h2 id="search-dialog-title" className="font-display text-[17px] font-bold leading-tight text-[var(--sb-primary-950)]">Pencarian</h2>
             <p id="search-dialog-description" className="mt-0.5 text-[11.5px] leading-snug text-muted">
               Cari aplikasi, menu, dan data yang tersedia sesuai hak akses akun Anda.
             </p>
@@ -270,7 +270,7 @@ function SearchDialog() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Tutup pencarian"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-[#f0f4ef] hover:text-ink"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-[var(--sb-primary-50)] hover:text-ink"
           >
             <X size={16} />
           </button>
@@ -290,7 +290,7 @@ function SearchDialog() {
               autoComplete="off"
               aria-controls="search-dialog-results"
               aria-describedby="search-dialog-description"
-              className="h-[46px] w-full rounded-[12px] border border-[#d8e3da] bg-[#f6f9f5] pl-10 pr-16 text-[13.5px] text-ink placeholder:text-[#5f7359] transition focus:border-[#127e2f] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#127e2f]/15"
+              className="h-[46px] w-full rounded-[12px] border border-[var(--sb-border-strong)] bg-[var(--sb-primary-50)] pl-10 pr-16 text-[13.5px] text-ink placeholder:text-[#5f7359] transition focus:border-[var(--sb-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--sb-primary)]/15"
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown" && hits.length) { e.preventDefault(); setCursor((c) => Math.min(c + 1, hits.length - 1)); }
                 if (e.key === "ArrowUp" && hits.length) { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
@@ -301,7 +301,7 @@ function SearchDialog() {
                 }
               }}
             />
-            <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-[#d8e3da] bg-white px-1.5 py-0.5 font-sans text-[10px] text-muted">
+            <kbd className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-[var(--sb-border-strong)] bg-white px-1.5 py-0.5 font-sans text-[10px] text-muted">
               Esc
             </kbd>
           </label>
@@ -311,7 +311,7 @@ function SearchDialog() {
           id="search-dialog-results"
           aria-live="polite"
           aria-busy={isSearching}
-          className="max-h-[min(60dvh,520px)] overflow-y-auto border-t border-[#e7eee6]"
+          className="max-h-[min(60dvh,520px)] overflow-y-auto border-t border-[var(--sb-primary-100)]"
         >
           {/* applications first — the same hierarchy the old dialog used */}
           {shown.length > 0 && (
@@ -323,16 +323,16 @@ function SearchDialog() {
                     key={a.key}
                     href={a.href}
                     onClick={() => setOpen(false)}
-                    className="group flex items-center gap-2.5 rounded-[10px] border border-[#e7eee6] bg-[#fbfdfa] px-2.5 py-2 transition hover:border-[#bcd9c2] hover:bg-white"
+                    className="group flex items-center gap-2.5 rounded-[10px] border border-[var(--sb-primary-100)] bg-[var(--sb-canvas)] px-2.5 py-2 transition hover:border-[var(--sb-primary-200)] hover:bg-white"
                   >
-                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] bg-[#eaf6ec] text-[#127e2f]">
+                    <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] bg-[var(--sb-success-bg)] text-[var(--sb-primary)]">
                       <AppIcon name={a.icon} size={14} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-semibold text-ink">{a.short}</span>
                       <span className="block truncate text-[10px] text-muted">{a.audience}</span>
                     </span>
-                    <ArrowUpRight size={13} className="shrink-0 text-muted2 transition group-hover:text-[#127e2f]" />
+                    <ArrowUpRight size={13} className="shrink-0 text-muted2 transition group-hover:text-[var(--sb-primary)]" />
                   </Link>
                 ))}
               </div>
@@ -357,7 +357,7 @@ function SearchDialog() {
                               href={h.href}
                               onClick={() => setOpen(false)}
                               onMouseEnter={() => setCursor(idx)}
-                              className={`flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 transition ${idx === cursor ? "bg-[#f0f7f1]" : "hover:bg-[#f7faf6]"}`}
+                              className={`flex items-center gap-2.5 rounded-[8px] px-2 py-1.5 transition ${idx === cursor ? "bg-[var(--sb-primary-50)]" : "hover:bg-[var(--sb-primary-50)]"}`}
                             >
                               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-bold ${TONE[h.group]}`}>{h.group}</span>
                               <span className="min-w-0 flex-1">
@@ -405,13 +405,13 @@ function SearchDialog() {
                     key={s.href}
                     href={s.href}
                     onClick={() => setOpen(false)}
-                    className="group flex items-center gap-2 rounded-[8px] px-2 py-1.5 transition hover:bg-[#f7faf6]"
+                    className="group flex items-center gap-2 rounded-[8px] px-2 py-1.5 transition hover:bg-[var(--sb-primary-50)]"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[12px] font-semibold text-ink">{s.label}</span>
                       <span className="block truncate text-[10px] text-muted2">{s.note}</span>
                     </span>
-                    <ArrowUpRight size={13} className="shrink-0 text-muted2 transition group-hover:text-[#127e2f]" />
+                    <ArrowUpRight size={13} className="shrink-0 text-muted2 transition group-hover:text-[var(--sb-primary)]" />
                   </Link>
                 ))}
               </div>
@@ -420,13 +420,13 @@ function SearchDialog() {
         </div>
 
         {/* footer — key help + the "lihat semua" escape hatch */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e7eee6] bg-[#f7faf6] px-5 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--sb-primary-100)] bg-[var(--sb-primary-50)] px-5 py-2">
           <span className="text-[10.5px] text-muted2">↑↓ pilih · ↵ buka · Esc tutup · ⌘K kapan saja</span>
           {q.trim() ? (
             <Link
               href={`/app/cari?q=${encodeURIComponent(q.trim())}`}
               onClick={() => setOpen(false)}
-              className="text-[11px] font-semibold text-[#0f6b28] hover:underline"
+              className="text-[11px] font-semibold text-[var(--sb-primary)] hover:underline"
             >
               Lihat semua hasil ({countHits(groups)} temuan)
             </Link>

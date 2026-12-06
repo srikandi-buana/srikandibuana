@@ -227,7 +227,7 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
           `${stats.open_task_count} tugas terbuka · ${stats.overdue_task_count} terlambat`,
         ]}
         badge={
-          <span className="rounded-full bg-[#e6c56a]/18 px-2.5 py-1 text-[10px] font-bold text-[#f2dda2] ring-1 ring-inset ring-[#e6c56a]/30">
+          <span className="rounded-full bg-[var(--sb-accent-300)]/18 px-2.5 py-1 text-[10px] font-bold text-[var(--sb-accent-200)] ring-1 ring-inset ring-[var(--sb-accent-300)]/30">
             {field.appStatus === "aktif" ? "Aplikasi aktif" : `Status: ${field.appStatus}`}
           </span>
         }

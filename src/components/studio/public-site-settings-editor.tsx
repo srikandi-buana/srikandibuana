@@ -29,7 +29,7 @@ function Toggle({ label, description, checked, onChange }: {
   label: string; description?: string; checked: boolean; onChange: (value: boolean) => void;
 }) {
   return <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-white px-3 py-3">
-    <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[#127e2f]" />
+    <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--sb-primary)]" />
     <span className="min-w-0">
       <span className="block text-[12px] font-semibold text-ink">{label}</span>
       {description ? <span className="mt-0.5 block text-[10.5px] leading-relaxed text-muted">{description}</span> : null}
@@ -217,7 +217,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
           </label>
           <div className="rounded-xl border border-line bg-paper/70 p-3">
             <div className="mb-2 flex items-center gap-2 text-[11px] font-semibold text-ink2"><ImageIcon size={14} /> Foto banner</div>
-            <div className="relative mb-3 aspect-[16/5] overflow-hidden rounded-lg bg-[#12351f]">
+            <div className="relative mb-3 aspect-[16/5] overflow-hidden rounded-lg bg-[var(--sb-primary-950)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={settings.hero.imageAssetId ? `/api/files/${settings.hero.imageAssetId}?disposition=inline` : settings.hero.imageUrl} alt={settings.hero.imageAlt} className="h-full w-full object-cover" style={{ objectPosition: settings.hero.imagePositionX + "% " + settings.hero.imagePositionY + "%" }} />
               <div className="absolute inset-0 bg-gradient-to-r from-black/40 to-transparent" />
@@ -231,19 +231,19 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="mb-1 flex items-center justify-between text-[10.5px] font-semibold text-ink2"><span>Fokus horizontal</span><span className="tabular-nums text-muted">{settings.hero.imagePositionX}%</span></span>
-                <input type="range" min="0" max="100" step="1" value={settings.hero.imagePositionX} onChange={(event) => patchHero({ imagePositionX: Number(event.target.value) })} className="w-full accent-[#176b35]" />
+                <input type="range" min="0" max="100" step="1" value={settings.hero.imagePositionX} onChange={(event) => patchHero({ imagePositionX: Number(event.target.value) })} className="w-full accent-[var(--sb-primary)]" />
                 <span className="flex justify-between text-[9px] text-muted2"><span>Kiri</span><span>Kanan</span></span>
               </label>
               <label className="block">
                 <span className="mb-1 flex items-center justify-between text-[10.5px] font-semibold text-ink2"><span>Fokus vertikal</span><span className="tabular-nums text-muted">{settings.hero.imagePositionY}%</span></span>
-                <input type="range" min="0" max="100" step="1" value={settings.hero.imagePositionY} onChange={(event) => patchHero({ imagePositionY: Number(event.target.value) })} className="w-full accent-[#176b35]" />
+                <input type="range" min="0" max="100" step="1" value={settings.hero.imagePositionY} onChange={(event) => patchHero({ imagePositionY: Number(event.target.value) })} className="w-full accent-[var(--sb-primary)]" />
                 <span className="flex justify-between text-[9px] text-muted2"><span>Atas</span><span>Bawah</span></span>
               </label>
             </div>
             {settings.hero.imageAssetId ? (
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#cfe6d3] bg-[#f2faf3] px-3 py-2">
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[#17662f]"><CheckCircle2 size={13} /> Foto unggahan terpilih. Simpan pengaturan untuk menerbitkannya.</span>
-                <button type="button" onClick={() => patchHero({ imageAssetId: "" })} className="text-[10.5px] font-semibold text-[#17662f] underline">Gunakan foto cadangan</button>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--sb-primary-200)] bg-[var(--sb-primary-50)] px-3 py-2">
+                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[var(--sb-primary-800)]"><CheckCircle2 size={13} /> Foto unggahan terpilih. Simpan pengaturan untuk menerbitkannya.</span>
+                <button type="button" onClick={() => patchHero({ imageAssetId: "" })} className="text-[10.5px] font-semibold text-[var(--sb-primary-800)] underline">Gunakan foto cadangan</button>
               </div>
             ) : null}
           </div>
@@ -324,7 +324,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
         {(Object.keys(SITE_FEATURE_LABELS) as SiteFeatureKey[]).map((key) =>
           <Toggle key={key} label={SITE_FEATURE_LABELS[key].label} description={SITE_FEATURE_LABELS[key].description} checked={settings.features[key]} onChange={(value) => setSettings((s) => ({ ...s, features: { ...s.features, [key]: value } }))} />)}
       </div>
-      <div className="mt-4 rounded-lg border border-[#e9d9ae] bg-[#fffaf0] p-3 text-[11px] leading-relaxed text-[#735d35]">
+      <div className="mt-4 rounded-lg border border-[#e9d9ae] bg-[var(--sb-accent-50)] p-3 text-[11px] leading-relaxed text-[#735d35]">
         Menonaktifkan Produk publik hanya menyembunyikan halaman promosi, tautan publik, dan pemesanan. Daftar produk internal, persediaan, pesanan, POS, dan laporan Bidang Usaha tetap berjalan sesuai hak akses.
       </div>
     </section> : null}

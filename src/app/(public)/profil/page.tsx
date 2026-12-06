@@ -124,15 +124,15 @@ export default async function ProfilPage() {
 
   return (
     <div className="sb-shell py-12">
-      <section className="relative overflow-hidden rounded-[28px] bg-[#113c2b] text-white">
+      <section className="relative overflow-hidden rounded-[28px] bg-[var(--sb-primary-900)] text-white">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-96 w-96 rounded-full border-[56px] border-white/5" />
         <div className="relative grid gap-8 p-6 sm:p-10 lg:grid-cols-[1.45fr_1fr] lg:p-12">
-          <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[.22em] text-[#e6c56a]">Kenali organisasi kami</p><h1 className="mt-5 break-words font-display text-4xl font-semibold leading-tight sm:text-5xl">{organization?.short_name || siteSettings.identity.siteName}</h1><p className="mt-3 text-lg text-white/85">{siteSettings.identity.tagline}</p><p className="mt-5 max-w-xl text-sm leading-7 text-white/70">{profileContent.intro || "Kenali lebih dekat Srikandi Buana: siapa kami, apa yang kami perjuangkan, dan bidang kerja yang kami geluti bersama."}</p>
-            <div className="mt-7 flex flex-wrap gap-3">{siteSettings.features.membershipInterest ? <Link href="/gabung" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[#e6c56a] px-5 text-sm font-semibold text-[#123c2b]">Tumbuh bersama kami <ArrowUpRight size={17} /></Link> : null}<Link href="/kontak" className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 text-sm font-semibold">Hubungi organisasi</Link></div>
+          <div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-[.22em] text-[var(--sb-accent-300)]">Kenali organisasi kami</p><h1 className="mt-5 break-words font-display text-4xl font-semibold leading-tight sm:text-5xl">{organization?.short_name || siteSettings.identity.siteName}</h1><p className="mt-3 text-lg text-white/85">{siteSettings.identity.tagline}</p><p className="mt-5 max-w-xl text-sm leading-7 text-white/70">{profileContent.intro || "Kenali lebih dekat Srikandi Buana: siapa kami, apa yang kami perjuangkan, dan bidang kerja yang kami geluti bersama."}</p>
+            <div className="mt-7 flex flex-wrap gap-3">{siteSettings.features.membershipInterest ? <Link href="/gabung" className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-[var(--sb-accent-300)] px-5 text-sm font-semibold text-[var(--sb-primary-900)]">Tumbuh bersama kami <ArrowUpRight size={17} /></Link> : null}<Link href="/kontak" className="inline-flex min-h-12 items-center rounded-xl border border-white/30 px-5 text-sm font-semibold">Hubungi organisasi</Link></div>
           </div>
           <div className="relative flex flex-col justify-end rounded-2xl border border-white/15 bg-white/5 p-5 sm:p-6">
-            <Sprout size={42} strokeWidth={1.3} className="mb-6 text-[#e6c56a]" aria-hidden="true" /><p className="font-display text-2xl leading-snug">Kenal lebih dekat.<br />Bergerak bersama.</p>
-            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/15 pt-5"><div><p className="font-display text-3xl">{loaded.unavailable ? "—" : fields.length}</p><p className="mt-1 text-xs text-white/65">Bidang yang kami geluti</p></div><div><Building2 size={24} className="mb-2 text-[#e6c56a]" /><p className="text-xs leading-relaxed text-white/65">Catatan resmi organisasi kami</p></div></div>
+            <Sprout size={42} strokeWidth={1.3} className="mb-6 text-[var(--sb-accent-300)]" aria-hidden="true" /><p className="font-display text-2xl leading-snug">Kenal lebih dekat.<br />Bergerak bersama.</p>
+            <div className="mt-6 grid grid-cols-2 gap-3 border-t border-white/15 pt-5"><div><p className="font-display text-3xl">{loaded.unavailable ? "—" : fields.length}</p><p className="mt-1 text-xs text-white/65">Bidang yang kami geluti</p></div><div><Building2 size={24} className="mb-2 text-[var(--sb-accent-300)]" /><p className="text-xs leading-relaxed text-white/65">Catatan resmi organisasi kami</p></div></div>
           </div>
         </div>
       </section>
@@ -161,7 +161,7 @@ export default async function ProfilPage() {
 
           {profileContent.vision || profileContent.missions.some((mission) => mission.trim()) ? (
             <section id="arah-gerak" className="mt-8 grid scroll-mt-24 gap-4 lg:grid-cols-2">
-              {profileContent.vision.trim() ? <Card className="border-primary-200 bg-[#f3f7ef] p-6 sm:p-8">
+              {profileContent.vision.trim() ? <Card className="border-primary-200 bg-[var(--sb-primary-50)] p-6 sm:p-8">
                 <p className="sb-label mb-3">Arah yang kami tuju</p><h2 className="font-display text-[21px] font-semibold text-ink">Visi organisasi</h2>
                 <p className="mt-3 text-[12.5px] leading-relaxed text-ink2">{profileContent.vision}</p>
               </Card> : null}

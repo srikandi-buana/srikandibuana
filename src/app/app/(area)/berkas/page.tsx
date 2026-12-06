@@ -106,7 +106,7 @@ export default async function FileManagerPage({
           <Card>
             <CardHeader title="Tambahkan berkas" subtitle="Unggah ke ruang pribadi akun Anda. Pilih berkas yang benar sebelum mengirim." action={<UploadCloud size={17} className="text-primary-700" />} />
             <div className="p-4">
-              <div className="rounded-[14px] border border-dashed border-[#b9cdbd] bg-[#f6faf6] p-4 sm:p-5">
+              <div className="rounded-[14px] border border-dashed border-[#b9cdbd] bg-[var(--sb-primary-50)] p-4 sm:p-5">
                 <FileUploadField name="asset_id" label="Pilih berkas" scopeKind="self" category="general" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx,.pptx,.mp4" refreshOnSuccess />
                 <p className="mt-2 text-[10px] text-muted2">Maksimal 3 MiB per berkas. Format: PDF, JPG, PNG, WebP, DOCX, XLSX, PPTX, dan MP4.</p>
               </div>
@@ -136,7 +136,7 @@ export default async function FileManagerPage({
               return (
                 <article key={file.id} className="group flex min-w-0 flex-col gap-3 rounded-[13px] border border-line bg-white p-3 transition hover:border-[#b8d0bd] hover:shadow-[0_8px_24px_-20px_rgba(12,49,27,.45)] sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
                   <div className="flex min-w-0 items-start gap-3">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-[#edf5ee] text-[#226c35]"><ImageType size={18} /></div>
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><ImageType size={18} /></div>
                     <div className="min-w-0 flex-1">
                       <div className="break-words text-[12px] font-semibold text-ink">{file.file_name}</div>
                       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted2">
@@ -148,9 +148,9 @@ export default async function FileManagerPage({
                     </div>
                   </div>
                   <div className="flex items-center justify-end gap-1.5">
-                    <Link href={`/api/files/${file.id}`} aria-label={`Unduh ${file.file_name}`} title="Unduh" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:border-primary-300 hover:bg-[#f4f8f4] hover:text-primary-800"><Download size={14} /></Link>
+                    <Link href={`/api/files/${file.id}`} aria-label={`Unduh ${file.file_name}`} title="Unduh" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:border-primary-300 hover:bg-[var(--sb-primary-50)] hover:text-primary-800"><Download size={14} /></Link>
                     {printable ? (
-                      <Link href={`/app/berkas/${file.id}`} aria-label={`Buka atau cetak ${file.file_name}`} title="Buka / cetak" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:border-primary-300 hover:bg-[#f4f8f4] hover:text-primary-800"><Printer size={14} /></Link>
+                      <Link href={`/app/berkas/${file.id}`} aria-label={`Buka atau cetak ${file.file_name}`} title="Buka / cetak" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:border-primary-300 hover:bg-[var(--sb-primary-50)] hover:text-primary-800"><Printer size={14} /></Link>
                     ) : null}
                     {canShare ? <FileShareButton fileId={file.id} /> : null}
                   </div>
@@ -160,7 +160,7 @@ export default async function FileManagerPage({
           </div>
         ) : (
           <div className="px-5 py-14 text-center">
-            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#edf5ee] text-[#226c35]"><FolderOpen size={25} /></div>
+            <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><FolderOpen size={25} /></div>
             <h2 className="mt-4 text-[14px] font-semibold text-ink">Belum ada berkas</h2>
             <p className="mx-auto mt-1 max-w-md text-[11.5px] leading-relaxed text-muted">Berkas yang Anda unggah atau lampiran yang dibagikan kepada lingkup Anda akan muncul di sini.</p>
           </div>

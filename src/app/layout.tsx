@@ -43,7 +43,7 @@ export const metadata: Metadata = {
       { url: "/icons/apple-touch-152.png", sizes: "152x152", type: "image/png" },
       { url: "/icons/apple-touch-167.png", sizes: "167x167", type: "image/png" },
     ],
-    other: [{ rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "#123d32" }],
+    other: [{ rel: "mask-icon", url: "/safari-pinned-tab.svg", color: "var(--sb-forest)" }],
   },
   openGraph: {
     title: "Srikandi Buana — Perempuan tani, penggerak kemandirian",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#123d32",
+  themeColor: "var(--sb-forest)",
   width: "device-width",
   initialScale: 1,
 };

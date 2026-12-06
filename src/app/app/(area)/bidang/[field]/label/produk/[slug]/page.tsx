@@ -113,7 +113,7 @@ export default async function ProductLabelSheet({
               className="mt-[6mm] size-[26mm] shrink-0 rounded-[2mm] border border-line bg-white p-[1mm]"
             />
             <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-              <div className="flex items-center justify-between gap-1.5 rounded-[2mm] bg-[#127e2f] px-[2.5mm] py-[1.2mm] text-white">
+              <div className="flex items-center justify-between gap-1.5 rounded-[2mm] bg-[var(--sb-primary)] px-[2.5mm] py-[1.2mm] text-white">
                 <span className="truncate text-[7pt] font-semibold tracking-[0.14em] uppercase">KWT Srikandi Buana</span>
                 <span className="hidden truncate rounded-full bg-white/20 px-[1.8mm] text-[6pt] font-semibold sm:block print:block">
                   {product.category_label ?? "Produk"}

@@ -11,7 +11,7 @@ const rootLayout = read("../src/app/layout.tsx");
 const css = read("../src/app/globals.css");
 
 assert.match(schema, /DESIGN_THEME_PRESETS/);
-for (const presetId of ["srikandi", "forest-gold", "emerald-clean", "blue-institutional", "earth-modern"]) {
+for (const presetId of ["srikandi", "forest-gold", "emerald-clean", "blue-institutional", "earth-modern", "hijau-nusantara"]) {
   assert.ok(schema.includes('presetId: "' + presetId + '"'), "Missing theme preset: " + presetId);
 }
 assert.match(schema, /normalizeDesignTheme/);
@@ -31,7 +31,7 @@ function contrast(first, second) {
   const b = luminance(second);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
-for (const presetId of ["srikandi", "forest-gold", "emerald-clean", "blue-institutional", "earth-modern"]) {
+for (const presetId of ["srikandi", "forest-gold", "emerald-clean", "blue-institutional", "earth-modern", "hijau-nusantara"]) {
   const start = schema.indexOf('presetId: "' + presetId + '"');
   const end = schema.indexOf("\n  },", start);
   assert.ok(start >= 0 && end > start, "Could not parse preset " + presetId);

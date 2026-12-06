@@ -304,7 +304,7 @@ export default async function PengurusDashboard() {
   const chartDays14 = chartDays.slice(-14);
   const chartLabels = { "14d": chartDays14.map((row) => dateLabel(row.day)) };
   const chartSeries = [
-    { key: "kegiatan", label: "Kegiatan", color: "#127e2f", points: chartDays14.map((row) => row.activity_count) },
+    { key: "kegiatan", label: "Kegiatan", color: "var(--sb-primary)", points: chartDays14.map((row) => row.activity_count) },
     { key: "tugas", label: "Tugas dibuat", color: "#1f6fd0", points: chartDays14.map((row) => row.task_count) },
     { key: "jurnal", label: "Jurnal dibuat", color: "#e8a012", points: chartDays14.map((row) => row.journal_count) },
   ];
@@ -375,12 +375,12 @@ export default async function PengurusDashboard() {
       meta: actionLabel(event.entity_type) + " · " + event.actor_name + " · " + dateTimeLabel(event.occurred_at),
       pill: isMoney ? "Keuangan" : isSecretary ? "Sekretariat" : "Organisasi",
       pillClass: isMoney
-        ? "bg-[#fdf6e8] text-[#7a5210] ring-[#ecd9a6]"
+        ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-700)] ring-[var(--sb-accent-200)]"
         : isSecretary
-          ? "bg-[#eef5fd] text-[#0f3f6d] ring-[#bfd6ee]"
-          : "bg-[#eef8ef] text-[#14532a] ring-[#bfe2c4]",
+          ? "bg-[var(--sb-surface-2)] text-[#0f3f6d] ring-[var(--sb-border-strong)]"
+          : "bg-[var(--sb-primary-50)] text-[var(--sb-primary-800)] ring-[var(--sb-primary-200)]",
       icon: isMoney ? <Wallet size={13} /> : isSecretary ? <FileText size={13} /> : <Check size={13} />,
-      iconClass: isMoney ? "bg-[#fdf6e8] text-[#b07c0a]" : isSecretary ? "bg-[#eef5fd] text-[#1f6fd0]" : "bg-[#eaf6ec] text-[#127e2f]",
+      iconClass: isMoney ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-600)]" : isSecretary ? "bg-[var(--sb-surface-2)] text-[#1f6fd0]" : "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
     };
   });
 
@@ -458,7 +458,7 @@ export default async function PengurusDashboard() {
                             <span className="truncate text-[12px] font-semibold text-ink">{field.shortName}</span>
                             <ArrowRight size={12} className="shrink-0 text-muted2 transition group-hover:translate-x-0.5 group-hover:text-primary-700" />
                           </span>
-                          <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[#eef1ee]">
+                          <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[var(--sb-success-bg)]">
                             <span className="block h-full rounded-full" style={{ width: percent + "%", background: field.accent }} />
                           </span>
                           <span className="mt-1 block text-[10px] text-muted2">
@@ -479,8 +479,8 @@ export default async function PengurusDashboard() {
                 centerLabel="Aktif / selesai"
                 headline={programActive + programCompleted}
                 segments={[
-                  { label: "Aktif", value: programActive, color: "#2fa84f" },
-                  { label: "Selesai", value: programCompleted, color: "#127e2f" },
+                  { label: "Aktif", value: programActive, color: "var(--sb-primary-500)" },
+                  { label: "Selesai", value: programCompleted, color: "var(--sb-primary)" },
                   { label: "Direncanakan", value: programPlanned, color: "#1f6fd0" },
                   { label: "Ditunda", value: programPaused, color: "#e8a012" },
                   { label: "Draf", value: programDraft, color: "#87949a" },

@@ -160,9 +160,9 @@ function Inner({
           role="status"
           className={`mb-4 rounded-[10px] border px-4 py-3 text-[12.5px] ${
             messages[result].tone === "success"
-              ? "border-[#cbdcc1] bg-[#f2f7ee] text-[#38571a]"
+              ? "border-[var(--sb-primary-200)] bg-[var(--sb-primary-50)] text-[#38571a]"
               : messages[result].tone === "danger"
-                ? "border-[#ecc9c3] bg-[var(--sb-danger-bg)] text-[var(--sb-danger)]"
+                ? "border-[var(--sb-danger-border)] bg-[var(--sb-danger-bg)] text-[var(--sb-danger)]"
                 : "border-line bg-paper text-ink2"
           }`}
         >

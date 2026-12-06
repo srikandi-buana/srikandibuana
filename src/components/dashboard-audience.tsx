@@ -17,12 +17,12 @@ import type { WidgetData } from "@/lib/dashboard-data";
 
 /* Nuansa per domain — membantu pembacaan cepat tanpa membaca teks panjang. */
 const WIDGET_TINT: Record<string, { bg: string; fg: string }> = {
-  amber: { bg: "#fdf3df", fg: "#8a5a08" },
-  green: { bg: "#e7f6ea", fg: "#127e2f" },
-  violet: { bg: "#f1ecfd", fg: "#6b45c9" },
-  teal: { bg: "#e5f4f5", fg: "#0d6b70" },
-  blue: { bg: "#e8f1fd", fg: "#1f6fd0" },
-  rose: { bg: "#fdecee", fg: "#c0392b" },
+  amber: { bg: "var(--sb-accent-50)", fg: "var(--sb-accent-700)" },
+  green: { bg: "var(--sb-success-bg)", fg: "var(--sb-primary)" },
+  violet: { bg: "var(--sb-surface-2)", fg: "#6b45c9" },
+  teal: { bg: "var(--sb-border)", fg: "#0d6b70" },
+  blue: { bg: "var(--sb-surface-2)", fg: "#1f6fd0" },
+  rose: { bg: "var(--sb-danger-bg)", fg: "var(--sb-danger)" },
 };
 
 function visualFor(key: string): { tone: keyof typeof WIDGET_TINT; icon: ReactNode } {
@@ -54,7 +54,7 @@ function WidgetCard({ spec, data }: { spec: WidgetSpec; data: WidgetData }) {
             <h3 className="pt-1 text-[12.5px] font-semibold leading-snug text-ink 2xl:text-[14px]">{spec.title}</h3>
             <div className="flex shrink-0 items-center gap-1">
               {data.unavailable ? (
-                <span className="rounded-full bg-[var(--sb-danger-bg,#fdecec)] px-2 py-0.5 text-[9px] font-semibold text-[var(--sb-danger,#b42318)]">
+                <span className="rounded-full bg-[var(--sb-danger-bg,var(--sb-danger-bg))] px-2 py-0.5 text-[9px] font-semibold text-[var(--sb-danger,var(--sb-danger))]">
                   Sumber tidak tersedia
                 </span>
               ) : null}

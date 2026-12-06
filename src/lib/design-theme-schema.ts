@@ -105,9 +105,26 @@ export const DESIGN_THEME_PRESETS: readonly DesignThemeSettings[] = [
       muted: "#625d52",
     },
   },
+  {
+    schemaVersion: 1,
+    presetId: "hijau-nusantara",
+    presetName: "Hijau Nusantara",
+    radius: "soft",
+    colors: {
+      primary: "#17592e",
+      accent: "#efb426",
+      canvas: "#faf7ee",
+      surface: "#f2eedf",
+      card: "#ffffff",
+      border: "#d8d2bd",
+      ink: "#1c2b1e",
+      muted: "#57605a",
+    },
+  },
 ] as const;
 
-export const DEFAULT_DESIGN_THEME: DesignThemeSettings = DESIGN_THEME_PRESETS[0];
+export const DEFAULT_DESIGN_THEME: DesignThemeSettings =
+  DESIGN_THEME_PRESETS.find((item) => item.presetId === "emerald-clean") ?? DESIGN_THEME_PRESETS[0];
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 
@@ -242,6 +259,8 @@ export function buildDesignThemeCssVariables(theme: DesignThemeSettings): Record
     "--sb-accent-700": mix(c.accent, "#000000", 0.54),
     "--sb-accent-600": mix(c.accent, "#000000", 0.28),
     "--sb-accent-500": c.accent,
+    "--sb-accent-300": mix(c.accent, "#ffffff", 0.36),
+    "--sb-accent-200": mix(c.accent, "#ffffff", 0.66),
     "--sb-accent-100": mix(c.accent, "#ffffff", 0.82),
     "--sb-accent-50": mix(c.accent, "#ffffff", 0.93),
     "--sb-canvas": c.canvas,

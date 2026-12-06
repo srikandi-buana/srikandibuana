@@ -93,7 +93,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
   return (
     <>
       {settings.announcement.enabled && settings.announcement.text.trim() ? (
-        <div className="no-print bg-[#123d32] px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-primary-100">
+        <div className="no-print bg-[var(--sb-forest)] px-4 py-1.5 text-center text-[11px] font-medium tracking-wide text-primary-100">
           {settings.announcement.text}
         </div>
       ) : null}
@@ -115,7 +115,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                 href="/"
                 onMouseEnter={() => setOpen(null)}
                 className={`inline-flex items-center rounded-full px-2.5 py-2 text-[13px] font-semibold transition xl:px-3.5 xl:text-[13.5px] ${
-                  pathname === "/" ? "text-[#123d32]" : "text-ink2 hover:text-[#123d32]"
+                  pathname === "/" ? "text-[var(--sb-forest)]" : "text-ink2 hover:text-[var(--sb-forest)]"
                 }`}
               >
                 Beranda
@@ -124,7 +124,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
               {settings.features.productCatalogue ? (
                 <Link href="/produk" onMouseEnter={() => setOpen(null)}
                   className={`inline-flex items-center rounded-full px-2.5 py-2 text-[13px] font-semibold transition xl:px-3.5 xl:text-[13.5px] ${
-                    matches([{ href: "/produk" }], pathname) ? "text-[#123d32]" : "text-ink2 hover:text-[#123d32]"
+                    matches([{ href: "/produk" }], pathname) ? "text-[var(--sb-forest)]" : "text-ink2 hover:text-[var(--sb-forest)]"
                   }`}
                 >Produk</Link>
               ) : null}
@@ -142,7 +142,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                     onFocus={() => setOpen(group.heading)}
                     onClick={() => setOpen(isOpen ? null : group.heading)}
                     className={`inline-flex items-center gap-1 rounded-full px-2.5 py-2 text-[13px] font-semibold transition xl:gap-1.5 xl:px-3.5 xl:text-[13.5px] ${
-                      isOpen || isActive ? "text-[#123d32]" : "text-ink2 hover:text-[#123d32]"
+                      isOpen || isActive ? "text-[var(--sb-forest)]" : "text-ink2 hover:text-[var(--sb-forest)]"
                     }`}
                   >
                     {group.heading}
@@ -159,7 +159,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
               {settings.navigation.showSearch ? (
                 <button type="button" onClick={() => setPalette(true)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-[12.5px] font-medium text-muted transition hover:border-primary-300 hover:text-ink xl:gap-2 xl:px-3" aria-label="Cari di situs">
                   <Search size={14} /><span className="hidden xl:inline">Cari</span>
-                  <kbd className="hidden rounded border border-line bg-[#fafaf9] px-1.5 py-0.5 font-sans text-[10px] text-muted2 2xl:inline">⌘K</kbd>
+                  <kbd className="hidden rounded border border-line bg-[var(--sb-canvas)] px-1.5 py-0.5 font-sans text-[10px] text-muted2 2xl:inline">⌘K</kbd>
                 </button>
               ) : null}
               {settings.navigation.showContact ? (
@@ -169,7 +169,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                 </Link>
               ) : null}
               {settings.navigation.showLogin ? (
-                <Link href="/masuk" aria-label="Masuk ruang kerja pengelola" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-[#123d32] transition hover:border-primary-300 hover:bg-primary-50">
+                <Link href="/masuk" aria-label="Masuk ruang kerja pengelola" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-[var(--sb-forest)] transition hover:border-primary-300 hover:bg-primary-50">
                   <ShieldCheck size={16} />
                 </Link>
               ) : null}
@@ -192,7 +192,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
               type="button"
               aria-label="Tutup menu"
               onClick={() => setOpen(null)}
-              className="fixed inset-x-0 bottom-0 top-[calc(68px+var(--sb-ribbon,0px))] -z-10 hidden cursor-default bg-[#0f2417]/12 backdrop-blur-[1.5px] lg:block"
+              className="fixed inset-x-0 bottom-0 top-[calc(68px+var(--sb-ribbon,0px))] -z-10 hidden cursor-default bg-[var(--sb-primary-950)]/12 backdrop-blur-[1.5px] lg:block"
             />
           ) : null}
 
@@ -204,25 +204,25 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
               <div
                 key={group.heading}
                 id={`public-mega-${slug(group.heading)}`}
-                className="public-mega absolute inset-x-4 top-full z-50 hidden overflow-hidden rounded-b-[12px] border border-t-0 border-[#e7e5e4] bg-white shadow-[0_18px_35px_rgba(18,61,50,0.12)] lg:inset-x-6 lg:block"
+                className="public-mega absolute inset-x-4 top-full z-50 hidden overflow-hidden rounded-b-[12px] border border-t-0 border-[var(--sb-border)] bg-white shadow-[0_18px_35px_rgba(18,61,50,0.12)] lg:inset-x-6 lg:block"
                 onMouseEnter={cancelClose}
                 onMouseLeave={scheduleClose}
               >
                 <div className={isSitePathEnabled(group.feature.href, settings) ? "grid grid-cols-[270px_1fr]" : "grid grid-cols-1"}>
                   {isSitePathEnabled(group.feature.href, settings) ? (
-                    <aside className="border-r border-[#e7e5e4] bg-[#fbfcfb] px-6 py-6">
+                    <aside className="border-r border-[var(--sb-border)] bg-[var(--sb-canvas)] px-6 py-6">
                     <img src={settings.identity.logoUrl} alt={settings.identity.siteName} className="h-[38px] w-auto max-w-[190px] object-contain object-left" />
                     <div className="mt-6 text-[10.5px] font-bold uppercase tracking-[0.16em] text-muted">
                       {group.feature.eyebrow}
                     </div>
-                    <h2 className="mt-2 font-display text-[25px] leading-[1.15] text-[#123d32]">
+                    <h2 className="mt-2 font-display text-[25px] leading-[1.15] text-[var(--sb-forest)]">
                       {group.feature.title}
                     </h2>
                     <p className="mt-2.5 text-[12.5px] leading-relaxed text-ink2">{group.feature.body}</p>
                     <Link
                       href={group.feature.href}
                       onClick={() => setOpen(null)}
-                      className="mt-5 text-[12.5px] font-semibold leading-snug text-[#123d32] underline-offset-4 hover:underline"
+                      className="mt-5 text-[12.5px] font-semibold leading-snug text-[var(--sb-forest)] underline-offset-4 hover:underline"
                     >
                       {group.feature.linkLabel}{" "}
                       <ArrowUpRight size={12} className="inline align-[-1px]" aria-hidden />
@@ -240,13 +240,13 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                               <Link
                                 href={item.href}
                                 onClick={() => setOpen(null)}
-                                className="group flex items-start gap-2.5 rounded-[9px] px-2 py-2 transition hover:bg-[#f4f8f3]"
+                                className="group flex items-start gap-2.5 rounded-[9px] px-2 py-2 transition hover:bg-[var(--sb-primary-50)]"
                               >
-                                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[#e7ede6] bg-white text-[#123d32]">
+                                <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] border border-[var(--sb-primary-100)] bg-white text-[var(--sb-forest)]">
                                   <AppIcon name={item.icon ?? "file"} size={15} />
                                 </span>
                                 <span className="min-w-0 flex-1">
-                                  <strong className="block text-[12.5px] font-semibold leading-snug text-ink group-hover:text-[#123d32]">
+                                  <strong className="block text-[12.5px] font-semibold leading-snug text-ink group-hover:text-[var(--sb-forest)]">
                                     {item.label}
                                   </strong>
                                   {item.desc ? (
@@ -265,12 +265,12 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-4 border-t border-[#e7e5e4] px-6 py-2.5">
+                <div className="flex items-center justify-between gap-4 border-t border-[var(--sb-border)] px-6 py-2.5">
                   <span className="truncate text-[10px] font-semibold uppercase tracking-[0.16em] text-muted2">{settings.navigation.tagline}</span>
                   <button
                     type="button"
                     onClick={() => setOpen(null)}
-                    className="!inline-flex shrink-0 flex-nowrap items-center gap-1.5 whitespace-nowrap !py-0 text-[11.5px] font-semibold leading-tight text-ink2 hover:text-[#123d32]"
+                    className="!inline-flex shrink-0 flex-nowrap items-center gap-1.5 whitespace-nowrap !py-0 text-[11.5px] font-semibold leading-tight text-ink2 hover:text-[var(--sb-forest)]"
                     aria-label={`Tutup submenu ${group.heading}`}
                   >
                     Tutup <X size={13} />
@@ -309,7 +309,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                           href={item.href}
                           className="flex items-center gap-2 rounded-md px-1.5 py-1.5 text-[13px] text-ink2"
                         >
-                          <AppIcon name={item.icon ?? "file"} size={14} className="text-[#123d32]" />
+                          <AppIcon name={item.icon ?? "file"} size={14} className="text-[var(--sb-forest)]" />
                           {item.label}
                         </Link>
                       ))}
@@ -366,7 +366,7 @@ function SitePalette({ settings, onClose }: { settings: PublicSiteSettings; onCl
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-[#123d32]/40 px-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-start justify-center bg-[var(--sb-forest)]/40 px-4 pt-[12vh] backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Cari di situs"
@@ -394,7 +394,7 @@ function SitePalette({ settings, onClose }: { settings: PublicSiteSettings; onCl
               <button
                 type="button"
                 onClick={() => go(h.href)}
-                className="flex w-full items-center justify-between gap-3 rounded-[9px] px-3 py-2 text-left hover:bg-[#f4f8f3]"
+                className="flex w-full items-center justify-between gap-3 rounded-[9px] px-3 py-2 text-left hover:bg-[var(--sb-primary-50)]"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-[13px] font-semibold text-ink">{h.label}</span>
@@ -410,7 +410,7 @@ function SitePalette({ settings, onClose }: { settings: PublicSiteSettings; onCl
             </li>
           )}
         </ul>
-        <div className="flex items-center justify-between border-t border-line bg-[#fbfcfb] px-4 py-2 text-[10.5px] text-muted2">
+        <div className="flex items-center justify-between border-t border-line bg-[var(--sb-canvas)] px-4 py-2 text-[10.5px] text-muted2">
           <span>Enter membuka hasil pertama · Esc menutup</span>
           <kbd className="rounded border border-line bg-white px-1.5 py-0.5">⌘K</kbd>
         </div>
@@ -436,7 +436,7 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
     .filter((group) => group.enabled && group.items.length > 0);
 
   return (
-    <footer className="no-print relative isolate overflow-hidden bg-[#082617] text-primary-100">
+    <footer className="no-print relative isolate overflow-hidden bg-[var(--sb-primary-950)] text-primary-100">
       {/* One continuous deep-green field: a lit top edge, a warm ember low right,
           and the gold hairline that closes the hero's frame — so the page opens
           and shuts on the same material instead of on a flat rectangle. */}
@@ -444,7 +444,7 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
         className="absolute inset-0 -z-10"
         style={{
           background:
-            "linear-gradient(168deg,#071f12 0%,#0a2b18 42%,#0b3320 72%,#0e3d26 100%)",
+            "linear-gradient(168deg,var(--sb-primary-950) 0%,var(--sb-primary-950) 42%,var(--sb-primary-950) 72%,var(--sb-primary-900) 100%)",
         }}
         aria-hidden
       />
@@ -453,8 +453,8 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
         aria-hidden
       />
       <svg className="pointer-events-none absolute -bottom-24 right-[-8%] -z-10 h-[420px] w-[820px] opacity-[0.14]" viewBox="0 0 820 420" aria-hidden>
-        <path d="M0 320 C 220 240, 470 220, 820 290 L820 420 L0 420 Z" fill="#5fbb84" />
-        <path d="M0 360 C 250 305, 520 300, 820 345 L820 420 L0 420 Z" fill="#e6c56a" opacity="0.5" />
+        <path d="M0 320 C 220 240, 470 220, 820 290 L820 420 L0 420 Z" style={{ fill: "var(--sb-primary-400)" }} />
+        <path d="M0 360 C 250 305, 520 300, 820 345 L820 420 L0 420 Z" style={{ fill: "var(--sb-accent-300)" }} opacity="0.5" />
       </svg>
 
       <div className="sb-shell pb-7 pt-12 sm:pt-14">
@@ -494,7 +494,7 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
                         rel="noreferrer noopener"
                         aria-label={platform}
                         title={platform}
-                        className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-[#d9e9dd] transition hover:border-[#e6c56a]/60 hover:bg-white/[0.12] hover:text-[#f4e6c3]"
+                        className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-white/[0.06] text-[var(--sb-primary-100)] transition hover:border-[var(--sb-accent-300)]/60 hover:bg-white/[0.12] hover:text-[var(--sb-accent-200)]"
                       >
                         <Icon size={15} aria-hidden />
                       </a>
@@ -506,7 +506,7 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
 
             {(settings.contact.email || settings.contact.officeHours || settings.contact.address || settings.contact.phone) ? (
               <div className="mt-4 space-y-1 text-[11.5px] leading-relaxed text-[#8fb29b]">
-                {settings.contact.email ? <p><a href={`mailto:${settings.contact.email}`} className="underline decoration-white/20 underline-offset-4 hover:text-[#f4e6c3]">{settings.contact.email}</a></p> : null}
+                {settings.contact.email ? <p><a href={`mailto:${settings.contact.email}`} className="underline decoration-white/20 underline-offset-4 hover:text-[var(--sb-accent-200)]">{settings.contact.email}</a></p> : null}
                 {settings.contact.phone ? <p>{settings.contact.phone}</p> : null}
                 {settings.contact.officeHours ? <p>{settings.contact.officeHours}</p> : null}
                 {settings.contact.address ? <p>{settings.contact.address}</p> : null}
@@ -517,10 +517,10 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
           <div className="hidden gap-6 md:grid md:grid-cols-2 xl:col-span-4 xl:grid-cols-4">
             {footerGroups.map((group) => (
               <nav key={group.id} aria-label={group.heading}>
-                <div className="mb-3 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[#e6c56a]/85">{group.heading}</div>
+                <div className="mb-3 text-[10.5px] font-bold uppercase tracking-[0.18em] text-[var(--sb-accent-300)]/85">{group.heading}</div>
                 <ul className="space-y-1.5">
                   {group.items.map((item) => (
-                    <li key={item.id}><Link href={item.href} className="text-[12.5px] text-[#c4d8ca] transition hover:text-white">{item.label}</Link></li>
+                    <li key={item.id}><Link href={item.href} className="text-[12.5px] text-[var(--sb-primary-200)] transition hover:text-white">{item.label}</Link></li>
                   ))}
                 </ul>
               </nav>
@@ -529,12 +529,12 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
           <div className="grid gap-2 md:hidden">
             {footerGroups.map((group) => (
               <details key={group.id} className="border-b border-white/10 py-2">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[11.5px] font-bold uppercase tracking-[0.14em] text-[#e6c56a]/90">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[11.5px] font-bold uppercase tracking-[0.14em] text-[var(--sb-accent-300)]/90">
                   {group.heading}<span className="text-white/50">+</span>
                 </summary>
                 <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1.5 pb-2">
                   {group.items.map((item) => (
-                    <li key={item.id}><Link href={item.href} className="text-[12px] text-[#c4d8ca] hover:text-white">{item.label}</Link></li>
+                    <li key={item.id}><Link href={item.href} className="text-[12px] text-[var(--sb-primary-200)] hover:text-white">{item.label}</Link></li>
                   ))}
                 </ul>
               </details>
@@ -548,7 +548,7 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
           ) : <span />}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <div className="text-[10.5px] text-[#93b6a0]">{settings.identity.tagline}</div>
-            {policiesEnabled ? <Link href="/kebijakan" className="text-[10.5px] text-[#c4d8ca] underline decoration-white/20 underline-offset-4 hover:text-white">Kebijakan & privasi</Link> : null}
+            {policiesEnabled ? <Link href="/kebijakan" className="text-[10.5px] text-[var(--sb-primary-200)] underline decoration-white/20 underline-offset-4 hover:text-white">Kebijakan & privasi</Link> : null}
           </div>
         </div>
       </div>

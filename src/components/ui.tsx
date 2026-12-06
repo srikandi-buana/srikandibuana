@@ -46,7 +46,7 @@ export function ComingSoonBadge({ label = "Segera Hadir" }: { label?: string }) 
       role="status"
       aria-label={label === "Segera Hadir" ? label + ", fitur masih terkunci" : label + ", segera hadir, fitur masih terkunci"}
       title={label === "Segera Hadir" ? "Fitur ini belum tersedia" : label + " belum tersedia"}
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#d9dee5] bg-[#f3f5f7] px-2.5 py-1 text-[10px] font-semibold leading-none text-[#566273]"
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--sb-border-strong)] bg-[var(--sb-surface-2)] px-2.5 py-1 text-[10px] font-semibold leading-none text-[var(--sb-muted)]"
     >
       <LockKeyhole size={11} strokeWidth={2} aria-hidden />
       <span>{label === "Segera Hadir" ? label : label + " · Segera Hadir"}</span>
@@ -74,7 +74,7 @@ export function StatCard({
   const TINT: Record<string, { bg: string; icon: string; value: string }> = {
     success: { bg: "var(--sb-tint-green)", icon: "var(--sb-primary-700)", value: "var(--sb-primary-900)" },
     info: { bg: "var(--sb-tint-blue)", icon: "#1d6fa5", value: "#12405e" },
-    warning: { bg: "var(--sb-tint-amber)", icon: "#7a5210", value: "#5e3f0c" },
+    warning: { bg: "var(--sb-tint-amber)", icon: "var(--sb-accent-700)", value: "#5e3f0c" },
     accent: { bg: "var(--sb-tint-violet)", icon: "#6b45c9", value: "#412a86" },
     danger: { bg: "var(--sb-tint-rose)", icon: "var(--sb-danger)", value: "#7d1a14" },
     neutral: { bg: "var(--sb-surface-2)", icon: "var(--sb-muted)", value: "var(--sb-ink)" },
@@ -195,7 +195,7 @@ export function Sparkline({ points, label }: { points: number[]; label: string }
   const line = points.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const area = `${line} L${x(n - 1).toFixed(1)},${H - PAD} L${x(0).toFixed(1)},${H - PAD} Z`;
   const rising = points[n - 1] >= points[0];
-  const color = rising ? "#127e2f" : "#b54708";
+  const color = rising ? "var(--sb-primary)" : "#b54708";
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -222,7 +222,7 @@ export function EmptyState({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-line-strong bg-[#f6faf6] px-6 py-9 text-center">
+    <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-line-strong bg-[var(--sb-primary-50)] px-6 py-9 text-center">
       <div className="mb-2.5 grid h-12 w-12 place-items-center rounded-full bg-white text-[var(--sb-primary-600)] shadow-[var(--sb-shadow)]">
         {icon ?? <Inbox size={20} aria-hidden />}
       </div>

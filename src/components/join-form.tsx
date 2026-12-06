@@ -41,7 +41,7 @@ export function JoinForm() {
         />
       </div>
       {state.message && !state.ok ? (
-        <p role="alert" className="rounded-sb-sm border border-[#ecc9c3] bg-[var(--sb-danger-bg)] px-3 py-2 text-[12.5px] text-[var(--sb-danger)]">
+        <p role="alert" className="rounded-sb-sm border border-[var(--sb-danger-border)] bg-[var(--sb-danger-bg)] px-3 py-2 text-[12.5px] text-[var(--sb-danger)]">
           {state.message}
         </p>
       ) : null}

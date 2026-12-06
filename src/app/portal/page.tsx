@@ -52,21 +52,21 @@ export default async function PortalEksternal() {
 
   return (
     <div className="sb-shell py-10">
-      <section className="relative isolate mb-5 overflow-hidden rounded-[22px] bg-[#0d2e1b] shadow-[0_18px_45px_-30px_rgba(8,35,18,.55)]">
+      <section className="relative isolate mb-5 overflow-hidden rounded-[22px] bg-[var(--sb-primary-950)] shadow-[0_18px_45px_-30px_rgba(8,35,18,.55)]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={APP_IDENTITY.portal.image} alt={APP_IDENTITY.portal.imageAlt} className="absolute inset-0 h-full w-full object-cover opacity-60" />
         <div className="absolute inset-0 bg-[linear-gradient(100deg,rgba(7,31,17,.97)_0%,rgba(10,43,24,.90)_48%,rgba(11,45,26,.52)_100%)]" aria-hidden />
         <div className="relative grid gap-7 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="max-w-[700px]">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-white/12 px-3 py-1 text-[9.5px] font-bold uppercase tracking-[.16em] text-[#e4f2e6] ring-1 ring-inset ring-white/15">{audience.label}</span>
+              <span className="rounded-full bg-white/12 px-3 py-1 text-[9.5px] font-bold uppercase tracking-[.16em] text-[var(--sb-primary-100)] ring-1 ring-inset ring-white/15">{audience.label}</span>
               <Badge tone="neutral">Akses terbatas</Badge>
               <ComingSoonBadge label="Data sharing" />
             </div>
             <h1 className="mt-4 font-display text-[28px] font-extrabold leading-tight tracking-[-.03em] text-white sm:text-[36px]">{audience.title}</h1>
-            <p className="mt-3 max-w-[62ch] text-[12.5px] leading-relaxed text-[#d6e8da] sm:text-[13.5px]">{audience.description}</p>
+            <p className="mt-3 max-w-[62ch] text-[12.5px] leading-relaxed text-[var(--sb-primary-100)] sm:text-[13.5px]">{audience.description}</p>
           </div>
-          <div className="grid min-w-[220px] gap-2 rounded-[14px] border border-white/15 bg-[#082315]/45 p-3 text-[10.5px] text-[#e4f2e6] backdrop-blur-sm">
+          <div className="grid min-w-[220px] gap-2 rounded-[14px] border border-white/15 bg-[var(--sb-primary-950)]/45 p-3 text-[10.5px] text-[var(--sb-primary-100)] backdrop-blur-sm">
             <div className="flex items-center justify-between gap-3"><span>Instansi / organisasi</span><strong className="text-right">{organization?.short_name ?? "Belum tersedia"}</strong></div>
             <div className="h-px bg-white/15" />
             <div className="flex items-center justify-between gap-3"><span>Jenis akses</span><strong>{identity.role}</strong></div>
@@ -74,7 +74,7 @@ export default async function PortalEksternal() {
             <div className="flex items-center justify-between gap-3"><span>Status keamanan</span><strong>Berbasis persetujuan</strong></div>
           </div>
         </div>
-        <div className="relative flex flex-wrap gap-x-5 gap-y-2 border-t border-white/15 px-5 py-3 text-[10.5px] font-semibold text-[#e5f1e7] sm:px-8">
+        <div className="relative flex flex-wrap gap-x-5 gap-y-2 border-t border-white/15 px-5 py-3 text-[10.5px] font-semibold text-[var(--sb-primary-100)] sm:px-8">
           <span>Data sesuai izin</span><span>Lingkup akses tercatat</span><span>Privasi organisasi dijaga</span>
         </div>
       </section>

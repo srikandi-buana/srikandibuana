@@ -47,7 +47,9 @@ assert.ok(files.length > 50, `pemindaian aneh: hanya ${files.length} file .tsx d
 
 const LARANGAN = [
   {
-    pola: /rounded-full bg-\[var\(--sb-(primary|accent)/,
+    // tombol rakitan: elemen interaktif (Link/button/a) yang merakit pill sendiri —
+    // badge, dot indikator, dan wadah tab BUKAN tombol, jadi di luar aturan ini.
+    polaTag: /<(?:Link|button|a\b)[^]{0,500}?rounded-full bg-\[var\(--sb-(primary|accent)/g,
     pesan: "tombol rakitan inline — gunakan `sb-btn sb-btn-primary` / `sb-btn-accent`",
   },
   {
@@ -64,7 +66,14 @@ let pelanggaran = 0;
 for (const file of files) {
   const rel = file.slice(root.length + 1);
   const src = readFileSync(file, "utf8");
-  for (const { pola, pesan } of LARANGAN) {
+  for (const { pola, polaTag, pesan } of LARANGAN) {
+    if (polaTag) {
+      for (const m of src.matchAll(polaTag)) {
+        pelanggaran += 1;
+        console.error(`✗ ${rel}:${src.slice(0, m.index).split("\n").length} — ${pesan}`);
+      }
+      continue;
+    }
     const baris = src.split("\n");
     baris.forEach((isi, i) => {
       if (pola.test(isi)) {

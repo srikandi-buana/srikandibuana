@@ -105,9 +105,9 @@ export function AppShell({
   }, []);
 
   return (
-    <div className="min-h-dvh bg-[#f7f9fc]">
+    <div className="min-h-dvh bg-[var(--sb-canvas)]">
       {/* ── TOPBAR — deep green, matching the reference dashboard ── */}
-      <header className="no-print sticky top-0 z-40 bg-[#14351f] text-white shadow-[0_1px_0_rgba(255,255,255,0.08)]">
+      <header className="no-print sticky top-0 z-40 bg-[var(--sb-primary-950)] text-white shadow-[0_1px_0_rgba(255,255,255,0.08)]">
         <div className="sb-bar flex h-[68px] items-center gap-1 sm:gap-2 lg:gap-3">
           <button
             type="button"
@@ -147,7 +147,7 @@ export function AppShell({
               search button that opens the search dialog (also ⌘K), then the
               bell and the person. The bar itself stays clean. */}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[#7ddc93] px-2 text-[12px] font-bold text-[#0e2a16] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)] transition hover:bg-[#9ae8ac] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3.5">
+            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--sb-primary-300)] px-2 text-[12px] font-bold text-[var(--sb-primary-950)] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)] transition hover:bg-[var(--sb-primary-300)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3.5">
               <Plus size={16} aria-hidden /><span className="hidden sm:inline">Tambah</span>
             </Link>
 
@@ -158,7 +158,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => { setBell((v) => !v); setLauncher(false); setUser(false); }}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#0d2b18]/55 text-white ring-1 ring-inset ring-white/20 hover:bg-[#0d2b18]/80"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--sb-primary-950)]/55 text-white ring-1 ring-inset ring-white/20 hover:bg-[var(--sb-primary-950)]/80"
                 aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ""}`}
                 aria-expanded={bell}
               >
@@ -212,16 +212,16 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => { setUser((v) => !v); setLauncher(false); setBell(false); }}
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#0d2b18]/55 py-1 pl-1 pr-2.5 ring-1 ring-inset ring-white/20 hover:bg-[#0d2b18]/80"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sb-primary-950)]/55 py-1 pl-1 pr-2.5 ring-1 ring-inset ring-white/20 hover:bg-[var(--sb-primary-950)]/80"
                 aria-expanded={user}
                 aria-label="Menu akun"
               >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#e6c56a] text-[11px] font-bold text-[#2a1f00]">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sb-accent-300)] text-[11px] font-bold text-[#2a1f00]">
                   {identity.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
                 </span>
-                <span className="hidden text-left sm:block" data-contrast-bg="#12301c">
+                <span className="hidden text-left sm:block" data-contrast-bg="var(--sb-primary-950)">
                   <span className="block text-[11.5px] font-semibold leading-tight text-white">{identity.name}</span>
-                  <span className="block text-[9.5px] leading-tight text-[#d3e6d7]">{identity.role}</span>
+                  <span className="block text-[9.5px] leading-tight text-[var(--sb-primary-200)]">{identity.role}</span>
                 </span>
                 <ChevronDown size={12} className="hidden text-white/70 sm:block" />
               </button>
@@ -312,16 +312,16 @@ export function AppShell({
                   after the text dimmed it instead of backing it) */}
               <span className="pointer-events-none absolute inset-y-0 left-0 w-[86%] bg-[linear-gradient(90deg,rgba(9,32,19,0.90)_0%,rgba(9,32,19,0.80)_64%,rgba(9,32,19,0)_100%)]" aria-hidden />
               <span className="relative flex h-full w-full items-center gap-2.5 px-2.5 py-3 lg:px-3 lg:py-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[#0d2b18]/85 text-[#e4f6e8] ring-1 ring-inset ring-white/25">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--sb-primary-950)]/85 text-[var(--sb-primary-100)] ring-1 ring-inset ring-white/25">
                   <AppIcon name={app.icon} size={18} />
                 </span>
-                <span className="min-w-0 flex-1" data-contrast-bg="#0c2a16">
+                <span className="min-w-0 flex-1" data-contrast-bg="var(--sb-primary-950)">
                   <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-[#a6dab2]">Aplikasi aktif</span>
                   <span className="mt-0.5 block truncate font-display text-[14px] font-bold leading-tight text-white">{app.short}</span>
                   {/* font-sans: the display face's "&" is the ampersand above */}
-                  <span className="mt-[1px] block font-sans text-[10px] leading-[1.25] text-[#dbeadf]">{app.audience}</span>
+                  <span className="mt-[1px] block font-sans text-[10px] leading-[1.25] text-[var(--sb-primary-100)]">{app.audience}</span>
                 </span>
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#0d2b18]/70 text-white ring-1 ring-inset ring-white/25">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--sb-primary-950)]/70 text-white ring-1 ring-inset ring-white/25">
                   <ChevronDown size={13} className={`transition ${launcher ? "rotate-180" : ""}`} />
                 </span>
               </span>
@@ -367,17 +367,17 @@ export function AppShell({
                               <Link
                                 href={a.href}
                                 className={`flex items-center gap-2.5 rounded-[9px] px-2 py-1.5 transition ${
-                                  active ? "bg-[#eaf6ec] ring-1 ring-inset ring-[#cfe6d3]" : "hover:bg-paper"
+                                  active ? "bg-[var(--sb-success-bg)] ring-1 ring-inset ring-[var(--sb-primary-200)]" : "hover:bg-paper"
                                 }`}
                               >
-                                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-[7px] ${active ? "bg-[#127e2f] text-white" : "bg-surface2 text-ink2"}`}>
+                                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-[7px] ${active ? "bg-[var(--sb-primary)] text-white" : "bg-surface2 text-ink2"}`}>
                                   <AppIcon name={a.icon} size={13} />
                                 </span>
                                 <span className="min-w-0 flex-1">
                                   <span className="block truncate text-[12px] font-semibold text-ink">{a.short}</span>
                                   <span className="block truncate text-[10px] text-muted">{a.audience}</span>
                                 </span>
-                                {active ? <Check size={13} className="shrink-0 text-[#127e2f]" /> : null}
+                                {active ? <Check size={13} className="shrink-0 text-[var(--sb-primary)]" /> : null}
                               </Link>
                             )}
                           </li>
@@ -411,11 +411,11 @@ export function AppShell({
                           href={item.href}
                           className={`group flex items-center gap-2.5 rounded-[10px] px-2 py-[9px] text-[12.5px] transition sm:px-2.5 ${
                             active
-                              ? "bg-[#127e2f] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(18,126,47,0.9)]"
-                              : "font-medium text-ink2 hover:bg-[#f4f7f2] hover:text-[#14351f]"
+                              ? "bg-[var(--sb-primary)] font-semibold text-white shadow-[0_8px_18px_-10px_rgba(18,126,47,0.9)]"
+                              : "font-medium text-ink2 hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary-950)]"
                           }`}
                         >
-                          <Icon size={15} strokeWidth={1.9} className={active ? "text-white" : "text-[#5f7a5c] group-hover:text-[#127e2f]"} aria-hidden />
+                          <Icon size={15} strokeWidth={1.9} className={active ? "text-white" : "text-[#5f7a5c] group-hover:text-[var(--sb-primary)]"} aria-hidden />
                           <span className="min-w-0 flex-1 truncate">{item.label}</span>
                           {(item.badge ?? 0) > 0 ? (
                             <span className={`rounded-full px-1.5 text-[10px] font-bold ${active ? "bg-white/25 text-white" : "bg-[var(--sb-accent-500)] text-[#241500]"}`}>
@@ -447,7 +447,7 @@ export function AppShell({
             <div className="mb-1.5 px-2 text-[9.5px] font-bold uppercase tracking-[0.16em] text-muted2">Pintasan cepat</div>
             <div className="grid grid-cols-2 gap-1.5">
               <Link href="/app/pengurus/persetujuan" className="flex items-center gap-1.5 rounded-[9px] border border-line bg-white px-2 py-1.5 text-[11px] font-semibold text-ink2 transition hover:border-primary-300 hover:text-primary-800">
-                <ClipboardCheck size={13} className="text-[#127e2f]" /> Persetujuan
+                <ClipboardCheck size={13} className="text-[var(--sb-primary)]" /> Persetujuan
                 {(visibleNav.flatMap((g) => g.items).find((i) => i.href === "/app/pengurus/persetujuan")?.badge ?? 0) > 0 ? (
                   <span className="ml-auto rounded-full bg-[var(--sb-accent-500)] px-1.5 text-[9.5px] font-bold text-[#241500]">
                     {visibleNav.flatMap((g) => g.items).find((i) => i.href === "/app/pengurus/persetujuan")?.badge}
@@ -472,23 +472,23 @@ export function AppShell({
           </div>
 
           {/* help card */}
-          <div className="mx-2.5 mb-3 overflow-hidden rounded-[12px] bg-[#eaf6ec] p-3">
+          <div className="mx-2.5 mb-3 overflow-hidden rounded-[12px] bg-[var(--sb-success-bg)] p-3">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="text-[12px] font-bold text-[#14351f]">Butuh Bantuan?</div>
+                <div className="text-[12px] font-bold text-[var(--sb-primary-950)]">Butuh Bantuan?</div>
                 <div className="text-[10.5px] text-[#3f5d42]">Pusat Bantuan &amp; FAQ</div>
-                <Link href="/bantuan" className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[#14351f] shadow-sm ring-1 ring-[#d6e6d8] hover:bg-[#f7fbf7]">
+                <Link href="/bantuan" className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[var(--sb-primary-950)] shadow-sm ring-1 ring-[var(--sb-primary-200)] hover:bg-[var(--sb-canvas)]">
                   <CircleHelp size={11} /> Hubungi Kami
                 </Link>
               </div>
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#127e2f] text-white">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--sb-primary)] text-white">
                 <CircleHelp size={16} />
               </span>
             </div>
           </div>
 
           <div className="border-t border-line px-2.5 py-2.5">
-            <Link href="/app" className="flex items-center justify-between rounded-[10px] px-2.5 py-2 text-[11.5px] font-semibold text-ink2 transition hover:bg-[#f4f7f2] hover:text-[#14351f]">
+            <Link href="/app" className="flex items-center justify-between rounded-[10px] px-2.5 py-2 text-[11.5px] font-semibold text-ink2 transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary-950)]">
               Semua aplikasi <ArrowUpRight size={13} />
             </Link>
           </div>
@@ -504,10 +504,10 @@ export function AppShell({
 
           {/* Workspace footer: always below the pane; revealed only when the
               scroll reaches its end so it never crowds the workspace. */}
-          <div className={`sb-main-col shrink-0 overflow-hidden bg-[#f7f9fc] transition-[max-height,opacity] duration-300 ${footerShown ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown}>
+          <div className={`sb-main-col shrink-0 overflow-hidden bg-[var(--sb-canvas)] transition-[max-height,opacity] duration-300 ${footerShown ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown}>
             <div className="flex flex-col items-center gap-2 rounded-[12px] border border-line bg-white px-4 py-2.5 text-center text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:text-left">
               <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
-                <span className="h-2 w-2 rounded-full bg-[#22a34a] shadow-[0_0_0_3px_rgba(34,163,74,0.16)]" />
+                <span className="h-2 w-2 rounded-full bg-[var(--sb-primary-500)] shadow-[0_0_0_3px_rgba(34,163,74,0.16)]" />
                 <strong className="font-semibold text-ink">Sesi terverifikasi</strong>
                 <span className="text-muted2">|</span>
                 <span>Akun dan hak akses diperiksa melalui server</span>
@@ -515,10 +515,10 @@ export function AppShell({
               <span className="flex flex-col items-center gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <span className="hidden sm:inline">Srikandi Buana © 2026 | Desa Ngadimulyo, Kec. Kedu, Kab. Temanggung</span>
                 <span className="flex items-center gap-0.5 text-muted2">
-                  <Link href="/galeri" aria-label="Dokumentasi kegiatan" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[#f4f7f2] hover:text-[#14351f]"><Youtube size={14} /></Link>
-                  <Link href="/kabar" aria-label="Kabar kelompok" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[#f4f7f2] hover:text-[#14351f]"><Facebook size={14} /></Link>
-                  <Link href="/kegiatan" aria-label="Agenda kegiatan" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[#f4f7f2] hover:text-[#14351f]"><Instagram size={14} /></Link>
-                  <Link href="/kontak" aria-label="Kontak" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[#f4f7f2] hover:text-[#14351f]"><Mail size={14} /></Link>
+                  <Link href="/galeri" aria-label="Dokumentasi kegiatan" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary-950)]"><Youtube size={14} /></Link>
+                  <Link href="/kabar" aria-label="Kabar kelompok" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary-950)]"><Facebook size={14} /></Link>
+                  <Link href="/kegiatan" aria-label="Agenda kegiatan" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary-950)]"><Instagram size={14} /></Link>
+                  <Link href="/kontak" aria-label="Kontak" className="inline-flex h-6 w-6 items-center justify-center rounded-md transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary-950)]"><Mail size={14} /></Link>
                 </span>
               </span>
             </div>

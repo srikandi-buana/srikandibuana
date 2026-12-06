@@ -346,7 +346,7 @@ export default async function AppHome() {
         title="Apa yang perlu Anda kerjakan hari ini?"
         lead={"Konteks aktif: " + identity.scope + ". " + identity.note}
         badge={
-          <span className="rounded-full bg-[#e6c56a]/18 px-2.5 py-1 text-[10px] font-bold text-[#f2dda2] ring-1 ring-inset ring-[#e6c56a]/30">
+          <span className="rounded-full bg-[var(--sb-accent-300)]/18 px-2.5 py-1 text-[10px] font-bold text-[var(--sb-accent-200)] ring-1 ring-inset ring-[var(--sb-accent-300)]/30">
             {identity.role + " · " + identity.scope}
           </span>
         }
@@ -373,9 +373,9 @@ export default async function AppHome() {
                 <div
                   key={app.key}
                   aria-disabled="true"
-                  className="flex cursor-not-allowed items-start gap-3 rounded-sb-sm border border-dashed border-line bg-[#f6f7f8] p-3 opacity-80"
+                  className="flex cursor-not-allowed items-start gap-3 rounded-sb-sm border border-dashed border-line bg-[var(--sb-surface-2)] p-3 opacity-80"
                 >
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[#eceff2] text-muted2">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--sb-border)] text-muted2">
                     <AppIcon name={app.icon} size={16} />
                   </span>
                   <span className="min-w-0 flex-1">

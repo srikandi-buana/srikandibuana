@@ -143,7 +143,7 @@ export default async function BidangIndex() {
       <AppBanner
         {...APP_IDENTITY.bidang}
         badge={
-          <span className="rounded-full bg-[#e6c56a]/18 px-2.5 py-1 text-[10px] font-bold text-[#f2dda2] ring-1 ring-inset ring-[#e6c56a]/30">
+          <span className="rounded-full bg-[var(--sb-accent-300)]/18 px-2.5 py-1 text-[10px] font-bold text-[var(--sb-accent-200)] ring-1 ring-inset ring-[var(--sb-accent-300)]/30">
             {registryUnavailable ? "Status organisasi tidak tersedia" : enabledFields.length + " aplikasi bidang aktif dalam lingkup akun"}
           </span>
         }
@@ -177,7 +177,7 @@ export default async function BidangIndex() {
             return (
               <article
                 key={field.field_key}
-                className="group relative isolate flex flex-col overflow-hidden rounded-[18px] bg-[#0f2c19] shadow-[0_1px_2px_rgba(15,26,43,0.06)] ring-1 ring-black/5"
+                className="group relative isolate flex flex-col overflow-hidden rounded-[18px] bg-[var(--sb-primary-950)] shadow-[0_1px_2px_rgba(15,26,43,0.06)] ring-1 ring-black/5"
               >
                 <img
                   src={hero.img}
@@ -189,7 +189,7 @@ export default async function BidangIndex() {
                   className="absolute inset-0 bg-[linear-gradient(160deg,rgba(8,35,20,0.95)_0%,rgba(10,40,23,0.86)_46%,rgba(12,46,26,0.52)_100%)]"
                   aria-hidden
                 />
-                <div className="relative flex flex-1 flex-col p-5" data-contrast-bg="#0b2b18">
+                <div className="relative flex flex-1 flex-col p-5" data-contrast-bg="var(--sb-primary-950)">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
@@ -209,15 +209,15 @@ export default async function BidangIndex() {
                     </div>
                     <span className={"inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset " + (
                       isEnabled
-                        ? "bg-[#7ddc93]/18 text-[#c9f3d3] ring-[#7ddc93]/30"
-                        : "bg-[#e6c56a]/18 text-[#f2dda2] ring-[#e6c56a]/30"
+                        ? "bg-[var(--sb-primary-300)]/18 text-[var(--sb-primary-200)] ring-[var(--sb-primary-300)]/30"
+                        : "bg-[var(--sb-accent-300)]/18 text-[var(--sb-accent-200)] ring-[var(--sb-accent-300)]/30"
                     )}>
                       {isEnabled ? <CheckCircle2 size={11} /> : <Circle size={11} />}
                       {isEnabled ? "Aktif" : "Tidak aktif"}
                     </span>
                   </div>
 
-                  <p className="mt-3 min-h-[54px] max-w-[46ch] overflow-hidden text-[12.5px] leading-relaxed text-[#d5e8d9] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]">
+                  <p className="mt-3 min-h-[54px] max-w-[46ch] overflow-hidden text-[12.5px] leading-relaxed text-[var(--sb-primary-200)] [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:3]">
                     {field.mandate ?? "Mandat belum dicatat pada data organisasi."}
                   </p>
 
@@ -227,7 +227,7 @@ export default async function BidangIndex() {
                       [String(field.total_programs), field.active_programs ? field.active_programs + " aktif" : "program tercatat"],
                       [String(field.current_team_count), "penugasan aktif"],
                     ].map(([value, label]) => (
-                      <div key={label} className="rounded-[9px] bg-[#08220f]/55 px-2.5 py-1.5 ring-1 ring-inset ring-white/10">
+                      <div key={label} className="rounded-[9px] bg-[var(--sb-primary-950)]/55 px-2.5 py-1.5 ring-1 ring-inset ring-white/10">
                         <dt className="font-display text-[16px] font-extrabold leading-none text-white">{value}</dt>
                         <dd className="mt-0.5 truncate text-[9.5px] font-semibold uppercase tracking-[0.06em] text-[#a9c9b1]">{label}</dd>
                       </div>
@@ -235,7 +235,7 @@ export default async function BidangIndex() {
                   </dl>
 
                   <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-4">
-                    <span className="inline-flex items-center gap-1 text-[10.5px] text-[#c9dccd]">
+                    <span className="inline-flex items-center gap-1 text-[10.5px] text-[var(--sb-primary-200)]">
                       <MapPin size={11} />
                       {field.unit_name ?? "Unit belum tercatat"}
                     </span>
@@ -250,13 +250,13 @@ export default async function BidangIndex() {
                           </Link>
                           <Link
                             href={validFieldRoute(field.route, field.field_key)}
-                            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-[#f2dda2] px-3.5 text-[11.5px] font-bold text-[#2a1f00] shadow-sm transition hover:bg-[#f7e8bb]"
+                            className="sb-btn sb-btn-accent-soft !min-h-[32px] !gap-1.5 !px-3.5 text-[11.5px] shadow-sm"
                           >
                             Buka aplikasi <ArrowRight size={13} />
                           </Link>
                         </>
                       ) : (
-                        <span className="text-[11px] font-semibold text-[#f2dda2]">Aplikasi dinonaktifkan</span>
+                        <span className="text-[11px] font-semibold text-[var(--sb-accent-200)]">Aplikasi dinonaktifkan</span>
                       )}
                     </div>
                   </div>
@@ -282,8 +282,8 @@ export default async function BidangIndex() {
         <ul className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
           {activeApps.map((app) => (
             <li key={app.key} className="bg-white">
-              <Link href={app.href} className="flex min-h-[62px] items-center gap-3 px-4 py-3 transition hover:bg-[#f7fbf7]">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[#eaf6ec] text-[#127e2f] ring-1 ring-inset ring-[#d5e9d8]">
+              <Link href={app.href} className="flex min-h-[62px] items-center gap-3 px-4 py-3 transition hover:bg-[var(--sb-canvas)]">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--sb-success-bg)] text-[var(--sb-primary)] ring-1 ring-inset ring-[var(--sb-primary-200)]">
                   <AppIcon name={app.icon} size={17} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -300,12 +300,12 @@ export default async function BidangIndex() {
         </ul>
       </Card>
 
-      <div className="mt-4 flex flex-wrap items-start gap-3 rounded-[14px] border border-[#f0dcae] bg-[#fffaf0] px-4 py-3">
+      <div className="mt-4 flex flex-wrap items-start gap-3 rounded-[14px] border border-[#f0dcae] bg-[var(--sb-accent-50)] px-4 py-3">
         <Badge tone="warning">Catatan tata kelola</Badge>
-        <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-[#6b5320]">
+        <p className="min-w-0 flex-1 text-[12px] leading-relaxed text-[var(--sb-accent-700)]">
           Halaman ini menampilkan konfigurasi aplikasi bidang, catatan program, dan penugasan tim yang tersimpan. Mandat atau status kelembagaan tetap mengikuti dokumen dan keputusan organisasi yang sah.
         </p>
-        <Link href="/dokumen" className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#6b5320] underline-offset-2 hover:underline">
+        <Link href="/dokumen" className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[var(--sb-accent-700)] underline-offset-2 hover:underline">
           Dasar keputusan <ExternalLink size={12} />
         </Link>
       </div>

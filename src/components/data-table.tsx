@@ -192,7 +192,7 @@ export function DataTable<T>({
             onChange={(e) => { setQ(e.target.value); setPage(0); }}
             placeholder={`Cari ${noun}…`}
             aria-label={`Cari ${noun}`}
-            className="w-full rounded-full border border-line bg-[#fbfdfb] py-[7px] pl-8 pr-3 text-[12px] text-ink placeholder:text-muted2 focus:border-primary-400 focus:bg-white focus:outline-none"
+            className="w-full rounded-full border border-line bg-[var(--sb-canvas)] py-[7px] pl-8 pr-3 text-[12px] text-ink placeholder:text-muted2 focus:border-primary-400 focus:bg-white focus:outline-none"
           />
         </div>
         <span className="hidden text-[11px] text-muted2 sm:inline">
@@ -223,7 +223,7 @@ export function DataTable<T>({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] border-collapse text-left text-[12.5px]">
             <thead>
-              <tr className="border-b border-line bg-[#f7faf7] text-[10.5px] uppercase tracking-[0.06em] text-muted">
+              <tr className="border-b border-line bg-[var(--sb-canvas)] text-[10.5px] uppercase tracking-[0.06em] text-muted">
                 {columns.map((c) => (
                   <th key={c.key} scope="col" className={`px-3 py-2 font-bold ${c.numeric ? "text-right" : ""}`} style={c.width ? { width: c.width } : undefined}>
                     <button
@@ -241,7 +241,7 @@ export function DataTable<T>({
             </thead>
             <tbody className="divide-y divide-line">
               {current.map((row) => (
-                <tr key={getId(row)} className="transition hover:bg-[#fbfdfb]">
+                <tr key={getId(row)} className="transition hover:bg-[var(--sb-canvas)]">
                   {columns.map((c) => {
                     const raw = (row as Record<string, unknown>)[c.key];
                     return (
@@ -351,7 +351,7 @@ export function DataTable<T>({
                         checked={Boolean(value)}
                         disabled={locked}
                         onChange={(e) => setDraft({ ...draft, [f.key]: e.target.checked } as T)}
-                        className="h-4 w-4 accent-[#127e2f]"
+                        className="h-4 w-4 accent-[var(--sb-primary)]"
                       />
                       {f.hint ?? "Aktif"}
                     </label>
@@ -379,7 +379,7 @@ export function DataTable<T>({
               );
             })}
             {err ? (
-              <p role="alert" className="sm:col-span-2 rounded-sb-sm border border-[#ecc9c3] bg-[var(--sb-danger-bg)] px-3 py-2 text-[12px] text-[var(--sb-danger)]">
+              <p role="alert" className="sm:col-span-2 rounded-sb-sm border border-[var(--sb-danger-border)] bg-[var(--sb-danger-bg)] px-3 py-2 text-[12px] text-[var(--sb-danger)]">
                 {err}
               </p>
             ) : null}
@@ -473,7 +473,7 @@ function IconBtn({ label, onClick, children, danger }: { label: string; onClick:
       aria-label={label}
       title={label}
       className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition ${
-        danger ? "text-[#a33a36] hover:bg-[#fdeaea]" : "text-ink2 hover:bg-[#f1f6f1] hover:text-primary-800"
+        danger ? "text-[#a33a36] hover:bg-[var(--sb-danger-bg)]" : "text-ink2 hover:bg-[var(--sb-primary-50)] hover:text-primary-800"
       }`}
     >
       {children}

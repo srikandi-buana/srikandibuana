@@ -34,7 +34,7 @@ export default async function MasukPage({
   const initialMode = mode === "daftar" && allowDaftar ? "daftar" : "masuk";
 
   return (
-    <div className="relative min-h-dvh bg-[#0b2417] [@media(min-height:520px)]:h-dvh [@media(min-height:520px)]:overflow-hidden">
+    <div className="relative min-h-dvh bg-[var(--sb-primary-950)] [@media(min-height:520px)]:h-dvh [@media(min-height:520px)]:overflow-hidden">
       {/* ── Background: a real photograph from this organisation's own
              documentation, not an abstract gradient. A deep green scrim keeps
              the form legible at every size. ── */}
@@ -84,20 +84,20 @@ export default async function MasukPage({
         {/* two columns from lg up: the promise on the left, the form on the right */}
         <div className="flex min-h-0 flex-1 items-center justify-center gap-8 py-4 lg:grid lg:grid-cols-[1.05fr_minmax(400px,468px)] lg:gap-14">
           <div className="hidden lg:block">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#dff0e2] ring-1 ring-inset ring-white/20">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#7ddc93]" />
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-[var(--sb-primary-100)] ring-1 ring-inset ring-white/20">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--sb-primary-300)]" />
               {content.leftEyebrow}
             </span>
             <h1 className="mt-5 whitespace-pre-line font-display text-[40px] leading-[1.06] font-extrabold tracking-[-0.03em] text-white xl:text-[46px] min-[2560px]:text-[58px] min-[3840px]:text-[66px]">
               {content.leftTitle}
             </h1>
-            <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[#cfe3d3]">
+            <p className="mt-4 max-w-md text-[14px] leading-relaxed text-[var(--sb-primary-200)]">
               {content.leftDescription}
             </p>
             <ul className="mt-7 space-y-3">
               {content.highlights.map((item) => (
                 <li key={item.id} className="flex items-start gap-3">
-                  <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[#7ddc93]/20 text-[#9ae8ac] ring-1 ring-inset ring-[#7ddc93]/30">
+                  <span className="mt-1 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-[var(--sb-primary-300)]/20 text-[var(--sb-primary-300)] ring-1 ring-inset ring-[var(--sb-primary-300)]/30">
                     <svg width="10" height="10" viewBox="0 0 12 12" fill="none" aria-hidden><path d="M2.5 6.2 4.9 8.6 9.5 3.6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   </span>
                   <span className="min-w-0">

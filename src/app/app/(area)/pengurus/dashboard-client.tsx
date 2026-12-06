@@ -86,7 +86,7 @@ export function PengurusDashboardClient() {
       {
         key: "kegiatan",
         label: "Kegiatan",
-        color: "#127e2f",
+        color: "var(--sb-primary)",
         points: days.map((iso) => ACTIVITIES.filter((a) => a.date === iso).length),
       },
       {
@@ -188,7 +188,7 @@ export function PengurusDashboardClient() {
           time: "08.00",
           title: nextMeeting.title,
           place: `${formatDateID(nextMeeting.date, "short")} · ${nextMeeting.type}`,
-          color: "#127e2f",
+          color: "var(--sb-primary)",
           href: "/app/sekretariat/rapat",
         }]
       : []),
@@ -213,12 +213,12 @@ export function PengurusDashboardClient() {
       meta: `${e.detail} · ${e.actor}`,
       pill: APP_LABEL[e.app] ?? e.app,
       pillClass: isMoney
-        ? "bg-[#fdf6e8] text-[#7a5210] ring-[#ecd9a6]"
+        ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-700)] ring-[var(--sb-accent-200)]"
         : e.app === "sekretariat"
-          ? "bg-[#eef5fd] text-[#0f3f6d] ring-[#bfd6ee]"
-          : "bg-[#eef8ef] text-[#14532a] ring-[#bfe2c4]",
+          ? "bg-[var(--sb-surface-2)] text-[#0f3f6d] ring-[var(--sb-border-strong)]"
+          : "bg-[var(--sb-primary-50)] text-[var(--sb-primary-800)] ring-[var(--sb-primary-200)]",
       icon: isMoney ? <Wallet size={13} /> : e.app === "sekretariat" ? <FileText size={13} /> : <Check size={13} />,
-      iconClass: isMoney ? "bg-[#fdf6e8] text-[#b07c0a]" : e.app === "sekretariat" ? "bg-[#eef5fd] text-[#1f6fd0]" : "bg-[#eaf6ec] text-[#127e2f]",
+      iconClass: isMoney ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-600)]" : e.app === "sekretariat" ? "bg-[var(--sb-surface-2)] text-[#1f6fd0]" : "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
     };
   });
 
@@ -247,7 +247,7 @@ export function PengurusDashboardClient() {
       <AppBanner
         {...APP_IDENTITY.pengurus}
         badge={
-          <span className="rounded-full bg-[#e6c56a]/18 px-2.5 py-1 text-[10px] font-bold text-[#f2dda2] ring-1 ring-inset ring-[#e6c56a]/30">
+          <span className="rounded-full bg-[var(--sb-accent-300)]/18 px-2.5 py-1 text-[10px] font-bold text-[var(--sb-accent-200)] ring-1 ring-inset ring-[var(--sb-accent-300)]/30">
             Data contoh berlabel
           </span>
         }
@@ -352,7 +352,7 @@ export function PengurusDashboardClient() {
                         <span className="truncate text-[12px] font-semibold text-ink">{f.shortName}</span>
                         <ArrowRight size={12} className="text-muted2 transition group-hover:translate-x-0.5 group-hover:text-primary-700" />
                       </span>
-                      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[#eef1ee]">
+                      <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-[var(--sb-success-bg)]">
                         <span className="block h-full rounded-full" style={{ width: `${progress}%`, background: f.accent }} />
                       </span>
                       <span className="mt-1 block text-[10px] text-muted2">{progress}% · serapan {budget ? Math.round((spent / budget) * 100) : 0}%</span>
@@ -372,8 +372,8 @@ export function PengurusDashboardClient() {
             centerLabel="Berjalan / selesai"
             headline={runPrograms + donePrograms}
             segments={[
-              { label: "Berjalan", value: runPrograms, color: "#2fa84f" },
-              { label: "Selesai", value: donePrograms, color: "#127e2f" },
+              { label: "Berjalan", value: runPrograms, color: "var(--sb-primary-500)" },
+              { label: "Selesai", value: donePrograms, color: "var(--sb-primary)" },
               { label: "Direncanakan", value: planPrograms, color: "#1f6fd0" },
               { label: "Tertunda", value: Math.max(programTotal - runPrograms - donePrograms - planPrograms, 0), color: "#e8a012" },
             ]}
@@ -427,7 +427,7 @@ export function PengurusDashboardClient() {
         </Card>
         <div className="rounded-[16px] border border-line bg-white p-4 shadow-[0_1px_2px_rgba(15,26,43,0.04)]">
           <div className="flex items-center gap-2">
-            <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[#eaf6ec] text-[#127e2f]"><ShieldCheck size={16} /></span>
+            <span className="grid h-8 w-8 place-items-center rounded-[9px] bg-[var(--sb-success-bg)] text-[var(--sb-primary)]"><ShieldCheck size={16} /></span>
             <h3 className="font-display text-[13.5px] font-bold text-ink">Pemisahan tugas</h3>
           </div>
           <p className="mt-2 text-[11.5px] leading-relaxed text-ink2">
@@ -470,7 +470,7 @@ export function PengurusDashboardClient() {
               <dt className="text-muted">Tahap</dt><dd className="text-right font-medium text-ink">{target.currentStep}</dd>
             </dl>
             {decision === "disetujui" && target.amount && target.kind === "anggaran" ? (
-              <div className="rounded-sb-sm border border-[#cfe3cd] bg-[var(--sb-success-bg)] px-3 py-2 text-[11.5px] text-[var(--sb-success)]">
+              <div className="rounded-sb-sm border border-[var(--sb-primary-200)] bg-[var(--sb-success-bg)] px-3 py-2 text-[11.5px] text-[var(--sb-success)]">
                 <strong>Efek berantai:</strong> persetujuan ini memposting jurnal {formatIDR(target.amount)} ke Keuangan
                 (debit Beban Pelatihan, kredit Kas). Surplus dan neraca saldo di halaman ini langsung berubah.
               </div>

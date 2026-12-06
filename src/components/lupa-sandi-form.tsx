@@ -23,7 +23,7 @@ export function LupaSandiForm({ onKembali }: { onKembali: () => void }) {
           className={
             state.ok
               ? "mb-3 rounded-sb-sm border border-primary-200 bg-primary-50 px-3 py-2 text-[12.5px] leading-relaxed text-primary-800"
-              : "mb-3 rounded-sb-sm border border-[#ecc9c3] bg-[var(--sb-danger-bg)] px-3 py-2 text-[12.5px] text-[var(--sb-danger)]"
+              : "mb-3 rounded-sb-sm border border-[var(--sb-danger-border)] bg-[var(--sb-danger-bg)] px-3 py-2 text-[12.5px] text-[var(--sb-danger)]"
           }
         >
           {state.message}
