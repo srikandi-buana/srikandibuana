@@ -27,11 +27,13 @@ maupun internasional. Karena itu pendaftaran dirancang **berjenjang**.
    `/verifikasi-email/[token]`, pendaftar **tercatat di komunitas**
    (`v9.community_interests`, `email_verified_at`). Penanda jujur: pencatatan
    komunitas **bukan keanggotaan resmi**.
-4. **Langkah lanjutan (opsional, pilihan pengguna)** — setelah masuk komunitas:
-   **Ajukan Keanggotaan Resmi** (JoinForm, formal) atau **Daftar Mitra &
-   Pemangku Kepentingan** (kelembagaan). Pintu per langkah:
-   `/pendaftaran?langkah=daftar|keanggotaan|mitra`. Redirect lama
-   `/pendaftaran/{keanggotaan,komunitas,mitra}` → langkah yang sesuai.
+4. **Langkah lanjutan (opsional, tidak memaksa)** — setelah masuk komunitas
+   **tidak ada tombol yang didorong**; opsi **Ajukan Keanggotaan Resmi**
+   (JoinForm, formal) dan **Daftar Mitra & Pemangku Kepentingan**
+   (kelembagaan) tersedia kapan saja lewat kartu **"Langkah lanjutan"** di
+   **Akun & profil** (`/app/profil`, tampil saat keanggotaan belum tercatat).
+   Pintu per langkah tetap: `/pendaftaran?langkah=daftar|keanggotaan|mitra`.
+   Redirect lama `/pendaftaran/{keanggotaan,komunitas,mitra}` → langkah yang sesuai.
 
 Gagal SMTP **tidak menghapus** pencatatan — pesan disesuaikan jujur dan petugas
 dapat memverifikasi manual; papan sekretariat menampilkan status verifikasi email

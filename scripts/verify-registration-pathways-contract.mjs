@@ -49,8 +49,16 @@ assert.match(verifyPage, /email_token_hash = NULL/, "token wajib dikonsumsi seka
 assert.match(verifyPage, /community_interests/, "verifikasi komunitas wajib ditangani");
 assert.match(verifyPage, /otomatis tercatat di komunitas/, "panel komunitas wajib menjelaskan hasil otomatis");
 assert.match(verifyPage, /tidak menjadikan Anda anggota aktif/, "panel keanggotaan wajib jujur");
-assert.match(verifyPage, /\/pendaftaran\?langkah=keanggotaan/, "langkah lanjutan Keanggotaan wajib tersedia");
-assert.match(verifyPage, /\/pendaftaran\?langkah=mitra/, "langkah lanjutan Mitra wajib tersedia");
+assert.match(verifyPage, /\/app\/profil/, "langkah lanjutan wajib diarahkan ke Akun & profil (tidak memaksa)");
+assert.match(verifyPage, /Akun &amp; profil/, "penunjuk Akun & profil wajib ada");
+
+// 4b. Upgrade langkah lanjutan di Akun & profil (tidak didorong saat daftar).
+const profilClient = read("src/app/app/(area)/anggota/profil/profil-client.tsx");
+assert.match(profilClient, /Langkah lanjutan/, "kartu langkah lanjutan wajib ada di profil");
+assert.match(profilClient, /\/pendaftaran\?langkah=keanggotaan/, "opsi Keanggotaan Resmi wajib tersedia di profil");
+assert.match(profilClient, /\/pendaftaran\?langkah=mitra/, "opsi Mitra wajib tersedia di profil");
+assert.match(profilClient, /tidak wajib/, "penawaran wajib tidak memaksa");
+assert.match(profilClient, /Pencatatan komunitas bukan keanggotaan resmi/, "kejujuran status wajib ada di kartu upgrade");
 
 // 5. Popup: SATU modal langkah lanjutan; pintu daftar gabungan di /gabung.
 const popup = read("src/components/registration-popup.tsx");
@@ -79,8 +87,8 @@ assert.match(gabungForm, /setuju_syarat/, "checkbox S&K wajib ada");
 assert.match(gabungForm, /name="password"/, "field kata sandi akun wajib ada");
 assert.match(gabungForm, /name="email"/, "field email wajib ada");
 assert.match(gabungForm, /Syarat &amp; Ketentuan/, "tautan S&K wajib ada di persetujuan");
-assert.match(gabungForm, /langkah=keanggotaan/, "langkah lanjutan Keanggotaan wajib ditawarkan");
-assert.match(gabungForm, /langkah=mitra/, "langkah lanjutan Mitra wajib ditawarkan");
+assert.match(gabungForm, /\/app\/profil/, "setelah daftar wajib mengarahkan ke Akun & profil (tidak memaksa)");
+assert.match(gabungForm, /Akun &amp; profil/, "penunjuk Akun & profil wajib ada di hasil daftar");
 const wrapper = read("src/app/actions/gabung-registration.ts");
 assert.match(wrapper, /submitCommunityInterest/, "aksi gabungan wajib memanggil pencatatan komunitas");
 assert.match(wrapper, /submitRegistration/, "aksi gabungan wajib memanggil pembuatan akun");

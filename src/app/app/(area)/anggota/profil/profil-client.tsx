@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Lock, ShieldCheck, UserRound } from "lucide-react";
+import { Save, Lock, ShieldCheck, Sparkles, UserRound } from "lucide-react";
 import { MEMBER_INTEREST_OPTIONS } from "@/config/member-profile";
 import { Badge, Card, CardHeader, Avatar, Notice } from "@/components/ui";
 import { Btn, Field, TextInput } from "@/components/act";
@@ -327,9 +327,53 @@ export function ProfilClient({
           </Card>
 
           {!profile.membershipStatus ? (
-            <Notice tone="warning" title="Keanggotaan belum tercatat">
-              Profil akun sudah terhubung, tetapi data keanggotaan formal belum ditemukan. Hubungi Sekretariat untuk pencocokan buku induk.
-            </Notice>
+            <div id="langkah-lanjutan" className="scroll-mt-24">
+              <Card>
+                <CardHeader
+                  title="Langkah lanjutan"
+                  subtitle="Tersedia kapan saja — tidak wajib, tidak ada tenggat"
+                  action={<Sparkles size={14} className="text-muted2" />}
+                />
+                <div className="space-y-3 p-4">
+                  <p className="text-[12px] leading-relaxed text-muted">
+                    Anda tercatat dalam komunitas. Bila kelak siap melangkah lebih jauh, dua opsi
+                    berikut tersedia kapan pun — tidak memilih pun tidak mengurangi status Anda
+                    saat ini.
+                  </p>
+                  <div className="rounded-sb-sm border border-line bg-paper p-3.5">
+                    <p className="text-[13px] font-semibold text-ink">Ajukan Keanggotaan Resmi</p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                      Proses resmi organisasi: verifikasi, persetujuan, dan pengesahan.
+                    </p>
+                    <Link
+                      href="/pendaftaran?langkah=keanggotaan"
+                      className="sb-btn sb-btn-outline mt-2.5 min-h-9 text-[12px]"
+                    >
+                      Ajukan kapan saja
+                    </Link>
+                  </div>
+                  <div className="rounded-sb-sm border border-line bg-paper p-3.5">
+                    <p className="text-[13px] font-semibold text-ink">
+                      Daftar Mitra &amp; Pemangku Kepentingan
+                    </p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                      Keterlibatan kelembagaan — bentuk keterlibatan, wilayah kerja, kewenangan,
+                      dan komitmen dicatat terpisah.
+                    </p>
+                    <Link
+                      href="/pendaftaran?langkah=mitra"
+                      className="sb-btn sb-btn-outline mt-2.5 min-h-9 text-[12px]"
+                    >
+                      Daftar kapan saja
+                    </Link>
+                  </div>
+                  <p className="text-[10.5px] leading-relaxed text-muted2">
+                    Pencatatan komunitas bukan keanggotaan resmi. Status keanggotaan resmi dikelola
+                    dan diputuskan oleh organisasi melalui Sekretariat.
+                  </p>
+                </div>
+              </Card>
+            </div>
           ) : null}
 
           <div className="rounded-sb-sm border border-[var(--sb-info)]/25 bg-[var(--sb-info-bg)] px-3.5 py-3 text-[12px] text-[var(--sb-info)]">
