@@ -136,7 +136,7 @@ export async function submitCommunityInterest(
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT organization.id, NULL, 'community_interest.submitted', 'community_interest',
           'community-interest:' || submitted.id::text,
-          jsonb_build_object('reference_no', submitted.reference_no, 'participation_area', ${minat},
+          jsonb_build_object('reference_no', submitted.reference_no, 'participation_area', ${minat}::text,
             'note', 'jalur komunitas & partisipasi — bukan keanggotaan resmi')
         FROM submitted
         INNER JOIN organization ON true
@@ -194,7 +194,7 @@ export async function submitCommunityInterest(
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT id, NULL, 'community_interest.persistence_error', 'community_interest',
           ${"trace:" + Date.now().toString(36)},
-          jsonb_build_object('trace', ${jejak})
+          jsonb_build_object('trace', ${jejak}::text)
         FROM v9.organizations WHERE slug = 'srikandi-buana' LIMIT 1
       `;
     } catch {
@@ -305,8 +305,8 @@ export async function submitStakeholderInterest(
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT organization.id, NULL, 'stakeholder_interest.submitted', 'stakeholder_interest',
           'stakeholder-interest:' || submitted.id::text,
-          jsonb_build_object('reference_no', submitted.reference_no, 'institution_type', ${jenis},
-            'working_area', ${wilayah}, 'note', 'jalur mitra & pemangku kepentingan — dicatat terpisah')
+          jsonb_build_object('reference_no', submitted.reference_no, 'institution_type', ${jenis}::text,
+            'working_area', ${wilayah}::text, 'note', 'jalur mitra & pemangku kepentingan — dicatat terpisah')
         FROM submitted
         INNER JOIN organization ON true
         RETURNING 1
