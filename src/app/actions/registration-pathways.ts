@@ -2,7 +2,7 @@
 
 import { createHash, randomBytes } from "node:crypto";
 import { getV9Sql } from "@/lib/db";
-import { sendCommunityRegistrationEmail } from "@/lib/community-registration-email";
+import { sendCommunityRegistrationEmail, sendRegistrationDiagnosticEmail } from "@/lib/community-registration-email";
 
 /**
  * Pendaftaran berjenjang — langkah 1 (daftar komunitas + S&K + verifikasi email
@@ -175,15 +175,21 @@ export async function submitCommunityInterest(
     };
   } catch (error) {
     console.error("[community-interest] Persistence failed:", error);
-    // Penjejak diagnosis (bukan untuk UI): simpan ringkas galat ke audit agar
-    // petugas dapat menelusuri akar gangguan tanpa memaparkannya ke publik.
+    // Penjejak diagnosis (bukan untuk UI): simpan ringkas galat ke audit DAN
+    // kirim ke akun organisasi lewat SMTP (jalur terpisah dari database) agar
+    // tetap terlacak bila galatnya justru melumpuhkan koneksi database.
+    const err = error as { message?: string; code?: string; detail?: string };
+    const jejak = [err?.code, err?.message, err?.detail]
+      .filter(Boolean)
+      .join(" | ")
+      .slice(0, 500);
+    const kode =
+      (err?.code || err?.message || "unknown")
+        .replace(/[^a-zA-Z0-9]/g, "")
+        .slice(0, 8)
+        .toUpperCase() || "UNKNOWN";
     try {
       const sql = getV9Sql();
-      const err = error as { message?: string; code?: string; detail?: string };
-      const jejak = [err?.code, err?.message, err?.detail]
-        .filter(Boolean)
-        .join(" | ")
-        .slice(0, 500);
       await sql`
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT id, NULL, 'community_interest.persistence_error', 'community_interest',
@@ -192,9 +198,14 @@ export async function submitCommunityInterest(
         FROM v9.organizations WHERE slug = 'srikandi-buana' LIMIT 1
       `;
     } catch {
-      // jejak gagal pun diabaikan — jangan menutupi pesan asli
+      // jejak DB gagal pun diabaikan — jangan menutupi pesan asli
     }
-    return { ok: false, message: "Pendaftaran belum dapat disimpan saat ini. Silakan coba lagi; bila gangguan berlanjut, hubungi Sekretariat." };
+    try {
+      await sendRegistrationDiagnosticEmail(jejak || "tanpa detail");
+    } catch {
+      // diagnostik email gagal pun diabaikan
+    }
+    return { ok: false, message: `Pendaftaran belum dapat disimpan saat ini (kode ${kode}). Silakan coba lagi; bila gangguan berlanjut, hubungi Sekretariat.` };
   }
 }
 
