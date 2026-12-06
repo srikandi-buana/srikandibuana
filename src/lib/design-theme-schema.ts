@@ -67,6 +67,7 @@ export const DESIGN_THEME_PRESETS: readonly DesignThemeSettings[] = [
       ink: "#0f1a2b",
       muted: "#5c6a7d",
     },
+    data: { blue: "#1f6fd0", gold: "#e8a012", violet: "#6b45c9", lilac: "#7b5cd6" },
   },
   {
     schemaVersion: 1,
@@ -83,6 +84,7 @@ export const DESIGN_THEME_PRESETS: readonly DesignThemeSettings[] = [
       ink: "#222b24",
       muted: "#555c56",
     },
+    data: { blue: "#2d6cb0", gold: "#c08a12", violet: "#6f4bb8", lilac: "#8a63d4" },
   },
   {
     schemaVersion: 1,
@@ -99,6 +101,7 @@ export const DESIGN_THEME_PRESETS: readonly DesignThemeSettings[] = [
       ink: "#10231c",
       muted: "#52645c",
     },
+    data: { blue: "#1f6fd0", gold: "#c98a00", violet: "#6b45c9", lilac: "#7b5cd6" },
   },
   {
     schemaVersion: 1,
@@ -115,6 +118,7 @@ export const DESIGN_THEME_PRESETS: readonly DesignThemeSettings[] = [
       ink: "#101828",
       muted: "#475467",
     },
+    data: { blue: "#1565c0", gold: "#c2820f", violet: "#6247aa", lilac: "#7e57c2" },
   },
   {
     schemaVersion: 1,
@@ -131,6 +135,7 @@ export const DESIGN_THEME_PRESETS: readonly DesignThemeSettings[] = [
       ink: "#29271f",
       muted: "#625d52",
     },
+    data: { blue: "#2a7d8f", gold: "#b8860b", violet: "#7a5195", lilac: "#9c6fb0" },
   },
   {
     schemaVersion: 1,
@@ -147,6 +152,7 @@ export const DESIGN_THEME_PRESETS: readonly DesignThemeSettings[] = [
       ink: "#1c2b1e",
       muted: "#57605a",
     },
+    data: { blue: "#1f6fd0", gold: "#d99b10", violet: "#6b45c9", lilac: "#7b5cd6" },
   },
 ] as const;
 
