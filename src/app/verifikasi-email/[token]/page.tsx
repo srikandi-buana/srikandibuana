@@ -130,14 +130,15 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
             tetap melalui verifikasi dan pengesahan yang berlaku.
           </p>
           <section className="mt-5 rounded-xl border border-line bg-paper p-4">
-            <h2 className="font-semibold text-ink">Langkah berikutnya (opsional — pilih sesuai peran Anda)</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Link href="/pendaftaran?langkah=keanggotaan" className="sb-btn sb-btn-primary min-h-11">Ajukan Keanggotaan Resmi</Link>
-              <Link href="/pendaftaran?langkah=mitra" className="sb-btn sb-btn-outline min-h-11">Daftar Mitra &amp; Pemangku Kepentingan</Link>
-              <Link href="/" className="sb-btn sb-btn-ghost min-h-11">Nanti saja</Link>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-muted">
-              Tidak harus sekarang — pintu ini selalu tersedia untuk Anda yang sudah masuk komunitas.
+            <h2 className="font-semibold text-ink">Langkah berikutnya (opsional)</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
+              Kapan pun Anda siap, langkah lanjutan — Ajukan Keanggotaan Resmi atau Daftar Mitra
+              &amp; Pemangku Kepentingan — tersedia di{" "}
+              <Link href="/app/profil" className="font-semibold text-primary-700 underline">
+                Akun &amp; profil
+              </Link>
+              . Tidak harus sekarang, tidak ada tenggat, dan tidak memilih pun tidak mengurangi
+              status Anda saat ini.
             </p>
           </section>
           <p className="mt-4 text-sm leading-relaxed text-muted">

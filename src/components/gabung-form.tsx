@@ -30,14 +30,13 @@ export function GabungForm() {
               Nomor pencatatan komunitas: <span className="font-mono font-semibold">{state.ref}</span>
             </p>
           ) : null}
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <Link href="/pendaftaran?langkah=keanggotaan" className="sb-btn sb-btn-primary min-h-10">
-              Ajukan Keanggotaan Resmi
-            </Link>
-            <Link href="/pendaftaran?langkah=mitra" className="sb-btn sb-btn-outline min-h-10">
-              Daftar Mitra &amp; Pemangku Kepentingan
-            </Link>
-          </div>
+          <p className="mt-2 pl-6 text-[11px] leading-relaxed text-primary-700">
+            Kapan saja siap, langkah lanjutan (Keanggotaan Resmi / Mitra) tersedia di{" "}
+            <Link href="/app/profil" className="font-semibold underline underline-offset-2">
+              Akun &amp; profil
+            </Link>{" "}
+            — tidak wajib, tidak ada tenggat.
+          </p>
         </div>
       ) : null}
 
