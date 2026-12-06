@@ -315,8 +315,15 @@ export interface KomunitasAgenda {
   mendatang: boolean;
 }
 
+export interface WadahStatistik {
+  totalAnggota: number;
+  totalModerator: number;
+  totalPengumuman: number;
+  totalAgenda: number;
+}
+
 export interface KomunitasWadahData {
-  statistik: ForumStatistik;
+  statistik: WadahStatistik;
   pengumuman: KomunitasPengumuman[];
   agenda: KomunitasAgenda[];
   peranSaya: string | null;
@@ -351,20 +358,20 @@ export async function getKomunitasWadahData(): Promise<KomunitasWadahData> {
     LIMIT 6
   `);
 
-  const statistikRows = rowsFromResult<{ topik: number; balasan: number; anggota: number; kategori: number }>(await sql`
+  const statistikRows = rowsFromResult<{ anggota: number; moderator: number; pengumuman: number; agenda: number }>(await sql`
     SELECT
-      (SELECT count(*) FROM komunitas.topik WHERE status = 'aktif') AS topik,
-      (SELECT count(*) FROM komunitas.balasan WHERE status = 'aktif') AS balasan,
       (SELECT count(*) FROM komunitas.anggota_komunitas) AS anggota,
-      (SELECT count(*) FROM komunitas.kategori) AS kategori
+      (SELECT count(*) FROM komunitas.anggota_komunitas WHERE peran = 'moderator') AS moderator,
+      (SELECT count(*) FROM komunitas.pengumuman WHERE aktif) AS pengumuman,
+      (SELECT count(*) FROM komunitas.agenda WHERE aktif) AS agenda
   `);
 
   return {
     statistik: {
-      totalTopik: Number(statistikRows[0]?.topik ?? 0),
-      totalBalasan: Number(statistikRows[0]?.balasan ?? 0),
       totalAnggota: Number(statistikRows[0]?.anggota ?? 0),
-      totalKategori: Number(statistikRows[0]?.kategori ?? 0),
+      totalModerator: Number(statistikRows[0]?.moderator ?? 0),
+      totalPengumuman: Number(statistikRows[0]?.pengumuman ?? 0),
+      totalAgenda: Number(statistikRows[0]?.agenda ?? 0),
     },
     pengumuman: pengumumanRows.map((p) => ({ id: p.id, judul: p.judul, isi: p.isi, waktu: p.waktu })),
     agenda: agendaRows.map((a) => ({

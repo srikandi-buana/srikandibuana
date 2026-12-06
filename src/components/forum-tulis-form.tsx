@@ -27,7 +27,7 @@ export function ForumTulisForm({
           id="kategori"
           name="kategori"
           required
-          className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13.5px] text-ink focus:border-primary-600 focus:outline-none"
+          className="sb-input"
         >
           {kategori.map((k) => (
             <option key={k.slug} value={k.slug}>{k.nama}</option>
@@ -44,7 +44,7 @@ export function ForumTulisForm({
           minLength={8}
           maxLength={160}
           placeholder="Contoh: Cara membuat pupuk organik cair dari limbah dapur?"
-          className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13.5px] text-ink placeholder:text-muted focus:border-primary-600 focus:outline-none"
+          className="sb-input"
         />
       </div>
       <div>
@@ -57,13 +57,13 @@ export function ForumTulisForm({
           maxLength={8000}
           rows={7}
           placeholder="Ceritakan pertanyaan atau pengalaman Anda…"
-          className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-ink placeholder:text-muted focus:border-primary-600 focus:outline-none"
+          className="sb-input"
         />
       </div>
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-full bg-[var(--sb-primary-700)] px-6 py-3 text-[13.5px] font-bold text-white hover:bg-[var(--sb-primary-800)] disabled:opacity-60"
+        className="sb-btn sb-btn-primary"
       >
         {pending ? "Mengirim…" : "Kirim Diskusi"}
       </button>

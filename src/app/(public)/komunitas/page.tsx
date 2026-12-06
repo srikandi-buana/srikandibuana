@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
-  MessagesSquare, Megaphone, CalendarDays, Users, ArrowRight, Settings, HeartHandshake,
+  MessagesSquare, Megaphone, CalendarDays, Users, Settings, Shield,
 } from "lucide-react";
-import { Card, StatCard, SectionTitle, EmptyState } from "@/components/ui";
+import { Card, StatCard, SectionTitle, EmptyState, PageHeader, Notice } from "@/components/ui";
 import { getKomunitasWadahData } from "@/lib/community-forum";
 
 export const dynamic = "force-dynamic";
@@ -11,68 +11,48 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Komunitas",
   description:
-    "Rumah Komunitas Srikandi Buana — wadah keanggotaan, agenda kegiatan, dan pengumuman resmi. Percakapan sehari-hari ada di Forum.",
+    "Komunitas Srikandi Buana — keanggotaan, pengumuman resmi, dan agenda kegiatan. Percakapan sehari-hari ada di Forum.",
 };
 
 /**
- * Zona WADAH Komunitas (docs/ARSITEKTUR-KOMUNITAS.md §7):
+ * Halaman Komunitas (docs/ARSITEKTUR-KOMUNITAS.md §7):
  * SIAPA kita — keanggotaan (Kontributor/KMT-), pengumuman resmi, agenda
- * kegiatan, statistik komunitas. Percakapan (APA yang dibicarakan) ada di
- * zona Forum (/forum) — satu rumah, dua zona, tanpa fungsi yang tumpang tindih.
- *
- * Halaman ini menggantikan forum lama (member_community_*) yang kini menyatu
- * ke /forum — keduanya tidak lagi "fungsi yang sama".
+ * kegiatan. Percakapan (APA yang dibicarakan) ada di Forum (/forum) — satu
+ * rumah, dua zona, tanpa fungsi yang tumpang tindih.
  */
 export default async function KomunitasWadahPage() {
   const data = await getKomunitasWadahData();
   const bisaKelola = data.peranSaya === "pengelola" || data.peranSaya === "moderator";
 
   return (
-    <div className="sb-shell py-10">
-      {/* Kepala zona wadah */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-[620px]">
-          <p className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.12em] text-primary-700">
-            <HeartHandshake className="h-4 w-4" aria-hidden /> Rumah Komunitas
-          </p>
-          <h1 className="mt-2.5 font-display text-[32px] font-extrabold leading-tight text-ink">
-            Komunitas Srikandi Buana
-          </h1>
-          <p className="mt-2.5 text-[14px] leading-relaxed text-muted">
-            Wadah keanggotaan, kegiatan, dan pengumuman resmi komunitas. Untuk
-            percakapan sehari-hari — tanya jawab dan berbagi pengalaman — silakan
-            lanjut ke Forum diskusi.
-          </p>
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <Link
-              href="/forum"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--sb-primary-700)] px-5 py-2.5 text-[13px] font-bold text-white hover:bg-[var(--sb-primary-800)]"
-            >
-              <MessagesSquare className="h-4 w-4" aria-hidden /> Ke Forum Diskusi <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+    <div className="sb-shell py-12">
+      <PageHeader
+        eyebrow="Komunitas"
+        title="Komunitas Srikandi Buana"
+        description="Wadah keanggotaan, kegiatan, dan pengumuman resmi komunitas. Untuk percakapan sehari-hari — tanya jawab dan berbagi pengalaman — silakan lanjut ke Forum."
+        actions={
+          <>
+            <Link href="/forum" className="sb-btn sb-btn-primary">
+              <MessagesSquare size={14} aria-hidden /> Ke Forum Diskusi
             </Link>
-            <Link
-              href="/masuk?mode=daftar"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--sb-border-strong)] bg-white px-5 py-2.5 text-[13px] font-bold text-ink hover:bg-[var(--sb-surface-2)]"
-            >
-              <Users className="h-4 w-4" aria-hidden /> Gabung sebagai Kontributor
+            <Link href="/masuk?mode=daftar" className="sb-btn sb-btn-outline">
+              <Users size={14} aria-hidden /> Gabung sebagai Kontributor
             </Link>
             {bisaKelola ? (
-              <Link
-                href="/komunitas/kelola"
-                className="inline-flex items-center gap-2 rounded-full border border-primary-300 bg-primary-50 px-5 py-2.5 text-[13px] font-bold text-primary-800 hover:bg-primary-100"
-              >
-                <Settings className="h-4 w-4" aria-hidden /> Kelola Komunitas
+              <Link href="/komunitas/kelola" className="sb-btn sb-btn-ghost">
+                <Settings size={14} aria-hidden /> Kelola Komunitas
               </Link>
             ) : null}
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        <div className="grid w-full max-w-[320px] grid-cols-2 gap-3">
-          <StatCard label="Anggota Komunitas" value={data.statistik.totalAnggota} tone="success" icon={<Users className="h-4.5 w-4.5" aria-hidden />} />
-          <StatCard label="Topik Diskusi" value={data.statistik.totalTopik} tone="info" icon={<MessagesSquare className="h-4.5 w-4.5" aria-hidden />} />
-          <StatCard label="Balasan" value={data.statistik.totalBalasan} tone="warning" icon={<MessagesSquare className="h-4.5 w-4.5" aria-hidden />} />
-          <StatCard label="Kategori Forum" value={data.statistik.totalKategori} tone="accent" icon={<CalendarDays className="h-4.5 w-4.5" aria-hidden />} />
-        </div>
+      <SectionTitle>Komunitas dalam angka</SectionTitle>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Anggota Komunitas" value={data.statistik.totalAnggota} tone="success" icon={<Users size={17} aria-hidden />} />
+        <StatCard label="Moderator" value={data.statistik.totalModerator} tone="info" icon={<Shield size={17} aria-hidden />} />
+        <StatCard label="Pengumuman" value={data.statistik.totalPengumuman} tone="warning" icon={<Megaphone size={17} aria-hidden />} />
+        <StatCard label="Agenda" value={data.statistik.totalAgenda} tone="accent" icon={<CalendarDays size={17} aria-hidden />} />
       </div>
 
       {/* Pengumuman resmi */}
@@ -82,6 +62,7 @@ export default async function KomunitasWadahPage() {
           {data.pengumuman.length === 0 ? (
             <Card className="p-0">
               <EmptyState
+                icon={<Megaphone size={24} />}
                 title="Belum ada pengumuman"
                 body="Pengumuman resmi dari pengelola komunitas akan tampil di sini."
               />
@@ -107,6 +88,7 @@ export default async function KomunitasWadahPage() {
           {data.agenda.length === 0 ? (
             <Card className="p-0">
               <EmptyState
+                icon={<CalendarDays size={24} />}
                 title="Belum ada agenda"
                 body="Kegiatan dan pelatihan komunitas akan tampil di sini setelah pengelola mencatatnya."
               />
@@ -124,13 +106,21 @@ export default async function KomunitasWadahPage() {
                     <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-muted">{a.deskripsi}</p>
                   ) : null}
                   {a.lokasi ? (
-                    <p className="mt-2 text-[12px] font-semibold text-[var(--sb-ink-2)]">Lokasi: {a.lokasi}</p>
+                    <p className="mt-2 text-[12px] font-semibold text-ink2">Lokasi: {a.lokasi}</p>
                   ) : null}
                 </Card>
               ))}
             </div>
           )}
         </section>
+      </div>
+
+      <div className="mt-8">
+        <Notice tone="info">
+          Angka topik dan balasan diskusi ada di{" "}
+          <Link href="/forum" className="font-semibold underline underline-offset-2">Forum</Link>
+          . Data anggota komunitas hanya digunakan untuk keperluan sistem — tidak ditampilkan sebagai daftar publik.
+        </Notice>
       </div>
     </div>
   );

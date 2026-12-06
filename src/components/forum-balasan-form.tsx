@@ -29,12 +29,12 @@ export function ForumBalasanForm({ topikSlug }: { topikSlug: string }) {
         maxLength={8000}
         rows={4}
         placeholder="Tulis balasan Anda…"
-        className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13.5px] leading-relaxed text-ink placeholder:text-muted focus:border-primary-600 focus:outline-none"
+        className="sb-input"
       />
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex items-center gap-2 rounded-full bg-[var(--sb-primary-700)] px-5 py-2.5 text-[13px] font-bold text-white hover:bg-[var(--sb-primary-800)] disabled:opacity-60"
+        className="sb-btn sb-btn-primary"
       >
         {pending ? "Mengirim…" : "Kirim Balasan"}
       </button>

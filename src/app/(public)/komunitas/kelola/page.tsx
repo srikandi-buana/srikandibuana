@@ -74,14 +74,14 @@ export default async function KelolaKomunitasPage({
               <div>
                 <label htmlFor="judul" className="mb-1.5 block text-[12px] font-bold text-ink">Judul pengumuman</label>
                 <input id="judul" name="judul" required minLength={4} maxLength={160}
-                  className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13px] text-ink focus:border-primary-600 focus:outline-none" />
+                  className="sb-input" />
               </div>
               <div>
                 <label htmlFor="isi" className="mb-1.5 block text-[12px] font-bold text-ink">Isi pengumuman</label>
                 <textarea id="isi" name="isi" required minLength={4} maxLength={8000} rows={4}
-                  className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-ink focus:border-primary-600 focus:outline-none" />
+                  className="sb-input" />
               </div>
-              <button type="submit" className="inline-flex items-center gap-2 rounded-full bg-[var(--sb-primary-700)] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[var(--sb-primary-800)]">
+              <button type="submit" className="sb-btn sb-btn-primary">
                 <Megaphone className="h-3.5 w-3.5" aria-hidden /> Terbitkan Pengumuman
               </button>
             </form>
@@ -114,31 +114,31 @@ export default async function KelolaKomunitasPage({
               <div>
                 <label htmlFor="judul-agenda" className="mb-1.5 block text-[12px] font-bold text-ink">Judul kegiatan</label>
                 <input id="judul-agenda" name="judul" required minLength={4} maxLength={160}
-                  className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13px] text-ink focus:border-primary-600 focus:outline-none" />
+                  className="sb-input" />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="mulai" className="mb-1.5 block text-[12px] font-bold text-ink">Mulai</label>
                   <input id="mulai" name="mulai" type="datetime-local" required
-                    className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13px] text-ink focus:border-primary-600 focus:outline-none" />
+                    className="sb-input" />
                 </div>
                 <div>
                   <label htmlFor="selesai" className="mb-1.5 block text-[12px] font-bold text-ink">Selesai (opsional)</label>
                   <input id="selesai" name="selesai" type="datetime-local"
-                    className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13px] text-ink focus:border-primary-600 focus:outline-none" />
+                    className="sb-input" />
                 </div>
               </div>
               <div>
                 <label htmlFor="lokasi" className="mb-1.5 block text-[12px] font-bold text-ink">Lokasi (opsional)</label>
                 <input id="lokasi" name="lokasi" maxLength={200}
-                  className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13px] text-ink focus:border-primary-600 focus:outline-none" />
+                  className="sb-input" />
               </div>
               <div>
                 <label htmlFor="deskripsi" className="mb-1.5 block text-[12px] font-bold text-ink">Deskripsi (opsional)</label>
                 <textarea id="deskripsi" name="deskripsi" maxLength={4000} rows={3}
-                  className="w-full rounded-xl border border-[var(--sb-border-strong)] bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-ink focus:border-primary-600 focus:outline-none" />
+                  className="sb-input" />
               </div>
-              <button type="submit" className="inline-flex items-center gap-2 rounded-full bg-[var(--sb-primary-700)] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[var(--sb-primary-800)]">
+              <button type="submit" className="sb-btn sb-btn-primary">
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden /> Simpan Agenda
               </button>
             </form>
