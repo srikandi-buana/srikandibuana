@@ -4,20 +4,15 @@ import {
   Store, GraduationCap, Home, ArrowRight, MessageCircle, Eye, BarChart3,
   type LucideIcon,
 } from "lucide-react";
-import {
-  FORUM_KATEGORI_CONTOH, FORUM_DISKUSI_CONTOH, FORUM_STATISTIK_CONTOH,
-  urutkanDiskusi, type ForumTabKey,
-} from "@/lib/forum-landing-data";
+import { getForumLandingData, type ForumTabKey } from "@/lib/community-forum";
 
 /**
  * Landing page Forum Srikandi Buana — konten mengikuti referensi desain
- * (2026-12-06), UI di-render dari komponen & CSS yang SAMA dengan situs utama
- * (src/components/ui, kelas sb-shell/tema, PublicHeader/PublicFooter).
+ * (2026-12-06), UI dari komponen & API yang SAMA dengan situs utama.
  *
- * CATATAN DATA: statistik, jumlah diskusi/anggota kategori, dan nama pada
- * daftar diskusi masih DATA CONTOH (src/lib/forum-landing-data.ts), bukan data
- * nyata organisasi — akan diganti data komunitas saat basis data komunitas
- * berjalan (docs/ARSITEKTUR-KOMUNITAS.md).
+ * DATA: statistik, kategori, dan daftar diskusi kini data NYATA dari skema
+ * `komunitas` (migrasi 0067) — menggantikan data contoh. Belum ada diskusi
+ * = tampil apa adanya (jujur), bukan angka ilustrasi.
  */
 
 const FITUR = [
@@ -35,20 +30,13 @@ const IKON_KATEGORI: Record<string, LucideIcon> = {
   graduation: GraduationCap,
 };
 
-const IKON_STATISTIK: Record<string, LucideIcon> = {
-  message: MessageCircle,
-  reply: MessagesSquare,
-  users: Users,
-  chart: BarChart3,
-};
-
-const TONE_STATISTIK = ["success", "info", "warning", "accent"] as const;
-
 const TAB_DISKUSI: { key: ForumTabKey; label: string; href: string }[] = [
   { key: "terbaru", label: "Terbaru", href: "/forum?tab=terbaru#diskusi" },
   { key: "terpopuler", label: "Terpopuler", href: "/forum?tab=terpopuler#diskusi" },
   { key: "belum", label: "Belum Terjawab", href: "/forum?tab=belum#diskusi" },
 ];
+
+export const dynamic = "force-dynamic";
 
 export default async function ForumLandingPage({
   searchParams,
@@ -58,7 +46,7 @@ export default async function ForumLandingPage({
   const params = await searchParams;
   const tab: ForumTabKey =
     params.tab === "terpopuler" || params.tab === "belum" ? params.tab : "terbaru";
-  const diskusi = urutkanDiskusi(FORUM_DISKUSI_CONTOH, tab);
+  const data = await getForumLandingData(tab);
 
   return (
     <>
@@ -85,7 +73,7 @@ export default async function ForumLandingPage({
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
-              href="/masuk"
+              href="/forum/tulis"
               className="inline-flex items-center gap-2 rounded-full bg-[var(--sb-primary-600)] px-5 py-3 text-[13.5px] font-bold text-white shadow-lg hover:bg-[var(--sb-primary-700)]"
             >
               <MessageCircle className="h-4 w-4" aria-hidden />
@@ -121,7 +109,7 @@ export default async function ForumLandingPage({
           ))}
         </div>
 
-        {/* Kategori */}
+        {/* Kategori (data nyata) */}
         <div className="mt-12">
           <SectionTitle
             action={
@@ -133,12 +121,12 @@ export default async function ForumLandingPage({
             Pilih Topik Forum
           </SectionTitle>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {FORUM_KATEGORI_CONTOH.map((k) => {
+            {data.kategori.map((k) => {
               const Ikon = IKON_KATEGORI[k.ikon] ?? Sprout;
               return (
                 <article key={k.slug} className="sb-card group overflow-hidden transition hover:-translate-y-0.5 hover:shadow-[var(--sb-shadow-lg)]">
                   <div className="relative h-[112px] overflow-hidden">
-                    <img src={k.gambar} alt={`Ilustrasi kategori ${k.nama}`} className="h-full w-full object-cover" />
+                    <img src={`/forum/kategori-${k.slug.split("-")[0]}.jpg`} alt={`Ilustrasi kategori ${k.nama}`} className="h-full w-full object-cover" />
                     <span className="absolute -bottom-3.5 left-3 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-primary-100 text-primary-700">
                       <Ikon className="h-4 w-4" aria-hidden />
                     </span>
@@ -146,7 +134,7 @@ export default async function ForumLandingPage({
                   <div className="px-3.5 pb-4 pt-5">
                     <h3 className="text-[13px] font-bold text-ink">{k.nama}</h3>
                     <p className="mt-1.5 text-[10.5px] text-muted">
-                      {k.jumlahDiskusi} <span aria-hidden>·</span> {k.jumlahAnggota}
+                      {k.jumlahTopik} diskusi
                     </p>
                   </div>
                 </article>
@@ -155,7 +143,7 @@ export default async function ForumLandingPage({
           </div>
         </div>
 
-        {/* Diskusi + sidebar */}
+        {/* Diskusi (data nyata) + sidebar */}
         <div className="mt-12 grid gap-8 lg:grid-cols-[1fr_320px]">
           <section id="diskusi" aria-labelledby="diskusi-heading">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -166,38 +154,58 @@ export default async function ForumLandingPage({
             <div className="mt-2">
               <Tabs tabs={TAB_DISKUSI} active={tab} />
             </div>
-            <div className="mt-4 divide-y divide-[var(--sb-border)] overflow-hidden rounded-2xl border border-[var(--sb-border)] bg-white">
-              {diskusi.map((d) => (
-                <article key={d.judul} className="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:px-5">
-                  <Avatar name={d.penulis} size={36} />
-                  <div className="min-w-[200px] flex-1">
-                    <h3 className="text-[14px] font-bold leading-snug text-ink">{d.judul}</h3>
-                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
-                      {d.penulis} <span aria-hidden>·</span>
-                      <Badge>{d.kategori}</Badge>
-                      <span aria-hidden>·</span> {d.waktu}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-4 text-[11.5px] text-muted">
-                    <span className="inline-flex items-center gap-1.5">
-                      <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-                      <b className="text-ink">{d.balasan}</b> Balasan
-                    </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Eye className="h-3.5 w-3.5" aria-hidden />
-                      <b className="text-ink">{d.dilihat}</b> Dilihat
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 border-l border-[var(--sb-border)] pl-4">
-                    <Avatar name={d.penulisTerakhir} size={28} />
-                    <div className="leading-tight">
-                      <p className="text-[11px] font-semibold text-ink">{d.penulisTerakhir}</p>
-                      <p className="text-[10.5px] text-muted">{d.aktivitasTerakhir}</p>
+            {data.topik.length === 0 ? (
+              <div className="mt-4 rounded-2xl border border-[var(--sb-border)] bg-white px-6 py-12 text-center">
+                <MessagesSquare className="mx-auto h-9 w-9 text-primary-300" aria-hidden />
+                <p className="mt-3 text-[15px] font-bold text-ink">Belum ada diskusi</p>
+                <p className="mt-1 text-[12.5px] text-muted">
+                  Jadilah yang pertama memulai percakapan di komunitas.
+                </p>
+                <a
+                  href="/forum/tulis"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--sb-primary-700)] px-5 py-2.5 text-[13px] font-bold text-white hover:bg-[var(--sb-primary-800)]"
+                >
+                  Mulai Diskusi <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                </a>
+              </div>
+            ) : (
+              <div className="mt-4 divide-y divide-[var(--sb-border)] overflow-hidden rounded-2xl border border-[var(--sb-border)] bg-white">
+                {data.topik.map((t) => (
+                  <article key={t.slug} className="flex flex-wrap items-center gap-3 px-4 py-3.5 sm:px-5">
+                    <Avatar name={t.penulis} size={36} />
+                    <div className="min-w-[200px] flex-1">
+                      <h3 className="text-[14px] font-bold leading-snug text-ink">
+                        <a href={`/forum/topik/${t.slug}`} className="hover:text-primary-700 hover:underline">{t.judul}</a>
+                      </h3>
+                      <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
+                        {t.penulis} <span aria-hidden>·</span>
+                        <Badge>{t.kategori}</Badge>
+                        <span aria-hidden>·</span> {t.waktu}
+                      </p>
                     </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+                    <div className="flex items-center gap-4 text-[11.5px] text-muted">
+                      <span className="inline-flex items-center gap-1.5">
+                        <MessageCircle className="h-3.5 w-3.5" aria-hidden />
+                        <b className="text-ink">{t.balasan}</b> Balasan
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Eye className="h-3.5 w-3.5" aria-hidden />
+                        <b className="text-ink">{t.dilihat}</b> Dilihat
+                      </span>
+                    </div>
+                    {t.penulisTerakhir ? (
+                      <div className="flex items-center gap-2 border-l border-[var(--sb-border)] pl-4">
+                        <Avatar name={t.penulisTerakhir} size={28} />
+                        <div className="leading-tight">
+                          <p className="text-[11px] font-semibold text-ink">{t.penulisTerakhir}</p>
+                          <p className="text-[10.5px] text-muted">{t.aktivitasTerakhir}</p>
+                        </div>
+                      </div>
+                    ) : null}
+                  </article>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Sidebar */}
@@ -225,18 +233,10 @@ export default async function ForumLandingPage({
             <div>
               <h2 className="mb-3 font-display text-[16px] font-semibold text-ink">Statistik Forum</h2>
               <div className="grid grid-cols-2 gap-3">
-                {FORUM_STATISTIK_CONTOH.map((s, i) => {
-                  const Ikon = IKON_STATISTIK[s.ikon] ?? MessageCircle;
-                  return (
-                    <StatCard
-                      key={s.label}
-                      label={s.label}
-                      value={s.nilai}
-                      tone={TONE_STATISTIK[i % TONE_STATISTIK.length]}
-                      icon={<Ikon className="h-4.5 w-4.5" aria-hidden />}
-                    />
-                  );
-                })}
+                <StatCard label="Total Diskusi" value={data.statistik.totalTopik} tone="success" icon={<MessageCircle className="h-4.5 w-4.5" aria-hidden />} />
+                <StatCard label="Total Balasan" value={data.statistik.totalBalasan} tone="info" icon={<MessagesSquare className="h-4.5 w-4.5" aria-hidden />} />
+                <StatCard label="Anggota Aktif" value={data.statistik.totalAnggota} tone="warning" icon={<Users className="h-4.5 w-4.5" aria-hidden />} />
+                <StatCard label="Topik Kategori" value={data.statistik.totalKategori} tone="accent" icon={<BarChart3 className="h-4.5 w-4.5" aria-hidden />} />
               </div>
             </div>
           </aside>

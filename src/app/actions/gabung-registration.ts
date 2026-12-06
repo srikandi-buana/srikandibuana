@@ -2,6 +2,7 @@
 
 import { submitRegistration, type RegisterState } from "@/app/actions/register-account";
 import { submitCommunityInterest, type PathwayState } from "@/app/actions/registration-pathways";
+import { ensureAnggotaKomunitas } from "@/lib/community-forum";
 
 export interface GabungState {
   ok: boolean;
@@ -59,6 +60,17 @@ export async function submitGabungGabungan(
 
   // 2) Pembuatan akun — langsung aktif, sekaligus memasukkan sesi (auto-login).
   const akun: RegisterState = await submitRegistration({ ok: false, message: "" }, formData);
+
+  // 3) Satu pintu masuk: Kontributor (KMT-) langsung tercatat sebagai Anggota
+  //    Komunitas (aplikasi Forum — docs/ARSITEKTUR-KOMUNITAS.md). Kegagalan
+  //    catatan komunitas TIDAK membatalkan pendaftaran (idempoten saat verifikasi).
+  if (akun.ok) {
+    try {
+      await ensureAnggotaKomunitas({ email: String(formData.get("email") ?? "").trim().toLowerCase() });
+    } catch (reason) {
+      console.warn("[gabung-registration] anggota_komunitas belum tercatat", reason instanceof Error ? reason.name : "UnknownError");
+    }
+  }
 
   return {
     ok: true,
