@@ -27,15 +27,15 @@ export function GabungForm() {
           <p className="mt-1.5 pl-6 text-[12px] leading-relaxed text-primary-800">{state.message}</p>
           {state.ref ? (
             <p className="mt-2 pl-6 text-[11px] text-primary-700">
-              Nomor pencatatan komunitas: <span className="font-mono font-semibold">{state.ref}</span>
+              Nomor pendaftaran: <span className="font-mono font-semibold">{state.ref}</span>
             </p>
           ) : null}
           <p className="mt-2 pl-6 text-[11px] leading-relaxed text-primary-700">
-            Kapan saja siap, langkah lanjutan (Keanggotaan Resmi / Mitra) tersedia di{" "}
+            Langkah lanjutan (Keanggotaan Resmi / Mitra) dapat diajukan kapan saja melalui{" "}
             <Link href="/app/profil" className="font-semibold underline underline-offset-2">
               Akun &amp; profil
-            </Link>{" "}
-            — tidak wajib, tidak ada tenggat.
+            </Link>
+            .
           </p>
         </div>
       ) : null}

@@ -112,33 +112,32 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/brand/logo-srikandi-buana.png" alt="Logo Srikandi Buana" width={1200} height={430} style={{ width: 200, height: 'auto', objectFit: 'contain' }} />
       <p className="mt-4 text-sm text-muted">
-        {kind === 'komunitas' ? 'Verifikasi email pendaftaran komunitas' : 'Verifikasi email pendaftaran anggota'}
+        {kind === 'komunitas' ? 'Verifikasi email pendaftaran Kontributor' : 'Verifikasi email pendaftaran anggota'}
       </p>
 
       {verified && kind === 'komunitas' ? (
         <>
-          <h1 className="mt-2 text-2xl font-semibold text-emerald-800">Email terverifikasi — selamat bergabung di komunitas</h1>
+          <h1 className="mt-2 text-2xl font-semibold text-emerald-800">Email terverifikasi — Anda tercatat sebagai Kontributor</h1>
           <section className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <h2 className="font-semibold text-emerald-900">Anda kini otomatis tercatat di komunitas Srikandi Buana</h2>
+            <h2 className="font-semibold text-emerald-900">Anda kini otomatis tercatat sebagai Kontributor Srikandi Buana</h2>
             <p className="mt-2 text-sm leading-relaxed text-emerald-900">
               Pendaftar: <strong>{verified.name}</strong> — nomor pencatatan <strong>{verified.reference_no}</strong>, diverifikasi pada {stamp(verified.email_verified_at)}.
             </p>
           </section>
           <p className="mt-4 text-sm leading-relaxed">
-            Pencatatan komunitas <strong>tidak menjadikan Anda anggota resmi</strong> organisasi. Anda bebas
-            mengikuti kegiatan dan kontribusi komunitas; bila kelak ingin menjadi anggota resmi, prosesnya
-            tetap melalui verifikasi dan pengesahan yang berlaku.
+            Status Kontributor <strong>tidak menjadikan Anda anggota resmi</strong> organisasi. Anda dapat
+            mengikuti kegiatan dan memberikan kontribusi; untuk menjadi anggota resmi, prosesnya
+            melalui verifikasi dan pengesahan yang berlaku.
           </p>
           <section className="mt-5 rounded-xl border border-line bg-paper p-4">
             <h2 className="font-semibold text-ink">Langkah berikutnya (opsional)</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Kapan pun Anda siap, langkah lanjutan — Ajukan Keanggotaan Resmi atau Daftar Mitra
-              &amp; Pemangku Kepentingan — tersedia di{" "}
+              Langkah lanjutan — Ajukan Keanggotaan Resmi atau Daftar Mitra
+              &amp; Pemangku Kepentingan — dapat diajukan kapan saja melalui{" "}
               <Link href="/app/profil" className="font-semibold text-primary-700 underline">
                 Akun &amp; profil
               </Link>
-              . Tidak harus sekarang, tidak ada tenggat, dan tidak memilih pun tidak mengurangi
-              status Anda saat ini.
+              . Pengajuan bersifat opsional, tanpa tenggat.
             </p>
           </section>
           <p className="mt-4 text-sm leading-relaxed text-muted">

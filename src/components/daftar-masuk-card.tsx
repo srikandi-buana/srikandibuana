@@ -29,12 +29,12 @@ export function DaftarMasukCard({
         {mode === "masuk" ? content.cardEyebrow : "Daftar"}
       </div>
       <h2 className="font-display text-[23px] font-extrabold leading-tight tracking-[-0.02em] text-ink sm:text-[26px]">
-        {mode === "masuk" ? content.cardTitle : "Buat akun & komunitas."}
+        {mode === "masuk" ? content.cardTitle : "Pendaftaran Kontributor"}
       </h2>
       <p className="mt-1 text-[12.5px] text-muted">
         {mode === "masuk"
           ? content.cardDescription
-          : "Satu formulir: data, kata sandi, dan persetujuan S&K."}
+          : "Satu formulir: data, kata sandi, dan persetujuan Syarat & Ketentuan."}
       </p>
 
       {allowDaftar ? (
@@ -70,7 +70,7 @@ export function DaftarMasukCard({
         </p>
       ) : (
         <p className="mt-3 border-t border-line pt-2.5 text-[10.5px] leading-snug text-muted2">
-          Pencatatan komunitas belum menjadikan Anda anggota organisasi.
+          Pendaftaran Kontributor belum menjadikan Anda anggota organisasi.
         </p>
       )}
 
