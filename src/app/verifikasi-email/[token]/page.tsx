@@ -60,6 +60,20 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           name: communityRows[0].full_name,
           email_verified_at: communityRows[0].email_verified_at,
         };
+        // Satu pintu masuk: pastikan tercatat sebagai Anggota Komunitas
+        // (idempoten — mencakup pendaftar lama yang verifikasi setelah fitur ini).
+        try {
+          await sql`
+            INSERT INTO komunitas.anggota_komunitas (user_id, sumber)
+            SELECT account.id, 'kmt'
+            FROM v9.user_accounts AS account
+            INNER JOIN v9.community_interests AS ci ON lower(ci.email) = lower(account.email)
+            WHERE ci.reference_no = ${communityRows[0].reference_no}
+            ON CONFLICT (user_id) DO NOTHING
+          `;
+        } catch (reason) {
+          console.warn('[verifikasi-email] anggota_komunitas belum tercatat', reason instanceof Error ? reason.name : 'UnknownError');
+        }
       } else {
         // 2) Pengajuan keanggotaan resmi (alur formal; verifikasi ≠ pengesahan).
         const rows = rowsFromResult<{ reference_no: string; applicant_name: string; email_verified_at: string }>(await sql`
