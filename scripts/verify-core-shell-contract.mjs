@@ -596,101 +596,56 @@ assert.ok(
 
 process.stdout.write("Finance receivable and payable category contract: PASS\\n");
 
-const memberCommunityActions = read("src/app/actions/member-community.ts");
-const memberCommunityPage = read("src/app/app/(area)/anggota/komunitas/page.tsx");
-const memberCommunityPermissions = read("src/lib/session.ts");
-const memberCommunityMigration = read("db/migrations/0029_member_community_moderated_forum.sql");
-const memberCommunitySeparationMigration = read("db/migrations/0030_member_community_moderation_separation.sql");
+// ===== Forum tunggal (unifikasi Desember 2026, migrasi 0069) =====
+// Dua forum (/app/anggota/komunitas + /forum) menyatu menjadi SATU forum di
+// /forum dengan data skema `komunitas`. Jaminan forum anggota terdahulu
+// (0029-0059) DIPERTAHANKAN: partisipasi akun terdaftar, kendali konten
+// milik sendiri (sunting/tarik/ajukan ulang), moderasi berbasis peran,
+// antrean laporan, laporan bukan-diri-sendiri, pelapor tidak meninjau
+// laporannya sendiri, moderator tidak memoderasi konten miliknya sendiri,
+// dan kendali laju per penulis.
+
+const forumActions = read("src/app/actions/forum.ts");
+const forumAksi = read("src/components/forum-aksi.tsx");
+const forumTopikPage = read("src/app/forum/topik/[slug]/page.tsx");
+const forumLaporanPage = read("src/app/forum/laporan/page.tsx");
+const forumPermissions = read("src/lib/session.ts");
+const forumUnificationMigration = read("db/migrations/0069_community_forum_unification.sql");
 
 assert.ok(
   [
-    "createMemberCommunityTopic",
-    "createMemberCommunityReply",
-    "reportMemberCommunityContent",
-    "updateOwnCommunityTopic",
-    "withdrawOwnCommunityTopic",
-    "updateOwnCommunityReply",
-    "withdrawOwnCommunityReply",
-    "moderateMemberCommunityTopic",
-    "moderateMemberCommunityReply",
-    "resolveMemberCommunityReport",
-  ].every((name) => memberCommunityActions.includes(`export async function ${name}`)) &&
-  memberCommunityActions.includes('can(identity, "member:community:moderate")') &&
-  memberCommunityActions.includes('requireIdentity()') &&
-  memberCommunityActions.includes("pg_advisory_xact_lock"),
-  "Community member actions must enforce registered-account access, role-based moderation and per-author rate controls.",
+    "buatTopik", "buatBalasan", "ubahTopik", "tarikTopik", "ubahBalasan",
+    "tarikBalasan", "laporKonten", "toggleSuka", "moderasiTopik",
+    "moderasiBalasan", "tindakLaporan",
+  ].every((name) => forumActions.includes(`export async function ${name}`)) &&
+  forumActions.includes('can(identity, "member:community:moderate")') &&
+  forumActions.includes("getCurrentForumUser") &&
+  forumActions.includes("pg_advisory_xact_lock"),
+  "Unified community actions must enforce registered-account access, role-based moderation and per-author rate controls.",
 );
 
 assert.ok(
-  memberCommunityPage.includes("Antrean moderasi") &&
-  memberCommunityPage.includes("Laporkan konten") &&
-  memberCommunityPage.includes("Kirim untuk moderasi") &&
-  memberCommunityPage.includes("createMemberCommunityReply") &&
-  memberCommunityPage.includes("author_user_id !== identity.userId") &&
-  memberCommunityPage.includes("updateOwnCommunityTopic") &&
-  memberCommunityPermissions.includes('"member:community:moderate"'),
-  "The community workspace must provide moderated posting, replies, reporting, own-draft controls and a designated secretary moderator permission.",
+  forumLaporanPage.includes("Antrean moderasi") &&
+  forumAksi.includes("Laporkan konten") &&
+  forumTopikPage.includes("Panel moderasi") &&
+  forumAksi.includes("Perbaiki &amp;") &&
+  forumAksi.includes("ajukan ulang") &&
+  forumAksi.includes("Kirim ulang untuk tayang") &&
+  forumPermissions.includes('"member:community:moderate"'),
+  "The unified forum must provide moderated posting, replies, reporting, own-content resubmission controls and a designated secretary moderator permission.",
 );
 
 assert.ok(
-  memberCommunityMigration.includes("status IN ('pending','published','rejected','hidden','withdrawn')") &&
-  memberCommunityMigration.includes("Only a currently active member may create a community topic.") &&
-  memberCommunityMigration.includes("Only an active member may reply to a published community topic.") &&
-  memberCommunityMigration.includes("Community reports are retained for moderation and audit") &&
-  memberCommunityMigration.includes("CREATE TRIGGER member_community_topics_guard") &&
-  memberCommunityMigration.includes("CREATE TRIGGER member_community_reports_guard"),
-  "The community database migration must retain records and enforce active membership, publication and report constraints.",
+  forumUnificationMigration.includes("Moderator may not moderate their own community topic") &&
+  forumUnificationMigration.includes("A registered user may report community content from another author only") &&
+  forumUnificationMigration.includes("A reporter may not review their own community report") &&
+  forumUnificationMigration.includes("Moderator may not handle reports on their own community content") &&
+  forumUnificationMigration.includes("DROP TABLE IF EXISTS v9.member_community_topics") &&
+  forumUnificationMigration.includes("CREATE TABLE komunitas.suka"),
+  "The unified community schema must prevent self-reporting, keep moderation and report-review separation, and drop the empty legacy member forum tables.",
 );
 
-const memberCommunityOpenMigration = read("db/migrations/0056_member_community_open_participation.sql");
-assert.ok(
-  memberCommunityOpenMigration.includes("ALTER COLUMN membership_id DROP NOT NULL") &&
-  memberCommunityOpenMigration.includes("ALTER COLUMN reporter_membership_id DROP NOT NULL") &&
-  memberCommunityOpenMigration.includes("Only a registered account may create a community topic.") &&
-  memberCommunityOpenMigration.includes("Only a registered account may reply to a published community topic.") &&
-  memberCommunityOpenMigration.includes("Only a registered account may report community content.") &&
-  memberCommunityOpenMigration.includes("A registered user may report published content from another author only."),
-  "Community participation must be open to every registered account with optional membership context.",
-);
-
-assert.ok(
-  memberCommunitySeparationMigration.includes("NEW.moderated_by IS DISTINCT FROM OLD.author_user_id") &&
-  (memberCommunitySeparationMigration.split("target_author IS NOT DISTINCT FROM NEW.reporter_user_id").length - 1) === 2 &&
-  memberCommunitySeparationMigration.includes("NEW.reviewed_by = OLD.reporter_user_id"),
-  "Community moderators cannot approve their own content, members cannot self-report, and reporters cannot review their own reports.",
-);
-
-process.stdout.write("Moderated member community contract: PASS\\n");
-
-const memberCommunityReplySelfReportGuard = read("db/migrations/0031_member_community_reply_self_report_guard.sql");
-const replyReportGuardStart = memberCommunityReplySelfReportGuard.indexOf("ELSE\n      SELECT reply.membership_id");
-const replyReportGuardEnd = memberCommunityReplySelfReportGuard.indexOf("END IF;", replyReportGuardStart);
-assert.ok(
-  replyReportGuardStart >= 0 &&
-  replyReportGuardEnd > replyReportGuardStart &&
-  memberCommunityReplySelfReportGuard.slice(replyReportGuardStart, replyReportGuardEnd).includes("target_author IS NOT DISTINCT FROM NEW.reporter_user_id") &&
-  (memberCommunityReplySelfReportGuard.split("target_author IS NOT DISTINCT FROM NEW.reporter_user_id").length - 1) === 2,
-  "Both topic and reply reports must prevent self-reporting by user identity, even if the same person has multiple memberships.",
-);
-
-process.stdout.write("Community reply self-report protection: PASS\\n");
-
-const memberCommunityResubmissionMigration = read("db/migrations/0032_member_community_author_resubmission.sql");
-const topicResubmissionStart = memberCommunityResubmissionMigration.indexOf("CREATE OR REPLACE FUNCTION v9.protect_member_community_topic()");
-const replyResubmissionStart = memberCommunityResubmissionMigration.indexOf("CREATE OR REPLACE FUNCTION v9.protect_member_community_reply()");
-assert.ok(
-  topicResubmissionStart >= 0 &&
-  replyResubmissionStart > topicResubmissionStart &&
-  memberCommunityResubmissionMigration.includes("OLD.status = 'rejected'") &&
-  memberCommunityResubmissionMigration.includes("NEW.status = 'pending'") &&
-  memberCommunityActions.includes("member_community_topic.resubmitted") &&
-  memberCommunityActions.includes("member_community_reply.resubmitted") &&
-  memberCommunityPage.includes("Perbaiki & ajukan ulang") &&
-  memberCommunityPage.includes("Kirim ulang untuk moderasi"),
-  "Rejected member topics and replies must be editable by their authors and re-enter moderation as pending, never published automatically.",
-);
-
-process.stdout.write("Community author resubmission contract: PASS\\n");
+process.stdout.write("Unified community forum contract: PASS\\n");
 
 const businessOrderActions = read("src/app/actions/business-orders.ts");
 const posPaymentPage = read("src/app/app/(area)/pos/page.tsx");

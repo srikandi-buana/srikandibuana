@@ -69,7 +69,7 @@ export function getServiceActions(identity: AppIdentity, enabledFields: readonly
   add('files', 'Berkas', 'Unggah & kelola berkas', '/app/berkas', 'files:read', 'files:upload', 'Unggah, lihat, unduh, dan bagikan sesuai lingkup serta izin. Penghapusan massal tidak tersedia.');
   add('profile', 'Akun anggota', 'Profil pribadi', '/app/anggota/profil', 'member:self', 'member:self', 'Ubah profil sendiri melalui modul anggota.', false);
   add('own-tasks', 'Akun anggota', 'Tugas saya', '/app/anggota/tugas', 'member:self', 'member:self', 'Lihat dan perbarui status tugas yang dialokasikan kepada akun Anda.', false);
-  add('community', 'Akun anggota', 'Komunitas', '/app/anggota/komunitas', 'member:self', 'member:self', 'Topik dan balasan diperiksa pengurus; lampiran belum tersedia.');
+  add('community', 'Akun anggota', 'Forum', '/forum', 'member:self', 'member:self', 'Forum tunggal komunitas: topik dan balasan langsung terbit, pengurus memoderasi, penulis dapat menarik; lampiran belum tersedia.');
   if (['super_admin', 'platform_admin', 'organization_admin'].includes(identity.roleKey) || identity.roleKey === 'secretary') {
     actions.push({ key: 'website', group: 'Studio', label: 'Konten & pengaturan website', href: '/studio/website', create: false, manage: true, note: 'Kelola pengaturan dan konten yang tersedia.' });
   }
