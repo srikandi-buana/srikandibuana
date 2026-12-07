@@ -67,3 +67,32 @@ status aplikasi · distribusi dokumen & field template surat.
 `tsc --noEmit` ✓ · `verify-ui-consistency` 220 file ✓ ·
 `test-form-interactions` 7/10 baseline (F forum kini mengetik lewat editor) ✓ ·
 `test-responsive-pages` 118 rute × 3 lebar PASS ✓.
+
+## Fitur CMS (gambar, tabel, lampiran, sumber HTML)
+
+Toolbar editor kini setara CMS ringan (WordPress/Joomla) pada **semua** kolom RichTextEditor:
+
+| Tombol | Fungsi |
+| --- | --- |
+| 🖼 **Gambar** | Sisip/atur gambar: **unggah baru** (maks 3 MB, jpg/png/webp/gif, ke `file_assets` kategori `content-image`) atau **pilih dari pustaka Berkas**; alt teks, keterangan, ukuran (kecil 33% / sedang 60% / besar 100%), posisi (kiri/tengah/kanan). Pada gambar terpilih tombol yang sama membuka **Atur gambar** (edit atribut + ganti berkas). |
+| Pemotong | Sebelum unggah: bingkai tetap dengan pan + zoom — hasilnya PNG baru. |
+| 📎 **Lampiran** | Sisip tautan berkas ke konten (`/api/files/{id}`); unggah baru berkas (PDF/dokumen, kategori `content-attachment`) atau pilih dari pustaka. |
+| ⊞ **Tabel** | Sisip tabel 3×3 berkepala; saat kursor di dalam tabel muncul tombol tambah/hapus baris & kolom serta hapus tabel. |
+| </> **Sumber HTML** | Lihat/sunting HTML mentah editor, disegarkan lewat sanitasi — untuk keperluan CMS tingkat lanjut. |
+
+### Aturan penyimpanan & render
+
+- `src` gambar **wajib** pola `/api/public-media/{uuid}` — rujukan lain dibuang sanitasi (mencegah hotlink/XSS). Gambar disaji
+  publik lewat `src/app/api/public-media/[id]/route.ts` (khusus kategori `content-image`, cache 1 hari).
+- Keterangan gambar disimpan sebagai atribut `data-caption`; saat render `sanitizeRichHtml` membungkusnya menjadi
+  `<figure class="sb-fig …"><img><figcaption>…</figcaption></figure>` dengan kelas tata letak (`sb-img-*`) di figure.
+- Tabel disimpan sebagai markup tabel standar (thead/tbody/tr/th/td) — aman untuk ekspor DOCX/PDF cetak.
+- Lampiran = `<a href="/api/files/{id}">` — tautan relatif aman (dibuka dengan otorisasi Berkas).
+- Kelas gambar diizinkan: `sb-img-left/center/right`, `sb-img-sm/md/lg`, `sb-fig` (lihat `KELAS_GAMBAR` di `src/lib/rich-text.ts`).
+
+### Pustaka media
+
+`listEditorMedia(kind)` (`src/app/actions/editor-media.ts`) mengembalikan 60 berkas terbaru milik pengguna
+(`category='content-image'|'content-attachment'`, `scope_kind='self'`); sesuai keputusan tugas, penataan khusus
+pustaka mengikuti kerja Berkas — tanpa album terpisah.
+

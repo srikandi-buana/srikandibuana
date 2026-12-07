@@ -2,6 +2,16 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-11-30 — WYSIWYG editor upgraded to a CMS toolkit
+
+### Added
+- **Image insert & options on every rich text field**: upload a new image (max 3 MB, jpg/png/webp/gif, stored in `file_assets` category `content-image`) or pick one from the user's Berkas library; alt text, caption, size (33%/60%/100%) and alignment (left/center/right); clicking a selected image reopens the options dialog. Uploads pass through a pan+zoom cropper that outputs a fresh PNG.
+- **Table support**: insert a 3×3 header table, add/remove rows and columns, delete the table (Tiptap Table/TableRow/TableHeader/TableCell).
+- **File attachments**: insert a link to an uploaded file (category `content-attachment`, served through `/api/files/{id}` with authorization).
+- **HTML source view**: inspect and edit the underlying HTML of any rich text field; changes are re-sanitized on apply.
+- **Public image serving route** `GET /api/public-media/{id}` (category `content-image` only, 1-day cache) and `listEditorMedia` server action for the media picker (60 newest own files).
+- Content images are stored with a `/api/public-media/{uuid}` src and a `data-caption` attribute; sanitization turns captions into structured `figure/figcaption` markup and rejects any other image source.
+
 ## 2026-11-30 — WYSIWYG rich text editor (Tiptap)
 
 ### Added
