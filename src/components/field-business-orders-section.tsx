@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import { ClipboardList, PackageCheck, UsersRound } from "lucide-react";
 import {
@@ -418,8 +419,8 @@ export async function FieldBusinessOrdersSection({
                 </div>
 
                 {order.delivery_note ? <div className="mt-2 text-[10.5px] text-muted">Pengiriman: {order.delivery_note}</div> : null}
-                {order.customer_note ? <div className="mt-1 text-[10.5px] text-muted">Catatan pelanggan: {order.customer_note}</div> : null}
-                {order.internal_note ? <div className="mt-1 text-[10.5px] text-muted2">Internal: {order.internal_note}</div> : null}
+                {order.customer_note ? <div className="mt-1 text-[10.5px] text-muted">Catatan pelanggan: {excerptFromRichHtml(order.customer_note)}</div> : null}
+                {order.internal_note ? <div className="mt-1 text-[10.5px] text-muted2">Internal: {excerptFromRichHtml(order.internal_note)}</div> : null}
 
                 {canWrite && order.status !== "fulfilled" && order.status !== "cancelled" ? (
                   <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">

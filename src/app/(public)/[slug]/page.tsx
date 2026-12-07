@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/rich-text-content";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { FileText } from "lucide-react";
@@ -35,7 +36,7 @@ export default async function HalamanCms({ params }: HalamanParams) {
         description={page.summary ?? undefined}
       />
       <Card className="mt-6 px-5 py-6 sm:px-7 sm:py-8">
-        <article className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink2">{page.content}</article>
+        <RichTextContent value={page.content} className="text-ink2" />
         <p className="mt-6 flex items-center gap-1.5 border-t border-line pt-4 text-[11px] text-muted2">
           <FileText size={12} aria-hidden />
           Diperbarui {formatTanggal(page.updatedAt)}

@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/rich-text-content";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileEdit, LockKeyhole } from "lucide-react";
@@ -194,7 +195,7 @@ export default async function SecretariatGeneratedDocumentPage({
           <h2 className="font-semibold">Rencana penerima & penyerahan</h2>
           <p className="whitespace-pre-wrap"><strong>Penerima yang dicatat:</strong> {generated.distribution?.recipients || "Belum tercatat pada revisi lama; buat revisi untuk melengkapi."}</p>
           <p><strong>Penanganan:</strong> {generated.distribution?.channel === "manual" ? "Penyerahan manual setelah pemeriksaan dan pengesahan." : "Pemeriksaan internal; belum untuk dikirim."}</p>
-          {generated.distribution?.note ? <p className="whitespace-pre-wrap">{generated.distribution.note}</p> : null}
+          {generated.distribution?.note ? <RichTextContent value={generated.distribution.note} /> : null}
           <p className="text-xs text-muted">Rencana bukan bukti pengiriman atau izin membuka aplikasi. Generator tidak mengirim email/WhatsApp. Pengurus wajib memeriksa dasar penyerahan dan klasifikasi data sebelum menyerahkan salinan.</p>
         </div></Card>
       </div>

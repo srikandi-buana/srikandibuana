@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import { BookOpen, Filter, Scale } from "lucide-react";
 import {
   Badge,
@@ -271,7 +272,7 @@ export async function FinanceGeneralLedgerSection({
                   <tr key={`${entry.id}-${entry.line_number}`}>
                     <td className="whitespace-nowrap text-[10.5px] text-muted">{dateLabel(entry.journal_date)}</td>
                     <td className="font-mono text-[10px] text-muted2">{entry.reference_no}</td>
-                    <td><div className="max-w-[280px] text-[11px] font-medium text-ink2">{entry.description}</div>{entry.source_reference ? <div className="text-[9.5px] text-muted2">Bukti {entry.source_reference}</div> : null}</td>
+                    <td><div className="max-w-[280px] text-[11px] font-medium text-ink2">{excerptFromRichHtml(entry.description)}</div>{entry.source_reference ? <div className="text-[9.5px] text-muted2">Bukti {entry.source_reference}</div> : null}</td>
                     <td className="max-w-[180px] text-[10.5px] text-muted">{entry.memo ?? "—"}</td>
                     <td className="text-right tabular-nums text-[10.5px]">{Number(entry.debit) ? rupiah(entry.debit) : "—"}</td>
                     <td className="text-right tabular-nums text-[10.5px]">{Number(entry.credit) ? rupiah(entry.credit) : "—"}</td>

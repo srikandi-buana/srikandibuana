@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import { BookOpenCheck, CircleCheck, ClipboardCheck, Scale } from "lucide-react";
 import {
   Badge,
@@ -300,7 +301,7 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
                           <Badge tone="neutral">{sourceLabel[journal.source_type] ?? journal.source_type}</Badge>
                           {journal.budget_code ? <Badge tone="info">Anggaran {journal.budget_code}</Badge> : null}
                         </div>
-                        <h3 className="mt-1 text-[13px] font-semibold text-ink">{journal.description}</h3>
+                        <h3 className="mt-1 text-[13px] font-semibold text-ink">{excerptFromRichHtml(journal.description)}</h3>
                         <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-muted">
                           <span>{dateLabel(journal.journal_date)}</span>
                           <span>Dibuat oleh {journal.created_by_name}</span>
@@ -331,7 +332,7 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
                       </table>
                     </div>
 
-                    {journal.review_note ? <p className="mt-2 border-l-2 border-line pl-2 text-[10.5px] text-muted">Catatan pemeriksaan: {journal.review_note}</p> : null}
+                    {journal.review_note ? <p className="mt-2 border-l-2 border-line pl-2 text-[10.5px] text-muted">Catatan pemeriksaan: {excerptFromRichHtml(journal.review_note)}</p> : null}
                     {journal.status === "draft" && canWrite && journal.created_by === identity.userId ? (
                       <details className="mt-3 rounded-lg border border-line bg-paper">
                         <summary className="cursor-pointer px-3 py-2.5 text-[10.5px] font-semibold text-primary-800">

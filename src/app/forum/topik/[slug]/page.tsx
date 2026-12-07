@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/rich-text-content";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle, Eye, ShieldAlert } from "lucide-react";
@@ -73,7 +74,7 @@ export default async function ForumTopikPage({
             </p>
           </div>
         </div>
-        <p className="mt-4 whitespace-pre-wrap text-[14px] leading-relaxed text-[var(--sb-ink-2)]">{topik.isi}</p>
+        <RichTextContent value={topik.isi} className="mt-4" />
 
         {topik.catatanModerasi ? (
           <div className="mt-4">
@@ -134,7 +135,7 @@ export default async function ForumTopikPage({
                       </span>
                     ) : null}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-[13.5px] leading-relaxed text-[var(--sb-ink-2)]">{b.isi}</p>
+                  <RichTextContent value={b.isi} className="mt-1" />
                   {b.catatanModerasi ? (
                     <p className="mt-1.5 rounded-xl border border-[var(--sb-border)] bg-[var(--sb-surface-2)] px-2.5 py-1.5 text-[11px] text-muted">
                       <b>Catatan pengurus:</b> {b.catatanModerasi}

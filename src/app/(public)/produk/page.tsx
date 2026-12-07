@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -151,7 +152,7 @@ export default async function ProdukPage({
                     {product.product_name}
                   </h2>
                   {product.producer_label ? <div className="mt-1 text-[11px] text-muted">Oleh {product.producer_label}</div> : null}
-                  {product.description ? <p className="mt-3 line-clamp-3 text-[11.5px] leading-relaxed text-muted">{product.description}</p> : null}
+                  {product.description ? <p className="mt-3 line-clamp-3 text-[11.5px] leading-relaxed text-muted">{excerptFromRichHtml(product.description)}</p> : null}
                   <div className="mt-auto flex items-end justify-between gap-2 border-t border-line pt-4">
                     <span className="text-[14px] font-semibold text-primary-800">{priceLabel(product.selling_price)}</span>
                     <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary-700">Detail <ArrowRight size={12} /></span>

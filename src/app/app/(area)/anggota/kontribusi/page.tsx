@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import type { Metadata } from "next";
 import { Info } from "lucide-react";
 import { PageHeader, Card, CardHeader, EmptyState, Notice, SummaryStrip, Badge } from "@/components/ui";
@@ -88,12 +89,12 @@ export default async function KontribusiPage() {
                     <span className="font-mono text-[10px] text-muted2">{item.reference_no}</span>
                     <Badge tone="success">Jurnal terposting</Badge>
                   </div>
-                  <div className="mt-1 text-[12px] font-semibold text-ink">{item.description}</div>
+                  <div className="mt-1 text-[12px] font-semibold text-ink">{excerptFromRichHtml(item.description)}</div>
                   <div className="mt-0.5 text-[10.5px] text-muted2">
                     {formatDateID(item.journal_date, "short")}
                     {item.member_number ? ` · ${item.member_number}` : ""}
                   </div>
-                  {item.note ? <div className="mt-1 text-[10.5px] text-muted">Catatan: {item.note}</div> : null}
+                  {item.note ? <div className="mt-1 text-[10.5px] text-muted">Catatan: {excerptFromRichHtml(item.note)}</div> : null}
                 </div>
                 <div className="text-right">
                   <div className="text-[9.5px] text-muted">Nilai kontribusi</div>

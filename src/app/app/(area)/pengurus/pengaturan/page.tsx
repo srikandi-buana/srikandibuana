@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
@@ -164,7 +165,7 @@ export default async function PengaturanOrganisasiPage() {
                         <Badge tone="neutral">{field.field_key}</Badge>
                       </div>
                       <p className="mt-1 text-[10.5px] text-muted">{field.unit_name ?? field.short_name} · {field.route}</p>
-                      {field.mandate ? <p className="mt-1 max-w-3xl text-[10.5px] leading-relaxed text-muted2">{field.mandate}</p> : null}
+                      {field.mandate ? <p className="mt-1 max-w-3xl text-[10.5px] leading-relaxed text-muted2">{excerptFromRichHtml(field.mandate)}</p> : null}
                     </div>
                     <Link href={field.route} className="shrink-0 text-[10.5px] font-semibold text-primary-700">Buka aplikasi <ArrowRight size={11} className="inline" /></Link>
                   </div>

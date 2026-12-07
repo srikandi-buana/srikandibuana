@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import type { Metadata } from "next";
 import {
   Badge,
@@ -312,9 +313,9 @@ export default async function IuranPage({
                   </div>
                   <div className="mt-1 text-[12px] font-semibold text-ink">{allocation.full_name}</div>
                   <div className="mt-0.5 text-[10.5px] text-muted2">
-                    {allocation.member_number ? allocation.member_number + " · " : ""}{formatDateID(allocation.journal_date, "short")} · {allocation.description}
+                    {allocation.member_number ? allocation.member_number + " · " : ""}{formatDateID(allocation.journal_date, "short")} · {excerptFromRichHtml(allocation.description)}
                   </div>
-                  {allocation.note ? <div className="mt-1 text-[10.5px] text-muted">Catatan: {allocation.note}</div> : null}
+                  {allocation.note ? <div className="mt-1 text-[10.5px] text-muted">Catatan: {excerptFromRichHtml(allocation.note)}</div> : null}
                 </div>
                 <div className="flex flex-wrap items-center justify-between gap-3 xl:justify-end">
                   <div className="text-right">

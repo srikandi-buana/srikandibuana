@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/rich-text-content";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -204,7 +205,7 @@ export default async function ProductDetail({
             {product.unit_label}
           </p>
           <div className="mt-5 font-display text-[26px] font-semibold text-primary-800">{priceLabel(product.selling_price)}</div>
-          {product.description ? <p className="mt-4 max-w-lg whitespace-pre-wrap text-[14px] leading-relaxed text-ink2">{product.description}</p> : null}
+          {product.description ? <RichTextContent value={product.description} className="mt-4 max-w-lg text-ink2" /> : null}
           <div className="mt-6">
             <Notice tone="info" title="Konfirmasi pesanan">
               Sebelum pesanan disepakati, ketersediaan, harga akhir, dan jadwal pengiriman akan
@@ -226,7 +227,7 @@ export default async function ProductDetail({
           {product.farmer_story ? (
             <section aria-label="Cerita petani" className="mt-8 border-t border-line pt-5">
               <h2 className="font-display text-[18px] font-semibold text-ink">Cerita dari kebun</h2>
-              <p className="mt-2 max-w-lg whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink2">{product.farmer_story}</p>
+              <RichTextContent value={product.farmer_story} className="mt-2 max-w-lg text-ink2" />
             </section>
           ) : null}
 

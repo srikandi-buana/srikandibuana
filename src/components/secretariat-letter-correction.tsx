@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useFormStatus } from 'react-dom';
 import { correctSecretariatLetter } from '@/app/actions/secretariat-letter-corrections';
 import type { SecretariatLetter } from '@/app/app/(area)/sekretariat/surat/surat-client';
@@ -20,7 +22,7 @@ export function SecretariatLetterCorrection({ letter }: { letter: SecretariatLet
     <label className="block text-sm">Tanggal surat<input required type="date" name="letter_date" min="1900-01-01" defaultValue={letter.date} className="sb-input mt-1 w-full" /></label>
     <label className="block text-sm">Penanggung jawab<input required name="assignee" minLength={2} maxLength={120} defaultValue={letter.assignee} className="sb-input mt-1 w-full" /></label>
     <p className="text-xs text-muted">Nama PIC adalah label tindak lanjut, bukan pemberian akses atau notifikasi otomatis.</p>
-    <label className="block text-sm">Alasan koreksi<textarea required name="reason" minLength={10} maxLength={1000} rows={3} className="sb-input mt-1 !h-auto w-full py-2" /></label>
+    <label className="block text-sm">Alasan koreksi<RichTextEditor required name="reason" minLength={10} maxLength={1000} rows={3} className="w-full"  /></label>
     <LetterSubmitButton>Simpan koreksi & audit</LetterSubmitButton>
   </form>;
 }

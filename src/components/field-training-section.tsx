@@ -1,3 +1,5 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import Link from "next/link";
 import { ModalForm } from "@/components/modal-form";
 import { Award, BookOpen, CalendarDays, CheckCircle2, GraduationCap, UsersRound } from "lucide-react";
@@ -452,7 +454,7 @@ export async function FieldTrainingSection({
             </div>
             <div className="sm:col-span-2 xl:col-span-3">
               <label htmlFor="training-description" className="mb-1 block text-[11.5px] font-semibold text-ink2">Deskripsi / materi</label>
-              <textarea id="training-description" name="description" rows={2} maxLength={5000} className="sb-input !h-auto resize-y py-2.5" />
+              <RichTextEditor id="training-description" name="description" rows={2} maxLength={5000} className="w-full"  />
             </div>
             <div className="flex justify-end sm:col-span-2 xl:col-span-3">
               <button type="submit" className="sb-btn sb-btn-primary"><CalendarDays size={14} /> Simpan sesi</button>
@@ -506,7 +508,7 @@ export async function FieldTrainingSection({
                 {selected.start_time ? <div>Waktu: {selected.start_time}{selected.end_time ? `–${selected.end_time}` : ""} WIB</div> : null}
                 <div>Kapasitas: {selected.max_participants ?? "Tidak dibatasi"}</div>
               </div>
-              {selected.description ? <p className="px-4 pb-3 text-[11.5px] text-muted">{selected.description}</p> : null}
+              {selected.description ? <p className="px-4 pb-3 text-[11.5px] text-muted">{excerptFromRichHtml(selected.description)}</p> : null}
               <div className="grid grid-cols-3 gap-2 border-t border-line p-3">
                 <div className="rounded-[8px] bg-paper px-3 py-2">
                   <div className="text-[10px] text-muted">Terdaftar</div>

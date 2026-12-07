@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useMemo, useState } from "react";
 import { Plus, Save, Trash2 } from "lucide-react";
 import {
@@ -149,7 +151,7 @@ export function FinanceBudgetComposer({
         </div>
         <div className="sm:col-span-2 xl:col-span-4">
           <label htmlFor="budget-notes" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan perencanaan</label>
-          <textarea id="budget-notes" name="notes" value={notes} onChange={(event) => setNotes(event.target.value)} maxLength={2000} rows={2} className="sb-input !h-auto min-h-[64px] py-2" placeholder="Ruang lingkup, asumsi, atau catatan lain (opsional)" />
+          <RichTextEditor id="budget-notes" name="notes" value={notes} onChange={(html) => setNotes(html)} maxLength={2000} rows={2} className="w-full" placeholder="Ruang lingkup, asumsi, atau catatan lain (opsional)"  />
         </div>
       </div>
 

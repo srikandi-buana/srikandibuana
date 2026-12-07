@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState, useState } from "react";
 import { Plus, Trash2, Save, Image as ImageIcon, CheckCircle2 } from "lucide-react";
 import { savePublicSiteSettings, type SaveSiteSettingsState } from "@/app/actions/public-site-settings";
@@ -251,7 +253,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
           <Field label="Judul utama" value={settings.hero.title} onChange={(title) => patchHero({ title })} maxLength={140} />
           <Field label="Subjudul" value={settings.hero.subtitle} onChange={(subtitle) => patchHero({ subtitle })} maxLength={180} />
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Deskripsi</span>
-            <textarea value={settings.hero.description} onChange={(event) => patchHero({ description: event.target.value })} maxLength={700} rows={3} className="sb-input h-auto w-full resize-y py-2" /></label>
+            <RichTextEditor value={settings.hero.description} onChange={(html) => patchHero({ description: html })} maxLength={700} rows={3} className="w-full"  /></label>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Tombol utama" value={settings.hero.primaryLabel} onChange={(primaryLabel) => patchHero({ primaryLabel })} />
             <Field label="Rute utama" value={settings.hero.primaryHref} onChange={(primaryHref) => patchHero({ primaryHref })} />
@@ -281,9 +283,9 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
         <p className="mb-4 mt-1 text-[10.5px] text-muted">Konten profil yang ditampilkan pada website publik. Data ini tidak menggantikan status hukum atau data organisasi.</p>
         <div className="grid gap-3">
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Pengantar organisasi</span>
-            <textarea value={settings.profileContent.intro} onChange={(event) => patchProfileContent({ intro: event.target.value })} maxLength={1200} rows={5} className="sb-input h-auto w-full resize-y py-2" /></label>
+            <RichTextEditor value={settings.profileContent.intro} onChange={(html) => patchProfileContent({ intro: html })} maxLength={1200} rows={5} className="w-full"  /></label>
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Visi organisasi</span>
-            <textarea value={settings.profileContent.vision} onChange={(event) => patchProfileContent({ vision: event.target.value })} maxLength={1000} rows={4} className="sb-input h-auto w-full resize-y py-2" /></label>
+            <RichTextEditor value={settings.profileContent.vision} onChange={(html) => patchProfileContent({ vision: html })} maxLength={1000} rows={4} className="w-full"  /></label>
         </div>
       </section>
       <section className="rounded-xl border border-line bg-white p-4">
@@ -305,7 +307,7 @@ export function PublicSiteSettingsEditor({ initialSettings }: { initialSettings:
         <p className="mb-4 mt-1 text-[10.5px] text-muted">Pengantar galeri tetap tampil meskipun belum ada media yang disetujui untuk publikasi.</p>
         <div className="grid gap-3">
           <label className="block"><span className="mb-1 block text-[11px] font-semibold text-ink2">Pengantar galeri</span>
-            <textarea value={settings.profileContent.galleryIntro} onChange={(event) => patchProfileContent({ galleryIntro: event.target.value })} maxLength={600} rows={3} className="sb-input h-auto w-full resize-y py-2" /></label>
+            <RichTextEditor value={settings.profileContent.galleryIntro} onChange={(html) => patchProfileContent({ galleryIntro: html })} maxLength={600} rows={3} className="w-full"  /></label>
           <Field label="URL peta (HTTPS)" type="url" value={settings.profileContent.mapUrl} onChange={(mapUrl) => patchProfileContent({ mapUrl })} maxLength={1000} placeholder="https://maps.google.com/..." />
           <Field label="Keterangan foto banner" value={settings.profileContent.heroCredit} onChange={(heroCredit) => patchProfileContent({ heroCredit })} maxLength={180} />
         </div>

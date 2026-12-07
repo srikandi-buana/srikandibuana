@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState } from "react";
 import { buatTopik, type ForumActionState } from "@/app/actions/forum";
 
@@ -57,7 +59,7 @@ export function ForumTulisForm({
       </div>
       <div>
         <label htmlFor="isi" className="mb-1.5 block text-[12.5px] font-bold text-ink">Isi diskusi</label>
-        <textarea
+        <RichTextEditor
           id="isi"
           name="isi"
           required
@@ -65,8 +67,8 @@ export function ForumTulisForm({
           maxLength={8000}
           rows={7}
           placeholder="Ceritakan pertanyaan atau pengalaman Anda…"
-          className="sb-input"
-        />
+          className="w-full"
+         />
       </div>
       <button
         type="submit"

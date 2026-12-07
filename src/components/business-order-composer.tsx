@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useMemo, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { createBusinessOrder } from "@/app/actions/business-orders";
@@ -200,11 +202,11 @@ export function BusinessOrderComposer({
       </div>
       <div>
         <label htmlFor="order-customer-note" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan pelanggan</label>
-        <textarea id="order-customer-note" name="customer_note" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2" />
+        <RichTextEditor id="order-customer-note" name="customer_note" rows={2} maxLength={3000} className="w-full"  />
       </div>
       <div>
         <label htmlFor="order-internal-note" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan internal</label>
-        <textarea id="order-internal-note" name="internal_note" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2" />
+        <RichTextEditor id="order-internal-note" name="internal_note" rows={2} maxLength={3000} className="w-full"  />
       </div>
       <div className="flex justify-end">
         <button type="submit" disabled={!customers.length || !products.length || (requiresWarehouse && !warehouses.length)} className="sb-btn sb-btn-primary">

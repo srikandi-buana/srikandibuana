@@ -1,5 +1,7 @@
 "use client";
 
+import { excerptFromRichHtml } from "@/lib/rich-text";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, X, Clock3, ClipboardCheck, FileText, UsersRound, Wallet } from "lucide-react";
@@ -120,7 +122,7 @@ function Inner({ data }: { data: ApprovalQueueData }) {
 
   const financeRows = useMemo(
     () => data.finance.filter((row) => match(
-      `${row.reference_no} ${row.description} ${row.creator_name} ${row.source_type}`,
+      `${row.reference_no} ${excerptFromRichHtml(row.description)} ${row.creator_name} ${row.source_type}`,
       q,
     )),
     [data.finance, q],
@@ -205,7 +207,7 @@ function Inner({ data }: { data: ApprovalQueueData }) {
                           <Badge tone="info">Diajukan</Badge>
                           <Badge tone="neutral">{row.source_type}</Badge>
                         </div>
-                        <h3 className="mt-1 text-[13px] font-semibold text-ink">{row.description}</h3>
+                        <h3 className="mt-1 text-[13px] font-semibold text-ink">{excerptFromRichHtml(row.description)}</h3>
                         <p className="mt-0.5 text-[10.5px] text-muted2">Pembuat: {row.creator_name} · {formatDateID(row.journal_date)}</p>
                       </div>
                       <div className="flex flex-col items-end gap-1.5 text-right">
@@ -355,7 +357,7 @@ function Inner({ data }: { data: ApprovalQueueData }) {
                       </form>
                     ) : null}
                   </div>
-                  {row.objective ? <p className="mt-2 text-[11.5px] leading-5 text-muted">{row.objective}</p> : null}
+                  {row.objective ? <p className="mt-2 text-[11.5px] leading-5 text-muted">{excerptFromRichHtml(row.objective)}</p> : null}
                   <Link href={`/app/bidang/${row.field_key}/rencana`} className="mt-2 inline-block text-[10.5px] font-semibold text-primary-700 hover:underline">
                     Lihat rencana bidang
                   </Link>

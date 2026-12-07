@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Building2, Network, ShieldCheck, Users } from "lucide-react";
@@ -274,7 +275,7 @@ export default async function OrganisasiStudio() {
                           ) : null}
                         </div>
                         {unit.mandate ? (
-                          <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{unit.mandate}</p>
+                          <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{excerptFromRichHtml(unit.mandate)}</p>
                         ) : (
                           <p className="mt-1 text-[10.5px] text-muted2">Mandat unit belum dicatat.</p>
                         )}

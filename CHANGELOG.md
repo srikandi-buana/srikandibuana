@@ -2,6 +2,19 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-11-30 — WYSIWYG rich text editor (Tiptap)
+
+### Added
+- Tiptap-powered WYSIWYG editor (`RichTextEditor`) replaces prose textareas across 49 form fields (forum posts/replies, announcements, agendas, minutes, decisions, documents, programs, workplans, tasks, activities, product descriptions & farmer stories, lot/order/partner notes, training, finance notes, budget notes, website pages, Studio policies & site settings): bold/italic/strike/underline, H2–H4, bullet & numbered lists, blockquote, code, horizontal rule, undo/redo, with form-mode hidden input (server actions unchanged) and controlled mode for Studio state.
+- Single sanitized render path (`RichTextContent`) with allowlist sanitization (`sanitize-html`); zero raw HTML rendering. `excerptFromRichHtml` for cards/tables/search previews.
+- Migration `0070_wysiwyg_richtext.sql` with idempotent `v9.richtext_from_plain()` converts legacy plain text (columns, Studio JSON `public_site`/`public_policies`, document generation `content_json`) to paragraph HTML; already-HTML values untouched.
+
+### Kept plain (deliberate)
+- Technical/structured fields stay textareas: CSV/SQL import, image path lists, postal addresses, distribution recipients, short announcement/mission/panel copy, login-page title fields, generic data-table cell editor.
+
+### Verified
+- `npx tsc --noEmit`, `verify-ui-consistency` (220 files), `test-form-interactions` 7/10 baseline kept (F forum now types through the WYSIWYG), `test-responsive-pages` 118 routes × 3 widths PASS.
+
 ## 2026-11-30 — Preview rehabilitation audit
 
 ### Documentation

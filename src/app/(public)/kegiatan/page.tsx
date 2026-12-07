@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -177,7 +178,7 @@ export default async function KegiatanPage({
                   {activity.location ? <span className="flex items-center gap-1.5"><MapPin size={12} />{activity.location}</span> : null}
                   <span>{activity.field_name}</span>
                 </div>
-                {activity.description ? <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{activity.description}</p> : null}
+                {activity.description ? <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{excerptFromRichHtml(activity.description)}</p> : null}
               </div>
               <div className="shrink-0"><Badge tone="neutral">{relativeID(activity.activity_date)}</Badge></div>
             </Card>

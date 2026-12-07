@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState } from "react";
 import {
   ubahTopik, tarikTopik, ubahBalasan, tarikBalasan, laporKonten,
@@ -88,7 +90,7 @@ export function ForumLaporForm({
         </label>
         <label className="block text-[11px] font-bold text-ink">
           Keterangan (opsional)
-          <textarea name="detail" rows={2} maxLength={1500} className="sb-input mt-1" />
+          <RichTextEditor name="detail" rows={2} maxLength={1500} className="w-full"  />
         </label>
         <button type="submit" disabled={pending} className="sb-btn sb-btn-outline !h-8 text-[11.5px]">
           {pending ? "Mengirim…" : "Kirim laporan"}
@@ -170,7 +172,7 @@ export function ForumUbahTopikForm({
           </label>
           <label className="block text-[11px] font-bold text-ink">
             Isi
-            <textarea name="isi" required minLength={10} maxLength={8000} rows={5} defaultValue={isi} className="sb-input mt-1" />
+            <RichTextEditor name="isi" required minLength={10} maxLength={8000} rows={5} defaultValue={isi} className="w-full"  />
           </label>
           <button type="submit" disabled={pendingUbah} className="sb-btn sb-btn-primary !h-8 text-[11.5px]">
             {pendingUbah ? "Menyimpan…" : bisaAjukanUlang ? "Kirim ulang untuk tayang" : "Simpan perubahan"}
@@ -210,7 +212,7 @@ export function ForumAksiBalasan({
           <input type="hidden" name="balasan_id" value={balasanId} />
           <input type="hidden" name="topik_slug" value={topikSlug} />
           {bisaAjukanUlang ? <input type="hidden" name="ajukan_ulang" value="1" /> : null}
-          <textarea name="isi" required minLength={2} maxLength={8000} rows={3} defaultValue={isi} className="sb-input" />
+          <RichTextEditor name="isi" required minLength={2} maxLength={8000} rows={3} defaultValue={isi} className="w-full"  />
           <button type="submit" disabled={pendingUbah} className="sb-btn sb-btn-primary !h-8 text-[11.5px]">
             {pendingUbah ? "Menyimpan…" : bisaAjukanUlang ? "Kirim ulang untuk tayang" : "Simpan perubahan"}
           </button>

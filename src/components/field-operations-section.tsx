@@ -1,3 +1,6 @@
+import { RichTextContent } from "@/components/rich-text-content";
+import { excerptFromRichHtml } from "@/lib/rich-text";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import Link from "next/link";
 import { ModalForm } from "@/components/modal-form";
 import { CalendarDays, FilePlus2, MapPin, Plus } from "lucide-react";
@@ -311,7 +314,7 @@ export async function FieldOperationsSection({
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="workplan-objective" className="mb-1 block text-[11.5px] font-semibold text-ink2">Tujuan dan ruang lingkup</label>
-                <textarea id="workplan-objective" name="objective" rows={3} maxLength={5000} className="sb-input !h-auto resize-y py-2.5" placeholder="Uraikan tujuan, sasaran dan ruang lingkup rencana kerja." />
+                <RichTextEditor id="workplan-objective" name="objective" rows={3} maxLength={5000} className="w-full" placeholder="Uraikan tujuan, sasaran dan ruang lingkup rencana kerja."  />
               </div>
               <div className="flex justify-end sm:col-span-2">
                 <button type="submit" className="sb-btn sb-btn-primary"><FilePlus2 size={14} /> Simpan draf rencana</button>
@@ -340,8 +343,8 @@ export async function FieldOperationsSection({
                         {workplanStatus[plan.status]}
                       </Badge>
                     </div>
-                    {plan.objective ? <p className="mt-2 whitespace-pre-wrap text-[11.5px] leading-relaxed text-muted">{plan.objective}</p> : null}
-                    {plan.status === "rejected" && plan.review_note ? <Notice tone="warning" title="Catatan perbaikan dari Pengurus">{plan.review_note}</Notice> : null}
+                    {plan.objective ? <RichTextContent value={plan.objective} className="mt-2 text-muted" /> : null}
+                    {plan.status === "rejected" && plan.review_note ? <Notice tone="warning" title="Catatan perbaikan dari Pengurus"><RichTextContent value={plan.review_note} /></Notice> : null}
                     {canWriteWorkplans && (plan.status === "draft" || plan.status === "rejected") ? (
                       <>
                         <ModalForm title="Sunting rencana kerja" triggerLabel="Sunting rencana kerja" triggerTone="outline" triggerClassName="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px]">
@@ -362,7 +365,7 @@ export async function FieldOperationsSection({
                           </div>
                           <div className="sm:col-span-2">
                             <label htmlFor={`workplan-objective-${plan.id}`} className="mb-1 block text-[10.5px] font-semibold text-ink2">Tujuan dan ruang lingkup</label>
-                            <textarea id={`workplan-objective-${plan.id}`} name="objective" rows={2} maxLength={5000} defaultValue={plan.objective ?? ""} className="sb-input !h-auto resize-y py-2 text-[11px]" />
+                            <RichTextEditor id={`workplan-objective-${plan.id}`} name="objective" rows={2} maxLength={5000} defaultValue={plan.objective ?? ""} className="w-full"  />
                           </div>
                           <div className="flex justify-end sm:col-span-2">
                             <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[10.5px]">Simpan perubahan</button>
@@ -430,7 +433,7 @@ export async function FieldOperationsSection({
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="program-objective" className="mb-1 block text-[11.5px] font-semibold text-ink2">Tujuan dan hasil yang diharapkan</label>
-                <textarea id="program-objective" name="objective" rows={3} maxLength={5000} className="sb-input !h-auto resize-y py-2.5" />
+                <RichTextEditor id="program-objective" name="objective" rows={3} maxLength={5000} className="w-full"  />
               </div>
               <div>
                 <label htmlFor="program-budget" className="mb-1 block text-[11.5px] font-semibold text-ink2">Usulan kebutuhan biaya (Rp, opsional)</label>
@@ -461,7 +464,7 @@ export async function FieldOperationsSection({
                         </div>
                         <Badge tone={program.status === "active" ? "success" : program.status === "cancelled" ? "neutral" : "warning"}>{programStatus[program.status]}</Badge>
                       </div>
-                      {program.objective ? <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{program.objective}</p> : null}
+                      {program.objective ? <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{excerptFromRichHtml(program.objective)}</p> : null}
                       {canGenerateActivityReports && (program.status === "active" || program.status === "completed") ? (
                         <div className="mt-2">
                           <Link href={"/app/sekretariat/template/TPL-LAP?source_field_program_id=" + program.id} className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary-700 hover:underline">
@@ -497,7 +500,7 @@ export async function FieldOperationsSection({
                           </div>
                           <div className="sm:col-span-2">
                             <label htmlFor={`program-objective-${program.id}`} className="mb-1 block text-[10.5px] font-semibold text-ink2">Tujuan dan hasil yang diharapkan</label>
-                            <textarea id={`program-objective-${program.id}`} name="objective" rows={2} maxLength={5000} defaultValue={program.objective ?? ""} className="sb-input !h-auto resize-y py-2 text-[11px]" />
+                            <RichTextEditor id={`program-objective-${program.id}`} name="objective" rows={2} maxLength={5000} defaultValue={program.objective ?? ""} className="w-full"  />
                           </div>
                           <div className="flex justify-end sm:col-span-2">
                             <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[10.5px]">Simpan perubahan</button>
@@ -691,7 +694,7 @@ export async function FieldOperationsSection({
               </div>
               <div className="sm:col-span-2">
                 <label htmlFor="activity-description" className="mb-1 block text-[11.5px] font-semibold text-ink2">Keterangan (opsional)</label>
-                <textarea id="activity-description" name="description" rows={2} maxLength={5000} className="sb-input !h-auto resize-y py-2.5" />
+                <RichTextEditor id="activity-description" name="description" rows={2} maxLength={5000} className="w-full"  />
               </div>
               <label className="flex items-center gap-2 text-[11.5px] text-ink2 sm:col-span-2">
                 <input type="checkbox" name="open_to_public" className="h-4 w-4 accent-[var(--sb-primary-700)]" />
@@ -724,7 +727,7 @@ export async function FieldOperationsSection({
                       </div>
                       <Badge tone={activity.status === "completed" ? "success" : activity.status === "scheduled" ? "info" : "neutral"}>{activityStatus[activity.status]}</Badge>
                     </div>
-                    {activity.description ? <p className="mt-2 text-[11px] text-muted">{activity.description}</p> : null}
+                    {activity.description ? <p className="mt-2 text-[11px] text-muted">{excerptFromRichHtml(activity.description)}</p> : null}
                     <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                       {activity.open_to_public ? <Badge tone="info">Publik</Badge> : null}
                       {canGenerateActivityReports && (activity.status === "in_progress" || activity.status === "completed") ? (
@@ -921,7 +924,7 @@ export async function FieldOperationsSection({
                     <article key={task.id} className="p-3.5">
                       <div className="font-mono text-[9px] text-muted2">{task.reference_no}</div>
                       <h3 className="mt-1 text-[12px] font-semibold text-ink">{task.title}</h3>
-                      {task.description ? <p className="mt-1 text-[10.5px] text-muted">{task.description}</p> : null}
+                      {task.description ? <p className="mt-1 text-[10.5px] text-muted">{excerptFromRichHtml(task.description)}</p> : null}
                       <div className="mt-2 flex flex-wrap gap-1.5 text-[10px] text-muted2">
                         <Badge tone={task.priority === "tinggi" ? "warning" : "neutral"}>{task.priority}</Badge>
                         {task.assignee_label ? <span>PIC {task.assignee_label}</span> : null}

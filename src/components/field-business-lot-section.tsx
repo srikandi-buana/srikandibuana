@@ -1,3 +1,4 @@
+import { RichTextEditor } from "@/components/rich-text-editor";
 import Link from "next/link";
 import { Badge, Card, Notice } from "@/components/ui";
 import { ModalForm } from "@/components/modal-form";
@@ -145,7 +146,7 @@ export async function FieldBusinessLotSection({ result }: { result?: string }) {
                 </div>
                 <div className="sm:col-span-2 xl:col-span-3">
                   <label htmlFor="lot-notes" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan lot (opsional)</label>
-                  <textarea id="lot-notes" name="notes" rows={2} maxLength={2000} className="sb-input !h-auto resize-y py-2" />
+                  <RichTextEditor id="lot-notes" name="notes" rows={2} maxLength={2000} className="w-full"  />
                 </div>
                 <div><button type="submit" className="sb-btn sb-btn-primary">Tambah lot panen</button></div>
               </form>

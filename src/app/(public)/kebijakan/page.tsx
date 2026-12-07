@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,7 +38,7 @@ export default async function KebijakanPage() {
                         <h3 className="text-[14px] font-semibold text-ink">{document.title}</h3>
                         <Badge tone="success">Terbit</Badge>
                       </div>
-                      <p className="mt-2 text-[12px] leading-relaxed text-muted">{document.summary}</p>
+                      <p className="mt-2 text-[12px] leading-relaxed text-muted">{excerptFromRichHtml(document.summary, 200)}</p>
                       <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3 text-[10.5px] text-muted2">
                         <span>Versi {document.version}</span>
                         <span>{document.effectiveDate || "Tanggal berlaku belum dicantumkan"}</span>

@@ -1,3 +1,5 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
+import { RichTextContent } from "@/components/rich-text-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,7 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? settings.documents.find((item) => item.slug === slug && item.status === "published")
     : undefined;
   return document
-    ? { title: document.title, description: document.summary }
+    ? { title: document.title, description: excerptFromRichHtml(document.summary, 160) }
     : { title: "Dokumen tidak ditemukan" };
 }
 
@@ -31,7 +33,7 @@ export default async function KebijakanDetailPage({ params }: Props) {
       <header className="mt-5 border-b border-line pb-6">
         <div className="sb-label mb-2">{document.category}</div>
         <h1 className="font-display text-[32px] font-semibold leading-tight text-ink sm:text-[40px]">{document.title}</h1>
-        <p className="mt-3 max-w-3xl text-[13px] leading-relaxed text-muted">{document.summary}</p>
+        <RichTextContent value={document.summary} className="mt-3 max-w-3xl text-muted" />
         <div className="mt-4 flex flex-wrap items-center gap-2 text-[10.5px] text-muted">
           <Badge tone="success">Terbit</Badge>
           <span>Versi {document.version}</span>
@@ -43,7 +45,7 @@ export default async function KebijakanDetailPage({ params }: Props) {
           <section key={section.id} className="py-6">
             <h2 className="text-[16px] font-semibold text-ink">{section.heading}</h2>
             {section.body.split(/\n{2,}/).filter(Boolean).map((paragraph, index) => (
-              <p key={section.id + "-" + index} className="mt-3 whitespace-pre-line text-[13px] leading-[1.85] text-ink2">{paragraph}</p>
+              <p key={section.id + "-" + index} className="mt-3 whitespace-pre-line text-[13px] leading-[1.85] text-ink2">{excerptFromRichHtml(paragraph, 60000)}</p>
             ))}
           </section>
         ))}

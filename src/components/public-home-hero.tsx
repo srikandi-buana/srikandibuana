@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { HeroRibbon } from "@/components/hero-ribbon";
@@ -30,7 +31,7 @@ export function PublicHomeHero({ settings }: { settings: PublicSiteSettings }) {
         <span className="block">{hero.title || settings.identity.siteName}</span>
         <span className="mt-1 block text-[var(--sb-accent-200)]">{hero.subtitle}</span>
       </h1>
-      <p className="mt-5 max-w-[48ch] text-[14px] leading-relaxed text-[var(--sb-primary-100)] sm:text-[15px]">{hero.description}</p>
+      <p className="mt-5 max-w-[48ch] text-[14px] leading-relaxed text-[var(--sb-primary-100)] sm:text-[15px]">{excerptFromRichHtml(hero.description, 300)}</p>
       {settings.profileContent.heroCredit ? <p className="mt-2 text-[10px] italic leading-relaxed text-[var(--sb-primary-200)]">Keterangan visual: {settings.profileContent.heroCredit}</p> : null}
       {actions}
     </>

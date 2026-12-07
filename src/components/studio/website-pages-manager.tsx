@@ -1,5 +1,8 @@
 "use client";
 
+import { excerptFromRichHtml } from "@/lib/rich-text";
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ExternalLink, FileText, History, Pencil, Plus, Trash2 } from "lucide-react";
@@ -166,7 +169,7 @@ export function WebsitePagesManager({ pages }: { pages: WebsitePageRow[] }) {
           </div>
           <div className="sm:col-span-2">
             <FieldLabel label="Isi halaman (wajib)" hint="teks paragraf — baris kosong menjadi pemisah paragraf">
-              <textarea name="isi" required rows={10} maxLength={50000} defaultValue={editing?.content ?? ""} className="sb-input w-full text-[11.5px] leading-relaxed" />
+              <RichTextEditor name="isi" required rows={10} maxLength={50000} defaultValue={editing?.content ?? ""} className="w-full"  />
             </FieldLabel>
           </div>
           <FieldLabel label="Status">
@@ -212,7 +215,7 @@ export function WebsitePagesManager({ pages }: { pages: WebsitePageRow[] }) {
                   </div>
                   <details className="mt-1">
                     <summary className="cursor-pointer text-[10.5px] font-semibold text-primary-700">Lihat isi</summary>
-                    <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg bg-paper px-2.5 py-2 text-[10.5px] leading-relaxed text-ink2">{rev.preview}</p>
+                    <p className="mt-1 max-h-40 overflow-y-auto whitespace-pre-wrap rounded-lg bg-paper px-2.5 py-2 text-[10.5px] leading-relaxed text-ink2">{excerptFromRichHtml(rev.preview, 400)}</p>
                   </details>
                 </div>
                 {rev.revision !== revisionsFor.revision ? (

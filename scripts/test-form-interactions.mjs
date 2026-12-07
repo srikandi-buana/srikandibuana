@@ -391,7 +391,8 @@ try {
       await page.goto(`${ORIGIN}/forum/tulis`, { waitUntil: 'load', timeout: 45000 });
       const judul = `Topik Uji Klik E2E ${Date.now() % 100000}`;
       await page.fill('input[placeholder="Contoh: Cara membuat pupuk organik cair dari limbah dapur?"]', judul);
-      await page.fill('textarea[placeholder="Ceritakan pertanyaan atau pengalaman Anda…"]', 'Ini adalah topik uji perilaku klik end-to-end. Mohon abaikan.');
+      await page.locator('.ProseMirror').first().click();
+      await page.keyboard.insertText('Ini adalah topik uji perilaku klik end-to-end. Mohon abaikan.');
       await page.click('button:has-text("Terbitkan"), button:has-text("Kirim"), button:has-text("Simpan")');
       await page.waitForLoadState('domcontentloaded').catch(() => {});
       await page.waitForTimeout(3000);

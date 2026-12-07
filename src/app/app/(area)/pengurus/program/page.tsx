@@ -1,3 +1,6 @@
+import { RichTextContent } from "@/components/rich-text-content";
+import { excerptFromRichHtml } from "@/lib/rich-text";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, ClipboardList, Coins, Target } from "lucide-react";
@@ -288,7 +291,7 @@ export default async function ProgramPengurusPage({
                       <div className="mt-1 text-[10.5px] text-muted">
                         {periodLabel(workplan.period_start, workplan.period_end)} · Diajukan {formatDateID(workplan.submitted_at, "short")}
                       </div>
-                      {workplan.objective ? <p className="mt-2 max-w-3xl whitespace-pre-wrap text-[11px] leading-relaxed text-muted">{workplan.objective}</p> : null}
+                      {workplan.objective ? <RichTextContent value={workplan.objective} className="mt-2 max-w-3xl text-muted" /> : null}
                     </div>
                     {canApproveWorkplans && workplan.created_by !== identity.userId ? (
                       <div className="w-full max-w-[300px] shrink-0 space-y-2">
@@ -298,16 +301,16 @@ export default async function ProgramPengurusPage({
                           <label htmlFor={`workplan-approve-note-${workplan.id}`} className="block text-[10.5px] font-semibold text-ink2">
                             Alasan persetujuan (wajib)
                           </label>
-                          <textarea
+                          <RichTextEditor
                             id={`workplan-approve-note-${workplan.id}`}
                             name="review_note"
                             required
                             minLength={3}
                             maxLength={1000}
                             rows={2}
-                            className="sb-input !h-auto resize-y py-2 text-[11px]"
+                            className="w-full"
                             placeholder="Jelaskan pertimbangan persetujuan."
-                          />
+                           />
                           <button type="submit" className="sb-btn sb-btn-primary !h-8 !w-full !px-3 text-[10.5px]">Setujui rencana</button>
                         </form>
                         <form action={rejectFieldWorkplan} className="space-y-2 rounded-[9px] border border-line bg-paper/60 p-2.5">
@@ -316,16 +319,16 @@ export default async function ProgramPengurusPage({
                           <label htmlFor={`workplan-review-note-${workplan.id}`} className="block text-[10.5px] font-semibold text-ink2">
                             Catatan perbaikan (wajib bila dikembalikan)
                           </label>
-                          <textarea
+                          <RichTextEditor
                             id={`workplan-review-note-${workplan.id}`}
                             name="review_note"
                             required
                             minLength={3}
                             maxLength={1000}
                             rows={3}
-                            className="sb-input !h-auto resize-y py-2 text-[11px]"
+                            className="w-full"
                             placeholder="Jelaskan bagian yang perlu diperbaiki dan alasan peninjauan."
-                          />
+                           />
                           <button type="submit" className="sb-btn sb-btn-outline !h-8 !w-full !px-3 text-[10.5px]">
                             Kembalikan untuk perbaikan
                           </button>
@@ -362,7 +365,7 @@ export default async function ProgramPengurusPage({
             <a key={item.label} href="#daftar-program" className="group rounded-xl border border-line px-3 py-2.5 transition hover:border-primary-400">
               <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-muted2">{item.icon}{item.label}</div>
               <div className="mt-1 font-display text-lg font-semibold tabular-nums text-ink">{item.value}</div>
-              <div className="mt-0.5 text-[10px] leading-snug text-muted">{item.note}</div>
+              <div className="mt-0.5 text-[10px] leading-snug text-muted">{excerptFromRichHtml(item.note)}</div>
             </a>
           ))}
         </div>
@@ -391,7 +394,7 @@ export default async function ProgramPengurusPage({
                       <Badge tone="neutral">{field?.shortName ?? program.field_key}</Badge>
                     </div>
                     <h2 className="mt-1.5 text-[14px] font-semibold text-ink">{program.title}</h2>
-                    {program.objective ? <p className="mt-1 max-w-3xl text-[11.5px] leading-relaxed text-muted">{program.objective}</p> : null}
+                    {program.objective ? <p className="mt-1 max-w-3xl text-[11.5px] leading-relaxed text-muted">{excerptFromRichHtml(program.objective)}</p> : null}
                     <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10.5px] text-muted2">
                       <CalendarDays size={12} />
                       <span>{periodLabel(program.period_start, program.period_end)}</span>

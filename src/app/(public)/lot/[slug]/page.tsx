@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/rich-text-content";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -167,7 +168,7 @@ export default async function LotDetail({
           {lot.notes ? (
             <section aria-label="Catatan lot" className="mt-7 border-t border-line pt-5">
               <h2 className="font-display text-[18px] font-semibold text-ink">Catatan panen</h2>
-              <p className="mt-2 max-w-lg whitespace-pre-wrap text-[13.5px] leading-relaxed text-ink2">{lot.notes}</p>
+              <RichTextContent value={lot.notes} className="mt-2 max-w-lg text-ink2" />
             </section>
           ) : null}
         </div>

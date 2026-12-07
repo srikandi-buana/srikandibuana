@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import type { Metadata } from "next";
 import {
   Badge,
@@ -246,7 +247,7 @@ export default async function PembayaranPage() {
                           <div className="mt-0.5 text-[10px] text-muted2">{dateLabel(payment.journal_date)}</div>
                         </td>
                         <td className="max-w-[260px]">
-                          <div className="font-medium text-ink">{payment.description}</div>
+                          <div className="font-medium text-ink">{excerptFromRichHtml(payment.description)}</div>
                           {payment.source_reference ? <div className="mt-0.5 text-[10px] text-muted2">Referensi {payment.source_reference}</div> : null}
                         </td>
                         <td className="text-muted">{sourceLabel[payment.source_type] ?? payment.source_type}</td>
