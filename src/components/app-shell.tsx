@@ -138,7 +138,7 @@ export function AppShell({
       {/* ── TOPBAR — terang, mengikuti mockup rujukan: tombol bulat (cari,
              lonceng, grid aplikasi) dan chip identitas putih di kanan. ── */}
       <header className="no-print sticky top-0 z-40 border-b border-line bg-white text-ink shadow-[0_10px_30px_-24px_rgba(15,26,43,0.45)]">
-        <div className="sb-bar flex h-[68px] items-center gap-1 sm:gap-2 lg:h-[104px] lg:gap-3">
+        <div className="sb-bar flex h-[68px] items-center gap-1 sm:gap-2 lg:h-[80px] lg:gap-3">
           <button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:bg-paper lg:hidden"
@@ -152,10 +152,11 @@ export function AppShell({
           {/* ONE brand, transparent, directly on the bar — the same lock-up
               the public header uses (`wordmark-alpha`), sized for the light
               topbar; the emblem keeps the organisation's own colour. */}
+          <div className="flex shrink-0 items-center gap-1 lg:w-[264px]">
           <Link
             href="/app"
             aria-label="Srikandi Buana — beranda aplikasi"
-            className="inline-flex shrink-0 items-center rounded-md transition hover:opacity-90 lg:w-[264px]"
+            className="inline-flex shrink-0 items-center rounded-md transition hover:opacity-90"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -163,7 +164,7 @@ export function AppShell({
               alt="Srikandi Buana"
               width={900}
               height={329}
-              className="h-[26px] w-auto sm:h-[36px] lg:h-auto lg:w-[264px]"
+              className="h-[26px] w-auto sm:h-[36px] lg:h-auto lg:w-[200px]"
               decoding="async"
               fetchPriority="high"
             />
@@ -173,12 +174,13 @@ export function AppShell({
             <button
               type="button"
               onClick={() => setSidebar(!sidebarHidden)}
-              className="ml-1 hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)] lg:inline-flex"
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)] lg:inline-flex"
               aria-label={sidebarHidden ? "Tampilkan navigasi" : "Sembunyikan navigasi"}
               title={sidebarHidden ? "Tampilkan navigasi" : "Sembunyikan navigasi"}
             >
               {sidebarHidden ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
             </button>
+          </div>
 
 
           {/* Right cluster — create, a compact search button (also ⌘K), the
@@ -326,39 +328,44 @@ export function AppShell({
         </div>
       </header>
 
-      <div className="flex h-[calc(100dvh-68px)] min-h-0 overflow-hidden lg:h-[calc(100dvh-104px)]">
+      <div className="flex h-[calc(100dvh-68px)] min-h-0 overflow-hidden lg:h-[calc(100dvh-80px)]">
         {/* ── SIDEBAR — the app's own navigation. Deliberately carries NO second
                logo: the brand lives once, in the topbar. This panel opens by
                saying which application you are in. ── */}
         <aside
-          className={`no-print fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-hidden border-r border-line bg-white pt-[68px] transition-[transform,width] duration-300 lg:sticky lg:top-[104px] lg:h-[calc(100dvh-104px)] lg:pt-0 lg:translate-x-0 ${
+          className={`no-print fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-hidden border-r border-line bg-white pt-[68px] transition-[transform,width] duration-300 lg:sticky lg:top-[80px] lg:h-[calc(100dvh-80px)] lg:pt-0 lg:translate-x-0 ${
             mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
           } ${sidebarHidden ? "lg:w-0 lg:border-r-0" : "lg:w-[264px]"}`}
         >
-          {/* ── KARTU ANGGOTA — kartu pengenal ultra-realistis gaya kartu
-                 debit Gold internasional: logo di kartu, chip, contactless,
-                 nomor & nama embos, hologram. Seluruh kartu menautkan profil. ── */}
+          {/* ── KARTU ANGGOTA — kartu pengenal premium seimbang tema:
+                 dasar hijau tua Emerald + aksen gold terkendali (chip, embos,
+                 hologram), logo wordmark SAMA dengan logo utama (varian resmi
+                 latar gelap). Seluruh kartu menautkan profil. — */}
           <div className="relative z-20 shrink-0 px-2.5 pb-2 pt-2.5 sm:px-3">
             <Link
               href="/app/profil"
-              aria-label="Kartu anggota Srikandi Buana \u2014 buka profil saya"
-              className="group relative block overflow-hidden rounded-[12px] shadow-[0_14px_28px_-16px_rgba(80,55,10,0.75)] ring-1 ring-black/10 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-16px_rgba(80,55,10,0.85)]"
+              aria-label="Kartu anggota Srikandi Buana — buka profil saya"
+              className="group relative block overflow-hidden rounded-[12px] shadow-[0_14px_28px_-16px_rgba(9,32,19,0.8)] ring-1 ring-white/10 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-16px_rgba(9,32,19,0.9)]"
             >
-              {/* logam emas: pita kilau + garis guilloch\u00e9 */}
-              <div className="absolute inset-0 bg-[linear-gradient(125deg,#caa247_0%,#e7cf8d_18%,#c1973c_38%,#f4e3ab_52%,#c69c40_70%,#a8842f_88%,#c9a34e_100%)]" aria-hidden />
-              <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,rgba(255,255,255,0.10)_0px,rgba(255,255,255,0.10)_1px,transparent_1px,transparent_5px)] opacity-60" aria-hidden />
-              <div className="absolute -left-10 -top-16 h-32 w-40 rounded-full bg-white/35 blur-2xl transition duration-500 group-hover:translate-x-6" aria-hidden />
-              <div className="pointer-events-none absolute inset-0 rounded-[12px] shadow-[inset_0_1px_0_rgba(255,255,255,0.55),inset_0_-3px_8px_rgba(90,60,0,0.35)]" aria-hidden />
+              {/* dasar hijau tua tema + garis guilloché halus + kilau */}
+              <div className="absolute inset-0 bg-[linear-gradient(135deg,#17452f_0%,#0d2c1c_55%,#1a4a31_100%)]" aria-hidden />
+              <div className="absolute inset-0 bg-[repeating-linear-gradient(115deg,rgba(255,255,255,0.05)_0px,rgba(255,255,255,0.05)_1px,transparent_1px,transparent_5px)]" aria-hidden />
+              <div className="absolute -left-10 -top-16 h-32 w-40 rounded-full bg-white/10 blur-2xl transition duration-500 group-hover:translate-x-6" aria-hidden />
+              <div className="pointer-events-none absolute inset-0 rounded-[12px] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),inset_0_-3px_8px_rgba(0,0,0,0.35)]" aria-hidden />
 
               <div className="relative px-3 pb-3 pt-2.5">
-                {/* logo organisasi di kartu + label produk */}
+                {/* logo wordmark utama (varian latar gelap) + label produk */}
                 <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-1.5">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/brand/mark.png" alt="" aria-hidden width={400} height={400} className="h-[26px] w-[26px] object-contain drop-shadow-[0_1px_1px_rgba(255,255,255,0.5)]" decoding="async" />
-                    <span className="font-display text-[11px] font-bold uppercase leading-none tracking-[0.14em] text-[#1e3a1d]" data-contrast-bg="#d4b96f">Srikandi Buana</span>
-                  </div>
-                  <span className="rounded-[4px] bg-[#1e3a1d]/90 px-1.5 py-[2px] text-[7.5px] font-bold uppercase leading-none tracking-[0.18em] text-[#f0d98c] shadow-sm">Gold</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/brand/wordmark-on-dark.png"
+                    alt="Srikandi Buana"
+                    width={900}
+                    height={329}
+                    className="h-[22px] w-auto drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)]"
+                    decoding="async"
+                  />
+                  <span className="rounded-[4px] border border-[#c9a34e]/60 px-1.5 py-[2px] text-[7.5px] font-bold uppercase leading-none tracking-[0.18em] text-[#e8cf8f]">Gold</span>
                 </div>
 
                 {/* chip kartu + contactless */}
@@ -368,7 +375,7 @@ export function AppShell({
                     <span className="absolute left-[9px] top-0 h-full w-px bg-[#a37f2e]/70" />
                     <span className="absolute right-[9px] top-0 h-full w-px bg-[#a37f2e]/70" />
                   </span>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5c4408" strokeWidth="2" strokeLinecap="round" className="opacity-80" aria-hidden>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e8c468" strokeWidth="2" strokeLinecap="round" className="opacity-75" aria-hidden>
                     <path d="M4 8c1.3 1.3 1.3 6.7 0 8" />
                     <path d="M8.5 5.5c2.6 2.6 2.6 10.4 0 13" />
                     <path d="M13 3c4 4 4 14 0 18" />
@@ -377,8 +384,8 @@ export function AppShell({
 
                 {/* nomor kartu embos */}
                 <div
-                  className="mt-3 font-mono text-[12.5px] font-semibold leading-none tracking-[0.16em] text-[#4a3708] [text-shadow:0_1px_0_rgba(255,255,255,0.55),0_2px_2px_rgba(70,45,0,0.35)]"
-                  data-contrast-bg="#d4b96f"
+                  className="mt-3 font-mono text-[12.5px] font-semibold leading-none tracking-[0.16em] text-[#ecdba6] [text-shadow:0_-1px_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.6)]"
+                  data-contrast-bg="#0d2c1c"
                 >
                   {cardNumber}
                 </div>
@@ -386,15 +393,15 @@ export function AppShell({
                 {/* nama anggota embos + hologram */}
                 <div className="mt-2.5 flex items-end justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="text-[6.5px] font-bold uppercase leading-none tracking-[0.22em] text-[#6b520f]">Nama anggota</div>
+                    <div className="text-[6.5px] font-bold uppercase leading-none tracking-[0.22em] text-white/45">Nama anggota</div>
                     <div
-                      className="mt-[3px] truncate text-[10.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#3f2f06] [text-shadow:0_1px_0_rgba(255,255,255,0.5),0_2px_2px_rgba(70,45,0,0.3)]"
-                      data-contrast-bg="#d4b96f"
+                      className="mt-[3px] truncate text-[10.5px] font-bold uppercase leading-tight tracking-[0.1em] text-[#e0cf9a] [text-shadow:0_-1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(0,0,0,0.55)]"
+                      data-contrast-bg="#0d2c1c"
                     >
                       {identity.name}
                     </div>
                   </div>
-                  <div className="h-6 w-6 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.9),rgba(255,240,190,0.35)_45%,rgba(120,85,10,0.25))] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.45)]" aria-hidden />
+                  <div className="h-6 w-6 shrink-0 rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,0.75),rgba(230,205,140,0.3)_45%,rgba(255,255,255,0.12))] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.3)]" aria-hidden />
                 </div>
               </div>
             </Link>
