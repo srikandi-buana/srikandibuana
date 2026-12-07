@@ -123,7 +123,7 @@ Sesuai prinsip *"jabatan tidak boleh dibuat dari asumsi"*, **registry penjabat (
 
 ## 1.5 Keputusan resmi yang BELUM ditetapkan (wajib berstatus "Belum ditetapkan")
 
-Sesuai Blueprint Bab 28, hal-hal berikut **tidak boleh diasumsikan** oleh pengembang — aplikasi menyediakan tempat pengisian, dan menampilkan status **"Belum ditetapkan"** sampai keputusan resmi tersedia:
+Sesuai Blueprint Bab 28, hal-hal berikut **tidak boleh diasumsikan** oleh pengembang — aplikasi menyediakan tempat pengisian, dan menampilkan status **"Belum ditetapkan"** sampai keputusan resmi tersedia. **Formulir isian untuk pemilik/organisasi: [`KEPUTUSAN-KEBIJAKAN-BAB-28.md`](KEPUTUSAN-KEBIJAKAN-BAB-28.md)** (9 butir, kotak keputusan per butir, tindak lanjut aplikasi):
 
 | # | Keputusan yang belum ditetapkan | Dampak ke dokumen ini |
 |---|---|---|
