@@ -100,7 +100,7 @@ Uji yang menjaga: `verify-ui-consistency.mjs` (218 file), `tsc --noEmit`,
 | Disabled | ✓ | `Btn` (`disabled \|\| loading`) |
 | Loading | ✓ | `Btn loading` (spinner), `app-loading.tsx` (skeleton) |
 | Error | ✓ | `Notice`, `error-state.tsx`, validasi server action |
-| Responsif | sebagian | **G3** di `docs/JOURNEY-MAP.md` (uji responsive belum ada) |
+| Responsif | ✅ | **G3** tertangani: `test-responsive-pages.mjs` (118 rute × 320/768/1200px) + dua test baseline responsif pulih |
 | Keyboard | ✓ dialog | `Modal` focus-trap + Escape; `InfoTip` hover/focus |
 | Ikon berlabel | ✓ | `aria-label`/`title` pada tombol ikon |
 | Kontras | ✓ | token tema (pasangan fg/bg diuji manual per preset) |
@@ -118,4 +118,4 @@ Uji yang menjaga: `verify-ui-consistency.mjs` (218 file), `tsc --noEmit`,
    (dua file paralel, 4 layar, model Column+FormField+DataTable yang sama)
    → **`crud-tables.tsx`** — satu modul, 4 layar, satu sumber pola.
 
-Sisa berikutnya: uji responsive (G3, `docs/JOURNEY-MAP.md`).
+Sisa berikutnya: gap G4 (subdomain komunitas) dan G5 (angka hiasan), lihat `docs/JOURNEY-MAP.md`.
