@@ -2,6 +2,18 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-11-30 — Mockup-aligned topbar, app launcher, member ID card, and auto-hide sidebar
+
+### Changed
+- Guest CTA on the public site is now a single green "Masuk" button (was the outline "Masuk atau Daftar" pill) in the header, the mobile menu row, and the ⌘K palette; registration stays reachable from the Daftar tab on the /masuk card and the community band.
+- The dashboard topbar follows the reference mockup: a light bar with one family of white rounded chip buttons (search icon kept compact per the earlier pin, bell with badge, new simple app grid, white identity chip) and the light-background brand lock-up.
+- The app switcher moved out of the sidebar card into a simple 9-dot grid icon in the topbar, opening an "Aplikasi Srikandi" popover with a 3-column tile grid (icon + label per app, active app marked, coming-soon dimmed, permission-filtered).
+- The account dropdown matches the mockup treatment: icon menu items ("Profil Saya", "Pusat bantuan", "Keluar") under the shared identity header.
+
+### Added
+- Member ID card ("Kartu Anggota") at the top of the left sidebar — a business-ID-style card with gold accent stripe and chip, initials medallion, name/role, member number, and a "Kelola Akun" link; it replaces the old app-switcher card and the "Profil & keanggotaan" card.
+- Auto-hide left sidebar: a topbar toggle collapses/expands the panel (preference persisted in localStorage); viewports under 1280px start collapsed.
+
 ## 2026-11-30 — One shared identity element across dashboard and public site
 
 ### Changed

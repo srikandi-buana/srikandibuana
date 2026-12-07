@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, ShieldCheck, X,
+  ArrowRight, ArrowUpRight, ChevronDown, Menu, Search, X,
   Instagram, Youtube, Facebook, MessageCircle, Music2, Mail,
 } from "lucide-react";
 import { AppIcon } from "@/components/brand";
@@ -180,8 +180,8 @@ export function PublicHeader({
                 identity ? (
                   <AccountMenu identity={identity} showHomeLink />
                 ) : (
-                  <Link href="/masuk" aria-label="Masuk atau daftar" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-[12.5px] font-semibold text-[var(--sb-forest)] transition hover:border-primary-300 hover:bg-primary-50">
-                    <ShieldCheck size={15} /> Masuk atau Daftar
+                  <Link href="/masuk" aria-label="Masuk" className="inline-flex h-9 items-center rounded-full bg-[var(--sb-primary-700)] px-4 text-[12.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(8,127,91,0.7)] transition hover:bg-[var(--sb-primary-800)]">
+                    Masuk
                   </Link>
                 )
               ) : null}
@@ -331,12 +331,12 @@ export function PublicHeader({
               </details>
             ))}
             <div className="mt-4 flex flex-wrap gap-2">
-              {settings.navigation.showContact ? <Link href="/kontak" className="sb-btn sb-btn-primary flex-1">Hubungi kami</Link> : null}
+              {settings.navigation.showContact ? <Link href="/kontak" className="sb-btn sb-btn-outline flex-1">Hubungi kami</Link> : null}
               {settings.navigation.showLogin ? (
                 identity ? (
                   <AccountMenu identity={identity} showHomeLink />
                 ) : (
-                  <Link href="/masuk" className="sb-btn sb-btn-outline flex-1">Masuk atau Daftar</Link>
+                  <Link href="/masuk" className="sb-btn sb-btn-primary flex-1">Masuk</Link>
                 )
               ) : null}
             </div>
@@ -379,7 +379,7 @@ function SitePalette({
               { label: "Buka dasbor", href: identity.home, desc: "Ruang kerja Anda" },
               { label: "Profil & preferensi", href: "/app/profil", desc: "Akun Anda" },
             ]
-          : [{ label: "Masuk atau daftar", href: "/masuk", desc: "Masuk dengan akun atau buat akun baru" }])
+          : [{ label: "Masuk", href: "/masuk", desc: "Masuk ke ruang kerja anggota atau daftar akun baru" }])
       : []),
     ...(settings.features.externalPortal ? [{ label: "Portal eksternal", href: "/portal", desc: "Akses mitra terbatas" }] : []),
   ], [settings]);

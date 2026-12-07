@@ -91,7 +91,7 @@ export function SearchButton() {
       aria-haspopup="dialog"
       aria-expanded={open}
       title="Cari · Ctrl/⌘ K"
-      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--sb-search-chip)]/55 text-white ring-1 ring-inset ring-white/20 transition hover:bg-[var(--sb-search-chip)]/80"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)]"
     >
       <Search size={16} />
     </button>
