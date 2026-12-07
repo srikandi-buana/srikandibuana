@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, CircleHelp, LayoutDashboard, LogOut, User } from "lucide-react";
+import { ChevronDown, CircleHelp, LayoutDashboard, LogOut, Settings, User } from "lucide-react";
 import { logout, switchIdentityContext } from "@/app/actions/auth";
 import type { IdentityContext } from "@/lib/identity";
 
@@ -103,6 +103,7 @@ export function AccountMenu({
           <Link href={identity.home} className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] font-semibold text-primary-700 hover:bg-surface2"><LayoutDashboard size={13} /> Buka dasbor</Link>
         ) : null}
         <Link href="/app/profil" className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] text-ink2 hover:bg-surface2"><User size={13} className="text-muted2" /> Profil Saya</Link>
+        <Link href="/app/pengaturan" className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] text-ink2 hover:bg-surface2"><Settings size={13} className="text-muted2" /> Pengaturan</Link>
               <Link href="/bantuan" className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] text-ink2 hover:bg-surface2"><CircleHelp size={13} className="text-muted2" /> Pusat bantuan</Link>
               <form action={logout}>
                 <button

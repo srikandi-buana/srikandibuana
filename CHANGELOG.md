@@ -2,6 +2,16 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-11-30 — Gold member ID card, maximized brand logo, and a separate user settings page
+
+### Changed
+- The sidebar member card is now an ultra-realistic international Gold debit-card treatment: metallic gold sheen with guilloché lines, the organisation's flame logo on the card, a gold chip and contactless mark, embossed member number and name, and a hologram seal. The whole card links to the profile page (replacing the previous panel-style card and its "Kelola Akun" button).
+- The topbar brand logo is strengthened and maximized to the sidebar column width (264px on wide screens, with a taller bar to carry it), and the sidebar collapse toggle moved next to the logo.
+- The account dropdown now includes "Pengaturan" (gear icon) between "Profil Saya" and "Pusat bantuan" — matching the reference mockup.
+
+### Added
+- User settings page at /app/pengaturan ("Pengaturan pengguna"), separate from Profil: account security (password change, moved out of the profile page) and activity-email preferences. The legacy /app/preferensi-email route (linked from sent emails) now redirects here, and the preference save action lands here too.
+
 ## 2026-11-30 — Mockup-aligned topbar, app launcher, member ID card, and auto-hide sidebar
 
 ### Changed

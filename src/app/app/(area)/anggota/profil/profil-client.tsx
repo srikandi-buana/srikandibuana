@@ -9,7 +9,6 @@ import { Badge, Card, CardHeader, Avatar, Notice } from "@/components/ui";
 import { Btn, Field, TextInput } from "@/components/act";
 import { formatDateID } from "@/lib/format";
 import { updateMemberProfile } from "@/app/actions/member-profile";
-import { changeOwnPassword } from "@/app/actions/account-settings";
 
 export interface MemberProfileData {
   personId: string;
@@ -46,63 +45,6 @@ function sameInterests(a: string[], b: string[]): boolean {
   const left = [...a].sort();
   const right = [...b].sort();
   return left.length === right.length && left.every((value, index) => value === right[index]);
-}
-
-function AccountSecurityCard() {
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-
-  async function savePassword() {
-    if (pending) return;
-    setError(null);
-    setMessage(null);
-    setPending(true);
-    try {
-      const result = await changeOwnPassword({ currentPassword, newPassword, confirmPassword });
-      if (!result.ok) {
-        setError(result.message);
-        return;
-      }
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setMessage(result.message);
-    } catch {
-      setError("Pengaturan keamanan belum dapat disimpan. Periksa koneksi lalu coba kembali.");
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return (
-    <Card>
-      <CardHeader title="Keamanan akun" subtitle="Ganti kata sandi akun Anda. Perubahan akan mencabut sesi pada perangkat lain." action={<ShieldCheck size={14} className="text-muted2" />} />
-      <form onSubmit={(event) => { event.preventDefault(); void savePassword(); }} className="space-y-3 p-4">
-        <div>
-          <label className="mb-1 block text-[11px] font-semibold text-ink2" htmlFor="current-account-password">Kata sandi saat ini</label>
-          <input id="current-account-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} required maxLength={256} className="sb-input w-full" />
-        </div>
-        <div>
-          <label className="mb-1 block text-[11px] font-semibold text-ink2" htmlFor="new-account-password">Kata sandi baru</label>
-          <input id="new-account-password" type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={12} maxLength={256} className="sb-input w-full" />
-          <p className="mt-1 text-[10px] text-muted2">Minimal 12 karakter.</p>
-        </div>
-        <div>
-          <label className="mb-1 block text-[11px] font-semibold text-ink2" htmlFor="confirm-account-password">Ulangi kata sandi baru</label>
-          <input id="confirm-account-password" type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} required minLength={12} maxLength={256} className="sb-input w-full" />
-        </div>
-        {error ? <p className="rounded-sb-sm border border-[var(--sb-danger)] bg-[var(--sb-danger-bg)] px-3 py-2 text-[11.5px] text-[var(--sb-danger)]" role="alert">{error}</p> : null}
-        {message ? <p className="rounded-sb-sm border border-[var(--sb-success)] bg-[var(--sb-success-bg)] px-3 py-2 text-[11.5px] text-[var(--sb-success)]" role="status">{message}</p> : null}
-        <button type="submit" disabled={pending || !currentPassword || !newPassword || !confirmPassword} className="sb-btn sb-btn-primary w-full justify-center disabled:cursor-wait disabled:opacity-60">
-          {pending ? "Memperbarui…" : "Perbarui kata sandi"}
-        </button>
-      </form>
-    </Card>
-  );
 }
 
 export function ProfilClient({
@@ -187,7 +129,10 @@ export function ProfilClient({
           Layanan data anggota sedang tidak tersedia. Data tidak akan diganti dengan profil contoh.
           Muat ulang halaman setelah koneksi pulih.
         </Notice>
-        <div className="mt-4"><AccountSecurityCard /></div>
+        <div className="mt-4 rounded-sb-sm border border-line bg-white px-4 py-3 text-[12px] text-muted">
+          Pengaturan akun (kata sandi dan preferensi email) dikelola terpisah di halaman{" "}
+          <Link href="/app/pengaturan" className="font-semibold text-primary-700 underline">Pengaturan</Link>.
+        </div>
       </div>
     );
   }
@@ -203,7 +148,10 @@ export function ProfilClient({
           Akun Anda belum memiliki data orang yang terhubung di buku induk organisasi.
           Hubungi Sekretariat untuk pemeriksaan identitas akun.
         </Notice>
-        <div className="mt-4"><AccountSecurityCard /></div>
+        <div className="mt-4 rounded-sb-sm border border-line bg-white px-4 py-3 text-[12px] text-muted">
+          Pengaturan akun (kata sandi dan preferensi email) dikelola terpisah di halaman{" "}
+          <Link href="/app/pengaturan" className="font-semibold text-primary-700 underline">Pengaturan</Link>.
+        </div>
       </div>
     );
   }
@@ -223,7 +171,7 @@ export function ProfilClient({
         <div className="relative mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
           {[["Nomor anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", saved.village || "Lengkapi desa Anda"]].map(([label,value])=><div key={label} className="min-w-0 break-words"><p className="text-xs text-white/60">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}
         </div>
-        <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[var(--sb-primary-900)]">Perbarui profil</a><a href="#keamanan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Keamanan akun</a><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
+        <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[var(--sb-primary-900)]">Perbarui profil</a><Link href="/app/pengaturan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Pengaturan akun</Link><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
       </section>
       <section className="mb-5 grid gap-3 sm:grid-cols-3" aria-label="Panduan profil">
         {[["Kontak Anda", saved.phone ? "Nomor kontak tersimpan" : "Lengkapi kontak agar petugas dapat menghubungi"], ["Minat & keterampilan", saved.interests.length ? `${saved.interests.length} pilihan tersimpan` : "Pilih sesuai kegiatan yang Anda minati"], ["Data tetap pribadi", "Kontak dan data akun tidak ditampilkan pada profil organisasi publik"]].map(([title,text])=><div key={title} className="rounded-2xl border border-line bg-white p-4"><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-xs leading-relaxed text-muted">{text}</p></div>)}
@@ -380,7 +328,14 @@ export function ProfilClient({
             Anda dapat mengubah nama tampilan, kontak, desa, dan minat kegiatan. Data resmi dan keputusan keanggotaan hanya berubah melalui peran yang berwenang.
           </div>
 
-          <div id="keamanan" className="scroll-mt-24"><AccountSecurityCard /></div>
+          <div id="keamanan" className="scroll-mt-24">
+            <Card>
+              <CardHeader title="Pengaturan akun" subtitle="Kata sandi dan preferensi email aktivitas — dikelola di halaman Pengaturan" action={<Lock size={14} className="text-muted2" />} />
+              <div className="p-4">
+                <Link href="/app/pengaturan" className="sb-btn sb-btn-outline">Buka halaman Pengaturan</Link>
+              </div>
+            </Card>
+          </div>
 
           <div className="flex items-center gap-2 rounded-sb-sm border border-line bg-paper px-3.5 py-2.5 text-[11.5px] text-muted">
             <UserRound size={14} /> Masuk sebagai {profile.role} · {profile.scope}
