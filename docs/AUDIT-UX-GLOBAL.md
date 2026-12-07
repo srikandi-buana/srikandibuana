@@ -1,0 +1,46 @@
+# Audit UX Global — Srikandi Buana
+
+Tanggal: 2026-11-30 · Metode: pemindaian statis otomatis atas 117 halaman (`src/app/**/page.tsx`) + 67 komponen (`src/components`), pemindaian database menu (`v9.system_settings` → `public_site.navigation`), dan tinjauan manual halaman forum/komunitas. **Batasan:** audit ini berbasis kode, bukan pengujian pengguna atau analytics — belum ada data perilaku pengguna nyata.
+
+## Ringkasan skor
+
+| Metrik | Sebelum perbaikan | Sesudah (putaran ini) |
+|---|---|---|
+| Tombol rakitan inline (`rounded-full bg-[var(--sb-primary…)]`) | 5 file | **0** |
+| Input rakitan inline (`rounded-xl border…`) | 11 tempat (3 file) | **0** (memakai `.sb-input`) |
+| Istilah internal di UI ("Rumah Komunitas", "zona wadah") | 2 tempat | **0** |
+| Statistik forum di halaman Komunitas (salah zona) | ya | **tidak** (pindah ke `/forum`) |
+| Duplikasi href menu publik | 35 href, ≥6 duplikat | **dibersihkan** (2 item ganda dihapus: `layanan-2-1`, `layanan-3-1`) |
+| `/forum` tampil di menu navigasi | **tidak** | **ya** — item "Forum diskusi" di grup Organisasi, bersebelahan dengan "Komunitas" |
+
+## Temuan berprioritas
+
+### P1 — Arsitektur informasi & navigasi (global, berat)
+1. **Menu publik berisi duplikat href dan tidak memuat `/forum`**. *Status: SELESAI (2026-11-30) — item `Forum diskusi` (/forum) ditambahkan di grup Organisasi dengan deskripsi yang membedakan wadah (Komunitas) vs percakapan (Forum); deskripsi usang `/komunitas` diperbaiki; 2 item duplikat dihapus (`layanan-2-1` Hak data pribadi = anchor sama dengan Kebijakan privasi; `layanan-3-1` Pusat bantuan = ganda dengan grup Informasi); `Masuk ruang kerja` diperbaiki `external:false`. Duplikat lintas-grup yang disengaja (Kemitraan di Organisasi & Program dsb.) dipertahankan untuk discoverability.*
+2. **Dua forum aktif untuk pengguna login**: `/forum` (baru) dan `/app/anggota/komunitas` (modul lama, dikunci kontrak `verify-core-shell-contract`). *Status: SELESAI (2026-12-06) — dengan izin revisi pin, kedua forum menyatu jadi SATU forum di `/forum` (migrasi 0069, kontrak inti diperbarui tanpa mengurangi jaminan: akses akun terdaftar, moderasi berbasis peran, kendali konten milik sendiri, antrean laporan, kendali laju per penulis). Tabel `v9.member_community_*` (kosong) dilepas; fiturnya (jenis topik, sunting/tarik/ajukan ulang, lapor, moderasi, apresiasi) pindah ke skema `komunitas`; `/app/anggota/komunitas` kini redirect ke `/forum`; antrean moderasi di `/forum/laporan`.*
+3. **Tidak ada journey map resmi** (pengunjung → Kontributor → anggota aktif; pengurus → sekretariat/keuangan). Alur inti berfungsi, tetapi tidak dirancang & diuji sebagai satu perjalanan. *Status: SELESAI (2026-12-06) — `docs/JOURNEY-MAP.md` memuat lima perjalanan (A akuisisi, B keanggotaan, C keseharian, D pengurus, E pemulihan akses) dengan touchpoint/status/uji per tahap, register gap (G1 uji lintas-perjalanan, G2 uji tinjauan sekretariat, G3 uji responsive, G4 subdomain komunitas, G5 angka hiasan), dan peta uji per fragmen.*
+
+### P2 — Konsistensi komponen (global, sedang)
+4. **31 halaman tidak memakai `@/components/ui`** (23 modul `/app`, 8 publik). Bukan semuanya bermasalah (halaman sederhana/QR cukup tanpa kartu), tetapi tidak ada aturan yang mencegah penyimpangan baru. *Rekomendasi: kaidah kontribusi "halaman baru memakai `ui.tsx` + `sb-btn`/`sb-input`", ditambah pengujian yang menandai kelas tombol rakitan.*
+5. **14 file memuat warna hex hardcoded** di className (di luar token `--sb-*`). Sebagian milik shell lama yang sudah konsisten dipakai, sebagian inkonsistensi murni.
+6. 48/67 komponen memakai ukuran teks literal (`text-[13px]` dst.) — praktik de-facto seluruh situs; dianggap *sistem yang ada*, bukan penyimpangan per halaman. Konsolidasi ke skala tipe (opsional, risiko lebar).
+
+### P3 — Terminologi (global, ringan)
+7. "Kontributor" sudah konsisten untuk istilah pendaftaran; sisa istilah internal desain ("Rumah Komunitas", "zona wadah") sudah dibersihkan dari UI pada putaran ini. Pantau lewat kaidah: **istilah dokumentasi tidak boleh tampil di label UI**.
+
+### P4 — Cakupan & konten (ringan)
+8. 2 halaman publik tanpa metadata (halaman QR cetak — wajar untuk halaman cetak, pertahankan).
+9. Halaman statis tanpa metadata di `/app` (4 halaman) — tercakup layout; opsional dilengkapi.
+
+## Perbaikan yang dieksekusi pada putaran ini (2026-11-30)
+- `/forum` ditulis ulang mengikuti pola halaman situs (`sb-shell` + `PageHeader` + `Card` + `ui.tsx` + `sb-btn`); tombol rakitan dihapus.
+- `/komunitas` memakai `PageHeader` standar; label internal "Rumah Komunitas" dihapus; statistik dikembalikan ke zona wadah (Anggota, Moderator, Pengumuman, Agenda); statistik forum (Topik/Balasan/Kategori) pindah ke `/forum`.
+- Tautan silang dua arah: `/komunitas` ⇄ `/forum` (aksi `PageHeader` + `Notice`).
+- `forum-tulis-form`, `forum-balasan-form`, `komunitas/kelola`: 11 input → `.sb-input`, 4 tombol → `.sb-btn sb-btn-primary`.
+- Data layer: `KomunitasWadahData.statistik` menjadi `WadahStatistik` (anggota/moderator/pengumuman/agenda).
+
+## Rencana lanjutan (belum dikerjakan)
+1. ~~Restrukturisasi `public_site.navigation`~~ — SELESAI (lihat Temuan P1-1).
+2. ~~Pengalihan `/app/anggota/komunitas` → `/forum`~~ — SELESAI (2026-12-06, lihat Temuan P1-2): satu forum tunggal, redirect + penyatuan data/fitur (0069).
+3. Aturan otomatis yang menandai tombol & input rakitan baru — SELESAI: `scripts/verify-ui-consistency.mjs` (dijalankan di baterai kontrak).
+4. ~~Audit serupa untuk 66 halaman modul `/app` (keuangan, sekretariat, bidang usaha) secara mendalam~~ — SELESAI (2026-12-07): `docs/AUDIT-INTERAKSI-APP.md` (statis + DOM browser + probe interaksi; 4 aksi tanpa konfirmasi dan 2 halaman tanpa umpan balik diperbaiki).
