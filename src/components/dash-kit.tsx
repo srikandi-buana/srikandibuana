@@ -3,6 +3,7 @@
 import { useId, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, TrendingUp } from "lucide-react";
+import { KPI_TINT, CATEGORY_INK, type KpiTone } from "@/lib/stat-tints";
 
 /* ------------------------------------------------------------------ */
 /* Activity line chart — hand-rolled SVG, no chart dependency          */
@@ -101,7 +102,7 @@ export function ActivityChart({
           {grid.map((v) => (
             <g key={v}>
               <line x1={PAD_L} x2={W - PAD_R} y1={y(v)} y2={y(v)} style={{ stroke: "var(--sb-success-bg)" }} strokeWidth="1" />
-              <text x={PAD_L - 8} y={y(v) + 3.5} textAnchor="end" fontSize="9.5" fill="#8a958a">{v}</text>
+              <text x={PAD_L - 8} y={y(v) + 3.5} textAnchor="end" fontSize="9.5" style={{ fill: "var(--sb-muted)" }}>{v}</text>
             </g>
           ))}
           {shown.map((lab, i) => (
@@ -111,7 +112,7 @@ export function ActivityChart({
               y={H - 8}
               textAnchor="middle"
               fontSize={n > 10 ? 11 : 9.5}
-              fill="#8a958a"
+              style={{ fill: "var(--sb-muted)" }}
               // thin the axis so labels never collide on narrow screens
               opacity={n > 14 ? (i % 3 === 0 ? 1 : 0) : n > 7 ? (i % 2 === 0 ? 1 : 0) : 1}
             >
@@ -354,9 +355,9 @@ const TILE: Record<string, string> = {
   green: "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
   blue: "bg-[var(--sb-surface-2)] text-[var(--sb-data-blue)]",
   violet: "bg-[var(--sb-surface-2)] text-[var(--sb-data-violet)]",
-  orange: "bg-[var(--sb-danger-bg)] text-[#c96a17]",
-  teal: "bg-[var(--sb-success-bg)] text-[#0f7f6c]",
-  slate: "bg-[var(--sb-surface-2)] text-[#3f5670]",
+  orange: "bg-[var(--sb-danger-bg)] text-[var(--sb-data-gold)]",
+  teal: "bg-[var(--sb-success-bg)] text-[var(--sb-primary-700)]",
+  slate: "bg-[var(--sb-surface-2)] text-[var(--sb-ink-2)]",
 };
 
 export function QuickAccess({
@@ -481,18 +482,11 @@ export type Kpi = {
   delta?: string;
   note: string;
   href: string;
-  tone: "green" | "blue" | "amber" | "violet" | "teal";
+  tone: KpiTone;
   icon: React.ReactNode;
   watermark: React.ReactNode;
 };
 
-const KPI_TINT: Record<Kpi["tone"], { bg: string; ink: string; sub: string; mark: string }> = {
-  green: { bg: "var(--sb-primary-50)", ink: "var(--sb-primary-800)", sub: "#3f6b48", mark: "var(--sb-primary-200)" },
-  blue: { bg: "var(--sb-surface-2)", ink: "#0f3f6d", sub: "#3c5f80", mark: "var(--sb-border-strong)" },
-  amber: { bg: "var(--sb-accent-50)", ink: "#6d4708", sub: "#7a6231", mark: "var(--sb-accent-200)" },
-  violet: { bg: "var(--sb-surface-2)", ink: "#45307f", sub: "var(--sb-muted)", mark: "var(--sb-border-strong)" },
-  teal: { bg: "var(--sb-surface-2)", ink: "#0d5257", sub: "#356a6d", mark: "var(--sb-border-strong)" },
-};
 
 export function KpiStrip({ items }: { items: Kpi[] }) {
   return (

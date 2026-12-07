@@ -14,14 +14,14 @@ import { AppIcon } from "@/components/brand";
 import { searchAll, countHits, type SearchGroup, type SearchHit } from "@/lib/search";
 
 const TONE: Record<SearchGroup, string> = {
-  Menu: "bg-[var(--sb-surface-2)] text-[#1f4f8f]",
-  Anggota: "bg-[var(--sb-surface-2)] text-[#1f5fa0]",
-  Program: "bg-[var(--sb-surface-2)] text-[#5b3fa8]",
+  Menu: "bg-[var(--sb-surface-2)] text-[var(--sb-muted)]",
+  Anggota: "bg-[var(--sb-surface-2)] text-[var(--sb-data-blue)]",
+  Program: "bg-[var(--sb-surface-2)] text-[var(--sb-data-violet)]",
   Produk: "bg-[var(--sb-accent-50)] text-[var(--sb-accent-700)]",
-  Dokumen: "bg-[var(--sb-success-bg)] text-[#2c6b39]",
+  Dokumen: "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
   Lahan: "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",
-  Jurnal: "bg-[var(--sb-danger-bg)] text-[#a33a36]",
-  Kabar: "bg-[var(--sb-surface-2)] text-[#44516380]",
+  Jurnal: "bg-[var(--sb-danger-bg)] text-[var(--sb-danger)]",
+  Kabar: "bg-[var(--sb-surface-2)] text-[var(--sb-muted)]",
 };
 
 /** A few destinations worth reaching in one keystroke, mirroring the old
@@ -222,7 +222,7 @@ function SearchDialog() {
         aria-label="Tutup pencarian"
         tabIndex={-1}
         onClick={() => setOpen(false)}
-        className="absolute inset-0 h-full w-full cursor-default bg-[#05130b]/55 backdrop-blur-[2px]"
+        className="absolute inset-0 h-full w-full cursor-default bg-ink/55 backdrop-blur-[2px]"
       />
 
       {/* panel */}
@@ -279,7 +279,7 @@ function SearchDialog() {
         {/* the field — full width, tall, first thing inside the dialog */}
         <div className="px-5 pb-3 pt-2.5">
           <label className="relative block">
-            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5f7a5c]" />
+            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted2" />
             <input
               ref={inputRef}
               type="search"
@@ -290,7 +290,7 @@ function SearchDialog() {
               autoComplete="off"
               aria-controls="search-dialog-results"
               aria-describedby="search-dialog-description"
-              className="h-[46px] w-full rounded-[12px] border border-[var(--sb-border-strong)] bg-[var(--sb-primary-50)] pl-10 pr-16 text-[13.5px] text-ink placeholder:text-[#5f7359] transition focus:border-[var(--sb-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--sb-primary)]/15"
+              className="h-[46px] w-full rounded-[12px] border border-[var(--sb-border-strong)] bg-[var(--sb-primary-50)] pl-10 pr-16 text-[13.5px] text-ink placeholder:text-muted transition focus:border-[var(--sb-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--sb-primary)]/15"
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown" && hits.length) { e.preventDefault(); setCursor((c) => Math.min(c + 1, hits.length - 1)); }
                 if (e.key === "ArrowUp" && hits.length) { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }

@@ -91,6 +91,17 @@
   --sb-shell: min(var(--sb-shell-max), 100% - var(--sb-gutter) * 2);
 }
 
+/* ---------- lencana nada (Badge/Notice) — satu sumber gaya (tone.ts) ----- */
+.sb-tone-success { background: var(--sb-success-bg); color: var(--sb-success); border-color: color-mix(in srgb, var(--sb-success) 26%, var(--sb-border)); }
+.sb-tone-warning { background: var(--sb-warning-bg); color: var(--sb-warning); border-color: color-mix(in srgb, var(--sb-warning) 30%, var(--sb-border)); }
+.sb-tone-danger { background: var(--sb-danger-bg); color: var(--sb-danger); border-color: color-mix(in srgb, var(--sb-danger) 26%, var(--sb-border)); }
+.sb-tone-info { background: var(--sb-info-bg); color: var(--sb-info); border-color: color-mix(in srgb, var(--sb-info) 26%, var(--sb-border)); }
+.sb-tone-accent { background: var(--sb-accent-100); color: var(--sb-accent-700); border-color: color-mix(in srgb, var(--sb-accent-700) 28%, var(--sb-border)); }
+.sb-tone-neutral { background: var(--sb-surface-2); color: var(--sb-ink-2); border-color: var(--sb-border); }
+/* Tombol hapus solid + ikon aksi berisiko — turunan var(--sb-danger). */
+.sb-danger-solid-hover:hover { background: color-mix(in srgb, var(--sb-danger) 84%, var(--sb-ink)) !important; }
+.sb-icon-danger { color: var(--sb-danger); }
+
 /* ---------- layar besar sampai 4K -----------------------------------------
    Lebar kolom ikut bertumbuh agar isi memenuhi layar lebar tanpa berubah
    menjadi pulau kecil di tengah; tipografi utama naik bertingkat lewat

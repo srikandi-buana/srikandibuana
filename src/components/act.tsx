@@ -18,6 +18,7 @@ import {
 } from "react";
 import { CheckCircle2, AlertTriangle, X, Info, RotateCcw } from "lucide-react";
 import { useStore, useStoreOptional } from "@/lib/store";
+import { EmptyState } from "@/components/ui";
 
 /* ------------------------------------------------------------------ */
 /* Button                                                              */
@@ -466,12 +467,11 @@ export function match(value: string, q: string): boolean {
 
 export function NoRows({ q }: { q: string }) {
   return (
-    <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
-      <Info size={20} className="text-muted2" aria-hidden />
-      <p className="mt-1.5 text-[13px] font-semibold text-ink">Tidak ada baris yang cocok</p>
-      <p className="mt-0.5 text-[12px] text-muted">
-        {q ? `Tidak ada hasil untuk “${q}”. Coba kata kunci lain.` : "Belum ada data pada filter ini."}
-      </p>
-    </div>
+    <EmptyState
+      compact
+      icon={<Info size={20} aria-hidden />}
+      title="Tidak ada baris yang cocok"
+      body={q ? `Tidak ada hasil untuk “${q}”. Coba kata kunci lain.` : "Belum ada data pada filter ini."}
+    />
   );
 }

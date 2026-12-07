@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { TONE_STYLES, toneForStatus, type Tone } from "@/lib/tone";
+import { STAT_TINT } from "@/lib/stat-tints";
 import { Info, Inbox, LockKeyhole } from "lucide-react";
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -70,16 +71,7 @@ export function StatCard({
   /** Optional glyph — the reference dashboard shows a large soft icon per card. */
   icon?: ReactNode;
 }) {
-  /* Pastel tinted card, matching the reference dashboard's stat strip. */
-  const TINT: Record<string, { bg: string; icon: string; value: string }> = {
-    success: { bg: "var(--sb-tint-green)", icon: "var(--sb-primary-700)", value: "var(--sb-primary-900)" },
-    info: { bg: "var(--sb-tint-blue)", icon: "#1d6fa5", value: "#12405e" },
-    warning: { bg: "var(--sb-tint-amber)", icon: "var(--sb-accent-700)", value: "#5e3f0c" },
-    accent: { bg: "var(--sb-tint-violet)", icon: "var(--sb-data-violet)", value: "var(--sb-data-violet-deep)" },
-    danger: { bg: "var(--sb-tint-rose)", icon: "var(--sb-danger)", value: "#7d1a14" },
-    neutral: { bg: "var(--sb-surface-2)", icon: "var(--sb-muted)", value: "var(--sb-ink)" },
-  };
-  const t = TINT[tone] ?? TINT.neutral;
+  const t = STAT_TINT[tone] ?? STAT_TINT.neutral;
   const body = (
     <div
       className="sb-card relative h-full overflow-hidden border-0 px-4 py-3.5 transition hover:-translate-y-0.5 hover:shadow-[var(--sb-shadow-lg)]"
@@ -195,7 +187,7 @@ export function Sparkline({ points, label }: { points: number[]; label: string }
   const line = points.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
   const area = `${line} L${x(n - 1).toFixed(1)},${H - PAD} L${x(0).toFixed(1)},${H - PAD} Z`;
   const rising = points[n - 1] >= points[0];
-  const color = rising ? "var(--sb-primary)" : "#b54708";
+  const color = rising ? "var(--sb-primary)" : "var(--sb-danger)";
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
@@ -215,12 +207,24 @@ export function EmptyState({
   body,
   icon,
   action,
+  compact = false,
 }: {
   title: string;
   body: string;
   icon?: ReactNode;
   action?: { href: string; label: string };
+  /** Ringkas untuk tabel/filter — tanpa kartu, cukup pesan di tengah. */
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
+        <div className="mb-1.5 text-muted2">{icon ?? <Inbox size={20} aria-hidden />}</div>
+        <div className="text-[13px] font-semibold text-ink">{title}</div>
+        <p className="mt-0.5 max-w-sm text-[12px] leading-relaxed text-muted">{body}</p>
+      </div>
+    );
+  }
   return (
     <div className="flex flex-col items-center justify-center rounded-[14px] border border-dashed border-line-strong bg-[var(--sb-primary-50)] px-6 py-9 text-center">
       <div className="mb-2.5 grid h-12 w-12 place-items-center rounded-full bg-white text-[var(--sb-primary-600)] shadow-[var(--sb-shadow)]">

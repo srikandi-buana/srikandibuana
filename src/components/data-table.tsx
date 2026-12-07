@@ -437,7 +437,7 @@ export function DataTable<T>({
               type="button"
               onClick={remove}
               disabled={busy}
-              className="sb-btn sb-btn-primary !bg-[var(--sb-danger)] hover:!bg-[#a03330]"
+              className="sb-btn sb-btn-primary !bg-[var(--sb-danger)] sb-danger-solid-hover"
             >
               {busy ? "Menghapus…" : `Hapus ${noun}`}
             </button>
@@ -473,7 +473,7 @@ function IconBtn({ label, onClick, children, danger }: { label: string; onClick:
       aria-label={label}
       title={label}
       className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition ${
-        danger ? "text-[#a33a36] hover:bg-[var(--sb-danger-bg)]" : "text-ink2 hover:bg-[var(--sb-primary-50)] hover:text-primary-800"
+        danger ? "sb-icon-danger hover:bg-[var(--sb-danger-bg)]" : "text-ink2 hover:bg-[var(--sb-primary-50)] hover:text-primary-800"
       }`}
     >
       {children}
