@@ -52,7 +52,7 @@ keputusan lanjutannya: **satu akun dengan portal organisasi (SSO)** serta
   lebih rumit; direkomendasikan hanya bila skala komunitas menuntutnya.
 
 ### 3.3 Subdomain (tersendiri)
-- Pola: `komunitas.<domain-organisasi>` untuk landing + dashboard komunitas.
+- ~~Pola: `komunitas.<domain-organisasi>` untuk landing + dashboard komunitas.~~ *(DIPUTUSKAN 2026-12-08: path `/komunitas` di domain utama; subdomain opsional di masa depan.)*
 - Domain induk organisasi belum ditetapkan (masih `srikandibuana.vercel.app`);
   penamaan final menunggu domain induk.
 
@@ -125,16 +125,23 @@ skema `komunitas`. `/app/anggota/komunitas` kini redirect ke `/forum`.
 3. **Fase 3 — Penyatuan modul lama:** migrasi fitur `member_community_*` ke
    skema komunitas (0069); menu lama dialihkan ke `/forum`; panel moderasi
    `/forum/laporan`. *(selesai — data lama kosong sehingga cukup pelepasan tabel)*
-4. **Fase 4 — Pematangan:** subdomain sendiri, notifikasi, statistik.
-   *(menunggu keputusan)*
+4. **Fase 4 — Pematangan:** notifikasi, statistik; subdomain sendiri hanya
+   sebagai peningkatan opsional *(keputusan 2026-12-08: path dahulu — Fase 4
+   tidak lagi tergantung subdomain)*.
 
-### 6.3 Keputusan yang menunggu pemilik proyek
-1. Nama final produk gabungan: "Forum Srikandi Buana" / "Komunitas Srikandi
-   Buana" / lainnya?
+### 6.3 Keputusan pemilik proyek — SEMUA DIPUTUSKAN (2026-12-08)
+1. ~~Nama final produk gabungan~~ — **DIPUTUSKAN 2026-12-08: "Komunitas &
+   Forum Srikandi Buana"** (kedua zona disebut setara). Zona tetap bernama
+   "Komunitas" dan "Forum"; nama gabungan dipakai pada rujukan produk
+   (metadata, dokumentasi).
 2. ~~Persetujuan migrasi modul lama (`member_community_*`) + pengalihan menu
    lama.~~ *(DIPUTUSKAN 2026-12-06: disetujui & dilaksanakan.)*
-3. Tingkat pemisahan basis data (Tingkat 1 schema terpisah / Tingkat 2 DB
-   terpisah penuh) + rencana subdomain.
+3. ~~Tingkat pemisahan basis data + rencana subdomain~~ — **DIPUTUSKAN
+   2026-12-08: Tingkat 1** (skema `komunitas` terpisah dalam satu database —
+   sudah diterapkan sejak 0067; Tingkat 2 DB terpisah penuh tidak diperlukan
+   saat ini) dan **alamat publik berbasis path dahulu** (`/komunitas` &
+   `/forum` di domain utama — sudah berjalan); subdomain per komunitas
+   (Fase 4) menjadi peningkatan opsional di masa depan, bukan prasyarat.
 
 ---
 
