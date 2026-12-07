@@ -1,0 +1,8 @@
+# Salin menjadi .env.install.local (jangan commit file hasil salinan).
+# Host dari Neon Connect: TANPA protokol, user, password, port, atau path.
+# Contoh: ep-nama-acak-123456.ap-southeast-1.aws.neon.tech
+V9_INSTALL_HOST=
+V9_INSTALL_DATABASE=neondb
+# Domain deployment Vercel yang dipilih; boleh kosong dulu, isi origin sesudah deploy.
+# Contoh: https://srikandi-buana-baru.vercel.app
+V9_INSTALL_ORIGIN=
