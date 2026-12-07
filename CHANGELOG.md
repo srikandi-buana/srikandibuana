@@ -2,6 +2,12 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-11-30 — One shared identity element across dashboard and public site
+
+### Changed
+- The account identity treatment is now a single shared component (`AccountMenu`, extracted verbatim from the dashboard topbar): avatar+name+role pill opening a dropdown with identity info, role-context switcher, "Buka dasbor" (outside the workspace only), "Profil & preferensi", "Pusat bantuan", and "Keluar". The public header renders the exact same element as the dashboard — no more separate Dasbor/Keluar buttons.
+- Guest state is one element too: a single "Masuk atau Daftar" CTA (the /masuk card serves both sign-in and registration) replaces the old icon-only login affordance in the header, mobile menu, and ⌘K palette. Anonymous visitors cannot be distinguished as "has account" vs "no account" server-side, so one element presents both paths.
+
 ## 2026-11-30 — Public site auth buttons now reflect login state
 
 ### Fixed

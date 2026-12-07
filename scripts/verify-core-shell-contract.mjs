@@ -746,7 +746,7 @@ const publicOrderInfo = read("src/app/(public)/produk/pemesanan/page.tsx");
 
 assert.ok(
   publicLayoutSource.includes("getPublicSiteSettings()") &&
-  publicLayoutSource.includes("<PublicHeader settings={settings} />") &&
+  publicLayoutSource.includes("<PublicHeader settings={settings}") &&
   publicLayoutSource.includes("<PublicFooter settings={settings} policiesEnabled={policies.enabled} />"),
   "Public layout must read one server-side organization site configuration and pass it to header and footer.",
 );
@@ -821,7 +821,7 @@ assert.ok(
 );
 assert.ok(
   publicHome.includes("getPublicSiteSettings()") &&
-  publicHome.includes("<PublicHomeHero settings={settings} />") &&
+  publicHome.includes("<PublicHomeHero settings={settings}") &&
   publicHomeHero.includes("hero.description") &&
   publicHome.includes("settings.home.products && settings.features.productCatalogue"),
   "The public home page must render the configurable Hero component and respect product/home section switches.",

@@ -34,6 +34,7 @@ function walk(dir, out = []) {
  */
 const KECUALIAN = new Set([
   "app-shell.tsx", // core-shell-contract territory
+  "account-menu.tsx", // elemen identitas yang diekstrak dari app-shell (kontrak sama)
   "core-shell.tsx",
   "public-shell.tsx", // pin sesi
   "join-form.tsx", // pin sesi
