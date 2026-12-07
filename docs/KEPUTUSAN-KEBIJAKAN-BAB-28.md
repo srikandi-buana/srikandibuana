@@ -1,7 +1,7 @@
 # Formulir Keputusan Kebijakan Organisasi (Blueprint Bab 28)
 
 **Untuk: Pemilik Proyek / Pengurus Organisasi** · **Bukan dokumen teknis**
-Status terakhir: 2026-12-08 · Seluruh butir: **BELUM DITETAPKAN**
+Status terakhir: 2026-12-07 · Seluruh butir: **BELUM DITETAPKAN**
 
 ---
 

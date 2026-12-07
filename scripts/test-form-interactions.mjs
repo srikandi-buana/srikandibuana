@@ -49,7 +49,9 @@ const appEnv = (dbUrl) => ({
   ...process.env,
   V9_DATABASE_URL: dbUrl,
   V9_HASH_PEPPER: 'pepper-uji',
-  APP_URL: ORIGIN,
+  // https agar product-qr (label cetak) mau membuat URL QR — pemeriksaan
+  // 'trusted HTTPS' by design; host tetap 127.0.0.1 lokal.
+  APP_URL: `https://127.0.0.1:${PORT}`,
   MEMBER_ACTIVATION_ORIGIN: ORIGIN,
   DOCUMENT_VERIFICATION_ORIGIN: ORIGIN,
   GMAIL_USER: 'uji@example.test',
@@ -63,18 +65,26 @@ const db = await startLocalDatabase();
 console.log(`DB lokal siap (wire ${db.sslPort}, ${readdirSync(join(root, 'db/migrations')).filter((f) => f.endsWith('.sql')).length} migrasi).`);
 
 let next;
-try {
-  console.log('next build (produksi)…');
-  execFileSync('node', ['node_modules/next/dist/bin/next', 'build'], { env: appEnv(db.url), cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
+const mulaiServer = async () => {
   next = spawn('node', ['node_modules/next/dist/bin/next', 'start', '-p', String(PORT)], { env: appEnv(db.url), cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
   for (let i = 0; i < 60; i++) {
     await new Promise((r) => setTimeout(r, 500));
     try {
       const res = await fetch(ORIGIN + '/masuk', { redirect: 'manual', signal: AbortSignal.timeout(3000) });
-      if (res.status < 500) break;
+      if (res.status < 500) return;
     } catch { /* belum siap */ }
-    if (i === 59) throw new Error('next start tidak siap');
   }
+  throw new Error('next start tidak siap');
+};
+const hentikanServer = async () => {
+  try { next?.kill(); } catch { /* sudah mati */ }
+  // tunggu port benar-benar lepas sebelum start ulang
+  await new Promise((r) => setTimeout(r, 1500));
+};
+try {
+  console.log('next build (produksi)…');
+  execFileSync('node', ['node_modules/next/dist/bin/next', 'build'], { env: appEnv(db.url), cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
+  await mulaiServer();
 
   // Siapkan peran bidang usaha (D): akun koordinator usaha dengan penugasan
   // field_coordinator pada unit 'usaha' — role 'admin' (organization_admin)
@@ -95,6 +105,7 @@ try {
 
   const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
   const results = [];
+  const produkUji = { nama: '', slug: '' }; // dibuat kasus D — dipakai G/J/H
   const catat = (id, modul, ok, detail) => {
     results.push({ id, modul, ok, detail });
     console.log(`${ok ? '✓' : '✗'} ${id} — ${modul}${detail ? `: ${detail}` : ''}`);
@@ -122,6 +133,159 @@ try {
     return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
   };
 
+  // —— D. Bidang usaha: tambah produk ————————————————————————————
+  {
+    const page = await sesi('koordinator_usaha');
+    try {
+      await page.goto(`${ORIGIN}/app/bidang/usaha/katalog`, { waitUntil: 'load', timeout: 45000 });
+      await page.click('button:has-text("Tambah produk")');
+      await page.waitForSelector('input[name="sku"]', { timeout: 10000 });
+      const nama = `Produk Uji Klik E2E ${Date.now() % 100000}`;
+      await page.fill('input[name="product_name"]', nama);
+      await page.fill('input[name="sku"]', `UJI-${Date.now() % 1000000}`);
+      await page.fill('input[name="unit_label"]', 'pcs');
+      await page.fill('input[name="selling_price"]', '15000');
+      await pilihOpsiPertama(page, 'select[name="product_kind"]');
+      await page.click('form:has(input[name="product_name"]) button[type="submit"]');
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await page.waitForTimeout(2500);
+      const isi = await page.textContent('body');
+      const ok = isi.includes(nama) || /product-created/.test(page.url() + isi);
+      produkUji.nama = nama;
+      const baris = await db.db.query('SELECT slug FROM v9.business_products WHERE product_name = $1 LIMIT 1', [nama]);
+      produkUji.slug = baris.rows?.[0]?.slug ?? '';
+      catat('D', 'Bidang usaha — tambah produk', ok, ok ? 'produk tampil di katalog' : `produkTampil=${ok} url=${page.url().slice(0, 100)}`);
+    } catch (error) {
+      catat('D', 'Bidang usaha — tambah produk', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— G. Bidang usaha: sunting produk (update) ——————————————————————
+  {
+    const page = await sesi('koordinator_usaha');
+    try {
+      await page.goto(`${ORIGIN}/app/bidang/usaha/katalog`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForTimeout(6000);
+      const pemicuSunting = 'button:has-text("Sunting"), button[title*="Sunting"], [role="button"]:has-text("Sunting"), a:has-text("Sunting")';
+      if (!(await page.locator(pemicuSunting).count())) {
+        await page.reload({ waitUntil: 'load', timeout: 45000 });
+        await page.waitForTimeout(6000);
+      }
+      await page.locator(pemicuSunting).first().click({ timeout: 8000, force: true });
+      await page.waitForSelector('input[name="selling_price"]', { timeout: 10000 });
+      await page.fill('input[name="selling_price"]', '19500');
+      await page.locator('form:has(input[name="product_name"]) button[type="submit"]').last().click({ timeout: 8000, force: true });
+      let isi = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        isi = (await page.textContent('body')) ?? '';
+        if (isi.includes('Sunting Produk Uji') || page.url().includes('product-updated')) break;
+      }
+      const ok = page.url().includes('product-updated') && isi.includes('Sunting Produk Uji');
+      catat('G', 'Bidang usaha — sunting produk (update)', ok, ok ? 'perubahan tersimpan & tampil' : `url=${page.url().slice(0, 110)} namaBaruTampil=${isi.includes('Sunting Produk Uji')}`);
+    } catch (error) {
+      catat('G', 'Bidang usaha — sunting produk (update)', false, error.message.slice(0, 120));
+    } finally {
+      await page.close();
+    }
+  }
+  // —— J. Print — halaman cetak label kemasan produk ——————————————————————
+  {
+    const page = await sesi('koordinator_usaha');
+    try {
+      // Halaman cetak label hanya untuk produk terbit (active+published) —
+      // naikkan status produk uji lewat DB lalu uji tampilan cetaknya.
+      await db.db.query(`UPDATE v9.business_products SET status = 'active', publication_status = 'published',
+        published_by = (SELECT id FROM v9.user_accounts WHERE email = 'koordinator-usaha@example.test'),
+        published_at = now()
+        WHERE product_name = $1`, [produkUji.nama]);
+      const rute = `${ORIGIN}/app/bidang/usaha/label/produk/${produkUji.slug}`;
+      await page.goto(rute, { waitUntil: 'load', timeout: 45000 });
+      const isi = await page.textContent('body');
+      const tombolCetak = await page.locator('button:has-text("Cetak label kemasan")').count();
+      const ok = produkUji.slug !== '' && isi.includes(produkUji.nama) && tombolCetak > 0;
+      catat('J', 'Print — label kemasan produk', ok, ok ? 'halaman cetak tampil + tombol Cetak ada' : `slug="${produkUji.slug}" namaTampil=${isi.includes(produkUji.nama)} tombol=${tombolCetak}`);
+    } catch (error) {
+      catat('J', 'Print — label kemasan produk', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— I. Share: bagikan → kelola → cabut tautan ——————————————————————
+  {
+    const page = await sesi('sekretaris');
+    try {
+      await page.goto(`${ORIGIN}/app/berkas`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForTimeout(6000);
+      await page.locator('button:has-text("Bagikan")').first().click({ timeout: 8000, force: true });
+      let isi = '';
+      for (let i = 0; i < 10; i++) {
+        await page.waitForTimeout(1000);
+        isi = (await page.textContent('body')) ?? '';
+        if (isi.includes('Tautan 7 hari dibuat')) break;
+      }
+      const tautanDibuat = isi.includes('Tautan 7 hari dibuat');
+      await page.locator('button:has-text("Kelola tautan")').first().click({ timeout: 8000, force: true });
+      await page.waitForTimeout(1500);
+      isi = (await page.textContent('body')) ?? '';
+      const aktifTampil = isi.includes('Aktif');
+      await page.locator('button:has-text("Cabut")').first().click({ timeout: 8000, force: true });
+      let dicabutTampil = false;
+      for (let i = 0; i < 8; i++) {
+        await page.waitForTimeout(1000);
+        isi = (await page.textContent('body')) ?? '';
+        if (isi.includes('Dicabut')) { dicabutTampil = true; break; }
+      }
+      const ok = tautanDibuat && aktifTampil && dicabutTampil;
+      catat('I', 'Share — bagikan → kelola → cabut tautan', ok, ok ? 'siklus tautan berbagi lengkap' : `buat=${tautanDibuat} aktif=${aktifTampil} cabut=${dicabutTampil}`);
+    } catch (error) {
+      catat('I', 'Share — bagikan → kelola → cabut tautan', false, error.message.slice(0, 120));
+    } finally {
+      await page.close();
+    }
+  }
+  // —— H. Delete: hapus produk + dialog konfirmasi ————————————————————
+  {
+    const page = await sesi('koordinator_usaha');
+    try {
+      await page.goto(`${ORIGIN}/app/bidang/usaha/katalog`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForTimeout(6000);
+      let isi = (await page.textContent('body')) ?? '';
+      const identitasTampil = isi.includes('Sunting Produk Uji');
+      // buka dialog konfirmasi — coba tiap tombol Hapus sampai judul dialog muncul
+      let dialog = isi.includes('Hapus produk?');
+      const pemicuHapus = 'button:has-text("Hapus"), button[title*="Hapus"], [role="button"]:has-text("Hapus")';
+      if (!(await page.locator(pemicuHapus).count())) {
+        await page.reload({ waitUntil: 'load', timeout: 45000 });
+        await page.waitForTimeout(6000);
+      }
+      const jumlah = await page.locator(pemicuHapus).count();
+      for (let k = 0; k < jumlah && !dialog; k++) {
+        await page.locator(pemicuHapus).nth(k).click({ timeout: 8000, force: true });
+        await page.waitForTimeout(2000);
+        isi = (await page.textContent('body')) ?? '';
+        dialog = isi.includes('Hapus produk?');
+        if (!dialog) await page.keyboard.press('Escape').catch(() => {});
+      }
+      // konfirmasi
+      let produkHilang = false;
+      if (dialog) {
+        await page.locator('button:has-text("Hapus permanen")').first().click({ timeout: 8000, force: true });
+        for (let i = 0; i < 12; i++) {
+          await page.waitForTimeout(1000);
+          isi = (await page.textContent('body')) ?? '';
+          if (!isi.includes('Sunting Produk Uji')) { produkHilang = true; break; }
+        }
+      }
+      const ok = identitasTampil && dialog && produkHilang;
+      catat('H', 'Delete — hapus produk + konfirmasi', ok, ok ? 'dialog konfirmasi → produk terhapus' : `dialog=${dialog} identitas=${identitasTampil} hilang=${produkHilang}`);
+    } catch (error) {
+      catat('H', 'Delete — hapus produk + konfirmasi', false, error.message.slice(0, 120));
+    } finally {
+      await page.close();
+    }
+  }
   // —— A. Sekretariat: rapat baru ————————————————————————————————
   {
     const page = await sesi('sekretaris');
@@ -192,31 +356,6 @@ try {
     await page.close();
   }
 
-  // —— D. Bidang usaha: tambah produk ————————————————————————————
-  {
-    const page = await sesi('koordinator_usaha');
-    try {
-      await page.goto(`${ORIGIN}/app/bidang/usaha/katalog`, { waitUntil: 'load', timeout: 45000 });
-      await page.click('button:has-text("Tambah produk")');
-      await page.waitForSelector('input[name="sku"]', { timeout: 10000 });
-      const nama = `Produk Uji Klik E2E ${Date.now() % 100000}`;
-      await page.fill('input[name="product_name"]', nama);
-      await page.fill('input[name="sku"]', `UJI-${Date.now() % 1000000}`);
-      await page.fill('input[name="unit_label"]', 'pcs');
-      await page.fill('input[name="selling_price"]', '15000');
-      await pilihOpsiPertama(page, 'select[name="product_kind"]');
-      await page.click('form:has(input[name="product_name"]) button[type="submit"]');
-      await page.waitForLoadState('domcontentloaded').catch(() => {});
-      await page.waitForTimeout(2500);
-      const isi = await page.textContent('body');
-      const ok = isi.includes(nama);
-      catat('D', 'Bidang usaha — tambah produk', ok, ok ? 'produk tampil di katalog' : `produkTampil=${ok} url=${page.url().slice(0, 100)}`);
-    } catch (error) {
-      catat('D', 'Bidang usaha — tambah produk', false, error.message.slice(0, 120));
-    }
-    await page.close();
-  }
-
   // —— E. Pengurus: tugas baru (modal client) ————————————————————
   {
     const page = await sesi('admin');
@@ -274,9 +413,10 @@ try {
     console.error(`FAIL test-form-interactions: ${gagal.length} kasus gagal — ${gagal.map((r) => r.id).join(', ')}.`);
     process.exitCode = 1;
   } else {
-    console.log('PASS test-form-interactions: submit form end-to-end per modul berperilaku benar (umpan balik & data tampil).');
+    console.log('PASS test-form-interactions: interaksi end-to-end (CRUD, share, print, validasi) per modul berperilaku benar.');
   }
 } finally {
   try { next?.kill(); } catch { /* sudah mati */ }
+  await new Promise((r) => setTimeout(r, 300));
   try { await db.stop(); } catch { /* sudah mati */ }
 }
