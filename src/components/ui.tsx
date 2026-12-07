@@ -202,6 +202,13 @@ export function Sparkline({ points, label }: { points: number[]; label: string }
   );
 }
 
+/** Pesan keadaan kosong ringkas untuk daftar di dalam kartu — satu kalimat
+ *  di tengah. Menyeragamkan puluhan div/p inline yang sebelumnya beragam
+ *  padding dan ukuran teksnya (audit interaksi 2026-12-07). */
+export function EmptyInline({ children }: { children: ReactNode }) {
+  return <p className="px-4 py-8 text-center text-[12px] text-muted">{children}</p>;
+}
+
 export function EmptyState({
   title,
   body,

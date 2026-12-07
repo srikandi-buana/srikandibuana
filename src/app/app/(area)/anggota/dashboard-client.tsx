@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { MapPin } from "lucide-react";
-import { Badge, Card, CardHeader, Notice } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice,
+  EmptyInline,
+} from "@/components/ui";
 import { formatDateID, relativeID } from "@/lib/format";
 import { FIELDS_BY_SLUG } from "@/config/fields";
 import type { MemberAreaData } from "@/lib/member-area";
@@ -122,9 +124,9 @@ export function AnggotaHomeClient({
                 ))}
               </div>
             ) : (
-              <div className="px-4 py-7 text-center text-[12px] text-muted">
-                {data.errors.includes("events") ? "Agenda belum dapat dibaca." : "Belum ada agenda mendatang yang dibagikan kepada anggota."}
-              </div>
+              <EmptyInline>
+              {data.errors.includes("events") ? "Agenda belum dapat dibaca." : "Belum ada agenda mendatang yang dibagikan kepada anggota."}
+            </EmptyInline>
             )}
           </Card>
 
@@ -173,9 +175,9 @@ export function AnggotaHomeClient({
                 ))}
               </div>
             ) : (
-              <div className="px-4 py-7 text-center text-[12px] text-muted">
-                {data.errors.includes("trainings") ? "Data pelatihan belum dapat dibaca." : "Belum ada pelatihan mendatang yang tersedia."}
-              </div>
+              <EmptyInline>
+              {data.errors.includes("trainings") ? "Data pelatihan belum dapat dibaca." : "Belum ada pelatihan mendatang yang tersedia."}
+            </EmptyInline>
             )}
           </Card>
         </div>
@@ -208,7 +210,9 @@ export function AnggotaHomeClient({
                 <Link href="/app/anggota/profil" className="mt-3 inline-block text-[11.5px] font-semibold text-primary-700 hover:underline">Perbarui profil →</Link>
               </div>
             ) : (
-              <div className="px-4 py-6 text-[12px] text-muted">Identitas belum dapat ditampilkan.</div>
+              <EmptyInline>
+              Identitas belum dapat ditampilkan.
+            </EmptyInline>
             )}
           </Card>
 
@@ -232,9 +236,9 @@ export function AnggotaHomeClient({
                 ))}
               </div>
             ) : (
-              <div className="px-4 py-6 text-[12px] text-muted">
-                {data.errors.includes("tasks") ? "Daftar tugas belum dapat dibaca." : "Belum ada penugasan yang dialokasikan langsung ke akun Anda."}
-              </div>
+              <EmptyInline>
+              {data.errors.includes("tasks") ? "Daftar tugas belum dapat dibaca." : "Belum ada penugasan yang dialokasikan langsung ke akun Anda."}
+            </EmptyInline>
             )}
           </Card>
 

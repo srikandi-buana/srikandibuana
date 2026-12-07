@@ -59,6 +59,6 @@ Tidak ada istilah terlarang ("JALUR", "zona wadah", "Rumah Komunitas", dll.) di 
 - `tsc --noEmit` 0 galat · `verify-ui-consistency` 218 file bersih · `test-responsive-pages` **PASS** (118 rute × 320/768/1200px) · probe interaksi konfirmasi **PASS**.
 
 ## Rencana lanjutan
-1. Standarisasi keadaan kosong ke `EmptyState` (pass terpisah).
-2. Lengkapi `Notice` hasil `email_queued|email_unchanged` di `/app/sekretariat/rapat` + konfirmasi ringan "Hentikan undangan".
+1. ~~Standarisasi keadaan kosong~~ — SELESAI (2026-12-07, pass interaksi 2): komponen `EmptyInline` (`@/components/ui`) menggantikan 20 pesan inline beragam di 10 file (padding/ukuran teks disatukan `px-4 py-8 text-[12px]`); halaman dengan empty state berdesain khusus (berkas, pengurus/anggota, dll.) tetap apa adanya.
+2. ~~Notice hasil undangan + konfirmasi "Hentikan undangan"~~ — SELESAI (2026-12-07): koreksi temuan — `email_queued|email_unchanged` ternyata **sudah** punya Notice sejak awal; yang belum adalah `removeMeetingEmailRecipient` (tanpa redirect/umpan balik) → kini `?result=email_removed` + Notice, dan tombol "Hentikan undangan" kini berkonfirmasi (`ConfirmButton`).
 3. Audit perilaku klik yang lebih luas (form submit end-to-end per modul) — membangun di atas harness yang sama.

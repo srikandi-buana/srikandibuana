@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { FIELDS_BY_SLUG } from "@/config/fields";
-import { Card, CardHeader, Notice } from "@/components/ui";
+import { Card, CardHeader, Notice,
+  EmptyInline,
+} from "@/components/ui";
 import { type Tone } from "@/lib/tone";
 import {
   createApprovalDelegation,
@@ -342,7 +344,9 @@ export default async function PersetujuanPage({
                 </table>
               </div>
             ) : (
-              <p className="px-4 py-6 text-[11.5px] text-muted">Belum ada delegasi tercatat.</p>
+              <EmptyInline>
+              Belum ada delegasi tercatat.
+            </EmptyInline>
             )}
           </Card>
 

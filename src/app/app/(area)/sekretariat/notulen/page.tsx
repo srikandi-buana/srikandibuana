@@ -9,6 +9,7 @@ import {
   Notice,
   PageHeader,
   StatusBadge,
+  EmptyInline,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -327,7 +328,9 @@ export default async function NotulenPage({
                       ))}
                     </ol>
                   ) : (
-                    <div className="px-4 py-5 text-[11.5px] text-muted">Belum ada keputusan yang dicatat.</div>
+                    <EmptyInline>
+              Belum ada keputusan yang dicatat.
+            </EmptyInline>
                   )}
 
                   {isDraft ? (

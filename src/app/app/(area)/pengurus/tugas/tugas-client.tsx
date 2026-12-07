@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Plus, UserPlus, CheckCircle2, Circle, Loader2, AlertTriangle, Database } from "lucide-react";
 import { FIELDS } from "@/config/fields";
-import { Badge, Card, CardHeader, Notice, SummaryStrip } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, SummaryStrip,
+  EmptyInline,
+} from "@/components/ui";
 import { Btn, Field, Modal, NoRows, SearchBox, SearchProvider, Select, Segmented, TextInput, useSearch, match } from "@/components/act";
 import { daysUntil, formatDateID } from "@/lib/format";
 import {
@@ -320,9 +322,9 @@ function Inner({
         </div>
         {list.length === 0 ? (
           q ? <NoRows q={q} /> : (
-            <div className="px-4 py-8 text-center text-[12.5px] text-muted">
+            <EmptyInline>
               Belum ada tugas tersimpan pada organisasi. Gunakan "Tugas baru" untuk membuat penugasan pertama.
-            </div>
+            </EmptyInline>
           )
         ) : null}
       </Card>
@@ -360,7 +362,9 @@ function Inner({
               })}
             </ul>
           ) : (
-            <p className="px-4 py-6 text-[12px] text-muted">Belum ada tugas yang ditautkan ke program.</p>
+            <EmptyInline>
+              Belum ada tugas yang ditautkan ke program.
+            </EmptyInline>
           )}
         </Card>
       </div>

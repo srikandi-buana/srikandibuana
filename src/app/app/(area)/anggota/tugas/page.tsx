@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { requireIdentity } from "@/lib/session";
 import { loadMemberAreaData } from "@/lib/member-area";
 import { MemberTaskAction } from "@/components/member-task-action";
-import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip,
+  EmptyInline,
+} from "@/components/ui";
 import { formatDateID, relativeID } from "@/lib/format";
 import { FIELDS_BY_SLUG } from "@/config/fields";
 
@@ -62,11 +64,11 @@ export default async function TugasAnggotaPage() {
             ))}
           </div>
         ) : (
-          <div className="px-4 py-8 text-center text-[12px] text-muted">
-            {data.errors.includes("tasks")
+          <EmptyInline>
+              {data.errors.includes("tasks")
               ? "Data penugasan tidak dapat dibaca."
               : "Belum ada tugas yang dialokasikan langsung ke akun Anda."}
-          </div>
+            </EmptyInline>
         )}
       </Card>
       </div>
