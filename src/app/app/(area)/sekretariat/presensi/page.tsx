@@ -273,15 +273,15 @@ export default async function PresensiPage({
               />
               <div className="grid grid-cols-2 gap-2 p-3 sm:grid-cols-4">
                 <div className="rounded-[9px] bg-[var(--sb-success-bg)] px-3 py-2">
-                  <div className="text-[10px] text-[#4b673b]">Hadir</div>
-                  <div className="text-[20px] font-bold tabular-nums text-[#38571a]">{selectedSummary.present_count}</div>
+                  <div className="text-[10px] text-[var(--sb-primary-700)]">Hadir</div>
+                  <div className="text-[20px] font-bold tabular-nums text-[var(--sb-primary-800)]">{selectedSummary.present_count}</div>
                 </div>
                 <div className="rounded-[9px] bg-[var(--sb-surface-2)] px-3 py-2">
                   <div className="text-[10px] text-[var(--sb-muted)]">Izin</div>
-                  <div className="text-[20px] font-bold tabular-nums text-[#3d5a70]">{selectedSummary.excused_count}</div>
+                  <div className="text-[20px] font-bold tabular-nums text-[var(--sb-data-blue)]">{selectedSummary.excused_count}</div>
                 </div>
                 <div className="rounded-[9px] bg-[var(--sb-accent-50)] px-3 py-2">
-                  <div className="text-[10px] text-[#856020]">Sakit</div>
+                  <div className="text-[10px] text-[var(--sb-warning)]">Sakit</div>
                   <div className="text-[20px] font-bold tabular-nums text-[var(--sb-accent-700)]">{selectedSummary.sick_count}</div>
                 </div>
                 <div className="rounded-[9px] bg-paper px-3 py-2">

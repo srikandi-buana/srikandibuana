@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Badge, Card, Notice } from "@/components/ui";
 import { ModalForm } from "@/components/modal-form";
+import { ConfirmButton } from "@/components/confirm-button";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import {
@@ -237,7 +238,12 @@ export async function FieldBusinessLotSection({ result }: { result?: string }) {
                       </form>
                       <form action={deleteBusinessProductLot}>
                         <input type="hidden" name="lot_id" value={lot.id} />
-                        <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px] !text-red-700 hover:!border-red-700">Hapus</button>
+                        <ConfirmButton
+                          title="Hapus lot?"
+                          body={<>Lot <span className="font-semibold">{lot.lot_code}</span> ({lot.product_name}) akan dihapus permanen beserta datanya. Tindakan ini tidak dapat dibatalkan.</>}
+                          confirmLabel="Hapus permanen"
+                          className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px] !text-red-700 hover:!border-red-700"
+                        >Hapus</ConfirmButton>
                       </form>
                     </>
                   ) : null}

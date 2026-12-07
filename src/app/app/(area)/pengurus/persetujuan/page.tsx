@@ -3,6 +3,7 @@ import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { FIELDS_BY_SLUG } from "@/config/fields";
 import { Card, CardHeader, Notice } from "@/components/ui";
+import { type Tone } from "@/lib/tone";
 import {
   createApprovalDelegation,
   revokeApprovalDelegation,
@@ -77,7 +78,53 @@ function warnSource(area: string, reason: unknown): void {
   console.warn(`[${area}] Source unavailable`, errorType);
 }
 
-export default async function PersetujuanPage() {
+export default async function PersetujuanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ result?: string }>;
+}) {
+  const { result } = await searchParams;
+  // Umpan balik aksi delegasi — sebelumnya redirect result= tidak terbaca
+  // sehingga hasil simpan/cabut/cabut-delegasi tidak terlihat oleh pengguna.
+  const notices: Record<string, { tone: Tone; title: string; text: string }> = {
+    "delegation-created": {
+      tone: "success",
+      title: "Delegasi disimpan",
+      text: "Delegasi persetujuan tercatat dan berlaku sesuai rentang waktu yang ditetapkan.",
+    },
+    "delegation-revoked": {
+      tone: "neutral",
+      title: "Delegasi dicabut",
+      text: "Delegasi tidak lagi berlaku; persetujuan kembali ke penyetuju asal.",
+    },
+    "reason-required": {
+      tone: "danger",
+      title: "Alasan wajib diisi",
+      text: "Sertakan alasan 3–500 karakter pada pembuatan atau pencabutan delegasi.",
+    },
+    invalid: {
+      tone: "danger",
+      title: "Data tidak valid",
+      text: "Periksa kembali pilihan orang, kekuasaan, dan rentang waktu delegasi.",
+    },
+    stale: {
+      tone: "warning",
+      title: "Data sudah berubah",
+      text: "Item yang Anda sentuh sudah diubah pengguna lain. Segarkan halaman lalu ulangi.",
+    },
+    error: {
+      tone: "danger",
+      title: "Gagal menyimpan",
+      text: "Terjadi kesalahan saat menyimpan delegasi. Coba lagi.",
+    },
+  };
+  const resultNotice =
+    result && notices[result] ? (
+      <Notice tone={notices[result].tone} title={notices[result].title}>
+        {notices[result].text}
+      </Notice>
+    ) : null;
+
   const identity = await requireIdentity("organization:read");
   const canReadFinance = can(identity, "approval:read") || can(identity, "finance:journal:approve");
   const canReviewFinance = can(identity, "finance:journal:approve");
@@ -103,7 +150,7 @@ export default async function PersetujuanPage() {
     sql = getV9Sql();
   } catch (reason) {
     warnSource("approval-inbox-connection", reason);
-    return <PersetujuanClient data={{ ...data, errors: ["finance", "membership", "workplan"]}} />;
+    return (<>{resultNotice}<PersetujuanClient data={{ ...data, errors: ["finance", "membership", "workplan"]}} /></>);
   }
 
   const jobs: Promise<void>[] = [];
@@ -252,6 +299,7 @@ export default async function PersetujuanPage() {
 
   return (
     <>
+      {resultNotice}
       <PersetujuanClient data={data} />
       {canManageDelegations ? (
         <div className="mt-5 space-y-5">

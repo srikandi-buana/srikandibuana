@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, CloudUpload, LoaderCircle, XCircle } from "lucide-react";
 
@@ -60,10 +60,12 @@ export function FileUploadField({
     }
   }
 
+  const fieldId = useId();
   return (
     <div className="space-y-1.5">
-      <label className="block text-[11.5px] font-semibold text-ink2">{label}</label>
+      <label htmlFor={fieldId} className="block text-[11.5px] font-semibold text-ink2">{label}</label>
       <input
+        id={fieldId}
         type="file"
         accept={accept}
         required={required}

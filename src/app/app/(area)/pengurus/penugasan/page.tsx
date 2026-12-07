@@ -163,6 +163,7 @@ export default async function PenugasanPage({
 
   return (
     <div className="space-y-5">
+      <h1 className="sr-only">Penugasan Peran</h1>
       <Card>
         <CardHeader
           title="Penugasan Peran"
@@ -207,6 +208,7 @@ export default async function PenugasanPage({
                             <input type="hidden" name="assignment_id" value={row.id} />
                             <input
                               name="catatan"
+                              aria-label="Alasan pengakhiran penugasan (wajib)"
                               required
                               minLength={3}
                               maxLength={1000}
@@ -291,7 +293,7 @@ export default async function PenugasanPage({
             </label>
             <label className="block text-[11px] font-semibold text-ink2 sm:col-span-2">
               Catatan
-              <input name="catatan" maxLength={1000} className="sb-input mt-1 !h-9 text-[11px]" placeholder="Opsional — kewenangan khusus dsb." />
+              <input name="catatan" aria-label="Catatan penugasan (opsional)" maxLength={1000} className="sb-input mt-1 !h-9 text-[11px]" placeholder="Opsional — kewenangan khusus dsb." />
             </label>
             <div className="sm:col-span-2">
               <button type="submit" className="sb-btn sb-btn-primary !h-9 !px-4 text-[11px]">Tambah pengurus</button>

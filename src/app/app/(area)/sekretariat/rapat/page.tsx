@@ -11,6 +11,7 @@ import {
   PageHeader,
   SummaryStrip,
 } from "@/components/ui";
+import { ConfirmButton } from "@/components/confirm-button";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import {
@@ -302,7 +303,13 @@ export default async function RapatSekretariatPage({
                         <form action={updateSecretariatMeetingStatus}>
                           <input type="hidden" name="id" value={meeting.id} />
                           <input type="hidden" name="next" value="cancelled" />
-                          <button type="submit" className="sb-btn sb-btn-ghost !h-8 !px-3 text-[10.5px]">Batalkan</button>
+                          <ConfirmButton
+                            title="Batalkan rapat?"
+                            body={<>Rapat <span className="font-semibold">{meeting.title}</span> ({meeting.reference_no}) ditandai batal dan peserta tidak lagi melihat agenda ini sebagai rapat terjadwal.</>}
+                            confirmLabel="Ya, batalkan rapat"
+                            danger={false}
+                            className="sb-btn sb-btn-ghost !h-8 !px-3 text-[10.5px]"
+                          >Batalkan</ConfirmButton>
                         </form>
                       </>
                     ) : null}

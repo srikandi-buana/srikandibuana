@@ -227,6 +227,7 @@ export default async function BukuIndukPage({
                                 </select>
                                 <input
                                   name="member_number"
+                                  aria-label="Nomor anggota (opsional)"
                                   defaultValue={member.member_number ?? ""}
                                   maxLength={40}
                                   className="sb-input !h-8 text-[10.5px]"
@@ -234,6 +235,7 @@ export default async function BukuIndukPage({
                                 />
                                 <input
                                   name="note"
+                                  aria-label="Catatan audit (opsional)"
                                   maxLength={1000}
                                   className="sb-input !h-8 text-[10.5px]"
                                   placeholder="Catatan audit (opsional)"
@@ -280,8 +282,8 @@ export default async function BukuIndukPage({
                           <option value="inactive">Nonaktifkan</option>
                           <option value="left">Catat keluar</option>
                         </select>
-                        <input name="member_number" defaultValue={member.member_number ?? ""} maxLength={40} className="sb-input !h-10 text-[11.5px]" placeholder="Nomor anggota (opsional)" />
-                        <input name="note" maxLength={1000} className="sb-input !h-10 text-[11.5px]" placeholder="Catatan audit (opsional)" />
+                        <input name="member_number" aria-label="Nomor anggota (opsional)" defaultValue={member.member_number ?? ""} maxLength={40} className="sb-input !h-10 text-[11.5px]" placeholder="Nomor anggota (opsional)" />
+                        <input name="note" aria-label="Catatan audit (opsional)" maxLength={1000} className="sb-input !h-10 text-[11.5px]" placeholder="Catatan audit (opsional)" />
                         <button type="submit" className="sb-btn sb-btn-primary !h-10 !w-full text-[12px]">Simpan perubahan</button>
                       </form>
                     ) : null}

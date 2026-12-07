@@ -10,6 +10,7 @@ export async function saveActivityEmailPreference(form:FormData) {
  VALUES(${identity.organizationId},${identity.userId},${form.get('enabled')==='on'},${form.get('assigned')==='on'},${form.get('status')==='on'},${form.get('agenda')==='on'},${form.get('reminder')==='on'})
  ON CONFLICT(organization_id,user_id) DO UPDATE SET enabled=EXCLUDED.enabled,assigned=EXCLUDED.assigned,status=EXCLUDED.status,agenda=EXCLUDED.agenda,reminder=EXCLUDED.reminder`;
  revalidatePath('/app/preferensi-email');
+ redirect('/app/preferensi-email?result=saved');
 }
 export async function addMeetingEmailRecipient(form:FormData) {
  const identity=await requireIdentity('secretariat:meetings:write');

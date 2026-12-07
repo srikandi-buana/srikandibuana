@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import {requireIdentity} from '@/lib/session';
+export const metadata: Metadata = { title: 'Agenda Saya' };
 import {getV9Sql,rowsFromResult} from '@/lib/db';
 export default async function MyAgendaPage(){
  const identity=await requireIdentity();let unavailable=false;

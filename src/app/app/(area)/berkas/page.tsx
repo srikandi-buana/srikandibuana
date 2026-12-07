@@ -106,7 +106,7 @@ export default async function FileManagerPage({
           <Card>
             <CardHeader title="Tambahkan berkas" subtitle="Unggah ke ruang pribadi akun Anda. Pilih berkas yang benar sebelum mengirim." action={<UploadCloud size={17} className="text-primary-700" />} />
             <div className="p-4">
-              <div className="rounded-[14px] border border-dashed border-[#b9cdbd] bg-[var(--sb-primary-50)] p-4 sm:p-5">
+              <div className="rounded-[14px] border border-dashed border-[var(--sb-primary-200)] bg-[var(--sb-primary-50)] p-4 sm:p-5">
                 <FileUploadField name="asset_id" label="Pilih berkas" scopeKind="self" category="general" accept=".pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx,.pptx,.mp4" refreshOnSuccess />
                 <p className="mt-2 text-[10px] text-muted2">Maksimal 3 MiB per berkas. Format: PDF, JPG, PNG, WebP, DOCX, XLSX, PPTX, dan MP4.</p>
               </div>
@@ -134,7 +134,7 @@ export default async function FileManagerPage({
               const printable = mimeType === "application/pdf" || mimeType.startsWith("image/");
               const ImageType = mimeType.startsWith("image/") ? FileImage : mimeType.includes("spreadsheet") ? FileSpreadsheet : FileIcon;
               return (
-                <article key={file.id} className="group flex min-w-0 flex-col gap-3 rounded-[13px] border border-line bg-white p-3 transition hover:border-[#b8d0bd] hover:shadow-[0_8px_24px_-20px_rgba(12,49,27,.45)] sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
+                <article key={file.id} className="group flex min-w-0 flex-col gap-3 rounded-[13px] border border-line bg-white p-3 transition hover:border-[var(--sb-primary-200)] hover:shadow-[0_8px_24px_-20px_rgba(12,49,27,.45)] sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
                   <div className="flex min-w-0 items-start gap-3">
                     <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><ImageType size={18} /></div>
                     <div className="min-w-0 flex-1">
