@@ -1,0 +1,43 @@
+"use client";
+
+import { useActionState } from "react";
+import { buatBalasan, type ForumActionState } from "@/app/actions/forum";
+
+/** Formulir balasan topik (halaman /forum/topik/[slug]). */
+export function ForumBalasanForm({ topikSlug }: { topikSlug: string }) {
+  const [state, action, pending] = useActionState<ForumActionState, FormData>(buatBalasan, {
+    ok: false,
+    message: "",
+  });
+
+  return (
+    <form action={action} aria-busy={pending} className="space-y-3">
+      <input type="hidden" name="topik_slug" value={topikSlug} />
+      {state.message ? (
+        <p role="status" className={`rounded-xl border px-4 py-2.5 text-[12.5px] font-semibold ${
+          state.ok
+            ? "border-[var(--sb-success)] bg-[var(--sb-success-bg)] text-[var(--sb-success)]"
+            : "border-[var(--sb-danger)] bg-[var(--sb-danger-bg)] text-[var(--sb-danger)]"
+        }`}>
+          {state.message}
+        </p>
+      ) : null}
+      <textarea
+        name="isi"
+        required
+        minLength={2}
+        maxLength={8000}
+        rows={4}
+        placeholder="Tulis balasan Anda…"
+        className="sb-input"
+      />
+      <button
+        type="submit"
+        disabled={pending}
+        className="sb-btn sb-btn-primary"
+      >
+        {pending ? "Mengirim…" : "Kirim Balasan"}
+      </button>
+    </form>
+  );
+}
