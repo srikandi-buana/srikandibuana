@@ -75,6 +75,12 @@
   --sb-tint-teal: #ebf8fc;
   --sb-tint-rose: #fdeef3;
 
+  /* Ikon pencarian — warna identitas lama (chip topbar & kolom cari),
+     dipertahankan atas permintaan; tetap lewat token agar satu sumber. */
+  --sb-search-chip: #0d2b18;
+  --sb-search-ink: #5f7a5c;
+  --sb-search-placeholder: #5f7359;
+
   --sb-radius: 16px;
   --sb-radius-sm: 10px;
   --sb-shadow: 0 1px 2px rgb(15 26 43 / 0.04), 0 8px 24px -14px rgb(15 26 43 / 0.12);

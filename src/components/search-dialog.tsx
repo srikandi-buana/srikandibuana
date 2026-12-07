@@ -91,7 +91,7 @@ export function SearchButton() {
       aria-haspopup="dialog"
       aria-expanded={open}
       title="Cari · Ctrl/⌘ K"
-      className="sb-btn sb-btn-glass !h-9 !w-9 shrink-0 ring-1 ring-inset ring-white/20"
+      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--sb-search-chip)]/55 text-white ring-1 ring-inset ring-white/20 transition hover:bg-[var(--sb-search-chip)]/80"
     >
       <Search size={16} />
     </button>
@@ -279,7 +279,7 @@ function SearchDialog() {
         {/* the field — full width, tall, first thing inside the dialog */}
         <div className="px-5 pb-3 pt-2.5">
           <label className="relative block">
-            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted2" />
+            <Search size={17} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--sb-search-ink)]" />
             <input
               ref={inputRef}
               type="search"
@@ -290,7 +290,7 @@ function SearchDialog() {
               autoComplete="off"
               aria-controls="search-dialog-results"
               aria-describedby="search-dialog-description"
-              className="h-[46px] w-full rounded-[12px] border border-[var(--sb-border-strong)] bg-[var(--sb-primary-50)] pl-10 pr-16 text-[13.5px] text-ink placeholder:text-muted transition focus:border-[var(--sb-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--sb-primary)]/15"
+              className="h-[46px] w-full rounded-[12px] border border-[var(--sb-border-strong)] bg-[var(--sb-primary-50)] pl-10 pr-16 text-[13.5px] text-ink placeholder:text-[var(--sb-search-placeholder)] transition focus:border-[var(--sb-primary)] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[var(--sb-primary)]/15"
               onKeyDown={(e) => {
                 if (e.key === "ArrowDown" && hits.length) { e.preventDefault(); setCursor((c) => Math.min(c + 1, hits.length - 1)); }
                 if (e.key === "ArrowUp" && hits.length) { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
