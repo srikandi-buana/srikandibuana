@@ -1,3 +1,5 @@
+import { RichTextContent } from "@/components/rich-text-content";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import Link from "next/link";
 import { ModalForm } from "@/components/modal-form";
 import { CalendarDays, ClipboardCheck, MapPin, Sprout, Wheat } from "lucide-react";
@@ -617,11 +619,11 @@ export async function FieldAgricultureSection({
                 </div>
                 <div>
                   <label htmlFor="visit-findings" className="mb-1 block text-[11.5px] font-semibold text-ink2">Temuan lapangan</label>
-                  <textarea id="visit-findings" name="findings" rows={3} maxLength={5000} className="sb-input !h-auto resize-y py-2.5" placeholder="Kondisi tanaman, sarana, hama, atau hasil pengamatan." />
+                  <RichTextEditor id="visit-findings" name="findings" rows={3} maxLength={5000} className="w-full" placeholder="Kondisi tanaman, sarana, hama, atau hasil pengamatan."  />
                 </div>
                 <div>
                   <label htmlFor="visit-recommendations" className="mb-1 block text-[11.5px] font-semibold text-ink2">Rekomendasi / tindak lanjut</label>
-                  <textarea id="visit-recommendations" name="recommendations" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2.5" placeholder="Tindak lanjut yang disarankan." />
+                  <RichTextEditor id="visit-recommendations" name="recommendations" rows={2} maxLength={3000} className="w-full" placeholder="Tindak lanjut yang disarankan."  />
                 </div>
                 <div className="flex justify-end">
                   <button type="submit" className="sb-btn sb-btn-primary"><ClipboardCheck size={14} /> Simpan kunjungan</button>
@@ -677,7 +679,7 @@ export async function FieldAgricultureSection({
                 </div>
                 <div>
                   <label htmlFor="harvest-note" className="mb-1 block text-[11.5px] font-semibold text-ink2">Catatan (opsional)</label>
-                  <textarea id="harvest-note" name="note" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2.5" />
+                  <RichTextEditor id="harvest-note" name="note" rows={2} maxLength={3000} className="w-full"  />
                 </div>
                 <div className="flex justify-end">
                   <button type="submit" className="sb-btn sb-btn-primary"><Wheat size={14} /> Simpan catatan panen</button>
@@ -705,8 +707,8 @@ export async function FieldAgricultureSection({
                     <Badge tone="neutral">{visitTypeLabel[visit.visit_type]}</Badge>
                   </div>
                   <div className="mt-1 text-[10.5px] text-muted">{dateLabel(visit.visit_date)} · {visit.observer_label}{visit.crop_name ? ` · ${visit.crop_name}` : ""}</div>
-                  {visit.findings ? <p className="mt-2 whitespace-pre-wrap text-[11px] text-ink2">{visit.findings}</p> : null}
-                  {visit.recommendations ? <p className="mt-1 whitespace-pre-wrap text-[10.5px] text-muted">Tindak lanjut: {visit.recommendations}</p> : null}
+                  {visit.findings ? <RichTextContent value={visit.findings} className="mt-2 text-ink2" /> : null}
+                  {visit.recommendations ? <div className="mt-1 text-[10.5px] text-muted"><span className="font-semibold">Tindak lanjut: </span><RichTextContent value={visit.recommendations} /></div> : null}
                 </article>
               ))}
             </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState } from "react";
 import { submitJoinInterest, type JoinState } from "@/app/actions/forms";
 import { CheckCircle2 } from "lucide-react";
@@ -83,7 +85,7 @@ export function JoinForm() {
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="catatan" className="mb-1 block text-[12px] font-semibold text-ink2">Catatan (opsional)</label>
-          <textarea id="catatan" name="catatan" rows={3} maxLength={1000} className="sb-input" placeholder="Lahan yang dimiliki, kebutuhan, atau pertanyaan" />
+          <RichTextEditor id="catatan" name="catatan" rows={3} maxLength={1000} className="w-full" placeholder="Lahan yang dimiliki, kebutuhan, atau pertanyaan"  />
         </div>
       </div>
       <label className="flex items-start gap-2.5 text-[12px] text-muted">

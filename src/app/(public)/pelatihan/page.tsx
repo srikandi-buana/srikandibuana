@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -194,7 +195,7 @@ export default async function PelatihanPage() {
                       {session.location ? <div className="flex items-center gap-2"><MapPin size={13} />{session.location}</div> : null}
                       {session.trainer_label ? <div className="flex items-center gap-2"><UsersRound size={13} />Narasumber: {session.trainer_label}</div> : null}
                     </div>
-                    {session.description ? <p className="mt-3 text-[11.5px] leading-relaxed text-ink2">{session.description}</p> : null}
+                    {session.description ? <p className="mt-3 text-[11.5px] leading-relaxed text-ink2">{excerptFromRichHtml(session.description)}</p> : null}
                     <div className="mt-auto pt-4">
                       <div className="mb-1 flex justify-between text-[10.5px] text-muted">
                         <span>Peserta terdaftar</span>

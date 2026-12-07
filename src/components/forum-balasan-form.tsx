@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState } from "react";
 import { buatBalasan, type ForumActionState } from "@/app/actions/forum";
 
@@ -22,15 +24,15 @@ export function ForumBalasanForm({ topikSlug }: { topikSlug: string }) {
           {state.message}
         </p>
       ) : null}
-      <textarea
+      <RichTextEditor
         name="isi"
         required
         minLength={2}
         maxLength={8000}
         rows={4}
         placeholder="Tulis balasan Anda…"
-        className="sb-input"
-      />
+        className="w-full"
+       />
       <button
         type="submit"
         disabled={pending}

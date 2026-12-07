@@ -1,3 +1,5 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import Link from "next/link";
 import { Package, Warehouse, Boxes, Plus } from "lucide-react";
 import { ConfirmButton } from "@/components/confirm-button";
@@ -336,10 +338,10 @@ export async function FieldBusinessCatalogSection({
               <div><label htmlFor="new-product-cost" className="mb-1 block text-[11px] font-semibold text-ink2">HPP / estimasi biaya (internal)</label><input id="new-product-cost" name="cost_estimate" type="number" min="0" step="1" className="sb-input" /></div>
               <div><label htmlFor="new-product-producer" className="mb-1 block text-[11px] font-semibold text-ink2">Produsen / pelaku usaha</label><input id="new-product-producer" name="producer_label" maxLength={160} className="sb-input" /></div>
               <div className="flex items-center gap-2 rounded-[9px] border border-line px-3 py-2"><input id="new-product-track" name="track_stock" type="checkbox" defaultChecked className="size-4 accent-primary-700" /><label htmlFor="new-product-track" className="text-[11px] text-ink2">Kelola stok gudang</label></div>
-              <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-description" className="mb-1 block text-[11px] font-semibold text-ink2">Deskripsi produk</label><textarea id="new-product-description" name="description" rows={2} maxLength={5000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-description" className="mb-1 block text-[11px] font-semibold text-ink2">Deskripsi produk</label><RichTextEditor id="new-product-description" name="description" rows={2} maxLength={5000} className="w-full"  /></div>
               <div><label htmlFor="new-product-origin" className="mb-1 block text-[11px] font-semibold text-ink2">Asal usaha (opsional)</label><input id="new-product-origin" name="origin_label" maxLength={160} placeholder="Dusun Gintung, Kaliwungu Selatan" className="sb-input" /></div>
               <div><label htmlFor="new-product-partners" className="mb-1 block text-[11px] font-semibold text-ink2">Label mitra (opsional, pisahkan dengan koma)</label><input id="new-product-partners" name="partner_labels" maxLength={600} placeholder="Care Peduli, Rainforest Alliance" className="sb-input" /></div>
-              <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-story" className="mb-1 block text-[11px] font-semibold text-ink2">Cerita petani / pengelola (opsional, tampil di halaman publik &amp; QR kemasan)</label><textarea id="new-product-story" name="farmer_story" rows={3} maxLength={4000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-story" className="mb-1 block text-[11px] font-semibold text-ink2">Cerita petani / pengelola (opsional, tampil di halaman publik &amp; QR kemasan)</label><RichTextEditor id="new-product-story" name="farmer_story" rows={3} maxLength={4000} className="w-full"  /></div>
               <div className="sm:col-span-2 xl:col-span-3"><label htmlFor="new-product-images" className="mb-1 block text-[11px] font-semibold text-ink2">Foto produk (opsional, satu URL per baris — misal /images/produk/…-kemasan.jpg)</label><textarea id="new-product-images" name="image_paths" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2" /></div>
               <div className="flex justify-end sm:col-span-2 xl:col-span-3"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan draf produk</button></div>
                   </form>
@@ -495,7 +497,7 @@ export async function FieldBusinessCatalogSection({
               <div><label htmlFor="movement-type" className="mb-1 block text-[11px] font-semibold text-ink2">Jenis mutasi</label><select id="movement-type" name="movement_type" className="sb-input"><option value="receipt">Penerimaan</option><option value="adjustment_in">Penyesuaian masuk</option><option value="adjustment_out">Penyesuaian keluar</option><option value="return_in">Retur masuk</option></select></div>
               <div><label htmlFor="movement-quantity" className="mb-1 block text-[11px] font-semibold text-ink2">Jumlah</label><input id="movement-quantity" name="quantity" required type="number" min="0.001" max="1000000000" step="0.001" className="sb-input" /></div>
               <div><label htmlFor="movement-source" className="mb-1 block text-[11px] font-semibold text-ink2">Referensi dokumen</label><input id="movement-source" name="source_reference" maxLength={120} className="sb-input" placeholder="Nota / bukti penerimaan" /></div>
-              <div className="sm:col-span-2"><label htmlFor="movement-note" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><textarea id="movement-note" name="note" rows={2} maxLength={3000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div className="sm:col-span-2"><label htmlFor="movement-note" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><RichTextEditor id="movement-note" name="note" rows={2} maxLength={3000} className="w-full"  /></div>
               <div className="flex justify-end sm:col-span-2"><button type="submit" disabled={!stockProducts.length || !activeWarehouses.length} className="sb-btn sb-btn-primary"><Boxes size={14} /> Catat mutasi stok</button></div>
             </form>
           </ModalForm>
@@ -562,7 +564,7 @@ export async function FieldBusinessCatalogSection({
                   <div className="mt-1 text-[12px] font-semibold text-ink">{movement.product_name}</div>
                   <div className="mt-1 text-[10px] text-muted">{movement.sku} · {movement.warehouse_name} · {dateLabel(movement.created_at)}</div>
                   {movement.source_reference ? <div className="mt-1 text-[10px] text-muted2">Referensi: {movement.source_reference}</div> : null}
-                  {movement.note ? <div className="mt-1 text-[10.5px] text-muted">{movement.note}</div> : null}
+                  {movement.note ? <div className="mt-1 text-[10.5px] text-muted">{excerptFromRichHtml(movement.note)}</div> : null}
                 </div>
                 <div className="text-right">
                   <div className={Number(movement.on_hand_delta) < 0 ? "text-[13px] font-bold tabular-nums text-ink" : "text-[13px] font-bold tabular-nums text-primary-800"}>

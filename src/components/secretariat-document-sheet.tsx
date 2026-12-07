@@ -1,3 +1,5 @@
+import { RichTextContent } from "@/components/rich-text-content";
+import { looksLikeRichHtml, sanitizeRichHtml } from "@/lib/rich-text";
 import type { GeneratedDocumentContent } from "@/lib/secretariat-templates";
 import { documentFields, documentOrganization } from "@/lib/document-presentation";
 import { formatDateID } from "@/lib/format";
@@ -20,7 +22,9 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
   const organization = documentOrganization(generated.organization);
   const fields = documentFields(generated);
   const value = (key: string) => fields.get(key) ?? '';
-  const lines = (text: string) => text.split('\n').map(line => line.trim()).filter(Boolean);
+  const lines = (text: string) => (looksLikeRichHtml(text)
+    ? sanitizeRichHtml(text).replace(/<\/(p|li|h2|h3|h4|blockquote)>/g, '\n').replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, '')
+    : text).split('\n').map(line => line.trim()).filter(Boolean);
   const dateLabel = (text: string) => /^\d{4}-\d{2}-\d{2}$/.test(text) ? formatDateID(text, 'long') : text;
   const code = generated.templateCode;
   const letter = ['TPL-UND', 'TPL-KEL', 'TPL-SPR'].includes(code);
@@ -28,6 +32,7 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
   const brandedInvitation = code === 'TPL-UND' && [organization.shortName, organization.legalName].some(name =>
     ['srikandi buana', 'kelompok wanita tani srikandi buana'].includes((name || '').trim().replace(/\s+/g, ' ').toLowerCase()));
   const paragraph = (text: string) => <p className="doc-prose">{text}</p>;
+  const prose = (text: string) => (text ? <RichTextContent flat value={text} className="doc-prose" /> : null);
   const eventTable = (rows: Array<[string, string]>) => <dl className="doc-facts">{rows.filter(([, text]) => text).map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>;
   const stamp = (text: string) => /^\d{4}-\d{2}-\d{2}/.test(text)
     ? `${dateLabel(text.slice(0, 10))} ${new Date(text).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' }).replace('.', ':')} WIB`
@@ -83,29 +88,29 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
         {paragraph(`Kami mengundang Bapak/Ibu untuk menghadiri ${value('nama_agenda')}, yang akan dilaksanakan pada:`)}
         {eventTable([['Tanggal', dateLabel(value('hari_tanggal'))], ['Waktu', value('waktu')], ['Tempat', value('tempat')]])}
         <section><h3>Agenda pembahasan</h3><ol className="doc-list">{lines(value('agenda_pembahasan')).map((line, index) => <li key={index}>{line}</li>)}</ol></section>
-        {value('catatan') ? paragraph(value('catatan')) : null}
+        {value('catatan') ? prose(value('catatan')) : null}
         {paragraph('Demikian undangan ini disampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami mengucapkan terima kasih.')}
       </> : code === 'TPL-KEL' ? <>
-        {value('salam_pembuka') ? paragraph(value('salam_pembuka')) : null}
-        {paragraph(value('isi_surat'))}
+        {value('salam_pembuka') ? prose(value('salam_pembuka')) : null}
+        {prose(value('isi_surat'))}
       </> : code === 'TPL-SPR' ? <>
         {paragraph('Dengan hormat,')}
         {paragraph(`Sehubungan dengan rencana kegiatan ${value('nama_kegiatan')}, kami mengajukan permohonan narasumber dengan rincian berikut:`)}
         {eventTable([['Tanggal', dateLabel(value('tanggal_kegiatan'))], ['Waktu', value('waktu')], ['Tempat', value('tempat')], ['Narasumber', value('narasumber')]])}
-        <section><h3>Materi dan tujuan permohonan</h3>{paragraph(value('materi'))}</section>
+        <section><h3>Materi dan tujuan permohonan</h3>{prose(value('materi'))}</section>
         {eventTable([['Penanggung jawab', value('kontak_pic')]])}
         {paragraph('Atas perhatian dan kerja sama Bapak/Ibu, kami mengucapkan terima kasih.')}
       </> : code === 'TPL-SK' ? <>
         {eventTable([['Menimbang', value('menimbang')], ['Mengingat', value('mengingat')]])}
         <p className="doc-decision">MEMUTUSKAN</p>
-        <section><h3>Menetapkan</h3>{paragraph(value('menetapkan'))}</section>
+        <section><h3>Menetapkan</h3>{prose(value('menetapkan'))}</section>
       </> : generated.groups.map((group, index) => {
         const bodyFields = group.fields.filter(field => !['penyusun', 'jabatan_penyusun', 'notulis', 'pimpinan_rapat'].includes(field.key));
         if (!bodyFields.length) return null;
         return <section className="doc-section" key={group.title}>
           <h3>{index + 1}. {group.title}</h3>
           {bodyFields.map(field => <div key={field.key} className="doc-entry">
-            <h4>{field.label}</h4>{paragraph(field.type === 'date' ? dateLabel(field.value) : field.value)}
+            <h4>{field.label}</h4>{field.type === 'date' ? paragraph(dateLabel(field.value)) : prose(field.value)}
           </div>)}
         </section>;
       })}

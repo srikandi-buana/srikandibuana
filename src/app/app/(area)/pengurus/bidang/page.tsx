@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Network } from "lucide-react";
@@ -180,7 +181,7 @@ export default async function LintasBidangPage() {
 
                 <div className="px-4 py-3">
                   {field.mandate ? (
-                    <p className="text-[11px] leading-relaxed text-muted">{field.mandate}</p>
+                    <p className="text-[11px] leading-relaxed text-muted">{excerptFromRichHtml(field.mandate)}</p>
                   ) : (
                     <p className="text-[11px] italic text-muted2">Mandat bidang belum dicatat.</p>
                   )}

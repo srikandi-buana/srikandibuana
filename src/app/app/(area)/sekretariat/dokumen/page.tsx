@@ -1,3 +1,4 @@
+import { RichTextEditor } from "@/components/rich-text-editor";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Archive, Download, FileCheck2, FilePlus2, FileText, LockKeyhole, Printer } from "lucide-react";
@@ -277,7 +278,7 @@ export default async function DokumenPage({
             </div>
             <div className="sm:col-span-2 xl:col-span-3">
               <label htmlFor="document-description" className="mb-1 block text-[11.5px] font-semibold text-ink2">Keterangan (opsional)</label>
-              <textarea id="document-description" name="description" rows={2} maxLength={4000} className="sb-input !h-auto resize-y py-2.5" placeholder="Ringkasan atau keterangan akses dokumen." />
+              <RichTextEditor id="document-description" name="description" rows={2} maxLength={4000} className="w-full" placeholder="Ringkasan atau keterangan akses dokumen."  />
             </div>
             <div className="flex justify-end sm:col-span-2 xl:col-span-3">
               <button type="submit" className="sb-btn sb-btn-primary"><FilePlus2 size={14} /> Simpan registrasi</button>
@@ -370,7 +371,7 @@ export default async function DokumenPage({
                                     <option value="internal">Internal</option><option value="terbatas">Terbatas</option>
                                     {canPublish ? <option value="publik">Publik</option> : null}
                                   </select>
-                                  <textarea name="description" rows={2} maxLength={4000} defaultValue={document.description ?? ""} className="sb-input !h-auto resize-y py-1.5 text-[10px]" placeholder="Keterangan" aria-label="Keterangan" />
+                                  <RichTextEditor name="description" rows={2} maxLength={4000} defaultValue={document.description ?? ""} className="w-full" placeholder="Keterangan" aria-label="Keterangan"  />
                                   <button type="submit" className="sb-btn sb-btn-outline !h-7 !w-full !px-2 text-[10px]">Simpan metadata draf</button>
                                 </form>
                               ) : null}
@@ -463,7 +464,7 @@ export default async function DokumenPage({
                             <select name="visibility" defaultValue={document.visibility} className="sb-input !h-9 text-[10.5px]" aria-label="Klasifikasi">
                               <option value="internal">Internal</option><option value="terbatas">Terbatas</option>{canPublish ? <option value="publik">Publik</option> : null}
                             </select>
-                            <textarea name="description" rows={2} maxLength={4000} defaultValue={document.description ?? ""} className="sb-input !h-auto resize-y py-2 text-[10.5px]" placeholder="Keterangan" aria-label="Keterangan" />
+                            <RichTextEditor name="description" rows={2} maxLength={4000} defaultValue={document.description ?? ""} className="w-full" placeholder="Keterangan" aria-label="Keterangan"  />
                             <button type="submit" className="sb-btn sb-btn-outline !h-9 !w-full text-[10.5px]">Simpan metadata draf</button>
                           </form>
                         ) : null}

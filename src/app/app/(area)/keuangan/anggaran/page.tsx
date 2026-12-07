@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, ClipboardList, LockKeyhole, Wallet } from "lucide-react";
@@ -376,7 +377,7 @@ export default async function AnggaranPage({
 
               {budget.review_note ? (
                 <div className="border-b border-line px-4 py-3">
-                  <Notice tone="warning" title="Catatan pemeriksaan">{budget.review_note}</Notice>
+                  <Notice tone="warning" title="Catatan pemeriksaan">{excerptFromRichHtml(budget.review_note)}</Notice>
                 </div>
               ) : null}
 
@@ -403,8 +404,8 @@ export default async function AnggaranPage({
                               <div className="text-[11px] font-medium text-ink2">{line.account_name}</div>
                             </td>
                             <td>
-                              <div className="text-[11px] text-ink2">{line.description}</div>
-                              {line.note ? <div className="mt-0.5 text-[10px] text-muted2">{line.note}</div> : null}
+                              <div className="text-[11px] text-ink2">{excerptFromRichHtml(line.description)}</div>
+                              {line.note ? <div className="mt-0.5 text-[10px] text-muted2">{excerptFromRichHtml(line.note)}</div> : null}
                             </td>
                             <td className="num whitespace-nowrap text-[11px] tabular-nums">{rupiah(plannedLine)}</td>
                             <td className="num whitespace-nowrap text-[11px] tabular-nums">{rupiah(actualLine)}</td>

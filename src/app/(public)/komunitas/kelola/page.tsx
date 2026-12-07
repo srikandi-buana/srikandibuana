@@ -1,3 +1,4 @@
+import { RichTextEditor } from "@/components/rich-text-editor";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
@@ -78,8 +79,8 @@ export default async function KelolaKomunitasPage({
               </div>
               <div>
                 <label htmlFor="isi" className="mb-1.5 block text-[12px] font-bold text-ink">Isi pengumuman</label>
-                <textarea id="isi" name="isi" required minLength={4} maxLength={8000} rows={4}
-                  className="sb-input" />
+                <RichTextEditor id="isi" name="isi" required minLength={4} maxLength={8000} rows={4}
+                  className="w-full"  />
               </div>
               <button type="submit" className="sb-btn sb-btn-primary">
                 <Megaphone className="h-3.5 w-3.5" aria-hidden /> Terbitkan Pengumuman
@@ -135,8 +136,8 @@ export default async function KelolaKomunitasPage({
               </div>
               <div>
                 <label htmlFor="deskripsi" className="mb-1.5 block text-[12px] font-bold text-ink">Deskripsi (opsional)</label>
-                <textarea id="deskripsi" name="deskripsi" maxLength={4000} rows={3}
-                  className="sb-input" />
+                <RichTextEditor id="deskripsi" name="deskripsi" maxLength={4000} rows={3}
+                  className="w-full"  />
               </div>
               <button type="submit" className="sb-btn sb-btn-primary">
                 <CalendarDays className="h-3.5 w-3.5" aria-hidden /> Simpan Agenda

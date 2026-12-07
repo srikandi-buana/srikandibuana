@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import type { Metadata } from "next";
 import { Card, CardHeader, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -188,7 +189,7 @@ export default async function PenugasanPage({
                     <td className="text-muted">{row.unit_name ?? (row.scope_kind === "self" ? "Data pribadi" : "Organisasi")}</td>
                     <td className="text-[10.5px] text-muted">
                       {row.sk_nomor ? <>SK {row.sk_nomor}{row.sk_tanggal ? ` · ${formatDateID(row.sk_tanggal, "short")}` : ""}</> : <span className="text-[var(--sb-danger)]">Belum tercatat</span>}
-                      {row.catatan ? <div className="text-muted2">{row.catatan}</div> : null}
+                      {row.catatan ? <div className="text-muted2">{excerptFromRichHtml(row.catatan)}</div> : null}
                       {row.alasan_berakhir ? <div className="text-muted2">Berakhir: {row.alasan_berakhir}</div> : null}
                     </td>
                     <td className="whitespace-nowrap text-muted">

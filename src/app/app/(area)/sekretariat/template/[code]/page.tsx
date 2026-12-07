@@ -1,3 +1,4 @@
+import { RichTextEditor } from "@/components/rich-text-editor";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -737,7 +738,7 @@ export default async function SecretariatTemplateBuilderPage({
               <option value="manual">Penyerahan manual setelah diperiksa dan disahkan</option>
             </select>
             <label className="block text-sm" htmlFor="distribution-note">Petunjuk penyerahan (opsional)</label>
-            <textarea id="distribution-note" name="distribution_note" maxLength={1500} rows={2} defaultValue={existing?.content_json.distribution?.note ?? ""} className="sb-input !h-auto py-2" />
+            <RichTextEditor id="distribution-note" name="distribution_note" maxLength={1500} rows={2} defaultValue={existing?.content_json.distribution?.note ?? ""} className="w-full"  />
             <p className="text-xs leading-relaxed text-muted">Akses internal hanya untuk akun organisasi yang mempunyai izin Sekretariat. Klasifikasi terbatas menambahkan pembatasan role Ketua, Administrator Platform/Organisasi, atau Sekretaris. Anggota dan mitra tidak mendapat akses hanya karena namanya dicantumkan. Klasifikasi bukan bukti persetujuan penyerahan data kepada pihak luar.</p>
           </section>
 
@@ -767,7 +768,7 @@ export default async function SecretariatTemplateBuilderPage({
                             {field.label} {field.required ? <span className="text-danger">*</span> : <span className="font-normal text-muted2">(opsional)</span>}
                           </label>
                           {field.type === "textarea" ? (
-                            <textarea
+                            <RichTextEditor
                               id={id}
                               name={`field_${field.key}`}
                               required={field.required}
@@ -775,8 +776,8 @@ export default async function SecretariatTemplateBuilderPage({
                               rows={field.rows ?? 3}
                               defaultValue={defaultValue}
                               placeholder={field.placeholder}
-                              className="sb-input !h-auto resize-y py-2.5"
-                            />
+                              className="w-full"
+                             />
                           ) : (
                             <input
                               id={id}

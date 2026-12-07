@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, LockKeyhole } from "lucide-react";
@@ -183,7 +184,7 @@ export default async function PengurusDokumenPage() {
                         </td>
                         <td className="max-w-[260px]">
                           <div className="font-medium text-ink">{document.title}</div>
-                          {document.description ? <div className="mt-0.5 line-clamp-2 text-[10px] text-muted">{document.description}</div> : null}
+                          {document.description ? <div className="mt-0.5 line-clamp-2 text-[10px] text-muted">{excerptFromRichHtml(document.description)}</div> : null}
                         </td>
                         <td className="text-muted">{document.category}</td>
                         <td className="text-muted">{document.owner_label}</td>

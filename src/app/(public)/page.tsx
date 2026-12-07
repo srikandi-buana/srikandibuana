@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -255,7 +256,7 @@ export default async function HomePage() {
                       <Icon size={19} />
                     </span>
                     <h3 className="mt-3 text-[14px] font-bold text-ink">{field.name}</h3>
-                    {field.mandate ? <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--sb-muted)]">{field.mandate}</p> : null}
+                    {field.mandate ? <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--sb-muted)]">{excerptFromRichHtml(field.mandate)}</p> : null}
                   </article>
                 );
               })}

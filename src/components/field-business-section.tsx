@@ -1,3 +1,5 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import { Handshake, Milestone, Plus, Target } from "lucide-react";
 import { ModalForm } from "@/components/modal-form";
 import {
@@ -369,7 +371,7 @@ export async function FieldBusinessSection({
                       {partner.phone ? <span>{partner.phone}</span> : null}
                       {partner.email ? <span>{partner.email}</span> : null}
                     </div>
-                    {partner.relationship_summary ? <p className="mt-2 text-[10.5px] leading-relaxed text-muted">{partner.relationship_summary}</p> : null}
+                    {partner.relationship_summary ? <p className="mt-2 text-[10.5px] leading-relaxed text-muted">{excerptFromRichHtml(partner.relationship_summary)}</p> : null}
                     {partner.next_review_date ? <p className="mt-1 text-[10px] text-muted2">Tinjau kembali: {dateLabel(partner.next_review_date)}</p> : null}
                   </div>
                   {canWrite && partner.status !== "ended" ? (
@@ -424,7 +426,7 @@ export async function FieldBusinessSection({
                 <div><label htmlFor="partner-phone" className="mb-1 block text-[11px] font-semibold text-ink2">Telepon</label><input id="partner-phone" name="phone" maxLength={60} className="sb-input" /></div>
                 <div><label htmlFor="partner-email" className="mb-1 block text-[11px] font-semibold text-ink2">Email</label><input id="partner-email" name="email" type="email" maxLength={254} className="sb-input" /></div>
               </div>
-              <div><label htmlFor="partner-summary" className="mb-1 block text-[11px] font-semibold text-ink2">Bentuk hubungan / catatan</label><textarea id="partner-summary" name="relationship_summary" rows={3} maxLength={5000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div><label htmlFor="partner-summary" className="mb-1 block text-[11px] font-semibold text-ink2">Bentuk hubungan / catatan</label><RichTextEditor id="partner-summary" name="relationship_summary" rows={3} maxLength={5000} className="w-full"  /></div>
               <div><label htmlFor="partner-owner" className="mb-1 block text-[11px] font-semibold text-ink2">Penanggung jawab internal</label><input id="partner-owner" name="owner_label" maxLength={160} className="sb-input" /></div>
               <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
                 <div><label htmlFor="partner-since" className="mb-1 block text-[11px] font-semibold text-ink2">Tanggal mulai (opsional)</label><input id="partner-since" name="since_date" type="date" className="sb-input" /></div>
@@ -499,7 +501,7 @@ export async function FieldBusinessSection({
               <div className="sm:col-span-2"><label htmlFor="opp-next" className="mb-1 block text-[11px] font-semibold text-ink2">Tindak lanjut berikutnya</label><input id="opp-next" name="next_action" maxLength={1000} className="sb-input" placeholder="Mis. kirim ringkasan kelompok dan profil produk" /></div>
               <div><label htmlFor="opp-next-date" className="mb-1 block text-[11px] font-semibold text-ink2">Tanggal tindak lanjut</label><input id="opp-next-date" name="next_action_date" type="date" className="sb-input" /></div>
               <div><label htmlFor="opp-owner" className="mb-1 block text-[11px] font-semibold text-ink2">Penanggung jawab</label><input id="opp-owner" name="owner_label" maxLength={160} className="sb-input" /></div>
-              <div className="sm:col-span-2"><label htmlFor="opp-description" className="mb-1 block text-[11px] font-semibold text-ink2">Keterangan peluang</label><textarea id="opp-description" name="description" rows={2} maxLength={5000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div className="sm:col-span-2"><label htmlFor="opp-description" className="mb-1 block text-[11px] font-semibold text-ink2">Keterangan peluang</label><RichTextEditor id="opp-description" name="description" rows={2} maxLength={5000} className="w-full"  /></div>
               <div className="flex justify-end sm:col-span-2"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan peluang</button></div>
             </form>
           </ModalForm>
@@ -558,7 +560,7 @@ export async function FieldBusinessSection({
               <div><label htmlFor="agreement-end" className="mb-1 block text-[11px] font-semibold text-ink2">Tanggal berakhir</label><input id="agreement-end" name="end_date" type="date" className="sb-input" /></div>
               <div><label htmlFor="agreement-signatory" className="mb-1 block text-[11px] font-semibold text-ink2">Penandatangan</label><input id="agreement-signatory" name="signatory_label" maxLength={160} className="sb-input" /></div>
               <div><label htmlFor="agreement-owner" className="mb-1 block text-[11px] font-semibold text-ink2">Penanggung jawab</label><input id="agreement-owner" name="responsible_label" maxLength={160} className="sb-input" /></div>
-              <div className="sm:col-span-2"><label htmlFor="agreement-notes" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><textarea id="agreement-notes" name="notes" rows={2} maxLength={5000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div className="sm:col-span-2"><label htmlFor="agreement-notes" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><RichTextEditor id="agreement-notes" name="notes" rows={2} maxLength={5000} className="w-full"  /></div>
               <div className="flex justify-end sm:col-span-2"><button type="submit" className="sb-btn sb-btn-primary"><Plus size={14} /> Simpan draf</button></div>
             </form>
           </ModalForm>

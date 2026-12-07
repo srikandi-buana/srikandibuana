@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -228,7 +229,7 @@ export default async function SKPage() {
                           <div className="text-[12.5px] font-medium text-ink">{field.short_name || field.name}</div>
                           <Badge tone="success">Aktif</Badge>
                         </div>
-                        {field.mandate ? <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{field.mandate}</p> : null}
+                        {field.mandate ? <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{excerptFromRichHtml(field.mandate)}</p> : null}
                       </li>
                     ))}
                   </ul>

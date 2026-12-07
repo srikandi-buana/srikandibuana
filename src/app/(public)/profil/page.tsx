@@ -1,3 +1,5 @@
+import { RichTextContent } from "@/components/rich-text-content";
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Building2, Network, ArrowUpRight, Sprout } from "lucide-react";
@@ -190,7 +192,7 @@ export default async function ProfilPage() {
                       <Badge tone="success">Terdaftar aktif</Badge>
                     </div>
                     <p className="mt-1 text-[10.5px] text-muted">{field.unit_name ?? field.short_name}</p>
-                    {field.mandate ? <p className="mt-3 text-[12px] leading-relaxed text-ink2">{field.mandate}</p> : null}
+                    {field.mandate ? <p className="mt-3 text-[12px] leading-relaxed text-ink2">{excerptFromRichHtml(field.mandate)}</p> : null}
                   </Card>
                 ))}
               </div>
@@ -206,7 +208,7 @@ export default async function ProfilPage() {
                 <div className="px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
                   {sejarahPage ? (
                     <>
-                      <article className="whitespace-pre-wrap">{sejarahPage.content}</article>
+                      <RichTextContent value={sejarahPage.content} />
                       <p className="mt-3 text-[11px] text-muted">Diperbarui {formatTanggalPanjang(sejarahPage.updatedAt)}</p>
                     </>
                   ) : (

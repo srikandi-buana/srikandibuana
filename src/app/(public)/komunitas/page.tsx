@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/rich-text-content";
 import Link from "next/link";
 import type { Metadata } from "next";
 import {
@@ -75,7 +76,7 @@ export default async function KomunitasWadahPage() {
                     <Megaphone className="h-3.5 w-3.5" aria-hidden /> Pengumuman · {p.waktu}
                   </p>
                   <h3 className="mt-2 text-[15px] font-bold text-ink">{p.judul}</h3>
-                  <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-muted">{p.isi}</p>
+                  <RichTextContent value={p.isi} className="mt-1.5 text-muted" />
                 </Card>
               ))}
             </div>
@@ -103,7 +104,7 @@ export default async function KomunitasWadahPage() {
                   </p>
                   <h3 className="mt-2 text-[15px] font-bold text-ink">{a.judul}</h3>
                   {a.deskripsi ? (
-                    <p className="mt-1.5 whitespace-pre-wrap text-[13px] leading-relaxed text-muted">{a.deskripsi}</p>
+                    <RichTextContent value={a.deskripsi} className="mt-1.5 text-muted" />
                   ) : null}
                   {a.lokasi ? (
                     <p className="mt-2 text-[12px] font-semibold text-ink2">Lokasi: {a.lokasi}</p>

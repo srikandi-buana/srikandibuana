@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import { addMeetingEmailRecipient, removeMeetingEmailRecipient } from "@/app/actions/activity-email";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -284,7 +285,7 @@ export default async function RapatSekretariatPage({
                     <span className="inline-flex items-center gap-1"><ClipboardList size={11} />Notulen {meeting.minutes_status === "final" ? "final" : meeting.minutes_status === "draft" ? "draf" : "belum dibuat"}</span>
                   </div>
 
-                  {meeting.description ? <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{meeting.description}</p> : null}
+                  {meeting.description ? <p className="mt-2 text-[11.5px] leading-relaxed text-muted">{excerptFromRichHtml(meeting.description)}</p> : null}
 
                   <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                     <Link href={`/app/sekretariat/notulen?meeting_id=${meeting.id}`} className="sb-btn sb-btn-outline !h-8 !px-3 text-[10.5px]">Notulen</Link>

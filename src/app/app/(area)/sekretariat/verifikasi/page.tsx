@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CalendarDays, ClipboardList, MapPin, Phone } from "lucide-react";
@@ -164,7 +165,7 @@ export default async function VerifikasiPage() {
                   </div>
                   {row.review_note ? (
                     <p className="mt-2 border-l-2 border-line pl-2 text-[11px] text-muted">
-                      Catatan tinjauan: {row.review_note}
+                      Catatan tinjauan: {excerptFromRichHtml(row.review_note)}
                     </p>
                   ) : null}
                   {row.reviewed_at ? (

@@ -1,3 +1,5 @@
+import { RichTextContent } from "@/components/rich-text-content";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { CalendarDays, ClipboardCheck, FileText, Plus, ShieldCheck } from "lucide-react";
@@ -266,7 +268,7 @@ export default async function NotulenPage({
                       ].map(([label, value]) => (
                         <section key={label}>
                           <h3 className="text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</h3>
-                          <p className="mt-1 whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink2">{value || "Tidak ada catatan."}</p>
+                          <RichTextContent value={value} emptyText="Tidak ada catatan." className="mt-1 text-ink2" />
                         </section>
                       ))}
                       <div className="flex items-center gap-2 border-t border-line pt-3 text-[11px] text-muted2">
@@ -285,15 +287,15 @@ export default async function NotulenPage({
                       <input type="hidden" name="meeting_id" value={selected.id} />
                       <div>
                         <label htmlFor="opening-notes" className="mb-1 block text-[11.5px] font-semibold text-ink2">Pembukaan</label>
-                        <textarea id="opening-notes" name="opening_notes" rows={3} maxLength={10000} className="sb-input !h-auto min-h-[86px] resize-y py-2.5" defaultValue={selected.opening_notes ?? ""} placeholder="Pimpinan rapat, waktu pembukaan, dan pengantar." />
+                        <RichTextEditor id="opening-notes" name="opening_notes" rows={3} maxLength={10000} className="w-full" defaultValue={selected.opening_notes ?? ""} placeholder="Pimpinan rapat, waktu pembukaan, dan pengantar."  />
                       </div>
                       <div>
                         <label htmlFor="discussion-notes" className="mb-1 block text-[11.5px] font-semibold text-ink2">Pokok pembahasan</label>
-                        <textarea id="discussion-notes" name="discussion_notes" rows={6} maxLength={30000} className="sb-input !h-auto min-h-[150px] resize-y py-2.5" defaultValue={selected.discussion_notes ?? ""} placeholder="Catat ringkasan pembahasan, laporan, dan hal yang perlu ditindaklanjuti." />
+                        <RichTextEditor id="discussion-notes" name="discussion_notes" rows={6} maxLength={30000} className="w-full" defaultValue={selected.discussion_notes ?? ""} placeholder="Catat ringkasan pembahasan, laporan, dan hal yang perlu ditindaklanjuti."  />
                       </div>
                       <div>
                         <label htmlFor="closing-notes" className="mb-1 block text-[11.5px] font-semibold text-ink2">Penutup</label>
-                        <textarea id="closing-notes" name="closing_notes" rows={3} maxLength={10000} className="sb-input !h-auto min-h-[86px] resize-y py-2.5" defaultValue={selected.closing_notes ?? ""} placeholder="Catatan penutup dan waktu rapat selesai." />
+                        <RichTextEditor id="closing-notes" name="closing_notes" rows={3} maxLength={10000} className="w-full" defaultValue={selected.closing_notes ?? ""} placeholder="Catatan penutup dan waktu rapat selesai."  />
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
                         <span className="text-[10.5px] text-muted2">Penyusun: {selected.prepared_by_label ?? identity.name}</span>
@@ -317,7 +319,7 @@ export default async function NotulenPage({
                         <li key={decision.id} className="flex gap-3 px-4 py-3">
                           <Badge tone="neutral">{String(decision.order_no).padStart(2, "0")}</Badge>
                           <div className="min-w-0 flex-1">
-                            <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink2">{decision.decision_text}</p>
+                            <RichTextContent value={decision.decision_text} className="text-ink2" />
                             <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[10.5px] text-muted2">
                               {decision.responsible_label ? <span>PIC {decision.responsible_label}</span> : null}
                               {decision.due_date ? <span>Tenggat {dateLabel(decision.due_date)}</span> : null}
@@ -338,7 +340,7 @@ export default async function NotulenPage({
                       <input type="hidden" name="meeting_id" value={selected.id} />
                       <div className="sm:col-span-2">
                         <label htmlFor="decision-text" className="mb-1 block text-[11.5px] font-semibold text-ink2">Keputusan / tindak lanjut</label>
-                        <textarea id="decision-text" name="decision_text" rows={3} minLength={3} maxLength={3000} required className="sb-input !h-auto min-h-[80px] resize-y py-2.5" placeholder="Tuliskan keputusan yang disepakati." />
+                        <RichTextEditor id="decision-text" name="decision_text" rows={3} minLength={3} maxLength={3000} required className="w-full" placeholder="Tuliskan keputusan yang disepakati."  />
                       </div>
                       <div>
                         <label htmlFor="decision-pic" className="mb-1 block text-[11.5px] font-semibold text-ink2">Penanggung jawab</label>

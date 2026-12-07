@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
@@ -113,7 +115,7 @@ export function StakeholderInterestForm() {
       </div>
       <div>
         <label htmlFor="mit-keterlibatan" className={labelCls}>Bentuk keterlibatan yang diusulkan</label>
-        <textarea id="mit-keterlibatan" name="keterlibatan" required rows={2} maxLength={500} className={`${inputCls} h-auto resize-y py-2`} placeholder="Mis. pendanaan program, pendampingan teknis, akses pasar, kolaborasi riset" />
+        <RichTextEditor id="mit-keterlibatan" name="keterlibatan" required rows={2} maxLength={500} className={`${inputCls} h-auto resize-y py-2`} placeholder="Mis. pendanaan program, pendampingan teknis, akses pasar, kolaborasi riset"  />
       </div>
       <div>
         <label htmlFor="mit-wilayah" className={labelCls}>Wilayah kerja</label>
@@ -125,11 +127,11 @@ export function StakeholderInterestForm() {
       </div>
       <div>
         <label htmlFor="mit-kewenangan" className={labelCls}>Kewenangan / mandat lembaga (opsional)</label>
-        <textarea id="mit-kewenangan" name="kewenangan" rows={2} maxLength={1000} className={`${inputCls} h-auto resize-y py-2`} />
+        <RichTextEditor id="mit-kewenangan" name="kewenangan" rows={2} maxLength={1000} className={`${inputCls} h-auto resize-y py-2`}  />
       </div>
       <div>
         <label htmlFor="mit-komitmen" className={labelCls}>Komitmen yang dapat diberikan (opsional)</label>
-        <textarea id="mit-komitmen" name="komitmen" rows={2} maxLength={1000} className={`${inputCls} h-auto resize-y py-2`} />
+        <RichTextEditor id="mit-komitmen" name="komitmen" rows={2} maxLength={1000} className={`${inputCls} h-auto resize-y py-2`}  />
       </div>
       <TermsConsent id="mit-setuju" />
       <button type="submit" disabled={pending} className="sb-btn sb-btn-primary min-h-11 w-full">

@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState, useState } from "react";
 import { Plus, Trash2, Save } from "lucide-react";
 import { savePublicPolicies, type SavePublicPoliciesState } from "@/app/actions/public-policies";
@@ -134,7 +136,7 @@ export function PublicPoliciesEditor({ initialSettings }: { initialSettings: Pub
             </div>
             <label className="block">
               <span className="mb-1 block text-[11px] font-semibold text-ink2">Ringkasan</span>
-              <textarea value={document.summary} onChange={(event) => patchDocument(di, { summary: event.target.value })} maxLength={700} rows={2} className="sb-input h-auto w-full resize-y py-2" />
+              <RichTextEditor value={document.summary} onChange={(html) => patchDocument(di, { summary: html })} maxLength={700} rows={2} className="w-full"  />
             </label>
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
@@ -151,7 +153,7 @@ export function PublicPoliciesEditor({ initialSettings }: { initialSettings: Pub
                   </div>
                   <label className="mt-2 block">
                     <span className="mb-1 block text-[11px] font-semibold text-ink2">Isi bagian</span>
-                    <textarea value={section.body} onChange={(event) => patchSection(di, si, { body: event.target.value })} maxLength={15000} rows={4} className="sb-input h-auto w-full resize-y py-2" />
+                    <RichTextEditor value={section.body} onChange={(html) => patchSection(di, si, { body: html })} maxLength={15000} rows={4} className="w-full"  />
                   </label>
                 </section>
               ))}

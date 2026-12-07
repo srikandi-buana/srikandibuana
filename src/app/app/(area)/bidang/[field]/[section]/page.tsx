@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -225,7 +226,7 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                         )}
                         {row.review_note ? (
                           <p className="mt-2 border-l-2 border-line pl-2 text-muted">
-                            Catatan tinjauan: {row.review_note}
+                            Catatan tinjauan: {excerptFromRichHtml(row.review_note)}
                           </p>
                         ) : null}
                       </td>
@@ -320,7 +321,7 @@ async function MembershipInterestQueue({ result }: { result?: string }) {
                   <div className="text-[10.5px] text-muted2">{formatDate(row.created_at)}</div>
                   {row.review_note ? (
                     <p className="border-l-2 border-line pl-2 text-muted">
-                      Catatan tinjauan: {row.review_note}
+                      Catatan tinjauan: {excerptFromRichHtml(row.review_note)}
                     </p>
                   ) : null}
                 </div>

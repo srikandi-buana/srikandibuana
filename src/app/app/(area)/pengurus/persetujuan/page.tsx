@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import type { Metadata } from "next";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -322,7 +323,7 @@ export default async function PersetujuanPage({
                         <td className="font-medium text-ink">{row.delegator_name}</td>
                         <td className="text-ink2">{row.delegate_name}</td>
                         <td className="text-[10.5px] text-muted">{row.powers.join(", ")}</td>
-                        <td className="text-[10.5px] text-muted">{row.reason}</td>
+                        <td className="text-[10.5px] text-muted">{excerptFromRichHtml(row.reason)}</td>
                         <td className="whitespace-nowrap text-[10.5px] text-muted">{row.valid_from} – {row.valid_until}</td>
                         <td>
                           {row.revoked

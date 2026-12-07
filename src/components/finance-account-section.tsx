@@ -1,3 +1,5 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
+import { RichTextEditor } from "@/components/rich-text-editor";
 import { BookOpen, CircleCheck, FilePlus2 } from "lucide-react";
 import { ConfirmButton } from "@/components/confirm-button";
 import {
@@ -156,7 +158,7 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
                         <span>{account.is_postable ? "Akun pencatatan" : "Akun kelompok"}</span>
                         <span>{account.journal_line_count} baris jurnal terkait</span>
                       </div>
-                      {account.note ? <p className="mt-1 text-[10.5px] text-muted2">{account.note}</p> : null}
+                      {account.note ? <p className="mt-1 text-[10.5px] text-muted2">{excerptFromRichHtml(account.note)}</p> : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
                       {canWrite && account.status === "draft" ? (
@@ -185,7 +187,7 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
                               </label>
                               <label className="grid gap-1 text-[10.5px] font-semibold text-ink2">
                                 Catatan
-                                <textarea name="note" rows={2} maxLength={2000} defaultValue={account.note ?? ""} className="sb-input !h-auto resize-y py-2" />
+                                <RichTextEditor name="note" rows={2} maxLength={2000} defaultValue={account.note ?? ""} className="w-full"  />
                               </label>
                               <button type="submit" className="sb-btn sb-btn-primary !h-9 text-[10.5px]">Simpan perubahan</button>
                             </form>
@@ -241,7 +243,7 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
               <div><label htmlFor="finance-account-type" className="mb-1 block text-[11px] font-semibold text-ink2">Tipe akun</label><select id="finance-account-type" name="account_type" className="sb-input"><option value="aset">Aset</option><option value="kewajiban">Kewajiban</option><option value="ekuitas">Ekuitas</option><option value="pendapatan">Pendapatan</option><option value="beban">Beban</option></select></div>
               <div><label htmlFor="finance-account-normal" className="mb-1 block text-[11px] font-semibold text-ink2">Saldo normal</label><select id="finance-account-normal" name="normal_balance" className="sb-input"><option value="debit">Debit</option><option value="credit">Kredit</option></select></div>
               <div><label htmlFor="finance-account-group" className="mb-1 block text-[11px] font-semibold text-ink2">Kelompok akun</label><input id="finance-account-group" name="group_label" required maxLength={120} className="sb-input" placeholder="Contoh: Kas & setara kas" /></div>
-              <div><label htmlFor="finance-account-note" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><textarea id="finance-account-note" name="note" rows={2} maxLength={2000} className="sb-input !h-auto resize-y py-2" /></div>
+              <div><label htmlFor="finance-account-note" className="mb-1 block text-[11px] font-semibold text-ink2">Catatan</label><RichTextEditor id="finance-account-note" name="note" rows={2} maxLength={2000} className="w-full"  /></div>
               <div className="flex justify-end"><button type="submit" className="sb-btn sb-btn-primary"><FilePlus2 size={14} /> Simpan akun draf</button></div>
             </form>
           </Card>

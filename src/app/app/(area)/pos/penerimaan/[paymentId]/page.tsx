@@ -1,3 +1,4 @@
+import { RichTextContent } from "@/components/rich-text-content";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -205,7 +206,7 @@ export default async function PosPaymentReceiptPage({
                     <div className="mt-1 text-[11px] font-semibold text-ink2">{receipt.payment_reference || "Tidak dicantumkan"}</div>
                   </div>
                 </div>
-                {receipt.note ? <div className="mt-3 border-t border-line pt-3"><div className="text-[9px] font-semibold uppercase tracking-wide text-muted2">Catatan</div><p className="mt-1 whitespace-pre-wrap text-[10.5px] text-ink2">{receipt.note}</p></div> : null}
+                {receipt.note ? <div className="mt-3 border-t border-line pt-3"><div className="text-[9px] font-semibold uppercase tracking-wide text-muted2">Catatan</div><RichTextContent value={receipt.note} className="mt-1 text-ink2" /></div> : null}
               </div>
 
               <div className="mt-5 grid gap-4 sm:grid-cols-2">

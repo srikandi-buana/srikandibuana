@@ -1,5 +1,7 @@
 "use client";
 
+import { RichTextEditor } from "@/components/rich-text-editor";
+
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import {
@@ -224,7 +226,7 @@ export function BuatCepatPanel({ options, fields, initialKind }: Props) {
               <Field label="Program terkait"><input name="program_id" className={inputClass()} placeholder="ID program (opsional)"/></Field>
             </Grid>
             <div className="mt-2.5">
-              <Field label="Deskripsi"><textarea name="description" maxLength={5000} className={textAreaClass()} placeholder="Tujuan, catatan, atau kebutuhan kegiatan"/></Field>
+              <Field label="Deskripsi"><RichTextEditor name="description" maxLength={5000} className={textAreaClass()} placeholder="Tujuan, catatan, atau kebutuhan kegiatan" /></Field>
             </div>
             <label className="mt-2.5 flex items-center gap-2 text-[11px] text-muted"><input name="open_to_public" type="checkbox" className="h-4 w-4 rounded border-line text-primary-700"/>Tampilkan pada agenda publik (sesuai kebijakan publikasi)</label>
             <Footer>Simpan agenda</Footer>
@@ -260,7 +262,7 @@ export function BuatCepatPanel({ options, fields, initialKind }: Props) {
               <Field label="Selesai"><input name="period_end" type="date" className={inputClass()}/></Field>
               <Field label="Usulan anggaran (Rp)"><input name="budget_request" type="number" min="0" step="1" className={inputClass()} placeholder="Opsional"/></Field>
             </Grid>
-            <div className="mt-2.5"><Field label="Tujuan program"><textarea name="objective" maxLength={5000} className={textAreaClass()} placeholder="Tujuan, hasil yang diharapkan, dan sasaran"/></Field></div>
+            <div className="mt-2.5"><Field label="Tujuan program"><RichTextEditor name="objective" maxLength={5000} className={textAreaClass()} placeholder="Tujuan, hasil yang diharapkan, dan sasaran" /></Field></div>
             <Footer>Simpan program</Footer>
           </form>
         ) : null}
@@ -278,7 +280,7 @@ export function BuatCepatPanel({ options, fields, initialKind }: Props) {
               <Field label="Tenggat"><input name="due_date" type="date" className={inputClass()}/></Field>
               <Field label="Prioritas" required><select name="priority" defaultValue="sedang" className={inputClass()}><option value="tinggi">Tinggi</option><option value="sedang">Sedang</option><option value="rendah">Rendah</option></select></Field>
             </Grid>
-            <div className="mt-2.5"><Field label="Deskripsi"><textarea name="description" maxLength={5000} className={textAreaClass()} placeholder="Uraian dan keluaran yang diharapkan"/></Field></div>
+            <div className="mt-2.5"><Field label="Deskripsi"><RichTextEditor name="description" maxLength={5000} className={textAreaClass()} placeholder="Uraian dan keluaran yang diharapkan" /></Field></div>
             <Footer>Simpan tugas</Footer>
           </form>
         ) : null}

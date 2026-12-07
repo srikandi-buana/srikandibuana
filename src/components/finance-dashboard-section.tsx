@@ -1,3 +1,4 @@
+import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import { ArrowRight, BookOpenCheck, ClipboardList, Landmark, Scale } from "lucide-react";
 import {
@@ -133,7 +134,7 @@ export async function FinanceDashboardSection() {
                       <span className="font-mono text-[9.5px] text-muted2">{journal.reference_no}</span>
                       <Badge tone={statusTone[journal.status]}>{statusLabel[journal.status]}</Badge>
                     </div>
-                    <h3 className="mt-1 text-[12px] font-semibold text-ink">{journal.description}</h3>
+                    <h3 className="mt-1 text-[12px] font-semibold text-ink">{excerptFromRichHtml(journal.description)}</h3>
                     <p className="mt-1 text-[10px] text-muted">{dateLabel(journal.journal_date)}</p>
                   </div>
                   <div className="text-right">
