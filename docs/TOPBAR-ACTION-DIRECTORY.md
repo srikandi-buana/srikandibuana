@@ -38,6 +38,8 @@ npm run build
 npm run test:workspace-responsive
 ```
 
+Untuk uji responsif seluruh halaman nyata (`npm run test:responsive-pages`), dependensi yang sama dipakai untuk menjalankan Chromium; database lokal (PGlite + pglite-socket) dan build produksi dibangun sendiri oleh skripnya, jadi `npm ci --include=dev` sudah cukup sebagai prasyarat.
+
 Dependensi browser disimpan di .cache yang diabaikan Git; tidak dimasukkan ke dependency runtime atau CI standar. Harness menggunakan Chromium dan library NSS yang dibundel paket browser. CI standar menjalankan test direktori tanpa memerlukan binary browser.
 
 ## Batas yang masih berlaku

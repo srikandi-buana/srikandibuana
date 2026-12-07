@@ -139,7 +139,7 @@ export function PublicPoliciesEditor({ initialSettings }: { initialSettings: Pub
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="text-[12px] font-bold text-ink">Isi dokumen</h3>
-                <button type="button" onClick={() => addSection(di)} className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-primary-700"><Plus size={12} /> Tambah bagian</button>
+                <button type="button" onClick={() => addSection(di)} className="inline-flex min-h-[24px] items-center gap-1 rounded px-1.5 text-[10.5px] font-semibold text-primary-700"><Plus size={12} /> Tambah bagian</button>
               </div>
               {document.sections.map((section, si) => (
                 <section key={section.id} className="rounded-xl border border-line bg-paper/60 p-3">

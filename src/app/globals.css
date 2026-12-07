@@ -290,11 +290,15 @@ body {
   border-bottom: 1px solid var(--sb-border);
   background: var(--sb-paper);
   white-space: nowrap;
+  /* Sel = containing block untuk .sr-only/absolute di dalamnya; tanpa ini
+     span .sr-only melarikan diri ke ICB dan memperluas scrollWidth halaman. */
+  position: relative;
 }
 .sb-table td {
   padding: 10px 12px;
   border-bottom: 1px solid #eeeee7;
   vertical-align: top;
+  position: relative;
 }
 .sb-table tbody tr:hover { background: #fafaf4; }
 .sb-table .num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -442,11 +446,15 @@ body {
   border-bottom: 1px solid var(--sb-border);
   background: var(--sb-paper);
   white-space: nowrap;
+  /* Sel = containing block untuk .sr-only/absolute di dalamnya; tanpa ini
+     span .sr-only melarikan diri ke ICB dan memperluas scrollWidth halaman. */
+  position: relative;
 }
 .sb-table td {
   padding: 10px 12px;
   border-bottom: 1px solid #eeeee7;
   vertical-align: top;
+  position: relative;
 }
 .sb-table tbody tr:hover { background: #fafaf4; }
 .sb-table .num { text-align: right; font-variant-numeric: tabular-nums; }

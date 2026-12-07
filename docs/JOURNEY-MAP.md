@@ -95,7 +95,7 @@ token tidak pernah dikembalikan ke petugas atau diaudit dalam bentuk mentah.
 |---|---|---|---|
 | ~~G1~~ | ✅ **Tertangani** — `scripts/test-journey-member.mjs` merangkai A3→A5→B2→B5 dalam satu skrip (dua benang: Kontributor ber-akun & jalur B murni undangan-aktivasi), PGlite + SMTP mock | — | `scripts/test-journey-member.mjs` (melengkapi uji per-fragmen) |
 | ~~G2~~ | ✅ **Tertangani** — seksi G2 `test-journey-member.mjs`: approve/reject/under_review + audit + guard (id/keputusan tidak valid, stale, antar-organisasi) + pengesahan status (`updateMembershipStatus`: pending→active, valid_from, nomor anggota) | — | `scripts/test-journey-member.mjs` |
-| G3 | `test-studio-history-responsive` & `test-email-studio-responsive` gagal (dependensi `.cache/responsive-test`) | Cakupan responsif tidak terpantau | Pulihkan dependensi atau hapus dari baterai resmi dengan catatan |
+| ~~G3~~ | ✅ **Tertangani** — dua test baseline responsif pulih (dependensi `.cache/responsive-test` terpasang ulang) + **`test-responsive-pages.mjs`**: 118 rute nyata (publik + /app) × 320/768/1200px terhadap aplikasi penuh lokal (PGlite-socket + TLS bridge), tanpa overflow horizontal, tabel terjaga, navigasi berlipat benar | — | `test-studio-history-responsive`, `test-email-studio-responsive`, **`test-responsive-pages`** |
 | G4 | Touchpoint komunitas masa depan (subdomain terpisah, arsitektur MSG-78) belum tergambar di peta ini | Perjalanan A–C bisa berubah saat Komunitas jadi aplikasi tersendiri | Perbarui journey map saat keputusan subdomain/DB final |
 | G5 | Statistik/angka hiasan pada mockup (mis. "12.500+", "124 online") belum tentu data riil | Kepercayaan pengguna | Wajibkan data riil atau hapus; jangan tampilkan angka palsu |
 
@@ -105,6 +105,7 @@ token tidak pernah dikembalikan ke petugas atau diaudit dalam bentuk mentah.
 |---|---|
 | Pendaftaran & email | `test-member-onboarding.mjs`, `test-member-email.mjs` |
 | **Lintas perjalanan A→B (G1) + tinjauan sekretariat (G2)** | **`test-journey-member.mjs`** |
+| **Responsif seluruh halaman (G3)** | **`test-responsive-pages.mjs`** (118 rute × 3 lebar, aplikasi penuh lokal) |
 | Aktivasi & undangan | `test-member-email.mjs` |
 | Alur email aktivitas | `test-activity-email.mjs` |
 | Jalur pendaftaran | `verify-registration-pathways-contract.mjs` |
