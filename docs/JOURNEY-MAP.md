@@ -97,7 +97,7 @@ token tidak pernah dikembalikan ke petugas atau diaudit dalam bentuk mentah.
 | ~~G2~~ | ✅ **Tertangani** — seksi G2 `test-journey-member.mjs`: approve/reject/under_review + audit + guard (id/keputusan tidak valid, stale, antar-organisasi) + pengesahan status (`updateMembershipStatus`: pending→active, valid_from, nomor anggota) | — | `scripts/test-journey-member.mjs` |
 | ~~G3~~ | ✅ **Tertangani** — dua test baseline responsif pulih (dependensi `.cache/responsive-test` terpasang ulang) + **`test-responsive-pages.mjs`**: 118 rute nyata (publik + /app) × 320/768/1200px terhadap aplikasi penuh lokal (PGlite-socket + TLS bridge), tanpa overflow horizontal, tabel terjaga, navigasi berlipat benar | — | `test-studio-history-responsive`, `test-email-studio-responsive`, **`test-responsive-pages`** |
 | G4 | ~~Touchpoint komunitas masa depan belum tergambar~~ | — | DIPUTUSKAN 2026-12-08: alamat berbasis path (`/komunitas`, `/forum` di domain utama — sudah berjalan), DB Tingkat 1 (skema `komunitas`), nama produk **"Komunitas & Forum Srikandi Buana"**; subdomain = peningkatan opsional, tidak mengubah journey |
-| G5 | Statistik/angka hiasan pada mockup (mis. "12.500+", "124 online") belum tentu data riil | Kepercayaan pengguna | Wajibkan data riil atau hapus; jangan tampilkan angka palsu |
+| G5 | ~~Statistik/angka hiasan pada mockup belum tentu data riil~~ | — | SELESAI (2026-12-08): audit menemukan 0 angka hiasan tersisa (semua statistik /app & halaman publik data riil); guard regresi ditambahkan ke `verify-ui-consistency` (literal angka berformat ribuan = pelanggaran) |
 
 ## Peta uji perjalanan (cepat)
 
