@@ -8,6 +8,7 @@ import {
   EmptyState,
   Notice,
   PageHeader,
+  EmptyInline,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -587,7 +588,9 @@ export async function FieldOperationsSection({
                 })}
               </div>
             ) : (
-              <div className="px-5 py-9 text-center text-[11.5px] text-muted">Belum ada program pada bidang ini.</div>
+              <EmptyInline>
+              Belum ada program pada bidang ini.
+            </EmptyInline>
             )}
           </Card>
         </div>
@@ -943,7 +946,9 @@ export async function FieldOperationsSection({
                   ))}
                 </div>
               ) : (
-                <div className="px-4 py-8 text-center text-[11px] text-muted">Belum ada tugas pada kolom ini.</div>
+                <EmptyInline>
+              Belum ada tugas pada kolom ini.
+            </EmptyInline>
               )}
             </Card>
           );

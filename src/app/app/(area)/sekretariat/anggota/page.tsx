@@ -9,6 +9,7 @@ import {
   PageHeader,
   SummaryStrip,
   Tabs,
+  EmptyInline,
 } from "@/components/ui";
 import { can, requireIdentity } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -292,9 +293,9 @@ export default async function BukuIndukPage({
               </div>
             </>
           ) : (
-            <div className="px-4 py-10 text-center text-[12.5px] text-muted">
+            <EmptyInline>
               Tidak ada anggota pada status ini.
-            </div>
+            </EmptyInline>
           )}
         </Card>
       </div>

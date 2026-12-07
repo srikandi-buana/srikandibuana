@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, X, Clock3, ClipboardCheck, FileText, UsersRound, Wallet } from "lucide-react";
-import { Badge, Card, CardHeader, Notice, SummaryStrip } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, SummaryStrip,
+  EmptyInline,
+} from "@/components/ui";
 import { Btn, SearchBox, SearchProvider, Segmented, useSearch, match } from "@/components/act";
 import { formatDateID, formatIDR } from "@/lib/format";
 import { reviewFinanceJournal } from "@/app/actions/finance";
@@ -248,9 +250,9 @@ function Inner({ data }: { data: ApprovalQueueData }) {
               })}
             </div>
           ) : (
-            <p className="px-4 py-7 text-center text-[12px] text-muted">
+            <EmptyInline>
               {data.errors.includes("finance") ? "Data jurnal tidak dapat dibaca." : q ? "Tidak ada jurnal yang cocok dengan pencarian." : "Tidak ada jurnal yang menunggu keputusan."}
-            </p>
+            </EmptyInline>
           )}
         </Card>
       ) : null}
@@ -305,9 +307,9 @@ function Inner({ data }: { data: ApprovalQueueData }) {
               ))}
             </div>
           ) : (
-            <p className="px-4 py-7 text-center text-[12px] text-muted">
+            <EmptyInline>
               {data.errors.includes("membership") ? "Data pengajuan anggota tidak dapat dibaca." : q ? "Tidak ada pengajuan yang cocok dengan pencarian." : "Tidak ada pengajuan anggota yang menunggu peninjauan."}
-            </p>
+            </EmptyInline>
           )}
         </Card>
       ) : null}
@@ -362,16 +364,18 @@ function Inner({ data }: { data: ApprovalQueueData }) {
               ))}
             </div>
           ) : (
-            <p className="px-4 py-7 text-center text-[12px] text-muted">
+            <EmptyInline>
               {data.errors.includes("workplan") ? "Data rencana kerja tidak dapat dibaca." : q ? "Tidak ada rencana kerja yang cocok dengan pencarian." : "Tidak ada rencana kerja yang menunggu keputusan."}
-            </p>
+            </EmptyInline>
           )}
         </Card>
       ) : null}
 
       {filter === "semua" && total === 0 && data.errors.length === 0 ? (
         <Card className="mt-4">
-          <p className="px-4 py-8 text-center text-[12px] text-muted">Tidak ada antrean keputusan aktif pada modul yang tersedia untuk peran akun ini.</p>
+          <EmptyInline>
+              Tidak ada antrean keputusan aktif pada modul yang tersedia untuk peran akun ini.
+            </EmptyInline>
         </Card>
       ) : null}
 

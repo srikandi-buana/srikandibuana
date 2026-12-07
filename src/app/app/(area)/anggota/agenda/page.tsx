@@ -3,7 +3,9 @@ import { MapPin, Clock3 } from "lucide-react";
 import { requireIdentity } from "@/lib/session";
 import { loadMemberAreaData } from "@/lib/member-area";
 import { MemberTrainingAction } from "@/components/member-training-action";
-import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip,
+  EmptyInline,
+} from "@/components/ui";
 import { formatDateID, relativeID } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Agenda & Kehadiran" };
@@ -71,9 +73,9 @@ export default async function AgendaAnggotaPage() {
               ))}
             </div>
           ) : (
-            <p className="px-4 py-8 text-center text-[12px] text-muted">
+            <EmptyInline>
               {data.errors.includes("events") ? "Data agenda tidak dapat dibaca." : "Belum ada agenda mendatang yang dibagikan kepada anggota."}
-            </p>
+            </EmptyInline>
           )}
         </Card>
 
@@ -112,9 +114,9 @@ export default async function AgendaAnggotaPage() {
                 ))}
               </div>
             ) : (
-              <p className="px-4 py-8 text-center text-[12px] text-muted">
-                {data.errors.includes("trainings") ? "Data pelatihan tidak dapat dibaca." : "Belum ada pelatihan mendatang yang tersedia."}
-              </p>
+              <EmptyInline>
+              {data.errors.includes("trainings") ? "Data pelatihan tidak dapat dibaca." : "Belum ada pelatihan mendatang yang tersedia."}
+            </EmptyInline>
             )}
           </Card>
 

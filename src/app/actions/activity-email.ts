@@ -44,4 +44,5 @@ export async function removeMeetingEmailRecipient(form:FormData) {
  ) INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id)
  SELECT organization_id,${identity.userId},'meeting.email_recipient.remove','meeting',meeting_id::text FROM removed`;
  revalidatePath('/app/sekretariat/rapat');
+ redirect('/app/sekretariat/rapat?result=email_removed');
 }

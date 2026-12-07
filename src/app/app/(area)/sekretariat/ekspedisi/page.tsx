@@ -1,7 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowDownLeft, ArrowUpRight, CalendarClock } from "lucide-react";
-import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice, PageHeader, SummaryStrip,
+  EmptyInline,
+} from "@/components/ui";
 import { formatDateID } from "@/lib/format";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
@@ -88,7 +90,9 @@ export default async function EkspedisiPage() {
               ))}
             </div>
           ) : (
-            <div className="px-4 py-10 text-center text-[12px] text-muted">Belum ada surat keluar yang terdaftar.</div>
+            <EmptyInline>
+              Belum ada surat keluar yang terdaftar.
+            </EmptyInline>
           )}
         </Card>
 
@@ -114,7 +118,9 @@ export default async function EkspedisiPage() {
               ))}
             </div>
           ) : (
-            <div className="px-4 py-10 text-center text-[12px] text-muted">Belum ada surat masuk yang terdaftar.</div>
+            <EmptyInline>
+              Belum ada surat masuk yang terdaftar.
+            </EmptyInline>
           )}
         </Card>
       </div>
