@@ -10,7 +10,7 @@ import {
   Instagram, Youtube, Facebook, MessageCircle, Music2, Mail,
 } from "lucide-react";
 import { AppIcon } from "@/components/brand";
-import { logout } from "@/app/actions/auth";
+import { AccountMenu, type AccountMenuIdentity } from "@/components/account-menu";
 import { isSitePathEnabled, type PublicSiteSettings, type SiteSocialPlatform } from "@/lib/site-settings-schema";
 
 const slug = (s: string) => s.toLowerCase();
@@ -25,11 +25,11 @@ function matches(items: { href: string }[], pathname: string) {
 
 export function PublicHeader({
   settings,
-  user = null,
+  identity = null,
 }: {
   settings: PublicSiteSettings;
   /** Identitas pengunjung yang sudah masuk (null = tamu). */
-  user?: { name: string; home: string } | null;
+  identity?: AccountMenuIdentity | null;
 }) {
   const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
@@ -177,20 +177,11 @@ export function PublicHeader({
                 </Link>
               ) : null}
               {settings.navigation.showLogin ? (
-                user ? (
-                  <>
-                    <Link href={user.home} aria-label="Buka dasbor ruang kerja" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[12.5px] font-semibold text-[var(--sb-forest)] transition hover:border-primary-300 hover:bg-primary-50">
-                      <ShieldCheck size={15} /> Dasbor
-                    </Link>
-                    <form action={logout}>
-                      <button type="submit" className="inline-flex h-9 items-center rounded-full border border-line bg-white px-3 text-[12.5px] font-semibold text-muted transition hover:border-primary-300 hover:text-ink">
-                        Keluar
-                      </button>
-                    </form>
-                  </>
+                identity ? (
+                  <AccountMenu identity={identity} showHomeLink />
                 ) : (
-                  <Link href="/masuk" aria-label="Masuk ruang kerja pengelola" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-[var(--sb-forest)] transition hover:border-primary-300 hover:bg-primary-50">
-                    <ShieldCheck size={16} />
+                  <Link href="/masuk" aria-label="Masuk atau daftar" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-[12.5px] font-semibold text-[var(--sb-forest)] transition hover:border-primary-300 hover:bg-primary-50">
+                    <ShieldCheck size={15} /> Masuk atau Daftar
                   </Link>
                 )
               ) : null}
@@ -342,15 +333,10 @@ export function PublicHeader({
             <div className="mt-4 flex flex-wrap gap-2">
               {settings.navigation.showContact ? <Link href="/kontak" className="sb-btn sb-btn-primary flex-1">Hubungi kami</Link> : null}
               {settings.navigation.showLogin ? (
-                user ? (
-                  <>
-                    <Link href={user.home} className="sb-btn sb-btn-primary flex-1">Dasbor</Link>
-                    <form action={logout} className="flex-1">
-                      <button type="submit" className="sb-btn sb-btn-outline w-full">Keluar</button>
-                    </form>
-                  </>
+                identity ? (
+                  <AccountMenu identity={identity} showHomeLink />
                 ) : (
-                  <Link href="/masuk" className="sb-btn sb-btn-outline flex-1">Masuk</Link>
+                  <Link href="/masuk" className="sb-btn sb-btn-outline flex-1">Masuk atau Daftar</Link>
                 )
               ) : null}
             </div>
@@ -359,7 +345,7 @@ export function PublicHeader({
         )}
       </header>
 
-      {palette && <SitePalette settings={settings} user={user} onClose={() => setPalette(false)} />}
+      {palette && <SitePalette settings={settings} identity={identity} onClose={() => setPalette(false)} />}
     </>
   );
 }
@@ -370,11 +356,11 @@ export function PublicHeader({
  */
 function SitePalette({
   settings,
-  user,
+  identity,
   onClose,
 }: {
   settings: PublicSiteSettings;
-  user?: { name: string; home: string } | null;
+  identity?: AccountMenuIdentity | null;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -388,7 +374,12 @@ function SitePalette({
         .map((item) => ({ label: item.label, href: item.href, desc: item.desc || group.heading }))),
     ...(settings.features.productCatalogue ? [{ label: "Produk", href: "/produk", desc: "Produk pilihan anggota kami" }] : []),
     ...(settings.navigation.showLogin
-      ? (user ? [{ label: "Buka dasbor", href: user.home, desc: "Ruang kerja Anda" }] : [{ label: "Masuk ruang kerja", href: "/masuk", desc: "Akses pengelola dan anggota" }])
+      ? (identity
+          ? [
+              { label: "Buka dasbor", href: identity.home, desc: "Ruang kerja Anda" },
+              { label: "Profil & preferensi", href: "/app/profil", desc: "Akun Anda" },
+            ]
+          : [{ label: "Masuk atau daftar", href: "/masuk", desc: "Masuk dengan akun atau buat akun baru" }])
       : []),
     ...(settings.features.externalPortal ? [{ label: "Portal eksternal", href: "/portal", desc: "Akses mitra terbatas" }] : []),
   ], [settings]);

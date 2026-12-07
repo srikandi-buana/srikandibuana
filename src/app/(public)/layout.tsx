@@ -25,7 +25,7 @@ export default async function PublicLayout({ children }: { children: React.React
   ]);
   return (
     <div className="public-canvas min-h-dvh">
-      <PublicHeader settings={settings} user={identity ? { name: identity.name, home: identity.home } : null} />
+      <PublicHeader settings={settings} identity={identity} />
       <main className="public-body">{children}</main>
       <PublicFooter settings={settings} policiesEnabled={policies.enabled} />
     </div>
