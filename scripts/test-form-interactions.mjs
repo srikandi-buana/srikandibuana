@@ -1,0 +1,282 @@
+// Audit perilaku klik — uji submit form end-to-end per modul (butir 3
+// rencana lanjutan docs/AUDIT-INTERAKSI-APP.md).
+//
+// Menjalankan aplikasi nyata terhadap database PostgreSQL dalam proses
+// (scripts/lib/local-app-db.mjs) lalu MENGKLIK formulir sungguhan di browser:
+//   A. Sekretariat — rapat baru (server action) + umpan balik ?result=
+//   B. Validasi   — submit form kosong harus terblokir tanpa efek
+//   C. Keuangan   — tambah akun bagan (draf) + umpan balik
+//   D. Bidang usaha — tambah produk (ModalForm) + produk tampil
+//   E. Pengurus   — tugas baru (modal client) + tugas tampil
+//   F. Forum      — tulis topik baru + topik tampil
+//
+// Dependensi browser: docs/TOPBAR-ACTION-DIRECTORY.md —
+//   npm install --prefix .cache/responsive-test --no-package-lock --ignore-scripts esbuild playwright-core @sparticuz/chromium
+import { createRequire } from 'node:module';
+import { pathToFileURL } from 'node:url';
+import { dirname, join } from 'node:path';
+import { brotliDecompressSync } from 'node:zlib';
+import { execFileSync, spawn } from 'node:child_process';
+import { readFileSync, readdirSync, mkdirSync, existsSync, writeFileSync } from 'node:fs';
+import { startLocalDatabase, SESSION_TOKENS } from './lib/local-app-db.mjs';
+
+const root = process.cwd();
+const harness = createRequire(new URL('../.cache/responsive-test/package.json', import.meta.url));
+let playwright, chromium;
+try {
+  ({ chromium: playwright } = harness('playwright-core'));
+  ({ default: chromium } = await import(pathToFileURL(harness.resolve('@sparticuz/chromium')).href));
+} catch {
+  console.error('DEPENDENSI BELUM TERPASANG — jalankan:');
+  console.error('  npm install --prefix .cache/responsive-test --no-package-lock --ignore-scripts esbuild playwright-core @sparticuz/chromium');
+  process.exit(1);
+}
+
+if (process.platform === 'linux') {
+  const libraryRoot = join(root, '.cache/responsive-test/al2023');
+  if (!existsSync(join(libraryRoot, 'lib/libnspr4.so'))) {
+    mkdirSync(libraryRoot, { recursive: true });
+    const archive = join(root, '.cache/responsive-test/al2023.tar');
+    writeFileSync(archive, brotliDecompressSync(readFileSync(join(dirname(harness.resolve('@sparticuz/chromium')), '../bin/al2023.tar.br'))));
+    execFileSync('tar', ['-xf', archive, '-C', libraryRoot]);
+  }
+  process.env.LD_LIBRARY_PATH = join(libraryRoot, 'lib') + (process.env.LD_LIBRARY_PATH ? ':' + process.env.LD_LIBRARY_PATH : '');
+}
+
+const PORT = 3300 + Math.floor(Math.random() * 500);
+const ORIGIN = `http://127.0.0.1:${PORT}`;
+const appEnv = (dbUrl) => ({
+  ...process.env,
+  V9_DATABASE_URL: dbUrl,
+  V9_HASH_PEPPER: 'pepper-uji',
+  APP_URL: ORIGIN,
+  MEMBER_ACTIVATION_ORIGIN: ORIGIN,
+  DOCUMENT_VERIFICATION_ORIGIN: ORIGIN,
+  GMAIL_USER: 'uji@example.test',
+  GMAIL_APP_PASSWORD: 'sandi-aplikasi-uji',
+  SMTP_PORT: '587',
+  CRON_SECRET: 'rahasia-uji',
+  NEXT_TELEMETRY_DISABLED: '1',
+});
+
+const db = await startLocalDatabase();
+console.log(`DB lokal siap (wire ${db.sslPort}, ${readdirSync(join(root, 'db/migrations')).filter((f) => f.endsWith('.sql')).length} migrasi).`);
+
+let next;
+try {
+  console.log('next build (produksi)…');
+  execFileSync('node', ['node_modules/next/dist/bin/next', 'build'], { env: appEnv(db.url), cwd: root, stdio: ['ignore', 'pipe', 'inherit'] });
+  next = spawn('node', ['node_modules/next/dist/bin/next', 'start', '-p', String(PORT)], { env: appEnv(db.url), cwd: root, stdio: ['ignore', 'ignore', 'inherit'] });
+  for (let i = 0; i < 60; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    try {
+      const res = await fetch(ORIGIN + '/masuk', { redirect: 'manual', signal: AbortSignal.timeout(3000) });
+      if (res.status < 500) break;
+    } catch { /* belum siap */ }
+    if (i === 59) throw new Error('next start tidak siap');
+  }
+
+  // Siapkan peran bidang usaha (D): akun koordinator usaha dengan penugasan
+  // field_coordinator pada unit 'usaha' — role 'admin' (organization_admin)
+  // sengaja tidak punya izin tulis bidang, jadi uji memerlukan peran bidang.
+  {
+    const { createHash } = await import('node:crypto');
+    const token = 'token-sesi-uji-koordinator-usaha-000000';
+    // unit 'usaha' + field_applications sudah di-seed migrasi 0001 — cukup
+    // buat akun koordinator dengan penugasan field_coordinator pada unit itu.
+    await db.db.query("INSERT INTO v9.people(full_name) VALUES('Koordinator Usaha Uji')");
+    await db.db.query("INSERT INTO v9.user_accounts(person_id, email, password_hash, status, must_change_password, email_verified_at) SELECT id, 'koordinator-usaha@example.test', 'x', 'active', false, now() FROM v9.people WHERE full_name='Koordinator Usaha Uji' LIMIT 1");
+    await db.db.query("INSERT INTO v9.role_assignments(organization_id, user_id, role_key, scope_kind, scope_unit_id) SELECT $1, u.id, 'field_coordinator', 'unit', fa.unit_id FROM v9.user_accounts u, v9.field_applications fa WHERE u.email='koordinator-usaha@example.test' AND fa.field_key='usaha' AND fa.organization_id=$1", [db.org]);
+    await db.db.query("INSERT INTO v9.memberships(organization_id, person_id, unit_id, member_number, status, valid_from) SELECT $1, p.id, fa.unit_id, 'KWT-UJI-USAHA', 'active', current_date FROM v9.people p, v9.field_applications fa WHERE p.full_name='Koordinator Usaha Uji' AND fa.field_key='usaha'", [db.org]);
+    await db.db.query("INSERT INTO v9.sessions(user_id, token_hash, expires_at) SELECT id, $1::text, now() + interval '1 day' FROM v9.user_accounts WHERE email='koordinator-usaha@example.test'", [createHash('sha256').update(token).digest('hex')]);
+    SESSION_TOKENS.koordinator_usaha = token;
+    console.log('Peran koordinator usaha siap.');
+  }
+
+  const browser = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
+  const results = [];
+  const catat = (id, modul, ok, detail) => {
+    results.push({ id, modul, ok, detail });
+    console.log(`${ok ? '✓' : '✗'} ${id} — ${modul}${detail ? `: ${detail}` : ''}`);
+  };
+
+  // —— alat bantu ————————————————————————————————————————————————
+  // Browser terpisah per kasus — mengisolasi cookie & cache per kasus
+  // (interferensi sesi antar kasus dalam satu browser terbukti merusak hasil).
+  const browserKasus = [];
+  const sesi = async (peran) => {
+    const b = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
+    browserKasus.push(b);
+    const context = await b.newContext();
+    await context.addCookies([{ name: 'sb_v9_session', value: SESSION_TOKENS[peran], url: ORIGIN }]);
+    return context.newPage();
+  };
+  const pilihOpsiPertama = async (page, selector) => {
+    await page.selectOption(selector, (el) => {
+      const opsi = [...el.options].find((o) => o.value !== '');
+      return opsi ? opsi.value : el.options[0]?.value ?? '';
+    }).catch(async () => { /* kosong — biarkan */ });
+  };
+  const isiTanggalISO = (offsetHari) => {
+    const d = new Date(Date.now() + offsetHari * 86400000);
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
+  };
+
+  // —— A. Sekretariat: rapat baru ————————————————————————————————
+  {
+    const page = await sesi('sekretaris');
+    try {
+      await page.goto(`${ORIGIN}/app/sekretariat/rapat`, { waitUntil: 'load', timeout: 45000 });
+      const judul = `Rapat Uji Klik E2E ${Date.now() % 100000}`;
+      await page.fill('input[name="title"]', judul);
+      await page.fill('input[name="meeting_date"]', isiTanggalISO(7));
+      await pilihOpsiPertama(page, 'select[name="meeting_type"]');
+      await pilihOpsiPertama(page, 'select[name="unit_key"]');
+      await page.fill('input[name="time_label"]', '09.00');
+      await page.fill('input[name="location"]', 'Balai Desa Uji');
+      await page.click('form:has(input[name="title"]) button:has-text("Simpan")');
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await page.waitForTimeout(2500);
+      const url = page.url();
+      const isi = await page.textContent('body');
+      const ok = /result=created/.test(url) && isi.includes(judul);
+      catat('A', 'Sekretariat — rapat baru', ok, ok ? 'umpan balik ?result=created & judul tampil' : `url=${url.slice(0, 120)} judulTampil=${isi.includes(judul)}`);
+    } catch (error) {
+      catat('A', 'Sekretariat — rapat baru', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— B. Validasi: form kosong terblokir ————————————————————————
+  {
+    const page = await sesi('sekretaris');
+    try {
+      await page.goto(`${ORIGIN}/app/sekretariat/rapat`, { waitUntil: 'load', timeout: 45000 });
+      // Klik Simpan pada form yang belum diisi — validasi HTML5 harus
+      // mencegah submit (URL tanpa result=, halaman tetap di form).
+      await page.click('form:has(input[name="title"]) button:has-text("Simpan")');
+      await page.waitForTimeout(1500);
+      const url = page.url();
+      const ok = !/result=/.test(url) && /sekretariat\/rapat/.test(url);
+      catat('B', 'Validasi — submit kosong terblokir', ok, ok ? 'tanpa result= & tetap di form' : `url=${url.slice(0, 120)}`);
+    } catch (error) {
+      catat('B', 'Validasi — submit kosong terblokir', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— C. Keuangan: tambah akun bagan ————————————————————————————
+  {
+    const page = await sesi('bendahara');
+    try {
+      await page.goto(`${ORIGIN}/app/keuangan/bagan-akun`, { waitUntil: 'load', timeout: 45000 });
+      const nama = `Akun Uji Klik E2E ${Date.now() % 100000}`;
+      // form "Tambah akun baru" dikenali dari #finance-account-type (form edit
+      // juga punya account_name — jangan salah sasaran ke form edit).
+      await page.fill('#finance-account-code', `1-9${String(Date.now() % 100000).padStart(5, '0')}`);
+      await page.fill('#finance-account-name', nama);
+      await page.fill('#finance-account-group', 'Uji klik');
+      await page.selectOption('#finance-account-type', 'aset').catch(() => {});
+      await page.selectOption('#finance-account-normal', 'debit').catch(() => {});
+      await page.click('form:has(#finance-account-type) button[type="submit"]');
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await page.waitForTimeout(2500);
+      await page.waitForTimeout(1500);
+      const url = page.url();
+      const isi = await page.textContent('body');
+      const ok = /account-created/.test(url + ' ' + isi) || (isi.includes(nama) && /draf/i.test(isi));
+      catat('C', 'Keuangan — tambah akun bagan', ok, ok ? 'akun tersimpan (draf) & tampil' : `url=${url.slice(0, 120)} namaTampil=${isi.includes(nama)} body="${isi.replace(/\s+/g, ' ').slice(0, 100)}"`);
+    } catch (error) {
+      catat('C', 'Keuangan — tambah akun bagan', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— D. Bidang usaha: tambah produk ————————————————————————————
+  {
+    const page = await sesi('koordinator_usaha');
+    try {
+      await page.goto(`${ORIGIN}/app/bidang/usaha/katalog`, { waitUntil: 'load', timeout: 45000 });
+      await page.click('button:has-text("Tambah produk")');
+      await page.waitForSelector('input[name="sku"]', { timeout: 10000 });
+      const nama = `Produk Uji Klik E2E ${Date.now() % 100000}`;
+      await page.fill('input[name="product_name"]', nama);
+      await page.fill('input[name="sku"]', `UJI-${Date.now() % 1000000}`);
+      await page.fill('input[name="unit_label"]', 'pcs');
+      await page.fill('input[name="selling_price"]', '15000');
+      await pilihOpsiPertama(page, 'select[name="product_kind"]');
+      await page.click('form:has(input[name="product_name"]) button[type="submit"]');
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await page.waitForTimeout(2500);
+      const isi = await page.textContent('body');
+      const ok = isi.includes(nama);
+      catat('D', 'Bidang usaha — tambah produk', ok, ok ? 'produk tampil di katalog' : `produkTampil=${ok} url=${page.url().slice(0, 100)}`);
+    } catch (error) {
+      catat('D', 'Bidang usaha — tambah produk', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— E. Pengurus: tugas baru (modal client) ————————————————————
+  {
+    const page = await sesi('admin');
+    try {
+      await page.goto(`${ORIGIN}/app/pengurus/tugas`, { waitUntil: 'load', timeout: 45000 });
+      await page.click('button:has-text("Tugas baru")');
+      await page.waitForSelector('input[placeholder="mis. Menyusun draf laporan kegiatan"]', { timeout: 10000 });
+      const judul = `Tugas Uji Klik E2E ${Date.now() % 100000}`;
+      await page.fill('input[placeholder="mis. Menyusun draf laporan kegiatan"]', judul);
+      await page.fill('input[type="date"]:visible', isiTanggalISO(14));
+      await page.fill('input[placeholder="Nama atau pihak eksternal"]', 'Penguji E2E').catch(() => {});
+      const nilaiTanggal = await page.locator('input[type="date"]:visible').first().inputValue().catch(() => '(?)');
+      await page.click('button:has-text("Simpan tugas")');
+      let isi = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        isi = (await page.textContent('body')) ?? '';
+        if (isi.includes(judul)) break;
+      }
+      const alerts = await page.locator('p[role="alert"]').allTextContents().catch(() => []);
+      const ok = isi.includes(judul);
+      catat('E', 'Pengurus — tugas baru (modal)', ok, ok ? 'tugas tampil di daftar' : `tugasTampil=${ok} tanggal="${nilaiTanggal}" alert=${JSON.stringify(alerts.map((t) => t.slice(0, 70)))}`);
+    } catch (error) {
+      catat('E', 'Pengurus — tugas baru (modal)', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— F. Forum: tulis topik baru ————————————————————————————————
+  {
+    const page = await sesi('anggota');
+    try {
+      await page.goto(`${ORIGIN}/forum/tulis`, { waitUntil: 'load', timeout: 45000 });
+      const judul = `Topik Uji Klik E2E ${Date.now() % 100000}`;
+      await page.fill('input[placeholder="Contoh: Cara membuat pupuk organik cair dari limbah dapur?"]', judul);
+      await page.fill('textarea[placeholder="Ceritakan pertanyaan atau pengalaman Anda…"]', 'Ini adalah topik uji perilaku klik end-to-end. Mohon abaikan.');
+      await page.click('button:has-text("Terbitkan"), button:has-text("Kirim"), button:has-text("Simpan")');
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await page.waitForTimeout(3000);
+      const isi = await page.textContent('body');
+      const ok = isi.includes(judul);
+      catat('F', 'Forum — tulis topik', ok, ok ? 'topik tampil' : `topikTampil=${ok} url=${page.url().slice(0, 100)}`);
+    } catch (error) {
+      catat('F', 'Forum — tulis topik', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  for (const b of browserKasus) await b.close().catch(() => {});
+  await browser.close();
+
+  const gagal = results.filter((r) => !r.ok);
+  console.log(`\n${results.length - gagal.length}/${results.length} kasus lulus.`);
+  if (gagal.length) {
+    console.error(`FAIL test-form-interactions: ${gagal.length} kasus gagal — ${gagal.map((r) => r.id).join(', ')}.`);
+    process.exitCode = 1;
+  } else {
+    console.log('PASS test-form-interactions: submit form end-to-end per modul berperilaku benar (umpan balik & data tampil).');
+  }
+} finally {
+  try { next?.kill(); } catch { /* sudah mati */ }
+  try { await db.stop(); } catch { /* sudah mati */ }
+}

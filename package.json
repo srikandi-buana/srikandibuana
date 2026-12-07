@@ -49,7 +49,8 @@
     "test:activity-email": "node scripts/test-activity-email.mjs",
     "test:email-studio-responsive": "node scripts/test-email-studio-responsive.mjs",
     "prebuild": "node scripts/check-preview-auth.mjs",
-    "test:responsive-pages": "node scripts/test-responsive-pages.mjs"
+    "test:responsive-pages": "node scripts/test-responsive-pages.mjs",
+    "test:form-interactions": "node scripts/test-form-interactions.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
