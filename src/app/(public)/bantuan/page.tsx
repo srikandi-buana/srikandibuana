@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Card, CardHeader, Notice } from "@/components/ui";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { isSitePathEnabled } from "@/lib/site-settings-schema";
+import { getIdentity } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Pusat Bantuan",
@@ -10,15 +11,19 @@ export const metadata: Metadata = {
 };
 
 export default async function BantuanPage() {
-  const siteSettings = await getPublicSiteSettings();
-  const sitemapLinks = [
+  const [siteSettings, identity] = await Promise.all([getPublicSiteSettings(), getIdentity()]);
+  const sitemapLinks: string[][] = [
     ["Beranda", "/"], ["Profil", "/profil"], ["Program", "/program"],
     ["Pelatihan", "/pelatihan"], ["Kegiatan", "/kegiatan"], ["Kabar", "/kabar"],
     ["Galeri", "/galeri"], ["Produk", "/produk"], ["Pemesanan", "/produk/pemesanan"],
     ["Kemitraan", "/kemitraan"], ["Dokumen", "/dokumen"], ["FAQ", "/faq"],
     ["Kontak", "/kontak"], ["Minat bergabung", "/gabung"], ["Portal mitra", "/portal"],
-    ["Masuk", "/masuk"],
   ].filter((entry) => isSitePathEnabled(entry[1], siteSettings));
+  if (identity) {
+    sitemapLinks.push(["Dasbor", identity.home]);
+  } else if (isSitePathEnabled("/masuk", siteSettings)) {
+    sitemapLinks.push(["Masuk", "/masuk"]);
+  }
 
   return (
     <div className="sb-shell py-12">
@@ -36,7 +41,7 @@ export default async function BantuanPage() {
             <p>Gunakan email dan kata sandi yang diberikan oleh pengurus. Akun hanya dapat masuk setelah diaktifkan pengurus dan email Anda diverifikasi.</p>
             <p>Setiap orang hanya dapat membuka menu dan data yang menjadi tugasnya — tidak semua orang melihat hal yang sama.</p>
           </div>
-          <div className="px-5 py-3"><Link href="/masuk" className="sb-btn sb-btn-primary !py-2 text-[12.5px]">Masuk ke ruang kerja</Link></div>
+          <div className="px-5 py-3"><Link href={identity ? identity.home : "/masuk"} className="sb-btn sb-btn-primary !py-2 text-[12.5px]">{identity ? "Buka ruang kerja" : "Masuk ke ruang kerja"}</Link></div>
         </Card>
 
         <div className="space-y-4">

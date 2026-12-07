@@ -14,6 +14,7 @@ import { formatDateFull, formatIDR } from "@/lib/format";
 import { DashboardArt } from "@/components/dashboard-art";
 import { PublicHomeHero } from "@/components/public-home-hero";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
+import { getIdentity } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -85,7 +86,7 @@ function priceLabel(value: string): string {
 }
 
 export default async function HomePage() {
-  const settings = await getPublicSiteSettings();
+  const [settings, identity] = await Promise.all([getPublicSiteSettings(), getIdentity()]);
   const loaded = await loadPublicData(
     "home-public-summary",
     async () => {
@@ -179,7 +180,7 @@ export default async function HomePage() {
 
   return (
     <div className="bg-white">
-      <PublicHomeHero settings={settings} />
+      <PublicHomeHero settings={settings} user={identity ? { name: identity.name, home: identity.home } : null} />
 
       <section hidden={!settings.home.capabilities} className="border-y border-line bg-white">
         <div className="sb-shell">
@@ -354,7 +355,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section hidden={!settings.home.join || !settings.features.membershipInterest} className="pb-[clamp(2rem,5.4vh,4.25rem)] pt-[clamp(2rem,5.4vh,4.25rem)]">
+      <section hidden={!settings.home.join || !settings.features.membershipInterest || Boolean(identity)} className="pb-[clamp(2rem,5.4vh,4.25rem)] pt-[clamp(2rem,5.4vh,4.25rem)]">
         <div className="sb-shell">
           <div className="relative isolate overflow-hidden rounded-[24px] ring-1 ring-inset ring-white/10">
             <div className="absolute inset-0 -z-10 bg-[linear-gradient(118deg,var(--sb-primary-950)_0%,var(--sb-primary-950)_38%,var(--sb-primary-800)_64%,var(--sb-primary-800)_100%)]" aria-hidden />

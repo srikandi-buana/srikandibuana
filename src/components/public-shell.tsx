@@ -10,6 +10,7 @@ import {
   Instagram, Youtube, Facebook, MessageCircle, Music2, Mail,
 } from "lucide-react";
 import { AppIcon } from "@/components/brand";
+import { logout } from "@/app/actions/auth";
 import { isSitePathEnabled, type PublicSiteSettings, type SiteSocialPlatform } from "@/lib/site-settings-schema";
 
 const slug = (s: string) => s.toLowerCase();
@@ -22,7 +23,14 @@ function matches(items: { href: string }[], pathname: string) {
   });
 }
 
-export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
+export function PublicHeader({
+  settings,
+  user = null,
+}: {
+  settings: PublicSiteSettings;
+  /** Identitas pengunjung yang sudah masuk (null = tamu). */
+  user?: { name: string; home: string } | null;
+}) {
   const [open, setOpen] = useState<string | null>(null);
   const [mobile, setMobile] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -169,9 +177,22 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                 </Link>
               ) : null}
               {settings.navigation.showLogin ? (
-                <Link href="/masuk" aria-label="Masuk ruang kerja pengelola" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-[var(--sb-forest)] transition hover:border-primary-300 hover:bg-primary-50">
-                  <ShieldCheck size={16} />
-                </Link>
+                user ? (
+                  <>
+                    <Link href={user.home} aria-label="Buka dasbor ruang kerja" className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[12.5px] font-semibold text-[var(--sb-forest)] transition hover:border-primary-300 hover:bg-primary-50">
+                      <ShieldCheck size={15} /> Dasbor
+                    </Link>
+                    <form action={logout}>
+                      <button type="submit" className="inline-flex h-9 items-center rounded-full border border-line bg-white px-3 text-[12.5px] font-semibold text-muted transition hover:border-primary-300 hover:text-ink">
+                        Keluar
+                      </button>
+                    </form>
+                  </>
+                ) : (
+                  <Link href="/masuk" aria-label="Masuk ruang kerja pengelola" className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-white text-[var(--sb-forest)] transition hover:border-primary-300 hover:bg-primary-50">
+                    <ShieldCheck size={16} />
+                  </Link>
+                )
               ) : null}
             </div>
 
@@ -318,16 +339,27 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                 </div>
               </details>
             ))}
-            <div className="mt-4 flex gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               {settings.navigation.showContact ? <Link href="/kontak" className="sb-btn sb-btn-primary flex-1">Hubungi kami</Link> : null}
-              {settings.navigation.showLogin ? <Link href="/masuk" className="sb-btn sb-btn-outline flex-1">Masuk</Link> : null}
+              {settings.navigation.showLogin ? (
+                user ? (
+                  <>
+                    <Link href={user.home} className="sb-btn sb-btn-primary flex-1">Dasbor</Link>
+                    <form action={logout} className="flex-1">
+                      <button type="submit" className="sb-btn sb-btn-outline w-full">Keluar</button>
+                    </form>
+                  </>
+                ) : (
+                  <Link href="/masuk" className="sb-btn sb-btn-outline flex-1">Masuk</Link>
+                )
+              ) : null}
             </div>
             </div>
           </div>
         )}
       </header>
 
-      {palette && <SitePalette settings={settings} onClose={() => setPalette(false)} />}
+      {palette && <SitePalette settings={settings} user={user} onClose={() => setPalette(false)} />}
     </>
   );
 }
@@ -336,7 +368,15 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
  * ⌘K search. The old site showed the shortcut without a working field; here it
  * filters the real public pages and navigates, so the affordance is honest.
  */
-function SitePalette({ settings, onClose }: { settings: PublicSiteSettings; onClose: () => void }) {
+function SitePalette({
+  settings,
+  user,
+  onClose,
+}: {
+  settings: PublicSiteSettings;
+  user?: { name: string; home: string } | null;
+  onClose: () => void;
+}) {
   const router = useRouter();
   const [q, setQ] = useState("");
   const ref = useRef<HTMLInputElement>(null);
@@ -347,7 +387,9 @@ function SitePalette({ settings, onClose }: { settings: PublicSiteSettings; onCl
       .flatMap((group) => group.items.filter((item) => item.enabled && isSitePathEnabled(item.href, settings))
         .map((item) => ({ label: item.label, href: item.href, desc: item.desc || group.heading }))),
     ...(settings.features.productCatalogue ? [{ label: "Produk", href: "/produk", desc: "Produk pilihan anggota kami" }] : []),
-    ...(settings.navigation.showLogin ? [{ label: "Masuk ruang kerja", href: "/masuk", desc: "Akses pengelola dan anggota" }] : []),
+    ...(settings.navigation.showLogin
+      ? (user ? [{ label: "Buka dasbor", href: user.home, desc: "Ruang kerja Anda" }] : [{ label: "Masuk ruang kerja", href: "/masuk", desc: "Akses pengelola dan anggota" }])
+      : []),
     ...(settings.features.externalPortal ? [{ label: "Portal eksternal", href: "/portal", desc: "Akses mitra terbatas" }] : []),
   ], [settings]);
 

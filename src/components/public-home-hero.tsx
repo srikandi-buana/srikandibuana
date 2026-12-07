@@ -4,14 +4,25 @@ import { ArrowRight } from "lucide-react";
 import { HeroRibbon } from "@/components/hero-ribbon";
 import type { PublicSiteSettings } from "@/lib/site-settings-schema";
 
-export function PublicHomeHero({ settings }: { settings: PublicSiteSettings }) {
+export function PublicHomeHero({
+  settings,
+  user = null,
+}: {
+  settings: PublicSiteSettings;
+  /** Identitas pengunjung yang sudah masuk (null = tamu). */
+  user?: { name: string; home: string } | null;
+}) {
   const hero = settings.hero;
   const image = hero.imageAssetId
     ? `/api/public-site/banner/${hero.imageAssetId}`
     : hero.imageUrl || "/images/hero-pemanen.jpg";
   const actions = (
     <div className="mt-7 flex flex-wrap items-center gap-2.5">
-      {settings.features.membershipInterest ? (
+      {user ? (
+        <Link href={user.home} className="sb-btn sb-btn-primary !min-h-11 !px-5 text-[12.5px] ring-1 ring-inset ring-white/20">
+          Buka ruang kerja <ArrowRight size={15} />
+        </Link>
+      ) : settings.features.membershipInterest ? (
         <Link href={hero.primaryHref || "/gabung"} className="sb-btn sb-btn-primary !min-h-11 !px-5 text-[12.5px] ring-1 ring-inset ring-white/20">
           {hero.primaryLabel} <ArrowRight size={15} />
         </Link>

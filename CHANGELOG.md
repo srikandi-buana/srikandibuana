@@ -2,6 +2,13 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-11-30 — Public site auth buttons now reflect login state
+
+### Fixed
+- The public header, mobile menu, ⌘K palette, help page, and homepage hero no longer show "Masuk"/"Daftar" to visitors who are already signed in: they get "Dasbor"/"Buka ruang kerja" (links to their workspace home) and a "Keluar" logout button instead. Guests see the exact previous UI.
+- The homepage recruitment banner ("Daftar akun gratis…") is hidden for signed-in visitors.
+- The /komunitas page shows "Tulis Topik" (forum composer) for signed-in users — posting there enrols community membership automatically — and keeps "Gabung sebagai Kontributor" for guests only.
+
 ## 2026-11-30 — WYSIWYG editor upgraded to a CMS toolkit
 
 ### Added

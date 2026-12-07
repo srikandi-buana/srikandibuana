@@ -5,7 +5,7 @@ import {
   MessagesSquare, Megaphone, CalendarDays, Users, Settings, Shield,
 } from "lucide-react";
 import { Card, StatCard, SectionTitle, EmptyState, PageHeader, Notice } from "@/components/ui";
-import { getKomunitasWadahData } from "@/lib/community-forum";
+import { getCurrentForumUser, getKomunitasWadahData } from "@/lib/community-forum";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
  * rumah, dua zona, tanpa fungsi yang tumpang tindih.
  */
 export default async function KomunitasWadahPage() {
-  const data = await getKomunitasWadahData();
+  const [data, user] = await Promise.all([getKomunitasWadahData(), getCurrentForumUser()]);
   const bisaKelola = data.peranSaya === "pengelola" || data.peranSaya === "moderator";
 
   return (
@@ -36,9 +36,15 @@ export default async function KomunitasWadahPage() {
             <Link href="/forum" className="sb-btn sb-btn-primary">
               <MessagesSquare size={14} aria-hidden /> Ke Forum Diskusi
             </Link>
-            <Link href="/masuk?mode=daftar" className="sb-btn sb-btn-outline">
-              <Users size={14} aria-hidden /> Gabung sebagai Kontributor
-            </Link>
+            {user ? (
+              <Link href="/forum/tulis" className="sb-btn sb-btn-outline">
+                <Users size={14} aria-hidden /> Tulis Topik
+              </Link>
+            ) : (
+              <Link href="/masuk?mode=daftar" className="sb-btn sb-btn-outline">
+                <Users size={14} aria-hidden /> Gabung sebagai Kontributor
+              </Link>
+            )}
             {bisaKelola ? (
               <Link href="/komunitas/kelola" className="sb-btn sb-btn-ghost">
                 <Settings size={14} aria-hidden /> Kelola Komunitas
