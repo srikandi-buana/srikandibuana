@@ -93,8 +93,8 @@ token tidak pernah dikembalikan ke petugas atau diaudit dalam bentuk mentah.
 
 | # | Gap | Dampak | Usulan |
 |---|---|---|---|
-| G1 | Belum ada **uji end-to-end lintas perjalanan** (A1→A5→B1→B5 dalam satu skrip/browser) | Regresi antar-tahap bisa lolos karena setiap fragmen lulus sendiri | Skrip `test-journey-member.mjs` yang merangkai A→B (PGlite + SMTP mock) — melengkapi, bukan mengganti, uji per-fragmen |
-| G2 | B3 (tinjauan sekretariat) belum punya uji lintasan penuh | Tahap paling manusiawi justru yang paling sedikit teruji | Uji action review pendaftaran end-to-end (terima/tolak + audit) |
+| ~~G1~~ | ✅ **Tertangani** — `scripts/test-journey-member.mjs` merangkai A3→A5→B2→B5 dalam satu skrip (dua benang: Kontributor ber-akun & jalur B murni undangan-aktivasi), PGlite + SMTP mock | — | `scripts/test-journey-member.mjs` (melengkapi uji per-fragmen) |
+| ~~G2~~ | ✅ **Tertangani** — seksi G2 `test-journey-member.mjs`: approve/reject/under_review + audit + guard (id/keputusan tidak valid, stale, antar-organisasi) + pengesahan status (`updateMembershipStatus`: pending→active, valid_from, nomor anggota) | — | `scripts/test-journey-member.mjs` |
 | G3 | `test-studio-history-responsive` & `test-email-studio-responsive` gagal (dependensi `.cache/responsive-test`) | Cakupan responsif tidak terpantau | Pulihkan dependensi atau hapus dari baterai resmi dengan catatan |
 | G4 | Touchpoint komunitas masa depan (subdomain terpisah, arsitektur MSG-78) belum tergambar di peta ini | Perjalanan A–C bisa berubah saat Komunitas jadi aplikasi tersendiri | Perbarui journey map saat keputusan subdomain/DB final |
 | G5 | Statistik/angka hiasan pada mockup (mis. "12.500+", "124 online") belum tentu data riil | Kepercayaan pengguna | Wajibkan data riil atau hapus; jangan tampilkan angka palsu |
@@ -104,6 +104,7 @@ token tidak pernah dikembalikan ke petugas atau diaudit dalam bentuk mentah.
 | Fragmen | Skrip penguj |
 |---|---|
 | Pendaftaran & email | `test-member-onboarding.mjs`, `test-member-email.mjs` |
+| **Lintas perjalanan A→B (G1) + tinjauan sekretariat (G2)** | **`test-journey-member.mjs`** |
 | Aktivasi & undangan | `test-member-email.mjs` |
 | Alur email aktivitas | `test-activity-email.mjs` |
 | Jalur pendaftaran | `verify-registration-pathways-contract.mjs` |
@@ -114,4 +115,4 @@ token tidak pernah dikembalikan ke petugas atau diaudit dalam bentuk mentah.
 
 ---
 
-*Diperbarui: 2026-12-06 · sumber: jalur kode `src/app`, `src/app/actions`, `db/migrations`, `scripts/`.*
+*Diperbarui: 2026-12-07 · sumber: jalur kode `src/app`, `src/app/actions`, `db/migrations`, `scripts/`.*
