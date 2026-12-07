@@ -754,6 +754,24 @@ body {
 .doc-body .sb-rich-text li { margin: 1mm 0; }
 .doc-body .sb-rich-text blockquote { margin: 2mm 0 2mm 4mm; border-left: 2px solid #d8d8d8; padding-left: 3mm; }
 .doc-body .sb-rich-text pre { margin: 2mm 0; padding: 2mm; background: #f5f5f5; font-size: 9pt; }
+/* Gambar konten WYSIWYG */
+.sb-rich-text img { display: block; max-width: 100%; }
+img.sb-img-sm, figure.sb-img-sm { width: 33%; }
+img.sb-img-md, figure.sb-img-md { width: 60%; }
+img.sb-img-lg, figure.sb-img-lg { width: 100%; }
+img.sb-img-left, figure.sb-img-left { float: left; margin: 0.5rem 1rem 0.5rem 0; }
+img.sb-img-right, figure.sb-img-right { float: right; margin: 0.5rem 0 0.5rem 1rem; }
+img.sb-img-center, figure.sb-img-center { margin-left: auto; margin-right: auto; }
+figure.sb-fig img { width: 100%; }
+figure.sb-fig { margin: 0.75rem 0; }
+figure.sb-fig figcaption { margin-top: 0.25rem; text-align: center; font-size: 11px; color: var(--sb-ink-3, #6b7a70); }
+.sb-rich-text:has(img), .sb-rich-text:has(figure) { overflow: hidden; }
+.ProseMirror img { cursor: pointer; }
+.ProseMirror img.ProseMirror-selectednode { outline: 2px solid var(--sb-primary-700, #087f5b); outline-offset: 2px; }
+.ProseMirror table { border-collapse: collapse; }
+.ProseMirror th, .ProseMirror td { border: 1px solid var(--sb-line, #d8e0da); padding: 4px 8px; min-width: 48px; }
+.ProseMirror th { background: var(--sb-paper, #f4f6f4); font-weight: 600; }
+.doc-body img { max-width: 100%; }
 .doc-list { list-style: decimal; padding-left: 6mm; margin: 3mm 0; }
 .doc-list li { padding-left: 1mm; margin-bottom: 1.5mm; }
 .doc-decision { text-align: center; font-weight: 700; letter-spacing: .08em; margin: 6mm 0; }

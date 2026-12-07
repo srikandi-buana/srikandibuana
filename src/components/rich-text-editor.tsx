@@ -2,9 +2,20 @@
 
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
+import Image from "@tiptap/extension-image";
+import { Table } from "@tiptap/extension-table";
+import { TableRow } from "@tiptap/extension-table-row";
+import { TableHeader } from "@tiptap/extension-table-header";
+import { TableCell } from "@tiptap/extension-table-cell";
 import { useEffect, useRef, useState } from "react";
 import { RICH_TEXT_PROSE_CLASS } from "@/components/rich-text-content";
 import { toRichHtml } from "@/lib/rich-text";
+import {
+  DialogGambar,
+  DialogLampiran,
+  DialogSumber,
+  type OpsiGambar,
+} from "@/components/rich-text-media";
 
 /**
  * Editor WYSIWYG (Tiptap) pengganti textarea untuk kolom teks panjang.
@@ -46,6 +57,9 @@ export function RichTextEditor({
   const [html, setHtml] = useState(awal.current === "<p></p>" ? "" : awal.current);
   const [galat, setGalat] = useState<string | null>(null);
   const [siklus, setSiklus] = useState(0);
+  const [dialogGambar, setDialogGambar] = useState(false);
+  const [dialogLampiran, setDialogLampiran] = useState(false);
+  const [dialogSumber, setDialogSumber] = useState(false);
   const sinkronNilai = useRef(value ?? "");
 
   const editor = useEditor({
@@ -56,6 +70,19 @@ export function RichTextEditor({
         codeBlock: false,
         link: { openOnClick: false, autolink: true },
       }),
+      Image.extend({
+        addAttributes() {
+          return {
+            ...(this.parent?.() ?? {}),
+            class: { default: null },
+            "data-caption": { default: null },
+          };
+        },
+      }),
+      Table.configure({ resizable: false }),
+      TableRow,
+      TableHeader,
+      TableCell,
     ],
     content: awal.current,
     editorProps: {
@@ -174,6 +201,20 @@ export function RichTextEditor({
           {tombol("Kode", editor.isActive("code"), () => editor.chain().focus().toggleCode().run(), "</>")}
           {tombol("Garis pemisah", false, () => editor.chain().focus().setHorizontalRule().run(), "—")}
           <span className="mx-1 h-4 w-px bg-line" aria-hidden="true" />
+          {tombol("Gambar", editor.isActive("image"), () => setDialogGambar(true), "🖼")}
+          {tombol("Lampiran berkas", false, () => setDialogLampiran(true), "📎")}
+          {tombol("Sisip tabel", editor.isActive("table"), () => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(), "⊞")}
+          {editor.isActive("table") ? (
+            <>
+              {tombol("Tambah baris", false, () => editor.chain().focus().addRowAfter().run(), "+baris")}
+              {tombol("Hapus baris", false, () => editor.chain().focus().deleteRow().run(), "−baris")}
+              {tombol("Tambah kolom", false, () => editor.chain().focus().addColumnAfter().run(), "+kol")}
+              {tombol("Hapus kolom", false, () => editor.chain().focus().deleteColumn().run(), "−kol")}
+              {tombol("Hapus tabel", false, () => editor.chain().focus().deleteTable().run(), "🗑tabel")}
+            </>
+          ) : null}
+          {tombol("Sumber HTML", false, () => setDialogSumber(true), "</>")}
+          <span className="mx-1 h-4 w-px bg-line" aria-hidden="true" />
           {tombol("Urungkan", false, () => editor.chain().focus().undo().run(), "↶")}
           {tombol("Ulangi", false, () => editor.chain().focus().redo().run(), "↷")}
         </div>
@@ -201,6 +242,55 @@ export function RichTextEditor({
         ) : null}
       </div>
       {name ? <input type="hidden" name={name} value={html} readOnly data-rich-text="true" /> : null}
+      <DialogGambar
+        open={dialogGambar}
+        onClose={() => setDialogGambar(false)}
+        judul={editor.isActive("image") ? "Atur gambar" : "Sisipkan gambar"}
+        awal={editor.isActive("image") ? bacaAtributGambar(editor.getAttributes("image")) : null}
+        onSimpan={(opsi: OpsiGambar) => {
+          const kelas = `${opsi.align} ${opsi.size}`.trim();
+          const attrs: Record<string, string> = {
+            src: opsi.src,
+            alt: opsi.alt,
+            class: kelas,
+          };
+          if (opsi.caption) attrs["data-caption"] = opsi.caption;
+          const rantai = editor.chain().focus();
+          if (editor.isActive("image")) {
+            rantai.updateAttributes("image", attrs).run();
+          } else {
+            rantai.insertContent({ type: "image", attrs }).run();
+          }
+        }}
+      />
+      <DialogLampiran
+        open={dialogLampiran}
+        onClose={() => setDialogLampiran(false)}
+        onSimpan={(nama, href) => {
+          const aman = nama.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
+          editor.chain().focus().insertContent(`<a href="${href}">📎 ${aman}</a>`).run();
+        }}
+      />
+      <DialogSumber
+        open={dialogSumber}
+        onClose={() => setDialogSumber(false)}
+        htmlAwal={editor.getHTML()}
+        onTerapkan={(htmlBaru) => {
+          editor.commands.setContent(htmlBaru, { emitUpdate: true });
+        }}
+      />
     </div>
   );
+}
+
+/** Baca atribut gambar terpilih untuk dialog edit. */
+function bacaAtributGambar(attrs: Record<string, string | null>): OpsiGambar {
+  const kelas = `${attrs.class ?? ""}`;
+  return {
+    src: attrs.src ?? "",
+    alt: attrs.alt ?? "",
+    caption: attrs["data-caption"] ?? "",
+    size: (["sb-img-sm", "sb-img-md", "sb-img-lg"].find((k) => kelas.includes(k)) ?? "sb-img-md") as OpsiGambar["size"],
+    align: (["sb-img-left", "sb-img-center", "sb-img-right"].find((k) => kelas.includes(k)) ?? "sb-img-center") as OpsiGambar["align"],
+  };
 }

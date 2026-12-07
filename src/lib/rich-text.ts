@@ -6,7 +6,20 @@ import sanitizeHtmlLib from "sanitize-html";
  * HTML ada di komponen RichTextContent yang selalu menyaring lewat daftar izin
  * di bawah ini. Tidak ada atribut gaya/kelas, tidak ada gambar, tidak ada skrip.
  */
-export const RICH_TEXT_SANITIZE_OPTIONS: sanitizeHtmlLib.IOptions = {
+const KELAS_GAMBAR = [
+  "sb-fig",
+  "sb-img-left",
+  "sb-img-center",
+  "sb-img-right",
+  "sb-img-sm",
+  "sb-img-md",
+  "sb-img-lg",
+];
+
+/** Sumber gambar yang diizinkan: hanya rute gambar konten milik sistem. */
+const POLA_SUMBER_GAMBAR = /^\/api\/public-media\/[0-9a-f-]{36}$/i;
+
+export const RICH_TEXT_SANITIZE_OPTIONS = {
   allowedTags: [
     "p",
     "br",
@@ -28,9 +41,26 @@ export const RICH_TEXT_SANITIZE_OPTIONS: sanitizeHtmlLib.IOptions = {
     "pre",
     "hr",
     "a",
+    "img",
+    "figure",
+    "figcaption",
+    "table",
+    "thead",
+    "tbody",
+    "tr",
+    "th",
+    "td",
   ],
   allowedAttributes: {
     a: ["href"],
+    img: ["src", "alt", "title", "class", "data-caption"],
+    figure: ["class"],
+    th: ["colspan", "rowspan"],
+    td: ["colspan", "rowspan"],
+  },
+  allowedClasses: {
+    img: KELAS_GAMBAR,
+    figure: KELAS_GAMBAR,
   },
   allowedSchemes: ["http", "https", "mailto"],
   allowProtocolRelative: false,
@@ -39,15 +69,32 @@ export const RICH_TEXT_SANITIZE_OPTIONS: sanitizeHtmlLib.IOptions = {
       rel: "noopener noreferrer",
       target: "_blank",
     }),
+    img: (_tagName: string, attribs: Record<string, string>) => {
+      // Gambar hanya boleh dari rute media konten sistem — selain itu dibuang.
+      if (!POLA_SUMBER_GAMBAR.test(attribs.src ?? "")) return { text: "" };
+      return { tagName: "img", attribs };
+    },
   },
   disallowedTagsMode: "discard",
   enforceHtmlBoundary: true,
-};
+} as unknown as sanitizeHtmlLib.IOptions;
 
 /** Bersihkan HTML editor dari apa pun yang tidak ada di daftar izin. */
 export function sanitizeRichHtml(html: string | null | undefined): string {
   if (!html) return "";
-  return sanitizeHtmlLib(html, RICH_TEXT_SANITIZE_OPTIONS);
+  const bersih = sanitizeHtmlLib(html, RICH_TEXT_SANITIZE_OPTIONS);
+  // Keterangan gambar (data-caption) diubah menjadi figure/figcaption
+  // terstruktur; kelas tata letak dipindah ke figure supaya ikut membungkus.
+  return bersih.replace(
+    /<img\b([^>]*?)\sdata-caption="([^"]*)"([^>]*)>/gi,
+    (_sel, a, keterangan, b) => {
+      const atribut = `${a ?? ""}${b ?? ""}`.replace(/\s+/g, " ").trim();
+      const kelasMatch = /\sclass="([^"]*)"/.exec(atribut);
+      const kelas = kelasMatch ? ` ${kelasMatch[1]}` : "";
+      const atributImg = kelasMatch ? atribut.replace(/\sclass="[^"]*"/, "") : atribut;
+      return `<figure class="sb-fig${kelas}"><img ${atributImg}><figcaption>${keterangan}</figcaption></figure>`;
+    },
+  );
 }
 
 /** Deteksi kasar apakah nilai berupa HTML hasil editor (bukan teks biasa lama). */

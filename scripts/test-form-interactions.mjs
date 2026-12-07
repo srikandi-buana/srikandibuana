@@ -393,11 +393,22 @@ try {
       await page.fill('input[placeholder="Contoh: Cara membuat pupuk organik cair dari limbah dapur?"]', judul);
       await page.locator('.ProseMirror').first().click();
       await page.keyboard.insertText('Ini adalah topik uji perilaku klik end-to-end. Mohon abaikan.');
+      // fitur CMS: sisip tabel lewat toolbar + terapkan sumber HTML
+      await page.locator('button[aria-label="Sisip tabel"]').click();
+      await page.waitForTimeout(500);
+      const tabelDalamEditor = await page.locator('.ProseMirror table').count();
+      await page.locator('button[aria-label="Sumber HTML"]').click();
+      await page.waitForTimeout(800);
+      await page.locator('textarea').last().fill('<p>Sumber <strong>HTML</strong> dan <table><tr><th>Kolom</th></tr><tr><td>Isi</td></tr></table></p>');
+      await page.locator('button:has-text("Terapkan")').click();
+      await page.waitForTimeout(500);
+      const strongDalamEditor = await page.locator('.ProseMirror strong').count();
+      console.log(`   [F] tabel=${tabelDalamEditor} sumberHTML-strong=${strongDalamEditor}`);
       await page.click('button:has-text("Terbitkan"), button:has-text("Kirim"), button:has-text("Simpan")');
       await page.waitForLoadState('domcontentloaded').catch(() => {});
       await page.waitForTimeout(3000);
       const isi = await page.textContent('body');
-      const ok = isi.includes(judul);
+      const ok = isi.includes(judul) && isi.includes('Sumber') && tabelDalamEditor > 0 && strongDalamEditor > 0;
       catat('F', 'Forum — tulis topik', ok, ok ? 'topik tampil' : `topikTampil=${ok} url=${page.url().slice(0, 100)}`);
     } catch (error) {
       catat('F', 'Forum — tulis topik', false, error.message.slice(0, 120));
