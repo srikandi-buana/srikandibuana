@@ -80,6 +80,10 @@
   --sb-search-chip: #0d2b18;
   --sb-search-ink: #5f7a5c;
   --sb-search-placeholder: #5f7359;
+  /* Teks di atas latar accent terang + teks di footer gelap — identitas lama,
+     disatukan dari 4+3 nuansa hex yang nyaris sama. */
+  --sb-on-accent: #241500;
+  --sb-footer-ink: #93b6a0;
 
   --sb-radius: 16px;
   --sb-radius-sm: 10px;

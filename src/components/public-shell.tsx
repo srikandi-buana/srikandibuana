@@ -119,7 +119,7 @@ export function PublicHeader({ settings }: { settings: PublicSiteSettings }) {
                 }`}
               >
                 Beranda
-                {pathname === "/" && <span className="ml-1.5 h-1 w-1 rounded-full bg-[#c8992e]" />}
+                {pathname === "/" && <span className="ml-1.5 h-1 w-1 rounded-full bg-[var(--sb-accent-500)]" />}
               </Link>
               {settings.features.productCatalogue ? (
                 <Link href="/produk" onMouseEnter={() => setOpen(null)}
@@ -474,7 +474,7 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
                 />
               ) : null}
               {settings.footer.showCredit && settings.identity.creditLine ? (
-                <span className="max-w-[34ch] text-[12px] leading-relaxed text-[#a8c7b1]">
+                <span className="max-w-[34ch] text-[12px] leading-relaxed text-[var(--sb-footer-ink)]">
                   <span className="sr-only">{settings.identity.creditName}</span>
                   {settings.identity.creditLine}
                 </span>
@@ -505,7 +505,7 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
             )}
 
             {(settings.contact.email || settings.contact.officeHours || settings.contact.address || settings.contact.phone) ? (
-              <div className="mt-4 space-y-1 text-[11.5px] leading-relaxed text-[#8fb29b]">
+              <div className="mt-4 space-y-1 text-[11.5px] leading-relaxed text-[var(--sb-footer-ink)]">
                 {settings.contact.email ? <p><a href={`mailto:${settings.contact.email}`} className="underline decoration-white/20 underline-offset-4 hover:text-[var(--sb-accent-200)]">{settings.contact.email}</a></p> : null}
                 {settings.contact.phone ? <p>{settings.contact.phone}</p> : null}
                 {settings.contact.officeHours ? <p>{settings.contact.officeHours}</p> : null}
@@ -542,12 +542,12 @@ export function PublicFooter({ settings, policiesEnabled = false }: { settings: 
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-5 text-[11.5px] text-[#93b6a0] sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/10 pt-5 text-[11.5px] text-[var(--sb-footer-ink)] sm:flex-row sm:items-center sm:justify-between">
           {settings.footer.showCopyright ? (
             <p>© {new Date().getFullYear()} {settings.identity.creditName || settings.identity.siteName}. {settings.footer.copyrightText}</p>
           ) : <span />}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <div className="text-[10.5px] text-[#93b6a0]">{settings.identity.tagline}</div>
+            <div className="text-[10.5px] text-[var(--sb-footer-ink)]">{settings.identity.tagline}</div>
             {policiesEnabled ? <Link href="/kebijakan" className="text-[10.5px] text-[var(--sb-primary-200)] underline decoration-white/20 underline-offset-4 hover:text-white">Kebijakan & privasi</Link> : null}
           </div>
         </div>

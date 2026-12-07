@@ -483,8 +483,8 @@ export default async function PengurusDashboard() {
                   { label: "Selesai", value: programCompleted, color: "var(--sb-primary)" },
                   { label: "Direncanakan", value: programPlanned, color: "var(--sb-data-blue)" },
                   { label: "Ditunda", value: programPaused, color: "var(--sb-data-gold)" },
-                  { label: "Draf", value: programDraft, color: "#87949a" },
-                  { label: "Dibatalkan", value: programCancelled, color: "#c65d5d" },
+                  { label: "Draf", value: programDraft, color: "var(--sb-muted)" },
+                  { label: "Dibatalkan", value: programCancelled, color: "var(--sb-danger)" },
                 ]}
                 legendNote={programTotal + " program tercatat"}
               />
