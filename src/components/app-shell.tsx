@@ -164,7 +164,7 @@ export function AppShell({
               >
                 <Bell size={16} />
                 {unread > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--sb-accent-500)] px-1 text-[9.5px] font-bold text-[#241500]">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--sb-accent-500)] px-1 text-[9.5px] font-bold text-[var(--sb-on-accent)]">
                     {unread}
                   </span>
                 )}
@@ -216,7 +216,7 @@ export function AppShell({
                 aria-expanded={user}
                 aria-label="Menu akun"
               >
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sb-accent-300)] text-[11px] font-bold text-[#2a1f00]">
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sb-accent-300)] text-[11px] font-bold text-[var(--sb-on-accent)]">
                   {identity.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
                 </span>
                 <span className="hidden text-left sm:block" data-contrast-bg="var(--sb-primary-950)">
@@ -316,7 +316,7 @@ export function AppShell({
                   <AppIcon name={app.icon} size={18} />
                 </span>
                 <span className="min-w-0 flex-1" data-contrast-bg="var(--sb-primary-950)">
-                  <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-[#a6dab2]">Aplikasi aktif</span>
+                  <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--sb-primary-200)]">Aplikasi aktif</span>
                   <span className="mt-0.5 block truncate font-display text-[14px] font-bold leading-tight text-white">{app.short}</span>
                   {/* font-sans: the display face's "&" is the ampersand above */}
                   <span className="mt-[1px] block font-sans text-[10px] leading-[1.25] text-[var(--sb-primary-100)]">{app.audience}</span>
@@ -415,10 +415,10 @@ export function AppShell({
                               : "font-medium text-ink2 hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary-950)]"
                           }`}
                         >
-                          <Icon size={15} strokeWidth={1.9} className={active ? "text-white" : "text-[#5f7a5c] group-hover:text-[var(--sb-primary)]"} aria-hidden />
+                          <Icon size={15} strokeWidth={1.9} className={active ? "text-white" : "text-[var(--sb-search-ink)] group-hover:text-[var(--sb-primary)]"} aria-hidden />
                           <span className="min-w-0 flex-1 truncate">{item.label}</span>
                           {(item.badge ?? 0) > 0 ? (
-                            <span className={`rounded-full px-1.5 text-[10px] font-bold ${active ? "bg-white/25 text-white" : "bg-[var(--sb-accent-500)] text-[#241500]"}`}>
+                            <span className={`rounded-full px-1.5 text-[10px] font-bold ${active ? "bg-white/25 text-white" : "bg-[var(--sb-accent-500)] text-[var(--sb-on-accent)]"}`}>
                               {item.badge}
                             </span>
                           ) : item.comingSoon ? (
@@ -449,7 +449,7 @@ export function AppShell({
               <Link href="/app/pengurus/persetujuan" className="flex items-center gap-1.5 rounded-[9px] border border-line bg-white px-2 py-1.5 text-[11px] font-semibold text-ink2 transition hover:border-primary-300 hover:text-primary-800">
                 <ClipboardCheck size={13} className="text-[var(--sb-primary)]" /> Persetujuan
                 {(visibleNav.flatMap((g) => g.items).find((i) => i.href === "/app/pengurus/persetujuan")?.badge ?? 0) > 0 ? (
-                  <span className="ml-auto rounded-full bg-[var(--sb-accent-500)] px-1.5 text-[9.5px] font-bold text-[#241500]">
+                  <span className="ml-auto rounded-full bg-[var(--sb-accent-500)] px-1.5 text-[9.5px] font-bold text-[var(--sb-on-accent)]">
                     {visibleNav.flatMap((g) => g.items).find((i) => i.href === "/app/pengurus/persetujuan")?.badge}
                   </span>
                 ) : null}
@@ -476,7 +476,7 @@ export function AppShell({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <div className="text-[12px] font-bold text-[var(--sb-primary-950)]">Butuh Bantuan?</div>
-                <div className="text-[10.5px] text-[#3f5d42]">Pusat Bantuan &amp; FAQ</div>
+                <div className="text-[10.5px] text-[var(--sb-primary-800)]">Pusat Bantuan &amp; FAQ</div>
                 <Link href="/bantuan" className="mt-2 inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-[10.5px] font-semibold text-[var(--sb-primary-950)] shadow-sm ring-1 ring-[var(--sb-primary-200)] hover:bg-[var(--sb-canvas)]">
                   <CircleHelp size={11} /> Hubungi Kami
                 </Link>

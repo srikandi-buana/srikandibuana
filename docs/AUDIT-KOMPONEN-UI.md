@@ -42,7 +42,7 @@ Prinsip yang diikuti:
 | 3. Navigasi | `core-shell.tsx`, `bottom-nav.tsx`, `ui.tsx › Tabs` (navigasi antar-halaman), `act.tsx › Segmented` (pilihan dalam halaman) | Dua kontrol ini **berbeda peran** — dipertahankan, gaya seragam |
 | 4. Tombol & aksi | `act.tsx › Btn` (operasional), kelas `sb-btn sb-btn-*` (pola baku semua tombol termasuk `<a>`/`<Link>`) | 6 varian: primary/outline/ghost/danger/accent/soft |
 | 5. Form & kontrol | `act.tsx › Field/TextInput/Select/TextArea`, kelas `sb-input`, `file-upload-field.tsx`, `modal-form.tsx` (pola form-dialog) | Validasi server action |
-| 6. Tampilan data | `data-table.tsx`, `ui.tsx › StatCard/SummaryStrip/Badge/StatusBadge/Avatar/Progress/InfoTip`, `dash-kit.tsx › KpiStrip` | Lihat bagian 3 untuk kartu ringkasan |
+| 6. Tampilan data | `data-table.tsx` (primitif tabel), `crud-tables.tsx` (layar CRUD gabungan), `ui.tsx › StatCard/SummaryStrip/Badge/StatusBadge/Avatar/Progress/InfoTip`, `dash-kit.tsx › KpiStrip` | Lihat bagian 3 untuk kartu ringkasan |
 | 7. Grafik | `dash-kit.tsx › ActivityChart/DonutCard`, `ui.tsx › Sparkline` | Warna seri = token data (`--sb-data-*`) |
 | 8. Umpan balik & status | `ui.tsx › Notice/EmptyState/ComingSoonBadge`, `act.tsx › Toaster`, `app-loading.tsx` (skeleton), `error-state.tsx` | `TONE_STYLES` → kelas `sb-tone-*` |
 | 9. Overlay | **`act.tsx › Modal` — satu sumber dialog** (focus trap, Escape, kunci scroll, pulih fokus); `modal-form.tsx` (pembungkus), `search-dialog.tsx`, `ui.tsx › InfoTip` (tooltip) | |
@@ -105,11 +105,17 @@ Uji yang menjaga: `verify-ui-consistency.mjs` (218 file), `tsc --noEmit`,
 | Ikon berlabel | ✓ | `aria-label`/`title` pada tombol ikon |
 | Kontras | ✓ | token tema (pasangan fg/bg diuji manual per preset) |
 
-## 7. Sisa (pass seragam 2 — usulan)
+## 7. Pass seragam 2 — SELESAI
 
-1. Ornamen `app-shell.tsx`/`public-shell.tsx` → turunan token (bagian 5).
-2. Warna seri chart dari pemanggil `ActivityChart` → wajib `--sb-data-*`
-   (saat ini default `var(--sb-primary)` sudah benar; audit pemanggil).
-3. Uji responsive (G3) — menutup baris checklist yang tersisa.
-4. Konsolidasi `master-crud.tsx`/`inventory-crud.tsx` (dua CRUD paralel) —
-   model yang sama, kandidat berikutnya untuk disatukan.
+1. ✅ Ornamen `app-shell.tsx`/`public-shell.tsx` → token: 12 hex →
+   `--sb-on-accent` (4 nuansa coklat gelap disatukan), `--sb-footer-ink`
+   (3 nuansa hijau footer disatukan), `--sb-primary-200/800`,
+   `--sb-search-ink`, `--sb-accent-500`. Kedua file kini 0 hex.
+2. ✅ Warna chart diperiksa: seluruh seri `ActivityChart`/donut sudah
+   `var(--sb-data-*)`/`--sb-primary`; 2 hex legenda tersisa di
+   `pengurus/page.tsx` → `var(--sb-muted)`/`var(--sb-danger)`.
+3. ✅ Konsolidasi CRUD: `master-crud.tsx` + `inventory-crud.tsx`
+   (dua file paralel, 4 layar, model Column+FormField+DataTable yang sama)
+   → **`crud-tables.tsx`** — satu modul, 4 layar, satu sumber pola.
+
+Sisa berikutnya: uji responsive (G3, `docs/JOURNEY-MAP.md`).
