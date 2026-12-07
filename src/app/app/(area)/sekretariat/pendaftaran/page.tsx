@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { requireIdentity } from "@/lib/session";
+
+export const metadata: Metadata = { title: "Pendaftaran Masuk" };
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { Badge, Card, CardHeader, EmptyState, PageHeader } from "@/components/ui";
 

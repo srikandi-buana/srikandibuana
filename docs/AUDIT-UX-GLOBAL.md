@@ -43,4 +43,4 @@ Tanggal: 2026-11-30 · Metode: pemindaian statis otomatis atas 117 halaman (`src
 1. ~~Restrukturisasi `public_site.navigation`~~ — SELESAI (lihat Temuan P1-1).
 2. ~~Pengalihan `/app/anggota/komunitas` → `/forum`~~ — SELESAI (2026-12-06, lihat Temuan P1-2): satu forum tunggal, redirect + penyatuan data/fitur (0069).
 3. Aturan otomatis yang menandai tombol & input rakitan baru — SELESAI: `scripts/verify-ui-consistency.mjs` (dijalankan di baterai kontrak).
-4. Audit serupa untuk 66 halaman modul `/app` (keuangan, sekretariat, bidang usaha) secara mendalam.
+4. ~~Audit serupa untuk 66 halaman modul `/app` (keuangan, sekretariat, bidang usaha) secara mendalam~~ — SELESAI (2026-12-07): `docs/AUDIT-INTERAKSI-APP.md` (statis + DOM browser + probe interaksi; 4 aksi tanpa konfirmasi dan 2 halaman tanpa umpan balik diperbaiki).

@@ -1,4 +1,5 @@
 import { BookOpen, CircleCheck, FilePlus2 } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
 import {
   Badge,
   Card,
@@ -202,7 +203,13 @@ export async function FinanceAccountSection({ result }: { result?: string }) {
                         <form action={updateFinanceAccountStatus}>
                           <input type="hidden" name="account_id" value={account.id} />
                           <input type="hidden" name="status" value="archived" />
-                          <button type="submit" className="sb-btn sb-btn-outline !h-8 !px-3 text-[10px]">Arsipkan</button>
+                          <ConfirmButton
+                            title="Arsipkan akun?"
+                            body={<>Akun <span className="font-semibold">{account.account_code} — {account.account_name}</span> disembunyikan dari daftar aktif dan tidak dapat dipakai jurnal baru. Dapat diaktifkan kembali kapan saja.</>}
+                            confirmLabel="Arsipkan"
+                            danger={false}
+                            className="sb-btn sb-btn-outline !h-8 !px-3 text-[10px]"
+                          >Arsipkan</ConfirmButton>
                         </form>
                       ) : null}
                     </div>

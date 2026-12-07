@@ -377,7 +377,7 @@ export default async function PengurusDashboard() {
       pillClass: isMoney
         ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-700)] ring-[var(--sb-accent-200)]"
         : isSecretary
-          ? "bg-[var(--sb-surface-2)] text-[#0f3f6d] ring-[var(--sb-border-strong)]"
+          ? "bg-[var(--sb-surface-2)] text-[var(--sb-data-blue)] ring-[var(--sb-border-strong)]"
           : "bg-[var(--sb-primary-50)] text-[var(--sb-primary-800)] ring-[var(--sb-primary-200)]",
       icon: isMoney ? <Wallet size={13} /> : isSecretary ? <FileText size={13} /> : <Check size={13} />,
       iconClass: isMoney ? "bg-[var(--sb-accent-50)] text-[var(--sb-accent-600)]" : isSecretary ? "bg-[var(--sb-surface-2)] text-[var(--sb-data-blue)]" : "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]",

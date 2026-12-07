@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Package, Warehouse, Boxes, Plus } from "lucide-react";
+import { ConfirmButton } from "@/components/confirm-button";
 import {
   Badge,
   Card,
@@ -429,7 +430,13 @@ export async function FieldBusinessCatalogSection({
                         </form>
                         <form action={deleteBusinessProduct}>
                           <input type="hidden" name="product_id" value={product.id} />
-                          <button type="submit" disabled={!canApprove} className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px] !text-red-700 hover:!border-red-700">Hapus</button>
+                          <ConfirmButton
+                            title="Hapus produk?"
+                            body={<>Produk <span className="font-semibold">{product.product_name}</span> akan dihapus permanen beserta datanya. Tindakan ini tidak dapat dibatalkan.</>}
+                            confirmLabel="Hapus permanen"
+                            disabled={!canApprove}
+                            className="sb-btn sb-btn-outline !h-8 !px-3 text-[9.5px] !text-red-700 hover:!border-red-700"
+                          >Hapus</ConfirmButton>
                         </form>
                       </>
                     ) : null}
