@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Bell, ChevronDown, ChevronRight, Menu, Plus, Search, X, Check,
+  Bell, ChevronRight, Menu, Plus, X, Check,
   Settings, Mail, FileText, ListChecks, BarChart3, Activity, Target,
   ClipboardCheck, CalendarDays, Users, Network, SlidersHorizontal, Home, LockKeyhole,
   CircleHelp, ArrowUpRight, ArrowRight, Facebook, Instagram, Youtube,
+  Grip, PanelLeftClose, PanelLeftOpen,
 } from "lucide-react";
 import { APPS, type AppKey } from "@/config/apps";
 import { canAccessApp, canAccessAppHref } from "@/lib/app-access";
@@ -53,6 +54,7 @@ export function AppShell({
   const [launcher, setLauncher] = useState(false);
   const [bell, setBell] = useState(false);
   const [user, setUser] = useState(false);
+  const [sidebarHidden, setSidebarHidden] = useState(false);
   const [footerShown, setFooterShown] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -68,7 +70,6 @@ export function AppShell({
     };
   }, [pathname]);
   const unread = notices.filter((n) => n.unread).length;
-  const app = APPS.find((a) => a.key === activeApp)!;
   const availableApps = APPS.filter((candidate) => canAccessApp(identity, candidate.key));
   const visibleNav = nav
     .map((group) => ({ ...group, items: group.items.filter((item) => canAccessAppHref(identity, item.href)) }))
@@ -104,14 +105,38 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  /**
+   * Auto-hide sidebar kiri — preferensi tersimpan di localStorage; tanpa
+   * preferensi, layar sempit (< 1280px) memulai dengan sidebar terlipat.
+   */
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem("sb-sidebar");
+      if (stored === "1") setSidebarHidden(true);
+      else if (stored === "0") setSidebarHidden(false);
+      else if (window.innerWidth < 1280) setSidebarHidden(true);
+    } catch {
+      /* localStorage tidak tersedia — pakai default */
+    }
+  }, []);
+  const setSidebar = (hidden: boolean) => {
+    setSidebarHidden(hidden);
+    try {
+      window.localStorage.setItem("sb-sidebar", hidden ? "1" : "0");
+    } catch {
+      /* abaikan */
+    }
+  };
+
   return (
     <div className="min-h-dvh bg-[var(--sb-canvas)]">
-      {/* ── TOPBAR — deep green, matching the reference dashboard ── */}
-      <header className="no-print sticky top-0 z-40 bg-[var(--sb-primary-950)] text-white shadow-[0_1px_0_rgba(255,255,255,0.08)]">
+      {/* ── TOPBAR — terang, mengikuti mockup rujukan: tombol bulat (cari,
+             lonceng, grid aplikasi) dan chip identitas putih di kanan. ── */}
+      <header className="no-print sticky top-0 z-40 border-b border-line bg-white text-ink shadow-[0_10px_30px_-24px_rgba(15,26,43,0.45)]">
         <div className="sb-bar flex h-[68px] items-center gap-1 sm:gap-2 lg:gap-3">
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-white lg:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:bg-paper lg:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Buka navigasi"
             aria-expanded={mobileOpen}
@@ -119,21 +144,17 @@ export function AppShell({
             {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
 
-          {/* ONE brand, transparent, directly on the bar — the white tile read
-              as a sticker. `wordmark-on-dark` is the same lock-up with the
-              green serif recoloured for dark backgrounds; the emblem keeps the
-              organisation's own animation and colour. */}
+          {/* ONE brand, transparent, directly on the bar — the same lock-up
+              the public header uses (`wordmark-alpha`), sized for the light
+              topbar; the emblem keeps the organisation's own colour. */}
           <Link
             href="/app"
             aria-label="Srikandi Buana — beranda aplikasi"
             className="inline-flex shrink-0 items-center rounded-md transition hover:opacity-90 lg:w-[264px]"
           >
-            {/* Transparent lock-up: the gold emblem keeps its colour, the
-                green serif is recoloured white for the dark bar. One image at
-                every size — the emblem alone read as a broken logo on phones. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/brand/wordmark-on-dark.png"
+              src="/brand/wordmark-alpha.png"
               alt="Srikandi Buana"
               width={900}
               height={329}
@@ -143,11 +164,22 @@ export function AppShell({
             />
           </Link>
 
-          {/* Right cluster — the previous site's model: create, then a compact
-              search button that opens the search dialog (also ⌘K), then the
-              bell and the person. The bar itself stays clean. */}
+          {/* Right cluster — create, a compact search button (also ⌘K), the
+              bell, the simple app grid, and the person. White rounded chips,
+              identical in shape across the cluster (mockup reference). */}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
-            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--sb-primary-300)] px-2 text-[12px] font-bold text-[var(--sb-primary-950)] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.5)] transition hover:bg-[var(--sb-primary-300)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:px-3.5">
+            {/* auto-hide sidebar — lipat/lepas panel navigasi kiri */}
+            <button
+              type="button"
+              onClick={() => setSidebar(!sidebarHidden)}
+              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)] lg:inline-flex"
+              aria-label={sidebarHidden ? "Tampilkan navigasi" : "Sembunyikan navigasi"}
+              title={sidebarHidden ? "Tampilkan navigasi" : "Sembunyikan navigasi"}
+            >
+              {sidebarHidden ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            </button>
+
+            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--sb-primary-300)] px-2 text-[12px] font-bold text-[var(--sb-primary-950)] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.35)] transition hover:bg-[var(--sb-primary-300)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-primary)] sm:px-3.5">
               <Plus size={16} aria-hidden /><span className="hidden sm:inline">Tambah</span>
             </Link>
 
@@ -158,7 +190,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => { setBell((v) => !v); setLauncher(false); setUser(false); }}
-                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--sb-primary-950)]/55 text-white ring-1 ring-inset ring-white/20 hover:bg-[var(--sb-primary-950)]/80"
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)]"
                 aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ""}`}
                 aria-expanded={bell}
               >
@@ -207,6 +239,80 @@ export function AppShell({
               )}
             </div>
 
+            {/* aplikasi — ikon grid sederhana (gaya mockup): membuka peluncur
+                aplikasi "Aplikasi Srikandi" berupa grid tile ikon+label. */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => { setLauncher((v) => !v); setBell(false); setUser(false); }}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)]"
+                aria-label="Aplikasi Srikandi"
+                aria-expanded={launcher}
+                title="Aplikasi Srikandi"
+              >
+                <Grip size={16} />
+              </button>
+              {launcher && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Tutup daftar aplikasi"
+                    onClick={() => setLauncher(false)}
+                    className="fixed inset-0 z-40 cursor-default"
+                  />
+                  <div className="fixed inset-x-3 top-[76px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,320px)]">
+                    <div className="overflow-hidden rounded-[16px] border border-line bg-white shadow-[0_28px_60px_-24px_rgba(15,26,43,0.45)] animate-rise">
+                      <div className="border-b border-line px-4 py-2.5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-muted2">
+                        Aplikasi Srikandi
+                      </div>
+                      <div className="grid grid-cols-3 gap-1 p-2">
+                        {availableApps.map((a) => {
+                          const active = a.key === activeApp;
+                          return a.comingSoon ? (
+                            <div
+                              key={a.key}
+                              aria-disabled="true"
+                              className="flex cursor-not-allowed flex-col items-center gap-1.5 rounded-[12px] px-1 py-2.5 opacity-70"
+                            >
+                              <span className="grid h-10 w-10 place-items-center rounded-[12px] bg-surface2 text-muted2">
+                                <AppIcon name={a.icon} size={17} />
+                              </span>
+                              <span className="text-center text-[9px] font-semibold leading-[1.25] text-muted2">
+                                {a.short}
+                                <span className="mt-0.5 flex items-center justify-center gap-0.5 text-[8px] font-medium">
+                                  <LockKeyhole size={8} /> Segera
+                                </span>
+                              </span>
+                            </div>
+                          ) : (
+                            <Link
+                              key={a.key}
+                              href={a.href}
+                              onClick={() => setLauncher(false)}
+                              className={`flex flex-col items-center gap-1.5 rounded-[12px] px-1 py-2.5 transition ${
+                                active ? "bg-[var(--sb-primary-50)] ring-1 ring-inset ring-[var(--sb-primary-200)]" : "hover:bg-paper"
+                              }`}
+                            >
+                              <span className={`relative grid h-10 w-10 place-items-center rounded-[12px] ${active ? "bg-[var(--sb-primary)] text-white" : "bg-[var(--sb-success-bg)] text-[var(--sb-primary)]"}`}>
+                                <AppIcon name={a.icon} size={17} />
+                                {active ? (
+                                  <Check size={11} className="absolute -right-1 -top-1 rounded-full bg-white p-[1px] text-[var(--sb-primary)] shadow-sm" />
+                                ) : null}
+                              </span>
+                              <span className="text-center text-[9px] font-semibold leading-[1.25] text-ink">{a.short}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                      <div className="border-t border-line bg-paper px-4 py-2 text-[10px] leading-snug text-muted2">
+                        Aplikasi muncul sesuai kewenangan.
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+
             {/* user — satu elemen identitas bersama (AccountMenu) */}
             <AccountMenu identity={identity} onOpen={() => { setLauncher(false); setBell(false); }} />
           </div>
@@ -218,114 +324,51 @@ export function AppShell({
                logo: the brand lives once, in the topbar. This panel opens by
                saying which application you are in. ── */}
         <aside
-          className={`no-print fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-hidden border-r border-line bg-white pt-[68px] transition-transform lg:sticky lg:top-[68px] lg:h-[calc(100dvh-68px)] lg:pt-0 lg:translate-x-0 ${
+          className={`no-print fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-hidden border-r border-line bg-white pt-[68px] transition-[transform,width] duration-300 lg:sticky lg:top-[68px] lg:h-[calc(100dvh-68px)] lg:pt-0 lg:translate-x-0 ${
             mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
-          }`}
+          } ${sidebarHidden ? "lg:w-0 lg:border-r-0" : "lg:w-[264px]"}`}
         >
-          {/* ── APLIKASI AKTIF — the app switcher lives here, inside the
-                 sidebar, as a card that mirrors the banner: same deep green,
-                 same photographic tint. The topbar keeps only the brand, the
-                 search and the person. ── */}
-          <div className="relative z-20 shrink-0 px-2.5 pb-2 pt-2 sm:px-3">
-            <button
-              type="button"
-              onClick={() => { setLauncher((v) => !v); }}
-              aria-expanded={launcher}
-              aria-label={`Aplikasi aktif: ${app.short}. Ganti aplikasi`}
-              className="group relative flex w-full overflow-hidden rounded-[14px] text-left shadow-[0_10px_24px_-16px_rgba(9,32,19,0.9)] ring-1 ring-inset ring-white/10 transition hover:ring-white/25 lg:h-[124px]"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/hero-kebun.jpg"
-                alt=""
-                aria-hidden
-                className="absolute inset-0 h-full w-full object-cover object-[60%_45%] transition duration-500 group-hover:scale-[1.03]"
-                decoding="async"
-              />
-              <span className="absolute inset-0 bg-[linear-gradient(105deg,rgba(9,32,19,0.94)_0%,rgba(12,45,26,0.86)_58%,rgba(14,54,30,0.62)_100%)]" aria-hidden />
-              {/* copy plate first, so it sits BEHIND the words (a scrim drawn
-                  after the text dimmed it instead of backing it) */}
-              <span className="pointer-events-none absolute inset-y-0 left-0 w-[86%] bg-[linear-gradient(90deg,rgba(9,32,19,0.90)_0%,rgba(9,32,19,0.80)_64%,rgba(9,32,19,0)_100%)]" aria-hidden />
-              <span className="relative flex h-full w-full items-center gap-2.5 px-2.5 py-3 lg:px-3 lg:py-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--sb-primary-950)]/85 text-[var(--sb-primary-100)] ring-1 ring-inset ring-white/25">
-                  <AppIcon name={app.icon} size={18} />
-                </span>
-                <span className="min-w-0 flex-1" data-contrast-bg="var(--sb-primary-950)">
-                  <span className="block text-[9px] font-bold uppercase tracking-[0.14em] text-[var(--sb-primary-200)]">Aplikasi aktif</span>
-                  <span className="mt-0.5 block truncate font-display text-[14px] font-bold leading-tight text-white">{app.short}</span>
-                  {/* font-sans: the display face's "&" is the ampersand above */}
-                  <span className="mt-[1px] block font-sans text-[10px] leading-[1.25] text-[var(--sb-primary-100)]">{app.audience}</span>
-                </span>
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[var(--sb-primary-950)]/70 text-white ring-1 ring-inset ring-white/25">
-                  <ChevronDown size={13} className={`transition ${launcher ? "rotate-180" : ""}`} />
-                </span>
-              </span>
-
-            </button>
-
-            {launcher && (
-              <>
-                <button
-                  type="button"
-                  aria-label="Tutup daftar aplikasi"
-                  onClick={() => setLauncher(false)}
-                  className="fixed inset-0 z-40 cursor-default"
-                />
-                <div className="absolute left-2.5 right-2.5 top-full z-50 mt-1.5 sm:left-3 sm:right-3">
-                  <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_28px_60px_-24px_rgba(15,26,43,0.45)] animate-rise">
-                    <div className="flex items-center justify-between border-b border-line px-3.5 py-2">
-                      <span className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-muted2">Ganti aplikasi</span>
-                      <span className="text-[10px] text-muted2">{availableApps.filter((candidate) => !candidate.comingSoon).length} aktif · {availableApps.filter((candidate) => candidate.comingSoon).length} segera hadir</span>
-                    </div>
-                    <ul className="max-h-[min(62dvh,420px)] overflow-y-auto p-1.5">
-                      {availableApps.map((a) => {
-                        const active = a.key === activeApp;
-                        return (
-                          <li key={a.key}>
-                            {a.comingSoon ? (
-                              <div
-                                aria-disabled="true"
-                                className="flex cursor-not-allowed items-center gap-2.5 rounded-[9px] px-2 py-1.5 opacity-75"
-                              >
-                                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[7px] bg-surface2 text-muted2">
-                                  <AppIcon name={a.icon} size={13} />
-                                </span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate text-[12px] font-semibold text-muted">{a.short}</span>
-                                  <span className="block truncate text-[10px] text-muted2">{a.audience}</span>
-                                </span>
-                                <span className="inline-flex shrink-0 items-center gap-1 text-[9.5px] font-semibold text-muted2">
-                                  <LockKeyhole size={11} /> Segera Hadir
-                                </span>
-                              </div>
-                            ) : (
-                              <Link
-                                href={a.href}
-                                className={`flex items-center gap-2.5 rounded-[9px] px-2 py-1.5 transition ${
-                                  active ? "bg-[var(--sb-success-bg)] ring-1 ring-inset ring-[var(--sb-primary-200)]" : "hover:bg-paper"
-                                }`}
-                              >
-                                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-[7px] ${active ? "bg-[var(--sb-primary)] text-white" : "bg-surface2 text-ink2"}`}>
-                                  <AppIcon name={a.icon} size={13} />
-                                </span>
-                                <span className="min-w-0 flex-1">
-                                  <span className="block truncate text-[12px] font-semibold text-ink">{a.short}</span>
-                                  <span className="block truncate text-[10px] text-muted">{a.audience}</span>
-                                </span>
-                                {active ? <Check size={13} className="shrink-0 text-[var(--sb-primary)]" /> : null}
-                              </Link>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <div className="border-t border-line bg-paper px-3.5 py-1.5 text-[10px] leading-snug text-muted2">
-                      Aplikasi muncul sesuai kewenangan.
-                    </div>
+          {/* ── KARTU ANGGOTA — kartu pengenal (kartu identitas) pengganti
+                 kartu aplikasi; peluncur aplikasi kini ikon grid di topbar. ── */}
+          <div className="relative z-20 shrink-0 px-2.5 pb-2 pt-2.5 sm:px-3">
+            <div className="relative overflow-hidden rounded-[14px] bg-[linear-gradient(155deg,#0b2b1a_0%,#14522f_58%,#1a6338_100%)] shadow-[0_10px_24px_-16px_rgba(9,32,19,0.9)] ring-1 ring-inset ring-white/10">
+              <div className="h-[3px] w-full bg-[linear-gradient(90deg,#e8c468,#c9a34e_55%,#e8c468)]" aria-hidden />
+              <div className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-white/5 blur-xl" aria-hidden />
+              <div className="px-3 pb-3 pt-2.5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-[8.5px] font-bold uppercase tracking-[0.18em] text-[#e8c468]">Kartu Anggota</div>
+                    <div className="mt-[1px] text-[9px] font-semibold uppercase tracking-[0.12em] text-[var(--sb-primary-200)]">Srikandi Buana</div>
+                  </div>
+                  {/* chip kartu pengenal */}
+                  <div className="mt-0.5 h-[22px] w-[30px] rounded-[5px] bg-[linear-gradient(135deg,#f0d488,#c9a34e)] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.35)]" aria-hidden>
+                    <div className="mt-[6px] h-[1px] w-full bg-[#a37f2e]/60" />
+                    <div className="mt-[4px] h-[1px] w-full bg-[#a37f2e]/60" />
                   </div>
                 </div>
-              </>
-            )}
+                <div className="mt-2.5 flex items-center gap-2.5">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[linear-gradient(140deg,#e8c468,#c9a34e)] text-[13px] font-bold text-[#143d2b] ring-2 ring-white/25">
+                    {identity.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                  </span>
+                  <div className="min-w-0" data-contrast-bg="#14522f">
+                    <div className="truncate font-display text-[13.5px] font-bold leading-tight text-white">{identity.name}</div>
+                    <div className="mt-[1px] truncate text-[10px] leading-tight text-[var(--sb-primary-100)]">{identity.role}{identity.scope ? ` \u00b7 ${identity.scope}` : ""}</div>
+                  </div>
+                </div>
+                <div className="mt-2.5 rounded-[9px] bg-black/20 px-2.5 py-1.5 ring-1 ring-inset ring-white/10">
+                  <div className="text-[8px] font-bold uppercase tracking-[0.16em] text-[var(--sb-primary-200)]">No. Anggota</div>
+                  <div className="mt-[1px] font-mono text-[11.5px] font-semibold tracking-wide text-[#f0d488]">{identity.memberId}</div>
+                </div>
+                <div className="mt-2.5 flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1 text-[9px] font-semibold text-[var(--sb-primary-100)]">
+                    <Check size={11} className="text-[#e8c468]" /> Terverifikasi
+                  </span>
+                  <Link href="/app/profil" className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-[3px] text-[9.5px] font-semibold text-white ring-1 ring-inset ring-white/20 transition hover:bg-white/20">
+                    Kelola Akun <ArrowRight size={10} />
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Everything below the pinned card scrolls; the card never does. */}
@@ -393,17 +436,6 @@ export function AppShell({
                 <FileText size={13} className="text-[var(--sb-data-blue)]" /> Jurnal
               </Link>
             </div>
-          </div>
-
-          <div className="mx-2.5 mb-2.5 rounded-[12px] border border-line bg-white p-3">
-            <div className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted2">Profil & keanggotaan</div>
-            <div className="mt-1.5 text-[12px] font-semibold text-ink">Kelola informasi pribadi</div>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
-              Perbarui nama tampilan, kontak, desa, minat, serta keamanan akun. Identitas dan status resmi tetap dikelola organisasi.
-            </p>
-            <Link href="/app/profil" className="mt-2 inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[10.5px] font-semibold text-ink2 hover:border-primary-300 hover:text-primary-800">
-              Kelola Akun <ArrowRight size={11} />
-            </Link>
           </div>
 
           {/* help card */}

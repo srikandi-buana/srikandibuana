@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, CircleHelp, LayoutDashboard, LogOut, User } from "lucide-react";
 import { logout, switchIdentityContext } from "@/app/actions/auth";
 import type { IdentityContext } from "@/lib/identity";
 
@@ -52,18 +52,18 @@ export function AccountMenu({
       <button
         type="button"
         onClick={() => { setOpen((v) => !v); onOpen?.(); }}
-        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sb-primary-950)]/55 py-1 pl-1 pr-2.5 ring-1 ring-inset ring-white/20 hover:bg-[var(--sb-primary-950)]/80"
+        className="inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-2.5 ring-1 ring-black/10 shadow-sm transition hover:ring-[var(--sb-primary-300)]"
         aria-expanded={open}
         aria-label="Menu akun"
       >
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sb-accent-300)] text-[11px] font-bold text-[var(--sb-on-accent)]">
+        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sb-primary-700)] text-[11px] font-bold text-white ring-2 ring-[var(--sb-primary-200)]">
           {identity.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
         </span>
-        <span className="hidden text-left sm:block" data-contrast-bg="var(--sb-primary-950)">
-          <span className="block text-[11.5px] font-semibold leading-tight text-white">{identity.name}</span>
-          <span className="block text-[9.5px] leading-tight text-[var(--sb-primary-200)]">{identity.role}</span>
+        <span className="hidden text-left sm:block">
+          <span className="block text-[11.5px] font-semibold leading-tight text-ink">{identity.name}</span>
+          <span className="block text-[9.5px] leading-tight text-muted2">{identity.role}</span>
         </span>
-        <ChevronDown size={12} className="hidden text-white/70 sm:block" />
+        <ChevronDown size={12} className="hidden text-muted2 sm:block" />
       </button>
       {open && (
         <div className="fixed inset-x-3 top-[76px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,300px)]">
@@ -100,10 +100,10 @@ export function AccountMenu({
             ) : null}
             <div className="border-t border-line px-2 py-2">
               {showHomeLink ? (
-          <Link href={identity.home} className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] font-semibold text-primary-700 hover:bg-surface2">Buka dasbor</Link>
+          <Link href={identity.home} className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] font-semibold text-primary-700 hover:bg-surface2"><LayoutDashboard size={13} /> Buka dasbor</Link>
         ) : null}
-        <Link href="/app/profil" className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] text-ink2 hover:bg-surface2">Profil &amp; preferensi</Link>
-              <Link href="/bantuan" className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] text-ink2 hover:bg-surface2">Pusat bantuan</Link>
+        <Link href="/app/profil" className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] text-ink2 hover:bg-surface2"><User size={13} className="text-muted2" /> Profil Saya</Link>
+              <Link href="/bantuan" className="flex items-center gap-2 rounded-[7px] px-2 py-1.5 text-[11.5px] text-ink2 hover:bg-surface2"><CircleHelp size={13} className="text-muted2" /> Pusat bantuan</Link>
               <form action={logout}>
                 <button
                   type="submit"
