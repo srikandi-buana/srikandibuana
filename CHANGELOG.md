@@ -2,6 +2,12 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-11-30 — Balanced member card and a calmer brand scale
+
+### Changed
+- The topbar brand logo is scaled back to 200px on an 80px bar (was 264px on 104px), keeping it balanced with the sidebar width and the member card; the collapse toggle now hugs the logo inside the same 264px sidebar column.
+- The member card keeps its realistic debit-card craft (chip, contactless mark, embossed member number and name, hologram, "GOLD" tag) but is rebalanced to the theme: a deep Emerald green base with restrained gold accents instead of full metallic gold, and the card now carries the exact same wordmark as the main logo (official dark-background variant).
+
 ## 2026-11-30 — Gold member ID card, maximized brand logo, and a separate user settings page
 
 ### Changed
