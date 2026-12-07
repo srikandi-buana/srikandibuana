@@ -60,6 +60,12 @@ const LARANGAN = [
     pola: /Rumah Komunitas|zona wadah/i,
     pesan: "istilah internal desain bocor ke UI — hapus dari teks/komentar yang tampil",
   },
+  {
+    // G5 (JOURNEY-MAP): angka statistik harus data riil — literal angka
+    // berformat ribuan ("12.500+", "1.234") dalam kode .tsx = angka hiasan.
+    pola: /\b[1-9]\d{0,2}(?:\.\d{3})+\+?\b/,
+    pesan: "angka hiasan berformat ribuan — statistik harus dari data riil, bukan literal (G5)",
+  },
 ];
 
 let pelanggaran = 0;
@@ -89,4 +95,4 @@ assert.equal(
   0,
   `verify-ui-consistency: ${pelanggaran} pelanggaran konsistensi UI (lihat daftar di atas).`,
 );
-console.log(`✓ verify-ui-consistency: ${files.length} file .tsx bersih (tombol/input standar, tanpa istilah internal).`);
+console.log(`✓ verify-ui-consistency: ${files.length} file .tsx bersih (tombol/input standar, tanpa istilah internal, statistik data riil).`);
