@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Forum Diskusi",
   description:
-    "Ruang percakapan Srikandi Buana — tanya, berbagi pengalaman, dan temukan jawaban bersama Kontributor lain.",
+    "Ruang percakapan Komunitas & Forum Srikandi Buana — tanya, berbagi pengalaman, dan temukan jawaban bersama Kontributor lain.",
 };
 
 const TAB_DISKUSI: { key: ForumTabKey; label: string; href: string }[] = [

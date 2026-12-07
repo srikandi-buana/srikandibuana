@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Komunitas",
   description:
-    "Komunitas Srikandi Buana — keanggotaan, pengumuman resmi, dan agenda kegiatan. Percakapan sehari-hari ada di Forum.",
+    "Papan resmi Komunitas & Forum Srikandi Buana — keanggotaan, pengumuman resmi, dan agenda kegiatan. Percakapan sehari-hari ada di Forum.",
 };
 
 /**
