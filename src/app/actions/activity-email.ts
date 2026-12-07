@@ -9,8 +9,8 @@ export async function saveActivityEmailPreference(form:FormData) {
  await sql`INSERT INTO v9.activity_email_preferences(organization_id,user_id,enabled,assigned,status,agenda,reminder)
  VALUES(${identity.organizationId},${identity.userId},${form.get('enabled')==='on'},${form.get('assigned')==='on'},${form.get('status')==='on'},${form.get('agenda')==='on'},${form.get('reminder')==='on'})
  ON CONFLICT(organization_id,user_id) DO UPDATE SET enabled=EXCLUDED.enabled,assigned=EXCLUDED.assigned,status=EXCLUDED.status,agenda=EXCLUDED.agenda,reminder=EXCLUDED.reminder`;
- revalidatePath('/app/preferensi-email');
- redirect('/app/preferensi-email?result=saved');
+ revalidatePath('/app/pengaturan');
+ redirect('/app/pengaturan?result=saved');
 }
 export async function addMeetingEmailRecipient(form:FormData) {
  const identity=await requireIdentity('secretariat:meetings:write');
