@@ -1,0 +1,77 @@
+# Changelog
+
+All notable changes for Srikandi Buana V9.2 are recorded here.
+
+## 2026-11-30 — Mockup-aligned topbar, app launcher, member ID card, and auto-hide sidebar
+
+### Changed
+- Guest CTA on the public site is now a single green "Masuk" button (was the outline "Masuk atau Daftar" pill) in the header, the mobile menu row, and the ⌘K palette; registration stays reachable from the Daftar tab on the /masuk card and the community band.
+- The dashboard topbar follows the reference mockup: a light bar with one family of white rounded chip buttons (search icon kept compact per the earlier pin, bell with badge, new simple app grid, white identity chip) and the light-background brand lock-up.
+- The app switcher moved out of the sidebar card into a simple 9-dot grid icon in the topbar, opening an "Aplikasi Srikandi" popover with a 3-column tile grid (icon + label per app, active app marked, coming-soon dimmed, permission-filtered).
+- The account dropdown matches the mockup treatment: icon menu items ("Profil Saya", "Pusat bantuan", "Keluar") under the shared identity header.
+
+### Added
+- Member ID card ("Kartu Anggota") at the top of the left sidebar — a business-ID-style card with gold accent stripe and chip, initials medallion, name/role, member number, and a "Kelola Akun" link; it replaces the old app-switcher card and the "Profil & keanggotaan" card.
+- Auto-hide left sidebar: a topbar toggle collapses/expands the panel (preference persisted in localStorage); viewports under 1280px start collapsed.
+
+## 2026-11-30 — One shared identity element across dashboard and public site
+
+### Changed
+- The account identity treatment is now a single shared component (`AccountMenu`, extracted verbatim from the dashboard topbar): avatar+name+role pill opening a dropdown with identity info, role-context switcher, "Buka dasbor" (outside the workspace only), "Profil & preferensi", "Pusat bantuan", and "Keluar". The public header renders the exact same element as the dashboard — no more separate Dasbor/Keluar buttons.
+- Guest state is one element too: a single "Masuk atau Daftar" CTA (the /masuk card serves both sign-in and registration) replaces the old icon-only login affordance in the header, mobile menu, and ⌘K palette. Anonymous visitors cannot be distinguished as "has account" vs "no account" server-side, so one element presents both paths.
+
+## 2026-11-30 — Public site auth buttons now reflect login state
+
+### Fixed
+- The public header, mobile menu, ⌘K palette, help page, and homepage hero no longer show "Masuk"/"Daftar" to visitors who are already signed in: they get "Dasbor"/"Buka ruang kerja" (links to their workspace home) and a "Keluar" logout button instead. Guests see the exact previous UI.
+- The homepage recruitment banner ("Daftar akun gratis…") is hidden for signed-in visitors.
+- The /komunitas page shows "Tulis Topik" (forum composer) for signed-in users — posting there enrols community membership automatically — and keeps "Gabung sebagai Kontributor" for guests only.
+
+## 2026-11-30 — WYSIWYG editor upgraded to a CMS toolkit
+
+### Added
+- **Image insert & options on every rich text field**: upload a new image (max 3 MB, jpg/png/webp/gif, stored in `file_assets` category `content-image`) or pick one from the user's Berkas library; alt text, caption, size (33%/60%/100%) and alignment (left/center/right); clicking a selected image reopens the options dialog. Uploads pass through a pan+zoom cropper that outputs a fresh PNG.
+- **Table support**: insert a 3×3 header table, add/remove rows and columns, delete the table (Tiptap Table/TableRow/TableHeader/TableCell).
+- **File attachments**: insert a link to an uploaded file (category `content-attachment`, served through `/api/files/{id}` with authorization).
+- **HTML source view**: inspect and edit the underlying HTML of any rich text field; changes are re-sanitized on apply.
+- **Public image serving route** `GET /api/public-media/{id}` (category `content-image` only, 1-day cache) and `listEditorMedia` server action for the media picker (60 newest own files).
+- Content images are stored with a `/api/public-media/{uuid}` src and a `data-caption` attribute; sanitization turns captions into structured `figure/figcaption` markup and rejects any other image source.
+
+## 2026-11-30 — WYSIWYG rich text editor (Tiptap)
+
+### Added
+- Tiptap-powered WYSIWYG editor (`RichTextEditor`) replaces prose textareas across 49 form fields (forum posts/replies, announcements, agendas, minutes, decisions, documents, programs, workplans, tasks, activities, product descriptions & farmer stories, lot/order/partner notes, training, finance notes, budget notes, website pages, Studio policies & site settings): bold/italic/strike/underline, H2–H4, bullet & numbered lists, blockquote, code, horizontal rule, undo/redo, with form-mode hidden input (server actions unchanged) and controlled mode for Studio state.
+- Single sanitized render path (`RichTextContent`) with allowlist sanitization (`sanitize-html`); zero raw HTML rendering. `excerptFromRichHtml` for cards/tables/search previews.
+- Migration `0070_wysiwyg_richtext.sql` with idempotent `v9.richtext_from_plain()` converts legacy plain text (columns, Studio JSON `public_site`/`public_policies`, document generation `content_json`) to paragraph HTML; already-HTML values untouched.
+
+### Kept plain (deliberate)
+- Technical/structured fields stay textareas: CSV/SQL import, image path lists, postal addresses, distribution recipients, short announcement/mission/panel copy, login-page title fields, generic data-table cell editor.
+
+### Verified
+- `npx tsc --noEmit`, `verify-ui-consistency` (220 files), `test-form-interactions` 7/10 baseline kept (F forum now types through the WYSIWYG), `test-responsive-pages` 118 routes × 3 widths PASS.
+
+## 2026-11-30 — Preview rehabilitation audit
+
+### Documentation
+- Recorded the current Preview UAT gate for administrator onboarding.
+- Documented the exact Neon migration-ledger identity conflict against the same-numbered Git branch migration files.
+- Added an explicit no-promotion/no-replay warning until an authorized database operator reconciles migration identities and checksums.
+- Recorded the known Preview SMTP/origin configuration and clarified that configuration presence is not proof of delivery.
+
+### Verified state
+- Existing QA administrator remains active with an active organization-admin assignment and legacy authentication eligibility; its password and login were not tested or changed.
+- Requested Gmail administrator account is not registered in the inspected Preview database.
+- Preview database does not contain the member portal invitation table.
+- No migration was applied, no DDL privilege was escalated, no privileged account was provisioned, and Production was not modified.
+
+### Release gate
+**BLOCKED — not UAT complete.** Resolve migration identity drift with a separately authorized Preview-only migration connection, implement audited administrator provisioning, test SMTP acceptance and activation, then complete login/authorization UAT before considering promotion.
+
+## 2026-11-29 — Clean-account installation package
+
+- Added `INSTALL-BARU.md`, `install.sample`, and an offline fresh-install generator for a new, empty Neon database; no old project IDs or owner credentials are required by this installation path.
+- Generated private SQL runs all 51 migration files atomically and creates a restricted runtime login with a random password matching the generated `.env.local`.
+- Rejects existing schema/public tables/runtime role rather than upgrading or dropping existing data. The existing Preview drift gate remains unchanged and does not apply to an empty database installation.
+- Fixed first-admin bootstrap completion: insert the one-time latch after account creation in the same statement, not an update to a just-inserted row invisible to the statement snapshot. Added the explicit audit email parameter type.
+- Public metadata/robots/sitemap honor `APP_URL` for the new deployment domain.
+- All 30 package test suites, typecheck, build, and separate migration safety tests pass locally. Added full-schema PGlite tests for runtime permissions, installer rollback, first-admin success/repeat refusal/audit rollback, existing DB refusal, and no-overwrite generator behavior. No remote new-account deployment or authenticated UAT is claimed.
