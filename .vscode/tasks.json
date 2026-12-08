@@ -1,0 +1,10 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    { "label": "Srikandi: install (npm ci)", "type": "shell", "command": "npm ci", "problemMatcher": [] },
+    { "label": "Srikandi: siapkan env lokal", "type": "shell", "command": "npm run local:setup", "problemMatcher": [] },
+    { "label": "Srikandi: periksa konfigurasi lokal", "type": "shell", "command": "npm run local:check", "problemMatcher": [] },
+    { "label": "Srikandi: typecheck", "type": "shell", "command": "npm run typecheck", "problemMatcher": "$tsc" },
+    { "label": "Srikandi: build", "type": "shell", "command": "npm run build", "group": "build", "problemMatcher": [] }
+  ]
+}
