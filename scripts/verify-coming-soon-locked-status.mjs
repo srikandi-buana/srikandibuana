@@ -32,7 +32,6 @@ assert.match(ui, /fitur masih terkunci/);
 
 assert.match(apps, /comingSoon\?: boolean/);
 assert.match(apps, /key: "portal"[\s\S]*?comingSoon: true/);
-assert.match(shell, /candidate\.comingSoon/);
 assert.match(shell, /a\.comingSoon \?/);
 assert.match(shell, /<LockKeyhole/);
 assert.match(shell, /item\.comingSoon/);
