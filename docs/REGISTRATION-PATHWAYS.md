@@ -39,8 +39,9 @@ maupun internasional.
 3. **Menjadi anggota + No ID otomatis** — saat tautan dikonsumsi di
    `/verifikasi-email/[token]`, sistem **menerbitkan keanggotaan aktif**
    (`v9.memberships`, status `active`) beserta **No ID `KWT-YYYY-NNNN`**
-   (`v9.auto_membership_events` mencatat penerbitan; nomor unik per tahun di
-   bawah advisory lock). Pendaftar juga tercatat di komunitas (forum).
+   (dicatat pada `v9.audit_events` sebagai `membership.auto_activated`; nomor
+   unik per tahun di bawah advisory lock). Pendaftar juga tercatat di komunitas
+   (forum).
    Konsekuensi akses: dasbor anggota, komunitas, dan forum.
 4. **Langkah lanjutan (opsional, tidak memaksa)** — profil & CV dilengkapi di
    **Akun & profil** (`/app/profil`): ringkasan diri, pendidikan, pengalaman,
@@ -63,7 +64,8 @@ verifikasi email peserta komunitas.
   `KWT-YYYY-NNNN`. Tanpa pengajuan, tanpa pengesahan.
 - **Mekanisme**: `issueAutoMembership[ByEmail]` (`src/lib/auto-membership.ts`)
   — idempoten (advisory lock per organisasi + `ON CONFLICT DO NOTHING`), status
-  `active`, `valid_from` terisi; catatan audit `membership.auto_activated`.
+  `active`, `valid_from` terisi; catatan audit `membership.auto_activated` di
+  `v9.audit_events`.
   Migrasi 0071 juga melakukan **backfill**: pendaftar terverifikasi yang belum
   menjadi anggota diberi No ID.
 - **Struktur profil (0071)**: `v9.person_profiles` (ringkasan + avatar/banner
