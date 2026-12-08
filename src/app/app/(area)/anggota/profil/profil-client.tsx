@@ -234,10 +234,10 @@ export function ProfilClient({
                   alt="Foto profil"
                   width={900}
                   height={900}
-                  className="h-20 w-20 rounded-2xl border-2 border-white/70 object-cover"
+                  className="h-20 w-20 rounded-full border-2 border-white/70 object-cover"
                 />
               ) : (
-                <div className="grid h-20 w-20 place-items-center rounded-2xl border-2 border-white/70 bg-[var(--sb-accent-300)] font-display text-3xl font-semibold text-[var(--sb-primary-900)]">{(profile.preferredName || profile.legalName).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</div>
+                <div className="grid h-20 w-20 place-items-center rounded-full border-2 border-white/70 bg-[var(--sb-accent-300)] font-display text-3xl font-semibold text-[var(--sb-primary-900)]">{(profile.preferredName || profile.legalName).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</div>
               )}
               <button
                 type="button"
@@ -279,9 +279,12 @@ export function ProfilClient({
           <div className="relative mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
             {[["No ID anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", saved.village || "Lengkapi desa Anda"]].map(([label,value])=><div key={label} className="min-w-0 break-words"><p className="text-xs text-white/60">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}
           </div>
-          <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[var(--sb-primary-900)]">Perbarui profil</a><a href="#cv" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Lengkapi CV</a><Link href="/app/pengaturan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Pengaturan akun</Link><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
+          <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[var(--sb-primary-900)]">Perbarui profil</a><a href="#tentang" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Tentang</a><Link href="/app/pengaturan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Pengaturan akun</Link><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
         </div>
       </section>
+      <div id="tentang" className="mb-5 scroll-mt-24">
+        <ProfileCvCard cv={cvData} />
+      </div>
       <section className="mb-5 grid gap-3 sm:grid-cols-3" aria-label="Panduan profil">
         {[["Kontak Anda", saved.phone ? "Nomor kontak tersimpan" : "Lengkapi kontak agar petugas dapat menghubungi"], ["Minat & keterampilan", saved.interests.length ? `${saved.interests.length} pilihan tersimpan` : "Pilih sesuai kegiatan yang Anda minati"], ["Data tetap pribadi", "Kontak dan data akun tidak ditampilkan pada profil organisasi publik"]].map(([title,text])=><div key={title} className="rounded-2xl border border-line bg-white p-4"><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-xs leading-relaxed text-muted">{text}</p></div>)}
       </section>
@@ -440,7 +443,7 @@ export function ProfilClient({
 
           <div className="rounded-sb-sm border border-[var(--sb-info)]/25 bg-[var(--sb-info-bg)] px-3.5 py-3 text-[12px] text-[var(--sb-info)]">
             <div className="mb-0.5 flex items-center gap-1.5 font-semibold"><ShieldCheck size={14} /> Pemisahan data</div>
-            Anda dapat mengubah nama tampilan, kontak, desa, minat kegiatan, data diri (CV), foto profil, dan banner. Data resmi dan keputusan keanggotaan hanya berubah melalui peran yang berwenang.
+            Anda dapat mengubah nama tampilan, kontak, desa, minat kegiatan, bagian Tentang (ringkasan diri, pendidikan, pengalaman, keterampilan), foto profil, dan banner. Data resmi dan keputusan keanggotaan hanya berubah melalui peran yang berwenang.
           </div>
 
           <div id="keamanan" className="scroll-mt-24">
@@ -456,10 +459,6 @@ export function ProfilClient({
             <UserRound size={14} /> Masuk sebagai {profile.role} · {profile.scope}
           </div>
         </div>
-      </div>
-
-      <div id="cv" className="mt-4 scroll-mt-24">
-        <ProfileCvCard cv={cvData} />
       </div>
     </div>
   );
