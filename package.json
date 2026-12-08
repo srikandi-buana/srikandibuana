@@ -24,6 +24,7 @@
     "test:auth-session": "node scripts/test-auth-session.mjs",
     "test:preview-auth-check": "node scripts/test-preview-auth-check.mjs",
     "test:member-email": "node scripts/test-member-email.mjs",
+    "test:auto-membership": "node scripts/test-auto-membership.mjs",
     "test:member-onboarding": "node scripts/test-member-onboarding.mjs",
     "test:member-experience-responsive": "node scripts/test-member-experience-responsive.mjs",
     "test:notifications": "node scripts/test-task-notifications.mjs",

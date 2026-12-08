@@ -126,6 +126,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
             reference_no: rows[0].reference_no,
             name: rows[0].applicant_name,
             email_verified_at: rows[0].email_verified_at,
+            member_number: null,
           };
         } else {
           failed = 'not-found';

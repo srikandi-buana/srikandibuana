@@ -167,7 +167,7 @@ export function ProfileCvCard({ cv }: { cv: ProfileCvData }) {
         action={dirty ? <Badge tone="warning">Belum disimpan</Badge> : <Badge tone="success">Tersimpan</Badge>}
       />
       <div className="space-y-5 p-4">
-        <Field label="Ringkasan diri" hint="Gambaran singkat tentang Anda — maksimal 2.000 karakter">
+        <Field label="Ringkasan diri" hint="Gambaran singkat tentang Anda — maksimal 2000 karakter">
           {(id) => (
             <TextArea
               id={id}

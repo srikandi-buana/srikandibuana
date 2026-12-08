@@ -65,6 +65,7 @@ export async function issueAutoMembership(input: {
             AND existing.person_id = ${personId}::uuid
             AND existing.status IN ('pending', 'active')
         )
+      ON CONFLICT DO NOTHING
       RETURNING member_number
     ),
     promoted AS (

@@ -109,7 +109,7 @@ BEGIN
   SELECT COALESCE(
       MAX((regexp_match(member_number, '^KWT-' || v_year || '-([0-9]+)$'))[1]::integer),
       0
-    ) + 1
+    )
   INTO v_seq
   FROM v9.memberships
   WHERE organization_id = v_org
