@@ -1,0 +1,76 @@
+// Verifies the two member-profile guarantees:
+// 1. Photo/banner uploads work without Cloudinary — bytes fall back to v9.file_blobs
+//    and /api/files/[id] serves them back.
+// 2. Every member can view other members' profiles (Facebook-style read-only
+//    pages + directory), without exposing contact data.
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+const storage = read("../src/lib/cloudinary-files.ts");
+const profileCv = read("../src/app/actions/profile-cv.ts");
+const upload = read("../src/app/api/files/route.ts");
+const download = read("../src/app/api/files/[id]/route.ts");
+const migration = read("../db/migrations/0072_file_blob_storage.sql");
+const viewLoader = read("../src/lib/member-profile-view.ts");
+const viewPage = read("../src/app/app/(area)/anggota/profil/[personId]/page.tsx");
+const directory = read("../src/app/app/(area)/anggota/direktori/page.tsx");
+const dashboard = read("../src/app/app/(area)/anggota/dashboard-client.tsx");
+
+// --- 1. Fallback penyimpanan basis data (foto profil tetap berubah) ----------
+assert.match(migration, /v9\.file_blobs/, "migrasi wajib membuat tabel v9.file_blobs");
+assert.match(migration, /content bytea NOT NULL/, "isi berkas disimpan sebagai bytea");
+assert.match(migration, /cloudinary_asset_id DROP NOT NULL/, "kolom Cloudinary dilonggarkan untuk fallback lokal");
+assert.ok(
+  migration.includes("ON CONFLICT (name) DO NOTHING"),
+  "pencatatan ledger migrasi wajib idempoten.",
+);
+assert.match(storage, /isCloudinaryConfigured/, "deteksi ketersediaan Cloudinary wajib ada");
+assert.match(storage, /storeFileBlob/, "penyimpanan blob basis data wajib ada");
+assert.match(storage, /fetchStoredAsset/, "pengambilan berkas campuran (Cloudinary/blob) wajib ada");
+assert.match(storage, /decode\(\$\{hex\}, 'hex'\)/, "penulisan bytea harus driver-agnostik lewat decode hex");
+assert.match(storage, /encode\(content, 'hex'\)/, "pembacaan bytea harus driver-agnostik lewat encode hex");
+assert.match(profileCv, /storeFileBlob/, "saveProfileMedia wajib menyimpan blob saat fallback");
+assert.ok(
+  profileCv.includes("cloudinary.asset_id === null"),
+  "fallback blob dipakai tepat ketika unggahan Cloudinary tidak berlaku.",
+);
+assert.match(upload, /storeFileBlob/, "POST /api/files wajib menyimpan blob saat fallback");
+assert.match(download, /fetchStoredAsset/, "GET /api/files/[id] wajib menyajikan dari Cloudinary/blob");
+
+// --- 2. Foto profil & banner dapat dibaca sesama anggota --------------------
+assert.ok(download.includes('asset.category === "profile_photo"'), "kategori profile_photo wajib dapat dibaca sesama anggota");
+assert.ok(download.includes('asset.category === "profile_banner"'), "kategori profile_banner wajib dapat dibaca sesama anggota");
+assert.ok(
+  download.indexOf('asset.category === "profile_photo"') < download.indexOf('if (!can(identity, "files:read"))'),
+  "aturan foto profil harus berlaku sebelum gerbang files:read.",
+);
+
+// --- 3. Profil antar-anggota (baca-saja) -----------------------------------
+assert.match(viewLoader, /loadMemberProfileView/, "loader profil antar-anggota wajib ada");
+assert.match(viewLoader, /loadMemberDirectory/, "loader direktori anggota wajib ada");
+assert.match(viewLoader, /member_number/, "tampilan memuat nomor anggota");
+assert.match(viewLoader, /person_profiles/, "tampilan memuat profil terstruktur");
+assert.ok(viewLoader.includes("membership.status = 'active'"), "hanya keanggotaan aktif yang tampil");
+assert.ok(
+  !viewLoader.includes("person.phone") && !viewLoader.includes("account.email"),
+  "loader tampilan tidak boleh mengambil kontak (telepon/email).",
+);
+assert.match(viewPage, /requireIdentity/, "halaman tampilan wajib membutuhkan sesi masuk");
+assert.match(viewPage, /loadMemberProfileView/, "halaman tampilan memakai loader profil");
+assert.match(viewPage, /Tentang/, "kartu Tentang tampil pada profil");
+assert.match(viewPage, /Direktori anggota/, "tautan kembali ke direktori");
+assert.ok(
+  !/saveProfile|uploadMedia|saveProfileMedia/.test(viewPage),
+  "halaman tampilan profil bersifat baca-saja (tanpa aksi simpan/unggah).",
+);
+assert.ok(
+  !viewPage.includes("profile.phone") && !viewPage.includes("profile.email"),
+  "halaman tampilan tidak boleh menampilkan kontak.",
+);
+assert.match(directory, /loadMemberDirectory/, "direktori memakai loader direktori");
+assert.ok(directory.includes("/app/anggota/profil/"), "kartu direktori menautkan ke halaman profil anggota");
+assert.ok(dashboard.includes("/app/anggota/direktori"), "portal anggota menautkan ke direktori anggota");
+
+console.log("✓ kontrak visibilitas profil anggota & fallback foto profil terpenuhi");

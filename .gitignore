@@ -1,0 +1,26 @@
+node_modules
+.next
+out
+build
+coverage
+.DS_Store
+*.log
+.env*.local
+.vercel
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Local browser harness binaries and caches
+.cache/
+
+# Local secrets and downloadable source bundles
+.env
+.env.*
+!env.sample
+local-release/
+
+# Fresh-install private generated SQL (contains runtime password)
+.install/
+tmp-humanize.py
+.session-memory.md
+docs/draft-data-nyata-kwt.md
