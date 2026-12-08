@@ -57,7 +57,7 @@ function parseYear(value: unknown): number | null | "invalid" {
 }
 
 /**
- * Menyimpan data diri lengkap (CV terstruktur): ringkasan diri, pendidikan,
+ * Menyimpan bagian "Tentang" (profil lengkap): ringkasan diri, pendidikan,
  * pengalaman kerja/organisasi, dan keterampilan — milik akun yang masuk saja.
  */
 export async function saveProfileCv(input: ProfileCvInput): Promise<ProfileCvResult> {
@@ -194,7 +194,7 @@ export async function saveProfileCv(input: ProfileCvInput): Promise<ProfileCvRes
       `;
     }
 
-    return { ok: true, message: "Data diri dan CV tersimpan." };
+    return { ok: true, message: "Perubahan tersimpan." };
   } catch (reason) {
     const name = reason instanceof Error ? reason.name : "UnknownError";
     console.warn("[profile-cv] save failed", name);

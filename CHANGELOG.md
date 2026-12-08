@@ -2,19 +2,24 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
-## 2026-11-30 — Instant membership with automatic member numbers, and structured CV profiles
+## 2026-11-30 — Instant membership with automatic member numbers, and complete member profiles
 
 ### Added
 - Instant membership (user decision 2026-11-30): a registrant whose email is verified now immediately becomes an active member and receives an automatically issued member number `KWT-YYYY-NNNN` — no application or approval step for individuals. Issuance is idempotent (advisory lock per organisation, `ON CONFLICT DO NOTHING`), promotes legacy pending rows to active, and is recorded as a `membership.auto_activated` audit event; migration `0071_member_profile_and_auto_membership.sql` backfills verified registrants who were not yet members.
-- Structured member profiles (migration 0071): self summary, education, work/organisation experience, and skills (`v9.person_profiles`, `person_educations`, `person_experiences`, `person_skills`), edited on the profile page via a dedicated CV card (`saveProfileCv`), plus profile photo and hero banner uploads (`saveProfileMedia`, categories `profile_photo`/`profile_banner` on private Cloudinary assets served through `/api/files/[id]`).
-- The profile page gains a hero header (banner image with dark scrim, avatar with upload affordance, "No ID anggota" line), a "Lengkapi CV" nav anchor, and an always-visible "Langkah lanjutan" card with a "Kirim ulang email verifikasi" action (`resendCommunityVerification`).
-- New contract and scenario tests: `scripts/verify-registration-pathways-contract.mjs` (policy pins) and `scripts/test-auto-membership.mjs` (PGlite: issuance, idempotency, sequence, pending promotion, 0071 backfill, CV persistence and validation).
+- Complete member profiles (migration 0071): self summary, education, work/organisation experience, and skills (`v9.person_profiles`, `person_educations`, `person_experiences`, `person_skills`), edited on the profile page in a Facebook-style "Tentang" (About) section (`saveProfileCv`), plus profile photo and cover banner uploads (`saveProfileMedia`, categories `profile_photo`/`profile_banner` on private Cloudinary assets served through `/api/files/[id]`).
+- The profile page is laid out like a social profile: cover banner with dark scrim, circular profile photo with upload affordance, "No ID anggota" line, a "Tentang" nav anchor, and an always-visible "Langkah lanjutan" card with a "Kirim ulang email verifikasi" action (`resendCommunityVerification`).
+- New contract and scenario tests: `scripts/verify-registration-pathways-contract.mjs` (policy pins) and `scripts/test-auto-membership.mjs` (PGlite: issuance, idempotency, sequence, pending promotion, 0071 backfill, profile persistence and validation).
 
 ### Changed
+- Per user decision, the profile is presented like a Facebook profile and is never labelled a "CV": cover banner, circular profile photo, and a "Tentang" (About) section holding summary, education, experience and skills.
 - The verification success page for individual registration now announces "you are now a member" with the issued member number; the old "verification is not activation" honesty copy is kept only for the legacy formal application path (`MGB-`, institution use).
 - The staged registration popup no longer embeds the membership application form for individuals; its membership step explains automatic membership and links to `/masuk?mode=daftar`. Institutional partners (NGO, government, foundations) still apply through the Mitra & Pemangku Kepentingan path (`MIT-`).
 - Management/technical roles are stated (and assigned) only by organisation admins through Penugasan Peran — copy across terms, privacy, contact, public profile, and secretariat screens now says so instead of implying an application route.
 - The test harness mock maps cover the new server-action modules (`profile-cv`, `registration-pathways`, `editor-media`, `cloudinary-files`) so browser-level responsive tests keep bundling cleanly.
+
+### Fixed
+- Field workplan/program/activity/task server actions (`field-operations.ts`) carried unbalanced parentheses in their audit CTEs (`jsonb_build_object(...))`): every create/submit/approve/status-change query failed with a SQL syntax error at runtime. All fifteen templates are now balanced and parse-verified (caught by `test-pilot-kegiatan-bidang`).
+- Three contract pins had drifted from the code they guard (public hero credit component prop, coming-soon shell marker variable, masuk loading background token) and are updated to match the shipped code; `npm run test:core-shell-contract` is green end-to-end again.
 
 ## 2026-11-30 — Balanced member card and a calmer brand scale
 

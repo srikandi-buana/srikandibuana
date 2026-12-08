@@ -162,8 +162,8 @@ export function ProfileCvCard({ cv }: { cv: ProfileCvData }) {
   return (
     <Card>
       <CardHeader
-        title="Ringkasan diri & CV"
-        subtitle="Pendidikan, pengalaman kerja/organisasi, dan keterampilan"
+        title="Tentang"
+        subtitle="Ringkasan diri, pendidikan, pengalaman, dan keterampilan"
         action={dirty ? <Badge tone="warning">Belum disimpan</Badge> : <Badge tone="success">Tersimpan</Badge>}
       />
       <div className="space-y-5 p-4">
@@ -334,10 +334,10 @@ export function ProfileCvCard({ cv }: { cv: ProfileCvData }) {
 
         <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
           <Btn variant="primary" icon={<Save size={14} />} onClick={() => void save()} disabled={!dirty || pending} loading={pending}>
-            Simpan data diri &amp; CV
+            Simpan perubahan
           </Btn>
           <span className="inline-flex items-center gap-1.5 text-[11px] text-muted2">
-            <Sparkles size={13} /> Data CV hanya terlihat oleh Anda dan pengurus yang berwenang.
+            <Sparkles size={13} /> Data ini hanya terlihat oleh Anda dan pengurus yang berwenang.
           </span>
         </div>
       </div>

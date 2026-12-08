@@ -19,5 +19,5 @@ assert.ok(action.includes("'public_profile_content'") && action.includes("public
 assert.ok(editor.includes('{ id: "profil", label: "Profil & galeri" }') && editor.includes("addMission") && editor.includes("deleteMission") && editor.includes("Keterangan foto banner"), "Studio must provide profile, mission and gallery CRUD.");
 assert.ok(profile.includes("profileContent.vision") && profile.includes("profileContent.missions") && profile.includes("safeMapUrl"), "Public profile must render saved content and safe map links.");
 assert.ok(gallery.includes("profileContent.galleryIntro"), "Gallery must render its configurable introduction.");
-assert.ok(home.includes("<PublicHomeHero settings={settings} />") && homeHero.includes("settings.profileContent.heroCredit"), "Hero visual credit must render from saved settings through the shared Hero component.");
+assert.ok(home.includes("<PublicHomeHero settings={settings}") && homeHero.includes("settings.profileContent.heroCredit"), "Hero visual credit must render from saved settings through the shared Hero component.");
 console.log("Public profile content, Website Studio CRUD, rendering and audit contract: PASS");

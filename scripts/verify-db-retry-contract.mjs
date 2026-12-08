@@ -106,7 +106,7 @@ if (!existsSync(masukLoadingPath)) {
   fail("src/app/masuk/loading.tsx wajib ada (fallback streaming, bukan layar putih)");
 } else {
   const masukLoading = readFileSync(masukLoadingPath, "utf8");
-  if (masukLoading.includes("bg-[#0b2417]")) {
+  if (masukLoading.includes("bg-[#0b2417]") || masukLoading.includes("bg-[var(--sb-primary-950)]")) {
     pass("loading halaman masuk gelap bermerek (bukan halaman putih kosong)");
   } else {
     fail("loading halaman masuk harus memakai latar gelap bermerek");

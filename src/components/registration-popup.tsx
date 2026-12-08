@@ -141,7 +141,7 @@ export function StagedFlowSteps() {
         {
           icon: Handshake,
           title: "3. Lengkapi profil & langkah lanjutan",
-          body: "Lengkapi data diri Anda (CV, foto profil, banner). Bila mewakili lembaga, NGO, pemerintah, yayasan, atau mitra baru, keterlibatannya diajukan lewat jalur Mitra — tidak wajib, kapan saja.",
+          body: "Lengkapi profil lengkap Anda — tentang diri, pendidikan, pengalaman, foto profil, dan banner. Bila mewakili lembaga, NGO, pemerintah, yayasan, atau mitra baru, keterlibatannya diajukan lewat jalur Mitra — tidak wajib, kapan saja.",
         },
       ].map((item) => {
         const Icon = item.icon;

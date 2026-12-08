@@ -101,7 +101,7 @@ export async function createFieldWorkplan(formData: FormData): Promise<void> {
             'field_key', inserted.field_key,
             'title', inserted.title,
             'status', inserted.status
-          ))
+          )
         FROM inserted
         RETURNING id
       )
@@ -167,9 +167,9 @@ export async function submitFieldWorkplan(formData: FormData): Promise<void> {
           jsonb_build_object('reference_no', current_workplan.reference_no,
             'field_key', current_workplan.field_key, 'title', current_workplan.title,
             'previous_status', current_workplan.status, 'previous_reviewed_at', current_workplan.reviewed_at,
-            'previous_reviewed_by', current_workplan.reviewed_by, 'previous_review_note', current_workplan.review_note)),
+            'previous_reviewed_by', current_workplan.reviewed_by, 'previous_review_note', current_workplan.review_note),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
-            'title', updated.title, 'status', updated.status, 'submitted_at', updated.submitted_at))
+            'title', updated.title, 'status', updated.status, 'submitted_at', updated.submitted_at)
         FROM updated
         INNER JOIN current_workplan ON current_workplan.id = updated.id
         RETURNING id
@@ -236,10 +236,10 @@ export async function updateFieldWorkplan(formData: FormData): Promise<void> {
         SELECT updated.organization_id, ${identity.userId}, 'field_workplan.updated',
           'field_workplan', updated.id::text,
           jsonb_build_object('title', current_workplan.title, 'objective', current_workplan.objective,
-            'period_start', current_workplan.period_start, 'period_end', current_workplan.period_end)),
+            'period_start', current_workplan.period_start, 'period_end', current_workplan.period_end),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
             'title', updated.title, 'objective', updated.objective,
-            'period_start', updated.period_start, 'period_end', updated.period_end, 'status', updated.status))
+            'period_start', updated.period_start, 'period_end', updated.period_end, 'status', updated.status)
         FROM updated
         INNER JOIN current_workplan ON current_workplan.id = updated.id
         RETURNING id
@@ -302,10 +302,10 @@ export async function rejectFieldWorkplan(formData: FormData): Promise<void> {
         SELECT updated.organization_id, ${identity.userId}, 'field_workplan.rejected',
           'field_workplan', updated.id::text,
           jsonb_build_object('reference_no', current_workplan.reference_no,
-            'field_key', current_workplan.field_key, 'title', current_workplan.title, 'status', current_workplan.status)),
+            'field_key', current_workplan.field_key, 'title', current_workplan.title, 'status', current_workplan.status),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
             'title', updated.title, 'status', updated.status, 'reviewed_at', updated.reviewed_at,
-            'reviewed_by', updated.reviewed_by, 'review_note', updated.review_note))
+            'reviewed_by', updated.reviewed_by, 'review_note', updated.review_note)
         FROM updated
         INNER JOIN current_workplan ON current_workplan.id = updated.id
         RETURNING id
@@ -367,10 +367,10 @@ export async function approveFieldWorkplan(formData: FormData): Promise<void> {
         SELECT updated.organization_id, ${identity.userId}, 'field_workplan.approved',
           'field_workplan', updated.id::text,
           jsonb_build_object('reference_no', current_workplan.reference_no,
-            'field_key', current_workplan.field_key, 'title', current_workplan.title, 'status', current_workplan.status)),
+            'field_key', current_workplan.field_key, 'title', current_workplan.title, 'status', current_workplan.status),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
             'title', updated.title, 'status', updated.status, 'approved_at', updated.approved_at,
-            'review_note', NULLIF(${reviewNote}, '')))
+            'review_note', NULLIF(${reviewNote}, ''))
         FROM updated
         INNER JOIN current_workplan ON current_workplan.id = updated.id
         RETURNING id
@@ -429,9 +429,9 @@ export async function changeFieldWorkplanStatus(formData: FormData): Promise<voi
         SELECT updated.organization_id, ${identity.userId}, 'field_workplan.status.' || updated.status,
           'field_workplan', updated.id::text,
           jsonb_build_object('reference_no', current_workplan.reference_no,
-            'field_key', current_workplan.field_key, 'title', current_workplan.title, 'status', current_workplan.status)),
+            'field_key', current_workplan.field_key, 'title', current_workplan.title, 'status', current_workplan.status),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
-            'title', updated.title, 'status', updated.status))
+            'title', updated.title, 'status', updated.status)
         FROM updated
         INNER JOIN current_workplan ON current_workplan.id = updated.id
         RETURNING id
@@ -510,7 +510,7 @@ export async function createFieldProgram(formData: FormData): Promise<void> {
         )
         SELECT organization_id, ${identity.userId}, 'field_program.created',
           'field_program', id::text,
-          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status))
+          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status)
         FROM inserted
         RETURNING id
       )
@@ -586,11 +586,11 @@ export async function updateFieldProgram(formData: FormData): Promise<void> {
           'field_program', updated.id::text,
           jsonb_build_object('title', current_program.title, 'objective', current_program.objective,
             'period_start', current_program.period_start, 'period_end', current_program.period_end,
-            'budget_request', current_program.budget_request)),
+            'budget_request', current_program.budget_request),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
             'title', updated.title, 'objective', updated.objective,
             'period_start', updated.period_start, 'period_end', updated.period_end,
-            'budget_request', updated.budget_request, 'status', updated.status))
+            'budget_request', updated.budget_request, 'status', updated.status)
         FROM updated
         INNER JOIN current_program ON current_program.id = updated.id
         RETURNING id
@@ -654,9 +654,9 @@ export async function changeFieldProgramStatus(formData: FormData): Promise<void
         SELECT updated.organization_id, ${identity.userId},
           'field_program.status.' || updated.status, 'field_program', updated.id::text,
           jsonb_build_object('reference_no', current_program.reference_no, 'field_key', current_program.field_key,
-            'title', current_program.title, 'status', current_program.status)),
+            'title', current_program.title, 'status', current_program.status),
           jsonb_build_object('reference_no', updated.reference_no, 'field_key', updated.field_key,
-            'title', updated.title, 'status', updated.status))
+            'title', updated.title, 'status', updated.status)
         FROM updated
         INNER JOIN current_program ON current_program.id = updated.id
         RETURNING id
@@ -725,7 +725,7 @@ export async function addFieldProgramIndicator(formData: FormData): Promise<void
         SELECT ${identity.organizationId}, ${identity.userId}, 'field_program_indicator.created',
           'field_program_indicator', id::text,
           jsonb_build_object('program_id', program_id, 'field_key', field_key,
-            'indicator_label', indicator_label, 'target_value', target_value))
+            'indicator_label', indicator_label, 'target_value', target_value)
         FROM inserted
         RETURNING id
       )
@@ -810,7 +810,7 @@ export async function createFieldActivity(formData: FormData): Promise<void> {
         )
         SELECT organization_id, ${identity.userId}, 'field_activity.created',
           'field_activity', id::text,
-          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status))
+          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status)
         FROM inserted
         RETURNING id
       )
@@ -867,7 +867,7 @@ export async function updateFieldActivityStatus(formData: FormData): Promise<voi
         )
         SELECT organization_id, ${identity.userId}, 'field_activity.status.' || status,
           'field_activity', id::text,
-          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status))
+          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status)
         FROM updated
         RETURNING id
       )
@@ -951,7 +951,7 @@ export async function createFieldTask(formData: FormData): Promise<void> {
         )
         SELECT organization_id, ${identity.userId}, 'field_task.created',
           'field_task', id::text,
-          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status))
+          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status)
         FROM inserted
         RETURNING id
       )
@@ -1004,7 +1004,7 @@ export async function updateFieldTaskStatus(formData: FormData): Promise<void> {
         )
         SELECT organization_id, ${identity.userId}, 'field_task.status.' || status,
           'field_task', id::text,
-          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status))
+          jsonb_build_object('reference_no', reference_no, 'field_key', field_key, 'title', title, 'status', status)
         FROM updated
         RETURNING id
       )
@@ -1076,7 +1076,7 @@ export async function updateFieldProgramIndicatorActual(formData: FormData): Pro
             'target_value', changed.target_value,
             'actual_value', changed.actual_value,
             'unit_label', changed.unit_label
-          ))
+          )
         FROM changed
         RETURNING id
       )

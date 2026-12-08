@@ -19,8 +19,10 @@ maupun internasional.
    terverifikasi **langsung menjadi anggota aktif** dan memperoleh **No ID
    otomatis `KWT-YYYY-NNNN`** (bentuk tetap `KWT-`; nomor digenerate sistem
    per tahun). Individu **TIDAK** melalui pengajuan/pengesahan.
-2. **Profil lengkap = CV terstruktur** — ringkasan diri, pendidikan, pengalaman
-   kerja/organisasi, keterampilan, ditambah **foto profil** dan **banner hero**.
+2. **Profil lengkap seperti profil Facebook** — bagian **"Tentang"**: ringkasan
+   diri, pendidikan, pengalaman kerja/organisasi, keterampilan, ditambah **foto
+   profil** dan **banner hero** (sampul). Istilah "CV" **tidak dipakai di UI** —
+   presentasinya mengikuti pola profil lengkap (seperti Facebook).
 3. **Pengurus teknis** — peran teknis (koordinator bidang, dll.) ditetapkan
    **Admin Organisasi** melalui **Penugasan Peran**; bukan pengajuan.
 4. **Institusi/mitra** — NGO, pemerintah, yayasan, lembaga, atau mitra baru
@@ -43,7 +45,8 @@ maupun internasional.
    unik per tahun di bawah advisory lock). Pendaftar juga tercatat di komunitas
    (forum).
    Konsekuensi akses: dasbor anggota, komunitas, dan forum.
-4. **Langkah lanjutan (opsional, tidak memaksa)** — profil & CV dilengkapi di
+4. **Langkah lanjutan (opsional, tidak memaksa)** — profil & bagian "Tentang"
+   dilengkapi di
    **Akun & profil** (`/app/profil`): ringkasan diri, pendidikan, pengalaman,
    keterampilan, **foto profil**, dan **banner hero**. Kartu **"Langkah
    lanjutan"** menawarkan pengajuan kelembagaan bila mewakili lembaga
@@ -123,7 +126,8 @@ verifikasi email peserta komunitas.
 - `/verifikasi-email/[token]` — konsumsi token sekali pakai: **komunitas** →
   pendaftar **menjadi anggota dengan No ID otomatis**; **keanggotaan (jalur
   lama)** → verifikasi bukan pengesahan (jujur).
-- **Akun & profil `/app/profil`** — identitas + **CV terstruktur** + **foto
+- **Akun & profil `/app/profil`** — identitas + bagian **"Tentang"** (profil
+  lengkap: ringkasan, pendidikan, pengalaman, keterampilan) + **foto
   profil** + **banner hero** + kartu "Langkah lanjutan" + kirim ulang email
   verifikasi.
 - **Papan admin**: `/app/sekretariat/pendaftaran` — tiga kolom terpisah +

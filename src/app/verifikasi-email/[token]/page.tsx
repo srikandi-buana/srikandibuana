@@ -159,13 +159,13 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
           </section>
           <p className="mt-4 text-sm leading-relaxed">
             Anda memiliki akses dasbor, komunitas, dan forum Srikandi Buana, serta dapat
-            melengkapi data diri secara lengkap — CV (pendidikan, pengalaman, keterampilan),
-            foto profil, dan banner.
+            melengkapi profil lengkap Anda — cerita diri, pendidikan, pengalaman,
+            keterampilan, foto profil, dan banner.
           </p>
           <section className="mt-5 rounded-xl border border-line bg-paper p-4">
             <h2 className="font-semibold text-ink">Langkah berikutnya</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              Lengkapi data diri dan CV Anda melalui{" "}
+              Lengkapi profil lengkap Anda melalui{" "}
               <Link href="/app/profil" className="font-semibold text-primary-700 underline">
                 Akun &amp; profil
               </Link>
