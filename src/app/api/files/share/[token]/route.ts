@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import {
-  attachmentDisposition, fetchCloudinaryAsset, sha256Hex, type StoredFileAsset,
+  attachmentDisposition, fetchStoredAsset, sha256Hex, type StoredAssetRow,
 } from "@/lib/cloudinary-files";
 
 function unavailable() {
@@ -48,12 +48,12 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
       )
       SELECT * FROM permitted LIMIT 1
     `;
-    const asset = rowsFromResult<StoredFileAsset>(consumed)[0];
+    const asset = rowsFromResult<StoredAssetRow>(consumed)[0];
     if (!asset) return unavailable();
 
     const disposition = new URL(request.url).searchParams.get("disposition") === "inline";
     const inline = disposition && (asset.mime_type === "application/pdf" || asset.mime_type.startsWith("image/"));
-    const upstream = await fetchCloudinaryAsset(asset);
+    const upstream = await fetchStoredAsset(asset);
     return new NextResponse(upstream.body, {
       status: 200,
       headers: {

@@ -7,6 +7,7 @@ import {
   MAX_FILE_BYTES,
   isAllowedFile,
   sha256Hex,
+  storeFileBlob,
   uploadCloudinaryAsset,
   verifyFileSignature,
 } from "@/lib/cloudinary-files";
@@ -252,6 +253,11 @@ export async function saveProfileMedia(formData: FormData): Promise<ProfileCvRes
         'authenticated', ${cloudinary.version}, ${cloudinary.format ?? null}
       )
     `;
+
+    // Penyimpanan basis data (fallback tanpa Cloudinary): simpan isi berkas di v9.file_blobs.
+    if (cloudinary.asset_id === null) {
+      await storeFileBlob(assetId, bytes);
+    }
 
     await sql`
       INSERT INTO v9.person_profiles (person_id, organization_id, updated_at)

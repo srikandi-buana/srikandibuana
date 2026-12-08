@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
-import { fetchCloudinaryAsset, type StoredFileAsset } from "@/lib/cloudinary-files";
+import { fetchStoredAsset, type StoredAssetRow } from "@/lib/cloudinary-files";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -35,10 +35,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         AND asset.mime_type LIKE 'image/%'
       LIMIT 1
     `;
-    const asset = rowsFromResult<StoredFileAsset>(result)[0];
+    const asset = rowsFromResult<StoredAssetRow>(result)[0];
     if (!asset) return missing();
 
-    const upstream = await fetchCloudinaryAsset(asset);
+    const upstream = await fetchStoredAsset(asset);
     return new NextResponse(upstream.body, {
       status: 200,
       headers: {

@@ -2,6 +2,17 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-11-30 — Profile photos that change on upload, and member-visible profiles
+
+### Fixed
+- Profile photo and banner uploads now take effect immediately, even without Cloudinary credentials: when `CLOUDINARY_*` is not configured, file bytes are stored in `v9.file_blobs` (migration `0072_file_blob_storage.sql`) and served back through `/api/files/[id]` (the Cloudinary path remains for environments that configure it). Previously every upload failed with "Cloudinary environment is not configured", so the displayed photo never changed.
+- Profile media (`profile_photo`/`profile_banner`) can now be read by any member of the organisation so photos render on other members' profile pages (previously only the owner could load them).
+
+### Added
+- Member-visible profiles, Facebook-style: every signed-in member can open another member's profile page (`/app/anggota/profil/[personId]`) with the cover banner, circular photo, member number, join date, village, and the read-only "Tentang" section (summary, education, experience, skills). Contact data (email/phone) is never shown to other members; the page links back to the new directory and, for one's own profile, to the editor.
+- Member directory (`/app/anggota/direktori`, linked from the member portal): browse active members and open their profiles.
+- Contract test `scripts/verify-member-profile-visibility.mjs` pinning the storage fallback, profile-media readability, and the read-only/no-contact profile view.
+
 ## 2026-11-30 — Instant membership with automatic member numbers, and complete member profiles
 
 ### Added

@@ -48,3 +48,17 @@ Penyempurnaan lokal — 29 November 2026. Belum deploy atau menulis database pro
 ## Sebelum dipakai nyata
 
 Jalankan 0046 di environment yang disetujui, periksa izin SELECT/INSERT/UPDATE tabel undangan dan izin akun/role/audit, konfigurasi database dan V9_HASH_PEPPER untuk login, lalu UAT dari pengajuan sampai login memakai akun petugas/anggota uji. Link harus memakai origin deployment yang sama dengan pembuat undangan (UI menggunakan origin browser saat menyalin), HTTPS, dan diserahkan lewat kanal pribadi yang benar. Tidak ada produksi diubah dalam pekerjaan ini.
+
+## 2026-11-30 — Foto profil tampil setelah diunggah & profil dapat dilihat sesama anggota
+
+### Perbaikan foto profil
+
+- Sebelumnya unggahan foto profil/banner gagal bila env `CLOUDINARY_*` tidak dikonfigurasi (produksi), sehingga foto tidak pernah berubah. Kini `uploadCloudinaryAsset` mendeteksi ketiadaan kredensial (`isCloudinaryConfigured`) dan pemanggil menyimpan isi berkas ke `v9.file_blobs` (migrasi `0072_file_blob_storage.sql`); `/api/files/[id]` menyajikannya lewat `fetchStoredAsset` (Cloudinary bila tersedia, blob basis data selainnya). Tulis-baca bytea memakai `decode/encode(..., 'hex')` agar driver-agnostik (Neon HTTP, postgres.js, PGlite).
+- Foto profil & banner kini dapat dibaca seluruh anggota organisasi (`canReadAsset` membuka kategori `profile_photo`/`profile_banner`), sesuai tampilannya pada profil publik antar-anggota.
+
+### Profil antar-anggota (gaya Facebook)
+
+- `/app/anggota/profil/[personId]` — halaman profil baca-saja milik sesama anggota: banner hero, foto bulat, No ID anggota, tanggal bergabung, domisili, dan kartu "Tentang" (ringkasan diri, pendidikan, pengalaman, keterampilan). Halaman ini sendiri tidak memuat aksi simpan/unggah.
+- Kontak (email/telepon) TIDAK ditampilkan antar-anggota — hanya tersedia bagi pemilik profil dan Sekretariat. Catatan privasi tercetak di halaman.
+- `/app/anggota/direktori` — direktori anggota aktif (nama, No ID, desa, foto) yang menautkan ke halaman profil; tercantum sebagai tujuan portal anggota.
+- Kontrak: `scripts/verify-member-profile-visibility.mjs` (fallback penyimpanan, keterbacaan foto profil, tampilan baca-saja tanpa kontak).

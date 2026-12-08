@@ -31,7 +31,7 @@ const autoUrl = moduleUrl(stripServerOnly(read('src/lib/auto-membership.ts'))
 const cvUrl = moduleUrl(stripServerOnly(read('src/app/actions/profile-cv.ts'))
   .replace(quote('@/lib/db'), JSON.stringify(dbUrl))
   .replace(quote('@/lib/session'), JSON.stringify(sessionUrl))
-  .replace(quote('@/lib/cloudinary-files'), JSON.stringify(moduleUrl('export const MAX_FILE_BYTES=3*1024*1024;export function isAllowedFile(){return true;}export async function verifyFileSignature(f){return Buffer.from(await f.arrayBuffer());}export function sha256Hex(){return "x";}export async function uploadCloudinaryAsset(){return {asset_id:"a",public_id:"p",resource_type:"image",version:1,format:"png"};}'))));
+  .replace(quote('@/lib/cloudinary-files'), JSON.stringify(moduleUrl('export const MAX_FILE_BYTES=3*1024*1024;export function isAllowedFile(){return true;}export async function verifyFileSignature(f){return Buffer.from(await f.arrayBuffer());}export function sha256Hex(){return "x";}export async function uploadCloudinaryAsset(){return {asset_id:"a",public_id:"p",resource_type:"image",version:1,format:"png"};}export async function storeFileBlob(){}'))));
 
 const { issueAutoMembership, issueAutoMembershipByEmail } = await import(autoUrl);
 const { saveProfileCv } = await import(cvUrl);

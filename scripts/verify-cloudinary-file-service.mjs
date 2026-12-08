@@ -88,7 +88,9 @@ assert.match(secretariatActions, /resolveUploadedFileAsset/);
 assert.match(secretariatActions, /asset_id/);
 assert.match(secretariatActions, /file_data, asset_id/);
 assert.doesNotMatch(secretariatActions, /decode\(\$\{prepared/);
-assert.match(secretariatFile, /fetchCloudinaryAsset/);
+// Penyajian berkas memakai layanan penyimpanan bersama (fetchStoredAsset yang
+// mendelegasi ke fetchCloudinaryAsset untuk aset Cloudinary, atau blob basis data).
+assert.match(secretariatFile, /fetch(Stored|Cloudinary)Asset/);
 assert.match(secretariatFile, /asset_status !== "active"/);
 assert.match(secretariatFile, /file\.base64/);
 assert.match(secretariatPage, /FileUploadField/);

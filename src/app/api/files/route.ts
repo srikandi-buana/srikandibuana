@@ -4,7 +4,7 @@ import { getIdentity, can } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import {
   MAX_FILE_BYTES, getCloudinaryConfig, isAllowedFile, sanitizeStoredFileName, sha256Hex,
-  uploadCloudinaryAsset, verifyFileSignature,
+  storeFileBlob, uploadCloudinaryAsset, verifyFileSignature,
 } from "@/lib/cloudinary-files";
 
 export const runtime = "nodejs";
@@ -121,6 +121,11 @@ export async function POST(request: Request) {
     `;
     const row = rowsFromResult<{ id: string; file_name: string; mime_type: string; size_bytes: number }>(inserted)[0];
     if (!row) return fail("Berkas tersimpan di Cloudinary, tetapi pencatatan metadata gagal. Hubungi administrator.", 502);
+
+    // Penyimpanan basis data (fallback tanpa Cloudinary): isi berkas ke v9.file_blobs.
+    if (cloudinary.asset_id === null) {
+      await storeFileBlob(id, bytes);
+    }
 
     return NextResponse.json({ ...row, message: "Berkas berhasil diunggah." }, {
       status: 201,

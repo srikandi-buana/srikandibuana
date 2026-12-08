@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, getIdentity } from "@/lib/session";
 import {
-  attachmentDisposition, fetchCloudinaryAsset, type StoredFileAsset,
+  attachmentDisposition, fetchStoredAsset, type StoredAssetRow,
 } from "@/lib/cloudinary-files";
 
 interface DocumentRecord {
@@ -114,7 +114,7 @@ export async function GET(
     if (file.asset_id && file.asset_status !== "active") return missing();
     if (file.asset_id && file.cloudinary_asset_id && file.cloudinary_public_id && file.cloudinary_resource_type &&
         file.cloudinary_delivery_type && file.cloudinary_version) {
-      const upstream = await fetchCloudinaryAsset({
+      const upstream = await fetchStoredAsset({
         id: file.asset_id,
         organization_id: metadata.organization_id,
         uploaded_by: null,

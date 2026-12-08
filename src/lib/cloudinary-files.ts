@@ -2,6 +2,8 @@ import "server-only";
 
 import { createHash, randomBytes } from "node:crypto";
 
+import { getV9Sql, rowsFromResult } from "@/lib/db";
+
 export const MAX_FILE_BYTES = 3 * 1024 * 1024;
 
 export interface CloudinaryConfig {
@@ -17,6 +19,29 @@ export interface CloudinaryUploadResult {
   resource_type: "image" | "video" | "raw";
   format?: string;
   bytes: number;
+}
+
+/** Hasil unggahan ketika Cloudinary tidak dikonfigurasi — isi berkas tersimpan di v9.file_blobs. */
+export interface DatabaseUploadResult {
+  asset_id: null;
+  public_id: null;
+  version: null;
+  resource_type: null;
+  format: null;
+}
+
+export type StoredUploadResult = CloudinaryUploadResult | DatabaseUploadResult;
+
+/** Baris v9.file_assets — kolom Cloudinary dapat NULL untuk penyimpanan basis data. */
+export interface StoredAssetRow extends Omit<StoredFileAsset,
+  "cloudinary_asset_id" | "cloudinary_public_id" | "cloudinary_resource_type" |
+  "cloudinary_delivery_type" | "cloudinary_version"
+> {
+  cloudinary_asset_id: string | null;
+  cloudinary_public_id: string | null;
+  cloudinary_resource_type: "image" | "video" | "raw" | null;
+  cloudinary_delivery_type: "authenticated" | null;
+  cloudinary_version: number | null;
 }
 
 export interface StoredFileAsset {
@@ -50,6 +75,48 @@ export function getCloudinaryConfig(): CloudinaryConfig {
     throw new Error("Cloudinary environment is invalid.");
   }
   return { cloudName, apiKey, apiSecret };
+}
+
+/**
+ * True ketika kredensial CLOUDINARY_* tersedia. Tanpa kredensial, penyimpanan
+ * berkas otomatis memakai basis data (v9.file_blobs) agar unggahan — termasuk
+ * foto profil dan banner — tetap berfungsi.
+ */
+export function isCloudinaryConfigured(): boolean {
+  try {
+    getCloudinaryConfig();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Menyimpan isi berkas ke v9.file_blobs (fallback ketika Cloudinary tidak dikonfigurasi). */
+export async function storeFileBlob(assetId: string, bytes: Buffer): Promise<void> {
+  const sql = getV9Sql();
+  const hex = bytes.toString("hex");
+  await sql`
+    INSERT INTO v9.file_blobs (asset_id, content)
+    VALUES (${assetId}::uuid, decode(${hex}, 'hex'))
+    ON CONFLICT (asset_id) DO NOTHING
+  `;
+}
+
+/**
+ * Mengambil isi berkas dari v9.file_blobs dalam heksadesimal (driver-agnostik:
+ * bekerja sama untuk Neon HTTP, postgres.js, maupun PGlite).
+ */
+export async function readStoredFileBlob(assetId: string): Promise<Buffer | null> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{ content_hex: string }>(await sql`
+    SELECT encode(content, 'hex') AS content_hex
+    FROM v9.file_blobs
+    WHERE asset_id = ${assetId}::uuid
+    LIMIT 1
+  `);
+  const hex = rows[0]?.content_hex;
+  if (!hex) return null;
+  return Buffer.from(hex, "hex");
 }
 
 export function sanitizeStoredFileName(value: string): string {
@@ -101,7 +168,18 @@ export async function uploadCloudinaryAsset(input: {
   mimeType: string;
   organizationId: string;
   assetId: string;
-}): Promise<CloudinaryUploadResult> {
+}): Promise<StoredUploadResult> {
+  if (!isCloudinaryConfigured()) {
+    // Fallback basis data: env CLOUDINARY_* belum tersedia. Pemanggil wajib
+    // menyimpan isi berkas ke v9.file_blobs (storeFileBlob) saat hasil ini.
+    return {
+      asset_id: null,
+      public_id: null,
+      version: null,
+      resource_type: null,
+      format: null,
+    };
+  }
   const config = getCloudinaryConfig();
   const resourceType = resourceTypeForMime(input.mimeType);
   const form = new FormData();
@@ -178,6 +256,26 @@ export function getCloudinarySignedDeliveryUrl(asset: Pick<StoredFileAsset,
   const signingPayload = `${versionPath}${asset.cloudinary_public_id}${extension}`;
   const signature = cloudinaryUrlSignature(signingPayload, config.apiSecret);
   return `https://res.cloudinary.com/${config.cloudName}/${asset.cloudinary_resource_type}/authenticated/s--${signature}--/${versionPath}${publicId}${extension}`;
+}
+
+/**
+ * Mengambil isi berkas milik suatu aset: dari Cloudinary bila aset tersimpan di
+ * sana, atau dari v9.file_blobs untuk penyimpanan basis data.
+ */
+export async function fetchStoredAsset(asset: StoredAssetRow): Promise<Response> {
+  if (
+    asset.cloudinary_public_id &&
+    asset.cloudinary_resource_type &&
+    asset.cloudinary_version !== null &&
+    asset.cloudinary_delivery_type === "authenticated"
+  ) {
+    return fetchCloudinaryAsset(asset as unknown as StoredFileAsset);
+  }
+  const bytes = await readStoredFileBlob(asset.id);
+  if (!bytes) {
+    throw new Error("Stored file blob was not found.");
+  }
+  return new Response(new Uint8Array(bytes));
 }
 
 export async function fetchCloudinaryAsset(asset: StoredFileAsset): Promise<Response> {

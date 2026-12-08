@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getIdentity, can } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import {
-  attachmentDisposition, fetchCloudinaryAsset, type StoredFileAsset,
+  attachmentDisposition, fetchStoredAsset, type StoredAssetRow,
 } from "@/lib/cloudinary-files";
 
 function missing() {
@@ -12,8 +12,12 @@ function missing() {
   });
 }
 
-async function canReadAsset(asset: StoredFileAsset, identity: Awaited<ReturnType<typeof getIdentity>>) {
-  if (!identity || identity.organizationId !== asset.organization_id || !can(identity, "files:read")) return false;
+async function canReadAsset(asset: StoredAssetRow, identity: Awaited<ReturnType<typeof getIdentity>>) {
+  if (!identity || identity.organizationId !== asset.organization_id) return false;
+  // Foto profil & banner hero tampil pada halaman profil anggota yang dapat
+  // dilihat seluruh anggota, sehingga asetnya ikut dapat dibaca sesama anggota.
+  if (asset.category === "profile_photo" || asset.category === "profile_banner") return true;
+  if (!can(identity, "files:read")) return false;
   if (can(identity, "files:manage")) return true;
   if (asset.scope_kind === "self") return asset.uploaded_by === identity.userId;
   if (asset.scope_kind === "field") return !!identity.field && identity.field === asset.scope_ref;
@@ -32,7 +36,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       WHERE asset.id = ${id} AND asset.status = 'active'
       LIMIT 1
     `;
-    const asset = rowsFromResult<StoredFileAsset>(result)[0];
+    const asset = rowsFromResult<StoredAssetRow>(result)[0];
     if (!asset || !(await canReadAsset(asset, await getIdentity()))) return missing();
 
     const linkedDocument = await sql`
@@ -51,7 +55,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const inline = inlineRequested && (
       asset.mime_type === "application/pdf" || asset.mime_type.startsWith("image/")
     );
-    const upstream = await fetchCloudinaryAsset(asset);
+    const upstream = await fetchStoredAsset(asset);
     return new NextResponse(upstream.body, {
       status: 200,
       headers: {
