@@ -72,7 +72,7 @@ export default async function PrivasiPage() {
               Ringkasan
             </div>
             <ul className="mt-3 space-y-2 text-[11.5px] leading-relaxed text-muted">
-              <li>Pengajuan bukan keanggotaan resmi.</li>
+              <li>Pengajuan kemitraan/lembaga dicatat terpisah dari keanggotaan.</li>
               <li>Data kontak dipakai untuk verifikasi dan tindak lanjut.</li>
               <li>Persetujuan dan versinya dicatat bersama pengajuan.</li>
               <li>Data tidak ditampilkan pada halaman publik.</li>

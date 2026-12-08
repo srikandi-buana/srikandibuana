@@ -1,16 +1,19 @@
 "use server";
 
 import { createHash, randomBytes } from "node:crypto";
-import { getV9Sql } from "@/lib/db";
+import { getV9Sql, rowsFromResult } from "@/lib/db";
+import { requireIdentity } from "@/lib/session";
 import { sendCommunityRegistrationEmail, sendRegistrationDiagnosticEmail } from "@/lib/community-registration-email";
 
 /**
  * Pendaftaran berjenjang — langkah 1 (daftar komunitas + S&K + verifikasi email
- * otomatis) dan langkah lanjutan (mitra). Pemisahan jalur komunitas/keanggotaan/
- * mitra HANYA untuk sistem (pencatatan administrasi terpisah). Pendaftar mengalir:
- * daftar → verifikasi email → otomatis masuk komunitas → dapat memilih mengajukan
- * Keanggotaan Resmi (alur membership_interests, formal) atau mendaftar Mitra.
- * Pencatatan komunitas TIDAK menjadikan pendaftar anggota organisasi.
+ * otomatis) dan langkah lanjutan (mitra). Keputusan pengguna 2026-11-30:
+ * pendaftar yang email-nya terverifikasi LANGSUNG menjadi anggota dengan No ID
+ * (KWT-YYYY-NNNN) otomatis — individu tidak memerlukan pengajuan/pengesahan.
+ * Pengajuan hanya untuk institusi/mitra (NGO, pemerintah, yayasan, dsb.);
+ * peran pengurus teknis ditetapkan Admin Organisasi (Penugasan Peran).
+ * Pemisahan catatan komunitas/keanggotaan/mitra HANYA untuk sistem
+ * (administrasi terpisah).
  */
 
 export interface PathwayState {
@@ -137,7 +140,7 @@ export async function submitCommunityInterest(
         SELECT organization.id, NULL, 'community_interest.submitted', 'community_interest',
           'community-interest:' || submitted.id::text,
           jsonb_build_object('reference_no', submitted.reference_no, 'participation_area', ${minat}::text,
-            'note', 'jalur komunitas & partisipasi — bukan keanggotaan resmi')
+            'note', 'jalur komunitas & partisipasi — verifikasi email = keanggotaan otomatis dengan No ID')
         FROM submitted
         INNER JOIN organization ON true
         RETURNING 1
@@ -170,8 +173,8 @@ export async function submitCommunityInterest(
       ref: submission.reference_no,
       email,
       message: emailSent
-        ? `Pendaftaran Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — berlaku 48 jam, sekali pakai. Setelah diverifikasi, Anda otomatis tercatat sebagai Kontributor. Status Kontributor bukan keanggotaan resmi.`
-        : `Pendaftaran Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim saat ini. Tunggu beberapa saat lalu daftar kembali, atau hubungi Sekretariat untuk verifikasi manual. Status Kontributor bukan keanggotaan resmi.`,
+        ? `Pendaftaran Anda tersimpan (ref ${submission.reference_no}). Buka tautan verifikasi yang kami kirim ke ${email} — berlaku 48 jam, sekali pakai. Setelah diverifikasi, Anda menjadi anggota Srikandi Buana dengan No ID otomatis.`
+        : `Pendaftaran Anda tersimpan (ref ${submission.reference_no}), tetapi email verifikasi belum dapat dikirim saat ini. Tunggu beberapa saat lalu daftar kembali, atau hubungi Sekretariat untuk verifikasi manual. Setelah verifikasi, Anda menjadi anggota dengan No ID otomatis.`,
     };
   } catch (error) {
     console.error("[community-interest] Persistence failed:", error);
@@ -334,5 +337,77 @@ export async function submitStakeholderInterest(
   } catch (error) {
     console.error("[stakeholder-interest] Persistence failed:", error);
     return { ok: false, message: "Pendaftaran belum dapat disimpan saat ini. Silakan coba lagi; bila gangguan berlanjut, hubungi Sekretariat." };
+  }
+}
+
+/**
+ * Kirim ulang email verifikasi untuk pencatatan pendaftaran milik akun yang
+ * masuk (tautan 48 jam, sekali pakai). Bila tautan yang ada masih berlaku,
+ * tidak diterbitkan tautan ganda — pengguna diarahkan memakai yang sudah ada.
+ */
+export async function resendCommunityVerification(): Promise<{ ok: boolean; message: string }> {
+  let identity;
+  try {
+    identity = await requireIdentity("member:self");
+  } catch {
+    return { ok: false, message: "Sesi Anda sudah berakhir. Silakan masuk kembali." };
+  }
+
+  try {
+    const sql = getV9Sql();
+    const result = rowsFromResult<{
+      id: string;
+      email: string;
+      verified: boolean;
+      token_active: boolean;
+    }>(
+      await sql`
+        SELECT
+          ci.id::text AS id,
+          ci.email,
+          ci.email_verified_at IS NOT NULL AS verified,
+          COALESCE(ci.email_token_expires_at > now(), false) AS token_active
+        FROM v9.community_interests AS ci
+        WHERE lower(ci.email) = lower(
+          (SELECT account.email FROM v9.user_accounts AS account
+            WHERE account.id = ${identity.userId}::uuid)
+        )
+        ORDER BY ci.created_at DESC
+        LIMIT 1
+      `,
+    );
+    const record = result[0];
+    if (!record) {
+      return { ok: false, message: "Tidak ada pencatatan pendaftaran yang menunggu verifikasi pada akun ini." };
+    }
+    if (record.verified) {
+      return { ok: true, message: "Email Anda sudah terverifikasi — tidak perlu tindakan lanjutan." };
+    }
+    if (record.token_active) {
+      return { ok: true, message: "Tautan verifikasi masih berlaku (48 jam). Periksa kotak masuk atau folder spam email Anda." };
+    }
+
+    const verificationToken = randomBytes(32).toString("hex");
+    const verificationHash = createHash("sha256").update(verificationToken).digest("hex");
+    await sql`
+      UPDATE v9.community_interests
+      SET email_token_hash = ${verificationHash},
+          email_token_expires_at = now() + interval '48 hours',
+          updated_at = now()
+      WHERE id = ${record.id}::uuid
+        AND email_verified_at IS NULL
+    `;
+    let sent = false;
+    try {
+      sent = await sendCommunityRegistrationEmail(record.email, verificationToken);
+    } catch {
+      sent = false;
+    }
+    return sent
+      ? { ok: true, message: `Email verifikasi baru dikirim ke ${record.email}. Tautan berlaku 48 jam, sekali pakai.` }
+      : { ok: false, message: "Email verifikasi belum dapat dikirim saat ini. Coba beberapa saat lagi atau hubungi Sekretariat." };
+  } catch (error) {
+    console.warn("[community-interest] resend failed", error instanceof Error ? error.name : "UnknownError");
+    return { ok: false, message: "Permintaan belum dapat diproses. Coba kembali beberapa saat lagi." };
   }
 }

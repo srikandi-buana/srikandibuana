@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Save, Lock, ShieldCheck, Sparkles, UserRound } from "lucide-react";
+import { Save, Lock, ShieldCheck, Sparkles, UserRound, Camera, ImageIcon, MailCheck } from "lucide-react";
 import { MEMBER_INTEREST_OPTIONS } from "@/config/member-profile";
 import { Badge, Card, CardHeader, Avatar, Notice } from "@/components/ui";
 import { Btn, Field, TextInput } from "@/components/act";
 import { formatDateID } from "@/lib/format";
 import { updateMemberProfile } from "@/app/actions/member-profile";
+import { saveProfileMedia } from "@/app/actions/profile-cv";
+import { resendCommunityVerification } from "@/app/actions/registration-pathways";
+import { ProfileCvCard } from "@/components/profile-cv-card";
+import type { ProfileCvData } from "@/lib/self-profile";
 
 export interface MemberProfileData {
   personId: string;
@@ -50,11 +54,58 @@ function sameInterests(a: string[], b: string[]): boolean {
 export function ProfilClient({
   profile,
   loadError,
+  cv,
 }: {
   profile: MemberProfileData | null;
   loadError: boolean;
+  cv?: ProfileCvData;
 }) {
   const router = useRouter();
+  const cvData: ProfileCvData = cv ?? { summary: "", educations: [], experiences: [], skills: [], avatarAssetId: null, bannerAssetId: null };
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
+  const bannerInputRef = useRef<HTMLInputElement | null>(null);
+  const [mediaPending, setMediaPending] = useState<"avatar" | "banner" | null>(null);
+  const [mediaMessage, setMediaMessage] = useState<string | null>(null);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [resendPending, setResendPending] = useState(false);
+  const [resendMessage, setResendMessage] = useState<string | null>(null);
+
+  async function uploadMedia(kind: "avatar" | "banner", file: File | undefined) {
+    if (!file || mediaPending) return;
+    setMediaPending(kind);
+    setMediaError(null);
+    setMediaMessage(null);
+    try {
+      const formData = new FormData();
+      formData.set("kind", kind);
+      formData.set("file", file);
+      const result = await saveProfileMedia(formData);
+      if (!result.ok) {
+        setMediaError(result.message);
+        return;
+      }
+      setMediaMessage(result.message);
+      router.refresh();
+    } catch {
+      setMediaError("Unggahan belum berhasil. Periksa koneksi lalu coba kembali.");
+    } finally {
+      setMediaPending(null);
+    }
+  }
+
+  async function resendVerification() {
+    if (resendPending) return;
+    setResendPending(true);
+    setResendMessage(null);
+    try {
+      const result = await resendCommunityVerification();
+      setResendMessage(result.message);
+    } catch {
+      setResendMessage("Permintaan belum dapat diproses. Coba kembali beberapa saat lagi.");
+    } finally {
+      setResendPending(false);
+    }
+  }
   const initial: EditableProfile = {
     preferredName: profile?.preferredName || profile?.legalName || "",
     phone: profile?.phone ?? "",
@@ -161,17 +212,75 @@ export function ProfilClient({
     : "Belum tercatat";
   return (
     <div className="pb-10">
-      <section className="relative mb-6 overflow-hidden rounded-3xl bg-[var(--sb-primary-900)] p-5 text-white sm:p-8">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full border-[32px] border-white/5" />
-        <div className="relative flex flex-wrap items-center gap-4">
-          <div className="grid h-20 w-20 shrink-0 place-items-center rounded-2xl bg-[var(--sb-accent-300)] font-display text-3xl font-semibold text-[var(--sb-primary-900)]">{(profile.preferredName || profile.legalName).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</div>
-          <div className="min-w-0 flex-1 break-words"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--sb-accent-300)]">Ruang pribadi anggota</p><h1 className="mt-2 font-display text-3xl font-semibold">{profile.preferredName || profile.legalName}</h1><p className="mt-1 text-sm text-white/75">{profile.role} · {profile.scope}</p></div>
-          <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs">{membershipStatus}</span>
+      <section className="relative mb-6 overflow-hidden rounded-3xl bg-[var(--sb-primary-900)] text-white">
+        {cvData.bannerAssetId ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={`/api/files/${cvData.bannerAssetId}?disposition=inline`}
+            alt="Banner hero profil"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+        ) : (
+          <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full border-[32px] border-white/5" />
+        )}
+        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/35 to-black/15" />
+        <div className="relative p-5 sm:p-8">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="relative shrink-0">
+              {cvData.avatarAssetId ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={`/api/files/${cvData.avatarAssetId}?disposition=inline`}
+                  alt="Foto profil"
+                  width={900}
+                  height={900}
+                  className="h-20 w-20 rounded-2xl border-2 border-white/70 object-cover"
+                />
+              ) : (
+                <div className="grid h-20 w-20 place-items-center rounded-2xl border-2 border-white/70 bg-[var(--sb-accent-300)] font-display text-3xl font-semibold text-[var(--sb-primary-900)]">{(profile.preferredName || profile.legalName).trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('')}</div>
+              )}
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="absolute -bottom-1.5 -right-1.5 grid h-7 w-7 place-items-center rounded-full border border-white/60 bg-black/55 text-white"
+                aria-label="Ubah foto profil"
+              >
+                <Camera size={13} />
+              </button>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => { void uploadMedia("avatar", e.target.files?.[0]); e.target.value = ""; }}
+              />
+            </div>
+            <div className="min-w-0 flex-1 break-words"><p className="text-xs font-semibold uppercase tracking-[.18em] text-[var(--sb-accent-300)]">Ruang pribadi anggota</p><h1 className="mt-2 font-display text-3xl font-semibold">{profile.preferredName || profile.legalName}</h1><p className="mt-1 text-sm text-white/75">{profile.role} · {profile.scope}</p></div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs">{membershipStatus}</span>
+              <button
+                type="button"
+                onClick={() => bannerInputRef.current?.click()}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/30 px-3 text-xs"
+              >
+                <ImageIcon size={13} /> Ubah banner
+              </button>
+              <input
+                ref={bannerInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => { void uploadMedia("banner", e.target.files?.[0]); e.target.value = ""; }}
+              />
+            </div>
+          </div>
+          {mediaError ? <p className="relative mt-3 rounded-sb-sm border border-white/30 bg-black/40 px-3 py-2 text-[12px]" role="alert">{mediaError}</p> : null}
+          {mediaMessage ? <p className="relative mt-3 rounded-sb-sm border border-white/30 bg-black/40 px-3 py-2 text-[12px]" role="status">{mediaMessage}{mediaPending ? "…" : ""}</p> : null}
+          <div className="relative mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
+            {[["No ID anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", saved.village || "Lengkapi desa Anda"]].map(([label,value])=><div key={label} className="min-w-0 break-words"><p className="text-xs text-white/60">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}
+          </div>
+          <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[var(--sb-primary-900)]">Perbarui profil</a><a href="#cv" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Lengkapi CV</a><Link href="/app/pengaturan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Pengaturan akun</Link><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
         </div>
-        <div className="relative mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
-          {[["Nomor anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", saved.village || "Lengkapi desa Anda"]].map(([label,value])=><div key={label} className="min-w-0 break-words"><p className="text-xs text-white/60">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}
-        </div>
-        <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[var(--sb-primary-900)]">Perbarui profil</a><Link href="/app/pengaturan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Pengaturan akun</Link><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
       </section>
       <section className="mb-5 grid gap-3 sm:grid-cols-3" aria-label="Panduan profil">
         {[["Kontak Anda", saved.phone ? "Nomor kontak tersimpan" : "Lengkapi kontak agar petugas dapat menghubungi"], ["Minat & keterampilan", saved.interests.length ? `${saved.interests.length} pilihan tersimpan` : "Pilih sesuai kegiatan yang Anda minati"], ["Data tetap pribadi", "Kontak dan data akun tidak ditampilkan pada profil organisasi publik"]].map(([title,text])=><div key={title} className="rounded-2xl border border-line bg-white p-4"><h2 className="text-sm font-semibold">{title}</h2><p className="mt-1 text-xs leading-relaxed text-muted">{text}</p></div>)}
@@ -274,58 +383,64 @@ export function ProfilClient({
             </div>
           </Card>
 
-          {!profile.membershipStatus ? (
-            <div id="langkah-lanjutan" className="scroll-mt-24">
-              <Card>
-                <CardHeader
-                  title="Langkah lanjutan"
-                  subtitle="Opsional — tidak wajib, dapat diajukan kapan saja"
-                  action={<Sparkles size={14} className="text-muted2" />}
-                />
-                <div className="space-y-3 p-4">
-                  <p className="text-[12px] leading-relaxed text-muted">
-                    Sebagai Kontributor, Anda dapat mengajukan salah satu langkah berikut kapan
-                    saja. Pengajuan bersifat opsional dan tidak memengaruhi status Anda saat ini.
-                  </p>
-                  <div className="rounded-sb-sm border border-line bg-paper p-3.5">
-                    <p className="text-[13px] font-semibold text-ink">Ajukan Keanggotaan Resmi</p>
-                    <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                      Proses resmi organisasi: verifikasi, persetujuan, dan pengesahan.
-                    </p>
-                    <Link
-                      href="/pendaftaran?langkah=keanggotaan"
-                      className="sb-btn sb-btn-outline mt-2.5 min-h-9 text-[12px]"
-                    >
-                      Ajukan
-                    </Link>
-                  </div>
-                  <div className="rounded-sb-sm border border-line bg-paper p-3.5">
-                    <p className="text-[13px] font-semibold text-ink">
-                      Daftar Mitra &amp; Pemangku Kepentingan
+          <div id="langkah-lanjutan" className="scroll-mt-24">
+            <Card>
+              <CardHeader
+                title="Langkah lanjutan"
+                subtitle="Mitra & pemangku kepentingan — tidak wajib, dapat diajukan kapan saja"
+                action={<Sparkles size={14} className="text-muted2" />}
+              />
+              <div className="space-y-3 p-4">
+                {!profile.membershipStatus ? (
+                  <div className="rounded-sb-sm border border-[var(--sb-warning,#c98a1b)]/35 bg-[var(--sb-warning-bg,#fdf3e0)] p-3.5">
+                    <p className="flex items-center gap-1.5 text-[13px] font-semibold text-ink">
+                      <MailCheck size={15} /> Verifikasi email Anda untuk menjadi anggota
                     </p>
                     <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                      Keterlibatan kelembagaan — bentuk keterlibatan, wilayah kerja, kewenangan,
-                      dan komitmen dicatat terpisah.
+                      Setelah email diverifikasi, Anda <strong>menjadi anggota</strong> dan
+                      memperoleh <strong>No ID otomatis</strong> — akses dasbor, komunitas, dan
+                      forum langsung terbuka. Belum menerima emailnya?
                     </p>
-                    <Link
-                      href="/pendaftaran?langkah=mitra"
-                      className="sb-btn sb-btn-outline mt-2.5 min-h-9 text-[12px]"
+                    <Btn
+                      variant="outline"
+                      size="sm"
+                      className="mt-2.5"
+                      onClick={() => void resendVerification()}
+                      loading={resendPending}
+                      disabled={resendPending}
                     >
-                      Daftar
-                    </Link>
+                      Kirim ulang email verifikasi
+                    </Btn>
+                    {resendMessage ? <p className="mt-2 text-[11px] text-muted" role="status">{resendMessage}</p> : null}
                   </div>
-                  <p className="text-[10.5px] leading-relaxed text-muted2">
-                    Status Kontributor bukan keanggotaan resmi. Keanggotaan resmi dikelola dan
-                    diputuskan oleh organisasi melalui Sekretariat.
+                ) : null}
+                <div className="rounded-sb-sm border border-line bg-paper p-3.5">
+                  <p className="text-[13px] font-semibold text-ink">
+                    Daftar Mitra &amp; Pemangku Kepentingan
                   </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                    Untuk NGO, pemerintah, yayasan, lembaga, dan mitra baru — pengajuan
+                    kelembagaan dengan bentuk keterlibatan, wilayah kerja, kewenangan, dan
+                    komitmen yang dicatat terpisah.
+                  </p>
+                  <Link
+                    href="/pendaftaran?langkah=mitra"
+                    className="sb-btn sb-btn-outline mt-2.5 min-h-9 text-[12px]"
+                  >
+                    Daftar
+                  </Link>
                 </div>
-              </Card>
-            </div>
-          ) : null}
+                <p className="text-[10.5px] leading-relaxed text-muted2">
+                  Peran pengurus teknis ditetapkan oleh Admin Organisasi melalui Penugasan
+                  Peran — bukan melalui pengajuan.
+                </p>
+              </div>
+            </Card>
+          </div>
 
           <div className="rounded-sb-sm border border-[var(--sb-info)]/25 bg-[var(--sb-info-bg)] px-3.5 py-3 text-[12px] text-[var(--sb-info)]">
             <div className="mb-0.5 flex items-center gap-1.5 font-semibold"><ShieldCheck size={14} /> Pemisahan data</div>
-            Anda dapat mengubah nama tampilan, kontak, desa, dan minat kegiatan. Data resmi dan keputusan keanggotaan hanya berubah melalui peran yang berwenang.
+            Anda dapat mengubah nama tampilan, kontak, desa, minat kegiatan, data diri (CV), foto profil, dan banner. Data resmi dan keputusan keanggotaan hanya berubah melalui peran yang berwenang.
           </div>
 
           <div id="keamanan" className="scroll-mt-24">
@@ -341,6 +456,10 @@ export function ProfilClient({
             <UserRound size={14} /> Masuk sebagai {profile.role} · {profile.scope}
           </div>
         </div>
+      </div>
+
+      <div id="cv" className="mt-4 scroll-mt-24">
+        <ProfileCvCard cv={cvData} />
       </div>
     </div>
   );

@@ -258,7 +258,7 @@ export default async function ProfilPage() {
             <Card>
               <CardHeader title="Keanggotaan organisasi" subtitle="Bagaimana kami mencatat dan menjaga keanggotaan." />
               <div className="space-y-3 px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
-                <p>Keanggotaan resmi dicatat oleh pengurus organisasi dan ditetapkan setelah melalui verifikasi. Membuat akun di situs ini adalah langkah untuk berdiskusi, mengikuti kabar, dan memesan produk — bukan keanggotaan organisasi.</p>
+                <p>Keanggotaan dicatat setelah verifikasi email pendaftaran, dengan No ID anggota otomatis. Anggota memperoleh akses dasbor, komunitas, dan forum organisasi.</p>
                 <p>Besaran dan ketentuan iuran belum ditetapkan dalam kebijakan organisasi. Proses dan persyaratan keanggotaan dapat Anda tanyakan langsung kepada Sekretariat.</p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Link href="/kontak?tujuan=informasi" className="sb-btn sb-btn-outline min-h-11">Tanyakan proses keanggotaan</Link>

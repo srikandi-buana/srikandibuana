@@ -111,7 +111,7 @@ export default async function KontakPage({
               </div>
               <div className="border-t border-line pt-3">
                 <div className="font-semibold text-ink">Minat bergabung</div>
-                <p className="mt-1 text-muted">Gunakan formulir minat bergabung. Pengajuan bukan keanggotaan resmi sampai diverifikasi pengurus.</p>
+                <p className="mt-1 text-muted">Gunakan formulir pendaftaran. Setelah verifikasi email, Anda menjadi anggota dengan No ID otomatis.</p>
                 {siteSettings.features.membershipInterest ? <Link href="/gabung" className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700">Formulir minat <UserPlus size={12} /></Link> : null}
               </div>
               <div className="border-t border-line pt-3">

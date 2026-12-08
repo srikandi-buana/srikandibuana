@@ -14,8 +14,8 @@ export interface RegisterState {
 /**
  * Pendaftaran akun publik ("Daftar"): membuat orang + akun terdaftar yang
  * langsung aktif, lalu memasukkan pengguna ke sesi yang sama seperti halaman
- * masuk. Membuat akun BELUM menjadikan pendaftar anggota organisasi —
- * keanggotaan diurus lewat alur persetujuan tersendiri.
+ * masuk. Keanggotaan (dengan No ID otomatis) terbit saat tautan verifikasi email
+ * dikonsumsi (keputusan pengguna 2026-11-30).
  */
 export async function submitRegistration(
   _prev: RegisterState,

@@ -64,7 +64,7 @@ export default async function PendaftaranSekretariatPage() {
     {
       key: "komunitas",
       title: "Kontributor & Partisipasi",
-      subtitle: "Formulir berjenjang langkah 1 — otomatis tercatat setelah verifikasi email; bukan keanggotaan resmi.",
+      subtitle: "Formulir berjenjang langkah 1 — setelah verifikasi email menjadi anggota dengan No ID otomatis.",
       rows: rowsFromResult<Row>(communityRows),
       empty: "Belum ada minat partisipasi",
       emptyBody: "Minat partisipasi Kontributor akan tercatat di sini untuk diundang ke kegiatan.",

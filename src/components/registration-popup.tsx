@@ -4,31 +4,31 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, GraduationCap, Handshake, MailCheck, UserPlus } from "lucide-react";
 import { Modal } from "@/components/act";
-import { JoinForm } from "@/components/join-form";
 import { StakeholderInterestForm } from "@/components/registration-pathway-forms";
 
 export type RegistrationStep = "daftar" | "keanggotaan" | "mitra";
 
 const STEP_TITLES: Record<RegistrationStep, string> = {
-  daftar: "Daftar Kontributor",
-  keanggotaan: "Ajukan Keanggotaan Resmi",
+  daftar: "Daftar — akun & anggota",
+  keanggotaan: "Keanggotaan otomatis",
   mitra: "Mitra & Pemangku Kepentingan",
 };
 
 const STEP_DESCRIPTIONS: Record<RegistrationStep, string> = {
   daftar:
-    "Langkah 1 — pendaftaran akun + Kontributor (dengan persetujuan S&K) ada di halaman Daftar. Setelah verifikasi email Anda tercatat sebagai Kontributor.",
+    "Langkah 1 — pendaftaran akun (dengan persetujuan S&K) ada di halaman Daftar. Setelah verifikasi email, Anda menjadi anggota dengan No ID otomatis.",
   keanggotaan:
-    "Langkah lanjutan — pengajuan formal keanggotaan resmi. Verifikasi identitas, persetujuan, dan status keanggotaan mengikuti proses pengesahan yang berlaku.",
+    "Keanggotaan individu kini otomatis — terbit setelah verifikasi email, tanpa pengajuan/pengesahan. Pengajuan hanya untuk institusi/mitra.",
   mitra:
-    "Langkah lanjutan — keterlibatan kelembagaan. Bentuk keterlibatan, wilayah kerja, kewenangan, dan komitmen dicatat terpisah untuk setiap mitra.",
+    "Keterlibatan kelembagaan (NGO, pemerintah, yayasan, lembaga, mitra baru). Bentuk keterlibatan, wilayah kerja, kewenangan, dan komitmen dicatat terpisah untuk setiap mitra.",
 };
 
 /**
- * PendaftaranPanel — formulir berjenjang dalam SATU popup: daftar komunitas
- * (+ S&K, verifikasi email otomatis) → setelah terdaftar sebagai Kontributor memilih
- * Keanggotaan Resmi atau Mitra & Pemangku Kepentingan. Pemisahan jalur di
- * sistem hanya untuk keperluan administrasi.
+ * PendaftaranPanel — formulir berjenjang dalam SATU popup: daftar akun
+ * (+ S&K, verifikasi email otomatis) → setelah email terverifikasi pendaftar
+ * menjadi anggota dengan No ID otomatis (keputusan pengguna 2026-11-30).
+ * Pengajuan hanya untuk institusi/mitra; peran pengurus teknis ditetapkan
+ * Admin Organisasi melalui Penugasan Peran.
  */
 export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: RegistrationStep }) {
   const [open, setOpen] = useState(false);
@@ -46,14 +46,14 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
           <UserPlus size={16} /> Daftar sekarang
         </Link>
         <p className="mt-3 text-[11.5px] leading-relaxed text-muted">
-          Satu formulir di halaman Daftar: akun + setujui S&amp;K → verifikasi email → tercatat
-          sebagai Kontributor → pilih langkah lanjutan bila diperlukan.
+          Satu formulir di halaman Daftar: akun + setujui S&amp;K → verifikasi email →
+          menjadi anggota dengan No ID otomatis.
         </p>
         <div className="mt-4 border-t border-line pt-4">
-          <p className="text-[11px] font-semibold text-ink2">Sudah terdaftar sebagai Kontributor?</p>
+          <p className="text-[11px] font-semibold text-ink2">Informasi lanjutan</p>
           <div className="mt-2 flex flex-wrap gap-2">
             <button type="button" onClick={() => openAt("keanggotaan")} className="sb-btn sb-btn-outline min-h-10 text-[12px]">
-              <GraduationCap size={15} /> Ajukan Keanggotaan Resmi
+              <GraduationCap size={15} /> Tentang Keanggotaan
             </button>
             <button type="button" onClick={() => openAt("mitra")} className="sb-btn sb-btn-outline min-h-10 text-[12px]">
               <Handshake size={15} /> Daftar Mitra &amp; Pemangku Kepentingan
@@ -72,12 +72,37 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
         {step === "daftar" ? (
           <div>
             <p className="text-[13px] leading-relaxed text-ink2">
-              Pendaftaran (akun + Kontributor, dengan persetujuan S&amp;K) berada di halaman
+              Pendaftaran akun (dengan persetujuan S&amp;K) berada di halaman
               Daftar — satu formulir, satu alur.
             </p>
             <Link href="/gabung" className="sb-btn sb-btn-primary mt-3 min-h-11">
               <UserPlus size={16} /> Buka halaman Daftar
             </Link>
+          </div>
+        ) : step === "keanggotaan" ? (
+          <div>
+            <button
+              type="button"
+              onClick={() => setStep("daftar")}
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary-700 hover:underline"
+            >
+              <ChevronLeft size={13} /> Informasi pendaftaran
+            </button>
+            <div className="mt-3 space-y-3 text-[13px] leading-relaxed text-ink2">
+              <p>
+                Keanggotaan individu <strong>otomatis</strong>: setelah email diverifikasi,
+                Anda langsung menjadi anggota dan memperoleh <strong>No ID (KWT-…)</strong> —
+                tanpa pengajuan atau pengesahan.
+              </p>
+              <p>
+                Yang tetap melalui <strong>pengajuan</strong> hanya keterlibatan kelembagaan:
+                NGO, pemerintah, yayasan, lembaga, dan mitra baru (langkah Mitra).
+                Peran pengurus teknis ditetapkan oleh Admin Organisasi melalui Penugasan Peran.
+              </p>
+              <Link href="/masuk?mode=daftar" className="sb-btn sb-btn-primary inline-flex min-h-11">
+                <UserPlus size={16} /> Daftar sekarang
+              </Link>
+            </div>
           </div>
         ) : (
           <div>
@@ -89,8 +114,7 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
               <ChevronLeft size={13} /> Informasi pendaftaran
             </button>
             <div className="mt-3">
-              {step === "keanggotaan" ? <JoinForm /> : null}
-              {step === "mitra" ? <StakeholderInterestForm /> : null}
+              <StakeholderInterestForm />
             </div>
           </div>
         )}
@@ -99,7 +123,7 @@ export function PendaftaranPanel({ initialStep = "daftar" }: { initialStep?: Reg
   );
 }
 
-/** Peta langkah berjenjang untuk halaman (dibaca server): daftar → verifikasi → lanjutan. */
+/** Peta langkah berjenjang untuk halaman (dibaca server): daftar → verifikasi → anggota. */
 export function StagedFlowSteps() {
   return (
     <ol className="mt-6 space-y-3">
@@ -111,13 +135,13 @@ export function StagedFlowSteps() {
         },
         {
           icon: MailCheck,
-          title: "2. Verifikasi email — otomatis tercatat sebagai Kontributor",
-          body: "Tautan verifikasi dikirim otomatis (berlaku 48 jam, sekali pakai). Setelah diverifikasi, Anda tercatat sebagai Kontributor Srikandi Buana.",
+          title: "2. Verifikasi email — menjadi anggota dengan No ID otomatis",
+          body: "Tautan verifikasi dikirim otomatis (berlaku 48 jam, sekali pakai). Setelah diverifikasi, Anda menjadi anggota Srikandi Buana dan memperoleh No ID otomatis — akses dasbor, komunitas, dan forum langsung terbuka.",
         },
         {
           icon: Handshake,
-          title: "3. Pilih langkah lanjutan (opsional)",
-          body: "Setelah terdaftar, Anda dapat mengajukan Keanggotaan Resmi (proses formal) atau mendaftar sebagai Mitra & Pemangku Kepentingan — kapan saja, tidak harus sekarang.",
+          title: "3. Lengkapi profil & langkah lanjutan",
+          body: "Lengkapi data diri Anda (CV, foto profil, banner). Bila mewakili lembaga, NGO, pemerintah, yayasan, atau mitra baru, keterlibatannya diajukan lewat jalur Mitra — tidak wajib, kapan saja.",
         },
       ].map((item) => {
         const Icon = item.icon;

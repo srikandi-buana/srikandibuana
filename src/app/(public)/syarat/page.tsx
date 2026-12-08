@@ -9,24 +9,24 @@ export const metadata: Metadata = {
 
 const SECTIONS: Array<{ title: string; body: string[] }> = [
   {
-    title: "1. Pendaftaran Kontributor",
+    title: "1. Pendaftaran & keanggotaan",
     body: [
       "Pendaftaran dilakukan melalui satu formulir di halaman Daftar: Anda membuat akun, mengisi data diri, dan menyetujui Syarat & Ketentuan ini, lalu memverifikasi alamat email melalui tautan yang kami kirim (berlaku 48 jam, sekali pakai).",
-      "Setelah email terverifikasi, Anda otomatis tercatat sebagai Kontributor Srikandi Buana dan dapat mengikuti kegiatan, belajar, berkontribusi, atau terlibat dalam kegiatan organisasi.",
-      "Status Kontributor bukan keanggotaan resmi organisasi dan tidak melalui proses pengesahan.",
+      "Setelah email terverifikasi, Anda menjadi anggota Srikandi Buana dan memperoleh No ID anggota secara otomatis — lengkap dengan akses dasbor, komunitas, dan forum organisasi.",
+      "Keanggotaan individu tidak memerlukan pengajuan atau proses pengesahan tersendiri.",
     ],
   },
   {
-    title: "2. Keanggotaan resmi",
+    title: "2. Peran & keanggotaan kelembagaan",
     body: [
-      "Setelah terdaftar sebagai Kontributor, Anda dapat mengajukan Keanggotaan Resmi kapan saja. Pengajuan keanggotaan resmi mengikuti persyaratan organisasi dan proses pengesahan sesuai kewenangan yang berlaku, termasuk verifikasi identitas dan persetujuan yang diperlukan.",
-      "Status keanggotaan hanya berlaku setelah melalui proses verifikasi dan pengesahan tersebut; pendaftaran, verifikasi email, maupun status Kontributor tidak menjadikan seseorang anggota aktif.",
+      "Peran pengurus teknis (mis. sekretaris, bendahara, koordinator bidang) ditetapkan oleh Admin Organisasi melalui Penugasan Peran — bukan melalui pengajuan perorangan.",
+      "Keterlibatan kelembagaan diajukan lewat jalur Mitra & Pemangku Kepentingan (butir 3) dan mengikuti peninjauan sesuai kewenangan yang berlaku.",
     ],
   },
   {
     title: "3. Mitra & pemangku kepentingan",
     body: [
-      "Setelah terdaftar sebagai Kontributor, Anda (perorangan maupun mewakili lembaga) dapat mendaftar sebagai Mitra & Pemangku Kepentingan — NGO, yayasan internasional, perusahaan, kementerian, pemerintah daerah, lembaga, maupun pihak pendukung.",
+      "Anda (perorangan maupun mewakili lembaga) dapat mengajukan diri sebagai Mitra & Pemangku Kepentingan — NGO, yayasan internasional, perusahaan, kementerian, pemerintah daerah, lembaga, maupun pihak pendukung.",
       "Bentuk keterlibatan, wilayah kerja, kewenangan, dan komitmen setiap mitra dicatat secara terpisah untuk keperluan penjajakan dan dokumentasi kerja sama.",
     ],
   },
@@ -53,8 +53,8 @@ export default function SyaratKetentuanPage() {
         <h1 className="mt-2 font-display text-[30px] font-semibold leading-tight text-ink">Syarat &amp; Ketentuan</h1>
         <p className="mt-2 text-[12px] text-muted">Berlaku sejak 6 Desember 2026 · Srikandi Buana</p>
         <p className="mt-4 text-[13px] leading-relaxed text-ink2">
-          Dokumen ini mengatur ketentuan pendaftaran Kontributor, pengajuan keanggotaan resmi, dan
-          pendaftaran Mitra &amp; Pemangku Kepentingan di Srikandi Buana. Dengan mencentang
+          Dokumen ini mengatur ketentuan pendaftaran dan keanggotaan Srikandi Buana,
+          Penugasan Peran pengurus, serta pengajuan Mitra &amp; Pemangku Kepentingan. Dengan mencentang
           persetujuan pada formulir pendaftaran, Anda menyatakan telah membaca dan menyetujui
           ketentuan berikut.
         </p>

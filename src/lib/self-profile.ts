@@ -19,6 +19,134 @@ export interface SelfProfileRecord {
   interests: string[];
 }
 
+export interface ProfileCvData {
+  summary: string;
+  educations: Array<{
+    id: string;
+    institution: string;
+    level: string;
+    fieldOfStudy: string;
+    startYear: number | null;
+    endYear: number | null;
+    notes: string;
+  }>;
+  experiences: Array<{
+    id: string;
+    organizationName: string;
+    roleTitle: string;
+    kind: string;
+    description: string;
+    startYear: number | null;
+    endYear: number | null;
+  }>;
+  skills: string[];
+  avatarAssetId: string | null;
+  bannerAssetId: string | null;
+}
+
+const EMPTY_CV: ProfileCvData = {
+  summary: "",
+  educations: [],
+  experiences: [],
+  skills: [],
+  avatarAssetId: null,
+  bannerAssetId: null,
+};
+
+/**
+ * Memuat CV terstruktur milik akun yang masuk: ringkasan diri, pendidikan,
+ * pengalaman, keterampilan, serta referensi foto profil & banner hero.
+ */
+export async function loadSelfProfileCv(identity: AppIdentity): Promise<ProfileCvData> {
+  const sql = getV9Sql();
+  const personRows = rowsFromResult<{ person_id: string }>(await sql`
+    SELECT account.person_id
+    FROM v9.user_accounts AS account
+    WHERE account.id = ${identity.userId}
+    LIMIT 1
+  `);
+  const personId = personRows[0]?.person_id;
+  if (!personId) return EMPTY_CV;
+
+  const profileRows = rowsFromResult<{
+    summary: string;
+    avatar_asset_id: string | null;
+    banner_asset_id: string | null;
+  }>(await sql`
+    SELECT summary, avatar_asset_id::text, banner_asset_id::text
+    FROM v9.person_profiles
+    WHERE person_id = ${personId}
+      AND organization_id = ${identity.organizationId}
+    LIMIT 1
+  `);
+
+  const educationRows = rowsFromResult<{
+    id: string;
+    institution: string;
+    level: string;
+    field_of_study: string;
+    start_year: number | null;
+    end_year: number | null;
+    notes: string;
+  }>(await sql`
+    SELECT id::text, institution, level, field_of_study, start_year, end_year, notes
+    FROM v9.person_educations
+    WHERE person_id = ${personId}
+      AND organization_id = ${identity.organizationId}
+    ORDER BY sort_order ASC, created_at ASC
+  `);
+
+  const experienceRows = rowsFromResult<{
+    id: string;
+    organization_name: string;
+    role_title: string;
+    kind: string;
+    description: string;
+    start_year: number | null;
+    end_year: number | null;
+  }>(await sql`
+    SELECT id::text, organization_name, role_title, kind, description, start_year, end_year
+    FROM v9.person_experiences
+    WHERE person_id = ${personId}
+      AND organization_id = ${identity.organizationId}
+    ORDER BY sort_order ASC, created_at ASC
+  `);
+
+  const skillRows = rowsFromResult<{ skill_label: string }>(await sql`
+    SELECT skill_label
+    FROM v9.person_skills
+    WHERE person_id = ${personId}
+      AND organization_id = ${identity.organizationId}
+    ORDER BY sort_order ASC, created_at ASC
+  `);
+
+  return {
+    summary: profileRows[0]?.summary ?? "",
+    avatarAssetId: profileRows[0]?.avatar_asset_id ?? null,
+    bannerAssetId: profileRows[0]?.banner_asset_id ?? null,
+    educations: educationRows.map((row) => ({
+      id: row.id,
+      institution: row.institution,
+      level: row.level,
+      fieldOfStudy: row.field_of_study,
+      startYear: row.start_year,
+      endYear: row.end_year,
+      notes: row.notes,
+    })),
+    experiences: experienceRows.map((row) => ({
+      id: row.id,
+      organizationName: row.organization_name,
+      roleTitle: row.role_title,
+      kind: row.kind,
+      description: row.description,
+      startYear: row.start_year,
+      endYear: row.end_year,
+    })),
+    skills: skillRows.map((row) => row.skill_label),
+    // asset id dilaporkan sebagai teks; penyajian lewat /api/files/[id]?disposition=inline
+  };
+}
+
 /**
  * Loads only the authenticated user's own person record, scoped to the
  * organization selected by the server-resolved identity.

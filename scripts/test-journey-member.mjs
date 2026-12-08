@@ -53,7 +53,7 @@ const navUrl = moduleUrl(`export function redirect(path){const e=new Error("NEXT
 const forumUrl = moduleUrl('export async function ensureAnggotaKomunitas(){}');
 
 const pathwaysUrl = moduleUrl(read('../src/app/actions/registration-pathways.ts')
-  .replace(quote('@/lib/db'), JSON.stringify(dbUrl)).replace(quote('@/lib/community-registration-email'), JSON.stringify(communityMailUrl)));
+  .replace(quote('@/lib/db'), JSON.stringify(dbUrl)).replace(quote('@/lib/community-registration-email'), JSON.stringify(communityMailUrl)).replace(quote('@/lib/session'), JSON.stringify(sessionUrl)));
 const registerUrl = moduleUrl(read('../src/app/actions/register-account.ts')
   .replace(quote('@/lib/db'), JSON.stringify(dbUrl)).replace(quote('@/lib/password'), JSON.stringify(passwordUrl)).replace(quote('@/app/actions/auth'), JSON.stringify(authUrl)));
 const formsUrl = moduleUrl(read('../src/app/actions/forms.ts')
