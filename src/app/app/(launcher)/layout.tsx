@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { getIdentity } from "@/lib/session";
+import { getIdentity, can } from "@/lib/session";
 import { CoreShell } from "@/components/core-shell";
-import { LAUNCHER_NAV } from "@/config/launcher-nav";
+import { LAUNCHER_NAV, filterLauncherNav } from "@/config/launcher-nav";
 
 /**
  * Launcher shell for the shared /app pages (beranda, peta bidang, notifikasi,
@@ -15,7 +15,7 @@ export default async function LauncherLayout({ children }: { children: React.Rea
     <CoreShell
       identity={identity}
       activeApp="launcher"
-      nav={LAUNCHER_NAV}
+      nav={filterLauncherNav(LAUNCHER_NAV, (permission) => can(identity, permission))}
     >
       {children}
     </CoreShell>

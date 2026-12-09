@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Sparkles, MailCheck, Lock, ImageIcon, Camera, PencilLine, ArrowRight } from "lucide-react";
+import { Sparkles, MailCheck, Lock, ImageIcon, Camera, PencilLine, ArrowRight, Share2 } from "lucide-react";
 import { Badge, Card, CardHeader, Notice } from "@/components/ui";
 import { Btn } from "@/components/act";
 import { formatDateID } from "@/lib/format";
@@ -21,6 +21,12 @@ export type ProfilPostingan = FeedItem;
 export interface ProfilKomunitas {
   peran: string;
   status: string;
+}
+
+/** Statistik sosial nyata (komunitas.ikuti_pengguna) — terpisah dari keanggotaan. */
+export interface ProfilSosial {
+  jumlahPengikut: number;
+  jumlahMengikuti: number;
 }
 
 const MEMBERSHIP_STATUS: Record<string, string> = {
@@ -50,13 +56,16 @@ export function ProfilClient({
   cv,
   posts = [],
   komunitas = null,
+  social = null,
 }: {
   profile: MemberProfileData | null;
   loadError: boolean;
   cv?: ProfileCvData;
   posts?: ProfilPostingan[];
   komunitas?: ProfilKomunitas | null;
+  social?: ProfilSosial | null;
 }) {
+  const [bagikan, setBagikan] = useState<string | null>(null);
   const cvData: ProfileCvData =
     cv ?? { summary: "", educations: [], experiences: [], skills: [], avatarAssetId: null, bannerAssetId: null };
   const [activeTab, setActiveTab] = useState<TabKey>("tentang");
@@ -162,6 +171,19 @@ export function ProfilClient({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs">{membershipStatus}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  const url = window.location.href;
+                  void navigator.clipboard?.writeText(url).then(() => {
+                    setBagikan("Tautan disalin ✓");
+                    setTimeout(() => setBagikan(null), 2200);
+                  });
+                }}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/30 px-3 text-xs hover:bg-white/10"
+              >
+                <Share2 size={13} /> {bagikan ?? "Bagikan profil"}
+              </button>
               <Link
                 href="/app/pengaturan#profil-pribadi"
                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/30 px-3 text-xs hover:bg-white/10"
@@ -170,8 +192,8 @@ export function ProfilClient({
               </Link>
             </div>
           </div>
-          <div className="relative mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
-            {[["No ID anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", domisili]].map(([label, value]) => (
+          <div className="relative mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-5">
+            {[["No ID anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", domisili], ["Pengikut", String(social?.jumlahPengikut ?? 0)], ["Mengikuti", String(social?.jumlahMengikuti ?? 0)]].map(([label, value]) => (
               <div key={label} className="min-w-0 break-words">
                 <p className="text-xs text-white/60">{label}</p>
                 <p className="mt-1 text-sm font-semibold">{value}</p>

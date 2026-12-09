@@ -180,13 +180,15 @@ export default async function DaftarAnggotaPage({
               <ShieldCheck size={15} className="text-primary-700" aria-hidden /> Status keanggotaan
             </h2>
             <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
-              <span className="font-semibold text-ink2">Anggota resmi</span> melewati proses verifikasi dan
-              pengesahan organisasi (No. anggota KWT-).{" "}
+              <span className="font-semibold text-ink2">Anggota resmi</span> diaktifkan otomatis setelah
+              verifikasi email — nomor anggota (KWT-YYYY-NNNN) terbit sendiri, tanpa persetujuan
+              perorangan.{" "}
               <span className="font-semibold text-ink2">Peserta komunitas</span> adalah pengguna terdaftar
-              yang dapat berinteraksi di komunitas — keduanya satu akun yang sama, berbeda status.
+              yang dapat berinteraksi di komunitas — keduanya satu akun yang sama, berbeda status. Jalur
+              Mitra &amp; Pemangku Kepentingan terpisah.
             </p>
             <Link href="/app/profil" className="sb-btn sb-btn-outline mt-3 !h-9 w-full text-[11.5px]">
-              <HeartHandshake size={13} aria-hidden /> Permohonan Keanggotaan
+              <HeartHandshake size={13} aria-hidden /> Lihat status keanggotaan saya
             </Link>
           </section>
 

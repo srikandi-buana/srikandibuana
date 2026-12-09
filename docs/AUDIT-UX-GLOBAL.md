@@ -44,3 +44,14 @@ Tanggal: 2026-11-30 · Metode: pemindaian statis otomatis atas 117 halaman (`src
 2. ~~Pengalihan `/app/anggota/komunitas` → `/forum`~~ — SELESAI (2026-12-06, lihat Temuan P1-2): satu forum tunggal, redirect + penyatuan data/fitur (0069).
 3. Aturan otomatis yang menandai tombol & input rakitan baru — SELESAI: `scripts/verify-ui-consistency.mjs` (dijalankan di baterai kontrak).
 4. ~~Audit serupa untuk 66 halaman modul `/app` (keuangan, sekretariat, bidang usaha) secara mendalam~~ — SELESAI (2026-12-07): `docs/AUDIT-INTERAKSI-APP.md` (statis + DOM browser + probe interaksi; 4 aksi tanpa konfirmasi dan 2 halaman tanpa umpan balik diperbaiki).
+
+## Putaran Global UI/UX Refinement (2026-12-30)
+
+Laporan lengkap (temuan P0–P3, peta route lama→baru, komponen dipertahankan/diperbaiki, hasil pengujian, fitur belum tersedia): **`docs/UX-REFINEMENT-V9.2-2026-12-30.md`**.
+
+Ringkasan eksekusi:
+- **P0-1** fallback email sebagai nama publik dihapus dari direktori (identitas publik: nama pilihan/nama legal/label "Anggota").
+- **P0-2** direktori ganda disatukan — `/app/anggota/direktori` kini redirect permanen ke `/app/daftar-anggota` (kanonik); tautan dashboard & profil diperbarui; kontrak visibilitas diperbarui tanpa mengurangi jaminan.
+- **P1** CTA keanggotaan sesuai aktivasi otomatis (KWT-YYYY-NNNN, tanpa approval individu; mitra terpisah); status aktivitas sosial = transaksi `komunitas.*` nyata (bukan waktu login), label kasar demi privasi kehadiran; navigasi global A–E + filter izin efektif (`can`) untuk modul Aplikasi; Pengaturan lengkap 01–10 (07/08/09 = status pengembangan jujur; 10 Komunikasi = preferensi email nyata) + guard `beforeunload` formulir.
+- **P2** Aktivitas berkategori + filter URL (Kabar/Topik forum/Komentar/Apresiasi/Hubungan sosial nyata); Profil: Bagikan profil + statistik sosial (pengikut/mengikuti).
+- **QA**: 29 kontrak ✓ · tsc 0 · build ✓ · responsif 129 rute × 320/360/768/1200/1440 ✓ · auto-membership 8/8 · member-onboarding/email ✓ · member-experience-responsive 320/390/768/1200 ✓ · form-interactions 11/14 (baseline G/I/H = butir luar, tidak berubah).

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { requireIdentity } from "@/lib/session";
 import { loadSelfProfile, loadSelfProfileCv } from "@/lib/self-profile";
-import { loadAktivitasSaya, loadProfilKomunitas } from "@/lib/member-aktivitas";
+import { loadAktivitasSaya, loadProfilKomunitas, loadHubunganSosial } from "@/lib/member-aktivitas";
 import { loadLampiranTopik, type FeedItem } from "@/lib/komunitas-feed";
 import { ProfilClient } from "@/app/app/(area)/anggota/profil/profil-client";
 
@@ -56,8 +56,21 @@ export default async function ProfilSayaPage() {
     } catch {
       komunitas = undefined;
     }
+    let social: Awaited<ReturnType<typeof loadHubunganSosial>> | null = null;
+    try {
+      social = await loadHubunganSosial(identity.userId);
+    } catch {
+      social = null;
+    }
     return (
-      <ProfilClient profile={profile} loadError={false} cv={cv} posts={posts} komunitas={komunitas} />
+      <ProfilClient
+        profile={profile}
+        loadError={false}
+        cv={cv}
+        posts={posts}
+        komunitas={komunitas}
+        social={social}
+      />
     );
   } catch (reason) {
     const errorType =

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GraduationCap, Plus, Save, Sparkles, Trash2, Briefcase, Wrench } from "lucide-react";
 import { Card, CardHeader, Badge } from "@/components/ui";
@@ -89,6 +89,17 @@ export function ProfileCvCard({ cv }: { cv: ProfileCvData }) {
     });
     return snapshot !== current;
   }, [summary, educations, experiences, skills, cv]);
+
+  // Konfirmasi saat meninggalkan halaman dengan perubahan yang belum disimpan.
+  useEffect(() => {
+    if (!dirty) return;
+    const guard = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [dirty]);
 
   function addEducation() {
     setError(null);
@@ -179,7 +190,7 @@ export function ProfileCvCard({ cv }: { cv: ProfileCvData }) {
           )}
         </Field>
 
-        <div>
+        <div id="cv-pendidikan" className="scroll-mt-24">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink2">
               <GraduationCap size={15} /> Pendidikan
@@ -231,7 +242,7 @@ export function ProfileCvCard({ cv }: { cv: ProfileCvData }) {
           )}
         </div>
 
-        <div>
+        <div id="cv-pengalaman" className="scroll-mt-24">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 text-[12px] font-semibold text-ink2">
               <Briefcase size={15} /> Pengalaman kerja &amp; organisasi
@@ -289,7 +300,7 @@ export function ProfileCvCard({ cv }: { cv: ProfileCvData }) {
           )}
         </div>
 
-        <div>
+        <div id="cv-keterampilan" className="scroll-mt-24">
           <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-ink2">
             <Wrench size={15} /> Keterampilan
           </div>

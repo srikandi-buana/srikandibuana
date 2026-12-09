@@ -118,7 +118,7 @@ export default async function PengaturanPage({
               <div className="mb-2">
                 <h2 className="text-[15px] font-semibold text-ink">02–04. Tentang</h2>
                 <p className="mt-0.5 text-[11.5px] text-muted">
-                  Ringkasan diri, pendidikan, pengalaman, dan keterampilan — tampil baca-saja di Profil.
+                  Ringkasan diri, pendidikan (02), pengalaman (03), dan keterampilan (04) — tampil baca-saja di Profil.
                 </p>
               </div>
               <ProfileCvCard cv={cv ?? { summary: "", educations: [], experiences: [], skills: [], avatarAssetId: null, bannerAssetId: null }} />
@@ -174,11 +174,55 @@ export default async function PengaturanPage({
             <AccountSecurityCard />
           </section>
 
+          <section id="privasi" className="scroll-mt-24">
+            <div className="mb-2">
+              <h2 className="text-[15px] font-semibold text-ink">07. Privasi</h2>
+              <p className="mt-0.5 text-[11.5px] text-muted">
+                Kendali visibilitas data pribadi Anda.
+              </p>
+            </div>
+            <Notice title="Sebagian kendali privasi masih dalam pengembangan">
+              Yang sudah berlaku: email dan telepon tidak pernah tampil sebagai identitas publik;
+              status aktivitas di direktori ditampilkan kasar tanpa waktu persis; berkas pribadi
+              hanya dapat dibaca sesuai izin. Kendali lanjutan (visibilitas per bagian profil,
+              status kehadiran) menunggu backend preferensinya — belum kami tampilkan sebagai
+              tombol agar tidak ada kontrol palsu.
+            </Notice>
+          </section>
+
+          <section id="sosial" className="scroll-mt-24">
+            <div className="mb-2">
+              <h2 className="text-[15px] font-semibold text-ink">08. Sosial</h2>
+              <p className="mt-0.5 text-[11.5px] text-muted">
+                Preferensi hubungan sosial (ikuti, favorit, pengikut).
+              </p>
+            </div>
+            <Notice title="Pengaturan sosial lanjutan — dalam pengembangan">
+              Ikuti, favorit profil, dan laporkan akun sudah berjalan langsung dari Daftar Anggota
+              dan halaman profil (data nyata, terpisah dari keanggotaan). Pengaturan massal dan
+              privasi hubungan sosial menyusul setelah backend-nya tersedia.
+            </Notice>
+          </section>
+
           <section id="notifikasi" className="scroll-mt-24">
             <div className="mb-2">
               <h2 className="text-[15px] font-semibold text-ink">09. Notifikasi</h2>
               <p className="mt-0.5 text-[11.5px] text-muted">
-                Preferensi email aktivitas dan pemberitahuan.
+                Pemberitahuan dalam aplikasi.
+              </p>
+            </div>
+            <Notice title="Pengaturan notifikasi dalam aplikasi — dalam pengembangan">
+              Pemberitahuan dalam aplikasi saat ini ditampilkan untuk semua pengguna tanpa
+              preferensi granular — kontrolnya menyusul setelah backend preferensinya tersedia.
+              Preferensi <b>email</b> dapat diatur pada bagian 10. Komunikasi.
+            </Notice>
+          </section>
+
+          <section id="komunikasi" className="scroll-mt-24">
+            <div className="mb-2">
+              <h2 className="text-[15px] font-semibold text-ink">10. Komunikasi</h2>
+              <p className="mt-0.5 text-[11.5px] text-muted">
+                Preferensi email aktivitas — tersimpan per organisasi.
               </p>
             </div>
             <div className="rounded-sb-sm border border-line bg-white">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save, Camera, ImageIcon } from "lucide-react";
 import { MEMBER_INTEREST_OPTIONS } from "@/config/member-profile";
@@ -104,6 +104,17 @@ export function ProfilEditor({
       !sameInterests(interests, saved.interests),
     [preferredName, phone, alamat, interests, saved],
   );
+
+  // Konfirmasi saat meninggalkan halaman dengan perubahan yang belum disimpan.
+  useEffect(() => {
+    if (!dirty) return;
+    const guard = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [dirty]);
 
   function toggleInterest(key: string) {
     setMessage(null);
