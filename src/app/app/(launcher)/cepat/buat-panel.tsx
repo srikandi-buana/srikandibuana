@@ -11,6 +11,7 @@ import {
 import { Modal } from "@/components/act";
 import { Card, CardHeader } from "@/components/ui";
 import { submitJoinInterest, type JoinState } from "@/app/actions/forms";
+import { AlamatLengkapInput } from "@/components/alamat-lengkap";
 import { createAgriculturePlot } from "@/app/actions/agriculture";
 import { createFieldActivity, createFieldProgram, createFieldTask } from "@/app/actions/field-operations";
 import { registerSecretariatLetter } from "@/app/actions/secretariat-letters";
@@ -163,7 +164,7 @@ export function BuatCepatPanel({ options, fields, initialKind }: Props) {
               <Field label="Nama lengkap" required><input name="nama" required minLength={3} maxLength={160} autoComplete="name" className={inputClass()} placeholder="Nama sesuai identitas"/></Field>
               <Field label="Nomor WhatsApp" required><input name="telepon" required inputMode="tel" autoComplete="tel" maxLength={20} className={inputClass()} placeholder="08xxxxxxxxxx"/></Field>
               <Field label="Email" required><input name="email" required type="email" maxLength={254} autoComplete="email" className={inputClass()} placeholder="nama@email.com"/></Field>
-              <Field label="Alamat lengkap" required><input name="alamat" required minLength={5} maxLength={500} className={inputClass()} placeholder="Dusun, desa, kecamatan"/></Field>
+              <div className="sm:col-span-2"><AlamatLengkapInput name="alamat" required label="Alamat lengkap" /></div>
               <Field label="Minat bidang" required>
                 <select name="kegiatan" required defaultValue="" className={inputClass()}>
                   <option value="" disabled>Pilih bidang</option>

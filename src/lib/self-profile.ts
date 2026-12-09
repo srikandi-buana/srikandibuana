@@ -11,6 +11,11 @@ export interface SelfProfileRecord {
   preferredName: string;
   phone: string;
   village: string;
+  address: string;
+  district: string;
+  regency: string;
+  province: string;
+  postalCode: string;
   memberNumber: string | null;
   membershipStatus: string | null;
   joinedOn: string | null;
@@ -161,6 +166,11 @@ export async function loadSelfProfile(identity: AppIdentity): Promise<SelfProfil
     preferred_name: string | null;
     phone: string | null;
     village: string | null;
+    address: string | null;
+    district: string | null;
+    regency: string | null;
+    province: string | null;
+    postal_code: string | null;
     member_number: string | null;
     membership_status: string | null;
     joined_on: string | null;
@@ -173,6 +183,11 @@ export async function loadSelfProfile(identity: AppIdentity): Promise<SelfProfil
       person.preferred_name,
       person.phone,
       person.village,
+      person.address,
+      person.district,
+      person.regency,
+      person.province,
+      person.postal_code,
       membership.member_number,
       membership.status AS membership_status,
       to_char(membership.valid_from, 'YYYY-MM-DD') AS joined_on
@@ -222,6 +237,11 @@ export async function loadSelfProfile(identity: AppIdentity): Promise<SelfProfil
     preferredName: row.preferred_name ?? "",
     phone: row.phone ?? "",
     village: row.village ?? "",
+    address: row.address ?? "",
+    district: row.district ?? "",
+    regency: row.regency ?? "",
+    province: row.province ?? "",
+    postalCode: row.postal_code ?? "",
     memberNumber: row.member_number,
     membershipStatus: row.membership_status,
     joinedOn: row.joined_on,

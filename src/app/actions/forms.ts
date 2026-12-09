@@ -61,8 +61,8 @@ export async function submitJoinInterest(
   if (!/^[0-9+\-\s()]{8,20}$/.test(telepon) || ratePhone.length < 8) {
     return { ok: false, message: "Nomor WhatsApp tidak valid." };
   }
-  if (alamat.length < 5 || alamat.length > 500) {
-    return { ok: false, message: "Alamat harus terdiri dari 5–500 karakter." };
+  if (alamat.length < 5 || alamat.length > 600) {
+    return { ok: false, message: "Alamat harus terdiri dari 5–600 karakter." };
   }
   if (!ALLOWED_INTEREST_AREAS.has(kegiatan)) {
     return { ok: false, message: "Pilihan kegiatan tidak dikenali." };

@@ -75,7 +75,7 @@ try{
     await page.getByRole('heading',{name:'Srikandi Buana',exact:true}).waitFor();
     assert.equal(await page.getByRole('link',{name:'Tumbuh bersama kami',exact:false}).getAttribute('href'),'/gabung');
    }else if(mode==='join'){
-    await page.getByLabel('Nama lengkap',{exact:false}).fill('Pendaftar Uji');await page.getByLabel('Nomor WhatsApp',{exact:false}).fill('08123456789');await page.getByLabel('Email',{exact:false}).fill('pendaftar@example.test');await page.getByLabel('Alamat / dusun',{exact:false}).fill('Desa Uji RT 01');await page.locator('input[name="setuju"]').check();
+    await page.getByLabel('Nama lengkap',{exact:false}).fill('Pendaftar Uji');await page.getByLabel('Nomor WhatsApp',{exact:false}).fill('08123456789');await page.getByLabel('Email',{exact:false}).fill('pendaftar@example.test');await page.getByLabel('Provinsi',{exact:false}).fill('Jawa Tengah');await page.getByLabel('Kabupaten / Kota',{exact:false}).fill('Kabupaten Magelang');await page.getByLabel('Kecamatan',{exact:false}).fill('Kedu');await page.getByLabel('Desa / Kelurahan',{exact:false}).fill('Ngadimulyo');await page.getByLabel(/Detail alamat/).fill('Jl. Raya No. 1 RT 01');await page.locator('input[name="setuju"]').check();
     await page.getByRole('button',{name:'Kirim minat bergabung'}).click();await page.getByText('MGB-FIXTURE',{exact:true}).waitFor();
    }else if(mode==='activate'){
     await page.getByLabel('Kata sandi baru',{exact:true}).fill('Kata-Sandi-Uji-2026');await page.getByLabel('Ulangi kata sandi',{exact:true}).fill('Kata-Sandi-Uji-2026');await page.getByRole('button',{name:'Aktifkan akun portal'}).click();await page.getByRole('link',{name:'Masuk ke akun saya'}).waitFor();

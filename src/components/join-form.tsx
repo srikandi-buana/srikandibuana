@@ -1,6 +1,7 @@
 "use client";
 
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { AlamatLengkapInput } from "@/components/alamat-lengkap";
 
 import { useActionState } from "react";
 import { submitJoinInterest, type JoinState } from "@/app/actions/forms";
@@ -62,8 +63,7 @@ export function JoinForm() {
           <p className="mt-1 text-[11px] text-muted2">Tautan verifikasi dikirim ke email ini. Verifikasi email wajib sebelum pengajuan ditindaklanjuti.</p>
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="alamat" className="mb-1 block text-[12px] font-semibold text-ink2">Alamat / dusun <span className="text-[var(--sb-danger)]">*</span></label>
-          <input id="alamat" name="alamat" required minLength={5} maxLength={500} className="sb-input" placeholder="Dusun, desa, kecamatan" autoComplete="street-address" />
+          <AlamatLengkapInput name="alamat" required label="Alamat lengkap" />
         </div>
         <div>
           <label htmlFor="kegiatan" className="mb-1 block text-[12px] font-semibold text-ink2">Kegiatan yang diminati</label>

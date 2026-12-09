@@ -11,6 +11,11 @@ type MemberProfileInput = {
   preferredName: string;
   phone: string;
   village: string;
+  address: string;
+  district: string;
+  regency: string;
+  province: string;
+  postalCode: string;
   interests: string[];
 };
 
@@ -29,6 +34,11 @@ export async function updateMemberProfile(input: MemberProfileInput): Promise<Pr
   const preferredName = String(input?.preferredName ?? "").trim().replace(/\s+/g, " ");
   const phone = String(input?.phone ?? "").trim();
   const village = String(input?.village ?? "").trim().replace(/\s+/g, " ");
+  const address = String(input?.address ?? "").trim().replace(/\s+/g, " ");
+  const district = String(input?.district ?? "").trim().replace(/\s+/g, " ");
+  const regency = String(input?.regency ?? "").trim().replace(/\s+/g, " ");
+  const province = String(input?.province ?? "").trim().replace(/\s+/g, " ");
+  const postalCode = String(input?.postalCode ?? "").trim();
   const requestedInterests = Array.isArray(input?.interests) ? input.interests : [];
   const interestKeys = [...new Set(requestedInterests.map((key) => String(key)))];
   const selected = interestKeys.map((key) => {
@@ -39,11 +49,16 @@ export async function updateMemberProfile(input: MemberProfileInput): Promise<Pr
   if (
     preferredName.length > 80 ||
     village.length > 120 ||
+    address.length > 250 ||
+    district.length > 120 ||
+    regency.length > 120 ||
+    province.length > 120 ||
+    (postalCode !== "" && !/^\d{5,10}$/.test(postalCode)) ||
     (phone !== "" && !/^[0-9+()\-\s]{8,20}$/.test(phone)) ||
     interestKeys.length > MEMBER_INTEREST_OPTIONS.length ||
     selected.some((item) => !item.label)
   ) {
-    return { ok: false, message: "Periksa nama tampilan, nomor WhatsApp, desa, dan pilihan minat." };
+    return { ok: false, message: "Periksa nama tampilan, nomor WhatsApp, alamat, dan pilihan minat." };
   }
 
   try {
@@ -69,6 +84,11 @@ export async function updateMemberProfile(input: MemberProfileInput): Promise<Pr
           preferred_name = NULLIF(${preferredName}, ''),
           phone = NULLIF(${phone}, ''),
           village = NULLIF(${village}, ''),
+          address = NULLIF(${address}, ''),
+          district = NULLIF(${district}, ''),
+          regency = NULLIF(${regency}, ''),
+          province = NULLIF(${province}, ''),
+          postal_code = NULLIF(${postalCode}, ''),
           updated_at = now()
         FROM target
         WHERE person.id = target.id
@@ -113,6 +133,11 @@ export async function updateMemberProfile(input: MemberProfileInput): Promise<Pr
           jsonb_build_object(
             'preferred_name', NULLIF(${preferredName}, ''),
             'village', NULLIF(${village}, ''),
+            'address', NULLIF(${address}, ''),
+            'district', NULLIF(${district}, ''),
+            'regency', NULLIF(${regency}, ''),
+            'province', NULLIF(${province}, ''),
+            'postal_code', NULLIF(${postalCode}, ''),
             'interest_count', (SELECT count(*) FROM upserted_interests)
           )
         FROM updated_person

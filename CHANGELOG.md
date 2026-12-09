@@ -2,6 +2,16 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-12-08 — Complete-address form with cascading region dropdowns
+
+### Changed
+- Address entry now works like a postal/shipping form in three places (user decision 2026-12-08): the member profile page (the free-text "Desa" field is replaced), the join-interest form (`/app/cepat` and the JoinForm component, replacing the free-text "Alamat / dusun"), and the business order customer form (replacing the free-text "Alamat"). Each now uses one shared `AlamatLengkapInput` component: cascading dropdowns Provinsi → Kabupaten/Kota → Kecamatan → Desa/Kelurahan with the postal code auto-filled from the selected village, plus a street/hamlet detail line. When the region list cannot be loaded the component falls back to plain text inputs so the forms stay usable.
+- Complete Indonesian administrative-region data (Kepmendagri 2025, 38 provinces / 514 regencies / 7,285 districts / 83,762 villages with PT Pos codes) ships as four compact JSON files under `src/data/wilayah/`, generated from the `@nusawilayah/data` devDependency by `npm run data:wilayah`, and is served to the dropdowns through `GET /api/wilayah` (cached for a week).
+
+### Added
+- Structured address persistence for member profiles: `updateMemberProfile` now stores address detail, district, regency, province and postal code (migration `0073_people_postal_code.sql`) alongside the village, and the self-profile loader returns them for re-editing. The join-interest and order-customer flows store the composed single-line shipping-style address text as before (limit raised to 600 characters).
+- Contract test `scripts/verify-alamat-lengkap-contract.mjs` pinning the region data, the API route, the shared component (including its offline fallback), and the three form wirings.
+
 ## 2026-11-30 — Profile photos that change on upload, and member-visible profiles
 
 ### Fixed

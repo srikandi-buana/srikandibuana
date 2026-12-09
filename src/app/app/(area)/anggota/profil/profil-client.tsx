@@ -9,6 +9,7 @@ import { Badge, Card, CardHeader, Avatar, Notice } from "@/components/ui";
 import { Btn, Field, TextInput } from "@/components/act";
 import { formatDateID } from "@/lib/format";
 import { updateMemberProfile } from "@/app/actions/member-profile";
+import { AlamatLengkapInput, type AlamatLengkapValue } from "@/components/alamat-lengkap";
 import { saveProfileMedia } from "@/app/actions/profile-cv";
 import { resendCommunityVerification } from "@/app/actions/registration-pathways";
 import { ProfileCvCard } from "@/components/profile-cv-card";
@@ -22,6 +23,11 @@ export interface MemberProfileData {
   preferredName: string;
   phone: string;
   village: string;
+  address: string;
+  district: string;
+  regency: string;
+  province: string;
+  postalCode: string;
   memberNumber: string | null;
   membershipStatus: string | null;
   joinedOn: string | null;
@@ -33,7 +39,7 @@ export interface MemberProfileData {
 type EditableProfile = {
   preferredName: string;
   phone: string;
-  village: string;
+  alamat: AlamatLengkapValue;
   interests: string[];
 };
 
@@ -109,13 +115,20 @@ export function ProfilClient({
   const initial: EditableProfile = {
     preferredName: profile?.preferredName || profile?.legalName || "",
     phone: profile?.phone ?? "",
-    village: profile?.village ?? "",
+    alamat: {
+      province: profile?.province ?? "",
+      regency: profile?.regency ?? "",
+      district: profile?.district ?? "",
+      village: profile?.village ?? "",
+      postalCode: profile?.postalCode ?? "",
+      detail: profile?.address ?? "",
+    },
     interests: profile?.interests ?? [],
   };
   const [saved, setSaved] = useState<EditableProfile>(initial);
   const [preferredName, setPreferredName] = useState(initial.preferredName);
   const [phone, setPhone] = useState(initial.phone);
-  const [village, setVillage] = useState(initial.village);
+  const [alamat, setAlamat] = useState<AlamatLengkapValue>(initial.alamat);
   const [interests, setInterests] = useState<string[]>(initial.interests);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -125,9 +138,9 @@ export function ProfilClient({
     () =>
       preferredName !== saved.preferredName ||
       phone !== saved.phone ||
-      village !== saved.village ||
+      JSON.stringify(alamat) !== JSON.stringify(saved.alamat) ||
       !sameInterests(interests, saved.interests),
-    [preferredName, phone, village, interests, saved],
+    [preferredName, phone, alamat, interests, saved],
   );
 
   function toggleInterest(key: string) {
@@ -144,12 +157,22 @@ export function ProfilClient({
     setMessage(null);
     setPending(true);
     try {
-      const result = await updateMemberProfile({ preferredName, phone, village, interests });
+      const result = await updateMemberProfile({
+        preferredName,
+        phone,
+        village: alamat.village,
+        address: alamat.detail,
+        district: alamat.district,
+        regency: alamat.regency,
+        province: alamat.province,
+        postalCode: alamat.postalCode,
+        interests,
+      });
       if (!result.ok) {
         setError(result.message);
         return;
       }
-      const next = { preferredName, phone, village, interests: [...interests] };
+      const next = { preferredName, phone, alamat: { ...alamat }, interests: [...interests] };
       setSaved(next);
       setMessage(result.message);
       router.refresh();
@@ -163,7 +186,7 @@ export function ProfilClient({
   function cancelChanges() {
     setPreferredName(saved.preferredName);
     setPhone(saved.phone);
-    setVillage(saved.village);
+    setAlamat({ ...saved.alamat });
     setInterests([...saved.interests]);
     setError(null);
     setMessage(null);
@@ -277,7 +300,7 @@ export function ProfilClient({
           {mediaError ? <p className="relative mt-3 rounded-sb-sm border border-white/30 bg-black/40 px-3 py-2 text-[12px]" role="alert">{mediaError}</p> : null}
           {mediaMessage ? <p className="relative mt-3 rounded-sb-sm border border-white/30 bg-black/40 px-3 py-2 text-[12px]" role="status">{mediaMessage}{mediaPending ? "…" : ""}</p> : null}
           <div className="relative mt-6 grid gap-3 border-t border-white/15 pt-5 sm:grid-cols-3">
-            {[["No ID anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", saved.village || "Lengkapi desa Anda"]].map(([label,value])=><div key={label} className="min-w-0 break-words"><p className="text-xs text-white/60">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}
+            {[["No ID anggota", profile.memberNumber ?? "Belum diterbitkan"], ["Bergabung", profile.joinedOn ? formatDateID(profile.joinedOn) : "Belum tercatat"], ["Domisili", saved.alamat.village || saved.alamat.district || "Lengkapi alamat Anda"]].map(([label,value])=><div key={label} className="min-w-0 break-words"><p className="text-xs text-white/60">{label}</p><p className="mt-1 text-sm font-semibold">{value}</p></div>)}
           </div>
           <nav aria-label="Bagian profil" className="relative mt-6 flex flex-wrap gap-2"><a href="#edit-profil" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-semibold text-[var(--sb-primary-900)]">Perbarui profil</a><a href="#tentang" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Tentang</a><Link href="/app/pengaturan" className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 text-sm">Pengaturan akun</Link><Link href="/app/anggota" className="inline-flex min-h-11 items-center px-3 text-sm text-white/80">Kembali ke portal →</Link></nav>
         </div>
@@ -309,15 +332,21 @@ export function ProfilClient({
               <Field label="Nama tampilan" required>
                 {(id) => <TextInput id={id} value={preferredName} onChange={(e) => { setPreferredName(e.target.value); setMessage(null); setError(null); }} maxLength={80} />}
               </Field>
-              <Field label="Desa">
-                {(id) => <TextInput id={id} value={village} onChange={(e) => { setVillage(e.target.value); setMessage(null); setError(null); }} maxLength={120} />}
-              </Field>
               <Field label="Nomor WhatsApp">
                 {(id) => <TextInput id={id} value={phone} onChange={(e) => { setPhone(e.target.value); setMessage(null); setError(null); }} maxLength={20} />}
               </Field>
               <Field label="Status keanggotaan" hint="Dikelola Sekretariat">
                 {(id) => <TextInput id={id} value={membershipStatus} readOnly disabled />}
               </Field>
+            </div>
+
+            <div className="mt-3">
+              <AlamatLengkapInput
+                label="Alamat lengkap"
+                required={false}
+                value={alamat}
+                onChange={(next) => { setAlamat(next); setMessage(null); setError(null); }}
+              />
             </div>
 
             <div>

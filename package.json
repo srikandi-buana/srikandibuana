@@ -51,7 +51,8 @@
     "test:email-studio-responsive": "node scripts/test-email-studio-responsive.mjs",
     "prebuild": "node scripts/check-preview-auth.mjs",
     "test:responsive-pages": "node scripts/test-responsive-pages.mjs",
-    "test:form-interactions": "node scripts/test-form-interactions.mjs"
+    "test:form-interactions": "node scripts/test-form-interactions.mjs",
+    "data:wilayah": "node scripts/build-wilayah-data.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
@@ -77,6 +78,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
     "@electric-sql/pglite-socket": "^0.3.1",
+    "@nusawilayah/data": "^2025.2.5",
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.1",
     "@types/nodemailer": "^8.0.2",
