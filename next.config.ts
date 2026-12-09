@@ -18,6 +18,12 @@ const config: NextConfig = {
       { source: "/pendaftaran/keanggotaan", destination: "/pendaftaran?langkah=keanggotaan", permanent: true },
       { source: "/pendaftaran/komunitas", destination: "/pendaftaran?langkah=daftar", permanent: true },
       { source: "/pendaftaran/mitra", destination: "/pendaftaran?langkah=mitra", permanent: true },
+      // Ruang publik → lingkungan dashboard (2026-12-09): forum & produk pindah
+      // ke dashboard (layaknya Komunitas); dokumen publik ke lingkup pengurus.
+      // Detail produk /produk/[slug] + QR tetap publik untuk label ketertelusuran.
+      { source: "/dokumen", destination: "/app/dokumen", permanent: false },
+      { source: "/produk", destination: "/app/produk", permanent: false },
+      { source: "/produk/pemesanan", destination: "/app/produk", permanent: false },
     ];
   },
   async headers() {

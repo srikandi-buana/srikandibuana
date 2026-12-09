@@ -3,6 +3,21 @@
 ## 2026-12-09
 
 ### Added
+- Forum & Produk pindah ke lingkungan dashboard "layaknya Komunitas": `/app/produk` (katalog anggota dengan saringan mutu aktif+terbit) dan Forum kini berjalan di shell dashboard (CoreShell + autentikasi) — sidebar Jelajahi memuat Beranda/Komunitas/Forum/Produk/Pencarian.
+- Halaman Dokumen publik pindah ke lingkup dashboard (pengurus): `/app/dokumen` (`secretariat:read`) menampilkan dokumen final-berklasifikasi-publik; rute lama `/dokumen` dialihkan.
+- Landing page memperkenalkan lapisan sosial (Forum & Komunitas) dengan statistik agregat nyata + CTA sesuai status masuk; sakelar `home.social` pada skema pengaturan situs.
+
+### Changed
+- Ruang publik bersih dari forum/produk/dokumen: item mega-menu & footer dinonaktifkan (kode bawaan + setelan live tercatat di audit `public_site.settings.updated`); sitemap tidak lagi mengiklankan `/dokumen`.
+- `/produk` dan `/produk/pemesanan` dialihkan ke `/app/produk`; detail produk `/produk/[slug]` + label QR tetap publik (ketertelusuran produk).
+- Kontrak standalone baru: `verify-dashboard-social-move-contract.mjs`.
+
+### Fixed
+- Penghitung rute uji responsif kini 127 rute (bertambah 2 rute dashboard).
+
+
+
+### Added
 - Lapisan sosial komunitas mengikuti rujukan UI/UX 2026-12-09: `/app/beranda` (feed dengan komposer kabar + interaksi suka/komentar/bagikan nyata), `/app/komunitas` (direktori komunitas dengan tab Semua/Populer/Terbaru/Saya Ikuti, pencarian, dan tombol Ikuti/Mengikuti nyata), serta redesain konten `/forum` (hero, tab, kartu topik bermedia kategori, rail Topik Populer/Kategori/Promo) — seluruhnya berbasis data `komunitas` nyata tanpa angka dekoratif.
 - Migrasi 0074: jenis topik `status`, kategori `kabar-anggota`, dan tabel `komunitas.ikuti_kategori` (ikuti komunitas lintas peran untuk pemilik akun terverifikasi).
 - Aksi `buatKabar` + `toggleIkutiKategori` (kendali laju dengan kunci penasihat seperti topik); kontrak `verify-komunitas-feed-contract.mjs` (pola standalone, di luar rantai 18-pin).

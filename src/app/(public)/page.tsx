@@ -15,6 +15,8 @@ import { DashboardArt } from "@/components/dashboard-art";
 import { PublicHomeHero } from "@/components/public-home-hero";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getIdentity } from "@/lib/session";
+import { MessagesSquare } from "lucide-react";
+import { loadStatistikKomunitas } from "@/lib/komunitas-feed";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -177,6 +179,13 @@ export default async function HomePage() {
   const fields = loaded.data.fields;
   const products = settings.home.products && settings.features.productCatalogue ? loaded.data.products : [];
   const activities = settings.home.activities && settings.features.activities ? loaded.data.activities : [];
+
+  let statistikSosial: Awaited<ReturnType<typeof loadStatistikKomunitas>> | null = null;
+  try {
+    statistikSosial = await loadStatistikKomunitas();
+  } catch {
+    statistikSosial = null;
+  }
 
   return (
     <div className="bg-white">
@@ -351,6 +360,89 @@ export default async function HomePage() {
           <div className="flex items-center gap-2 md:justify-end">
             {settings.features.documents ? <Link href="/dokumen" className="sb-btn sb-btn-outline">Dokumen publik <ArrowRight size={13} /></Link> : null}
             {settings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary">Minat bergabung <ArrowRight size={13} /></Link> : null}
+          </div>
+        </div>
+      </section>
+
+      {/* Perkenalan ruang sosial (2026-12-09): forum & komunitas kini hidup di
+          lingkungan dashboard — beranda publik memperkenalkannya di sini. */}
+      <section hidden={!settings.home.social} className="border-y border-line bg-white py-[clamp(2rem,5.6vh,4.5rem)]">
+        <div className="sb-shell">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <div className="sb-label mb-2">Ruang Sosial</div>
+              <h2 className="font-display text-[26px] leading-tight font-semibold text-ink sm:text-[34px]">
+                Forum &amp; Komunitas — bertumbuh bersama.
+              </h2>
+              <p className="mt-3 text-[13.5px] leading-relaxed text-ink2">
+                Di ruang kerja anggota, kami berdiskusi di forum, membagikan kabar lewat feed
+                komunitas, dan mengikuti komunitas minat — dari budidaya, pupuk, hingga
+                pascapanen dan pelatihan.
+              </p>
+            </div>
+            {statistikSosial ? (
+              <dl className="flex flex-wrap gap-2.5">
+                {[
+                  { label: "Komunitas", value: statistikSosial.totalKomunitas },
+                  { label: "Topik diskusi", value: statistikSosial.totalTopik },
+                  { label: "Anggota terdaftar", value: statistikSosial.totalAnggota },
+                ].map((item) => (
+                  <div key={item.label} className="rounded-2xl border border-line bg-paper px-4 py-2.5">
+                    <dt className="text-[9.5px] font-semibold uppercase tracking-[0.14em] text-muted">{item.label}</dt>
+                    <dd className="font-display text-[20px] font-semibold leading-tight text-ink">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
+
+          <div className="mt-7 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-[20px] border border-line bg-paper p-5">
+              <div className="flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-50 text-primary-800">
+                  <MessagesSquare size={20} aria-hidden />
+                </span>
+                <h3 className="font-display text-[17px] font-semibold text-ink">Forum Diskusi</h3>
+              </div>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-ink2">
+                Tanya, berbagi pengalaman, dan temukan solusi bersama anggota lain — lengkap
+                dengan suka, komentar, dan moderasi yang menjaga ruang diskusi tetap sehat.
+              </p>
+            </div>
+            <div className="rounded-[20px] border border-line bg-paper p-5">
+              <div className="flex items-center gap-3">
+                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-50 text-primary-800">
+                  <Users size={20} aria-hidden />
+                </span>
+                <h3 className="font-display text-[17px] font-semibold text-ink">Komunitas</h3>
+              </div>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-ink2">
+                Ikuti komunitas minat Anda, baca kabar anggota di feed, dan saksikan agenda
+                mendatang — semua dalam satu beranda komunitas.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            {identity ? (
+              <>
+                <Link href="/forum" className="sb-btn sb-btn-primary min-h-11 px-5 text-[13px]">
+                  Buka Forum <ArrowRight size={15} />
+                </Link>
+                <Link href="/app/komunitas" className="sb-btn sb-btn-outline min-h-11 px-5 text-[13px]">
+                  Lihat Komunitas
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link href="/gabung" className="sb-btn sb-btn-primary min-h-11 px-5 text-[13px]">
+                  Gabung Sekarang <ArrowRight size={15} />
+                </Link>
+                <Link href="/masuk" className="sb-btn sb-btn-outline min-h-11 px-5 text-[13px]">
+                  Masuk
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </section>

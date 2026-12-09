@@ -18,7 +18,6 @@ const PUBLIC_ROUTES = [
   "/kabar",
   "/galeri",
   "/kemitraan",
-  "/dokumen",
   "/faq",
   "/kontak",
   "/gabung",

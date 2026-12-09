@@ -1,46 +1,30 @@
 import type { Metadata } from "next";
-import { PublicHeader, PublicFooter } from "@/components/public-shell";
-import { getPublicSiteSettings } from "@/lib/public-site-settings";
-import { getPublicPolicySettings } from "@/lib/public-policies";
-import { getIdentity } from "@/lib/session";
+import { redirect } from "next/navigation";
+import { requireIdentity } from "@/lib/session";
+import { CoreShell } from "@/components/core-shell";
+import { LAUNCHER_NAV } from "@/config/launcher-nav";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Landing page Forum (Komunitas) — di-render dari API & komponen yang SAMA
- * dengan https://srikandibuana.vercel.app (PublicHeader/PublicFooter,
- * getPublicSiteSettings, getPublicPolicySettings, kelas public-canvas/public-body),
- * sesuai permintaan penyesuaian UI (2026-12-06).
+ * Forum Srikandi Buana — kini berada di LINGKUNGAN DASHBOARD (2026-12-09):
+ * ruang percakapan bersama Beranda/Komunitas/Produk, memakai shell & navigasi
+ * aplikasi yang sama dan hanya untuk pemilik akun (bukan ruang publik lagi).
+ * Berkas halaman tetap di jalur ini untuk kontrak komunitas (Panel moderasi,
+ * Antrean moderasi) — yang berubah adalah lingkungannya.
  */
-export async function generateMetadata(): Promise<Metadata> {
-  const settings = await getPublicSiteSettings();
-  return {
-    title: { absolute: "Forum Srikandi Buana" },
-    description:
-      "Ruang diskusi, berbagi pengalaman, bertanya, dan saling mendukung antar anggota komunitas pertanian wanita di seluruh Indonesia.",
-    alternates: { canonical: "/forum" },
-    openGraph: {
-      title: "Forum Srikandi Buana",
-      description:
-        "Ruang diskusi, berbagi pengalaman, bertanya, dan saling mendukung antar anggota komunitas pertanian wanita di seluruh Indonesia.",
-      locale: "id_ID",
-      type: "website",
-      siteName: settings.identity.siteName,
-    },
-  };
-}
+export const metadata: Metadata = {
+  title: { absolute: "Forum Srikandi Buana" },
+  description:
+    "Ruang diskusi, berbagi pengalaman, bertanya, dan saling mendukung antar anggota komunitas pertanian wanita di seluruh Indonesia.",
+  robots: { index: false },
+};
 
 export default async function ForumLayout({ children }: { children: React.ReactNode }) {
-  const [settings, policies, identity] = await Promise.all([
-    getPublicSiteSettings(),
-    getPublicPolicySettings(),
-    getIdentity(),
-  ]);
+  const identity = await requireIdentity();
   return (
-    <div className="public-canvas min-h-dvh">
-      <PublicHeader settings={settings} identity={identity} />
-      <main className="public-body">{children}</main>
-      <PublicFooter settings={settings} policiesEnabled={policies.enabled} />
-    </div>
+    <CoreShell identity={identity} activeApp="launcher" nav={LAUNCHER_NAV}>
+      {children}
+    </CoreShell>
   );
 }
