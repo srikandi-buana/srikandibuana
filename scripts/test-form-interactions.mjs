@@ -474,8 +474,8 @@ try {
         if (isi.includes('Keputusan moderasi tersimpan.')) { suksesTerbit = true; break; }
         if (isi.includes('memoderasi konten miliknya sendiri')) break;
       }
-      // lalu Hapus (dialog konfirmasi pola ConfirmButton)
-      await page.locator('button:has-text("Hapus")').first().click();
+      // lalu Hapus lewat panel moderasi (dialog konfirmasi pola ConfirmButton)
+      await page.locator('div:has(> p:text-is("Moderasi pengurus"))').locator('button:has-text("Hapus")').first().click();
       await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 10000 });
       await page.locator('[role="dialog"] button:has-text("Ya, hapus")').click();
       let suksesHapus = false;
@@ -483,7 +483,7 @@ try {
         await page.waitForTimeout(1000);
         const isi = (await page.textContent('body')) ?? '';
         const jumlah = isi.split('Keputusan moderasi tersimpan.').length - 1;
-        if (jumlah >= 2) { suksesHapus = true; break; }
+        if (jumlah >= 2 || isi.includes('Topik dihapus.')) { suksesHapus = true; break; }
         if (isi.includes('memoderasi konten miliknya sendiri')) break;
       }
       const isiAkhir = (await page.textContent('body')) ?? '';
@@ -492,6 +492,50 @@ try {
       catat('L', 'Pendiri — moderasi konten sendiri', ok, ok ? 'terbit + hapus konten sendiri sukses' : `terbit=${suksesTerbit} hapus=${suksesHapus} tanpaGalat=${tanpaGalat}`);
     } catch (error) {
       catat('L', 'Pendiri — moderasi konten sendiri', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— M. Penulis sunting + hapus kabar miliknya sendiri ————————————————————
+  {
+    const page = await sesi('admin');
+    try {
+      await page.goto(`${ORIGIN}/app/beranda`, { waitUntil: 'load', timeout: 45000 });
+      const teks = `Kabar Uji Sunting ${Date.now() % 100000}`;
+      await page.fill('textarea[placeholder="Apa yang ingin Anda bagikan kepada komunitas?"]', teks);
+      await page.click('button:has-text("Terbitkan")');
+      let tayang = false;
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        const isi = (await page.textContent('body')) ?? '';
+        if (isi.includes('Kabar Anda sudah tayang') && isi.includes(teks)) { tayang = true; break; }
+      }
+      // sunting lewat popup
+      await page.locator('button:has-text("Sunting")').first().click();
+      await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 10000 });
+      const teksBaru = `${teks} (revisi)`;
+      await page.locator('[role="dialog"] textarea[name="isi"]').fill(teksBaru);
+      await page.locator('[role="dialog"] button:has-text("Simpan perubahan")').click();
+      let tersimpan = false;
+      for (let i = 0; i < 12; i++) {
+        await page.waitForTimeout(1000);
+        const isi = (await page.textContent('body')) ?? '';
+        if (isi.includes(teksBaru)) { tersimpan = true; break; }
+      }
+      // hapus lewat konfirmasi dialog (tombol Hapus milik kabar yang sama)
+      await page.locator('article', { hasText: teksBaru }).locator('button:has-text("Hapus")').first().click();
+      await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('[role="dialog"] button:has-text("Ya, hapus")').click();
+      let terhapus = false;
+      for (let i = 0; i < 12; i++) {
+        await page.waitForTimeout(1000);
+        const isi = (await page.textContent('body')) ?? '';
+        if (!isi.includes(teksBaru)) { terhapus = true; break; }
+      }
+      const ok = tayang && tersimpan && terhapus;
+      catat('M', 'Penulis — sunting + hapus kabar', ok, ok ? 'sunting & hapus konten sendiri sukses' : `tayang=${tayang} simpan=${tersimpan} hapus=${terhapus}`);
+    } catch (error) {
+      catat('M', 'Penulis — sunting + hapus kabar', false, error.message.slice(0, 120));
     }
     await page.close();
   }

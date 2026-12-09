@@ -113,4 +113,23 @@ const gabungForm = read("../src/components/gabung-form.tsx");
 assert.match(gabungForm, /<Modal/, "info hasil pendaftaran tampil lewat modal");
 assert.match(gabungForm, /Pendaftaran berhasil/, "judul info pendaftaran ada");
 
+// --- 11. Konten milik sendiri + Daftar Anggota (2026-12-09) ------------------
+assert.match(aksiForum, /export async function hapusTopik/, "penulis dapat menghapus topiknya sendiri");
+assert.match(aksiForum, /export async function hapusBalasan/, "penulis dapat menghapus balasannya sendiri");
+assert.match(aksiKomunitas, /export async function ubahKabar/, "penulis dapat menyunting kabarnya");
+assert.match(aksiKomunitas, /export async function hapusKabar/, "penulis dapat menghapus kabarnya");
+assert.match(aksiKomunitas, /export async function toggleIkutiPengguna/, "follow pengguna terpisah dari keanggotaan");
+assert.match(cards, /KabarAksiPenulis/, "kartu feed memuat aksi sunting/hapus penulis");
+const migrasiIkuti = read("../db/migrations/0077_user_follow.sql");
+assert.match(migrasiIkuti, /komunitas\.ikuti_pengguna/, "tabel ikuti pengguna ada");
+assert.match(migrasiIkuti, /pengikut_id <> diikuti_id/, "tidak dapat mengikuti diri sendiri");
+const direktoriPage = read("../src/app/app/(launcher)/daftar-anggota/page.tsx");
+assert.match(direktoriPage, /Anggota resmi/, "direktori memuat status anggota resmi");
+assert.match(direktoriPage, /Peserta komunitas/, "direktori memuat status peserta komunitas");
+assert.match(direktoriPage, /Permohonan Keanggotaan/, "alur permohonan keanggotaan terhubung");
+const direktoriCards = read("../src/components/direktori-anggota-cards.tsx");
+assert.ok(!/\.email\b|\.phone\b|item\s*\.\s*(email|phone|telepon)/i.test(direktoriCards), "direktori tidak menampilkan data pribadi");
+const navConfig = read("../src/config/launcher-nav.ts");
+assert.match(navConfig, /Daftar Anggota/, "Daftar Anggota ada di navigasi");
+
 console.log("✓ kontrak lapisan sosial komunitas (feed, direktori, ikuti, forum) terpenuhi");

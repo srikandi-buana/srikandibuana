@@ -7,6 +7,7 @@ export const LAUNCHER_NAV: { label?: string; items: { label: string; href: strin
     label: "Jelajahi",
     items: [
       { label: "Beranda", href: "/app/beranda" },
+      { label: "Daftar Anggota", href: "/app/daftar-anggota" },
       { label: "Komunitas", href: "/app/komunitas" },
       { label: "Forum", href: "/forum" },
       { label: "Produk", href: "/app/produk" },

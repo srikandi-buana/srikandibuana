@@ -164,6 +164,7 @@ export async function ubahTopik(_prev: ForumActionState, formData: FormData): Pr
     redirect("/masuk");
   }
   const topikId = bersih(formData.get("topik_id"), 4, 40);
+  const topikSlug = bersih(formData.get("topik_slug"), 2, 120);
   const judul = bersih(formData.get("judul"), 8, 160);
   const isi = bersih(formData.get("isi"), 10, 8000);
   const ajukanUlang = String(formData.get("ajukan_ulang") ?? "") === "1";
@@ -186,6 +187,7 @@ export async function ubahTopik(_prev: ForumActionState, formData: FormData): Pr
       return { ...AWAL, message: "Hanya penulis yang dapat menyunting topik ini." };
     }
     revalidatePath("/forum");
+    if (topikSlug) revalidatePath(`/forum/topik/${topikSlug}`);
     return { ok: true, message: ajukanUlang ? "Topik diperbarui dan diterbitkan ulang." : "Topik diperbarui." };
   } catch {
     return { ...AWAL, message: "Topik belum tersimpan. Silakan coba lagi." };
@@ -199,6 +201,7 @@ export async function tarikTopik(_prev: ForumActionState, formData: FormData): P
     redirect("/masuk");
   }
   const topikId = bersih(formData.get("topik_id"), 4, 40);
+  const topikSlug = bersih(formData.get("topik_slug"), 2, 120);
   if (!UUID_RE.test(topikId)) {
     return { ...AWAL, message: "Topik tidak dikenal." };
   }
@@ -213,9 +216,49 @@ export async function tarikTopik(_prev: ForumActionState, formData: FormData): P
       return { ...AWAL, message: "Hanya penulis yang dapat menarik topik ini." };
     }
     revalidatePath("/forum");
+    if (topikSlug) revalidatePath(`/forum/topik/${topikSlug}`);
     return { ok: true, message: "Topik ditarik dari forum." };
   } catch {
     return { ...AWAL, message: "Topik belum tertarik. Silakan coba lagi." };
+  }
+}
+
+/** Hapus topik milik sendiri secara permanen dari forum (status 'dihapus').
+ *  Penulis berhak menghapus kontennya sendiri (keputusan pengguna 2026-12-09) —
+ *  tercatat di audit, berbeda dari "Tarik" yang dapat diajukan ulang. */
+export async function hapusTopik(_prev: ForumActionState, formData: FormData): Promise<ForumActionState> {
+  const user = await userAktif();
+  if (!user) {
+    redirect("/masuk");
+  }
+  const topikId = bersih(formData.get("topik_id"), 4, 40);
+  const topikSlug = bersih(formData.get("topik_slug"), 2, 120);
+  if (!UUID_RE.test(topikId)) {
+    return { ...AWAL, message: "Topik tidak dikenal." };
+  }
+  const sql = getV9Sql();
+  try {
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH updated AS (
+        UPDATE komunitas.topik SET status = 'dihapus', diperbarui_pada = now()
+        WHERE id = ${topikId}::uuid AND penulis_id = ${user.userId} AND status <> 'dihapus'
+        RETURNING id
+      ), audit AS (
+        INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${user.userId}, 'forum.topik.dihapus_penulis', 'forum_topik', id::text, '{"status":"dihapus"}'::jsonb
+        FROM updated
+        RETURNING id
+      )
+      SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
+    `);
+    if (!rows[0]) {
+      return { ...AWAL, message: "Hanya penulis yang dapat menghapus topik ini." };
+    }
+    revalidatePath("/forum");
+    if (topikSlug) revalidatePath(`/forum/topik/${topikSlug}`);
+    return { ok: true, message: "Topik dihapus." };
+  } catch {
+    return { ...AWAL, message: "Topik belum terhapus. Silakan coba lagi." };
   }
 }
 
@@ -279,6 +322,42 @@ export async function tarikBalasan(_prev: ForumActionState, formData: FormData):
 }
 
 /** Laporkan konten milik penulis lain → komunitas.laporan (satu laporan per sasaran). */
+/** Hapus balasan milik sendiri secara permanen (keputusan pengguna 2026-12-09). */
+export async function hapusBalasan(_prev: ForumActionState, formData: FormData): Promise<ForumActionState> {
+  const user = await userAktif();
+  if (!user) {
+    redirect("/masuk");
+  }
+  const balasanId = bersih(formData.get("balasan_id"), 4, 40);
+  const topikSlug = bersih(formData.get("topik_slug"), 2, 120);
+  if (!UUID_RE.test(balasanId)) {
+    return { ...AWAL, message: "Balasan tidak dikenal." };
+  }
+  const sql = getV9Sql();
+  try {
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH updated AS (
+        UPDATE komunitas.balasan SET status = 'dihapus', diubah_pada = now()
+        WHERE id = ${balasanId}::uuid AND penulis_id = ${user.userId} AND status <> 'dihapus'
+        RETURNING id
+      ), audit AS (
+        INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${user.userId}, 'forum.balasan.dihapus_penulis', 'forum_balasan', id::text, '{"status":"dihapus"}'::jsonb
+        FROM updated
+        RETURNING id
+      )
+      SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
+    `);
+    if (!rows[0]) {
+      return { ...AWAL, message: "Hanya penulis yang dapat menghapus balasan ini." };
+    }
+    if (topikSlug) revalidatePath(`/forum/topik/${topikSlug}`);
+    return { ok: true, message: "Balasan dihapus." };
+  } catch {
+    return { ...AWAL, message: "Balasan belum terhapus. Silakan coba lagi." };
+  }
+}
+
 export async function laporKonten(_prev: ForumActionState, formData: FormData): Promise<ForumActionState> {
   const user = await userAktif();
   if (!user) {

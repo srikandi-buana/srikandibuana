@@ -7,7 +7,7 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { useEffect, useActionState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ubahTopik, tarikTopik, ubahBalasan, tarikBalasan, laporKonten,
+  ubahTopik, tarikTopik, hapusTopik, ubahBalasan, tarikBalasan, hapusBalasan, laporKonten,
   toggleSuka, moderasiTopik, moderasiBalasan, tindakLaporan,
   type ForumActionState,
 } from "@/app/actions/forum";
@@ -241,6 +241,7 @@ export function ForumUbahTopikForm({
         )}
       </ModalForm>
       <FormTarikTopik topikId={topikId} topikSlug={topikSlug} />
+      <FormHapusTopik topikId={topikId} topikSlug={topikSlug} />
     </div>
   );
 }
@@ -274,6 +275,26 @@ function FormUbahTopik({
         {pendingUbah ? "Menyimpan…" : bisaAjukanUlang ? "Kirim ulang untuk tayang" : "Simpan perubahan"}
       </button>
       <Status state={stateUbah} />
+    </form>
+  );
+}
+
+function FormHapusTopik({ topikId, topikSlug }: { topikId: string; topikSlug: string }) {
+  const [stateHapus, actionHapus, pendingHapus] = useActionState<ForumActionState, FormData>(hapusTopik, AWAL);
+  return (
+    <form action={actionHapus}>
+      <input type="hidden" name="topik_id" value={topikId} />
+      <input type="hidden" name="topik_slug" value={topikSlug} />
+      <ConfirmButton
+        title="Hapus topik permanen?"
+        body="Topik beserta isinya akan dihapus dari forum dan tidak dapat dipulihkan. Lanjutkan?"
+        confirmLabel="Ya, hapus"
+        className="sb-btn sb-btn-ghost !h-7 px-2 text-[11px] text-muted"
+        disabled={pendingHapus}
+      >
+        {pendingHapus ? "Menghapus…" : "Hapus topik"}
+      </ConfirmButton>
+      <Status state={stateHapus} />
     </form>
   );
 }
@@ -334,6 +355,7 @@ export function ForumAksiBalasan({
         )}
       </ModalForm>
       {status !== "ditarik" ? <FormTarikBalasan balasanId={balasanId} topikSlug={topikSlug} /> : null}
+      {status !== "dihapus" ? <FormHapusBalasan balasanId={balasanId} topikSlug={topikSlug} /> : null}
     </div>
   );
 }
@@ -359,6 +381,26 @@ function FormUbahBalasan({
         {pendingUbah ? "Menyimpan…" : bisaAjukanUlang ? "Kirim ulang untuk tayang" : "Simpan perubahan"}
       </button>
       <Status state={stateUbah} />
+    </form>
+  );
+}
+
+function FormHapusBalasan({ balasanId, topikSlug }: { balasanId: string; topikSlug: string }) {
+  const [stateHapus, actionHapus, pendingHapus] = useActionState<ForumActionState, FormData>(hapusBalasan, AWAL);
+  return (
+    <form action={actionHapus}>
+      <input type="hidden" name="balasan_id" value={balasanId} />
+      <input type="hidden" name="topik_slug" value={topikSlug} />
+      <ConfirmButton
+        title="Hapus balasan permanen?"
+        body="Balasan akan dihapus dari forum dan tidak dapat dipulihkan. Lanjutkan?"
+        confirmLabel="Ya, hapus"
+        className="sb-btn sb-btn-ghost !h-7 px-2 text-[11px] text-muted"
+        disabled={pendingHapus}
+      >
+        {pendingHapus ? "Menghapus…" : "Hapus balasan"}
+      </ConfirmButton>
+      <Status state={stateHapus} />
     </form>
   );
 }

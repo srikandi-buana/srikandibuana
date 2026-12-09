@@ -225,7 +225,7 @@ export function ProfilClient({
           </Card>
           <div className="space-y-3">
             {posts.map((post) => (
-              <FeedCard key={post.id} item={post} />
+              <FeedCard key={post.id} item={post} bolehKelola />
             ))}
           </div>
         </section>

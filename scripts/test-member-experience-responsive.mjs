@@ -36,7 +36,7 @@ const mocks={
  '@/app/actions/profile-cv': "export async function saveProfileMedia(){return {ok:false,message:'Fixture unggah'};} export async function saveProfileCv(){return {ok:true,message:'Fixture CV tersimpan'};}",
  '@/app/actions/registration-pathways': "export async function resendCommunityVerification(){return {ok:true,message:'Fixture verifikasi terkirim'};} export async function submitPartnerInterest(){return {ok:true,message:'Fixture minat mitra tersimpan'};}",
  '@/app/actions/editor-media': "export async function listEditorMedia(){return [];}",
- '@/app/actions/komunitas': "export async function buatKabar(){return {ok:true,message:'Fixture'};} export async function toggleIkutiKategori(){return {ok:true,message:'Fixture'};}",
+ '@/app/actions/komunitas': "export async function buatKabar(){return {ok:true,message:'Fixture'};} export async function ubahKabar(){return {ok:true,message:'Fixture'};} export async function hapusKabar(){return {ok:true,message:'Fixture'};} export async function toggleIkutiKategori(){return {ok:true,message:'Fixture'};} export async function toggleIkutiPengguna(){return;}",
  '@/components/forum-aksi': "export function ForumSukaForm(){return null;} export function ForumBalasanMenu(){return null;}",
  '@/lib/public-site-settings': "import {DEFAULT_PUBLIC_SITE_SETTINGS} from '@/lib/site-settings-schema'; export async function getPublicSiteSettings(){return DEFAULT_PUBLIC_SITE_SETTINGS;}",
  '@/lib/public-data': "export async function loadPublicData(name,fn,fallback){return {data:await fn(),unavailable:false};}",

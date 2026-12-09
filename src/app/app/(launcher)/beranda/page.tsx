@@ -87,7 +87,9 @@ export default async function BerandaKomunitasPage() {
               </Link>
             </div>
           ) : (
-            feed.map((item) => <FeedCard key={item.id} item={item} />)
+            feed.map((item) => (
+              <FeedCard key={item.id} item={item} bolehKelola={item.penulisId === identity.userId} />
+            ))
           )}
         </div>
 
