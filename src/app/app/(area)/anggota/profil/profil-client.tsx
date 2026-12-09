@@ -8,19 +8,15 @@ import { Btn } from "@/components/act";
 import { formatDateID } from "@/lib/format";
 import { resendCommunityVerification } from "@/app/actions/registration-pathways";
 import { ProfileCvView } from "@/components/profile-cv-view";
+import { FeedCard } from "@/components/komunitas-cards";
+import type { FeedItem } from "@/lib/komunitas-feed";
 import type { SelfProfileRecord, ProfileCvData } from "@/lib/self-profile";
 
 /** Kompatibilitas: nama lama untuk data profil mandiri. */
 export type MemberProfileData = SelfProfileRecord;
 
-export interface ProfilPostingan {
-  id: string;
-  judul: string;
-  kategori: string;
-  createdAt: string;
-  balasan: number;
-  slug: string;
-}
+/** Postingan profil = item feed komunitas (kabar & topik) beserta lampirannya. */
+export type ProfilPostingan = FeedItem;
 
 export interface ProfilKomunitas {
   peran: string;
@@ -213,35 +209,25 @@ export function ProfilClient({
 
       {activeTab === "postingan" ? (
         <section id="postingan" className="mb-5 scroll-mt-24" aria-label="Postingan">
-          <Card>
-            <CardHeader title="Postingan" subtitle="Topik dan tulisan Anda di komunitas" />
-            {posts.length ? (
-              <ul className="divide-y divide-line">
-                {posts.map((post) => (
-                  <li key={post.id}>
-                    <Link href={`/forum/${post.slug}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-paper">
-                      <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-ink">{post.judul}</p>
-                        <p className="mt-0.5 text-[11px] text-muted">{post.kategori} · {formatDateID(post.createdAt)}</p>
-                      </div>
-                      <span className="shrink-0 rounded-full border border-line px-2.5 py-1 text-[11px] text-muted">{post.balasan} balasan</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
+          <Card className="mb-3">
+            <CardHeader title="Postingan" subtitle="Kabar dan topik Anda di komunitas — lengkap dengan lampirannya" />
+            {!posts.length ? (
               <p className="px-4 py-4 text-[12px] text-muted">
-                Belum ada postingan. Tulis topik di{" "}
-                <Link href="/forum" className="font-semibold text-primary-700 underline">Forum</Link>{" "}
-                atau pantau interaksi Anda di{" "}
-                <Link href="/app/aktivitas" className="font-semibold text-primary-700 underline">Aktivitas</Link>.
+                Belum ada postingan. Bagikan kabar di{" "}
+                <Link href="/app/beranda" className="font-semibold text-primary-700 underline">Beranda</Link>{" "}
+                atau tulis topik di{" "}
+                <Link href="/forum" className="font-semibold text-primary-700 underline">Forum</Link>.
               </p>
-            )}
+            ) : null}
             <div className="border-t border-line px-4 py-2.5 text-[10.5px] leading-relaxed text-muted2">
-              Status personal dan unggahan media sosial menyusul pada tahap berikutnya — lihat
-              Arsitektur Pengalaman Pengguna.
+              Kabar dengan tautan, foto, dan dokumen tampil di sini dan di feed komunitas.
             </div>
           </Card>
+          <div className="space-y-3">
+            {posts.map((post) => (
+              <FeedCard key={post.id} item={post} />
+            ))}
+          </div>
         </section>
       ) : null}
 

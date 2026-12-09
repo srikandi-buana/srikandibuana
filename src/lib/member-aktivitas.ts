@@ -10,6 +10,12 @@ export interface AktivitasTopik {
   jumlahBalasan: number;
   jumlahSuka: number;
   slug: string;
+  /** Tambahan (2026-12-09) agar tab Postingan profil dapat memakai kartu feed yang sama. */
+  isi: string;
+  jenis: string;
+  kategoriSlug: string;
+  dilihat: number;
+  disukaiSaya: boolean;
 }
 
 export interface AktivitasBalasan {
@@ -41,12 +47,20 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
     jumlah_balasan: number;
     jumlah_suka: number;
     slug: string;
+    isi: string;
+    jenis: string;
+    kategori_slug: string;
+    jumlah_dilihat: number;
+    disukai_saya: boolean;
   }>(await sql`
     SELECT
       topik.id::text, topik.judul, kategori.nama AS kategori, topik.slug,
+      topik.isi, topik.jenis, kategori.slug AS kategori_slug, topik.jumlah_dilihat,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
       topik.jumlah_balasan,
-      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka
+      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
+      (SELECT count(*) > 0 FROM komunitas.suka AS s
+        WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId}::uuid) AS disukai_saya
     FROM komunitas.topik AS topik
     INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
     WHERE topik.penulis_id = ${userId}::uuid AND topik.status = 'aktif'
@@ -61,6 +75,11 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
     jumlahBalasan: Number(row.jumlah_balasan ?? 0),
     jumlahSuka: Number(row.jumlah_suka ?? 0),
     slug: row.slug,
+    isi: row.isi,
+    jenis: row.jenis,
+    kategoriSlug: row.kategori_slug,
+    dilihat: Number(row.jumlah_dilihat ?? 0),
+    disukaiSaya: Boolean(row.disukai_saya),
   }));
 
   const balasanRows = rowsFromResult<{

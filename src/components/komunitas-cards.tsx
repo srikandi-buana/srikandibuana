@@ -5,13 +5,14 @@ import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { useMemo, useState, useActionState, useEffect, useRef } from "react";
 import {
   Send, MessageCircle, Share2, Check, UserPlus, UserCheck, Search,
-  MessagesSquare, Users, Flame, Clock3,
+  MessagesSquare, Users, Flame, Clock3, Image as ImageIcon, Paperclip,
+  Link2, FileText, X,
 } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui";
 import { ForumSukaForm } from "@/components/forum-aksi";
 import { gambarKategori } from "@/lib/komunitas-media";
 import { buatKabar, toggleIkutiKategori, type KomunitasActionState } from "@/app/actions/komunitas";
-import type { FeedItem, KomunitasItem, StatistikKomunitas } from "@/lib/komunitas-feed";
+import type { FeedItem, KomunitasItem, LampiranItem, StatistikKomunitas } from "@/lib/komunitas-feed";
 
 const AWAL: KomunitasActionState = { ok: false, message: "" };
 
@@ -20,12 +21,46 @@ const AWAL: KomunitasActionState = { ok: false, message: "" };
 export function KabarComposer({ nama }: { nama: string }) {
   const [state, action, pending] = useActionState<KomunitasActionState, FormData>(buatKabar, AWAL);
   const formRef = useRef<HTMLFormElement | null>(null);
+  const fotoInputRef = useRef<HTMLInputElement | null>(null);
+  const dokInputRef = useRef<HTMLInputElement | null>(null);
+  const [fotoFiles, setFotoFiles] = useState<File[]>([]);
+  const [dokFiles, setDokFiles] = useState<File[]>([]);
+  const [fotoUrls, setFotoUrls] = useState<string[]>([]);
+  const [tautanOpen, setTautanOpen] = useState(false);
+
+  // Pratinjau foto dibuat saat dipilih, dilepas saat dihapus/reset.
   useEffect(() => {
-    if (state.ok) formRef.current?.reset();
+    const urls = fotoFiles.map((file) => URL.createObjectURL(file));
+    setFotoUrls(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [fotoFiles]);
+
+  useEffect(() => {
+    if (state.ok) {
+      formRef.current?.reset();
+      setFotoFiles([]);
+      setDokFiles([]);
+      setTautanOpen(false);
+    }
   }, [state.ok]);
 
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    data.delete("foto");
+    data.delete("dokumen");
+    for (const file of fotoFiles) data.append("foto", file);
+    for (const file of dokFiles) data.append("dokumen", file);
+    action(data);
+  };
+
   return (
-    <form ref={formRef} action={action} className="rounded-2xl border border-line bg-white p-4 shadow-[0_10px_30px_-24px_rgba(15,26,43,0.45)]">
+    <form
+      ref={formRef}
+      onSubmit={handleSubmit}
+      aria-busy={pending}
+      className="rounded-2xl border border-line bg-white p-4 shadow-[0_10px_30px_-24px_rgba(15,26,43,0.45)]"
+    >
       <div className="flex items-start gap-3">
         <Avatar name={nama} size={44} />
         <div className="min-w-0 flex-1">
@@ -37,15 +72,100 @@ export function KabarComposer({ nama }: { nama: string }) {
             placeholder="Apa yang ingin Anda bagikan kepada komunitas?"
             className="sb-input min-h-[52px] w-full resize-y text-[13px]"
           />
+
+          {fotoUrls.length || dokFiles.length ? (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {fotoUrls.map((url, index) => (
+                <span key={url} className="relative inline-block">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={url} alt={`Pratinjau foto ${index + 1}`} className="h-16 w-16 rounded-lg border border-line object-cover" />
+                  <button
+                    type="button"
+                    aria-label={`Hapus foto ${index + 1}`}
+                    onClick={() => setFotoFiles((prev) => prev.filter((_, i) => i !== index))}
+                    className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-white"
+                  >
+                    <X size={11} aria-hidden />
+                  </button>
+                </span>
+              ))}
+              {dokFiles.map((file, index) => (
+                <span key={`${file.name}-${index}`} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 py-1 text-[10.5px] font-semibold text-ink2">
+                  <FileText size={11} aria-hidden /> {file.name}
+                  <button
+                    type="button"
+                    aria-label={`Hapus dokumen ${file.name}`}
+                    onClick={() => setDokFiles((prev) => prev.filter((_, i) => i !== index))}
+                    className="text-muted hover:text-ink"
+                  >
+                    <X size={11} aria-hidden />
+                  </button>
+                </span>
+              ))}
+            </div>
+          ) : null}
+
+          {tautanOpen ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <Link2 size={13} className="text-muted" aria-hidden />
+              <input
+                name="tautan"
+                type="url"
+                maxLength={500}
+                placeholder="https://contoh.org/artikel"
+                className="sb-input min-h-9 min-w-[220px] flex-1 text-[12px]"
+                aria-label="Alamat tautan"
+              />
+              <button type="button" onClick={() => setTautanOpen(false)} className="sb-btn sb-btn-ghost !h-8 px-2 text-[11px] text-muted">
+                Hapus tautan
+              </button>
+            </div>
+          ) : null}
+
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[10.5px] leading-relaxed text-muted2">
-              Kabar tampil di feed komunitas dan tab Postingan profil Anda. Tautan, foto, dan
-              dokumen menyusul pada tahap berikutnya.
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <input
+                ref={fotoInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                multiple
+                className="hidden"
+                onChange={(event) => {
+                  const dipilih = Array.from(event.target.files ?? []).slice(0, Math.max(0, 4 - fotoFiles.length));
+                  setFotoFiles((prev) => [...prev, ...dipilih].slice(0, 4));
+                  event.target.value = "";
+                }}
+              />
+              <input
+                ref={dokInputRef}
+                type="file"
+                accept="application/pdf,.docx,.xlsx,.pptx"
+                multiple
+                className="hidden"
+                onChange={(event) => {
+                  const dipilih = Array.from(event.target.files ?? []).slice(0, Math.max(0, 2 - dokFiles.length));
+                  setDokFiles((prev) => [...prev, ...dipilih].slice(0, 2));
+                  event.target.value = "";
+                }}
+              />
+              <button type="button" onClick={() => fotoInputRef.current?.click()} className="sb-btn sb-btn-ghost !h-8 px-2.5 text-[11.5px]">
+                <ImageIcon size={13} aria-hidden /> Foto
+              </button>
+              <button type="button" onClick={() => dokInputRef.current?.click()} className="sb-btn sb-btn-ghost !h-8 px-2.5 text-[11.5px]">
+                <Paperclip size={13} aria-hidden /> Dokumen
+              </button>
+              <button type="button" onClick={() => setTautanOpen((v) => !v)} className="sb-btn sb-btn-ghost !h-8 px-2.5 text-[11.5px]">
+                <Link2 size={13} aria-hidden /> Tautan
+              </button>
+            </div>
             <button className="sb-btn sb-btn-primary min-h-9" disabled={pending}>
               <Send size={14} aria-hidden /> {pending ? "Menerbitkan…" : "Terbitkan"}
             </button>
           </div>
+          <p className="mt-2 text-[10.5px] leading-relaxed text-muted2">
+            Kabar tampil di feed komunitas dan tab Postingan profil Anda — lengkap dengan
+            tautan, foto (maks 4), dan dokumen (maks 2, 3 MiB per berkas).
+          </p>
           {state.message ? (
             <p role="status" className={`mt-2 text-[11.5px] ${state.ok ? "text-[var(--sb-success)]" : "text-[var(--sb-danger)]"}`}>
               {state.message}
@@ -69,6 +189,66 @@ export function IkutiButton({ slug, diikuti, compact = false }: { slug: string; 
         {diikuti ? <><Check size={13} aria-hidden /> Mengikuti</> : <><UserPlus size={13} aria-hidden /> Ikuti</>}
       </button>
     </form>
+  );
+}
+
+function ukuranBerkas(bytes: number | null): string {
+  if (!bytes) return "Berkas";
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Lampiran kabar pada kartu feed — foto (kisi), tautan (kartu), dokumen (berkas). */
+function LampiranKabar({ items }: { items: LampiranItem[] }) {
+  const foto = items.filter((item) => item.jenis === "foto" && item.assetId);
+  const tautan = items.filter((item) => item.jenis === "tautan" && item.url);
+  const dokumen = items.filter((item) => item.jenis === "dokumen" && item.assetId);
+  if (!foto.length && !tautan.length && !dokumen.length) return null;
+  return (
+    <div className="mt-3 space-y-2">
+      {foto.length ? (
+        <div className={`grid gap-1.5 overflow-hidden rounded-xl border border-line ${foto.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+          {foto.map((item) => (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              key={item.id}
+              src={`/api/files/${item.assetId}?disposition=inline`}
+              alt={item.judul}
+              className={`w-full bg-paper object-cover ${foto.length === 1 ? "max-h-[380px]" : "aspect-square"}`}
+            />
+          ))}
+        </div>
+      ) : null}
+      {tautan.map((item) => (
+        <a
+          key={item.id}
+          href={item.url ?? "#"}
+          target="_blank"
+          rel="noreferrer"
+          className="flex items-center gap-2.5 rounded-xl border border-line bg-paper px-3 py-2.5 transition hover:border-primary-300"
+        >
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-50 text-primary-700">
+            <Link2 size={14} aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[12px] font-semibold text-ink">{item.judul}</span>
+            <span className="block truncate text-[10.5px] text-muted">{item.url}</span>
+          </span>
+        </a>
+      ))}
+      {dokumen.map((item) => (
+        <a
+          key={item.id}
+          href={`/api/files/${item.assetId}`}
+          className="flex items-center gap-2.5 rounded-xl border border-line bg-white px-3 py-2 transition hover:border-primary-300"
+        >
+          <FileText size={16} className="shrink-0 text-primary-700" aria-hidden />
+          <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-ink">{item.judul}</span>
+          <span className="shrink-0 text-[10.5px] text-muted">{ukuranBerkas(item.sizeBytes)}</span>
+          <span className="shrink-0 text-[11px] font-semibold text-primary-700">Unduh</span>
+        </a>
+      ))}
+    </div>
   );
 }
 
@@ -116,6 +296,8 @@ export function FeedCard({ item }: { item: FeedItem }) {
           </>
         )}
       </div>
+
+      {item.lampiran.length ? <LampiranKabar items={item.lampiran} /> : null}
 
       <footer className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-2.5">
         <ForumSukaForm tipe="topik" targetId={item.id} topikSlug={item.slug} jumlah={item.jumlahSuka} disukai={item.disukaiSaya} />

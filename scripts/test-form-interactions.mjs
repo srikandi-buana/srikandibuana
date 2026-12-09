@@ -419,6 +419,38 @@ try {
     await page.close();
   }
 
+  // —— K. Kabar dengan lampiran (tautan + foto) ————————————————————————
+  {
+    const page = await sesi('sekretaris');
+    try {
+      await page.goto(`${ORIGIN}/app/beranda`, { waitUntil: 'load', timeout: 45000 });
+      const teks = `Kabar Uji Lampiran ${Date.now() % 100000}`;
+      await page.fill('textarea[placeholder="Apa yang ingin Anda bagikan kepada komunitas?"]', teks);
+      // lampiran tautan
+      await page.click('button:has-text("Tautan")');
+      await page.fill('input[name="tautan"]', 'https://contoh.org/artikel-kabar-uji');
+      // lampiran foto (PNG 1×1 yang sah)
+      const png1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+      await page.locator('input[type="file"][accept*="image"]').setInputFiles({ name: 'foto-uji.png', mimeType: 'image/png', buffer: png1x1 });
+      await page.locator('img[alt="Pratinjau foto 1"]').waitFor({ state: 'visible', timeout: 10000 });
+      await page.click('button:has-text("Terbitkan")');
+      let sukses = false;
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        const isi = (await page.textContent('body')) ?? '';
+        if (isi.includes('Kabar Anda sudah tayang')) { sukses = true; break; }
+      }
+      await page.waitForTimeout(1500);
+      const isi = (await page.textContent('body')) ?? '';
+      const fotoDiFeed = await page.locator('article img[src*="/api/files/"]').count();
+      const ok = sukses && isi.includes(teks) && isi.includes('contoh.org') && fotoDiFeed > 0;
+      catat('K', 'Kabar + tautan & foto', ok, ok ? 'lampiran tampil di feed' : `sukses=${sukses} teks=${isi.includes(teks)} tautan=${isi.includes('contoh.org')} foto=${fotoDiFeed}`);
+    } catch (error) {
+      catat('K', 'Kabar + tautan & foto', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
   for (const b of browserKasus) await b.close().catch(() => {});
   await browser.close();
 

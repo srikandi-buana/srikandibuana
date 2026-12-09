@@ -16,6 +16,17 @@ export interface FeedItem {
   jumlahSuka: number;
   disukaiSaya: boolean;
   dilihat: number;
+  lampiran: LampiranItem[];
+}
+
+/** Lampiran kabar: foto & dokumen (layanan berkas organisasi) serta tautan. */
+export interface LampiranItem {
+  id: string;
+  jenis: "foto" | "dokumen" | "tautan";
+  assetId: string | null;
+  judul: string;
+  url: string | null;
+  sizeBytes: number | null;
 }
 
 export interface KomunitasItem {
@@ -35,6 +46,47 @@ export interface StatistikKomunitas {
   totalAnggota: number;
   totalTopik: number;
   diskusiHariIni: number;
+}
+
+/**
+ * Lampiran kabar untuk sekumpulan topik — satu sumber untuk feed Beranda,
+ * tab Postingan profil, dan permukaan lain yang menampilkan kabar.
+ */
+export async function loadLampiranTopik(topikIds: string[]): Promise<Map<string, LampiranItem[]>> {
+  const hasil = new Map<string, LampiranItem[]>();
+  if (!topikIds.length) return hasil;
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    topik_id: string;
+    id: string;
+    jenis: string;
+    asset_id: string | null;
+    judul: string;
+    url: string | null;
+    size_bytes: number | null;
+  }>(await sql`
+    SELECT
+      lampiran.topik_id::text, lampiran.id::text, lampiran.jenis,
+      lampiran.asset_id::text, lampiran.judul, lampiran.url,
+      asset.size_bytes
+    FROM komunitas.lampiran AS lampiran
+    LEFT JOIN v9.file_assets AS asset ON asset.id = lampiran.asset_id
+    WHERE lampiran.topik_id::text = ANY(string_to_array(${topikIds.join(",")}, ','))
+    ORDER BY lampiran.urutan, lampiran.dibuat_pada
+  `);
+  for (const row of rows) {
+    const daftar = hasil.get(row.topik_id) ?? [];
+    daftar.push({
+      id: row.id,
+      jenis: row.jenis as LampiranItem["jenis"],
+      assetId: row.asset_id,
+      judul: row.judul,
+      url: row.url,
+      sizeBytes: row.size_bytes === null ? null : Number(row.size_bytes),
+    });
+    hasil.set(row.topik_id, daftar);
+  }
+  return hasil;
 }
 
 /** Feed Beranda: topik & kabar terbaru lintas komunitas (kategori). */
@@ -72,6 +124,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     ORDER BY topik.dibuat_pada DESC
     LIMIT ${limit}
   `);
+  const lampiran = await loadLampiranTopik(rows.map((row) => row.id));
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
@@ -86,6 +139,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     jumlahSuka: Number(row.jumlah_suka ?? 0),
     disukaiSaya: Boolean(row.disukai_saya),
     dilihat: Number(row.jumlah_dilihat ?? 0),
+    lampiran: lampiran.get(row.id) ?? [],
   }));
 }
 
@@ -193,6 +247,7 @@ export async function loadTopikDiskusi(
     jumlahSuka: Number(row.jumlah_suka ?? 0),
     disukaiSaya: Boolean(row.disukai_saya),
     dilihat: Number(row.jumlah_dilihat ?? 0),
+    lampiran: [],
   }));
 }
 
@@ -272,6 +327,7 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
     jumlahSuka: Number(row.jumlah_suka ?? 0),
     disukaiSaya: Boolean(row.disukai_saya),
     dilihat: Number(row.jumlah_dilihat ?? 0),
+    lampiran: [],
   }));
 }
 
