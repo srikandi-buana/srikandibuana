@@ -18,8 +18,23 @@ export default async function LauncherLayout({ children }: { children: React.Rea
         { label: "Jelajahi", items: [
           { label: "Beranda aplikasi", href: "/app" },
           { label: "Peta bidang", href: "/app/bidang" },
+          { label: "Pencarian", href: "/app/cari" },
+        ] },
+        { label: "Sosial & Komunitas", items: [
+          { label: "Komunitas", href: "/app/anggota/komunitas" },
+          { label: "Forum", href: "/forum" },
+        ] },
+        { label: "Ruang Pribadi", items: [
+          { label: "Profil Saya", href: "/app/profil" },
+          { label: "Aktivitas", href: "/app/aktivitas" },
+          { label: "Riwayat", href: "/app/riwayat" },
+          { label: "Agenda & Kehadiran", href: "/app/anggota/agenda" },
+          { label: "Penugasan", href: "/app/anggota/tugas" },
+          { label: "Kontribusi", href: "/app/anggota/kontribusi" },
+        ] },
+        { label: "Preferensi", items: [
+          { label: "Pengaturan", href: "/app/pengaturan" },
           { label: "Notifikasi", href: "/app/notifikasi" },
-          { label: "Cari", href: "/app/cari" },
         ] },
         { label: "Aplikasi", items: [
           { label: "Pengurus", href: "/app/pengurus" },

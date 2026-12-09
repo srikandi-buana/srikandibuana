@@ -63,6 +63,10 @@ export function canAccessAppHref(identity: AppIdentity, href: string): boolean {
     "/app/cari",
     "/app/cepat",
     "/app/notifikasi",
+    "/app/profil",
+    "/app/pengaturan",
+    "/app/aktivitas",
+    "/app/riwayat",
   ]);
 
   if (launcherDestinations.has(path)) return true;

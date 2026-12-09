@@ -1,23 +1,10 @@
-import type { Metadata } from "next";
-import { requireIdentity } from "@/lib/session";
-import { loadSelfProfile, loadSelfProfileCv } from "@/lib/self-profile";
-import { ProfilClient } from "./profil-client";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Profil Saya" };
-
-export default async function ProfilAnggotaPage() {
-  const identity = await requireIdentity("member:self");
-
-  try {
-    const profile = await loadSelfProfile(identity);
-    const cv = await loadSelfProfileCv(identity);
-    return <ProfilClient profile={profile} loadError={false} cv={cv} />;
-  } catch (reason) {
-    const errorType =
-      reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
-        ? reason.name
-        : "UnknownError";
-    console.warn("[member-profile] Source unavailable", errorType);
-    return <ProfilClient profile={null} loadError />;
-  }
+/**
+ * Alamat lama profil mandiri di Portal Anggota. Profil kini satu halaman
+ * kanonik di /app/profil (output) — halaman ini hanya pengalihan kompatibilitas,
+ * bukan halaman profil kedua. Profil antar-anggota tetap di [personId].
+ */
+export default function LegacyMemberProfilePage() {
+  redirect("/app/profil");
 }

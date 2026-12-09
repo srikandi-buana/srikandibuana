@@ -44,14 +44,15 @@ const mocks={
 const bundle=await build({stdin:{resolveDir:root,loader:'tsx',contents:`
  import React from 'react'; import {createRoot} from 'react-dom/client';
  import {ProfilClient} from './src/app/app/(area)/anggota/profil/profil-client';
+ import {ProfilEditor} from './src/components/profil-editor';
  import {AnggotaHomeClient} from './src/app/app/(area)/anggota/dashboard-client';
  import {JoinForm} from './src/components/join-form';
  import {MemberActivationForm,MemberPortalInvitePanel} from './src/components/member-onboarding-forms';
  import PublicProfile from './src/app/(public)/profil/page';
- const profile={personId:'test',legalName:'Anggota Pengujian',preferredName:'Anggota Uji',email:'alamat-sangat-panjang-untuk-uji-responsive@example.test',phone:'08123456789',village:'Desa Uji',memberNumber:'SB-TEST-001',membershipStatus:'active',joinedOn:'2026-11-29',role:'Anggota',scope:'Data pribadi',interests:[],lastLoginAt:null};
+ const profile={personId:'test',legalName:'Anggota Pengujian',preferredName:'Anggota Uji',email:'alamat-sangat-panjang-untuk-uji-responsive@example.test',phone:'08123456789',village:'Desa Uji',address:'',district:'',regency:'',province:'',postalCode:'',memberNumber:'SB-TEST-001',membershipStatus:'active',joinedOn:'2026-11-29',role:'Anggota',scope:'Data pribadi',interests:[],lastLoginAt:null};
  const data={profile:{...profile,membershipId:'test'},attendance:null,events:[],trainings:[],tasks:[],errors:[]};
  (async()=>{const mode=new URLSearchParams(location.search).get('mode');
- const view=mode==='public'?await PublicProfile():mode==='portal'?<AnggotaHomeClient data={data} role="Anggota"/>:mode==='join'?<JoinForm/>:mode==='activate'?<MemberActivationForm token={'0'.repeat(64)}/>:mode==='invite'?<MemberPortalInvitePanel membershipId="10000000-0000-4000-8000-000000000001" email="anggota@example.test" emailVerified={true}/>:<ProfilClient profile={profile} loadError={false}/>;
+ const view=mode==='public'?await PublicProfile():mode==='portal'?<AnggotaHomeClient data={data} role="Anggota"/>:mode==='join'?<JoinForm/>:mode==='activate'?<MemberActivationForm token={'0'.repeat(64)}/>:mode==='invite'?<MemberPortalInvitePanel membershipId="10000000-0000-4000-8000-000000000001" email="anggota@example.test" emailVerified={true}/>:<div><ProfilClient profile={profile} loadError={false}/><div className="mt-8"><ProfilEditor profile={profile}/></div></div>;
  createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-6xl p-4">{view}</main>);})();
 `},bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'boundaries',setup(plugin){plugin.onResolve({filter:/^(next\/link|next\/navigation|@\/app\/actions\/(member-profile|account-settings|member-training|member-onboarding|forms|profile-cv|registration-pathways|editor-media)|@\/lib\/(public-site-settings|public-data|db|cloudinary-files))$/},args=>({path:args.path,namespace:'mock'}));plugin.onLoad({filter:/.*/,namespace:'mock'},args=>({contents:mocks[args.path],loader:'jsx',resolveDir:root}));}}]});
 const css=readdirSync(root+'/.next/static/chunks').filter(file=>file.endsWith('.css')).map(file=>readFileSync(root+'/.next/static/chunks/'+file,'utf8')).join('\n');

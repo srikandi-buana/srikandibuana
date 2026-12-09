@@ -9,6 +9,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const component = read("../src/components/alamat-lengkap.tsx");
 const route = read("../src/app/api/wilayah/route.ts");
 const wilayah = read("../src/lib/wilayah.ts");
+const profilEditor = read("../src/components/profil-editor.tsx");
 const profilClient = read("../src/app/app/(area)/anggota/profil/profil-client.tsx");
 const memberProfile = read("../src/app/actions/member-profile.ts");
 const selfProfile = read("../src/lib/self-profile.ts");
@@ -44,9 +45,10 @@ assert.match(component, /setFallback\(true\)/, "fallback isian teks bila daftar 
 assert.match(component, /postalCode/, "kode pos diisi dari desa terpilih");
 
 // --- 3. Tiga formulir memakai komponen yang sama ----------------------------
-assert.match(profilClient, /AlamatLengkapInput/, "form profil memakai AlamatLengkapInput");
-assert.ok(!/label="Desa"/.test(profilClient), "field Desa teks bebas sudah diganti alamat lengkap");
-assert.match(profilClient, /updateMemberProfile\(\{/, "aksi simpan profil menerima data terstruktur");
+assert.match(profilEditor, /AlamatLengkapInput/, "form profil (di Pengaturan) memakai AlamatLengkapInput");
+assert.ok(!/label="Desa"/.test(profilEditor), "field Desa teks bebas sudah diganti alamat lengkap");
+assert.match(profilEditor, /updateMemberProfile\(\{/, "aksi simpan profil menerima data terstruktur");
+assert.ok(!/AlamatLengkapInput/.test(profilClient), "halaman Profil bersifat baca-saja (tanpa input alamat)");
 assert.match(memberProfile, /postal_code/, "aksi simpan menyimpan kode pos");
 assert.match(memberProfile, /province = NULLIF/, "aksi simpan menyimpan provinsi");
 assert.match(selfProfile, /postal_code/, "loader profil memuat kode pos");

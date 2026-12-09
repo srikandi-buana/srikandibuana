@@ -2,6 +2,21 @@
 
 All notable changes for Srikandi Buana V9.2 are recorded here.
 
+## 2026-12-09 — User-experience architecture: one profile page, one settings hub
+
+### Changed
+- The four user spaces are now separated by responsibility (spec: `docs/USER-EXPERIENCE-ARCHITECTURE.md`): **Profil** is output only (`/app/profil`, canonical for every role), **Pengaturan** is the single input hub (`/app/pengaturan`), **Aktivitas** (`/app/aktivitas`) is the interaction centre, and **Riwayat** (`/app/riwayat`) is the read-only chronological archive. Input is no longer mixed into the profile page.
+- All profile editing (display name, WhatsApp, complete address, interests, About/education/experience/skills, photo & banner upload with preview) moved from the profile page into `/app/pengaturan` sections (01 Profil pribadi, 02–04 Tentang, 05 Akun, 06 Keamanan, 09 Notifikasi) with internal section navigation. The profile page shows the same data read-only with tabs Postingan · Tentang · Komunitas · Media and an "Edit profil" button that jumps to Settings.
+- `GET /app/anggota/profil` now redirects to `/app/profil` (compatibility address only — no second profile page). Inter-member read-only profiles stay at `/app/anggota/profil/[personId]`.
+- Global navigation is one system for all shells, grouped as Jelajahi · Sosial & Komunitas · Ruang Pribadi · Preferensi · Aplikasi, filtered by role and permission.
+
+### Added
+- Aktivitas page: the user's real community interactions (forum topics, comments, appreciations given/received) with an honest note that personal status, follows and direct messages arrive in later architecture stages.
+- Riwayat page: archival categories (organisasi, agenda & kehadiran, penugasan, kontribusi, akun) aggregated from existing organisational transactions — read-only by design; account history is owner-only.
+
+### Fixed
+- `test-workspace-density` and `test-launcher-layout` module harnesses now map the `react` and `@/lib/ttl-cache` imports like their other stubs (both had been failing to load since `ttl-cache` was introduced).
+
 ## 2026-12-08 — Complete-address form with cascading region dropdowns
 
 ### Changed

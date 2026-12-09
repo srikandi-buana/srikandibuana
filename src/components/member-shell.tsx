@@ -17,7 +17,21 @@ export function MemberShell({
   showPublicProducts: boolean;
 }) {
   const nav = [
-    { label: "Portal Anggota", items: CORE_NAV.anggota },
+    { label: "Ruang Pribadi", items: CORE_NAV.anggota },
+    {
+      label: "Sosial & Komunitas",
+      items: [
+        { label: "Komunitas", href: "/app/anggota/komunitas" },
+        { label: "Forum", href: "/forum" },
+      ],
+    },
+    {
+      label: "Preferensi",
+      items: [
+        { label: "Pengaturan", href: "/app/pengaturan" },
+        { label: "Notifikasi", href: "/app/notifikasi" },
+      ],
+    },
     {
       label: "Pintasan",
       items: [
