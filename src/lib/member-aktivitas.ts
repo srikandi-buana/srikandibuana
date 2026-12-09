@@ -1,0 +1,128 @@
+import "server-only";
+
+import { getV9Sql, rowsFromResult } from "@/lib/db";
+
+export interface AktivitasTopik {
+  id: string;
+  judul: string;
+  kategori: string;
+  waktu: string;
+  jumlahBalasan: number;
+  jumlahSuka: number;
+  slug: string;
+}
+
+export interface AktivitasBalasan {
+  id: string;
+  topikJudul: string;
+  topikSlug: string;
+  cuplikan: string;
+  waktu: string;
+  jumlahSuka: number;
+}
+
+export interface AktivitasSaya {
+  topik: AktivitasTopik[];
+  balasan: AktivitasBalasan[];
+  sukaDiterima: number;
+  sukaDiberi: number;
+}
+
+/** Ringkasan interaksi pengguna pada komunitas (forum): topik, balasan, apresiasi. */
+export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> {
+  const sql = getV9Sql();
+  const result: AktivitasSaya = { topik: [], balasan: [], sukaDiterima: 0, sukaDiberi: 0 };
+
+  const topikRows = rowsFromResult<{
+    id: string;
+    judul: string;
+    kategori: string;
+    waktu: string;
+    jumlah_balasan: number;
+    jumlah_suka: number;
+    slug: string;
+  }>(await sql`
+    SELECT
+      topik.id::text, topik.judul, kategori.nama AS kategori, topik.slug,
+      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
+      topik.jumlah_balasan,
+      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka
+    FROM komunitas.topik AS topik
+    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    WHERE topik.penulis_id = ${userId}::uuid AND topik.status = 'aktif'
+    ORDER BY topik.dibuat_pada DESC
+    LIMIT 10
+  `);
+  result.topik = topikRows.map((row) => ({
+    id: row.id,
+    judul: row.judul,
+    kategori: row.kategori,
+    waktu: row.waktu,
+    jumlahBalasan: Number(row.jumlah_balasan ?? 0),
+    jumlahSuka: Number(row.jumlah_suka ?? 0),
+    slug: row.slug,
+  }));
+
+  const balasanRows = rowsFromResult<{
+    id: string;
+    topik_judul: string;
+    topik_slug: string;
+    isi: string;
+    waktu: string;
+    jumlah_suka: number;
+  }>(await sql`
+    SELECT
+      balasan.id::text, topik.judul AS topik_judul, topik.slug AS topik_slug,
+      LEFT(balasan.isi, 160) AS isi,
+      to_char(balasan.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
+      (SELECT count(*) FROM komunitas.suka AS s WHERE s.balasan_id = balasan.id)::int AS jumlah_suka
+    FROM komunitas.balasan AS balasan
+    INNER JOIN komunitas.topik AS topik ON topik.id = balasan.topik_id
+    WHERE balasan.penulis_id = ${userId}::uuid AND balasan.status = 'aktif'
+    ORDER BY balasan.dibuat_pada DESC
+    LIMIT 10
+  `);
+  result.balasan = balasanRows.map((row) => ({
+    id: row.id,
+    topikJudul: row.topik_judul,
+    topikSlug: row.topik_slug,
+    cuplikan: row.isi,
+    waktu: row.waktu,
+    jumlahSuka: Number(row.jumlah_suka ?? 0),
+  }));
+
+  const diterimaRows = rowsFromResult<{ n: number }>(await sql`
+    SELECT count(*)::int AS n FROM komunitas.suka AS s
+    INNER JOIN komunitas.topik AS t ON t.id = s.topik_id AND t.penulis_id = ${userId}::uuid
+  `);
+  const diterimaBalasanRows = rowsFromResult<{ n: number }>(await sql`
+    SELECT count(*)::int AS n FROM komunitas.suka AS s
+    INNER JOIN komunitas.balasan AS b ON b.id = s.balasan_id AND b.penulis_id = ${userId}::uuid
+  `);
+  const diberiRows = rowsFromResult<{ n: number }>(await sql`
+    SELECT count(*)::int AS n FROM komunitas.suka AS s WHERE s.pengguna_id = ${userId}::uuid
+  `);
+  result.sukaDiterima = Number(diterimaRows[0]?.n ?? 0) + Number(diterimaBalasanRows[0]?.n ?? 0);
+  result.sukaDiberi = Number(diberiRows[0]?.n ?? 0);
+
+  return result;
+}
+
+/** Keterlibatan pengguna pada komunitas (kartu tab "Komunitas" di profil). */
+export async function loadProfilKomunitas(
+  userId: string,
+): Promise<{ peran: string; status: string } | null> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{ peran: string | null; sumber: string | null }>(await sql`
+    SELECT peran, sumber
+    FROM komunitas.anggota_komunitas
+    WHERE user_id = ${userId}::uuid
+    LIMIT 1
+  `);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    peran: row.peran ?? "Anggota komunitas",
+    status: "Aktif",
+  };
+}

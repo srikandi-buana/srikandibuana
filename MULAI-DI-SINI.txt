@@ -1,0 +1,8 @@
+INSTALASI AKUN BARU: baca INSTALL-BARU.md terlebih dahulu.
+1. npm ci
+2. Salin install.sample menjadi .env.install.local, isi host/database Neon baru.
+3. npm run install:prepare
+4. Jalankan .install/neon-fresh.sql di Neon SQL Editor sebagai owner database baru kosong.
+5. Isi variabel bootstrap di .env.local, npm run install:admin. Hapus password bootstrap setelah sukses.
+6. Push source tanpa secret ke GitHub baru, import di Vercel, isi env sesuai panduan.
+Secret dibuat di komputer Anda, tidak disertakan ZIP. Tidak ada akun demo atau data Production.
