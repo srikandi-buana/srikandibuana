@@ -214,12 +214,15 @@ export function EmptyState({
   body,
   icon,
   action,
+  actionNode,
   compact = false,
 }: {
   title: string;
   body: string;
   icon?: ReactNode;
   action?: { href: string; label: string };
+  /** Aksi kustom (mis. tombol popup) — didahulukan di atas `action` tautan. */
+  actionNode?: ReactNode;
   /** Ringkas untuk tabel/filter — tanpa kartu, cukup pesan di tengah. */
   compact?: boolean;
 }) {
@@ -239,7 +242,9 @@ export function EmptyState({
       </div>
       <div className="font-display text-[15px] font-semibold text-ink">{title}</div>
       <p className="mt-1 max-w-sm text-[12.5px] leading-relaxed text-muted">{body}</p>
-      {action ? (
+      {actionNode ? (
+        <div className="mt-3.5">{actionNode}</div>
+      ) : action ? (
         <Link href={action.href} className="sb-btn sb-btn-primary mt-3.5 !h-9 px-4 text-[12px]">
           {action.label}
         </Link>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PencilLine, MessageCircle, Eye, Search, Flame, Megaphone, Lightbulb, MessagesSquare } from "lucide-react";
+import { MessageCircle, Eye, Search, Flame, Megaphone, Lightbulb, MessagesSquare } from "lucide-react";
 import { getIdentity } from "@/lib/session";
 import {
   loadTopikDiskusi, loadKomunitasDirectory, loadTopikPopuler, loadStatistikKomunitas,
@@ -8,6 +8,7 @@ import {
 import { gambarKategori } from "@/lib/komunitas-media";
 import { Avatar, Badge, EmptyState, Notice } from "@/components/ui";
 import { ForumSukaForm } from "@/components/forum-aksi";
+import { ForumTulisPopup } from "@/components/forum-tulis-form";
 import { TopikPopulerRail, IkutiButton } from "@/components/komunitas-cards";
 import { WorkspaceHero } from "@/components/workspace-hero";
 import { WorkspaceTabs } from "@/components/workspace-tabs";
@@ -67,6 +68,9 @@ export default async function ForumPage({
     console.warn("[forum] Source unavailable", errorType);
   }
   const populerSlugs = new Set(populer.map((item) => item.slug));
+
+  // Satu sumber pilihan kategori untuk popup tulis topik (dari direktori komunitas).
+  const kategoriOpsi = komunitas.map((item) => ({ slug: item.slug, nama: item.nama }));
 
   const tabHref = (key: string) =>
     `/forum?${new URLSearchParams({
@@ -128,21 +132,14 @@ export default async function ForumPage({
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
-          {/* Komposer topik */}
+          {/* Komposer topik — popup "Mulai Diskusi" (elemen CRUD global ModalForm) */}
           <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-3.5">
             <Avatar name={identity ? "Pengguna" : "Tamu"} size={40} />
-            <Link
-              href="/forum/tulis"
-              className="sb-input flex min-h-[42px] flex-1 cursor-text items-center px-3.5 text-[12.5px] text-muted"
-            >
-              Mulai topik diskusi baru…
-            </Link>
-            <span className="rounded-full border border-line px-2.5 py-1 text-[10.5px] font-semibold text-muted">
-              Publik
-            </span>
-            <Link href="/forum/tulis" className="sb-btn sb-btn-primary min-h-9">
-              <PencilLine size={14} aria-hidden /> Posting
-            </Link>
+            <ForumTulisPopup
+              variant="composer"
+              kategori={kategoriOpsi}
+              nama={identity ? identity.name : undefined}
+            />
           </div>
 
           {topik.length === 0 ? (
@@ -156,7 +153,16 @@ export default async function ForumPage({
                     ? "Ikuti komunitas dari halaman Komunitas untuk melihat diskusinya di sini."
                     : "Jadilah yang pertama memulai percakapan di forum komunitas."
               }
-              action={tab === "ikuti" ? { href: "/app/komunitas", label: "Jelajahi komunitas" } : { href: "/forum/tulis", label: "Tulis topik pertama" }}
+              action={tab === "ikuti" ? { href: "/app/komunitas", label: "Jelajahi komunitas" } : undefined}
+              actionNode={
+                tab !== "ikuti" ? (
+                  <ForumTulisPopup
+                    kategori={kategoriOpsi}
+                    triggerLabel="Tulis topik pertama"
+                    triggerClassName="sb-btn sb-btn-primary !h-9 px-4 text-[12px]"
+                  />
+                ) : undefined
+              }
             />
           ) : (
             <ul className="space-y-3">
@@ -266,12 +272,13 @@ export default async function ForumPage({
               <p className="mt-1.5 text-[11px] leading-relaxed text-white/80">
                 Mari bersama membangun komunitas yang lebih baik — mulai dari satu topik.
               </p>
-              <Link
-                href="/forum/tulis"
-                className="sb-btn sb-btn-accent mt-3 min-h-9"
-              >
-                Buat Topik Sekarang <Flame size={13} aria-hidden />
-              </Link>
+              <ForumTulisPopup
+                kategori={kategoriOpsi}
+                triggerTone="accent"
+                triggerLabel="Buat Topik Sekarang"
+                triggerIcon={<Flame size={13} aria-hidden />}
+                triggerClassName="sb-btn sb-btn-accent mt-3 min-h-9"
+              />
             </div>
           </section>
 

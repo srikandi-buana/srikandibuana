@@ -68,4 +68,20 @@ for (const slug of ["budidaya-tanaman", "pupuk-nutrisi", "hama-penyakit", "pasca
   assert.ok(media.includes(`"${slug}"`), `gambar kategori ${slug} dipetakan`);
 }
 
+// --- 8. Input forum = popup elemen CRUD global (2026-12-09) -------------------
+const tulisForm = read("../src/components/forum-tulis-form.tsx");
+assert.match(tulisForm, /export function ForumTulisPopup/, "popup tulis topik tersedia");
+assert.match(tulisForm, /ModalForm/, "popup tulis memakai pola baku ModalForm");
+assert.match(tulisForm, /buatTopik/, "popup tulis memakai API aksi yang sama");
+const tulisPage = read("../src/app/forum/tulis/page.tsx");
+assert.match(tulisPage, /redirect\("\/forum"\)/, "rute lama mengalihkan ke forum (input dipindah ke popup)");
+assert.match(forum, /ForumTulisPopup/, "halaman forum memakai popup tulis topik");
+assert.ok(!/href="\/forum\/tulis"/.test(forum), "tidak ada lagi tautan langsung ke halaman tulis");
+const modalForm = read("../src/components/modal-form.tsx");
+assert.match(modalForm, /renderTrigger/, "ModalForm mendukung pemicu kustom (bar komposer)");
+assert.match(modalForm, /typeof children === "function"/, "ModalForm mendukung tutup-setelah-sukses");
+const forumAksi = read("../src/components/forum-aksi.tsx");
+assert.match(forumAksi, /ModalForm/, "sunting/lapor memakai pola baku ModalForm");
+assert.match(forumAksi, /ConfirmButton/, "tarik/hapus memakai konfirmasi dialog global");
+
 console.log("✓ kontrak lapisan sosial komunitas (feed, direktori, ikuti, forum) terpenuhi");
