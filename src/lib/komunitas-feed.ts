@@ -9,6 +9,7 @@ export interface FeedItem {
   isi: string;
   jenis: string;
   penulis: string;
+  penulisId: string;
   kategori: string;
   kategoriSlug: string;
   waktu: string;
@@ -99,6 +100,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     isi: string;
     jenis: string;
     penulis: string;
+    penulis_id: string;
     kategori: string;
     kategori_slug: string;
     waktu: string;
@@ -110,6 +112,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     SELECT
       topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
       COALESCE(person.full_name, account.email) AS penulis,
+      topik.penulis_id::text AS penulis_id,
       kategori.nama AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.jumlah_balasan, topik.jumlah_dilihat,
@@ -132,6 +135,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     isi: row.isi,
     jenis: row.jenis,
     penulis: row.penulis,
+    penulisId: row.penulis_id,
     kategori: row.kategori,
     kategoriSlug: row.kategori_slug,
     waktu: row.waktu,
@@ -198,6 +202,7 @@ export async function loadTopikDiskusi(
     isi: string;
     jenis: string;
     penulis: string;
+    penulis_id: string;
     kategori: string;
     kategori_slug: string;
     waktu: string;
@@ -209,6 +214,7 @@ export async function loadTopikDiskusi(
     SELECT
       topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
       COALESCE(person.full_name, account.email) AS penulis,
+      topik.penulis_id::text AS penulis_id,
       kategori.nama AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.jumlah_balasan, topik.jumlah_dilihat,
@@ -240,6 +246,7 @@ export async function loadTopikDiskusi(
     isi: row.isi,
     jenis: row.jenis,
     penulis: row.penulis,
+    penulisId: row.penulis_id,
     kategori: row.kategori,
     kategoriSlug: row.kategori_slug,
     waktu: row.waktu,
@@ -287,6 +294,7 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
     isi: string;
     jenis: string;
     penulis: string;
+    penulis_id: string;
     kategori: string;
     kategori_slug: string;
     waktu: string;
@@ -298,6 +306,7 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
     SELECT
       topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
       COALESCE(person.full_name, account.email) AS penulis,
+      topik.penulis_id::text AS penulis_id,
       kategori.nama AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.jumlah_balasan, topik.jumlah_dilihat,
@@ -320,6 +329,7 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
     isi: row.isi,
     jenis: row.jenis,
     penulis: row.penulis,
+    penulisId: row.penulis_id,
     kategori: row.kategori,
     kategoriSlug: row.kategori_slug,
     waktu: row.waktu,

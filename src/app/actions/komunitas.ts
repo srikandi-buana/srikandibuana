@@ -215,3 +215,110 @@ export async function toggleIkutiKategori(formData: FormData): Promise<void> {
     /* kegagalan mengikuti tidak merusak halaman — pengguna dapat mencoba lagi */
   }
 }
+
+
+/** Sunting kabar milik sendiri — penulis boleh mengedit dan menyimpan
+ *  kontennya sendiri (keputusan pengguna 2026-12-09). Judul ikut mengikuti
+ *  isi (pola kabar), lampiran tidak disentuh. */
+export async function ubahKabar(_prev: KomunitasActionState, formData: FormData): Promise<KomunitasActionState> {
+  const user = await getCurrentForumUser();
+  if (!user) {
+    redirect("/masuk");
+  }
+  const topikId = bersih(formData.get("topik_id"), 4, 40);
+  const isi = bersih(formData.get("isi"), 1, 2000);
+  if (!topikId || !isi) {
+    return { ...AWAL, message: "Isi kabar wajib diisi." };
+  }
+  const sql = getV9Sql();
+  try {
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      UPDATE komunitas.topik
+      SET isi = ${isi}, judul = ${isi.slice(0, 80)}, diperbarui_pada = now()
+      WHERE id = ${topikId}::uuid AND penulis_id = ${user.userId}
+        AND jenis = 'status' AND status <> 'dihapus'
+      RETURNING id
+    `);
+    if (!rows[0]) {
+      return { ...AWAL, message: "Hanya penulis yang dapat menyunting kabar ini." };
+    }
+    revalidatePath("/app/beranda");
+    revalidatePath("/app/komunitas");
+    revalidatePath("/app/profil");
+    return { ok: true, message: "Kabar diperbarui." };
+  } catch {
+    return { ...AWAL, message: "Kabar belum tersimpan. Silakan coba lagi." };
+  }
+}
+
+/** Hapus kabar milik sendiri (status 'dihapus') — permanen dari feed. */
+export async function hapusKabar(_prev: KomunitasActionState, formData: FormData): Promise<KomunitasActionState> {
+  const user = await getCurrentForumUser();
+  if (!user) {
+    redirect("/masuk");
+  }
+  const topikId = bersih(formData.get("topik_id"), 4, 40);
+  if (!topikId) {
+    return { ...AWAL, message: "Kabar tidak dikenal." };
+  }
+  const sql = getV9Sql();
+  try {
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH updated AS (
+        UPDATE komunitas.topik SET status = 'dihapus', diperbarui_pada = now()
+        WHERE id = ${topikId}::uuid AND penulis_id = ${user.userId}
+          AND jenis = 'status' AND status <> 'dihapus'
+        RETURNING id
+      ), audit AS (
+        INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${user.userId}, 'komunitas.kabar.dihapus_penulis', 'komunitas_topik', id::text, '{"status":"dihapus"}'::jsonb
+        FROM updated
+        RETURNING id
+      )
+      SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
+    `);
+    if (!rows[0]) {
+      return { ...AWAL, message: "Hanya penulis yang dapat menghapus kabar ini." };
+    }
+    revalidatePath("/app/beranda");
+    revalidatePath("/app/komunitas");
+    revalidatePath("/app/profil");
+    return { ok: true, message: "Kabar dihapus." };
+  } catch {
+    return { ...AWAL, message: "Kabar belum terhapus. Silakan coba lagi." };
+  }
+}
+
+/** Ikuti / berhenti mengikuti pengguna lain (relasi sosial Daftar Anggota).
+ *  Terpisah dari keanggotaan ("Bergabung") dan dari ikut komunitas. */
+export async function toggleIkutiPengguna(formData: FormData): Promise<void> {
+  const user = await getCurrentForumUser();
+  if (!user) {
+    redirect("/masuk");
+  }
+  const diikutiId = bersih(formData.get("diikuti_id"), 4, 40);
+  if (!diikutiId || diikutiId === user.userId) return;
+  const sql = getV9Sql();
+  try {
+    const existing = rowsFromResult<{ pengikut_id: string }>(await sql`
+      SELECT pengikut_id FROM komunitas.ikuti_pengguna
+      WHERE pengikut_id = ${user.userId} AND diikuti_id = ${diikutiId}::uuid
+    `);
+    if (existing[0]) {
+      await sql`
+        DELETE FROM komunitas.ikuti_pengguna
+        WHERE pengikut_id = ${user.userId} AND diikuti_id = ${diikutiId}::uuid
+      `;
+    } else {
+      await sql`
+        INSERT INTO komunitas.ikuti_pengguna (pengikut_id, diikuti_id)
+        VALUES (${user.userId}, ${diikutiId}::uuid)
+        ON CONFLICT DO NOTHING
+      `;
+    }
+    revalidatePath("/app/daftar-anggota");
+    /* kegagalan relasi tidak merusak halaman — pengguna dapat mencoba lagi */
+  } catch {
+    /* diam — halaman tetap tampil */
+  }
+}

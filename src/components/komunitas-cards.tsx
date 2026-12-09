@@ -11,7 +11,9 @@ import {
 import { Avatar, Badge } from "@/components/ui";
 import { ForumSukaForm } from "@/components/forum-aksi";
 import { gambarKategori } from "@/lib/komunitas-media";
-import { buatKabar, toggleIkutiKategori, type KomunitasActionState } from "@/app/actions/komunitas";
+import { buatKabar, ubahKabar, hapusKabar, toggleIkutiKategori, type KomunitasActionState } from "@/app/actions/komunitas";
+import { ModalForm } from "@/components/modal-form";
+import { ConfirmButton } from "@/components/confirm-button";
 import type { FeedItem, KomunitasItem, LampiranItem, StatistikKomunitas } from "@/lib/komunitas-feed";
 
 const AWAL: KomunitasActionState = { ok: false, message: "" };
@@ -252,9 +254,69 @@ function LampiranKabar({ items }: { items: LampiranItem[] }) {
   );
 }
 
+/** Aksi penulis pada kabar miliknya sendiri: sunting (popup) + hapus (konfirmasi). */
+function KabarAksiPenulis({ item }: { item: FeedItem }) {
+  const [stateHapus, actionHapus, pendingHapus] = useActionState<KomunitasActionState, FormData>(hapusKabar, AWAL);
+  return (
+    <div className="flex items-center gap-1">
+      <ModalForm
+        title="Sunting kabar"
+        subtitle="Perubahan tersimpan untuk pembaca berikutnya."
+        size="md"
+        renderTrigger={(open) => (
+          <button type="button" onClick={open} className="sb-btn sb-btn-ghost !h-7 px-2 text-[11px] text-muted">
+            Sunting
+          </button>
+        )}
+      >
+        {(close) => <FormUbahKabar topikId={item.id} isi={item.isi} close={close} />}
+      </ModalForm>
+      <form action={actionHapus} className="inline-flex">
+        <input type="hidden" name="topik_id" value={item.id} />
+        <ConfirmButton
+          title="Hapus kabar?"
+          body="Kabar akan dihapus dari feed dan tidak dapat dipulihkan. Lanjutkan?"
+          confirmLabel="Ya, hapus"
+          className="sb-btn sb-btn-ghost !h-7 px-2 text-[11px] text-muted"
+          disabled={pendingHapus}
+        >
+          {pendingHapus ? "Menghapus…" : "Hapus"}
+        </ConfirmButton>
+        {stateHapus.message ? (
+          <span role="status" className={`ml-1 text-[10px] ${stateHapus.ok ? "text-[var(--sb-success)]" : "text-[var(--sb-danger)]"}`}>
+            {stateHapus.message}
+          </span>
+        ) : null}
+      </form>
+    </div>
+  );
+}
+
+function FormUbahKabar({ topikId, isi, close }: { topikId: string; isi: string; close: () => void }) {
+  const [state, action, pending] = useActionState<KomunitasActionState, FormData>(ubahKabar, AWAL);
+  useEffect(() => {
+    if (state.ok) close();
+  }, [state.ok, close]);
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="topik_id" value={topikId} />
+      <label className="block text-[11.5px] font-bold text-ink">
+        Isi kabar
+        <textarea name="isi" required minLength={1} maxLength={2000} rows={5} defaultValue={isi} className="sb-input mt-1 w-full resize-y text-[13px]" />
+      </label>
+      <button type="submit" disabled={pending} className="sb-btn sb-btn-primary">
+        {pending ? "Menyimpan…" : "Simpan perubahan"}
+      </button>
+      {state.message ? (
+        <p role="status" className={`text-[11.5px] ${state.ok ? "text-[var(--sb-success)]" : "text-[var(--sb-danger)]"}`}>{state.message}</p>
+      ) : null}
+    </form>
+  );
+}
+
 /* ── Kartu feed ────────────────────────────────────────────────────── */
 
-export function FeedCard({ item }: { item: FeedItem }) {
+export function FeedCard({ item, bolehKelola = false }: { item: FeedItem; bolehKelola?: boolean }) {
   const [disalin, setDisalin] = useState(false);
   const isStatus = item.jenis === "status";
   useEffect(() => {
@@ -279,7 +341,10 @@ export function FeedCard({ item }: { item: FeedItem }) {
             ) : null}
           </p>
         </div>
-        {!isStatus ? <Badge tone="neutral">{item.jenis === "pengetahuan" ? "Pengetahuan" : item.jenis === "kolaborasi" ? "Kolaborasi" : "Diskusi"}</Badge> : null}
+        <div className="flex items-center gap-2">
+          {bolehKelola && isStatus ? <KabarAksiPenulis item={item} /> : null}
+          {!isStatus ? <Badge tone="neutral">{item.jenis === "pengetahuan" ? "Pengetahuan" : item.jenis === "kolaborasi" ? "Kolaborasi" : "Diskusi"}</Badge> : null}
+        </div>
       </header>
 
       <div className="mt-3">

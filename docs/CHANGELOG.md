@@ -3,6 +3,14 @@
 ## 2026-12-09
 
 ### Added
+- **Konten milik sendiri: hapus, edit, dan simpan** — penulis kini dapat **menyunting** (popup Simpan perubahan) dan **menghapus** (konfirmasi dialog) topik, balasan, dan kabar miliknya sendiri; `hapusTopik`/`hapusBalasan` (forum) dan `ubahKabar`/`hapusKabar` (feed) tercatat di audit; sunting/tarik kini memperbarui halaman topik langsung (`revalidatePath` slug).
+- **Halaman Daftar Anggota** (`/app/daftar-anggota`, menu Jelajahi) — direktori terpusat pengguna dengan statistik riil (total pengguna, anggota resmi, peserta komunitas, aktif 30 hari), pencarian nama, saringan wilayah (provinsi/kabupaten/kecamatan/desa), bidang & keahlian, status keanggotaan, dan urutan (nama/terbaru/aktivitas). Tab: Daftar Anggota, Anggota Resmi, Peserta Komunitas, Pengurus Organisasi, Mengikuti, Pengikut + tautan Permohonan Keanggotaan.
+- **Follow pengguna** (migrasi **0077** `komunitas.ikuti_pengguna`, sudah diterapkan ke produksi) — tombol Ikuti/Mengikuti antarpengguna yang **terpisah** dari "Bergabung" (keanggotaan) dan dari ikut komunitas.
+
+### Changed
+- Pemisahan status pengguna disatukan dalam **satu identitas akun**: "Anggota resmi" (keanggotaan terverifikasi) vs "Peserta komunitas" dibedakan lewat status & relasi, bukan akun terpisah; data pribadi (telepon/email) tidak tampil di direktori.
+
+### Added
 - **Pendiri boleh memoderasi kontennya sendiri** — peran super_admin (Super User / Pendiri) kini dapat memoderasi (Terbitkan/Sembunyikan/Tolak/**Hapus**) topik & balasan miliknya sendiri lewat panel moderasi; moderator biasa tetap dilarang (jaminan moderasi 0069 berlaku). Migrasi **0076** mengganti fungsi penjaga `komunitas_topik_guard`/`komunitas_balasan_guard` dengan pengecualian peran (sudah diterapkan ke produksi), dan aksi moderasi memuat pengecualian yang sama.
 
 ### Changed
