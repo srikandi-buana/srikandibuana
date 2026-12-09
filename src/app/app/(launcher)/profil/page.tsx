@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { requireIdentity } from "@/lib/session";
 import { loadSelfProfile, loadSelfProfileCv } from "@/lib/self-profile";
 import { loadAktivitasSaya, loadProfilKomunitas } from "@/lib/member-aktivitas";
+import { loadLampiranTopik, type FeedItem } from "@/lib/komunitas-feed";
 import { ProfilClient } from "@/app/app/(area)/anggota/profil/profil-client";
 
 export const metadata: Metadata = { title: "Akun & profil" };
@@ -27,13 +28,24 @@ export default async function ProfilSayaPage() {
     }
     try {
       const aktivitas = await loadAktivitasSaya(identity.userId);
-      posts = aktivitas.topik.map((item) => ({
+      // Tab Postingan memakai kartu feed yang sama dengan komunitas (sumber tunggal).
+      const lampiran = await loadLampiranTopik(aktivitas.topik.map((item) => item.id));
+      const nama = profile?.preferredName || profile?.legalName || "Anggota";
+      posts = aktivitas.topik.map((item): FeedItem => ({
         id: item.id,
-        judul: item.judul,
-        kategori: item.kategori,
-        createdAt: item.waktu,
-        balasan: item.jumlahBalasan,
         slug: item.slug,
+        judul: item.judul,
+        isi: item.isi,
+        jenis: item.jenis,
+        penulis: nama,
+        kategori: item.kategori,
+        kategoriSlug: item.kategoriSlug,
+        waktu: item.waktu,
+        jumlahBalasan: item.jumlahBalasan,
+        jumlahSuka: item.jumlahSuka,
+        disukaiSaya: item.disukaiSaya,
+        dilihat: item.dilihat,
+        lampiran: lampiran.get(item.id) ?? [],
       }));
     } catch {
       posts = undefined;

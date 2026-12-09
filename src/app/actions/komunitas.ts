@@ -1,9 +1,15 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
+import { getIdentity } from "@/lib/session";
 import { getCurrentForumUser, buatSlugTopik } from "@/lib/community-forum";
+import {
+  MAX_FILE_BYTES, isAllowedFile, sanitizeStoredFileName,
+  storeFileBlob, uploadCloudinaryAsset, verifyFileSignature, sha256Hex,
+} from "@/lib/cloudinary-files";
 
 export interface KomunitasActionState {
   ok: boolean;
@@ -32,6 +38,64 @@ export async function buatKabar(_prev: KomunitasActionState, formData: FormData)
   }
   const judul = isi.replace(/\s+/g, " ").slice(0, 80);
 
+  // ── Lampiran (2026-12-09): tautan (maks 1), foto (maks 4), dokumen (maks 2).
+  const tautanRaw = String(formData.get("tautan") ?? "").trim().slice(0, 500);
+  let tautanUrl = "";
+  let tautanHost = "";
+  if (tautanRaw) {
+    try {
+      const parsed = new URL(tautanRaw);
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        tautanUrl = parsed.toString();
+        tautanHost = parsed.hostname.replace(/^www\./, "");
+      }
+    } catch {
+      return { ...AWAL, message: "Tautan belum valid. Sertakan alamat lengkap, misalnya https://contoh.org/artikel." };
+    }
+    if (!tautanUrl) {
+      return { ...AWAL, message: "Tautan harus berupa alamat web http atau https." };
+    }
+  }
+  const fotoFiles = formData.getAll("foto").filter((f): f is File => f instanceof File && f.size > 0);
+  const dokumenFiles = formData.getAll("dokumen").filter((f): f is File => f instanceof File && f.size > 0);
+  if (fotoFiles.length > 4) {
+    return { ...AWAL, message: "Maksimal 4 foto dalam satu kabar." };
+  }
+  if (dokumenFiles.length > 2) {
+    return { ...AWAL, message: "Maksimal 2 dokumen dalam satu kabar." };
+  }
+  const FOTO_MIMES = new Set(["image/jpeg", "image/png", "image/webp"]);
+  const DOKUMEN_MIMES = new Set([
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ]);
+  for (const file of fotoFiles) {
+    if (!FOTO_MIMES.has(file.type) || file.size > MAX_FILE_BYTES) {
+      return { ...AWAL, message: "Foto harus berformat JPEG, PNG, atau WebP (maksimal 3 MiB per berkas)." };
+    }
+  }
+  for (const file of dokumenFiles) {
+    if (!DOKUMEN_MIMES.has(file.type) || !isAllowedFile(file)) {
+      return { ...AWAL, message: "Dokumen harus berformat PDF, DOCX, XLSX, atau PPTX (maksimal 3 MiB per berkas)." };
+    }
+  }
+  // Verifikasi tanda tangan berkas sebelum menerbitkan apa pun.
+  type BerkasSiap = { jenis: "foto" | "dokumen"; file: File; bytes: Buffer };
+  let berkasSiap: BerkasSiap[] = [];
+  try {
+    berkasSiap = [
+      ...fotoFiles.map((file) => ({ jenis: "foto" as const, file, bytes: undefined as unknown as Buffer })),
+      ...dokumenFiles.map((file) => ({ jenis: "dokumen" as const, file, bytes: undefined as unknown as Buffer })),
+    ];
+    for (const item of berkasSiap) {
+      item.bytes = await verifyFileSignature(item.file);
+    }
+  } catch {
+    return { ...AWAL, message: "Ada berkas yang tidak dapat diverifikasi. Silakan ganti berkas lain." };
+  }
+
   const sql = getV9Sql();
   try {
     const kategoriRows = rowsFromResult<{ id: string }>(await sql`
@@ -55,8 +119,66 @@ export async function buatKabar(_prev: KomunitasActionState, formData: FormData)
       SELECT ${kategori.id}, ${user.userId}, ${slug}, ${judul}, ${isi}, 'status'
       WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
     `;
+    const cek = rowsFromResult<{ id: string }>(await sql`
+      SELECT id FROM komunitas.topik WHERE slug = ${slug} LIMIT 1
+    `);
+    if (!cek[0]) {
+      return { ...AWAL, message: "Tunggu sejenak sebelum membuat topik berikutnya." };
+    }
+    const topikId = cek[0].id;
+
+    // ── Simpan lampiran (kegagalan satu lampiran tidak menggagalkan kabar).
+    let urutan = 0;
+    if (tautanUrl) {
+      await sql`
+        INSERT INTO komunitas.lampiran (topik_id, jenis, judul, url, urutan)
+        VALUES (${topikId}::uuid, 'tautan', ${tautanHost || tautanUrl}, ${tautanUrl}, ${urutan})
+      `;
+      urutan += 1;
+    }
+    const identity = await getIdentity();
+    for (const item of berkasSiap) {
+      try {
+        const assetId = randomUUID();
+        const namaBerkas = sanitizeStoredFileName(item.file.name) || `${item.jenis}-${assetId.slice(0, 8)}`;
+        const cloudinary = await uploadCloudinaryAsset({
+          bytes: item.bytes,
+          fileName: namaBerkas,
+          mimeType: item.file.type,
+          organizationId: identity?.organizationId ?? "",
+          assetId,
+        });
+        await sql`
+          INSERT INTO v9.file_assets (
+            id, organization_id, uploaded_by, category, scope_kind, scope_ref,
+            file_name, mime_type, size_bytes, sha256, cloudinary_asset_id,
+            cloudinary_public_id, cloudinary_resource_type, cloudinary_delivery_type,
+            cloudinary_version, cloudinary_format
+          )
+          VALUES (
+            ${assetId}::uuid, ${identity?.organizationId ?? null}, ${user.userId},
+            ${item.jenis === "foto" ? "kabar_foto" : "kabar_dokumen"}, 'organization', NULL,
+            ${namaBerkas}, ${item.file.type}, ${item.bytes.byteLength}, ${sha256Hex(item.bytes)},
+            ${cloudinary.asset_id}, ${cloudinary.public_id}, ${cloudinary.resource_type},
+            'authenticated', ${cloudinary.version}, ${cloudinary.format ?? null}
+          )
+        `;
+        if (cloudinary.asset_id === null) {
+          await storeFileBlob(assetId, item.bytes);
+        }
+        await sql`
+          INSERT INTO komunitas.lampiran (topik_id, jenis, asset_id, judul, urutan)
+          VALUES (${topikId}::uuid, ${item.jenis}, ${assetId}::uuid, ${namaBerkas}, ${urutan})
+        `;
+        urutan += 1;
+      } catch {
+        /* lampiran yang gagal dilewati — kabar tetap terbit */
+      }
+    }
+
     revalidatePath("/app/beranda");
     revalidatePath("/app/komunitas");
+    revalidatePath("/app/profil");
     return { ok: true, message: "Kabar Anda sudah tayang di feed komunitas." };
   } catch {
     return { ...AWAL, message: "Kabar belum dapat diterbitkan. Coba kembali beberapa saat lagi." };

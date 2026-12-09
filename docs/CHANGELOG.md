@@ -3,6 +3,13 @@
 ## 2026-12-09
 
 ### Added
+- **Lampiran kabar lengkap — tautan, foto, dan dokumen.** Komposer kabar di Beranda menerima tautan (1, kartu host+tautan), foto (maks 4, jpeg/png/webp, kisi di feed), dan dokumen (maks 2 — pdf/docx/xlsx/pptx, 3 MiB per berkas, chip berkas + Unduh). Lampiran tersimpan di tabel `komunitas.lampiran` (migrasi 0075, sudah diterapkan ke produksi) lewat penyimpanan berkas organisasi; pratinjau foto & chip lampiran bisa dilepas sebelum terbit; gagal unggah satu berkas tidak menggagalkan kabar (pesan per-lampiran); tanda tangan berkas disaring sebelum terbit.
+- **Tab Postingan profil memakai kartu feed yang sama** (`FeedCard`) — postingan tampil seragam dengan feed komunitas, lengkap dengan lampirannya (sumber elemen tunggal sesuai prinsip MSG-123).
+
+### Changed
+- **Hero/banner desktop naik sejajar kartu anggota sidebar** — konten halaman desktop (≥640px) kini mulai pada garis yang sama dengan kartu anggota di sidebar kiri (`pt-2.5`); ponsel & tablet tidak berubah. Kontrak feed memuat pin lampiran kabar; tes form mendapat kasus K (kabar + tautan + foto end-to-end); harness tes responsif anggota memagari modul server komunitas.
+
+### Added
 - Input topik forum berpindah ke **popup "Mulai Diskusi"** (`ForumTulisPopup`) di atas pola baku `ModalForm` — pemicu komposer feed (input + Posting), tombol kosong "Tulis topik pertama", dan CTA "Buat Topik Sekarang" membuka dialog yang sama. Rute `/forum/tulis` dialihkan ke `/forum`.
 - `ModalForm` diperluas dua kemampuan kompatibel: `renderTrigger(open)` (pemicu kustom, mis. bar komposer) dan `children` sebagai fungsi `(close) => ReactNode` (tutup dialog setelah aksi sukses).
 - CRUD forum disempurnakan dari **sumber elemen global yang sama**: sunting topik/balasan + laporan kini popup `ModalForm` (galat di dialog, sukses menutup + refresh); tarik topik/balasan dan hapus moderasi memakai `ConfirmButton` (konfirmasi dialog).

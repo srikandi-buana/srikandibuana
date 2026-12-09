@@ -503,7 +503,7 @@ export function AppShell({
         {/* ── MAIN ── one container, shared with the topbar, so the content
                column lines up with the brand mark above it at every width. */}
         <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-          <div ref={scrollRef} className="sb-main-col min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 sm:py-6">{children}</div>
+          <div ref={scrollRef} className="sb-main-col min-h-0 flex-1 overflow-y-auto overscroll-contain pb-5 pt-5 sm:pb-6 sm:pt-2.5">{children}</div>
 
           {/* Workspace footer: always below the pane; revealed only when the
               scroll reaches its end so it never crowds the workspace. */}

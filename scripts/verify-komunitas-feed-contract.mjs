@@ -84,4 +84,22 @@ const forumAksi = read("../src/components/forum-aksi.tsx");
 assert.match(forumAksi, /ModalForm/, "sunting/lapor memakai pola baku ModalForm");
 assert.match(forumAksi, /ConfirmButton/, "tarik/hapus memakai konfirmasi dialog global");
 
+// --- 9. Lampiran kabar: tautan, foto, dokumen (2026-12-09) --------------------
+const migrasiLampiran = read("../db/migrations/0075_community_kabar_attachments.sql");
+assert.match(migrasiLampiran, /CREATE TABLE IF NOT EXISTS komunitas\.lampiran/, "tabel lampiran kabar ada");
+const aksiKomunitas = read("../src/app/actions/komunitas.ts");
+assert.match(aksiKomunitas, /INSERT INTO komunitas\.lampiran/, "buatKabar menyimpan lampiran");
+assert.match(aksiKomunitas, /kabar_foto/);
+assert.match(aksiKomunitas, /kabar_dokumen/);
+assert.match(cards, /LampiranKabar/, "kartu feed menampilkan lampiran kabar");
+assert.match(cards, /\/api\/files\//, "foto/dokumen dilayani layanan berkas organisasi");
+assert.match(cards, /\/> Foto/, "komposer menyediakan lampiran foto");
+assert.match(cards, /\/> Dokumen/, "komposer menyediakan lampiran dokumen");
+assert.match(cards, /\/> Tautan/, "komposer menyediakan lampiran tautan");
+assert.ok(!/menyusul pada tahap berikutnya/.test(cards), "catatan penundaan lampiran sudah dihapus");
+const profilClient = read("../src/app/app/(area)/anggota/profil/profil-client.tsx");
+assert.match(profilClient, /FeedCard/, "tab Postingan profil memakai kartu feed yang sama");
+const appShell = read("../src/components/app-shell.tsx");
+assert.match(appShell, /sm:pb-6 sm:pt-2\.5/, "konten desktop sejajar kartu anggota sidebar");
+
 console.log("✓ kontrak lapisan sosial komunitas (feed, direktori, ikuti, forum) terpenuhi");
