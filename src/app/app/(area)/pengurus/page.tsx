@@ -401,6 +401,7 @@ export default async function PengurusDashboard() {
         }
         actions={[
           { href: "/app/pengurus/persetujuan", label: "Kotak Persetujuan", primary: true },
+          { href: "/app/pengurus/laporan-akun", label: "Laporan Pengguna" },
           { href: "/app/pengurus/tugas", label: "Kelola Tugas" },
         ]}
       />

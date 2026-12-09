@@ -132,4 +132,19 @@ assert.ok(!/\.email\b|\.phone\b|item\s*\.\s*(email|phone|telepon)/i.test(direkto
 const navConfig = read("../src/config/launcher-nav.ts");
 assert.match(navConfig, /Daftar Anggota/, "Daftar Anggota ada di navigasi");
 
+// --- 12. Susulan: favorit profil & laporan akun (2026-12-09) -----------------
+assert.match(aksiKomunitas, /export async function toggleFavoritProfil/, "favorit profil tersedia");
+assert.match(aksiKomunitas, /export async function laporkanAkun/, "laporkan akun tersedia");
+assert.match(aksiKomunitas, /export async function tindakLaporanAkun/, "pengurus dapat menindak laporan akun");
+const migrasiSosial = read("../db/migrations/0078_user_profile_social.sql");
+assert.match(migrasiSosial, /komunitas\.favorit_profil/, "tabel favorit profil ada");
+assert.match(migrasiSosial, /komunitas\.laporan_akun/, "tabel laporan akun ada");
+assert.match(migrasiSosial, /CHECK \(pemilik_id <> target_id\)/, "favorit tidak untuk diri sendiri");
+assert.match(migrasiSosial, /CHECK \(pelapor_id <> terlapor_id\)/, "laporan tidak untuk diri sendiri");
+const laporanPage = read("../src/app/app/(area)/pengurus/laporan-akun/page.tsx");
+assert.match(laporanPage, /Hanya pengurus/, "laporan akun = menu administratif berwenang");
+const profilAksi = read("../src/components/profil-aksi-sosial.tsx");
+assert.match(profilAksi, /Laporkan akun/, "tombol laporkan akun ada di profil publik");
+assert.ok(!/\.email\b|\.phone\b/i.test(profilAksi), "profil aksi tidak menampilkan data pribadi");
+
 console.log("✓ kontrak lapisan sosial komunitas (feed, direktori, ikuti, forum) terpenuhi");
