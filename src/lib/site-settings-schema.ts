@@ -4,7 +4,7 @@ import { ORG } from "@/config/org";
 export type SiteFeatureKey =
   | "productCatalogue" | "programs" | "training" | "activities" | "news"
   | "gallery" | "partnerships" | "documents" | "faq" | "membershipInterest" | "externalPortal";
-export type SiteHomeSectionKey = "capabilities" | "fields" | "activities" | "products" | "transparency" | "join";
+export type SiteHomeSectionKey = "capabilities" | "fields" | "activities" | "products" | "transparency" | "social" | "join";
 
 export interface SiteMenuItem {
   id: string; label: string; href: string; desc: string; icon: string; external: boolean; enabled: boolean;
@@ -106,7 +106,7 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: PublicSiteSettings = {
     productCatalogue: false, programs: true, training: true, activities: true, news: true,
     gallery: true, partnerships: true, documents: true, faq: true, membershipInterest: true, externalPortal: false,
   },
-  home: { capabilities: true, fields: true, activities: true, products: false, transparency: true, join: true },
+  home: { capabilities: true, fields: true, activities: true, products: false, transparency: true, social: true, join: true },
   navigation: { showSearch: true, showContact: true, showLogin: true, tagline: MEGA_TAGLINE, groups: menuGroups },
   footer: {
     showSocial: true, showCredit: false, showCopyright: true, copyrightText: "Seluruh hak dilindungi.", groups: footerGroups,
@@ -134,6 +134,7 @@ export const SITE_HOME_LABELS: Record<SiteHomeSectionKey, { label: string; descr
   activities: { label: "Agenda publik", description: "Kegiatan yang ditandai terbuka untuk publik." },
   products: { label: "Sorotan produk", description: "Bagian produk beranda; memerlukan fitur Produk publik aktif." },
   transparency: { label: "Transparansi", description: "Penjelasan klasifikasi informasi dan dokumen publik." },
+  social: { label: "Ruang sosial", description: "Perkenalan Forum & Komunitas pada beranda." },
   join: { label: "Ajakan bergabung", description: "Bagian formulir minat bergabung." },
 };
 

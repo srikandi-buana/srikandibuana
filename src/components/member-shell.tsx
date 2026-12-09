@@ -23,6 +23,7 @@ export function MemberShell({
         { label: "Beranda", href: "/app/beranda" },
         { label: "Komunitas", href: "/app/komunitas" },
         { label: "Forum", href: "/forum" },
+        { label: "Produk", href: "/app/produk" },
       ],
     },
     {

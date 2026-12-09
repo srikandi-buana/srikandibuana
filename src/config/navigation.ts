@@ -79,12 +79,6 @@ export const MEGA_MENU: MenuSection[] = [
             external: true,
           },
           {
-            label: "Dokumen kelembagaan",
-            href: "/dokumen",
-            desc: "Dokumen resmi yang bisa Anda baca kapan saja",
-            icon: "file",
-          },
-          {
             label: "Keanggotaan",
             href: "/profil#keanggotaan",
             desc: "Semua yang perlu Anda tahu untuk bergabung",
@@ -132,12 +126,6 @@ export const MEGA_MENU: MenuSection[] = [
             desc: "Pendampingan agar hasil kebun semakin baik",
             icon: "sprout",
           },
-          {
-            label: "Dokumen & arsip kelembagaan",
-            href: "/dokumen",
-            desc: "Dokumen dan laporan yang tertata rapi",
-            icon: "archive",
-          },
         ],
       },
       {
@@ -171,12 +159,6 @@ export const MEGA_MENU: MenuSection[] = [
             href: "/program?bidang=usaha",
             desc: "Dari kemasan hingga pemasaran, kami tumbuh bersama",
             icon: "store",
-          },
-          {
-            label: "Produk anggota",
-            href: "/produk",
-            desc: "Hasil kebun pilihan: kopi, madu, gula aren, dan olahannya",
-            icon: "bag",
           },
           {
             label: "Kemitraan",
@@ -368,7 +350,6 @@ export const FOOTER_MENU = [
     items: [
       { label: "Profil", href: "/profil" },
       { label: "Struktur", href: "/profil#struktur" },
-      { label: "Dokumen Publik", href: "/dokumen" },
       { label: "FAQ", href: "/faq" },
     ],
   },
@@ -382,10 +363,8 @@ export const FOOTER_MENU = [
     ],
   },
   {
-    heading: "Produk",
+    heading: "Layanan",
     items: [
-      { label: "Produk", href: "/produk" },
-      { label: "Pemesanan", href: "/produk/pemesanan" },
       { label: "Kemitraan", href: "/kemitraan" },
       { label: "Kontak", href: "/kontak" },
     ],
