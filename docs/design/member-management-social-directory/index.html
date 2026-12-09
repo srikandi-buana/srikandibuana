@@ -66,17 +66,16 @@ body[data-device="mobile"] .app-frame{width:390px;box-shadow:var(--shadow-lg);ov
 #btn-menu{display:none}
 .content{padding:20px;max-width:1280px}
 
-/* ── Zona visual: administrasi (Buku Induk) vs sosial (Direktori/Profil) ── */
-.zone-admin .page-head{border-left:4px solid var(--emas);padding-left:14px}
-.zone-admin .card{border-radius:10px}
-.zone-admin .stat{border-radius:10px}
-.zone-sosial .page-head h1{letter-spacing:-.01em}
-.zone-sosial .card{border-radius:var(--r-l)}
+/* ── Satu sistem komponen, dua kepadatan: kepadatan mengikuti tugas,
+      identitas visual tetap satu (emerald + emas + putih + abu lembut).
+      Mode "Kantor" (administrasi) padat · mode "Sosial" lapang. ── */
+.zone-admin{--r-card:10px;--pad-card:13px;--pad-hd:11px 13px;--fs-body:12px;--fs-tbl:12px;--pad-td:9px 10px;--head-rule:var(--emas)}
+.zone-sosial{--r-card:var(--r-l);--pad-card:16px;--pad-hd:14px 16px;--fs-body:12.5px;--fs-tbl:12.5px;--pad-td:11px 12px;--head-rule:var(--hijau)}
 .route-chip{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.06em;background:var(--hijau-gelap);color:#d9efe6;border-radius:999px;padding:4px 11px}
 .route-chip code{color:var(--emas);font-size:10px}
 
-.page-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
-.page-head h1{font-size:21px;font-weight:800}
+.page-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between;border-left:4px solid var(--head-rule,var(--hijau));padding-left:14px}
+.page-head h1{font-size:22px;font-weight:800;line-height:1.25;letter-spacing:-.015em}
 .page-head .desc{margin-top:4px;font-size:12.5px;color:var(--muted);max-width:680px;line-height:1.65}
 .head-actions{display:flex;flex-wrap:wrap;gap:8px}
 .ilustrasi{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--emas-tua);background:var(--emas-muda);border:1px solid #efdfae;border-radius:999px;padding:3px 9px}
@@ -95,14 +94,14 @@ body[data-device="mobile"] .app-frame{width:390px;box-shadow:var(--shadow-lg);ov
 .btn svg{width:14px;height:14px}
 
 /* ── Kartu & statistik ── */
-.card{background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow)}
-.card .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.card{background:var(--white);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:var(--r-card,var(--r-m))}
+.card .hd{display:flex;align-items:center;gap:10px;padding:var(--pad-hd,14px 16px);border-bottom:1px solid var(--line2)}
 .card .hd h2{font-size:13.5px;font-weight:800}
 .card .hd .sub{font-size:11px;color:var(--muted)}
 .card .hd .right{margin-left:auto;display:flex;gap:8px;align-items:center}
-.card .bd{padding:16px}
+.card .bd{padding:var(--pad-card,16px);font-size:var(--fs-body,12.5px)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}
-.stat{background:var(--white);border:1px solid var(--line);padding:13px 15px;box-shadow:var(--shadow)}
+.stat{background:var(--white);border:1px solid var(--line);padding:var(--pad-card,13px);box-shadow:var(--shadow);border-radius:var(--r-card,var(--r-m))}
 .stat .lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .stat .num{font-size:22px;font-weight:800;margin-top:3px;letter-spacing:-.02em}
 .stat .num.na{color:var(--muted2)}
@@ -133,7 +132,7 @@ table.tbl{width:100%;border-collapse:collapse}
 .tbl th{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 .tbl th.sortable{cursor:pointer;user-select:none}
 .tbl th.sortable:hover{color:var(--hijau)}
-.tbl td{padding:11px 12px;border-bottom:1px solid var(--line2);font-size:12.5px;vertical-align:middle}
+.tbl td{padding:var(--pad-td,11px 12px);border-bottom:1px solid var(--line2);font-size:var(--fs-tbl,12.5px);vertical-align:middle}
 .tbl tr:hover td{background:#f7faf8}
 .tbl .nm{font-weight:700;color:var(--ink);cursor:pointer}
 .tbl .nm:hover{color:var(--hijau)}
@@ -206,6 +205,19 @@ table.tbl{width:100%;border-collapse:collapse}
 .save-bar.dirty .st{color:var(--amber)}
 .save-bar.saved .st{color:var(--sukses)}
 
+/* ── Utilitas sistem: label seksi, aksi tabel, item daftar, ikon avatar ── */
+.section-label{display:block;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+.section-label:first-child{margin-top:0}
+.acts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.list-item{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--white)}
+.avat svg{width:14px;height:14px}
+
+/* ── Fokus keyboard terlihat di seluruh kontrol interaktif ── */
+:focus-visible{outline:2px solid var(--hijau);outline-offset:2px}
+.nav a:focus-visible{outline-offset:-2px}
+.tabs button:focus-visible{outline-offset:-2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
 /* ── State: kosong / error / izin / skeleton ── */
 .state-box{text-align:center;padding:44px 20px}
 .state-box .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin:0 auto 12px;background:var(--line2);color:var(--muted)}
@@ -228,6 +240,26 @@ table.tbl{width:100%;border-collapse:collapse}
 .toast{background:var(--hijau-gelap);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:10px 18px;box-shadow:var(--shadow-lg);animation:up .25s ease}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .proto-note{margin:22px 0 6px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;font-size:10.5px;color:var(--muted);line-height:1.7;background:rgba(255,255,255,.6)}
+
+/* ── Tabel → kartu HANYA di layar sempit / mode mobile: desktop tetap tabel ── */
+@media (max-width:640px){
+  .tbl thead{display:none}
+  .tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}
+  .tbl tr{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--white)}
+  .tbl tr:hover td{background:transparent}
+  .tbl td{display:block;border:0;padding:7px 0;text-align:left}
+  .tbl td+td{border-top:1px dashed var(--line2)}
+  .tbl td::before{content:attr(data-l);display:block;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+  .acts{justify-content:flex-start}
+}
+body[data-device="mobile"] .tbl thead{display:none}
+body[data-device="mobile"] .tbl,body[data-device="mobile"] .tbl tbody,body[data-device="mobile"] .tbl tr,body[data-device="mobile"] .tbl td{display:block;width:100%}
+body[data-device="mobile"] .tbl tr{margin:10px 0;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--white)}
+body[data-device="mobile"] .tbl tr:hover td{background:transparent}
+body[data-device="mobile"] .tbl td{display:block;border:0;padding:7px 0;text-align:left}
+body[data-device="mobile"] .tbl td+td{border-top:1px dashed var(--line2)}
+body[data-device="mobile"] .tbl td::before{content:attr(data-l);display:block;font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+body[data-device="mobile"] .acts{justify-content:flex-start}
 
 /* ── Responsif nyata ── */
 @media (max-width:640px){
@@ -261,9 +293,9 @@ body[data-device="mobile"] .page-head h1{font-size:18px}
 <div id="device-bar">
   <span class="note">Prototipe V9.2 ·</span>
   <div class="seg" role="group" aria-label="Pratinjau perangkat">
-    <button data-act="device" data-v="desktop" class="on">Desktop</button>
-    <button data-act="device" data-v="tablet">Tablet</button>
-    <button data-act="device" data-v="mobile">Mobile</button>
+    <button data-act="device" data-v="desktop" class="on" aria-pressed="true">Desktop</button>
+    <button data-act="device" data-v="tablet" aria-pressed="false">Tablet</button>
+    <button data-act="device" data-v="mobile" aria-pressed="false">Mobile</button>
   </div>
   <span class="note">· tanpa backend — statistik ditandai, baris berlabel CONTOH</span>
 </div>
@@ -294,9 +326,9 @@ body[data-device="mobile"] .page-head h1{font-size:18px}
       <div class="crumb" id="crumb"></div>
       <div class="right">
         <div class="seg-btn" title="Simulasi keadaan UI">
-          <button data-act="ui" data-v="normal" class="on">Normal</button>
-          <button data-act="ui" data-v="kosong">Kosong</button>
-          <button data-act="ui" data-v="error">Error</button>
+          <button data-act="ui" data-v="normal" class="on" aria-pressed="true">Normal</button>
+          <button data-act="ui" data-v="kosong" aria-pressed="false">Kosong</button>
+          <button data-act="ui" data-v="error" aria-pressed="false">Error</button>
         </div>
         <div class="chip-user">
           <div class="av" id="user-av">SR</div>
@@ -313,7 +345,7 @@ body[data-device="mobile"] .page-head h1{font-size:18px}
 </div>
 
 <div id="modal-root"></div>
-<div id="toast-root"></div>
+<div id="toast-root" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -392,8 +424,14 @@ function inisial(nama) { return nama.split(" ").slice(0, 2).map((w) => w[0]).joi
 function kelasAv(id) { return ["", "alt", "alt2", "alt3"][id % 4]; }
 function badge(s) { return `<span class="badge ${STATUS_KELAS[s] || "badge-nonaktif"}"><span class="d"></span>${STATUS_LABEL[s] || s}</span>`; }
 function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("#toast-root").appendChild(t); setTimeout(() => t.remove(), 2800); }
-function tutupModal() { $("#modal-root").innerHTML = ""; }
-function modal(html) { $("#modal-root").innerHTML = `<div class="overlay" data-act="overlay">${html}</div>`; }
+let fokusSebelumModal = null;
+function tutupModal() { $("#modal-root").innerHTML = ""; if (fokusSebelumModal && fokusSebelumModal.isConnected && fokusSebelumModal.focus) fokusSebelumModal.focus(); fokusSebelumModal = null; }
+function modal(html) {
+  fokusSebelumModal = document.activeElement;
+  $("#modal-root").innerHTML = `<div class="overlay" data-act="overlay">${html}</div>`;
+  const f = $("#modal-root").querySelector("input,textarea,select,button:not(.x)");
+  if (f) f.focus();
+}
 let aksiKonfirmasi = null;
 function konfirmasi({ title, body, okLabel = "Lanjutkan", onOk }) {
   aksiKonfirmasi = onOk;
@@ -414,7 +452,7 @@ const NAV = [
 function renderNav() {
   $("#nav").innerHTML = NAV.map((g) => `<div class="grp">${g.grp}</div>` + g.items.map((it) => {
     const on = [state.view, state.view === "detail" ? "bukuinduk" : "", state.view === "profillain" ? "direktori" : ""].includes(it.v) ? "on" : "";
-    return `<a class="${on}" data-act="nav" data-v="${it.v}"><span class="dot"></span>${it.t}</a>`;
+    return `<a class="${on}" ${on ? 'aria-current="page"' : ""} data-act="nav" data-v="${it.v}"><span class="dot"></span>${it.t}</a>`;
   }).join("")).join("");
 }
 
@@ -512,19 +550,19 @@ function viewBukuInduk() {
       <th style="text-align:right">Aksi</th>
     </tr></thead><tbody>
     ${slice.map((a, i) => `<tr>
-      <td class="sub">${(state.page - 1) * state.pageSize + i + 1}</td>
-      <td><div class="avat ${kelasAv(a.id)}">${inisial(a.nama)}</div></td>
-      <td><div class="nm" data-act="detail" data-id="${a.id}">${a.nama}</div><div class="sub">${a.wilayah}</div></td>
-      <td style="font-variant-numeric:tabular-nums">${a.nia}</td>
-      <td>${a.unit}</td>
-      <td style="white-space:nowrap">${fmtTgl(a.aktivasi)}</td>
-      <td>${a.emailOk ? `<span class="badge badge-aktif"><span class="d"></span>Terverifikasi</span>` : `<span class="badge badge-menunggu"><span class="d"></span>Belum</span>`}</td>
-      <td>${badge(a.status)}</td>
-      <td style="text-align:right">
+      <td class="sub" data-l="No.">${(state.page - 1) * state.pageSize + i + 1}</td>
+      <td data-l="Foto"><div class="avat ${kelasAv(a.id)}">${inisial(a.nama)}</div></td>
+      <td data-l="Nama resmi"><div><div class="nm" data-act="detail" data-id="${a.id}">${a.nama}</div><div class="sub">${a.wilayah}</div></div></td>
+      <td data-l="Nomor anggota" style="font-variant-numeric:tabular-nums">${a.nia}</td>
+      <td data-l="Kelompok / unit">${a.unit}</td>
+      <td data-l="Aktivasi" style="white-space:nowrap">${fmtTgl(a.aktivasi)}</td>
+      <td data-l="Ver. email">${a.emailOk ? `<span class="badge badge-aktif"><span class="d"></span>Terverifikasi</span>` : `<span class="badge badge-menunggu"><span class="d"></span>Belum</span>`}</td>
+      <td data-l="Status resmi">${badge(a.status)}</td>
+      <td data-l="Aksi" style="text-align:right"><div class="acts">
         <button class="btn btn-ghost btn-sm" data-act="detail" data-id="${a.id}">Detail record</button>
         <button class="btn btn-ghost btn-sm" data-act="detailTab" data-id="${a.id}" data-tab="riwayat">Riwayat</button>
         <button class="btn btn-ghost btn-sm" data-act="detailTab" data-id="${a.id}" data-tab="histori">Histori</button>
-      </td>
+      </div></td>
     </tr>`).join("")}
     </tbody></table></div>
     <div class="pager">
@@ -578,7 +616,7 @@ function viewDetail() {
     <div class="right">${boleh("ubahData") ? `<button class="btn btn-primary btn-sm" data-act="ubahData">Ubah data resmi</button>` : `<span class="badge badge-nonaktif">Butuh kewenangan</span>`}</div></div>
     <div class="bd">
       <dl class="kv"><dt>Consent Syarat &amp; Ketentuan</dt><dd>Tercatat (versi consent per pendaftaran)</dd><dt>Publikasi foto</dt><dd>Belum ditetapkan organisasi — foto tidak dipublikasikan</dd></dl>
-      <h3 style="margin:14px 0 8px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Histori perubahan data (audit)</h3>
+      <div class="section-label">Histori perubahan data (audit)</div>
       <div class="timeline">${HISTORI.map((h) => `<div class="tl-item"><div class="t">${h.aksi}</div><div class="m">${h.waktu} · ${h.oleh} · ${h.detail}</div></div>`).join("")}</div>
       <p class="src-note">Setiap perubahan field resmi melewati otorisasi + mencatat pelaku, waktu, dan nilai sebelum/sesudah — tanpa edit langsung tanpa jejak.</p>
     </div></div>`;
@@ -588,8 +626,8 @@ function viewDetail() {
       <h1>${a.nama}</h1>
       <p class="desc">${a.nia} · ${a.unit} · ${badge(a.status)}</p>
     </div></div>
-    <div class="tabs">${TABS.map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-act="detailTab2" data-tab="${k}">${t}</button>`).join("")}</div>
-    ${isi}</div>`;
+    <div class="tabs" role="tablist" aria-label="Bagian detail anggota">${TABS.map(([k, t]) => `<button role="tab" id="tab-d-${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? "on" : ""}" data-act="detailTab2" data-tab="${k}">${t}</button>`).join("")}</div>
+    <div role="tabpanel" aria-labelledby="tab-d-${tab}">${isi}</div></div>`;
 }
 
 /* ═══ HALAMAN 3 — DIREKTORI ANGGOTA (visual sosial) ════════════════ */
@@ -655,20 +693,20 @@ function viewDirektori() {
     <p class="proto-note">Batasan sosial V9.2: <b>personal status, follow, dan direct message belum aktif</b> — tombol ditandai nonaktif (bukan fungsi palsu). Struktur kartu & profil disiapkan agar fitur tersebut dapat ditambahkan nanti tanpa mengubah arsitektur.</p></div>`;
 }
 
-/* ═══ HALAMAN 4/5 — PROFIL (read-only; output) ═════════════════════ */
+/* ═══ HALAMAN 4/5 — PROFIL (read-only; output) ════════════════════════ */
 function viewProfil(own) {
   const a = CONTOH.find((x) => x.id === (own ? 1 : state.profilOrang)) || CONTOH[0];
   const tab = state.profilTab;
   const TABS = [["postingan", "Postingan"], ["tentang", "Tentang"], ["komunitas", "Komunitas"], ["media", "Media"]];
   let isi = "";
   if (tab === "tentang") isi = `<div class="card"><div class="bd">
-    <h3 style="font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Ringkasan</h3>
-    <p style="margin-top:6px;font-size:12.5px;line-height:1.7;color:var(--ink2)">${a.ringkas}</p>
-    <h3 style="margin:14px 0 6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Pendidikan</h3>
+    <div class="section-label">Ringkasan</div>
+    <p style="margin-top:0;font-size:12.5px;line-height:1.7;color:var(--ink2)">${a.ringkas}</p>
+    <div class="section-label">Pendidikan</div>
     <div style="font-size:12px;color:var(--ink2)">Contoh entri pendidikan — diedit di <b>Pengaturan → 03 Pendidikan</b>.</div>
-    <h3 style="margin:14px 0 6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Pengalaman</h3>
+    <div class="section-label">Pengalaman</div>
     <div style="font-size:12px;color:var(--ink2)">Contoh entri pengalaman — diedit di <b>Pengaturan → 04 Pengalaman dan keterampilan</b>.</div>
-    <h3 style="margin:14px 0 6px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Keterampilan</h3>
+    <div class="section-label">Keterampilan</div>
     <div class="chips">${a.skill.map((s) => `<span class="chip">${s}</span>`).join("")}</div>
   </div></div>`;
   if (tab === "postingan") isi = `<div class="card"><div class="state-box"><div class="ic">${IKON.daftar}</div>
@@ -702,8 +740,8 @@ function viewProfil(own) {
         ? "Profil Anda bersifat <b>baca-saja</b>. Seluruh pengisian dan perubahan data dilakukan di <b>Pengaturan</b> (pusat input tunggal)."
         : "Profil anggota lain bersifat <b>read-only</b> — menampilkan data yang diizinkan saja. Email, telepon, dan kontak pribadi tidak ditampilkan."}
     </div></div>
-    <div class="tabs">${TABS.map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-act="profilTab" data-tab="${k}">${t}</button>`).join("")}</div>
-    ${isi}</div>`;
+    <div class="tabs" role="tablist" aria-label="Bagian profil">${TABS.map(([k, t]) => `<button role="tab" id="tab-p-${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? "on" : ""}" data-act="profilTab" data-tab="${k}">${t}</button>`).join("")}</div>
+    <div role="tabpanel" aria-labelledby="tab-p-${tab}">${isi}</div></div>`;
 }
 
 /* ═══ HALAMAN 6 — PENGATURAN (satu-satunya pusat input) ════════════ */
@@ -736,7 +774,7 @@ function viewPengaturan() {
       <div class="set-nav">${BAGIAN.map(([n, t]) => `<button class="${bagian === n ? "on" : ""}" data-act="setBagian" data-v="${n}"><span class="no">${n}</span>${t}</button>`).join("")}</div>
       <div class="card"><div class="hd"><h2>${bagian}. ${BAGIAN.find(([n]) => n === bagian)[1]}</h2></div>
         <div class="bd">${form}
-          <div class="save-bar ${state.saveState === "dirty" ? "dirty" : state.saveState === "saved" ? "saved" : ""}">
+          <div class="save-bar ${state.saveState === "dirty" ? "dirty" : state.saveState === "saved" ? "saved" : ""}" aria-live="polite">
             <span class="st">${state.saveState === "dirty" ? "● Ada perubahan yang belum disimpan" : state.saveState === "saved" ? "✓ Perubahan tersimpan" : "Tidak ada perubahan"}</span>
             <button class="btn btn-outline btn-sm" data-act="resetSet" ${state.saveState === "dirty" ? "" : "disabled"}>Batalkan</button>
             <button class="btn btn-primary btn-sm" data-act="simpanSet" ${state.saveState === "dirty" ? "" : "disabled"}>Simpan</button>
@@ -755,17 +793,19 @@ function viewAktivitas() {
       <h1>Aktivitas</h1>
       <p class="desc">Interaksi sosial Anda: topik forum, komentar, serta apresiasi yang diberikan dan diterima. Berbeda fungsi dengan <b>Riwayat</b> (arsip administratif organisasi).</p>
     </div></div>
-    <div class="tabs">${TABS.map(([k, t]) => `<button class="${tab === k ? "on" : ""}" data-act="aktifTab" data-tab="${k}">${t}</button>`).join("")}</div>
+    <div class="tabs" role="tablist" aria-label="Bagian aktivitas">${TABS.map(([k, t]) => `<button role="tab" id="tab-a-${k}" aria-selected="${tab === k}" tabindex="${tab === k ? 0 : -1}" class="${tab === k ? "on" : ""}" data-act="aktifTab" data-tab="${k}">${t}</button>`).join("")}</div>
+    <div role="tabpanel" aria-labelledby="tab-a-${tab}">
     ${state.ui === "error" ? `<div class="card"><div class="state-box"><div class="ic err">${IKON.silang}</div>
       <h3>Gagal memuat aktivitas</h3><p>Coba lagi.</p><button class="btn btn-primary" data-act="ui" data-v="normal">Coba lagi</button></div></div>`
       : !rows.length ? `<div class="card"><div class="state-box"><div class="ic">${IKON.daftar}</div>
         <h3>Belum ada aktivitas</h3><p>Aktivitas Anda pada kategori ini akan tampil di sini.</p></div></div>`
         : `<div class="card"><div class="bd" style="display:grid;gap:10px">
-          ${rows.map((r) => `<div class="q-item" style="display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px">
+          ${rows.map((r) => `<div class="list-item">
             <div class="avat">${IKON.daftar}</div>
             <div><div style="font-size:12.5px;font-weight:700">${r.j}</div><div style="font-size:10.5px;color:var(--muted)">${r.m}</div></div>
           </div>`).join("")}
         </div></div>`}
+    </div>
     <p class="proto-note">Personal status, follow, dan direct message belum aktif pada tahap arsitektur ini — tidak ditampilkan sebagai fungsi palsu.</p></div>`;
 }
 
@@ -833,8 +873,8 @@ document.addEventListener("click", (e) => {
   if (!el) return;
   const act = el.dataset.act, id = Number(el.dataset.id), v = el.dataset.v, tab = el.dataset.tab;
   switch (act) {
-    case "device": state.device = v; document.body.dataset.device = v; $$("#device-bar .seg button").forEach((b) => b.classList.toggle("on", b.dataset.v === v)); render(); break;
-    case "ui": state.ui = v; $$("[data-act='ui']").forEach((b) => b.classList.toggle("on", b.dataset.v === v)); render(); break;
+    case "device": state.device = v; document.body.dataset.device = v; $$("#device-bar .seg button").forEach((b) => { b.classList.toggle("on", b.dataset.v === v); b.setAttribute("aria-pressed", String(b.dataset.v === v)); }); render(); break;
+    case "ui": state.ui = v; $$("[data-act='ui']").forEach((b) => { b.classList.toggle("on", b.dataset.v === v); b.setAttribute("aria-pressed", String(b.dataset.v === v)); }); render(); break;
     case "sidebar": state.sidebarOpen = !state.sidebarOpen; render(); break;
     case "overlay": if (e.target.classList.contains("overlay")) tutupModal(); break;
     case "tutupModal": tutupModal(); break;
@@ -855,7 +895,7 @@ document.addEventListener("click", (e) => {
     case "ekspor": konfirmasi({ title: "Ekspor Buku Induk?", body: "Ekspor mengikuti hak akses Anda, dicatat pada audit, dan tidak memuat data kontak/dokumen identitas.", okLabel: "Ekspor sekarang", onOk: () => toast("Berkas ekspor disiapkan (simulasi).") }); break;
     case "ubahData": {
       const a = CONTOH.find((x) => x.id === state.detailId);
-      modal(`<div class="modal"><div class="hd"><h3>Ubah data resmi — ${a.nama}</h3><button class="x" data-act="tutupModal">✕</button></div>
+      modal(`<div class="modal" role="dialog" aria-modal="true" aria-label="Ubah data resmi — ${a.nama}"><div class="hd"><h3>Ubah data resmi — ${a.nama}</h3><button class="x" data-act="tutupModal" aria-label="Tutup">✕</button></div>
         <div class="bd">
           <p style="font-size:11px;color:var(--muted);line-height:1.6">Perubahan field resmi dilakukan lewat dialog berotorisasi (bukan edit inline) dan selalu mencatat pelaku, waktu, serta nilai sebelum/sesudah.</p>
           <div class="field"><label>Unit / kelompok</label><input class="input" id="ubah-unit" value="${a.unit}" /></div>
@@ -878,6 +918,18 @@ document.addEventListener("click", (e) => {
     case "sort": { const k = el.dataset.key; state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : 1 }; render(); break; }
     case "page": state.page = Number(el.dataset.p); render(); break;
   }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("#modal-root").children.length) { tutupModal(); return; }
+  const t = e.target.closest ? e.target.closest('[role="tab"]') : null;
+  if (!t || !["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+  const list = t.closest('[role="tablist"]');
+  const tabs = $$('[role="tab"]', list);
+  const i = tabs.indexOf(t);
+  const n = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length : e.key === "Home" ? 0 : tabs.length - 1;
+  e.preventDefault();
+  tabs[n].click();
+  requestAnimationFrame(() => { const el = document.getElementById(tabs[n].id); if (el) el.focus(); });
 });
 document.addEventListener("input", (e) => {
   const t = e.target;
