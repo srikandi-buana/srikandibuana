@@ -3,6 +3,17 @@
 ## 2026-12-09
 
 ### Added
+- Input topik forum berpindah ke **popup "Mulai Diskusi"** (`ForumTulisPopup`) di atas pola baku `ModalForm` — pemicu komposer feed (input + Posting), tombol kosong "Tulis topik pertama", dan CTA "Buat Topik Sekarang" membuka dialog yang sama. Rute `/forum/tulis` dialihkan ke `/forum`.
+- `ModalForm` diperluas dua kemampuan kompatibel: `renderTrigger(open)` (pemicu kustom, mis. bar komposer) dan `children` sebagai fungsi `(close) => ReactNode` (tutup dialog setelah aksi sukses).
+- CRUD forum disempurnakan dari **sumber elemen global yang sama**: sunting topik/balasan + laporan kini popup `ModalForm` (galat di dialog, sukses menutup + refresh); tarik topik/balasan dan hapus moderasi memakai `ConfirmButton` (konfirmasi dialog).
+
+### Fixed
+- Selektor uji kasus F dibatasi ke lingkup dialog (tombol "Terapkan" editor bentrok dengan tombol terapkan penyaring forum).
+
+### Changed
+- `/forum/tulis` kini pengalihan; `EmptyState` menerima `actionNode` (aksi kustom seperti tombol popup) di samping `action` tautan; kontrak feed komunitas memuat pin popup CRUD sumber-tunggal.
+
+### Added
 - `WorkspaceHero` + `HeroStat` (`src/components/workspace-hero.tsx`): satu widget hero untuk seluruh permukaan Jelajahi (Beranda, Komunitas, Forum, Produk) — padding `p-6 sm:p-9`, skala judul, chip statistik, dan perlakuan dekoratif seragam dari satu sumber.
 - `WorkspaceTabs` (`src/components/workspace-tabs.tsx`): satu widget tab/penyaring pill (tinggi 38px seragam) untuk direktori Komunitas, tab Forum, kategori Produk, dan kategori Dokumen.
 - API data tunggal `loadKatalogProduk` (`src/lib/produk-data.ts`) dan `loadDokumenPublik` (`src/lib/dokumen-data.ts`) — dipakai halaman ruang kerja + seksi produk landing; katalog publik lama mempertahankan kueri inline pin-nya.

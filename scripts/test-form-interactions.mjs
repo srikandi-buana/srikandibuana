@@ -388,23 +388,26 @@ try {
   {
     const page = await sesi('anggota');
     try {
-      await page.goto(`${ORIGIN}/forum/tulis`, { waitUntil: 'load', timeout: 45000 });
+      await page.goto(`${ORIGIN}/forum`, { waitUntil: 'load', timeout: 45000 });
       const judul = `Topik Uji Klik E2E ${Date.now() % 100000}`;
-      await page.fill('input[placeholder="Contoh: Cara membuat pupuk organik cair dari limbah dapur?"]', judul);
-      await page.locator('.ProseMirror').first().click();
+      // input topik kini berupa popup "Mulai Diskusi" (pola baku ModalForm)
+      await page.click('button:has-text("Mulai topik diskusi baru")');
+      await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 15000 });
+      await page.fill('[role="dialog"] input[placeholder="Contoh: Cara membuat pupuk organik cair dari limbah dapur?"]', judul);
+      await page.locator('[role="dialog"] .ProseMirror').first().click();
       await page.keyboard.insertText('Ini adalah topik uji perilaku klik end-to-end. Mohon abaikan.');
       // fitur CMS: sisip tabel lewat toolbar + terapkan sumber HTML
-      await page.locator('button[aria-label="Sisip tabel"]').click();
+      await page.locator('[role="dialog"] button[aria-label="Sisip tabel"]').click();
       await page.waitForTimeout(500);
-      const tabelDalamEditor = await page.locator('.ProseMirror table').count();
-      await page.locator('button[aria-label="Sumber HTML"]').click();
+      const tabelDalamEditor = await page.locator('[role="dialog"] .ProseMirror table').count();
+      await page.locator('[role="dialog"] button[aria-label="Sumber HTML"]').click();
       await page.waitForTimeout(800);
-      await page.locator('textarea').last().fill('<p>Sumber <strong>HTML</strong> dan <table><tr><th>Kolom</th></tr><tr><td>Isi</td></tr></table></p>');
-      await page.locator('button:has-text("Terapkan")').click();
+      await page.locator('[role="dialog"] textarea').last().fill('<p>Sumber <strong>HTML</strong> dan <table><tr><th>Kolom</th></tr><tr><td>Isi</td></tr></table></p>');
+      await page.locator('[role="dialog"] button:has-text("Terapkan")').click();
       await page.waitForTimeout(500);
-      const strongDalamEditor = await page.locator('.ProseMirror strong').count();
+      const strongDalamEditor = await page.locator('[role="dialog"] .ProseMirror strong').count();
       console.log(`   [F] tabel=${tabelDalamEditor} sumberHTML-strong=${strongDalamEditor}`);
-      await page.click('button:has-text("Terbitkan"), button:has-text("Kirim"), button:has-text("Simpan")');
+      await page.locator('[role="dialog"]').locator('button:has-text("Kirim Diskusi")').click();
       await page.waitForLoadState('domcontentloaded').catch(() => {});
       await page.waitForTimeout(3000);
       const isi = await page.textContent('body');
