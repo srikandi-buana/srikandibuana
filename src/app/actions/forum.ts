@@ -39,13 +39,15 @@ const ALASAN_LAPORAN: Record<string, string> = {
   lainnya: "Lainnya",
 };
 
-/** Hak moderasi: izin organisasi member:community:moderate ATAU peran komunitas. */
-async function moderatorForum(): Promise<{ userId: string } | null> {
+/** Hak moderasi: izin organisasi member:community:moderate ATAU peran komunitas.
+ *  Pendiri (super_admin) ditandai `pendiri` — satu-satunya peran yang boleh
+ *  memoderasi kontennya sendiri (keputusan pengguna 2026-12-09, migrasi 0076). */
+async function moderatorForum(): Promise<{ userId: string; pendiri: boolean } | null> {
   const user = await getCurrentForumUser();
   if (!user) return null;
   const identity = await getIdentity();
   if ((identity && can(identity, "member:community:moderate")) || peranBolehModerasi(user.peran)) {
-    return { userId: user.userId };
+    return { userId: user.userId, pendiri: identity?.roleKey === "super_admin" };
   }
   return null;
 }
@@ -399,7 +401,7 @@ export async function moderasiTopik(_prev: ForumActionState, formData: FormData)
             catatan_moderasi = NULLIF(${catatan}, ''),
             dimoderasi_oleh = ${moderator.userId},
             diperbarui_pada = now()
-        WHERE id = ${topikId}::uuid AND penulis_id <> ${moderator.userId}
+        WHERE id = ${topikId}::uuid AND (penulis_id <> ${moderator.userId} OR ${moderator.pendiri ? "true" : "false"}::boolean)
         RETURNING id, status, catatan_moderasi
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
@@ -411,7 +413,7 @@ export async function moderasiTopik(_prev: ForumActionState, formData: FormData)
       SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
     `);
     if (!rows[0]) {
-      return { ...AWAL, message: "Moderator tidak boleh memoderasi konten miliknya sendiri." };
+      return { ...AWAL, message: moderator.pendiri ? "Konten tidak ditemukan atau sudah diproses." : "Moderator tidak boleh memoderasi konten miliknya sendiri." };
     }
     revalidatePath("/forum");
     if (topikSlug) revalidatePath(`/forum/topik/${topikSlug}`);
@@ -452,7 +454,7 @@ export async function moderasiBalasan(_prev: ForumActionState, formData: FormDat
             catatan_moderasi = NULLIF(${catatan}, ''),
             dimoderasi_oleh = ${moderator.userId},
             diubah_pada = now()
-        WHERE id = ${balasanId}::uuid AND penulis_id <> ${moderator.userId}
+        WHERE id = ${balasanId}::uuid AND (penulis_id <> ${moderator.userId} OR ${moderator.pendiri ? "true" : "false"}::boolean)
         RETURNING id, status, catatan_moderasi
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
@@ -464,7 +466,7 @@ export async function moderasiBalasan(_prev: ForumActionState, formData: FormDat
       SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
     `);
     if (!rows[0]) {
-      return { ...AWAL, message: "Moderator tidak boleh memoderasi konten miliknya sendiri." };
+      return { ...AWAL, message: moderator.pendiri ? "Konten tidak ditemukan atau sudah diproses." : "Moderator tidak boleh memoderasi konten miliknya sendiri." };
     }
     if (topikSlug) revalidatePath(`/forum/topik/${topikSlug}`);
     return { ok: true, message: "Keputusan moderasi tersimpan." };
