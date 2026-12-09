@@ -25,7 +25,9 @@ export interface DirektoriItem {
   peranPengurus: string | null;
   minat: string[];
   bergabungPada: string;
-  loginTerakhir: string | null;
+  /** Waktu aktivitas sosial publik terakhir (kabar/topik/balasan/apresiasi) —
+   *  BUKAN waktu login; ditampilkan kasar demi privasi kehadiran. */
+  aktivitasSosialPada: string | null;
   diikutiSaya: boolean;
   favoritSaya: boolean;
   jumlahPengikut: number;
@@ -84,7 +86,7 @@ interface DirektoriRow {
   peran_pengurus: string | null;
   minat: string | null;
   bergabung_pada: string;
-  login_terakhir: string | null;
+  aktivitas_sosial_pada: string | null;
   diikuti_saya: boolean;
   favorit_saya: boolean;
   jumlah_pengikut: number;
@@ -136,7 +138,7 @@ export async function loadDirektoriAnggota(
     SELECT
       account.id::text AS user_id,
       person.id::text AS person_id,
-      COALESCE(person.preferred_name, person.full_name, account.email) AS nama,
+      COALESCE(NULLIF(person.preferred_name, ''), NULLIF(person.full_name, ''), 'Anggota') AS nama,
       person.village AS desa,
       person.district AS kecamatan,
       person.regency AS kabupaten,
@@ -153,7 +155,11 @@ export async function loadDirektoriAnggota(
         SELECT string_agg(pi.interest_key, ',') FROM v9.person_interests pi WHERE pi.person_id = person.id
       ) AS minat,
       to_char(account.created_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS bergabung_pada,
-      to_char(account.last_login_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS login_terakhir,
+      to_char(GREATEST(
+        (SELECT MAX(t.dibuat_pada) FROM komunitas.topik t WHERE t.penulis_id = account.id),
+        (SELECT MAX(b.dibuat_pada) FROM komunitas.balasan b WHERE b.penulis_id = account.id),
+        (SELECT MAX(su.dibuat_pada) FROM komunitas.suka su WHERE su.pengguna_id = account.id)
+      ), 'YYYY-MM-DD"T"HH24:MI:SS') AS aktivitas_sosial_pada,
       EXISTS (
         SELECT 1 FROM komunitas.ikuti_pengguna ip
         WHERE ip.pengikut_id = ${viewerId}::uuid AND ip.diikuti_id = account.id
@@ -225,7 +231,7 @@ export async function loadDirektoriAnggota(
     peranPengurus: row.peran_pengurus ? (PERAN_PENGURUS[row.peran_pengurus] ?? row.peran_pengurus) : null,
     minat: row.minat ? row.minat.split(",").filter(Boolean) : [],
     bergabungPada: row.bergabung_pada,
-    loginTerakhir: row.login_terakhir,
+    aktivitasSosialPada: row.aktivitas_sosial_pada,
     diikutiSaya: Boolean(row.diikuti_saya),
     favoritSaya: Boolean(row.favorit_saya),
     jumlahPengikut: Number(row.jumlah_pengikut ?? 0),

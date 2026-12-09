@@ -145,3 +145,78 @@ export async function loadProfilKomunitas(
     status: "Aktif",
   };
 }
+
+/** Hubungan sosial nyata (komunitas.ikuti_pengguna) — terpisah dari keanggotaan. */
+export interface HubunganSosialItem {
+  userId: string;
+  personId: string | null;
+  nama: string;
+  waktu: string;
+}
+
+export interface HubunganSosial {
+  jumlahPengikut: number;
+  jumlahMengikuti: number;
+  pengikutBaru: HubunganSosialItem[];
+  mengikutiBaru: HubunganSosialItem[];
+}
+
+/** Pengikut & mengikuti dari transaksi follow yang sebenarnya — bukan waktu login. */
+export async function loadHubunganSosial(userId: string): Promise<HubunganSosial> {
+  const sql = getV9Sql();
+  const result: HubunganSosial = {
+    jumlahPengikut: 0,
+    jumlahMengikuti: 0,
+    pengikutBaru: [],
+    mengikutiBaru: [],
+  };
+  const counts = rowsFromResult<{ pengikut: number; mengikuti: number }>(await sql`
+    SELECT
+      (SELECT count(*) FROM komunitas.ikuti_pengguna WHERE diikuti_id = ${userId}::uuid)::int AS pengikut,
+      (SELECT count(*) FROM komunitas.ikuti_pengguna WHERE pengikut_id = ${userId}::uuid)::int AS mengikuti
+  `);
+  result.jumlahPengikut = Number(counts[0]?.pengikut ?? 0);
+  result.jumlahMengikuti = Number(counts[0]?.mengikuti ?? 0);
+
+  const pengikutRows = rowsFromResult<{ user_id: string; person_id: string | null; nama: string; waktu: string }>(await sql`
+    SELECT
+      account.id::text AS user_id,
+      person.id::text AS person_id,
+      COALESCE(NULLIF(person.preferred_name, ''), NULLIF(person.full_name, ''), 'Anggota') AS nama,
+      to_char(ip.dibuat_pada, 'YYYY-MM-DD') AS waktu
+    FROM komunitas.ikuti_pengguna AS ip
+    INNER JOIN v9.user_accounts AS account ON account.id = ip.pengikut_id
+    INNER JOIN v9.people AS person ON person.id = account.person_id
+    WHERE ip.diikuti_id = ${userId}::uuid
+    ORDER BY ip.dibuat_pada DESC
+    LIMIT 6
+  `);
+  result.pengikutBaru = pengikutRows.map((row) => ({
+    userId: row.user_id,
+    personId: row.person_id,
+    nama: row.nama,
+    waktu: row.waktu,
+  }));
+
+  const mengikutiRows = rowsFromResult<{ user_id: string; person_id: string | null; nama: string; waktu: string }>(await sql`
+    SELECT
+      account.id::text AS user_id,
+      person.id::text AS person_id,
+      COALESCE(NULLIF(person.preferred_name, ''), NULLIF(person.full_name, ''), 'Anggota') AS nama,
+      to_char(ip.dibuat_pada, 'YYYY-MM-DD') AS waktu
+    FROM komunitas.ikuti_pengguna AS ip
+    INNER JOIN v9.user_accounts AS account ON account.id = ip.diikuti_id
+    INNER JOIN v9.people AS person ON person.id = account.person_id
+    WHERE ip.pengikut_id = ${userId}::uuid
+    ORDER BY ip.dibuat_pada DESC
+    LIMIT 6
+  `);
+  result.mengikutiBaru = mengikutiRows.map((row) => ({
+    userId: row.user_id,
+    personId: row.person_id,
+    nama: row.nama,
+    waktu: row.waktu,
+  }));
+
+  return result;
+}

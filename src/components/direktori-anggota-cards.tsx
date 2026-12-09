@@ -6,14 +6,15 @@ import { Avatar, Badge } from "@/components/ui";
 import { toggleIkutiPengguna, toggleFavoritProfil } from "@/app/actions/komunitas";
 import type { DirektoriItem } from "@/lib/direktori-anggota";
 
-/** Status aktivitas publik dari login terakhir — "Aktif hari ini / N hari lalu". */
-function labelAktivitas(loginTerakhir: string | null): string {
-  if (!loginTerakhir) return "Belum aktif";
-  const selisih = Date.now() - new Date(loginTerakhir).getTime();
-  const hari = Math.floor(selisih / 86_400_000);
-  if (hari <= 0) return "Aktif hari ini";
-  if (hari === 1) return "Aktif kemarin";
-  return `Aktif ${hari} hari lalu`;
+/** Status aktivitas sosial publik (kabar/topik/balasan/apresiasi) — kasar demi
+ *  privasi kehadiran, dan BUKAN waktu login: login ≠ aktivitas sosial. */
+function labelAktivitas(aktivitasSosial: string | null): string {
+  if (!aktivitasSosial) return "Belum ada aktivitas publik";
+  const selisih = Date.now() - new Date(aktivitasSosial).getTime();
+  if (selisih < 86_400_000) return "Aktif berkomunitas hari ini";
+  if (selisih < 7 * 86_400_000) return "Aktif berkomunitas minggu ini";
+  if (selisih < 30 * 86_400_000) return "Aktif berkomunitas bulan ini";
+  return "Jarang beraktivitas di komunitas";
 }
 
 /** Penanda favorit profil — pribadi, terpisah dari follow & keanggotaan. */
@@ -95,9 +96,9 @@ export function DirektoriKartu({ item }: { item: DirektoriItem }) {
       <p className="mt-1.5 flex items-center gap-1 text-[10.5px] text-muted">
         <span
           aria-hidden
-          className={`inline-block h-1.5 w-1.5 rounded-full ${item.loginTerakhir && Date.now() - new Date(item.loginTerakhir).getTime() < 86_400_000 ? "bg-[var(--sb-success)]" : "bg-[var(--sb-border)]"}`}
+          className={`inline-block h-1.5 w-1.5 rounded-full ${item.aktivitasSosialPada && Date.now() - new Date(item.aktivitasSosialPada).getTime() < 7 * 86_400_000 ? "bg-[var(--sb-success)]" : "bg-[var(--sb-border)]"}`}
         />
-        {labelAktivitas(item.loginTerakhir)}
+        {labelAktivitas(item.aktivitasSosialPada)}
       </p>
 
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">

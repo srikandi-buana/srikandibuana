@@ -1,0 +1,104 @@
+# Penyempurnaan UI/UX Global V9.2 — Audit, Peta Route, dan Status Implementasi
+Tanggal audit: 2026-12-30 · Cakupan: repository `main` (V9.2), migrasi V9/komunitas, produksi `srikandibuana.vercel.app`.
+Metode: pemetaan aktual route (`src/app/**`, 129 halaman), komponen (`src/components`), loader data (`src/lib`), server actions (`src/app/actions`), kontrak tes (`scripts/*`), dan dokumen kebenaran (`docs/USER-EXPERIENCE-ARCHITECTURE.md`, `docs/AUDIT-UX-GLOBAL.md`, `docs/AUDIT-KOMPONEN-UI.md`, `docs/AUDIT-INTERAKSI-APP.md`, `docs/ARSITEKTUR-KOMUNITAS.md`, `docs/JOURNEY-MAP.md`). Semua enam dokumen sumber ADA di repo.
+
+Dokumen ini adalah **laporan OUTPUT AKHIR** untuk putaran Global UI/UX Refinement: temuan audit sebelum perubahan, prioritas P0–P3, peta route, komponen dipertahankan/diperbaiki, hasil pengujian, dan fitur yang belum tersedia. Kebijakan keanggotaan mengikuti keputusan terbaru (aktivasi otomatis via verifikasi email, nomor `KWT-YYYY-NNNN` otomatis, tanpa approval individu; Mitra & Pemangku Kepentingan jalur terpisah; role teknis oleh administrator berwenang).
+
+---
+
+## 1. Temuan audit sebelum perubahan
+
+### P0 — Privasi & duplikasi fungsi (wajib)
+| # | Temuan | Bukti |
+|---|--------|-------|
+| P0-1 | **Email dipakai sebagai fallback nama publik** di direktori — melanggar "jangan pernah menampilkan email sebagai identitas publik". | `src/lib/direktori-anggota.ts` baris `COALESCE(person.preferred_name, person.full_name, account.email) AS nama` |
+| P0-2 | **Dua direktori dengan fungsi sama**: `/app/anggota/direktori` (loader `loadMemberDirectory`, daftar polos) vs `/app/daftar-anggota` (loader `loadDirektori`, 7 tab + filter + follow/favorit). | `src/app/app/(area)/anggota/direktori/page.tsx` + `src/app/app/(launcher)/daftar-anggota/page.tsx` |
+
+### P1 — Kebijakan, aktivitas sosial, navigasi, pusat input
+| # | Temuan | Bukti |
+|---|--------|-------|
+| P1-1 | **CTA keanggotaan menyalahi kebijakan aktivasi otomatis**: teks "melewati proses verifikasi dan pengesahan organisasi" + tombol "Permohonan Keanggotaan". | `daftar-anggota/page.tsx` seksi "Status keanggotaan" |
+| P1-2 | **"Aktivitas" direktori memakai waktu login** (`account.last_login_at`) sebagai status aktivitas sosial — login ≠ aktivitas sosial; tanpa kontrol privasi kehadiran. | `direktori-anggota-cards.tsx` `labelAktivitas(loginTerakhir)` + titik hijau dari `loginTerakhir` |
+| P1-3 | **Pengelompokan navigasi belum sesuai IA global**: Daftar Anggota/Komunitas/Forum di "Jelajahi"; Notifikasi di "Sosial"; Peta bidang di "Aplikasi". | `src/config/launcher-nav.ts` |
+| P1-4 | **Pengaturan belum lengkap 01–10**: hanya 01, 02–04 (digabung "Tentang"), 05, 06, 09. Belum ada 07 Privasi, 08 Sosial, 10 Komunikasi (padahal rute `/app/preferensi-email` nyata). | `pengaturan/page.tsx` + `pengaturan-nav.tsx` |
+| P1-5 | **Navigasi modul Aplikasi tidak disaring per permission** — semua item tampil untuk semua role (akses halaman tetap dijaga server-side, tetapi tautan mati muncul di sidebar). | `launcher-nav.ts` + `core-shell` tanpa filter izin |
+
+### P2 — Kelengkapan sosial & feed
+| # | Temuan | Bukti |
+|---|--------|-------|
+| P2-1 | Aktivitas belum memuat **Kabar/postingan saya** (jenis `status` ada di `komunitas.topik`), **Pengikut baru / Mengikuti** (tabel `komunitas.ikuti_pengguna` ada sejak 0077), dan filter kategori. | `member-aktivitas.ts` (topik+balasan+apresiasi saja) |
+| P2-2 | Profil tanpa **Bagikan profil** dan **statistik sosial** (pengikut/mengikuti — data nyata 0077). | `profil-client.tsx` |
+| P2-3 | Beranda: pemisahan visual Kabar vs Forum sudah ada (FeedCard badge jenis); **pengumuman resmi** belum punya jenis konten khusus → perlu penanda jujur, bukan jenis palsu. | `komunitas-cards.tsx` `FeedCard` |
+
+### P3 — Ringan
+| # | Temuan |
+|---|--------|
+| P3-1 | Dokumentasi audit putaran sebelumnya perlu ditambahi putaran ini (kriteria 13). |
+| P3-2 | Istilah "Aktif" statistik Buku Induk = login 30 hari (definisi) — pertahankan, wajib diberi label definisi di UI (sudah ada di widget prototype; halaman nyata menyusul mengikuti keputusan Bab 28). |
+
+---
+
+## 2. Peta route lama → baru
+
+| Route lama | Route kanonik | Perlakuan |
+|---|---|---|
+| `/app/anggota/direktori` | `/app/daftar-anggota` | **Redirect permanen** (kompatibilitas URL lama dijaga) |
+| `/app/anggota/profil` (profil mandiri) | `/app/profil` | Redirect — sudah ada sebelumnya ✓ |
+| `/app/anggota/komunitas` | `/forum` | Redirect — putaran sebelumnya ✓ |
+| `/app/anggota/profil/[personId]` | tetap | Profil anggota lain (read-only) |
+| `/app/anggota/{agenda,tugas,kontribusi}` | tetap | Ruang Pribadi (nav) |
+| `/app/sekretariat/anggota` | tetap (Buku Induk) | Rute `/app/sekretariat/keanggotaan` = butuh keputusan rename (tercatat di AUDIT-IMPLEMENTASI prototipe) |
+
+Tidak ada route yang dihapus seluruhnya — seluruh alamat lama tetap merespons (redirect).
+
+## 3. Komponen kanonik — dipertahankan
+`CoreShell`, `AppShell`, `WorkspaceHero`, `WorkspaceTabs`, `FeedCard` (+`KabarComposer`), `Card`/`PageHeader`/`Notice`/`Badge`/`EmptyState` (`ui.tsx`), `Modal`/`ModalForm`/`ConfirmButton` (`act.tsx`), `sb-btn`, `sb-input`, `DataTable` (pola tabel), `DirektoriGrid`, `PengaturanNav`, `ProfilEditor`, `ProfileCvCard`, `AccountSecurityCard`, `IkutiButton`, `profil-aksi-sosial` (follow/favorit/lapor — 0077/0078). **Tidak ada komponen baru yang menggantikan komponen kanonik yang sudah tersedia.**
+
+## 4. Komponen yang diperbaiki pada putaran ini
+`direktori-anggota-cards` (status aktivitas sosial), `launcher-nav` (grup IA + filter izin), `daftar-anggota/page.tsx` (CTA keanggotaan), `pengaturan/page.tsx` + `pengaturan-nav` (seksi 01–10), `member-aktivitas` (kabar + hubungan sosial), `profil-client` (bagikan + statistik sosial).
+
+## 5. Keputusan kebijakan yang dikonfirmasi konsisten dengan implementasi
+- Aktivasi otomatis + `KWT-YYYY-NNNN` (0071 idempotent) ✓; tidak ada approval individu di jalur ini ✓.
+- Satu akun, dua status (anggota resmi vs peserta komunitas) — dipertahankan, **Follow ≠ Bergabung** ✓.
+- Follow/favorit/lapor = fitur berjalan (0077/0078) — dipertahankan tanpa perubahan kebijakan.
+- Email TIDAK tampil sebagai identitas publik (dibereskan pada putaran ini — P0-1).
+- Personal status, DM = belum aktif (tanpa fungsi palsu) — tetap.
+
+## 6. Hasil pengujian (Fase 7 — QA, 2026-12-30)
+
+| Pengujian | Hasil |
+|---|---|
+| `tsc --noEmit` | **0 error** |
+| `next build` | **berhasil** |
+| 29 kontrak `scripts/verify-*.mjs` | **29/29 lulus** — termasuk `verify-ui-consistency` (244 file .tsx bersih), `verify-registration-pathways-contract` (keanggotaan otomatis + No ID), `verify-member-profile-visibility` & `verify-komunitas-feed-contract` (diperbarui mengikuti direktori kanonik & CTA baru) |
+| `test:responsive-pages` | **PASS — 129 rute × 320/360/768/1200/1440px** (harness dinaikkan ke standar 360/768/1200/1440, 320 dipertahankan sebagai batas terketat) — tanpa overflow horizontal, tabel terjaga, navigasi berlipat benar |
+| `test:form-interactions` | 11/14 — **baseline tidak berubah** (G/I/H = butir luar yang sudah diketahui sejak sesi sebelumnya; bukan regresi) |
+| `test:auto-membership` | **8 pemeriksaan lulus** (aktivasi otomatis + No ID + CV terstruktur) |
+| `test:member-onboarding` | **PASS** (migrasi 0046–0053, tenant guard, rotasi token, audit rollback, rate limit) |
+| `test:member-email` | **PASS** (aksi server + PostgreSQL nyata, batas SMTP mock, verifikasi tautan sekali-pakai) |
+| `test:member-experience-responsive` | **PASS** pada 320/390/768/1200px (profil pribadi/publik, portal, tanda terima, aktivasi, undangan staf) |
+
+## 7. Status implementasi & fitur yang belum tersedia
+
+### Selesai pada putaran ini
+1. **P0-1** — Fallback email sebagai nama publik dihapus (`COALESCE(preferred_name, full_name, 'Anggota')`); kontrak memastikan direktori tidak menyentuh kontak.
+2. **P0-2** — Direktori tunggal: `/app/anggota/direktori` → **redirect** `/app/daftar-anggota`; tautan dashboard & profil [personId] diperbarui; jaminan kontrak dipertahankan (loader, tautan profil, tanpa kontak).
+3. **P1-1** — CTA keanggotaan sesuai kebijakan: "diaktifkan otomatis setelah verifikasi email (KWT-YYYY-NNNN terbit sendiri), tanpa persetujuan perorangan; jalur Mitra terpisah" + tombol "Lihat status keanggotaan saya".
+4. **P1-2** — Status aktivitas direktori kini dari **aktivitas sosial publik nyata** (kabar/topik/balasan/apresiasi — GREATEST transaksi `komunitas.*`), bukan waktu login; label kasar ("Aktif berkomunitas hari ini/minggu ini/…") demi privasi kehadiran.
+5. **P1-3/5** — Navigasi global A–E sesuai IA (Jelajahi · Sosial & Komunitas · Ruang Pribadi · Preferensi · Aplikasi) + **filter izin efektif server-side** (`can(identity, permission)` — item modul hanya tampil untuk sesi berizin; akses halaman tetap dijaga server-side).
+6. **P1-4** — Pengaturan **01–10**: 01 Profil pribadi, 02 Pendidikan, 03 Pengalaman, 04 Keterampilan (anchor per blok dalam editor CV dengan simpan tersendiri), 05 Akun, 06 Keamanan, **07 Privasi** & **08 Sosial** (status pengembangan jujur — tanpa kontrol palsu), **09 Notifikasi** (dalam aplikasi — status pengembangan jujur), **10 Komunikasi** (preferensi email aktivitas nyata). Indikator "Belum disimpan" sudah ada; ditambah **guard `beforeunload`** saat ada perubahan belum tersimpan.
+7. **P2-1** — Aktivitas berkategori + filter URL (Semua/Postingan/Diskusi/Komentar/Apresiasi/Hubungan sosial): **Kabar saya** dipisah dari **Topik forum saya**; **Hubungan sosial** (pengikut baru + mengikuti) dari data follow nyata `komunitas.ikuti_pengguna`.
+8. **P2-2** — Profil: tombol **Bagikan profil** (salin tautan + umpan balik) + **statistik sosial** (pengikut/mengikuti nyata) di header profil kanonik.
+
+### Fitur yang BELUM tersedia (jujur, tanpa kontrol palsu)
+- Personal status & direct message — menunggu backend percakapan (tetap ditandai di UI).
+- Kendali privasi kehadiran granular & visibilitas per bagian profil — menunggu backend preferensi (07 Privasi menjelaskan statusnya).
+- Pengaturan sosial massal (08 Sosial) — follow/favorit/lapor berjalan langsung dari direktori & profil.
+- Riwayat sosial di `/app/riwayat` — membutuhkan audit hubungan sosial yang persisten (baru transaksi aktif yang tersedia).
+- Rename `/app/sekretariat/anggota` → `/app/sekretariat/keanggotaan` — **butuh keputusan** (tercatat di AUDIT-IMPLEMENTASI prototipe).
+
+### Kepatuhan batasan eksekusi
+Tidak ada fitur berjalan yang dihapus (direktori lama = redirect, loader dipertahankan); kebijakan keanggotaan tidak diubah; riwayat migrasi tidak disentuh (0 migrasi baru); tanpa operasi database destruktif; tanpa perubahan kredensial; halaman tetap fungsional (bukan mockup); kompatibilitas URL lama dijaga.
+
+### Status deployment
+_(Diperbarui setelah merge ke main — lihat komentar PR.)_

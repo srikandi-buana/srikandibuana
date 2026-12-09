@@ -84,14 +84,14 @@ export default async function ProfilAnggotaViewPage({
     <main className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6">
       <nav className="flex items-center justify-between gap-3">
         <Link
-          href="/app/anggota/direktori"
+          href="/app/daftar-anggota"
           className="rounded-lg border border-line px-3 py-1.5 text-[12px] font-semibold text-ink transition hover:border-primary-500 hover:text-primary-700"
         >
-          ← Direktori anggota
+          ← Daftar Anggota
         </Link>
         {view && view.accountUserId === identity.userId ? (
           <Link
-            href="/app/anggota/profil"
+            href="/app/profil"
             className="rounded-lg bg-primary-700 px-3 py-1.5 text-[12px] font-semibold text-white transition hover:bg-primary-800"
           >
             Edit profil saya

@@ -4,10 +4,15 @@ import { useEffect, useState } from "react";
 
 const SECTIONS = [
   { id: "profil-pribadi", label: "01. Profil pribadi" },
-  { id: "tentang", label: "02–04. Tentang" },
+  { id: "cv-pendidikan", label: "02. Pendidikan" },
+  { id: "cv-pengalaman", label: "03. Pengalaman" },
+  { id: "cv-keterampilan", label: "04. Keterampilan" },
   { id: "akun", label: "05. Akun" },
   { id: "keamanan", label: "06. Keamanan" },
+  { id: "privasi", label: "07. Privasi" },
+  { id: "sosial", label: "08. Sosial" },
   { id: "notifikasi", label: "09. Notifikasi" },
+  { id: "komunikasi", label: "10. Komunikasi" },
 ];
 
 /**

@@ -75,7 +75,8 @@ function discoverRoutes() {
   }));
 }
 
-const WIDTHS = [320, 768, 1200];
+// Standar V9.2 (2026-12-30): 360/768/1200/1440 — 320 dipertahankan sebagai batas terketat.
+const WIDTHS = [320, 360, 768, 1200, 1440];
 const appEnv = (dbUrl) => ({
   ...process.env,
   V9_DATABASE_URL: dbUrl,

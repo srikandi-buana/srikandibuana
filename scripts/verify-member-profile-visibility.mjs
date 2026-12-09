@@ -16,6 +16,8 @@ const migration = read("../db/migrations/0072_file_blob_storage.sql");
 const viewLoader = read("../src/lib/member-profile-view.ts");
 const viewPage = read("../src/app/app/(area)/anggota/profil/[personId]/page.tsx");
 const directory = read("../src/app/app/(area)/anggota/direktori/page.tsx");
+const canonicalDirectory = read("../src/app/app/(launcher)/daftar-anggota/page.tsx");
+const direktoriCards = read("../src/components/direktori-anggota-cards.tsx");
 const dashboard = read("../src/app/app/(area)/anggota/dashboard-client.tsx");
 
 // --- 1. Fallback penyimpanan basis data (foto profil tetap berubah) ----------
@@ -60,7 +62,7 @@ assert.ok(
 assert.match(viewPage, /requireIdentity/, "halaman tampilan wajib membutuhkan sesi masuk");
 assert.match(viewPage, /loadMemberProfileView/, "halaman tampilan memakai loader profil");
 assert.match(viewPage, /Tentang/, "kartu Tentang tampil pada profil");
-assert.match(viewPage, /Direktori anggota/, "tautan kembali ke direktori");
+assert.match(viewPage, /Daftar Anggota/, "tautan kembali ke daftar anggota");
 assert.ok(
   !/saveProfile|uploadMedia|saveProfileMedia/.test(viewPage),
   "halaman tampilan profil bersifat baca-saja (tanpa aksi simpan/unggah).",
@@ -69,8 +71,10 @@ assert.ok(
   !viewPage.includes("profile.phone") && !viewPage.includes("profile.email"),
   "halaman tampilan tidak boleh menampilkan kontak.",
 );
-assert.match(directory, /loadMemberDirectory/, "direktori memakai loader direktori");
-assert.ok(directory.includes("/app/anggota/profil/"), "kartu direktori menautkan ke halaman profil anggota");
-assert.ok(dashboard.includes("/app/anggota/direktori"), "portal anggota menautkan ke direktori anggota");
+assert.match(directory, /redirect\("\/app\/daftar-anggota"\)/, "alamat direktori lama mengalihkan ke direktori kanonik");
+assert.match(canonicalDirectory, /loadDirektori/, "direktori kanonik memakai loader direktori");
+assert.ok(direktoriCards.includes("/app/anggota/profil/"), "kartu direktori menautkan ke halaman profil anggota");
+assert.ok(dashboard.includes("/app/daftar-anggota"), "portal anggota menautkan ke direktori kanonik");
+assert.ok(!/account\.email|person\.phone/.test(canonicalDirectory), "direktori kanonik tidak menyentuh kontak pribadi");
 
 console.log("✓ kontrak visibilitas profil anggota & fallback foto profil terpenuhi");

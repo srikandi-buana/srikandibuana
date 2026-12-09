@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { requireIdentity } from "@/lib/session";
+import { requireIdentity, can } from "@/lib/session";
 import { CoreShell } from "@/components/core-shell";
-import { LAUNCHER_NAV } from "@/config/launcher-nav";
+import { LAUNCHER_NAV, filterLauncherNav } from "@/config/launcher-nav";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 export default async function ForumLayout({ children }: { children: React.ReactNode }) {
   const identity = await requireIdentity();
   return (
-    <CoreShell identity={identity} activeApp="launcher" nav={LAUNCHER_NAV}>
+    <CoreShell identity={identity} activeApp="launcher" nav={filterLauncherNav(LAUNCHER_NAV, (permission) => can(identity, permission))}>
       {children}
     </CoreShell>
   );

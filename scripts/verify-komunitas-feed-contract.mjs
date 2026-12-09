@@ -126,7 +126,7 @@ assert.match(migrasiIkuti, /pengikut_id <> diikuti_id/, "tidak dapat mengikuti d
 const direktoriPage = read("../src/app/app/(launcher)/daftar-anggota/page.tsx");
 assert.match(direktoriPage, /Anggota resmi/, "direktori memuat status anggota resmi");
 assert.match(direktoriPage, /Peserta komunitas/, "direktori memuat status peserta komunitas");
-assert.match(direktoriPage, /Permohonan Keanggotaan/, "alur permohonan keanggotaan terhubung");
+assert.match(direktoriPage, /status keanggotaan/i, "alur status keanggotaan (aktivasi otomatis) terhubung");
 const direktoriCards = read("../src/components/direktori-anggota-cards.tsx");
 assert.ok(!/\.email\b|\.phone\b|item\s*\.\s*(email|phone|telepon)/i.test(direktoriCards), "direktori tidak menampilkan data pribadi");
 const navConfig = read("../src/config/launcher-nav.ts");
