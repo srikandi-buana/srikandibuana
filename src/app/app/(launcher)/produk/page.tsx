@@ -1,27 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Package, Store } from "lucide-react";
-import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
 import { formatIDR } from "@/lib/format";
 import { excerptFromRichHtml } from "@/lib/rich-text";
-import { Badge, Card, EmptyState, Notice, PageHeader } from "@/components/ui";
+import { loadKatalogProduk, type ProdukKatalogItem } from "@/lib/produk-data";
+import { WorkspaceHero, HeroStat } from "@/components/workspace-hero";
+import { WorkspaceTabs } from "@/components/workspace-tabs";
+import { Badge, Card, EmptyState, Notice } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Produk" };
 
-interface DashboardProduct {
-  id: string;
-  slug: string;
-  product_name: string;
-  category_label: string | null;
-  unit_label: string | null;
-  selling_price: string | null;
-  producer_label: string | null;
-  description: string | null;
-  image_path: string | null;
-}
+type DashboardProduct = ProdukKatalogItem;
 
 /**
  * Produk di lingkungan dashboard (2026-12-09) — katalog anggota "layaknya
@@ -37,30 +29,8 @@ export default async function ProdukDashboardPage({
   await requireIdentity();
   const { kategori } = await searchParams;
 
-  const sql = getV9Sql();
-  const products = rowsFromResult<DashboardProduct>(await sql`
-    SELECT
-      product.id::text AS id,
-      product.slug,
-      product.product_name,
-      product.category_label,
-      product.unit_label,
-      product.selling_price::text AS selling_price,
-      product.producer_label,
-      product.description,
-      (SELECT img.image_path FROM v9.business_product_images AS img
-        WHERE img.product_id = product.id ORDER BY img.position LIMIT 1) AS image_path
-    FROM v9.business_products AS product
-    INNER JOIN v9.organizations AS organization
-      ON organization.id = product.organization_id
-    WHERE organization.slug = 'srikandi-buana'
-      AND organization.status = 'active'
-      AND product.field_key = 'usaha'
-      AND product.status = 'active'
-      AND product.publication_status = 'published'
-    ORDER BY product.category_label NULLS LAST, product.product_name
-    LIMIT 200
-  `);
+  // Satu sumber data: loadKatalogProduk (src/lib/produk-data.ts).
+  const products = await loadKatalogProduk();
 
   const categories = [
     ...new Set(
@@ -75,29 +45,33 @@ export default async function ProdukDashboardPage({
 
   return (
     <div className="pb-10">
-      <PageHeader
+      {/* Hero — widget WorkspaceHero (keluarga Jelajahi) */}
+      <WorkspaceHero
         eyebrow="Jelajahi"
         title="Produk"
         description="Katalog produk anggota dan kelompok usaha di lingkungan dashboard. Detail produk dapat dibuka publik lewat label QR pada kemasan."
+        chips={
+          <>
+            <HeroStat label="Produk tampil" value={visible.length} />
+            <HeroStat label="Kategori" value={categories.length} />
+          </>
+        }
       />
 
       {categories.length ? (
-        <div className="mt-1 flex flex-wrap gap-2">
-          <Link
-            href="/app/produk"
-            className={`sb-chip ${!kategori ? "!border-primary-600 !bg-primary-50 !text-primary-800" : ""}`}
-          >
-            Semua
-          </Link>
-          {categories.map((category) => (
-            <Link
-              key={category}
-              href={`/app/produk?kategori=${encodeURIComponent(category)}`}
-              className={`sb-chip ${kategori === category ? "!border-primary-600 !bg-primary-50 !text-primary-800" : ""}`}
-            >
-              {category}
-            </Link>
-          ))}
+        <div className="mb-5">
+          <WorkspaceTabs
+            ariaLabel="Penyaring kategori produk"
+            items={[
+              { key: "semua", label: "Semua", href: "/app/produk", active: !kategori },
+              ...categories.map((category) => ({
+                key: category,
+                label: category,
+                href: `/app/produk?kategori=${encodeURIComponent(category)}`,
+                active: kategori === category,
+              })),
+            ]}
+          />
         </div>
       ) : null}
 

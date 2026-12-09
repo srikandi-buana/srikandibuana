@@ -9,6 +9,7 @@ import {
 import { Badge, Card, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { loadPublicData } from "@/lib/public-data";
+import { loadKatalogProduk } from "@/lib/produk-data";
 import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 import { formatDateFull, formatIDR } from "@/lib/format";
 import { DashboardArt } from "@/components/dashboard-art";
@@ -116,27 +117,7 @@ export default async function HomePage() {
           ORDER BY application.display_order, application.name
           LIMIT 8
         `,
-        settings.home.products && settings.features.productCatalogue ? sql`
-          SELECT
-            product.id::text AS id,
-            product.slug,
-            product.product_name,
-            product.category_label,
-            product.unit_label,
-            product.selling_price::text AS selling_price,
-            product.producer_label,
-            product.description
-          FROM v9.business_products AS product
-          INNER JOIN v9.organizations AS organization
-            ON organization.id = product.organization_id
-          WHERE organization.slug = 'srikandi-buana'
-            AND organization.status = 'active'
-            AND product.field_key = 'usaha'
-            AND product.status = 'active'
-            AND product.publication_status = 'published'
-          ORDER BY product.category_label NULLS LAST, product.product_name
-          LIMIT 4
-        ` : Promise.resolve([]),
+        settings.home.products && settings.features.productCatalogue ? loadKatalogProduk({ limit: 4 }) : Promise.resolve([]),
         settings.home.activities && settings.features.activities ? sql`
           SELECT
             activity.id::text AS id,
@@ -163,7 +144,7 @@ export default async function HomePage() {
       return {
         organization: rowsFromResult<PublicOrganization>(organizationResult)[0] ?? null,
         fields: rowsFromResult<PublicField>(fieldsResult),
-        products: rowsFromResult<PublicProduct>(productsResult),
+        products: productsResult as PublicProduct[],
         activities: rowsFromResult<PublicActivity>(activitiesResult),
       };
     },

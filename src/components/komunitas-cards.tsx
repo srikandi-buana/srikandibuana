@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { useMemo, useState, useActionState, useEffect, useRef } from "react";
 import {
   Send, MessageCircle, Share2, Check, UserPlus, UserCheck, Search,
@@ -242,24 +243,16 @@ export function KomunitasDirectory({ items }: { items: KomunitasItem[] }) {
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {TABS.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setTab(item.key)}
-              aria-pressed={tab === item.key}
-              className={`min-h-[38px] rounded-full border px-4 text-[12px] font-semibold transition ${
-                tab === item.key
-                  ? "border-primary-700 bg-primary-700 text-white"
-                  : "border-line bg-white text-ink2 hover:border-primary-300"
-              }`}
-            >
-              {item.key === "semua" ? <Users size={13} className="mr-1.5 inline align-[-2px]" /> : null}
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <WorkspaceTabs
+          ariaLabel="Tab direktori komunitas"
+          items={TABS.map((item) => ({
+            key: item.key,
+            label: item.label,
+            active: tab === item.key,
+            onSelect: () => setTab(item.key),
+            icon: item.key === "semua" ? <Users size={13} /> : undefined,
+          }))}
+        />
         <div className="relative ml-auto min-w-[220px] flex-1 sm:max-w-[280px]">
           <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted2" aria-hidden />
           <input

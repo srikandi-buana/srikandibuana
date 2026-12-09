@@ -1,26 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Download, FileCheck2, FolderOpen } from "lucide-react";
-import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
+import { loadDokumenPublik, type DokumenPublikItem } from "@/lib/dokumen-data";
+import { WorkspaceTabs } from "@/components/workspace-tabs";
 import { Badge, Card, CardHeader, EmptyState, Notice, PageHeader } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Dokumen" };
 
-interface PengurusDocument {
-  id: string;
-  reference_no: string;
-  number: string | null;
-  title: string;
-  category: string;
-  document_date: string;
-  owner_label: string;
-  file_name: string;
-  size_bytes: number;
-}
+type PengurusDocument = DokumenPublikItem;
 
 const categories = [
   { value: "", label: "Semua" },
@@ -53,35 +44,8 @@ export default async function DokumenPengurusPage({
   const { kategori } = await searchParams;
   const selectedCategory = categories.some((item) => item.value === kategori) ? (kategori ?? "") : "";
 
-  const sql = getV9Sql();
-  const documents = rowsFromResult<PengurusDocument>(await sql`
-    SELECT
-      document.id::text AS id,
-      document.reference_no,
-      document.number,
-      document.title,
-      document.category,
-      document.document_date::text AS document_date,
-      document.owner_label,
-      latest_file.file_name,
-      latest_file.size_bytes
-    FROM v9.secretariat_documents AS document
-    INNER JOIN LATERAL (
-      SELECT file.file_name, file.size_bytes
-      FROM v9.secretariat_document_files AS file
-      WHERE file.document_id = document.id
-      ORDER BY file.revision_no DESC
-      LIMIT 1
-    ) AS latest_file ON true
-    WHERE document.status = 'final'
-      AND document.visibility = 'publik'
-      AND (
-        ${selectedCategory} = ''
-        OR lower(document.category) = ${selectedCategory}
-      )
-    ORDER BY document.document_date DESC, document.created_at DESC
-    LIMIT 200
-  `);
+  // Satu sumber data: loadDokumenPublik (src/lib/dokumen-data.ts).
+  const documents = await loadDokumenPublik(selectedCategory);
 
   return (
     <div className="pb-10">
@@ -91,16 +55,16 @@ export default async function DokumenPengurusPage({
         description="Dokumen resmi yang sudah final dan diklasifikasikan untuk publik — kini berada di lingkup dashboard (pengurus). Pengelolaan draf, revisi, dan arsip tetap di aplikasi Sekretariat."
       />
 
-      <div className="mt-1 flex flex-wrap gap-2">
-        {categories.map((item) => (
-          <Link
-            key={item.value || "all"}
-            href={item.value ? `/app/dokumen?kategori=${item.value}` : "/app/dokumen"}
-            className={`sb-chip ${selectedCategory === item.value ? "!border-primary-600 !bg-primary-50 !text-primary-800" : ""}`}
-          >
-            {item.label}
-          </Link>
-        ))}
+      <div className="mt-4">
+        <WorkspaceTabs
+          ariaLabel="Penyaring kategori dokumen"
+          items={categories.map((item) => ({
+            key: item.value || "all",
+            label: item.label,
+            href: item.value ? `/app/dokumen?kategori=${item.value}` : "/app/dokumen",
+            active: selectedCategory === item.value,
+          }))}
+        />
       </div>
 
       <Card className="mt-5">

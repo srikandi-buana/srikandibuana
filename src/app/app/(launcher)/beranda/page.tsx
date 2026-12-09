@@ -9,6 +9,7 @@ import { formatDateID } from "@/lib/format";
 import {
   KabarComposer, FeedCard, KomunitasRail, TopikPopulerRail, StatistikRail,
 } from "@/components/komunitas-cards";
+import { WorkspaceHero, HeroAction } from "@/components/workspace-hero";
 
 export const metadata: Metadata = { title: "Beranda" };
 
@@ -56,28 +57,17 @@ export default async function BerandaKomunitasPage() {
 
   return (
     <div className="pb-10">
-      {/* Hero banner — gaya mockup "Bersama Tumbuh, Bersama Berdaya." */}
-      <section className="relative mb-5 overflow-hidden rounded-3xl bg-[var(--sb-primary-900)] text-white">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-80 w-80 rounded-full border-[40px] border-white/5" />
-        <div aria-hidden="true" className="pointer-events-none absolute right-24 top-6 h-40 w-40 rounded-full border-[24px] border-[var(--sb-accent-300)]/15" />
-        <div className="relative p-6 sm:p-9">
-          <p className="text-xs font-semibold uppercase tracking-[.22em] text-[var(--sb-accent-300)]">
-            Srikandi Buana
-          </p>
-          <h1 className="mt-2 max-w-2xl font-display text-2xl font-semibold leading-tight sm:text-4xl">
-            Bersama Tumbuh, Bersama Berdaya.
-          </h1>
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/80">
-            Ruang digital untuk organisasi, komunitas, kolaborasi, dan pemberdayaan perempuan.
-          </p>
-          <Link
-            href="/app/komunitas"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-5 text-sm font-semibold hover:bg-white/10"
-          >
+      {/* Hero banner — widget WorkspaceHero (mockup "Bersama Tumbuh, Bersama Berdaya.") */}
+      <WorkspaceHero
+        eyebrow="Srikandi Buana"
+        title="Bersama Tumbuh, Bersama Berdaya."
+        description="Ruang digital untuk organisasi, komunitas, kolaborasi, dan pemberdayaan perempuan."
+        actions={
+          <HeroAction href="/app/komunitas">
             Jelajahi komunitas <ArrowRight size={15} aria-hidden />
-          </Link>
-        </div>
-      </section>
+          </HeroAction>
+        }
+      />
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* Kolom utama — komposer + feed */}
