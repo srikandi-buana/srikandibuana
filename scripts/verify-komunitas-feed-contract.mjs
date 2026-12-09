@@ -1,0 +1,71 @@
+// Verifies the community social layer (feed, directory, follow) built from the
+// 2026-12-09 UI/UX reference mockups: status posting via the community
+// primitives, category follows, real-statistic directory, and the forum
+// redesign — all backed by real `komunitas` schema data (no decorative numbers).
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+
+// --- 1. Migrasi 0074: jenis status + kategori kabar + ikuti_kategori ----------
+assert.ok(existsSync(new URL("../db/migrations/0074_community_social_layer.sql", import.meta.url)), "migrasi 0074 wajib ada");
+const migration = read("../db/migrations/0074_community_social_layer.sql");
+assert.match(migration, /'diskusi', 'pengetahuan', 'kolaborasi', 'status'/, "jenis 'status' ditambahkan ke topik");
+assert.match(migration, /kabar-anggota/, "kategori Kabar Anggota disediakan");
+assert.match(migration, /komunitas\.ikuti_kategori/, "tabel ikuti kategori dibuat");
+assert.match(migration, /ON CONFLICT \(name\) DO NOTHING/, "ledger migrasi idempoten");
+
+// --- 2. Loader feed & direktori (data nyata) ---------------------------------
+const feed = read("../src/lib/komunitas-feed.ts");
+for (const name of ["loadFeedSaya", "loadKomunitasDirectory", "loadStatistikKomunitas", "loadTopikDiskusi", "loadTopikIkuti", "loadTopikPopuler"]) {
+  assert.ok(feed.includes(`export async function ${name}`), `${name} wajib ada`);
+}
+assert.match(feed, /komunitas\.ikuti_kategori/, "loader membaca status ikuti");
+assert.match(feed, /count\(\*\)/, "statistik berasal dari agregasi nyata");
+
+// --- 3. Aksi: kabar (status) + ikuti -----------------------------------------
+const actions = read("../src/app/actions/komunitas.ts");
+assert.match(actions, /export async function buatKabar/, "aksi terbitkan kabar wajib ada");
+assert.match(actions, /export async function toggleIkutiKategori/, "aksi ikuti kategori wajib ada");
+assert.match(actions, /pg_advisory_xact_lock/, "kendali laju kabar memakai kunci penasihat seperti topik");
+assert.match(actions, /'status'/, "kabar disimpan sebagai topik berjenis status");
+assert.match(actions, /kabar-anggota/, "kabar berada pada kategori Kabar Anggota");
+
+// --- 4. Halaman Beranda (feed) ------------------------------------------------
+const beranda = read("../src/app/app/(launcher)/beranda/page.tsx");
+assert.match(beranda, /KabarComposer/, "beranda memuat komposer kabar");
+assert.match(beranda, /FeedCard/, "beranda memuat kartu feed");
+assert.match(beranda, /Bersama Tumbuh, Bersama Berdaya/, "hero mengikuti rujukan mockup");
+
+// --- 5. Halaman Komunitas (direktori) ----------------------------------------
+const komunitasPage = read("../src/app/app/(launcher)/komunitas/page.tsx");
+assert.match(komunitasPage, /KomunitasDirectory/, "halaman komunitas memuat direktori");
+assert.match(komunitasPage, /StatistikRail/, "halaman komunitas memuat statistik");
+assert.match(komunitasPage, /Komunitas Srikandi Buana/, "hero direktori mengikuti rujukan mockup");
+
+const cards = read("../src/components/komunitas-cards.tsx");
+assert.match(cards, /IkutiButton/, "tombol Ikuti/Mengikuti tersedia");
+assert.match(cards, /toggleIkutiKategori/, "tombol ikuti terhubung ke aksi");
+assert.match(cards, /Saya Ikuti/, "tab Saya Ikuti tersedia");
+assert.match(cards, /ForumSukaForm/, "kartu feed memakai suka komunitas yang ada");
+assert.ok(!/48\.5|12\.5K|48K/.test(cards), "tanpa angka dekoratif gaya mockup");
+
+// --- 6. Forum diredesain (ruang percakapan tetap) -----------------------------
+const forum = read("../src/app/forum/page.tsx");
+assert.match(forum, /Forum Diskusi Srikandi Buana/, "hero forum mengikuti rujukan mockup");
+assert.match(forum, /Semua Topik/, "tab Semua Topik ada");
+assert.match(forum, /Saya Ikuti/, "tab Saya Ikuti ada");
+assert.match(forum, /TopikPopulerRail/, "rail Topik Populer ada");
+assert.match(cards, /Topik Populer/, "rail menampilkan judul Topik Populer");
+assert.match(forum, /Ide Anda Berarti/, "panel promo forum ada");
+assert.match(forum, /gambarKategori/, "kartu topik memakai media kategori");
+const diskusiFilter = feed;
+assert.match(diskusiFilter, /jenis <> 'status'/, "daftar forum menyaring kabar/status");
+
+// --- 7. Media kategori nyata --------------------------------------------------
+const media = read("../src/lib/komunitas-media.ts");
+for (const slug of ["budidaya-tanaman", "pupuk-nutrisi", "hama-penyakit", "pascapanen-pemasaran", "pelatihan-kegiatan", "kabar-anggota"]) {
+  assert.ok(media.includes(`"${slug}"`), `gambar kategori ${slug} dipetakan`);
+}
+
+console.log("✓ kontrak lapisan sosial komunitas (feed, direktori, ikuti, forum) terpenuhi");

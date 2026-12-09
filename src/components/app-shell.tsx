@@ -188,8 +188,8 @@ export function AppShell({
               identical in shape across the cluster (mockup reference). */}
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-1.5">
 
-            <Link href="/app/cepat" aria-label="Tambah dan kelola data layanan" title="Tambah dan kelola data layanan" className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--sb-primary-300)] px-2 text-[12px] font-bold text-[var(--sb-primary-950)] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.35)] transition hover:bg-[var(--sb-primary-300)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-primary)] sm:px-3.5">
-              <Plus size={16} aria-hidden /><span className="hidden sm:inline">Tambah</span>
+            <Link href="/app/cepat" aria-label="Buat dan kelola data layanan" title="Buat dan kelola data layanan" className="inline-flex h-9 min-w-9 shrink-0 items-center justify-center gap-1 rounded-full bg-[var(--sb-primary-300)] px-2 text-[12px] font-bold text-[var(--sb-primary-950)] shadow-[0_6px_16px_-8px_rgba(0,0,0,0.35)] transition hover:bg-[var(--sb-primary-300)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--sb-primary)] sm:px-3.5">
+              <Plus size={16} aria-hidden /><span className="hidden sm:inline">Buat</span>
             </Link>
 
             <SearchButton />

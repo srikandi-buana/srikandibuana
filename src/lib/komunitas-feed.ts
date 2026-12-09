@@ -1,0 +1,301 @@
+import "server-only";
+
+import { getV9Sql, rowsFromResult } from "@/lib/db";
+
+export interface FeedItem {
+  id: string;
+  slug: string;
+  judul: string;
+  isi: string;
+  jenis: string;
+  penulis: string;
+  kategori: string;
+  kategoriSlug: string;
+  waktu: string;
+  jumlahBalasan: number;
+  jumlahSuka: number;
+  disukaiSaya: boolean;
+  dilihat: number;
+}
+
+export interface KomunitasItem {
+  slug: string;
+  nama: string;
+  deskripsi: string | null;
+  ikon: string | null;
+  jumlahTopik: number;
+  jumlahPengikut: number;
+  aktivitasTerakhir: string | null;
+  diikuti: boolean;
+  urutan: number;
+}
+
+export interface StatistikKomunitas {
+  totalKomunitas: number;
+  totalAnggota: number;
+  totalTopik: number;
+  diskusiHariIni: number;
+}
+
+/** Feed Beranda: topik & kabar terbaru lintas komunitas (kategori). */
+export async function loadFeedSaya(userId: string | null, limit = 20): Promise<FeedItem[]> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    id: string;
+    slug: string;
+    judul: string;
+    isi: string;
+    jenis: string;
+    penulis: string;
+    kategori: string;
+    kategori_slug: string;
+    waktu: string;
+    jumlah_balasan: number;
+    jumlah_suka: number;
+    disukai_saya: boolean;
+    jumlah_dilihat: number;
+  }>(await sql`
+    SELECT
+      topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
+      COALESCE(person.full_name, account.email) AS penulis,
+      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+      topik.jumlah_balasan, topik.jumlah_dilihat,
+      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
+      (SELECT count(*) > 0 FROM komunitas.suka AS s
+        WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId ?? null}::uuid) AS disukai_saya
+    FROM komunitas.topik AS topik
+    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
+    LEFT JOIN v9.people AS person ON person.id = account.person_id
+    WHERE topik.status = 'aktif'
+    ORDER BY topik.dibuat_pada DESC
+    LIMIT ${limit}
+  `);
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    judul: row.judul,
+    isi: row.isi,
+    jenis: row.jenis,
+    penulis: row.penulis,
+    kategori: row.kategori,
+    kategoriSlug: row.kategori_slug,
+    waktu: row.waktu,
+    jumlahBalasan: Number(row.jumlah_balasan ?? 0),
+    jumlahSuka: Number(row.jumlah_suka ?? 0),
+    disukaiSaya: Boolean(row.disukai_saya),
+    dilihat: Number(row.jumlah_dilihat ?? 0),
+  }));
+}
+
+/** Direktori komunitas (kategori) dengan statistik nyata + status ikuti. */
+export async function loadKomunitasDirectory(userId: string | null): Promise<KomunitasItem[]> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    slug: string;
+    nama: string;
+    deskripsi: string | null;
+    ikon: string | null;
+    urutan: number;
+    jumlah_topik: number;
+    jumlah_pengikut: number;
+    aktivitas_terakhir: string | null;
+    diikuti: boolean;
+  }>(await sql`
+    SELECT
+      kategori.slug, kategori.nama, kategori.deskripsi, kategori.ikon, kategori.urutan,
+      (SELECT count(*) FROM komunitas.topik AS t
+        WHERE t.kategori_id = kategori.id AND t.status = 'aktif')::int AS jumlah_topik,
+      (SELECT count(*) FROM komunitas.ikuti_kategori AS i
+        WHERE i.kategori_id = kategori.id)::int AS jumlah_pengikut,
+      (SELECT to_char(max(t.dibuat_pada) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
+        FROM komunitas.topik AS t WHERE t.kategori_id = kategori.id AND t.status = 'aktif') AS aktivitas_terakhir,
+      (SELECT count(*) > 0 FROM komunitas.ikuti_kategori AS i
+        WHERE i.kategori_id = kategori.id AND i.user_id = ${userId ?? null}::uuid) AS diikuti
+    FROM komunitas.kategori AS kategori
+    ORDER BY kategori.urutan, kategori.nama
+  `);
+  return rows.map((row) => ({
+    slug: row.slug,
+    nama: row.nama,
+    deskripsi: row.deskripsi,
+    ikon: row.ikon,
+    jumlahTopik: Number(row.jumlah_topik ?? 0),
+    jumlahPengikut: Number(row.jumlah_pengikut ?? 0),
+    aktivitasTerakhir: row.aktivitas_terakhir,
+    diikuti: Boolean(row.diikuti),
+    urutan: Number(row.urutan ?? 0),
+  }));
+}
+
+/** Daftar topik diskusi (non-status) untuk halaman Forum dengan filter. */
+export async function loadTopikDiskusi(
+  userId: string | null,
+  opts: { tab?: "semua" | "populer" | "terbaru" | "belum" | "ikuti"; kategori?: string; q?: string } = {},
+): Promise<FeedItem[]> {
+  const sql = getV9Sql();
+  const kategoriSlug = opts.kategori ?? null;
+  const q = opts.q ? `%${opts.q.replace(/[%_]/g, " ")}%` : null;
+  const rows = rowsFromResult<{
+    id: string;
+    slug: string;
+    judul: string;
+    isi: string;
+    jenis: string;
+    penulis: string;
+    kategori: string;
+    kategori_slug: string;
+    waktu: string;
+    jumlah_balasan: number;
+    jumlah_suka: number;
+    disukai_saya: boolean;
+    jumlah_dilihat: number;
+  }>(await sql`
+    SELECT
+      topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
+      COALESCE(person.full_name, account.email) AS penulis,
+      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+      topik.jumlah_balasan, topik.jumlah_dilihat,
+      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
+      (SELECT count(*) > 0 FROM komunitas.suka AS s
+        WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId ?? null}::uuid) AS disukai_saya
+    FROM komunitas.topik AS topik
+    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
+    LEFT JOIN v9.people AS person ON person.id = account.person_id
+    WHERE topik.status = 'aktif'
+      AND topik.jenis <> 'status'
+      AND (${kategoriSlug}::text IS NULL OR kategori.slug = ${kategoriSlug})
+      AND (${q}::text IS NULL OR topik.judul ILIKE ${q} OR topik.isi ILIKE ${q})
+      AND (${opts.tab ?? "semua"} <> 'belum' OR topik.jumlah_balasan = 0)
+      AND (${opts.tab ?? "semua"} <> 'ikuti' OR EXISTS (
+        SELECT 1 FROM komunitas.ikuti_kategori AS i
+        WHERE i.kategori_id = kategori.id AND i.user_id = ${userId ?? null}::uuid))
+    ORDER BY
+      CASE WHEN ${opts.tab ?? "semua"} = 'populer'
+        THEN (topik.jumlah_dilihat + topik.jumlah_balasan * 3)::bigint
+        ELSE extract(epoch FROM topik.dibuat_pada)::bigint END DESC
+    LIMIT 30
+  `);
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    judul: row.judul,
+    isi: row.isi,
+    jenis: row.jenis,
+    penulis: row.penulis,
+    kategori: row.kategori,
+    kategoriSlug: row.kategori_slug,
+    waktu: row.waktu,
+    jumlahBalasan: Number(row.jumlah_balasan ?? 0),
+    jumlahSuka: Number(row.jumlah_suka ?? 0),
+    disukaiSaya: Boolean(row.disukai_saya),
+    dilihat: Number(row.jumlah_dilihat ?? 0),
+  }));
+}
+
+/** Topik populer untuk panel rail (bukan status — diskusi murni). */
+export async function loadTopikPopuler(
+  userId: string | null,
+  limit = 3,
+): Promise<{ slug: string; judul: string; kategori: string; dilihat: number; balasan: number }[]> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{ slug: string; judul: string; kategori: string; jumlah_dilihat: number; jumlah_balasan: number }>(await sql`
+    SELECT
+      topik.slug, topik.judul, kategori.nama AS kategori,
+      topik.jumlah_dilihat, topik.jumlah_balasan
+    FROM komunitas.topik AS topik
+    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    WHERE topik.status = 'aktif' AND topik.jenis <> 'status'
+    ORDER BY (topik.jumlah_dilihat + topik.jumlah_balasan * 3) DESC, topik.dibuat_pada DESC
+    LIMIT ${limit}
+  `);
+  void userId;
+  return rows.map((row) => ({
+    slug: row.slug,
+    judul: row.judul,
+    kategori: row.kategori,
+    dilihat: Number(row.jumlah_dilihat ?? 0),
+    balasan: Number(row.jumlah_balasan ?? 0),
+  }));
+}
+
+/** Topik dari komunitas (kategori) yang diikuti pengguna — tab "Saya Ikuti". */
+export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedItem[]> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    id: string;
+    slug: string;
+    judul: string;
+    isi: string;
+    jenis: string;
+    penulis: string;
+    kategori: string;
+    kategori_slug: string;
+    waktu: string;
+    jumlah_balasan: number;
+    jumlah_suka: number;
+    disukai_saya: boolean;
+    jumlah_dilihat: number;
+  }>(await sql`
+    SELECT
+      topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
+      COALESCE(person.full_name, account.email) AS penulis,
+      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+      topik.jumlah_balasan, topik.jumlah_dilihat,
+      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
+      (SELECT count(*) > 0 FROM komunitas.suka AS s
+        WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId}::uuid) AS disukai_saya
+    FROM komunitas.topik AS topik
+    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
+    LEFT JOIN v9.people AS person ON person.id = account.person_id
+    INNER JOIN komunitas.ikuti_kategori AS ikuti ON ikuti.kategori_id = kategori.id AND ikuti.user_id = ${userId}::uuid
+    WHERE topik.status = 'aktif' AND topik.jenis <> 'status'
+    ORDER BY topik.dibuat_pada DESC
+    LIMIT ${limit}
+  `);
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    judul: row.judul,
+    isi: row.isi,
+    jenis: row.jenis,
+    penulis: row.penulis,
+    kategori: row.kategori,
+    kategoriSlug: row.kategori_slug,
+    waktu: row.waktu,
+    jumlahBalasan: Number(row.jumlah_balasan ?? 0),
+    jumlahSuka: Number(row.jumlah_suka ?? 0),
+    disukaiSaya: Boolean(row.disukai_saya),
+    dilihat: Number(row.jumlah_dilihat ?? 0),
+  }));
+}
+
+/** Statistik nyata untuk panel direktori — tanpa angka dekoratif. */
+export async function loadStatistikKomunitas(): Promise<StatistikKomunitas> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    komunitas: number;
+    anggota: number;
+    topik: number;
+    hari_ini: number;
+  }>(await sql`
+    SELECT
+      (SELECT count(*) FROM komunitas.kategori)::int AS komunitas,
+      (SELECT count(*) FROM komunitas.anggota_komunitas)::int AS anggota,
+      (SELECT count(*) FROM komunitas.topik WHERE status = 'aktif')::int AS topik,
+      (SELECT count(*) FROM komunitas.balasan
+        WHERE status = 'aktif' AND dibuat_pada >= date_trunc('day', now()))::int AS hari_ini
+  `);
+  const row = rows[0];
+  return {
+    totalKomunitas: Number(row?.komunitas ?? 0),
+    totalAnggota: Number(row?.anggota ?? 0),
+    totalTopik: Number(row?.topik ?? 0),
+    diskusiHariIni: Number(row?.hari_ini ?? 0),
+  };
+}

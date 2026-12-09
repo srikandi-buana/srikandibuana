@@ -59,6 +59,7 @@ export function canAccessAppHref(identity: AppIdentity, href: string): boolean {
   if (path.length > 1 && path.endsWith("/")) path = path.slice(0, -1);
   const launcherDestinations = new Set([
     "/app",
+    "/app/beranda",
     "/app/bidang",
     "/app/cari",
     "/app/cepat",
@@ -67,6 +68,7 @@ export function canAccessAppHref(identity: AppIdentity, href: string): boolean {
     "/app/pengaturan",
     "/app/aktivitas",
     "/app/riwayat",
+    "/app/komunitas",
   ]);
 
   if (launcherDestinations.has(path)) return true;
