@@ -26,12 +26,15 @@ const lotLabel = read("src/app/app/(area)/bidang/[field]/label/lot/[slug]/page.t
 const produkQrPublik = read("src/app/(public)/produk/[slug]/qr/page.tsx");
 const lotQrPublik = read("src/app/(public)/lot/[slug]/qr/page.tsx");
 
-// ModalForm: dialog aksesibel dengan Escape, kunci scroll, dan backdrop.
-assert.match(modal, /role="dialog"/);
-assert.match(modal, /aria-modal="true"/);
-assert.match(modal, /key === "Escape"/);
-assert.match(modal, /document\.body\.style\.overflow = "hidden"/);
-assert.match(modal, /onMouseDown/);
+// ModalForm: dialog aksesibel — dibangun di atas Modal (act.tsx) sebagai satu
+// sumber perilaku dialog (fokus, Escape, kunci scroll, backdrop).
+assert.match(modal, /from "@\/components\/act"/, "ModalForm memakai Modal dari act.tsx");
+const act = read("src/components/act.tsx");
+assert.match(act, /role="dialog"/, "dialog punya peran dialog");
+assert.match(act, /aria-modal="true"/, "dialog menyatakan modal");
+assert.match(act, /key === "Escape"/, "Escape menutup dialog");
+assert.match(act, /document\.body\.style\.overflow = "hidden"/, "kunci scroll saat dialog terbuka");
+assert.match(act, /onClick=\{onClose\}/, "klik backdrop menutup dialog");
 
 // Setiap section list+form dashboard memakai ModalForm untuk input data.
 for (const [name, source] of [

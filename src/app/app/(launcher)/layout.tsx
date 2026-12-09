@@ -16,16 +16,16 @@ export default async function LauncherLayout({ children }: { children: React.Rea
       activeApp="launcher"
       nav={[
         { label: "Jelajahi", items: [
-          { label: "Beranda aplikasi", href: "/app" },
-          { label: "Peta bidang", href: "/app/bidang" },
+          { label: "Beranda", href: "/app/beranda" },
+          { label: "Komunitas", href: "/app/komunitas" },
+          { label: "Forum", href: "/forum" },
           { label: "Pencarian", href: "/app/cari" },
         ] },
-        { label: "Sosial & Komunitas", items: [
-          { label: "Komunitas", href: "/app/anggota/komunitas" },
-          { label: "Forum", href: "/forum" },
+        { label: "Sosial", items: [
+          { label: "Notifikasi", href: "/app/notifikasi" },
         ] },
         { label: "Ruang Pribadi", items: [
-          { label: "Profil Saya", href: "/app/profil" },
+          { label: "Profil", href: "/app/profil" },
           { label: "Aktivitas", href: "/app/aktivitas" },
           { label: "Riwayat", href: "/app/riwayat" },
           { label: "Agenda & Kehadiran", href: "/app/anggota/agenda" },
@@ -34,9 +34,10 @@ export default async function LauncherLayout({ children }: { children: React.Rea
         ] },
         { label: "Preferensi", items: [
           { label: "Pengaturan", href: "/app/pengaturan" },
-          { label: "Notifikasi", href: "/app/notifikasi" },
         ] },
         { label: "Aplikasi", items: [
+          { label: "Dasbor aplikasi", href: "/app" },
+          { label: "Peta bidang", href: "/app/bidang" },
           { label: "Pengurus", href: "/app/pengurus" },
           { label: "Sekretariat", href: "/app/sekretariat" },
           { label: "Keuangan", href: "/app/keuangan" },

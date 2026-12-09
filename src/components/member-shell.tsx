@@ -17,20 +17,22 @@ export function MemberShell({
   showPublicProducts: boolean;
 }) {
   const nav = [
-    { label: "Ruang Pribadi", items: CORE_NAV.anggota },
     {
-      label: "Sosial & Komunitas",
+      label: "Jelajahi",
       items: [
-        { label: "Komunitas", href: "/app/anggota/komunitas" },
+        { label: "Beranda", href: "/app/beranda" },
+        { label: "Komunitas", href: "/app/komunitas" },
         { label: "Forum", href: "/forum" },
       ],
     },
     {
+      label: "Sosial",
+      items: [{ label: "Notifikasi", href: "/app/notifikasi" }],
+    },
+    { label: "Ruang Pribadi", items: CORE_NAV.anggota },
+    {
       label: "Preferensi",
-      items: [
-        { label: "Pengaturan", href: "/app/pengaturan" },
-        { label: "Notifikasi", href: "/app/notifikasi" },
-      ],
+      items: [{ label: "Pengaturan", href: "/app/pengaturan" }],
     },
     {
       label: "Pintasan",
