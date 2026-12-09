@@ -9,6 +9,8 @@ import { gambarKategori } from "@/lib/komunitas-media";
 import { Avatar, Badge, EmptyState, Notice } from "@/components/ui";
 import { ForumSukaForm } from "@/components/forum-aksi";
 import { TopikPopulerRail, IkutiButton } from "@/components/komunitas-cards";
+import { WorkspaceHero } from "@/components/workspace-hero";
+import { WorkspaceTabs } from "@/components/workspace-tabs";
 
 /**
  * Forum Srikandi Buana — RUANG PERCAKAPAN (docs/ARSITEKTUR-KOMUNITAS.md §7).
@@ -74,44 +76,28 @@ export default async function ForumPage({
     }).toString()}`;
 
   return (
-    <div className="sb-shell py-8">
-      {/* Hero — gaya mockup "Forum Diskusi Srikandi Buana" */}
-      <section className="relative mb-5 overflow-hidden rounded-3xl bg-[var(--sb-primary-900)] text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/forum/hero.jpg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-40" />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[var(--sb-primary-900)] via-[var(--sb-primary-900)]/80 to-transparent" />
-        <div className="relative flex flex-wrap items-center gap-5 p-6 sm:p-8">
-          <MessagesSquare size={44} className="shrink-0 text-[var(--sb-accent-300)]" aria-hidden />
-          <div className="min-w-0">
-            <h1 className="font-display text-2xl font-semibold leading-tight sm:text-3xl">
-              Forum Diskusi Srikandi Buana
-            </h1>
-            <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-white/85">
-              Diskusi, berbagi pengetahuan, dan mencari solusi bersama komunitas.
-            </p>
-          </div>
-        </div>
-      </section>
+    <div className="pb-10">
+      {/* Hero — widget WorkspaceHero (mockup "Forum Diskusi Srikandi Buana") */}
+      <WorkspaceHero
+        image="/forum/hero.jpg"
+        leading={<MessagesSquare size={44} className="shrink-0 text-[var(--sb-accent-300)]" aria-hidden />}
+        eyebrow="Ruang Percakapan"
+        title="Forum Diskusi Srikandi Buana"
+        description="Diskusi, berbagi pengetahuan, dan mencari solusi bersama komunitas."
+      />
 
       {/* Tab + pencarian */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex flex-wrap gap-1.5">
-          {TABS.map((item) => (
-            <Link
-              key={item.key}
-              href={tabHref(item.key)}
-              aria-current={tab === item.key}
-              className={`min-h-[38px] rounded-full border px-4 py-1.5 text-[12px] font-semibold transition ${
-                tab === item.key
-                  ? "border-primary-700 bg-primary-700 text-white"
-                  : "border-line bg-white text-ink2 hover:border-primary-300"
-              }`}
-            >
-              {item.key === "semua" ? <MessagesSquare size={13} className="mr-1.5 inline align-[-2px]" /> : null}
-              {item.label}
-            </Link>
-          ))}
-        </div>
+        <WorkspaceTabs
+          ariaLabel="Tab forum"
+          items={TABS.map((item) => ({
+            key: item.key,
+            label: item.label,
+            href: tabHref(item.key),
+            active: tab === item.key,
+            icon: item.key === "semua" ? <MessagesSquare size={13} /> : undefined,
+          }))}
+        />
         <form action="/forum" className="ml-auto flex flex-wrap items-center gap-2">
           {tab !== "semua" ? <input type="hidden" name="tab" value={tab} /> : null}
           {kategori ? <input type="hidden" name="kategori" value={kategori} /> : null}

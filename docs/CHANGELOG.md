@@ -3,6 +3,17 @@
 ## 2026-12-09
 
 ### Added
+- `WorkspaceHero` + `HeroStat` (`src/components/workspace-hero.tsx`): satu widget hero untuk seluruh permukaan Jelajahi (Beranda, Komunitas, Forum, Produk) — padding `p-6 sm:p-9`, skala judul, chip statistik, dan perlakuan dekoratif seragam dari satu sumber.
+- `WorkspaceTabs` (`src/components/workspace-tabs.tsx`): satu widget tab/penyaring pill (tinggi 38px seragam) untuk direktori Komunitas, tab Forum, kategori Produk, dan kategori Dokumen.
+- API data tunggal `loadKatalogProduk` (`src/lib/produk-data.ts`) dan `loadDokumenPublik` (`src/lib/dokumen-data.ts`) — dipakai halaman ruang kerja + seksi produk landing; katalog publik lama mempertahankan kueri inline pin-nya.
+
+### Fixed
+- Forum tidak lagi membungkus `sb-shell` di dalam shell dashboard (padding ganda): konten forum kini segaris dengan seluruh halaman ruang kerja (`pb-10`, gutter `sb-main-col`).
+
+### Changed
+- Permukaan Produk & Dokumen dibangun ulang dari widget/API bersama; rail 320px + gap 5 seragam di Beranda/Komunitas/Forum; kontrak perpindahan sosial diperluas memuat pin widget & API sumber tunggal.
+
+### Added
 - Forum & Produk pindah ke lingkungan dashboard "layaknya Komunitas": `/app/produk` (katalog anggota dengan saringan mutu aktif+terbit) dan Forum kini berjalan di shell dashboard (CoreShell + autentikasi) — sidebar Jelajahi memuat Beranda/Komunitas/Forum/Produk/Pencarian.
 - Halaman Dokumen publik pindah ke lingkup dashboard (pengurus): `/app/dokumen` (`secretariat:read`) menampilkan dokumen final-berklasifikasi-publik; rute lama `/dokumen` dialihkan.
 - Landing page memperkenalkan lapisan sosial (Forum & Komunitas) dengan statistik agregat nyata + CTA sesuai status masuk; sakelar `home.social` pada skema pengaturan situs.
