@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Prototipe UI — Direktori Anggota Srikandi Buana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+/* ══ Sistem desain Srikandi Buana — hijau organisasi, emas, putih ══════════ */
+:root{
+  --hijau:#087f5b; --hijau-tua:#066347; --hijau-muda:#e7f3ef; --hijau-gelap:#0c2f22;
+  --emas:#c9a227; --emas-muda:#faf3dd; --emas-tua:#8a6d1a;
+  --ink:#14231c; --ink2:#3d4f45; --muted:#6b7c72; --muted2:#93a29a;
+  --line:#e2e8e4; --line2:#eef2ef; --bg:#f4f7f5; --white:#fff;
+  --sukses:#1e8e5a; --amber:#d68910; --danger:#c0392b; --info:#2471a3;
+  --shadow:0 10px 30px -22px rgba(12,47,34,.35); --shadow-lg:0 24px 60px -30px rgba(12,47,34,.4);
+  --r-s:8px; --r-m:12px; --r-l:16px;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px}
+body{font-family:var(--font);background:#e9eeeb;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--hijau);text-decoration:none}
+[hidden]{display:none!important}
+
+/* ── Bingkai perangkat (pratinjau desktop/tablet/mobile) ── */
+#device-bar{display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;background:var(--hijau-gelap);color:#fff;font-size:12px}
+#device-bar .seg{display:flex;background:rgba(255,255,255,.12);border-radius:999px;padding:3px}
+#device-bar .seg button{border:0;background:transparent;color:#cfe3da;padding:5px 14px;border-radius:999px;cursor:pointer;font-size:11.5px;font-weight:600}
+#device-bar .seg button.on{background:var(--emas);color:#2b2308}
+#device-bar .note{opacity:.75}
+.app-frame{background:var(--bg);min-height:calc(100vh - 44px);margin:0 auto;transition:width .25s ease}
+body[data-device="tablet"] .app-frame{width:834px;box-shadow:var(--shadow-lg)}
+body[data-device="mobile"] .app-frame{width:390px;box-shadow:var(--shadow-lg);overflow:hidden}
+
+/* ── Kerangka aplikasi ── */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:calc(100vh - 44px)}
+body[data-device="tablet"] .app{grid-template-columns:212px minmax(0,1fr)}
+.sidebar{background:var(--white);border-right:1px solid var(--line);display:flex;flex-direction:column;position:sticky;top:0;height:calc(100vh - 44px);overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:16px 16px 14px;border-bottom:1px solid var(--line2)}
+.brand img.emblem{width:34px;height:34px;object-fit:contain}
+.brand img.word{height:20px;object-fit:contain}
+.nav{flex:1;padding:12px 10px}
+.nav .grp{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--muted2);padding:14px 10px 6px;text-transform:uppercase}
+.nav a{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:10px;color:var(--ink2);font-size:12.5px;font-weight:600;cursor:pointer}
+.nav a:hover{background:var(--line2)}
+.nav a.on{background:var(--hijau-muda);color:var(--hijau)}
+.nav a .dot{width:6px;height:6px;border-radius:50%;background:var(--muted2)}
+.nav a.on .dot{background:var(--hijau)}
+.nav a .cnt{margin-left:auto;background:var(--emas-muda);color:var(--emas-tua);font-size:10px;font-weight:800;border-radius:999px;padding:1px 7px}
+.side-foot{border-top:1px solid var(--line2);padding:12px}
+.side-foot label{display:block;font-size:10px;font-weight:800;letter-spacing:.1em;color:var(--muted2);text-transform:uppercase;margin-bottom:5px}
+.side-foot select{width:100%}
+.side-foot .hint{margin-top:7px;font-size:10.5px;line-height:1.5;color:var(--muted)}
+
+/* ── Topbar ── */
+.topbar{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.crumb{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);min-width:0}
+.crumb b{color:var(--ink);font-weight:700}
+.crumb .sep{color:var(--muted2)}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.chip-user{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px}
+.chip-user .av{width:26px;height:26px;border-radius:50%;background:var(--hijau);color:#fff;display:grid;place-items:center;font-size:10.5px;font-weight:800}
+.chip-user .nm{font-size:11.5px;font-weight:700}
+.chip-user .rl{font-size:10px;color:var(--muted)}
+#btn-menu{display:none}
+
+/* ── Konten ── */
+.content{padding:20px;max-width:1280px}
+.page-head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;justify-content:space-between}
+.page-head h1{font-size:21px;font-weight:800;letter-spacing:-.01em}
+.page-head .desc{margin-top:4px;font-size:12.5px;color:var(--muted);max-width:640px;line-height:1.6}
+.head-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ilustrasi{display:inline-flex;align-items:center;gap:5px;font-size:9.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--emas-tua);background:var(--emas-muda);border:1px solid #efdfae;border-radius:999px;padding:3px 9px}
+
+/* ── Tombol ── */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid transparent;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn-primary{background:var(--hijau);color:#fff}.btn-primary:hover{background:var(--hijau-tua)}
+.btn-gold{background:var(--emas);color:#2b2308}.btn-gold:hover{filter:brightness(1.05)}
+.btn-outline{background:var(--white);border-color:var(--line);color:var(--ink2)}.btn-outline:hover{border-color:var(--hijau);color:var(--hijau)}
+.btn-ghost{background:transparent;color:var(--ink2)}.btn-ghost:hover{background:var(--line2)}
+.btn-danger{background:var(--white);border-color:#e6b6b0;color:var(--danger)}.btn-danger:hover{background:#fdf1ef}
+.btn-sm{height:28px;padding:0 11px;font-size:11px}
+.btn svg{width:14px;height:14px}
+
+/* ── Kartu & statistik ── */
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow)}
+.card .hd{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line2)}
+.card .hd h2{font-size:13.5px;font-weight:800}
+.card .hd .sub{font-size:11px;color:var(--muted)}
+.card .hd .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.card .bd{padding:16px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.6fr);gap:12px;margin:16px 0}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:var(--r-m);padding:13px 15px;box-shadow:var(--shadow)}
+.stat .lbl{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.stat .num{font-size:22px;font-weight:800;margin-top:3px;letter-spacing:-.02em}
+.stat .foot{font-size:10.5px;color:var(--muted2);margin-top:2px}
+.stat .num.g{color:var(--hijau)} .stat .num.a{color:var(--amber)} .stat .num.x{color:var(--muted)}
+.bars{display:grid;gap:6px;margin-top:6px}
+.bar-row{display:grid;grid-template-columns:112px 1fr 28px;gap:8px;align-items:center;font-size:10.5px;color:var(--ink2)}
+.bar-row .tr{background:var(--line2);border-radius:999px;height:7px;overflow:hidden}
+.bar-row .fl{background:linear-gradient(90deg,var(--hijau),#2fa57b);height:100%;border-radius:999px}
+.bar-row b{text-align:right;font-size:10.5px}
+
+/* ── Formulir ── */
+.field label{display:block;font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:5px}
+.input,select.input,textarea.input{width:100%;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 11px;font-size:12.5px;background:var(--white);outline:none}
+textarea.input{height:auto;padding:9px 11px;resize:vertical;line-height:1.55}
+.input:focus{border-color:var(--hijau);box-shadow:0 0 0 3px rgba(8,127,91,.14)}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted2)}
+.search-wrap .input{padding-left:34px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+.toolbar .count{font-size:11.5px;color:var(--muted);font-weight:600}
+.toolbar .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.seg-btn{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--white)}
+.seg-btn button{border:0;background:transparent;padding:6px 12px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.seg-btn button.on{background:var(--hijau-muda);color:var(--hijau)}
+
+/* ── Tabel ── */
+.tbl-wrap{overflow-x:auto}
+table.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th.sortable{cursor:pointer;user-select:none}
+.tbl th.sortable:hover{color:var(--hijau)}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line2);font-size:12.5px;vertical-align:middle}
+.tbl tr:hover td{background:#f7faf8}
+.tbl tr.sel td{background:var(--hijau-muda)}
+.tbl .nm{font-weight:700;color:var(--ink);cursor:pointer}
+.tbl .nm:hover{color:var(--hijau)}
+.tbl .sub{font-size:10.5px;color:var(--muted);margin-top:1px}
+.avat{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff;background:var(--hijau)}
+.avat.alt{background:#2fa57b}.avat.alt2{background:var(--emas-tua)}.avat.alt3{background:var(--info)}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;font-size:10.5px;font-weight:700;padding:3px 10px;white-space:nowrap}
+.badge .d{width:6px;height:6px;border-radius:50%}
+.badge-aktif{background:#e5f4ec;color:#166c46}.badge-aktif .d{background:var(--sukses)}
+.badge-menunggu{background:var(--emas-muda);color:var(--emas-tua)}.badge-menunggu .d{background:var(--amber)}
+.badge-nonaktif{background:#eef1ef;color:#5c6b62}.badge-nonaktif .d{background:var(--muted2)}
+.badge-perbaikan{background:#e8f1fa;color:#1b5e8f}.badge-perbaikan .d{background:var(--info)}
+.badge-ditolak{background:#fdecea;color:#a93226}.badge-ditolak .d{background:var(--danger)}
+.menu-wrap{position:relative}
+.menu-wrap>summary{list-style:none;cursor:pointer;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted);font-weight:800}
+.menu-wrap>summary::-webkit-details-marker{display:none}
+.menu-wrap>summary:hover{background:var(--line2)}
+.menu{position:absolute;right:0;top:32px;z-index:40;background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow-lg);min-width:190px;padding:6px}
+.menu button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:transparent;padding:8px 10px;border-radius:8px;font-size:11.5px;font-weight:600;color:var(--ink2);cursor:pointer;text-align:left}
+.menu button:hover{background:var(--hijau-muda);color:var(--hijau)}
+.menu button.warn:hover{background:#fdecea;color:var(--danger)}
+.menu .div{height:1px;background:var(--line2);margin:5px 2px}
+
+/* ── Kartu anggota (tampilan kartu) ── */
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.mcard{background:var(--white);border:1px solid var(--line);border-radius:var(--r-l);padding:14px;box-shadow:var(--shadow)}
+.mcard .top{display:flex;gap:10px;align-items:center}
+.mcard .nm{font-size:13px;font-weight:800;cursor:pointer}
+.mcard .nm:hover{color:var(--hijau)}
+.mcard .meta{font-size:10.5px;color:var(--muted);margin-top:1px}
+.mcard .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+
+/* ── Pagination & bulk ── */
+.pager{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line2)}
+.pager .info{font-size:11.5px;color:var(--muted)}
+.pager .right{margin-left:auto;display:flex;gap:6px;align-items:center}
+.pgbtn{min-width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--white);font-size:11px;font-weight:700;color:var(--ink2);cursor:pointer}
+.pgbtn.on{background:var(--hijau);border-color:var(--hijau);color:#fff}
+.pgbtn:disabled{opacity:.45;cursor:not-allowed}
+.bulkbar{display:flex;gap:10px;align-items:center;background:var(--hijau-gelap);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:10px;font-size:12px;font-weight:600}
+.bulkbar .btn-outline{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+
+/* ── Detail anggota ── */
+.detail-hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:20px;background:linear-gradient(120deg,var(--hijau-gelap),var(--hijau) 70%);border-radius:var(--r-l);color:#fff;position:relative;overflow:hidden}
+.detail-hero .photo{width:72px;height:72px;border-radius:20px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:24px;font-weight:800;border:2px solid rgba(255,255,255,.35)}
+.detail-hero h1{font-size:20px;font-weight:800}
+.detail-hero .nia{font-size:11.5px;opacity:.85;margin-top:3px;letter-spacing:.04em}
+.detail-hero .actions{margin-left:auto;display:flex;gap:8px}
+.detail-hero .btn-outline{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.detail-hero .btn-outline:hover{background:rgba(255,255,255,.22)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 14px;font-size:12.5px}
+.kv dt{color:var(--muted);font-weight:600}
+.kv dd{color:var(--ink);font-weight:600}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.timeline{position:relative;padding-left:18px}
+.timeline::before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl-item{position:relative;padding:0 0 14px}
+.tl-item::before{content:"";position:absolute;left:-18px;top:3px;width:12px;height:12px;border-radius:50%;background:var(--white);border:3px solid var(--hijau)}
+.tl-item .t{font-size:12px;font-weight:700}
+.tl-item .m{font-size:10.5px;color:var(--muted);margin-top:1px}
+.protect{display:flex;gap:8px;align-items:flex-start;background:var(--emas-muda);border:1px solid #efdfae;border-radius:12px;padding:10px 12px;font-size:11px;color:var(--emas-tua);line-height:1.55}
+
+/* ── Verifikasi ── */
+.verif-grid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:14px}
+.q-item{display:flex;gap:10px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:var(--white)}
+.q-item:hover{border-color:var(--hijau)}
+.q-item.on{border-color:var(--hijau);background:var(--hijau-muda);box-shadow:0 0 0 3px rgba(8,127,91,.12)}
+.check-list{display:grid;gap:8px}
+.check-row{display:flex;gap:9px;align-items:center;font-size:12px;font-weight:600}
+.check-row .ic{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800}
+.check-row .ic.ok{background:#e5f4ec;color:var(--sukses)}
+.check-row .ic.no{background:#fdecea;color:var(--danger)}
+.doc-thumb{width:84px;height:106px;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;color:var(--muted2);font-size:10px;text-align:center;background:var(--bg)}
+
+/* ── Kartu anggota digital ── */
+.member-card{width:400px;max-width:100%;border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);border:1px solid var(--line)}
+.member-card .band{background:linear-gradient(135deg,var(--hijau-gelap),var(--hijau) 75%);color:#fff;padding:18px 20px}
+.member-card .band .row{display:flex;align-items:center;gap:12px}
+.member-card .band img{width:42px;height:42px;object-fit:contain;filter:brightness(0) invert(1)}
+.member-card .band h3{font-size:15px;font-weight:800;letter-spacing:.02em}
+.member-card .band .org{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;opacity:.8}
+.member-card .body{background:var(--white);padding:18px 20px;display:grid;grid-template-columns:1fr 96px;gap:14px}
+.member-card .nm{font-size:17px;font-weight:800}
+.member-card .kv2{margin-top:10px;display:grid;gap:5px;font-size:11.5px}
+.member-card .kv2 .k{color:var(--muted);font-weight:600}
+.qr{width:96px;height:96px;border-radius:10px;border:1px solid var(--line);padding:6px;background:#fff}
+.member-card .foot{background:var(--bg);border-top:1px solid var(--line);padding:10px 20px;font-size:9.5px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+
+/* ── State: kosong / error / izin / skeleton ── */
+.state-box{text-align:center;padding:44px 20px}
+.state-box .ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin:0 auto 12px;background:var(--line2);color:var(--muted)}
+.state-box h3{font-size:15px;font-weight:800}
+.state-box p{margin:6px auto 14px;font-size:12px;color:var(--muted);max-width:380px;line-height:1.65}
+.state-box .ic.warn{background:var(--emas-muda);color:var(--emas-tua)}
+.state-box .ic.err{background:#fdecea;color:var(--danger)}
+.sk{background:linear-gradient(90deg,#eef2ef 25%,#f7faf8 37%,#eef2ef 63%);background-size:400% 100%;animation:sh 1.2s ease infinite;border-radius:8px}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:-100% 0}}
+
+/* ── Modal & toast ── */
+.overlay{position:fixed;inset:0;background:rgba(12,35,26,.5);display:grid;place-items:center;z-index:100;padding:18px}
+.modal{background:var(--white);border-radius:18px;box-shadow:var(--shadow-lg);width:520px;max-width:100%;max-height:88vh;overflow:auto}
+.modal .hd{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--line2)}
+.modal .hd h3{font-size:15px;font-weight:800}
+.modal .hd .x{margin-left:auto;border:0;background:var(--line2);width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px}
+.modal .bd{padding:18px;display:grid;gap:12px}
+.modal .ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 18px;border-top:1px solid var(--line2)}
+#toast-root{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:200;display:grid;gap:8px}
+.toast{background:var(--hijau-gelap);color:#fff;font-size:12px;font-weight:600;border-radius:999px;padding:10px 18px;box-shadow:var(--shadow-lg);animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── Footer catatan ── */
+.proto-note{margin:22px 0 6px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px;font-size:10.5px;color:var(--muted);line-height:1.7;background:rgba(255,255,255,.6)}
+
+/* ── Responsif nyata (mobile) ── */
+@media (max-width:640px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;width:264px;z-index:90;transform:translateX(-100%);transition:.22s;height:100vh}
+  .sidebar.open{transform:none;box-shadow:var(--shadow-lg)}
+  #btn-menu{display:inline-flex}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat.wide{grid-column:span 2}
+  .filters{grid-template-columns:1fr 1fr}
+  .two-col,.verif-grid{grid-template-columns:1fr}
+  .content{padding:14px}
+  .page-head h1{font-size:18px}
+  .kv{grid-template-columns:1fr}
+  .head-actions{width:100%}
+  .head-actions .btn{flex:1}
+  .detail-hero .actions{margin-left:0;width:100%}
+}
+body[data-device="mobile"] .app{grid-template-columns:minmax(0,1fr)}
+body[data-device="mobile"] .sidebar{position:fixed;left:0;top:0;bottom:0;width:264px;z-index:90;transform:translateX(-100%);transition:.22s;height:100vh}
+body[data-device="mobile"] .sidebar.open{transform:none;box-shadow:var(--shadow-lg)}
+body[data-device="mobile"] #btn-menu{display:inline-flex}
+body[data-device="mobile"] .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-device="mobile"] .stat.wide{grid-column:span 2}
+body[data-device="mobile"] .filters{grid-template-columns:1fr 1fr}
+body[data-device="mobile"] .two-col,body[data-device="mobile"] .verif-grid{grid-template-columns:1fr}
+body[data-device="mobile"] .kv{grid-template-columns:1fr}
+body[data-device="mobile"] .page-head h1{font-size:18px}
+
+@media print{
+  #device-bar,.sidebar,.topbar,.head-actions,.pager,.proto-note{display:none!important}
+  body{background:#fff}
+  .app{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body data-device="desktop">
+
+<div id="device-bar">
+  <span class="note">Prototipe UI ·</span>
+  <div class="seg" role="group" aria-label="Pratinjau perangkat">
+    <button data-act="device" data-v="desktop" class="on">Desktop</button>
+    <button data-act="device" data-v="tablet">Tablet</button>
+    <button data-act="device" data-v="mobile">Mobile</button>
+  </div>
+  <span class="note">· angka & nama = data ilustrasi</span>
+</div>
+
+<div class="app-frame">
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img class="emblem" src="brand/emblem-gold.png" alt="Lambang Srikandi Buana" />
+      <img class="word" src="brand/wordmark.png" alt="Srikandi Buana" />
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <label for="role">Peran aktif (simulasi RBAC)</label>
+      <select class="input" id="role">
+        <option value="super">Super Admin</option>
+        <option value="pusat">Pengurus pusat</option>
+        <option value="wilayah">Pengurus wilayah</option>
+        <option value="kelompok">Pengurus kelompok</option>
+        <option value="verifikator">Petugas verifikasi</option>
+        <option value="anggota">Anggota</option>
+      </select>
+      <p class="hint">Hak akses diterapkan di server pada implementasi nyata — pemilih ini hanya mendemonstrasikan perilaku UI per peran.</p>
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <button class="btn btn-ghost btn-sm" id="btn-menu" data-act="sidebar">☰ Menu</button>
+      <div class="crumb" id="crumb"></div>
+      <div class="right">
+        <div class="seg-btn" title="Simulasi keadaan UI">
+          <button data-act="ui" data-v="normal" class="on">Normal</button>
+          <button data-act="ui" data-v="kosong">Kosong</button>
+          <button data-act="ui" data-v="error">Error</button>
+        </div>
+        <div class="chip-user">
+          <div class="av" id="user-av">SA</div>
+          <div>
+            <div class="nm">Anda</div>
+            <div class="rl" id="user-role">Super Admin</div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="view"></main>
+  </div>
+</div>
+</div>
+
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+"use strict";
+/* ════════════════════════════════════════════════════════════════════════
+   Prototipe interaktif — Direktori Anggota Srikandi Buana.
+   Prinsip arsitektur: ANGGOTA RESMI, PESERTA KOMUNITAS, dan PENGIKUT AKUN
+   adalah tiga entitas berbeda. Halaman direktori ini hanya menampilkan
+   anggota resmi; peserta komunitas & pengikut punya modul sendiri.
+   Seluruh angka dan nama pada prototipe ini adalah DATA ILUSTRASI.
+   ════════════════════════════════════════════════════════════════════════ */
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const S = (p) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IKON = {
+  cari: S('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/>'),
+  plus: S('<path d="M12 5v14M5 12h14"/>'),
+  unduh: S('<path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 21h16"/>'),
+  unggah: S('<path d="M12 21V9m0 0l-4 4m4-4l4 4"/><path d="M4 3h16"/>'),
+  kartu: S('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'),
+  jam: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  perisai: S('<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6l8-3z"/>'),
+  orang: S('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'),
+  daftar: S('<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/>'),
+  grup: S('<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c1-3.5 3.2-5 6-5s5 1.5 6 5"/><path d="M15 20c.6-2 1.8-3 3.5-3s2.9 1 3.5 3"/>'),
+  grafik: S('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'),
+  set: S('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10l2 2M5 19l2-2m10-10l2-2"/>'),
+  cek: S('<path d="M20 6L9 17l-5-5"/>'),
+  silang: S('<path d="M6 6l12 12M18 6L6 18"/>'),
+};
+
+/* ── Data ilustrasi ─────────────────────────────────────────────────── */
+const ANGGOTA = [
+  { id: 1, nama: "Siti Rahmawati", nia: "NIA/2026/0001", nomor: "KWT-2026-0001", kelompok: "KWT Ngadimulyo", desa: "Ngadimulyo", kecamatan: "Kedu", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2026-01-12", disahkan: "2026-01-20", status: "aktif", jabatan: "Ketua", periode: "2026", ringkas: "Mengelola kebun sayur dan unit pengolahan keripik sayur.", hadir: 12, agenda: 14, kontribusi: "Ketua panen raya 2026", dok: "lengkap" },
+  { id: 2, nama: "Teknik Informer", nia: "NIA/2026/0002", nomor: "KWT-2026-0002", kelompok: "KWT Ngadimulyo", desa: "Ngadimulyo", kecamatan: "Kedu", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2026-01-15", disahkan: "2026-01-22", status: "aktif", jabatan: "Sekretaris", periode: "2026", ringkas: "Pendamping teknologi informasi kelompok.", hadir: 11, agenda: 14, kontribusi: "Pengelola data panen", dok: "lengkap" },
+  { id: 3, nama: "Dewi Lestari", nia: "NIA/2026/0003", nomor: "KWT-2026-0003", kelompok: "KWT Temanggung", desa: "Danupayan", kecamatan: "Bulu", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2026-02-02", disahkan: "", status: "menunggu", jabatan: "Anggota", periode: "2026", ringkas: "Budidaya bawang merah.", hadir: 4, agenda: 6, kontribusi: "—", dok: "kurang" },
+  { id: 4, nama: "Ratna Wulandari", nia: "NIA/2026/0004", nomor: "KWT-2026-0004", kelompok: "KWT Muntung", desa: "Muntung", kecamatan: "Kandangan", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2025-11-08", disahkan: "2025-11-15", status: "aktif", jabatan: "Bendahara", periode: "2025", ringkas: "Unit produksi pupuk organik.", hadir: 21, agenda: 22, kontribusi: "Laporan keuangan 2025", dok: "lengkap" },
+  { id: 5, nama: "Siti Aminah", nia: "NIA/2025/0005", nomor: "KWT-2025-0005", kelompok: "KWT Ngadimulyo", desa: "Ngadimulyo", kecamatan: "Kedu", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2025-03-19", disahkan: "2025-03-25", status: "aktif", jabatan: "Anggota", periode: "2025", ringkas: "Peternakan ayam skala rumah tangga.", hadir: 26, agenda: 30, kontribusi: "Pendamping kader baru", dok: "lengkap" },
+  { id: 6, nama: "Rahmawati Putri", nia: "NIA/2025/0006", nomor: "KWT-2025-0006", kelompok: "KWT Bergas", desa: "Bergas", kecamatan: "Bergas", kabupaten: "Semarang", provinsi: "Jawa Tengah", bergabung: "2025-05-02", disahkan: "2025-05-09", status: "aktif", jabatan: "Ketua", periode: "2025", ringkas: "Agrowisata kebun stroberi.", hadir: 18, agenda: 20, kontribusi: "Kemitraan pasar swalayan", dok: "lengkap" },
+  { id: 7, nama: "Ayu Kartika", nia: "NIA/2025/0007", nomor: "KWT-2025-0007", kelompok: "KWT Temanggung", desa: "Danupayan", kecamatan: "Bulu", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2025-06-11", disahkan: "2025-06-18", status: "nonaktif", jabatan: "Anggota", periode: "2025", ringkas: "Pindah domisili ke luar kota.", hadir: 3, agenda: 12, kontribusi: "—", dok: "lengkap" },
+  { id: 8, nama: "Nur Hasanah", nia: "NIA/2025/0008", nomor: "KWT-2025-0008", kelompok: "KWT Bandungan", desa: "Bandungan", kecamatan: "Bandungan", kabupaten: "Semarang", provinsi: "Jawa Tengah", bergabung: "2025-07-21", disahkan: "2025-07-28", status: "aktif", jabatan: "Sekretaris", periode: "2025", ringkas: "Budidaya tanaman hias dan sayur dataran tinggi.", hadir: 17, agenda: 18, kontribusi: "Notulen rapat bulanan", dok: "lengkap" },
+  { id: 9, nama: "Endang Susilowati", nia: "NIA/2024/0009", nomor: "KWT-2024-0009", kelompok: "KWT Muntung", desa: "Muntung", kecamatan: "Kandangan", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2024-09-03", disahkan: "2024-09-10", status: "aktif", jabatan: "Anggota", periode: "2024", ringkas: "Produksi jamu herbal.", hadir: 33, agenda: 36, kontribusi: "Pelatihan diversifikasi produk", dok: "lengkap" },
+  { id: 10, nama: "Tutik Handayani", nia: "NIA/2024/0010", nomor: "KWT-2024-0010", kelompok: "KWT Bergas", desa: "Bergas", kecamatan: "Bergas", kabupaten: "Semarang", provinsi: "Jawa Tengah", bergabung: "2024-10-14", disahkan: "2024-10-20", status: "aktif", jabatan: "Bendahara", periode: "2024", ringkas: "Pengelolaan kas dan iuran kelompok.", hadir: 29, agenda: 32, kontribusi: "Sistem kas digital", dok: "lengkap" },
+  { id: 11, nama: "Marlina Sari", nia: "NIA/2026/0011", nomor: "KWT-2026-0011", kelompok: "KWT Bandungan", desa: "Bandungan", kecamatan: "Bandungan", kabupaten: "Semarang", provinsi: "Jawa Tengah", bergabung: "2026-04-02", disahkan: "", status: "menunggu", jabatan: "Anggota", periode: "2026", ringkas: "Calon anggota, menunggu verifikasi berkas.", hadir: 1, agenda: 2, kontribusi: "—", dok: "kurang" },
+  { id: 12, nama: "Sri Wahyuni", nia: "NIA/2024/0012", nomor: "KWT-2024-0012", kelompok: "KWT Ngadimulyo", desa: "Ngadimulyo", kecamatan: "Kedu", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2024-02-18", disahkan: "2024-02-25", status: "nonaktif", jabatan: "Anggota", periode: "2024", ringkas: "Berhalangan tetap — sementara nonaktif.", hadir: 6, agenda: 20, kontribusi: "—", dok: "lengkap" },
+];
+
+const CALON = [
+  { id: 101, nama: "Rina Marlina", kelompok: "KWT Ngadimulyo", wilayah: "Kab. Temanggung", pengajuan: "2026-06-12", status: "menunggu", dokumen: { identitas: true, domisili: true, dokumen: false, rekomendasi: true }, catatan: "", keputusan: [] },
+  { id: 102, nama: "Diah Puspita", kelompok: "KWT Bandungan", wilayah: "Kab. Semarang", pengajuan: "2026-06-14", status: "menunggu", dokumen: { identitas: true, domisili: true, dokumen: true, rekomendasi: true }, catatan: "", keputusan: [] },
+  { id: 103, nama: "Lastri Wulandari", kelompok: "KWT Muntung", wilayah: "Kab. Temanggung", pengajuan: "2026-06-15", status: "perbaikan", dokumen: { identitas: true, domisili: false, dokumen: false, rekomendasi: true }, catatan: "Domisili belum sesuai dokumen.", keputusan: [{ waktu: "2026-06-16 09:20", oleh: "Petugas verifikasi", aksi: "Dikembalikan", alasan: "Domisili belum sesuai dokumen." }] },
+  { id: 104, nama: "Wulan Safitri", kelompok: "KWT Bergas", wilayah: "Kab. Semarang", pengajuan: "2026-06-16", status: "menunggu", dokumen: { identitas: true, domisili: true, dokumen: true, rekomendasi: false }, catatan: "", keputusan: [] },
+];
+
+const RIWAYAT = [
+  { waktu: "2026-06-16 09:20", oleh: "Petugas verifikasi", aksi: "Pengajuan dikembalikan", target: "Lastri Wulandari", detail: "Domisili belum sesuai dokumen." },
+  { waktu: "2026-06-12 14:02", oleh: "Sistem", aksi: "Pengajuan diterima", target: "Rina Marlina", detail: "Pengajuan baru masuk antrean verifikasi." },
+  { waktu: "2026-04-02 10:11", oleh: "Pengurus pusat", aksi: "Pendaftaran anggota", target: "Marlina Sari", detail: "Status: menunggu verifikasi." },
+  { waktu: "2026-01-20 08:45", oleh: "Petugas verifikasi", aksi: "Pengesahan anggota", target: "Siti Rahmawati", detail: "Disahkan sebagai anggota resmi." },
+  { waktu: "2025-11-15 13:30", oleh: "Petugas verifikasi", aksi: "Pengesahan anggota", target: "Ratna Wulandari", detail: "Disahkan sebagai anggota resmi." },
+];
+
+/* ── Peran & hak akses (simulasi RBAC — implementasi nyata di server) ── */
+const PERAN = {
+  super: { label: "Super Admin", tambah: 1, impor: 1, ekspor: 1, edit: 1, verifikasi: 1, ubahStatus: 1, kontak: 1 },
+  pusat: { label: "Pengurus pusat", tambah: 1, impor: 1, ekspor: 1, edit: 1, verifikasi: 1, ubahStatus: 1, kontak: 1 },
+  wilayah: { label: "Pengurus wilayah", tambah: 1, impor: 0, ekspor: 1, edit: 1, verifikasi: 0, ubahStatus: 1, kontak: 1 },
+  kelompok: { label: "Pengurus kelompok", tambah: 0, impor: 0, ekspor: 1, edit: 1, verifikasi: 0, ubahStatus: 0, kontak: 1 },
+  verifikator: { label: "Petugas verifikasi", tambah: 0, impor: 0, ekspor: 1, edit: 0, verifikasi: 1, ubahStatus: 0, kontak: 1 },
+  anggota: { label: "Anggota", tambah: 0, impor: 0, ekspor: 0, edit: 0, verifikasi: 0, ubahStatus: 0, kontak: 0 },
+};
+const boleh = (k) => Boolean(PERAN[state.peran][k]);
+
+/* ── State ──────────────────────────────────────────────────────────── */
+const state = {
+  view: "daftar", peran: "super", device: "desktop",
+  q: "", filter: { status: "", provinsi: "", kabupaten: "", kecamatan: "", desa: "", kelompok: "", bergabung: "", periode: "" },
+  sort: { key: "nama", dir: 1 }, page: 1, pageSize: 10, mode: "tabel",
+  sel: new Set(), ui: "normal", loading: false, detailId: null, kartuId: 1,
+  verifId: 101, sidebarOpen: false,
+};
+
+/* ── Util ───────────────────────────────────────────────────────────── */
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+function fmtTgl(iso) { if (!iso) return "—"; const [y, m, d] = iso.split("-"); return `${Number(d)} ${BULAN[Number(m) - 1]} ${y}`; }
+function inisial(nama) { return nama.split(" ").slice(0, 2).map((w) => w[0]).join("").toUpperCase(); }
+function kelasAv(id) { return ["", "alt", "alt2", "alt3"][id % 4]; }
+function statusBadge(s) {
+  const map = { aktif: ["badge-aktif", "Aktif"], menunggu: ["badge-menunggu", "Menunggu verifikasi"], nonaktif: ["badge-nonaktif", "Nonaktif"], perbaikan: ["badge-perbaikan", "Perlu perbaikan"], diterima: ["badge-aktif", "Diterima"], ditolak: ["badge-ditolak", "Ditolak"] };
+  const [k, t] = map[s] || ["badge-nonaktif", s];
+  return `<span class="badge ${k}"><span class="d"></span>${t}</span>`;
+}
+function wilayahLengkap(a) { return `${a.desa} · ${a.kabupaten}`; }
+function toast(msg) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; $("#toast-root").appendChild(t); setTimeout(() => t.remove(), 2800); }
+function tutupModal() { $("#modal-root").innerHTML = ""; }
+function modal(html) { $("#modal-root").innerHTML = `<div class="overlay" data-act="overlay">${html}</div>`; }
+let aksiKonfirmasi = null;
+function konfirmasi({ title, body, okLabel = "Lanjutkan", onOk }) {
+  aksiKonfirmasi = onOk;
+  modal(`<div class="modal" role="dialog" aria-modal="true">
+    <div class="hd"><h3>${title}</h3><button class="x" data-act="tutupModal" aria-label="Tutup">✕</button></div>
+    <div class="bd"><p style="font-size:12.5px;line-height:1.7;color:var(--ink2)">${body}</p></div>
+    <div class="ft"><button class="btn btn-outline" data-act="tutupModal">Batal</button>
+    <button class="btn btn-primary" data-act="yaKonfirmasi">${okLabel}</button></div></div>`);
+}
+function catat(aksi, target, detail) {
+  const now = new Date();
+  const waktu = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  RIWAYAT.unshift({ waktu, oleh: PERAN[state.peran].label, aksi, target, detail });
+}
+function qrSvg(teks) {
+  let h = 0; for (const c of teks) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const n = 21; let rects = "";
+  const finder = (x0, y0) => `<rect x="${x0 * 4}" y="${y0 * 4}" width="28" height="28" fill="#14231c"/><rect x="${(x0 + .5) * 4}" y="${(y0 + .5) * 4}" width="20" height="20" fill="#fff"/><rect x="${(x0 + 1) * 4}" y="${(y0 + 1) * 4}" width="12" height="12" fill="#14231c"/>`;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const diFinder = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9);
+    if (diFinder) continue;
+    h = (h * 1103515245 + 12345) >>> 0;
+    if ((h >>> 16) % 3 === 0) rects += `<rect x="${x * 4}" y="${y * 4}" width="4" height="4" fill="#14231c"/>`;
+  }
+  return `<svg class="qr" viewBox="0 0 84 84" role="img" aria-label="QR verifikasi identitas">${rects}${finder(0, 0)}${finder(14, 0)}${finder(0, 14)}</svg>`;
+}
+
+/* ── Navigasi ───────────────────────────────────────────────────────── */
+const NAV = [
+  { grp: "Ruang kerja", items: [{ v: "beranda", t: "Beranda", ik: "grafik" }, { v: "komunitas", t: "Komunitas", ik: "grup" }, { v: "forum", t: "Forum", ik: "daftar" }] },
+  { grp: "Direktori Anggota", items: [{ v: "daftar", t: "Daftar anggota", ik: "orang" }, { v: "calon", t: "Calon anggota", ik: "jam", cnt: () => CALON.filter((c) => c.status === "menunggu").length }, { v: "verifikasi", t: "Verifikasi", ik: "perisai" }, { v: "kelompok", t: "Kelompok", ik: "grup" }, { v: "riwayat", t: "Riwayat", ik: "jam" }, { v: "laporan", t: "Laporan", ik: "grafik" }] },
+  { grp: "Preferensi", items: [{ v: "pengaturan", t: "Pengaturan", ik: "set" }] },
+];
+function renderNav() {
+  $("#nav").innerHTML = NAV.map((g) => `<div class="grp">${g.grp}</div>` + g.items.map((it) => {
+    const on = state.view === it.v || (state.view === "detail" && it.v === "daftar") || (state.view === "kartu" && it.v === "daftar") ? "on" : "";
+    const cnt = it.cnt ? it.cnt() : 0;
+    return `<a class="${on}" data-act="nav" data-v="${it.v}"><span class="dot"></span>${it.t}${cnt ? `<span class="cnt">${cnt}</span>` : ""}</a>`;
+  }).join("")).join("");
+}
+
+/* ── Filter & data ──────────────────────────────────────────────────── */
+function unik(k) { return [...new Set(ANGGOTA.map((a) => a[k]))].sort(); }
+function dataTersaring() {
+  const q = state.q.trim().toLowerCase();
+  const f = state.filter;
+  let rows = ANGGOTA.filter((a) => {
+    if (q && ![a.nama, a.nia, a.nomor, a.kelompok, a.kabupaten, a.desa].join(" ").toLowerCase().includes(q)) return false;
+    for (const k of ["status", "provinsi", "kabupaten", "kecamatan", "desa", "kelompok", "periode"]) if (f[k] && a[k] !== f[k]) return false;
+    if (f.bergabung === "2026" && !a.bergabung.startsWith("2026")) return false;
+    if (f.bergabung === "2025" && !a.bergabung.startsWith("2025")) return false;
+    if (f.bergabung === "2024" && !a.bergabung.startsWith("2024")) return false;
+    return true;
+  });
+  const { key, dir } = state.sort;
+  rows.sort((a, b) => (String(a[key]) > String(b[key]) ? 1 : -1) * dir);
+  return rows;
+}
+
+/* ── Tampilan: Daftar anggota ───────────────────────────────────────── */
+function statKartu() {
+  const aktif = ANGGOTA.filter((a) => a.status === "aktif").length;
+  const menunggu = ANGGOTA.filter((a) => a.status === "menunggu").length;
+  const non = ANGGOTA.filter((a) => a.status === "nonaktif").length;
+  const perKab = {};
+  ANGGOTA.forEach((a) => { perKab[a.kabupaten] = (perKab[a.kabupaten] || 0) + 1; });
+  const total = ANGGOTA.length;
+  return `<div class="stats">
+    <div class="stat"><div class="lbl">Total anggota resmi</div><div class="num">${total}</div><div class="foot">Terverifikasi & tercatat</div></div>
+    <div class="stat"><div class="lbl">Anggota aktif</div><div class="num g">${aktif}</div><div class="foot">Keanggotaan berlaku</div></div>
+    <div class="stat"><div class="lbl">Menunggu verifikasi</div><div class="num a">${menunggu}</div><div class="foot">Bukan login — status administrasi</div></div>
+    <div class="stat"><div class="lbl">Anggota nonaktif</div><div class="num x">${non}</div><div class="foot">Tetap tersimpan riwayatnya</div></div>
+    <div class="stat wide"><div class="lbl">Distribusi berdasarkan wilayah</div>
+      <div class="bars">${Object.entries(perKab).map(([k, v]) => `<div class="bar-row"><span>${k}</span><div class="tr"><div class="fl" style="width:${Math.round((v / total) * 100)}%"></div></div><b>${v}</b></div>`).join("")}</div>
+    </div>
+  </div>`;
+}
+function opsi(val, list, semuanya) {
+  return `<option value="">${semuanya}</option>` + list.map((v) => `<option value="${v}" ${val === v ? "selected" : ""}>${v}</option>`).join("");
+}
+function viewDaftar() {
+  const head = `<div class="page-head">
+    <div>
+      <div class="ilustrasi">Konsep UI · data ilustrasi</div>
+      <h1 style="margin-top:8px">Daftar Anggota</h1>
+      <p class="desc">Direktori keanggotaan resmi Srikandi Buana. Temukan anggota, periksa identitas dan status keanggotaan, buka detail, serta kelola administrasi sesuai kewenangan. <b>Peserta komunitas dan pengikut akun tidak ditampilkan di halaman ini</b> — keduanya memiliki modul masing-masing.</p>
+    </div>
+    <div class="head-actions">
+      ${boleh("tambah") ? `<button class="btn btn-primary" data-act="tambah">${IKON.plus} Tambah Anggota</button>` : ""}
+      ${boleh("impor") ? `<button class="btn btn-outline" data-act="impor">${IKON.unggah} Impor Data</button>` : ""}
+      ${boleh("ekspor") ? `<button class="btn btn-gold" data-act="ekspor">${IKON.unduh} Ekspor Data</button>` : ""}
+    </div>
+  </div>`;
+
+  if (state.ui === "error") return head + `<div class="card" style="margin-top:16px"><div class="state-box">
+    <div class="ic err">${IKON.silang}</div><h3>Gagal memuat data direktori</h3>
+    <p>Terjadi gangguan saat mengambil data keanggotaan. Coba lagi — data Anda tidak berubah.</p>
+    <button class="btn btn-primary" data-act="ui" data-v="normal">Coba lagi</button></div></div>`;
+
+  const filter = `<div class="card" style="margin-top:16px"><div class="bd">
+    <div class="search-wrap" style="margin-bottom:10px">${IKON.cari}
+      <input class="input" id="q" placeholder="Cari nama, NIA, nomor keanggotaan, kelompok, atau wilayah…" value="${state.q}" />
+    </div>
+    <div class="filters">
+      <div class="field"><label>Status keanggotaan</label><select class="input" data-f="status">${opsi(state.filter.status, ["aktif", "menunggu", "nonaktif"], "Semua status")}</select></div>
+      <div class="field"><label>Provinsi</label><select class="input" data-f="provinsi">${opsi(state.filter.provinsi, unik("provinsi"), "Semua provinsi")}</select></div>
+      <div class="field"><label>Kabupaten</label><select class="input" data-f="kabupaten">${opsi(state.filter.kabupaten, unik("kabupaten"), "Semua kabupaten")}</select></div>
+      <div class="field"><label>Kecamatan</label><select class="input" data-f="kecamatan">${opsi(state.filter.kecamatan, unik("kecamatan"), "Semua kecamatan")}</select></div>
+      <div class="field"><label>Desa</label><select class="input" data-f="desa">${opsi(state.filter.desa, unik("desa"), "Semua desa")}</select></div>
+      <div class="field"><label>Kelompok / KWT</label><select class="input" data-f="kelompok">${opsi(state.filter.kelompok, unik("kelompok"), "Semua kelompok")}</select></div>
+      <div class="field"><label>Tanggal bergabung</label><select class="input" data-f="bergabung">${opsi(state.filter.bergabung, ["2026", "2025", "2024"], "Semua waktu")}</select></div>
+      <div class="field"><label>Periode keanggotaan</label><select class="input" data-f="periode">${opsi(state.filter.periode, ["2026", "2025", "2024"], "Semua periode")}</select></div>
+    </div>
+    <div style="margin-top:10px"><button class="btn btn-ghost btn-sm" data-act="resetFilter">Reset Filter</button></div>
+  </div></div>`;
+
+  const rows = state.ui === "kosong" ? [] : dataTersaring();
+  const total = rows.length;
+  const pages = Math.max(1, Math.ceil(total / state.pageSize));
+  if (state.page > pages) state.page = pages;
+  const slice = rows.slice((state.page - 1) * state.pageSize, state.page * state.pageSize);
+
+  const toolbar = `<div class="toolbar">
+    <span class="count">Daftar anggota · ${total} data</span>
+    <div class="right">
+      <select class="input" style="width:auto;height:30px;font-size:11px" data-act="pageSize">
+        ${[5, 10, 25].map((n) => `<option value="${n}" ${state.pageSize === n ? "selected" : ""}>${n} baris</option>`).join("")}
+      </select>
+      <div class="seg-btn">
+        <button data-act="mode" data-v="tabel" class="${state.mode === "tabel" ? "on" : ""}">Tabel</button>
+        <button data-act="mode" data-v="kartu" class="${state.mode === "kartu" ? "on" : ""}">Kartu</button>
+      </div>
+    </div>
+  </div>`;
+
+  const bulk = state.sel.size ? `<div class="bulkbar"><span>${state.sel.size} anggota dipilih</span>
+    <button class="btn btn-outline btn-sm" data-act="bulkNotif">Kirim notifikasi</button>
+    ${boleh("ekspor") ? `<button class="btn btn-outline btn-sm" data-act="bulkEkspor">Ekspor terpilih</button>` : ""}
+    <button class="btn btn-ghost btn-sm" style="color:#fff" data-act="bulkClear">Batal</button></div>` : "";
+
+  let isi;
+  if (state.loading) {
+    isi = `<div class="card"><div class="bd" style="display:grid;gap:10px">${Array.from({ length: 5 }, () => `<div class="sk" style="height:44px"></div>`).join("")}</div></div>`;
+  } else if (!total) {
+    isi = `<div class="card"><div class="state-box">
+      <div class="ic">${IKON.cari}</div><h3>Tidak ada anggota yang cocok</h3>
+      <p>Data tidak ditemukan untuk pencarian atau filter saat ini. Ubah kata kunci atau reset filter untuk melihat seluruh anggota.</p>
+      <button class="btn btn-primary" data-act="resetFilter">Reset Filter</button></div></div>`;
+  } else if (state.mode === "kartu") {
+    isi = `<div class="grid-cards">${slice.map((a) => `<div class="mcard">
+      <div class="top"><div class="avat ${kelasAv(a.id)}">${inisial(a.nama)}</div>
+        <div><div class="nm" data-act="detail" data-id="${a.id}">${a.nama}</div><div class="meta">${a.nia} · ${a.kelompok}</div></div></div>
+      <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap">${statusBadge(a.status)}<span class="badge badge-nonaktif">${wilayahLengkap(a)}</span></div>
+      <div class="row"><button class="btn btn-primary btn-sm" data-act="detail" data-id="${a.id}">Lihat detail</button>
+        <button class="btn btn-outline btn-sm" data-act="kartu" data-id="${a.id}">Kartu anggota</button>
+        <button class="btn btn-ghost btn-sm" data-act="riwayatRow" data-id="${a.id}">Riwayat</button></div>
+    </div>`).join("")}</div>`;
+  } else {
+    isi = `<div class="card"><div class="tbl-wrap"><table class="tbl">
+      <thead><tr>
+        <th><input type="checkbox" data-act="selectAll" ${slice.length && slice.every((a) => state.sel.has(a.id)) ? "checked" : ""} aria-label="Pilih semua" /></th>
+        <th>Nomor</th><th>Foto</th>
+        <th class="sortable" data-act="sort" data-key="nama">Nama ${state.sort.key === "nama" ? (state.sort.dir === 1 ? "↑" : "↓") : ""}</th>
+        <th class="sortable" data-act="sort" data-key="nia">NIA ${state.sort.key === "nia" ? (state.sort.dir === 1 ? "↑" : "↓") : ""}</th>
+        <th>Kelompok / KWT</th>
+        <th class="sortable" data-act="sort" data-key="kabupaten">Wilayah ${state.sort.key === "kabupaten" ? (state.sort.dir === 1 ? "↑" : "↓") : ""}</th>
+        <th class="sortable" data-act="sort" data-key="bergabung">Bergabung ${state.sort.key === "bergabung" ? (state.sort.dir === 1 ? "↑" : "↓") : ""}</th>
+        <th class="sortable" data-act="sort" data-key="status">Status ${state.sort.key === "status" ? (state.sort.dir === 1 ? "↑" : "↓") : ""}</th>
+        <th style="text-align:right">Aksi</th>
+      </tr></thead><tbody>
+      ${slice.map((a, i) => `<tr class="${state.sel.has(a.id) ? "sel" : ""}">
+        <td><input type="checkbox" data-act="selectRow" data-id="${a.id}" ${state.sel.has(a.id) ? "checked" : ""} aria-label="Pilih ${a.nama}" /></td>
+        <td class="sub">${(state.page - 1) * state.pageSize + i + 1}</td>
+        <td><div class="avat ${kelasAv(a.id)}">${inisial(a.nama)}</div></td>
+        <td><div class="nm" data-act="detail" data-id="${a.id}">${a.nama}</div><div class="sub">${a.jabatan}</div></td>
+        <td style="font-variant-numeric:tabular-nums">${a.nia}</td>
+        <td>${a.kelompok}</td>
+        <td><div>${a.kabupaten}</div><div class="sub">${a.desa}</div></td>
+        <td style="white-space:nowrap">${fmtTgl(a.bergabung)}</td>
+        <td>${statusBadge(a.status)}</td>
+        <td style="text-align:right">
+          <button class="btn btn-ghost btn-sm" data-act="detail" data-id="${a.id}">Lihat detail</button>
+          <details class="menu-wrap" style="display:inline-block;vertical-align:middle">
+            <summary aria-label="Aksi lainnya">⋮</summary>
+            <div class="menu">
+              <button data-act="detail" data-id="${a.id}">${IKON.orang} Lihat detail</button>
+              <button data-act="profil" data-id="${a.id}">${IKON.orang} Lihat profil</button>
+              <button data-act="kartu" data-id="${a.id}">${IKON.kartu} Lihat kartu anggota</button>
+              <div class="div"></div>
+              ${boleh("edit") ? `<button data-act="edit" data-id="${a.id}">✎ Edit data</button>` : ""}
+              <button data-act="riwayatRow" data-id="${a.id}">${IKON.jam} Lihat riwayat</button>
+              ${boleh("ubahStatus") ? `<button class="warn" data-act="ubahStatus" data-id="${a.id}">⚑ Ubah status</button>` : ""}
+            </div>
+          </details>
+        </td>
+      </tr>`).join("")}
+      </tbody></table></div>
+      <div class="pager">
+        <span class="info">Menampilkan ${total ? (state.page - 1) * state.pageSize + 1 : 0}–${Math.min(state.page * state.pageSize, total)} dari ${total}</span>
+        <div class="right">
+          <button class="pgbtn" data-act="page" data-p="${state.page - 1}" ${state.page === 1 ? "disabled" : ""}>‹</button>
+          ${Array.from({ length: pages }, (_, i) => `<button class="pgbtn ${state.page === i + 1 ? "on" : ""}" data-act="page" data-p="${i + 1}">${i + 1}</button>`).join("")}
+          <button class="pgbtn" data-act="page" data-p="${state.page + 1}" ${state.page === pages ? "disabled" : ""}>›</button>
+        </div>
+      </div>
+    </div>`;
+  }
+  return head + statKartu() + filter + toolbar + bulk + isi + `<p class="proto-note">Catatan arsitektur: <b>Anggota resmi</b> (direktori ini), <b>peserta komunitas</b>, dan <b>pengikut akun</b> adalah tiga entitas berbeda — tidak disamakan dalam satu kategori keanggotaan. Status “Aktif” berasal dari status administrasi keanggotaan, bukan dari riwayat login. Formulir tambah/edit berada di dialog khusus (pemisahan input & output). Angka pada prototipe ini adalah ilustrasi; implementasi nyata menampilkan data aktual.</p>`;
+}
+
+/* ── Tampilan: Detail anggota ───────────────────────────────────────── */
+function viewDetail() {
+  const a = ANGGOTA.find((x) => x.id === state.detailId) || ANGGOTA[0];
+  const riwayat = RIWAYAT.filter((r) => r.target === a.nama);
+  return `
+  <button class="btn btn-ghost btn-sm" data-act="nav" data-v="daftar">← Kembali ke daftar</button>
+  <div class="detail-hero" style="margin-top:12px">
+    <div class="photo">${inisial(a.nama)}</div>
+    <div>
+      <h1>${a.nama}</h1>
+      <div class="nia">${a.nia} · ${a.nomor}</div>
+      <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${statusBadge(a.status)}
+        <span class="badge badge-nonaktif" style="background:rgba(255,255,255,.14);color:#fff"><span class="d" style="background:#fff"></span>Disahkan ${a.disahkan ? fmtTgl(a.disahkan) : "belum"}</span></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-outline" data-act="kartu" data-id="${a.id}">${IKON.kartu} Kartu anggota</button>
+      ${boleh("edit") ? `<button class="btn btn-gold" data-act="edit" data-id="${a.id}">✎ Edit data</button>` : ""}
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-top:14px">
+    <div class="card"><div class="hd"><h2>A. Identitas anggota</h2></div><div class="bd">
+      <dl class="kv">
+        <dt>Foto</dt><dd><div class="avat ${kelasAv(a.id)}" style="display:inline-grid">${inisial(a.nama)}</div></dd>
+        <dt>Nama lengkap</dt><dd>${a.nama}</dd>
+        <dt>NIA</dt><dd>${a.nia}</dd>
+        <dt>Status keanggotaan</dt><dd>${statusBadge(a.status)}</dd>
+        <dt>Tanggal pengesahan</dt><dd>${a.disahkan ? fmtTgl(a.disahkan) : "— belum disahkan"}</dd>
+        <dt>Wilayah organisasi</dt><dd>${a.kecamatan} · ${a.kabupaten} · ${a.provinsi}</dd>
+      </dl></div></div>
+
+    <div class="card"><div class="hd"><h2>B. Informasi pribadi</h2></div><div class="bd">
+      ${boleh("kontak") ? `<dl class="kv">
+        <dt>Kontak terdaftar</dt><dd>Tersimpan terenkripsi — hanya ditampilkan kepada Sekretariat sesuai kebijakan</dd>
+        <dt>Domisili</dt><dd>${a.desa}, Kec. ${a.kecamatan}</dd>
+        <dt>Profil singkat</dt><dd>${a.ringkas}</dd>
+      </dl>` : `<div class="protect">${IKON.perisai}<div><b>Kontak dilindungi.</b><br/>Nomor telepon, email, alamat lengkap, dan dokumen identitas tidak ditampilkan pada peran ini. Hak akses diterapkan di server, bukan sekadar menyembunyikan tombol.</div></div>
+      <dl class="kv" style="margin-top:12px"><dt>Domisili</dt><dd>${a.desa}, Kec. ${a.kecamatan}</dd><dt>Profil singkat</dt><dd>${a.ringkas}</dd></dl>`}
+    </div></div>
+
+    <div class="card"><div class="hd"><h2>C. Informasi organisasi</h2></div><div class="bd">
+      <dl class="kv">
+        <dt>Kelompok / KWT</dt><dd>${a.kelompok}</dd>
+        <dt>Jabatan</dt><dd>${a.jabatan}</dd>
+        <dt>Tingkat organisasi</dt><dd>Kelompok — ${a.kabupaten}</dd>
+        <dt>Status keanggotaan</dt><dd>${statusBadge(a.status)}</dd>
+      </dl></div></div>
+
+    <div class="card"><div class="hd"><h2>D. Dokumen</h2></div><div class="bd">
+      <div class="check-list">
+        <div class="check-row"><span class="ic ${a.dok === "lengkap" ? "ok" : "no"}">${a.dok === "lengkap" ? "✓" : "!"}</span> Dokumen persyaratan — ${a.dok === "lengkap" ? "lengkap" : "belum lengkap"}</div>
+        <div class="check-row"><span class="ic ${a.status === "menunggu" ? "no" : "ok"}">${a.status === "menunggu" ? "!" : "✓"}</span> Dokumen verifikasi — ${a.status === "menunggu" ? "sedang diperiksa" : "terverifikasi"}</div>
+        <div class="check-row"><span class="ic ${a.status === "aktif" ? "ok" : "no"}">${a.status === "aktif" ? "✓" : "!"}</span> Kartu anggota — ${a.status === "aktif" ? "aktif & dapat diunduh" : "belum dapat diterbitkan"}</div>
+      </div>
+      <div style="margin-top:12px"><button class="btn btn-outline btn-sm" data-act="kartu" data-id="${a.id}">${IKON.kartu} Lihat kartu anggota</button></div>
+    </div></div>
+  </div>
+
+  <div class="card" style="margin-top:14px"><div class="hd"><h2>E. Riwayat</h2><div class="right"><span class="sub">Pendaftaran · Verifikasi · Perubahan data · Perubahan status</span></div></div>
+    <div class="bd"><div class="timeline">
+      ${(riwayat.length ? riwayat : [{ waktu: a.bergabung, oleh: "Sistem", aksi: "Pendaftaran anggota", detail: "Data awal tercatat." }]).map((r) => `
+        <div class="tl-item"><div class="t">${r.aksi} — ${r.target}</div><div class="m">${r.waktu} · ${r.oleh} · ${r.detail}</div></div>`).join("")}
+      <div class="tl-item"><div class="t">Pendaftaran</div><div class="m">${fmtTgl(a.bergabung)} · data awal tercatat, tidak dapat dihapus tanpa jejak audit</div></div>
+    </div></div>
+  </div>`;
+}
+
+/* ── Tampilan: Verifikasi ───────────────────────────────────────────── */
+function viewVerifikasi() {
+  if (!boleh("verifikasi")) return viewTanpaIzin("verifikasi keanggotaan");
+  const c = CALON.find((x) => x.id === state.verifId) || CALON[0];
+  const daftar = CALON.filter((x) => x.status === "menunggu" || x.status === "perbaikan");
+  return `
+  <div class="page-head">
+    <div>
+      <div class="ilustrasi">Konsep UI · data ilustrasi</div>
+      <h1 style="margin-top:8px">Verifikasi Anggota</h1>
+      <p class="desc">Modul pengesahan formal. Periksa kelengkapan dokumen, ambil keputusan, dan setiap keputusan mencatat <b>petugas, waktu, dan alasan</b>.</p>
+    </div>
+    <div class="head-actions"><span class="badge badge-menunggu" style="height:34px;padding:0 14px"><span class="d"></span>${daftar.filter((x) => x.status === "menunggu").length} menunggu keputusan</span></div>
+  </div>
+
+  <div class="verif-grid" style="margin-top:16px">
+    <div class="card"><div class="hd"><h2>Daftar pengajuan</h2></div><div class="bd" style="display:grid;gap:8px">
+      ${daftar.map((x) => `<div class="q-item ${x.id === c.id ? "on" : ""}" data-act="verifPilih" data-id="${x.id}">
+        <div class="avat ${kelasAv(x.id)}">${inisial(x.nama)}</div>
+        <div style="min-width:0"><div style="font-size:12.5px;font-weight:700">${x.nama}</div>
+          <div style="font-size:10.5px;color:var(--muted)">${x.kelompok} · pengajuan ${fmtTgl(x.pengajuan)}</div></div>
+        <div style="margin-left:auto">${statusBadge(x.status)}</div>
+      </div>`).join("")}
+    </div></div>
+
+    <div class="card"><div class="hd"><h2>Detail dokumen — ${c.nama}</h2>
+      <div class="right">${statusBadge(c.status)}</div></div>
+      <div class="bd">
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <div class="doc-thumb">Pratinjau<br/>dokumen</div>
+          <div style="flex:1;min-width:220px">
+            <div class="check-list">
+              <div class="check-row"><span class="ic ${c.dokumen.identitas ? "ok" : "no"}">${c.dokumen.identitas ? "✓" : "!"}</span> Identitas dasar</div>
+              <div class="check-row"><span class="ic ${c.dokumen.domisili ? "ok" : "no"}">${c.dokumen.domisili ? "✓" : "!"}</span> Domisili</div>
+              <div class="check-row"><span class="ic ${c.dokumen.dokumen ? "ok" : "no"}">${c.dokumen.dokumen ? "✓" : "!"}</span> Dokumen pendukung</div>
+              <div class="check-row"><span class="ic ${c.dokumen.rekomendasi ? "ok" : "no"}">${c.dokumen.rekomendasi ? "✓" : "!"}</span> Rekomendasi kelompok</div>
+            </div>
+            ${(!c.dokumen.dokumen || !c.dokumen.domisili) ? `<div class="protect" style="margin-top:12px">${IKON.perisai}<div><b>Dokumen belum lengkap.</b><br/>Kembalikan untuk perbaikan bila persyaratan belum terpenuhi.</div></div>` : ""}
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:14px"><label>Catatan petugas</label>
+          <textarea class="input" id="catatanPetugas" rows="2" placeholder="Catatan internal untuk keputusan ini…">${c.catatan}</textarea>
+          <div style="margin-top:8px"><button class="btn btn-outline btn-sm" data-act="verifCatatan">Simpan catatan</button></div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
+          <button class="btn btn-primary" data-act="verifTerima" data-id="${c.id}">${IKON.cek} Terima pengajuan</button>
+          <button class="btn btn-danger" data-act="verifTolak" data-id="${c.id}">Tolak dengan alasan</button>
+          <button class="btn btn-outline" data-act="verifKembali" data-id="${c.id}">Kembalikan untuk perbaikan</button>
+        </div>
+
+        <div style="margin-top:18px">
+          <h3 style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Riwayat keputusan</h3>
+          <div class="timeline" style="margin-top:10px">
+            ${c.keputusan.length ? c.keputusan.map((k) => `<div class="tl-item"><div class="t">${k.aksi}</div><div class="m">${k.waktu} · ${k.oleh} · ${k.alasan}</div></div>`).join("") : `<p style="font-size:11.5px;color:var(--muted)">Belum ada keputusan untuk pengajuan ini.</p>`}
+            <div class="tl-item"><div class="t">Pengajuan diterima</div><div class="m">${fmtTgl(c.pengajuan)} · Sistem</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ── Tampilan: Kartu anggota digital ────────────────────────────────── */
+function viewKartu() {
+  const a = ANGGOTA.find((x) => x.id === state.kartuId) || ANGGOTA[0];
+  return `
+  <button class="btn btn-ghost btn-sm" data-act="nav" data-v="daftar">← Kembali ke daftar</button>
+  <div class="page-head" style="margin-top:12px">
+    <div>
+      <div class="ilustrasi">Konsep UI · data ilustrasi</div>
+      <h1 style="margin-top:8px">Kartu Anggota Digital</h1>
+      <p class="desc">Identitas digital anggota resmi. QR mengarah ke halaman <b>verifikasi identitas resmi</b> — bukan menampilkan informasi pribadi secara terbuka.</p>
+    </div>
+    <div class="head-actions">
+      <select class="input" style="width:auto" data-act="kartuPilih">
+        ${ANGGOTA.filter((x) => x.status === "aktif").map((x) => `<option value="${x.id}" ${x.id === a.id ? "selected" : ""}>${x.nama}</option>`).join("")}
+      </select>
+      <button class="btn btn-primary" data-act="kartuUnduh">${IKON.unduh} Unduh PDF</button>
+      <button class="btn btn-outline" data-act="kartuBagikan">Bagikan tautan verifikasi</button>
+    </div>
+  </div>
+
+  <div style="margin-top:16px">
+    <div class="member-card" id="kartuCetak">
+      <div class="band">
+        <div class="row">
+          <img src="brand/emblem-gold.png" alt="Logo Srikandi Buana" />
+          <div><h3>SRIKANDI BUANA</h3><div class="org">Kartu Anggota Digital</div></div>
+          <div style="margin-left:auto"><span class="badge badge-aktif" style="background:rgba(255,255,255,.18);color:#fff"><span class="d" style="background:#7ee2b8"></span>Aktif</span></div>
+        </div>
+      </div>
+      <div class="body">
+        <div>
+          <div class="nm">${a.nama}</div>
+          <div class="kv2">
+            <div><span class="k">NIA</span><br/><b>${a.nia}</b></div>
+            <div><span class="k">Nomor anggota</span><br/><b>${a.nomor}</b></div>
+            <div><span class="k">Kelompok</span><br/><b>${a.kelompok}</b></div>
+            <div><span class="k">Berlaku s.d.</span><br/><b>31 Des 2026</b></div>
+          </div>
+        </div>
+        ${qrSvg(a.nia)}
+      </div>
+      <div class="foot"><span>Scan QR untuk verifikasi identitas resmi</span><span>halaman.verifikasi/identitas/${a.nia.split("/").pop()}</span></div>
+    </div>
+
+    <div class="card" style="margin-top:14px;max-width:560px"><div class="bd">
+      <div class="check-list">
+        <div class="check-row"><span class="ic ok">${IKON.perisai}</span> QR mengarah ke verifikasi identitas resmi, bukan data pribadi</div>
+        <div class="check-row"><span class="ic ok">✓</span> Logo resmi Srikandi Buana dipertahankan</div>
+        <div class="check-row"><span class="ic ok">✓</span> Status aktif mencerminkan status administrasi keanggotaan</div>
+      </div>
+    </div></div>
+  </div>`;
+}
+
+/* ── Tampilan sekunder ─────────────────────────────────────────────── */
+function viewCalon() {
+  return `<div class="page-head"><div>
+    <div class="ilustrasi">Konsep UI · data ilustrasi</div>
+    <h1 style="margin-top:8px">Calon Anggota</h1>
+    <p class="desc">Permohonan keanggotaan baru. Pengajuan diproses lebih lanjut melalui modul Verifikasi.</p></div></div>
+    <div class="card" style="margin-top:16px"><div class="bd" style="display:grid;gap:10px">
+    ${CALON.map((c) => `<div class="q-item" data-act="nav" data-v="verifikasi">
+      <div class="avat ${kelasAv(c.id)}">${inisial(c.nama)}</div>
+      <div><div style="font-size:12.5px;font-weight:700">${c.nama}</div>
+      <div style="font-size:10.5px;color:var(--muted)">${c.kelompok} · ${c.wilayah} · pengajuan ${fmtTgl(c.pengajuan)}</div></div>
+      <div style="margin-left:auto">${statusBadge(c.status)}</div></div>`).join("")}
+    </div></div>`;
+}
+function viewKelompok() {
+  const per = {};
+  ANGGOTA.forEach((a) => { (per[a.kelompok] = per[a.kelompok] || []).push(a); });
+  return `<div class="page-head"><div>
+    <div class="ilustrasi">Konsep UI · data ilustrasi</div>
+    <h1 style="margin-top:8px">Kelompok</h1>
+    <p class="desc">Struktur organisasi tingkat kelompok / KWT beserta keanggotaannya.</p></div></div>
+    <div class="grid-cards" style="margin-top:16px">
+    ${Object.entries(per).map(([nama, ang]) => `<div class="mcard">
+      <div class="nm">${nama}</div>
+      <div class="meta">${ang[0].desa} · ${ang[0].kabupaten}</div>
+      <div class="row">${statusBadge("aktif")}<span class="badge badge-nonaktif">${ang.length} anggota</span></div>
+      <div class="row"><span style="font-size:11px;color:var(--muted)">Ketua: <b style="color:var(--ink)">${(ang.find((x) => x.jabatan === "Ketua") || ang[0]).nama}</b></span></div>
+    </div>`).join("")}
+    </div>`;
+}
+function viewRiwayat() {
+  return `<div class="page-head"><div>
+    <h1>Riwayat</h1>
+    <p class="desc">Jejak administrasi keanggotaan — pendaftaran, verifikasi, perubahan identitas, dan perubahan status. Setiap tindakan tercatat; anggota tidak dihapus tanpa riwayat.</p></div></div>
+    <div class="card" style="margin-top:16px"><div class="bd"><div class="timeline">
+    ${RIWAYAT.map((r) => `<div class="tl-item"><div class="t">${r.aksi} — ${r.target}</div><div class="m">${r.waktu} · ${r.oleh} · ${r.detail}</div></div>`).join("")}
+    </div></div></div>`;
+}
+function viewLaporan() {
+  return `<div class="page-head"><div>
+    <h1>Laporan</h1>
+    <p class="desc">Statistik dan ekspor keanggotaan sesuai hak akses.</p></div>
+    <div class="head-actions">${boleh("ekspor") ? `<button class="btn btn-gold" data-act="ekspor">${IKON.unduh} Ekspor Data</button>` : `<span class="badge badge-nonaktif" style="height:34px;padding:0 14px">Ekspor butuh kewenangan</span>`}</div></div>
+    ${statKartu()}`;
+}
+function viewTanpaIzin(apa) {
+  return `<div class="card"><div class="state-box">
+    <div class="ic warn">${IKON.perisai}</div>
+    <h3>Tidak memiliki izin</h3>
+    <p>Peran <b>${PERAN[state.peran].label}</b> tidak memiliki akses ke ${apa}. Akses administratif tidak diberikan hanya karena seseorang merupakan anggota — hak akses diterapkan di server.</p>
+    <button class="btn btn-primary" data-act="nav" data-v="daftar">Kembali ke Daftar Anggota</button>
+  </div></div>`;
+}
+
+/* ── Render ─────────────────────────────────────────────────────────── */
+const VIEWS = { daftar: viewDaftar, detail: viewDetail, verifikasi: viewVerifikasi, kartu: viewKartu, calon: viewCalon, kelompok: viewKelompok, riwayat: viewRiwayat, laporan: viewLaporan };
+function render() {
+  renderNav();
+  const CRUMB = { daftar: ["Direktori Anggota", "Daftar Anggota"], detail: ["Daftar Anggota", "Detail Anggota"], verifikasi: ["Direktori Anggota", "Verifikasi"], kartu: ["Daftar Anggota", "Kartu Anggota"], calon: ["Direktori Anggota", "Calon Anggota"], kelompok: ["Direktori Anggota", "Kelompok"], riwayat: ["Direktori Anggota", "Riwayat"], laporan: ["Direktori Anggota", "Laporan"] };
+  const c = CRUMB[state.view] || ["Direktori Anggota", "Daftar Anggota"];
+  $("#crumb").innerHTML = `Beranda <span class="sep">/</span> ${c[0]} <span class="sep">/</span> <b>${c[1]}</b>`;
+  $("#user-role").textContent = PERAN[state.peran].label;
+  $("#user-av").textContent = state.peran === "super" ? "SA" : state.peran === "verifikator" ? "PV" : state.peran === "anggota" ? "AG" : "PG";
+  const fn = VIEWS[state.view] || viewDaftar;
+  $("#view").innerHTML = fn();
+  $("#sidebar").classList.toggle("open", state.sidebarOpen);
+}
+
+/* ── Aksi ───────────────────────────────────────────────────────────── */
+function formAnggota(a) {
+  const baru = !a;
+  a = a || { nama: "", kelompok: "KWT Ngadimulyo", desa: "", kecamatan: "", kabupaten: "Temanggung", provinsi: "Jawa Tengah", bergabung: "2026-06-18", jabatan: "Anggota", periode: "2026" };
+  modal(`<div class="modal" role="dialog" aria-modal="true">
+    <div class="hd"><h3>${baru ? "Tambah Anggota" : "Edit data anggota"}</h3><button class="x" data-act="tutupModal" aria-label="Tutup">✕</button></div>
+    <div class="bd">
+      <p style="font-size:11px;color:var(--muted);line-height:1.6">Formulir input berada di dialog khusus — direktori hanya menampilkan hasilnya (pemisahan input & output).</p>
+      <div class="field"><label>Nama lengkap</label><input class="input" id="f-nama" value="${a.nama}" placeholder="Nama sesuai identitas" /></div>
+      <div class="two-col">
+        <div class="field"><label>Kelompok / KWT</label>
+          <select class="input" id="f-kelompok">${unik("kelompok").map((k) => `<option ${k === a.kelompok ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+        <div class="field"><label>Jabatan</label>
+          <select class="input" id="f-jabatan">${["Anggota", "Ketua", "Sekretaris", "Bendahara"].map((k) => `<option ${k === a.jabatan ? "selected" : ""}>${k}</option>`).join("")}</select></div>
+        <div class="field"><label>Desa</label><input class="input" id="f-desa" value="${a.desa}" /></div>
+        <div class="field"><label>Kecamatan</label><input class="input" id="f-kecamatan" value="${a.kecamatan}" /></div>
+        <div class="field"><label>Kabupaten</label><input class="input" id="f-kabupaten" value="${a.kabupaten}" /></div>
+        <div class="field"><label>Tanggal bergabung</label><input class="input" type="date" id="f-bergabung" value="${a.bergabung}" /></div>
+      </div>
+      <div class="protect">${IKON.perisai}<div>Data sensitif (telepon, email, dokumen identitas) dikelola pada alur terenkripsi tersendiri — tidak tampil di direktori.</div></div>
+    </div>
+    <div class="ft"><button class="btn btn-outline" data-act="tutupModal">Batal</button>
+      <button class="btn btn-primary" data-act="simpanAnggota" data-id="${baru ? "" : a.id}">${baru ? "Simpan sebagai calon" : "Simpan perubahan"}</button></div>
+  </div>`);
+}
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]");
+  if (!el) return;
+  const act = el.dataset.act, id = Number(el.dataset.id), v = el.dataset.v;
+  switch (act) {
+    case "device": state.device = v; document.body.dataset.device = v; state.mode = v === "mobile" ? "kartu" : "tabel"; $$("#device-bar .seg button").forEach((b) => b.classList.toggle("on", b.dataset.v === v)); render(); break;
+    case "ui": state.ui = v; state.page = 1; $$("[data-act='ui']").forEach((b) => b.classList.toggle("on", b.dataset.v === v)); render(); break;
+    case "sidebar": state.sidebarOpen = !state.sidebarOpen; render(); break;
+    case "overlay": if (e.target.classList.contains("overlay")) tutupModal(); break;
+    case "tutupModal": tutupModal(); break;
+    case "yaKonfirmasi": { const fn = aksiKonfirmasi; tutupModal(); if (fn) fn(); break; }
+    case "nav":
+      if (["beranda", "komunitas", "forum", "pengaturan"].includes(v)) { toast(`Modul “${v}” di luar cakupan prototipe ini.`); return; }
+      state.view = v; state.sidebarOpen = false; state.sel.clear(); render(); window.scrollTo({ top: 0 }); break;
+    case "detail": state.detailId = id; state.view = "detail"; render(); window.scrollTo({ top: 0 }); break;
+    case "profil": toast("Halaman profil publik — mengikuti desain Detail Anggota."); break;
+    case "kartu": state.kartuId = id; state.view = "kartu"; render(); window.scrollTo({ top: 0 }); break;
+    case "riwayatRow": state.view = "riwayat"; render(); toast(`Riwayat administrasi ditampilkan untuk ${ANGGOTA.find((a) => a.id === id)?.nama || "anggota"}.`); break;
+    case "tambah": formAnggota(null); break;
+    case "edit": formAnggota(ANGGOTA.find((a) => a.id === id)); break;
+    case "simpanAnggota": {
+      const nama = $("#f-nama").value.trim() || "Anggota Baru";
+      const data = { nama, kelompok: $("#f-kelompok").value, jabatan: $("#f-jabatan").value, desa: $("#f-desa").value.trim() || "—", kecamatan: $("#f-kecamatan").value.trim() || "—", kabupaten: $("#f-kabupaten").value.trim() || "—", bergabung: $("#f-bergabung").value || "2026-06-18" };
+      if (id) { Object.assign(ANGGOTA.find((a) => a.id === id), data); catat("Perubahan identitas", nama, "Data anggota diperbarui."); toast("Perubahan tersimpan & tercatat di riwayat."); }
+      else {
+        const nid = Math.max(...ANGGOTA.map((a) => a.id)) + 1;
+        ANGGOTA.push({ id: nid, nama, nia: `NIA/2026/${String(nid).padStart(4, "0")}`, nomor: `KWT-2026-${String(nid).padStart(4, "0")}`, provinsi: "Jawa Tengah", status: "menunggu", disahkan: "", periode: "2026", ringkas: "—", hadir: 0, agenda: 0, kontribusi: "—", dok: "kurang", ...data });
+        catat("Pendaftaran anggota", nama, "Status: menunggu verifikasi."); toast("Anggota tersimpan sebagai calon — menunggu verifikasi.");
+      }
+      tutupModal(); render(); break;
+    }
+    case "impor": modal(`<div class="modal"><div class="hd"><h3>Impor Data</h3><button class="x" data-act="tutupModal">✕</button></div>
+      <div class="bd"><p style="font-size:12px;color:var(--ink2);line-height:1.7">Impor data massal dengan validasi: berkas CSV/Excel diperiksa kolom per kolom sebelum masuk ke direktori. Baris bermasalah ditandai sebelum disimpan.</p>
+      <div class="protect">${IKON.perisai}<div>Setiap impor mencatat petugas, waktu, dan jumlah baris pada riwayat administrasi.</div></div></div>
+      <div class="ft"><button class="btn btn-outline" data-act="tutupModal">Tutup</button><button class="btn btn-primary" data-act="tutupModal">Pilih berkas…</button></div></div>`); break;
+    case "ekspor": konfirmasi({ title: "Ekspor data direktori?", body: "Ekspor mengikuti hak akses Anda dan tidak memuat data sensitif (telepon, email, dokumen identitas). Tindakan ini tercatat di riwayat.", okLabel: "Ekspor sekarang", onOk: () => { catat("Ekspor data", "Direktori anggota", "Ekspor CSV sesuai hak akses."); toast("Berkas ekspor disiapkan (simulasi)."); render(); } }); break;
+    case "bulkEkspor": toast(`${state.sel.size} anggota diekspor (simulasi).`); break;
+    case "bulkNotif": toast(`Notifikasi dikirim ke ${state.sel.size} anggota (simulasi).`); break;
+    case "bulkClear": state.sel.clear(); render(); break;
+    case "resetFilter": state.q = ""; state.filter = { status: "", provinsi: "", kabupaten: "", kecamatan: "", desa: "", kelompok: "", bergabung: "", periode: "" }; state.page = 1; render(); break;
+    case "mode": state.mode = v; render(); break;
+    case "sort": { const k = el.dataset.key; state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : 1 }; render(); break; }
+    case "page": state.page = Number(el.dataset.p); render(); break;
+    case "ubahStatus": {
+      const a = ANGGOTA.find((x) => x.id === id);
+      konfirmasi({ title: `Ubah status ${a.nama}?`, body: `Status saat ini <b>${a.status}</b>. Perubahan status bersifat administratif dan selalu tercatat di riwayat — anggota tidak pernah dihapus.`, okLabel: "Ubah status", onOk: () => {
+        a.status = a.status === "aktif" ? "nonaktif" : "aktif"; if (a.status === "aktif" && !a.disahkan) a.disahkan = "2026-06-18";
+        catat("Perubahan status", a.nama, `Status kini: ${a.status}.`); toast("Status diperbarui & tercatat."); render();
+      } }); break;
+    }
+    case "verifPilih": state.verifId = id; render(); break;
+    case "verifCatatan": { const c = CALON.find((x) => x.id === state.verifId); c.catatan = $("#catatanPetugas").value; toast("Catatan petugas tersimpan."); render(); break; }
+    case "verifTerima": {
+      const c = CALON.find((x) => x.id === id);
+      konfirmasi({ title: `Terima pengajuan ${c.nama}?`, body: "Keputusan akan mencatat <b>petugas, waktu, dan alasan</b> pada riwayat keputusan. Pengajuan yang diterima menjadi anggota resmi berstatus aktif.", okLabel: "Terima pengajuan", onOk: () => {
+        c.status = "diterima";
+        const now = new Date(); const waktu = now.toISOString().slice(0, 16).replace("T", " ");
+        c.keputusan.unshift({ waktu, oleh: PERAN[state.peran].label, aksi: "Pengajuan diterima", alasan: c.catatan || "Berkas lengkap dan valid." });
+        catat("Verifikasi diterima", c.nama, c.catatan || "Berkas lengkap dan valid.");
+        toast("Pengajuan diterima — tercatat di riwayat."); render();
+      } }); break;
+    }
+    case "verifTolak": {
+      const c = CALON.find((x) => x.id === id);
+      modal(`<div class="modal"><div class="hd"><h3>Tolak pengajuan ${c.nama}</h3><button class="x" data-act="tutupModal">✕</button></div>
+        <div class="bd"><div class="field"><label>Alasan penolakan (wajib)</label>
+        <textarea class="input" id="alasanTolak" rows="3" placeholder="Tuliskan alasan yang akan tercatat pada riwayat…"></textarea></div>
+        <div class="protect">${IKON.perisai}<div>Keputusan mencatat petugas, waktu, dan alasan.</div></div></div>
+        <div class="ft"><button class="btn btn-outline" data-act="tutupModal">Batal</button>
+        <button class="btn btn-danger" data-act="verifTolakSimpan" data-id="${c.id}">Tolak pengajuan</button></div></div>`);
+      break;
+    }
+    case "verifTolakSimpan": {
+      const c = CALON.find((x) => x.id === id); const alasan = $("#alasanTolak").value.trim();
+      if (!alasan) { toast("Alasan wajib diisi."); return; }
+      c.status = "ditolak";
+      const waktu = new Date().toISOString().slice(0, 16).replace("T", " ");
+      c.keputusan.unshift({ waktu, oleh: PERAN[state.peran].label, aksi: "Pengajuan ditolak", alasan });
+      catat("Verifikasi ditolak", c.nama, alasan); tutupModal(); toast("Pengajuan ditolak — alasan tercatat."); render(); break;
+    }
+    case "verifKembali": {
+      const c = CALON.find((x) => x.id === id);
+      modal(`<div class="modal"><div class="hd"><h3>Kembalikan untuk perbaikan</h3><button class="x" data-act="tutupModal">✕</button></div>
+        <div class="bd"><div class="field"><label>Catatan perbaikan (wajib)</label>
+        <textarea class="input" id="alasanKembali" rows="3" placeholder="Bagian mana yang harus diperbaiki pemohon…"></textarea></div></div>
+        <div class="ft"><button class="btn btn-outline" data-act="tutupModal">Batal</button>
+        <button class="btn btn-primary" data-act="verifKembaliSimpan" data-id="${c.id}">Kembalikan</button></div></div>`);
+      break;
+    }
+    case "verifKembaliSimpan": {
+      const c = CALON.find((x) => x.id === id); const alasan = $("#alasanKembali").value.trim();
+      if (!alasan) { toast("Catatan perbaikan wajib diisi."); return; }
+      c.status = "perbaikan"; c.catatan = alasan;
+      const waktu = new Date().toISOString().slice(0, 16).replace("T", " ");
+      c.keputusan.unshift({ waktu, oleh: PERAN[state.peran].label, aksi: "Dikembalikan", alasan });
+      catat("Pengajuan dikembalikan", c.nama, alasan); tutupModal(); toast("Pengajuan dikembalikan untuk perbaikan."); render(); break;
+    }
+    case "kartuUnduh": toast("Dialog unduh PDF dibuka (simulasi — siap cetak)."); window.print(); break;
+    case "kartuBagikan": toast("Tautan verifikasi disalin (simulasi)."); break;
+  }
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id === "q") {
+    state.q = e.target.value; state.page = 1; state.loading = true; render();
+    clearTimeout(window.__q); window.__q = setTimeout(() => { state.loading = false; render(); const inp = $("#q"); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }, 380);
+  }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.id === "role") { state.peran = t.value; state.sel.clear(); render(); toast(`Peran aktif: ${PERAN[state.peran].label}`); }
+  else if (t.dataset.f) { state.filter[t.dataset.f] = t.value; state.page = 1; state.loading = true; render(); setTimeout(() => { state.loading = false; render(); }, 320); }
+  else if (t.dataset.act === "selectRow") { const id = Number(t.dataset.id); t.checked ? state.sel.add(id) : state.sel.delete(id); render(); }
+  else if (t.dataset.act === "selectAll") { const rows = dataTersaring().slice((state.page - 1) * state.pageSize, state.page * state.pageSize); t.checked ? rows.forEach((a) => state.sel.add(a.id)) : rows.forEach((a) => state.sel.delete(a.id)); render(); }
+  else if (t.dataset.act === "pageSize") { state.pageSize = Number(t.value); state.page = 1; render(); }
+  else if (t.dataset.act === "kartuPilih") { state.kartuId = Number(t.value); render(); }
+});
+
+render();
+</script>
+</body>
+</html>
