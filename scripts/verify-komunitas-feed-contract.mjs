@@ -102,4 +102,15 @@ assert.match(profilClient, /FeedCard/, "tab Postingan profil memakai kartu feed 
 const appShell = read("../src/components/app-shell.tsx");
 assert.match(appShell, /sm:pb-6 sm:pt-2\.5/, "konten desktop sejajar kartu anggota sidebar");
 
+// --- 10. Swa-moderasi Pendiri + info pendaftaran modal (2026-12-09) ----------
+const migrasiModerasi = read("../db/migrations/0076_moderator_self_override.sql");
+assert.match(migrasiModerasi, /komunitas_topik_guard/, "guard topik memuat pengecualian pendiri");
+assert.match(migrasiModerasi, /super_admin/, "pengecualian hanya untuk peran super_admin");
+const aksiForum = read("../src/app/actions/forum.ts");
+assert.match(aksiForum, /pendiri: identity\?\.roleKey === "super_admin"/, "aksi moderasi menandai Pendiri");
+assert.match(aksiForum, /\$\{moderator\.pendiri \? "true" : "false"\}::boolean/, "swa-moderasi hanya untuk Pendiri");
+const gabungForm = read("../src/components/gabung-form.tsx");
+assert.match(gabungForm, /<Modal/, "info hasil pendaftaran tampil lewat modal");
+assert.match(gabungForm, /Pendaftaran berhasil/, "judul info pendaftaran ada");
+
 console.log("✓ kontrak lapisan sosial komunitas (feed, direktori, ikuti, forum) terpenuhi");

@@ -451,6 +451,51 @@ try {
     await page.close();
   }
 
+  // —— L. Pendiri memoderasi konten miliknya sendiri (panel moderasi) ——————
+  {
+    const page = await sesi('pendiri');
+    try {
+      await page.goto(`${ORIGIN}/forum`, { waitUntil: 'load', timeout: 45000 });
+      const judul = `Topik Uji Pendiri ${Date.now() % 100000}`;
+      await page.click('button:has-text("Mulai topik diskusi baru")');
+      await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 15000 });
+      await page.fill('[role="dialog"] input[placeholder="Contoh: Cara membuat pupuk organik cair dari limbah dapur?"]', judul);
+      await page.locator('[role="dialog"] .ProseMirror').first().click();
+      await page.keyboard.insertText('Topik uji swa-moderasi pendiri. Mohon abaikan.');
+      await page.locator('[role="dialog"]').locator('button:has-text("Kirim Diskusi")').click();
+      await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await page.locator('text=Moderasi pengurus').waitFor({ state: 'visible', timeout: 20000 });
+      // swa-moderasi: Terbitkan konten sendiri harus sukses
+      await page.click('button:has-text("Terbitkan")');
+      let suksesTerbit = false;
+      for (let i = 0; i < 12; i++) {
+        await page.waitForTimeout(1000);
+        const isi = (await page.textContent('body')) ?? '';
+        if (isi.includes('Keputusan moderasi tersimpan.')) { suksesTerbit = true; break; }
+        if (isi.includes('memoderasi konten miliknya sendiri')) break;
+      }
+      // lalu Hapus (dialog konfirmasi pola ConfirmButton)
+      await page.locator('button:has-text("Hapus")').first().click();
+      await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('[role="dialog"] button:has-text("Ya, hapus")').click();
+      let suksesHapus = false;
+      for (let i = 0; i < 12; i++) {
+        await page.waitForTimeout(1000);
+        const isi = (await page.textContent('body')) ?? '';
+        const jumlah = isi.split('Keputusan moderasi tersimpan.').length - 1;
+        if (jumlah >= 2) { suksesHapus = true; break; }
+        if (isi.includes('memoderasi konten miliknya sendiri')) break;
+      }
+      const isiAkhir = (await page.textContent('body')) ?? '';
+      const tanpaGalat = !isiAkhir.includes('memoderasi konten miliknya sendiri');
+      const ok = suksesTerbit && suksesHapus && tanpaGalat;
+      catat('L', 'Pendiri — moderasi konten sendiri', ok, ok ? 'terbit + hapus konten sendiri sukses' : `terbit=${suksesTerbit} hapus=${suksesHapus} tanpaGalat=${tanpaGalat}`);
+    } catch (error) {
+      catat('L', 'Pendiri — moderasi konten sendiri', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
   for (const b of browserKasus) await b.close().catch(() => {});
   await browser.close();
 

@@ -38,6 +38,7 @@ function loadHarnessDeps() {
 /** Token sesi deterministik per peran — dipakai sebagai nilai cookie uji. */
 export const SESSION_TOKENS = {
   admin: "token-sesi-uji-admin-000000000000000000",
+  pendiri: "token-sesi-uji-pendiri-000000000000000",
   sekretaris: "token-sesi-uji-sekretaris-00000000",
   bendahara: "token-sesi-uji-bendahara-0000000000",
   anggota: "token-sesi-uji-anggota-000000000000",
@@ -98,6 +99,7 @@ export async function startLocalDatabase() {
     ["sekretaris", "Siti Aminah", "sekretaris@example.test"],
     ["bendahara", "Dewi Lestari", "bendahara@example.test"],
     ["anggota", "Sari Wijayanti", "anggota@example.test"],
+    ["pendiri", "Rahmawati Putri", "pendiri@example.test"],
   ]) {
     people[key] = (
       await q("INSERT INTO v9.people(full_name,email) VALUES($1,$2) RETURNING id", [
@@ -126,6 +128,7 @@ export async function startLocalDatabase() {
     sekretaris: "secretary",
     bendahara: "treasurer",
     anggota: "member",
+    pendiri: "super_admin",
   };
   for (const [key, roleKey] of Object.entries(roles)) {
     await q(

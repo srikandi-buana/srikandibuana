@@ -3,6 +3,12 @@
 ## 2026-12-09
 
 ### Added
+- **Pendiri boleh memoderasi kontennya sendiri** — peran super_admin (Super User / Pendiri) kini dapat memoderasi (Terbitkan/Sembunyikan/Tolak/**Hapus**) topik & balasan miliknya sendiri lewat panel moderasi; moderator biasa tetap dilarang (jaminan moderasi 0069 berlaku). Migrasi **0076** mengganti fungsi penjaga `komunitas_topik_guard`/`komunitas_balasan_guard` dengan pengecualian peran (sudah diterapkan ke produksi), dan aksi moderasi memuat pengecualian yang sama.
+
+### Changed
+- **Hasil pendaftaran `/gabung` tampil sebagai jendela informasi (modal)** — bukan lagi di atas input formulir. Judul + pesan + nomor pendaftaran + langkah lanjutan tampil pada dialog `Modal` (sumber perilaku dialog tunggal) dengan tombol Masuk/Akun & profil dan Tutup; panel singkat "Pendaftaran berhasil" tersisa di halaman dengan tombol Lihat detail.
+
+### Added
 - **Lampiran kabar lengkap — tautan, foto, dan dokumen.** Komposer kabar di Beranda menerima tautan (1, kartu host+tautan), foto (maks 4, jpeg/png/webp, kisi di feed), dan dokumen (maks 2 — pdf/docx/xlsx/pptx, 3 MiB per berkas, chip berkas + Unduh). Lampiran tersimpan di tabel `komunitas.lampiran` (migrasi 0075, sudah diterapkan ke produksi) lewat penyimpanan berkas organisasi; pratinjau foto & chip lampiran bisa dilepas sebelum terbit; gagal unggah satu berkas tidak menggagalkan kabar (pesan per-lampiran); tanda tangan berkas disaring sebelum terbit.
 - **Tab Postingan profil memakai kartu feed yang sama** (`FeedCard`) — postingan tampil seragam dengan feed komunitas, lengkap dengan lampirannya (sumber elemen tunggal sesuai prinsip MSG-123).
 
