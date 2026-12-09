@@ -3,6 +3,8 @@
 ## 2026-12-09
 
 ### Added
+- **Susulan Daftar Anggota** (migrasi **0078** `komunitas.favorit_profil` + `komunitas.laporan_akun`, sudah di produksi): **Favorit profil** (penanda pribadi — tombol bintang di kartu direktori & profil publik, tab "Favorit"), **Laporkan akun** (popup alasan + keterangan dari profil publik; satu laporan terbuka per pasangan; kendali laju 30 detik), dan **Laporan Pengguna** (`/app/pengurus/laporan-akun` — menu administratif pengurus berwenang untuk memproses/menandai selesai laporan, aturan moderasi sama dengan forum).
+- **Status aktivitas publik** pada kartu direktori ("Aktif hari ini / N hari lalu") dan **Komunitas diikuti** pada kartu & profil publik.
 - **Konten milik sendiri: hapus, edit, dan simpan** — penulis kini dapat **menyunting** (popup Simpan perubahan) dan **menghapus** (konfirmasi dialog) topik, balasan, dan kabar miliknya sendiri; `hapusTopik`/`hapusBalasan` (forum) dan `ubahKabar`/`hapusKabar` (feed) tercatat di audit; sunting/tarik kini memperbarui halaman topik langsung (`revalidatePath` slug).
 - **Halaman Daftar Anggota** (`/app/daftar-anggota`, menu Jelajahi) — direktori terpusat pengguna dengan statistik riil (total pengguna, anggota resmi, peserta komunitas, aktif 30 hari), pencarian nama, saringan wilayah (provinsi/kabupaten/kecamatan/desa), bidang & keahlian, status keanggotaan, dan urutan (nama/terbaru/aktivitas). Tab: Daftar Anggota, Anggota Resmi, Peserta Komunitas, Pengurus Organisasi, Mengikuti, Pengikut + tautan Permohonan Keanggotaan.
 - **Follow pengguna** (migrasi **0077** `komunitas.ikuti_pengguna`, sudah diterapkan ke produksi) — tombol Ikuti/Mengikuti antarpengguna yang **terpisah** dari "Bergabung" (keanggotaan) dan dari ikut komunitas.

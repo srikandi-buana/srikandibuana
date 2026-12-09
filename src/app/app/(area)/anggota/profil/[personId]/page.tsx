@@ -7,6 +7,8 @@ import {
   type MemberProfileEducation,
   type MemberProfileExperience,
 } from "@/lib/member-profile-view";
+import { loadKomunitasDiikuti, cekFavoritProfil } from "@/lib/direktori-anggota";
+import { ProfilAksiSosial } from "@/components/profil-aksi-sosial";
 
 export const metadata: Metadata = { title: "Profil anggota" };
 
@@ -60,8 +62,16 @@ export default async function ProfilAnggotaViewPage({
   const { personId } = await params;
 
   let view = null;
+  let komunitasDiikuti: string[] = [];
+  let favoritSaya = false;
   try {
     view = await loadMemberProfileView(identity.organizationId, personId);
+    if (view?.accountUserId) {
+      [komunitasDiikuti, favoritSaya] = await Promise.all([
+        loadKomunitasDiikuti(view.accountUserId),
+        cekFavoritProfil(identity.userId, view.accountUserId),
+      ]);
+    }
   } catch (reason) {
     const errorType =
       reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
@@ -160,6 +170,16 @@ export default async function ProfilAnggotaViewPage({
             </div>
           </section>
 
+          {view.accountUserId && view.accountUserId !== identity.userId ? (
+            <ProfilAksiSosial
+              target={{
+                userId: view.accountUserId,
+                nama: view.preferredName || view.legalName,
+                favoritSaya,
+              }}
+            />
+          ) : null}
+
           <section className="mt-4 rounded-2xl border border-line bg-white p-4 sm:p-6">
             <h2 className="text-[15px] font-bold text-ink">Tentang</h2>
             <p className="mt-2 text-[12.5px] leading-relaxed text-muted">
@@ -205,6 +225,21 @@ export default async function ProfilAnggotaViewPage({
               </ul>
             ) : (
               <p className="mt-2 text-[12px] text-muted">Belum ada data keterampilan.</p>
+            )}
+
+            <h3 className="mt-5 text-[12px] font-bold uppercase tracking-[0.18em] text-muted">
+              Komunitas diikuti
+            </h3>
+            {komunitasDiikuti.length ? (
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {komunitasDiikuti.map((nama) => (
+                  <li key={nama} className="rounded-full border border-line px-3 py-1 text-[11px] text-ink">
+                    {nama}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-[12px] text-muted">Belum mengikuti komunitas.</p>
             )}
           </section>
 

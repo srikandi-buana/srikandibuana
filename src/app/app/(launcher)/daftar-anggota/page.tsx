@@ -19,6 +19,7 @@ const TAB_ITEMS: { key: string; label: string; tab: string }[] = [
   { key: "pengurus", label: "Pengurus Organisasi", tab: "pengurus" },
   { key: "mengikuti", label: "Mengikuti", tab: "mengikuti" },
   { key: "pengikut", label: "Pengikut", tab: "pengikut" },
+  { key: "favorit", label: "Favorit", tab: "favorit" },
 ];
 
 function opsi(list: string[], aktif: string, labelSemua: string) {

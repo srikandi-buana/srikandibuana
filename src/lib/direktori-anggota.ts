@@ -27,8 +27,10 @@ export interface DirektoriItem {
   bergabungPada: string;
   loginTerakhir: string | null;
   diikutiSaya: boolean;
+  favoritSaya: boolean;
   jumlahPengikut: number;
   jumlahMengikuti: number;
+  komunitasDiikuti: string[];
 }
 
 export interface StatistikDirektori {
@@ -84,8 +86,10 @@ interface DirektoriRow {
   bergabung_pada: string;
   login_terakhir: string | null;
   diikuti_saya: boolean;
+  favorit_saya: boolean;
   jumlah_pengikut: number;
   jumlah_mengikuti: number;
+  komunitas_diikuti: string | null;
 }
 
 /** Statistik riil untuk hero direktori — tanpa angka dekoratif. */
@@ -154,6 +158,15 @@ export async function loadDirektoriAnggota(
         SELECT 1 FROM komunitas.ikuti_pengguna ip
         WHERE ip.pengikut_id = ${viewerId}::uuid AND ip.diikuti_id = account.id
       ) AS diikuti_saya,
+      EXISTS (
+        SELECT 1 FROM komunitas.favorit_profil fp
+        WHERE fp.pemilik_id = ${viewerId}::uuid AND fp.target_id = account.id
+      ) AS favorit_saya,
+      (
+        SELECT string_agg(k.nama, ',') FROM komunitas.ikuti_kategori i
+        INNER JOIN komunitas.kategori k ON k.id = i.kategori_id
+        WHERE i.user_id = account.id
+      ) AS komunitas_diikuti,
       (SELECT count(*) FROM komunitas.ikuti_pengguna ip2 WHERE ip2.diikuti_id = account.id)::int AS jumlah_pengikut,
       (SELECT count(*) FROM komunitas.ikuti_pengguna ip3 WHERE ip3.pengikut_id = account.id)::int AS jumlah_mengikuti
     FROM v9.user_accounts AS account
@@ -180,6 +193,9 @@ export async function loadDirektoriAnggota(
           )
           WHEN 'pengikut' THEN EXISTS (
             SELECT 1 FROM komunitas.ikuti_pengguna ip WHERE ip.diikuti_id = ${viewerId}::uuid AND ip.pengikut_id = account.id
+          )
+          WHEN 'favorit' THEN EXISTS (
+            SELECT 1 FROM komunitas.favorit_profil fp WHERE fp.pemilik_id = ${viewerId}::uuid AND fp.target_id = account.id
           )
           ELSE true
         END
@@ -211,8 +227,10 @@ export async function loadDirektoriAnggota(
     bergabungPada: row.bergabung_pada,
     loginTerakhir: row.login_terakhir,
     diikutiSaya: Boolean(row.diikuti_saya),
+    favoritSaya: Boolean(row.favorit_saya),
     jumlahPengikut: Number(row.jumlah_pengikut ?? 0),
     jumlahMengikuti: Number(row.jumlah_mengikuti ?? 0),
+    komunitasDiikuti: row.komunitas_diikuti ? row.komunitas_diikuti.split(",").filter(Boolean) : [],
   }));
 }
 
@@ -243,4 +261,30 @@ export async function loadOpsiWilayah(): Promise<OpsiWilayah> {
     desa: unik(rows.map((r) => r.desa)),
     minat: minatRows.map((r) => r.interest_key),
   };
+}
+
+/** Komunitas (kategori minat) yang diikuti seorang pengguna — untuk profil publik. */
+export async function loadKomunitasDiikuti(userId: string): Promise<string[]> {
+  const { getV9Sql, rowsFromResult } = await import("@/lib/db");
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{ nama: string }>(await sql`
+    SELECT k.nama FROM komunitas.ikuti_kategori i
+    INNER JOIN komunitas.kategori k ON k.id = i.kategori_id
+    WHERE i.user_id = ${userId}::uuid
+    ORDER BY k.nama ASC
+    LIMIT 30
+  `);
+  return rows.map((row) => row.nama);
+}
+
+/** Cek apakah pemilik sudah memfavoritkan profil target (untuk halaman profil). */
+export async function cekFavoritProfil(pemilikId: string, targetUserId: string): Promise<boolean> {
+  const { getV9Sql, rowsFromResult } = await import("@/lib/db");
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{ pemilik_id: string }>(await sql`
+    SELECT pemilik_id FROM komunitas.favorit_profil
+    WHERE pemilik_id = ${pemilikId}::uuid AND target_id = ${targetUserId}::uuid
+    LIMIT 1
+  `);
+  return Boolean(rows[0]);
 }

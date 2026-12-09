@@ -1,10 +1,38 @@
 "use client";
 
 import Link from "next/link";
-import { Check, MapPin, UserCheck, UserPlus } from "lucide-react";
+import { Check, MapPin, Star, UserCheck, UserPlus } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui";
-import { toggleIkutiPengguna } from "@/app/actions/komunitas";
+import { toggleIkutiPengguna, toggleFavoritProfil } from "@/app/actions/komunitas";
 import type { DirektoriItem } from "@/lib/direktori-anggota";
+
+/** Status aktivitas publik dari login terakhir — "Aktif hari ini / N hari lalu". */
+function labelAktivitas(loginTerakhir: string | null): string {
+  if (!loginTerakhir) return "Belum aktif";
+  const selisih = Date.now() - new Date(loginTerakhir).getTime();
+  const hari = Math.floor(selisih / 86_400_000);
+  if (hari <= 0) return "Aktif hari ini";
+  if (hari === 1) return "Aktif kemarin";
+  return `Aktif ${hari} hari lalu`;
+}
+
+/** Penanda favorit profil — pribadi, terpisah dari follow & keanggotaan. */
+export function FavoritProfilButton({ item, compact }: { item: DirektoriItem; compact?: boolean }) {
+  return (
+    <form action={toggleFavoritProfil} className="inline-flex">
+      <input type="hidden" name="target_id" value={item.userId} />
+      <button
+        type="submit"
+        className={`sb-btn ${item.favoritSaya ? "sb-btn-primary" : "sb-btn-ghost"} ${compact ? "!h-8 px-2.5" : "!h-8 w-8 !px-0"} text-[11px]`}
+        aria-label={item.favoritSaya ? `Hapus ${item.nama} dari favorit` : `Simpan ${item.nama} ke favorit`}
+        title={item.favoritSaya ? "Favorit" : "Simpan ke favorit"}
+      >
+        <Star size={13} aria-hidden fill={item.favoritSaya ? "currentColor" : "none"} />
+        {compact ? <span className="ml-1">{item.favoritSaya ? "Favorit" : "Simpan"}</span> : null}
+      </button>
+    </form>
+  );
+}
 
 /** Ikuti / berhenti mengikuti pengguna — TERPISAH dari keanggotaan ("Bergabung")
  *  dan dari ikut komunitas (keputusan pengguna 2026-12-09). */
@@ -58,11 +86,26 @@ export function DirektoriKartu({ item }: { item: DirektoriItem }) {
         ) : null}
       </div>
 
+      {item.komunitasDiikuti.length ? (
+        <p className="mt-1.5 truncate text-[10.5px] text-muted">
+          Komunitas diikuti: {item.komunitasDiikuti.slice(0, 2).join(", ")}
+          {item.komunitasDiikuti.length > 2 ? ` +${item.komunitasDiikuti.length - 2}` : ""}
+        </p>
+      ) : null}
+      <p className="mt-1.5 flex items-center gap-1 text-[10.5px] text-muted">
+        <span
+          aria-hidden
+          className={`inline-block h-1.5 w-1.5 rounded-full ${item.loginTerakhir && Date.now() - new Date(item.loginTerakhir).getTime() < 86_400_000 ? "bg-[var(--sb-success)]" : "bg-[var(--sb-border)]"}`}
+        />
+        {labelAktivitas(item.loginTerakhir)}
+      </p>
+
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
         <p className="text-[10.5px] text-muted">
           {item.jumlahPengikut} pengikut <span aria-hidden>·</span> {item.jumlahMengikuti} mengikuti
         </p>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
+          <FavoritProfilButton item={item} />
           <IkutiPenggunaButton item={item} />
           {item.personId ? (
             <Link href={`/app/anggota/profil/${item.personId}`} className="sb-btn sb-btn-ghost !h-8 px-3 text-[11px]">

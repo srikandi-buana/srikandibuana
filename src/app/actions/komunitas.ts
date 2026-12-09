@@ -4,8 +4,8 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
-import { getIdentity } from "@/lib/session";
-import { getCurrentForumUser, buatSlugTopik } from "@/lib/community-forum";
+import { can, getIdentity } from "@/lib/session";
+import { getCurrentForumUser, buatSlugTopik, peranBolehModerasi } from "@/lib/community-forum";
 import {
   MAX_FILE_BYTES, isAllowedFile, sanitizeStoredFileName,
   storeFileBlob, uploadCloudinaryAsset, verifyFileSignature, sha256Hex,
@@ -320,5 +320,137 @@ export async function toggleIkutiPengguna(formData: FormData): Promise<void> {
     /* kegagalan relasi tidak merusak halaman — pengguna dapat mencoba lagi */
   } catch {
     /* diam — halaman tetap tampil */
+  }
+}
+/** Favorit profil — penanda pribadi pada profil pengguna lain; terpisah dari
+ *  follow (ikuti_pengguna) dan dari keanggotaan. */
+export async function toggleFavoritProfil(formData: FormData): Promise<void> {
+  const user = await getCurrentForumUser();
+  if (!user) {
+    redirect("/masuk");
+  }
+  const targetId = bersih(formData.get("target_id"), 4, 40);
+  if (!targetId || targetId === user.userId) return;
+  const sql = getV9Sql();
+  try {
+    const existing = rowsFromResult<{ pemilik_id: string }>(await sql`
+      SELECT pemilik_id FROM komunitas.favorit_profil
+      WHERE pemilik_id = ${user.userId} AND target_id = ${targetId}::uuid
+    `);
+    if (existing[0]) {
+      await sql`
+        DELETE FROM komunitas.favorit_profil
+        WHERE pemilik_id = ${user.userId} AND target_id = ${targetId}::uuid
+      `;
+    } else {
+      await sql`
+        INSERT INTO komunitas.favorit_profil (pemilik_id, target_id)
+        VALUES (${user.userId}, ${targetId}::uuid)
+        ON CONFLICT DO NOTHING
+      `;
+    }
+    revalidatePath("/app/daftar-anggota");
+  } catch {
+    /* diam — halaman tetap tampil */
+  }
+}
+
+const ALASAN_LAPORAN = ["spam_penipuan", "konten_tidak_pantas", "pemalsuan_identitas", "pelecehan", "lainnya"];
+
+/** Laporkan akun pengguna lain → komunitas.laporan_akun — satu laporan terbuka
+ *  per pasangan; pengurus yang menindaklanjuti. */
+export async function laporkanAkun(_prev: KomunitasActionState, formData: FormData): Promise<KomunitasActionState> {
+  const user = await getCurrentForumUser();
+  if (!user) {
+    redirect("/masuk");
+  }
+  const terlaporId = bersih(formData.get("terlapor_id"), 4, 40);
+  const alasan = bersih(formData.get("alasan"), 3, 40);
+  const detail = String(formData.get("detail") ?? "").trim().slice(0, 500);
+  if (!terlaporId || terlaporId === user.userId) {
+    return { ...AWAL, message: "Tidak dapat melaporkan akun sendiri." };
+  }
+  if (!ALASAN_LAPORAN.includes(alasan)) {
+    return { ...AWAL, message: "Laporan belum lengkap." };
+  }
+  const sql = getV9Sql();
+  try {
+    // Kendali laju per pelapor (jeda 30 detik) + satu laporan terbuka per sasaran.
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH lock AS (
+        SELECT pg_advisory_xact_lock(hashtext('komunitas.laporan_akun:' || ${user.userId}::text))
+      ), recent AS (
+        SELECT 1 FROM komunitas.laporan_akun
+        WHERE pelapor_id = ${user.userId} AND dibuat_pada > now() - interval '30 seconds'
+        LIMIT 1
+      ), inserted AS (
+        INSERT INTO komunitas.laporan_akun (pelapor_id, terlapor_id, alasan, detail)
+        SELECT ${user.userId}, ${terlaporId}::uuid, ${alasan}, ${detail}
+        WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
+        ON CONFLICT (pelapor_id, terlapor_id) WHERE status <> 'selesai' DO NOTHING
+        RETURNING id
+      ), audit AS (
+        INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${user.userId}, 'komunitas.laporan_akun.dibuat', 'komunitas_laporan_akun', id::text,
+          jsonb_build_object('alasan', ${alasan}::text)
+        FROM inserted
+        RETURNING id
+      )
+      SELECT inserted.id::text AS id FROM inserted INNER JOIN audit ON true
+    `);
+    if (!rows[0]) {
+      const ada = rowsFromResult<{ id: string }>(await sql`
+        SELECT id FROM komunitas.laporan_akun
+        WHERE pelapor_id = ${user.userId} AND terlapor_id = ${terlaporId}::uuid AND status <> 'selesai'
+        LIMIT 1
+      `);
+      return { ...AWAL, message: ada[0]
+        ? "Laporan Anda untuk akun ini sudah terkirim dan sedang ditanggani."
+        : "Tunggu sejenak sebelum mengirim laporan berikutnya." };
+    }
+    revalidatePath("/app/pengurus/laporan-akun");
+    return { ok: true, message: "Laporan terkirim. Pengurus akan menindaklanjuti." };
+  } catch {
+    return { ...AWAL, message: "Laporan belum terkirim. Silakan coba lagi." };
+  }
+}
+
+/** Tindak laporan akun — hanya pengurus moderasi; pelapor tidak boleh meninjau
+ *  laporannya sendiri (mengikuti aturan tindakLaporan forum). */
+export async function tindakLaporanAkun(_prev: KomunitasActionState, formData: FormData): Promise<KomunitasActionState> {
+  const user = await getCurrentForumUser();
+  const identity = await getIdentity();
+  const boleh = Boolean(user && ((identity && can(identity, "member:community:moderate")) || peranBolehModerasi(user.peran)));
+  if (!user || !boleh) {
+    return { ...AWAL, message: "Hanya pengurus yang dapat menindak laporan." };
+  }
+  const laporanId = bersih(formData.get("laporan_id"), 4, 40);
+  const status = bersih(formData.get("status"), 4, 20);
+  if (!laporanId || !["diproses", "selesai"].includes(status)) {
+    return { ...AWAL, message: "Tindakan tidak dikenal." };
+  }
+  const sql = getV9Sql();
+  try {
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH updated AS (
+        UPDATE komunitas.laporan_akun SET status = ${status}, ditindak_pada = now(), ditindak_oleh = ${user.userId}
+        WHERE id = ${laporanId}::uuid AND status <> 'selesai' AND pelapor_id <> ${user.userId}
+        RETURNING id
+      ), audit AS (
+        INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${user.userId}, 'komunitas.laporan_akun.ditindak', 'komunitas_laporan_akun', id::text,
+          jsonb_build_object('status', ${status}::text)
+        FROM updated
+        RETURNING id
+      )
+      SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
+    `);
+    if (!rows[0]) {
+      return { ...AWAL, message: "Laporan tidak dapat ditindak (mungkin sudah selesai atau milik Anda)." };
+    }
+    revalidatePath("/app/pengurus/laporan-akun");
+    return { ok: true, message: status === "selesai" ? "Laporan ditandai selesai." : "Laporan sedang diproses." };
+  } catch {
+    return { ...AWAL, message: "Keputusan belum tersimpan. Silakan coba lagi." };
   }
 }

@@ -540,6 +540,66 @@ try {
     await page.close();
   }
 
+  // —— N. Favorit profil + Laporkan akun + tindak pengurus ——————————————————
+  {
+    const page = await sesi('anggota');
+    try {
+      await page.goto(`${ORIGIN}/app/daftar-anggota`, { waitUntil: 'load', timeout: 45000 });
+      // favoritkan kartu pertama
+      await page.locator('button[aria-label^="Simpan"]').first().click();
+      let favorit = false;
+      for (let i = 0; i < 10; i++) {
+        await page.waitForTimeout(1000);
+        if ((await page.locator('button[aria-label*="dari favorit"]').count()) > 0) { favorit = true; break; }
+      }
+      // daftar Favorit memuat kartu tersebut
+      await page.goto(`${ORIGIN}/app/daftar-anggota?tab=favorit`, { waitUntil: 'load', timeout: 45000 });
+      const diTabFavorit = (await page.locator('button[aria-label*="dari favorit"]').count()) > 0;
+      // laporkan akun dari profil publik
+      await page.locator('a:has-text("Lihat profil")').first().click();
+      await page.waitForLoadState('load');
+      await page.locator('button:has-text("Laporkan akun")').first().click();
+      await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('[role="dialog"] select[name="alasan"]').selectOption('lainnya');
+      await page.locator('[role="dialog"] textarea[name="detail"]').fill('Uji alur laporan otomatis.');
+      await page.locator('[role="dialog"] button:has-text("Kirim laporan")').click();
+      let laporOk = false;
+      for (let i = 0; i < 12; i++) {
+        await page.waitForTimeout(1000);
+        const dialog = await page.locator('[role="dialog"]').count();
+        const isi = (await page.textContent('body')) ?? '';
+        if (dialog === 0 || isi.includes('sudah terkirim')) { laporOk = true; break; }
+      }
+      await page.close();
+      // pengurus menindak laporan
+      const admin = await sesi('admin');
+      await admin.goto(`${ORIGIN}/app/pengurus/laporan-akun`, { waitUntil: 'load', timeout: 45000 });
+      let terlihat = ((await admin.textContent('body')) ?? '').includes('Lainnya');
+      await admin.locator('button:has-text("Proses")').first().click();
+      let diproses = false;
+      for (let i = 0; i < 10; i++) {
+        await admin.waitForTimeout(1000);
+        const isi = (await admin.textContent('body')) ?? '';
+        if (isi.includes('Laporan sedang diproses.') || isi.includes('Diproses')) { diproses = true; break; }
+      }
+      await admin.locator('button:has-text("Selesai")').first().click();
+      let selesai = false;
+      for (let i = 0; i < 10; i++) {
+        await admin.waitForTimeout(1000);
+        const isi = (await admin.textContent('body')) ?? '';
+        if (isi.includes('Laporan ditandai selesai.') || isi.includes('Selesai')) { selesai = true; break; }
+      }
+      await admin.close();
+      const ok = favorit && diTabFavorit && laporOk && terlihat && diproses && selesai;
+      catat('N', 'Favorit + Laporkan akun + tindak pengurus', ok,
+        ok ? 'favorit → laporan → tindak pengurus sukses'
+          : `favorit=${favorit} tab=${diTabFavorit} lapor=${laporOk} lihat=${terlihat} proses=${diproses} selesai=${selesai}`);
+    } catch (error) {
+      catat('N', 'Favorit + Laporkan akun + tindak pengurus', false, error.message.slice(0, 120));
+    }
+    await page.close().catch(() => {});
+  }
+
   for (const b of browserKasus) await b.close().catch(() => {});
   await browser.close();
 
