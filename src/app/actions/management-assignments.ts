@@ -455,3 +455,59 @@ export async function setOfficerPositionPublic(formData: FormData): Promise<void
     fail("error");
   }
 }
+
+/**
+ * Ubah peran kepengurusan dalam satu klik.
+ *
+ * Satu berkas SK biasanya memuat seluruh pengurus (nomor & tanggal SK sama),
+ * sehingga saat peran seseorang cukup diganti, isian SK tidak perlu diinput
+ * ulang: hanya role_key penugasan aktif yang diperbarui, lengkap dengan jejak
+ * audit sebelum–sesudah. Izin akses otomatis mengikuti peran baru.
+ */
+export async function ubahPeranPenugasan(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const assignmentId = String(formData.get("assignment_id") ?? "").trim();
+  const roleKey = String(formData.get("role_key") ?? "").trim();
+  if (!UUID.test(assignmentId) || !(ASSIGNMENT_ROLE_KEYS as readonly string[]).includes(roleKey)) failPenugasan("invalid");
+
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH diubah AS (
+        UPDATE v9.role_assignments AS assignment
+        SET role_key = ${roleKey}
+        WHERE assignment.id = ${assignmentId}::uuid
+          AND assignment.organization_id = ${identity.organizationId}
+          AND assignment.is_active = true
+          AND assignment.role_key <> ${roleKey}
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.role_assignments AS existing
+            WHERE existing.user_id = assignment.user_id
+              AND existing.organization_id = assignment.organization_id
+              AND existing.role_key = ${roleKey}
+              AND existing.is_active = true
+              AND existing.scope_kind = assignment.scope_kind
+              AND existing.scope_unit_id IS NOT DISTINCT FROM assignment.scope_unit_id
+          )
+        RETURNING assignment.id
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${identity.organizationId}, ${identity.userId}, 'role_assignment.updated', 'role_assignment',
+          diubah.id::text, jsonb_build_object('role_key', ${roleKey}::text, 'diubah_via', 'perubahan_cepat')
+        FROM diubah
+        RETURNING id
+      )
+      SELECT diubah.id::text AS id FROM diubah JOIN audit ON true
+    `);
+    if (!rows.length) failPenugasan("stale");
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[role-assignment] update failed", errorType);
+    failPenugasan("error");
+  }
+  revalidatePath("/app/pengurus/penugasan");
+  redirect("/app/pengurus/penugasan?result=role-updated");
+}

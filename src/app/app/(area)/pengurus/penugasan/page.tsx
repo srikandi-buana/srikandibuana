@@ -4,7 +4,8 @@ import { Card, CardHeader, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
-import { createRoleAssignment, endRoleAssignment, appointOfficer } from "@/app/actions/management-assignments";
+import { createRoleAssignment, endRoleAssignment, appointOfficer, ubahPeranPenugasan } from "@/app/actions/management-assignments";
+import { IsiDataOrang, PilihPersonel } from "@/components/penugasan-client";
 import { ASSIGNMENT_ROLE_KEYS } from "@/lib/governance";
 
 export const metadata: Metadata = { title: "Penugasan Peran (SK)" };
@@ -60,9 +61,21 @@ interface PendingOfficerRow {
   email_sent: boolean;
 }
 
+interface SkTerakhir {
+  sk_nomor: string | null;
+  sk_tanggal: string | null;
+}
+
+interface OrangKomunitas {
+  nama: string;
+  email: string;
+  telepon: string;
+}
+
 const RESULT_LABEL: Record<string, string> = {
   "assignment-created": "Penugasan berhasil dicatat dan langsung aktif sesuai masa berlakunya.",
   "assignment-ended": "Penugasan diakhiri. Akses terkait otomatis tidak berlaku.",
+  "role-updated": "Peran kepengurusan diperbarui — izin akses otomatis mengikuti peran baru.",
   "officer-assigned": "Pengurus berhasil ditambahkan — penugasan langsung aktif mengikuti masa tugas SK.",
   "officer-invited": "Email aktivasi dikirim ke alamat yang dimasukkan. Setelah yang bersangkutan membuka tautan dan membuat kata sandi, jabatan aktif otomatis sesuai SK.",
   "officer-email-failed": "Gagal: SMTP tidak mengonfirmasi penerimaan email aktivasi. Undangan dinonaktifkan; ulangi penambahan setelah email siap. Tidak ada klaim email berhasil masuk.",
@@ -88,11 +101,13 @@ export default async function PenugasanPage({
   let accounts: AccountRow[] = [];
   let units: UnitRow[] = [];
   let pendingOfficers: PendingOfficerRow[] = [];
+  let skTerakhir: SkTerakhir | null = null;
+  let daftarOrang: OrangKomunitas[] = [];
   let unavailable = false;
 
   try {
     const sql = getV9Sql();
-    const [assignmentResult, accountResult, unitResult, pendingResult] = await Promise.all([
+    const [assignmentResult, accountResult, unitResult, pendingResult, skResult, orangResult] = await Promise.all([
       sql`
         SELECT
           assignment.id::text AS id,
@@ -151,16 +166,43 @@ export default async function PenugasanPage({
         ORDER BY invite.created_at DESC
         LIMIT 50
       `,
+      sql`
+        SELECT conditions->>'sk_nomor' AS sk_nomor, conditions->>'sk_tanggal' AS sk_tanggal
+        FROM v9.role_assignments
+        WHERE organization_id = ${identity.organizationId}
+          AND conditions->>'sk_nomor' IS NOT NULL
+        ORDER BY created_at DESC
+        LIMIT 1
+      `,
+      sql`
+        SELECT DISTINCT person.full_name AS nama,
+          COALESCE(person.email, '') AS email,
+          COALESCE(person.phone, '') AS telepon
+        FROM v9.people AS person
+        INNER JOIN v9.memberships AS membership ON membership.person_id = person.id
+        WHERE membership.organization_id = ${identity.organizationId}
+          AND person.status = 'active'
+        ORDER BY person.full_name
+        LIMIT 300
+      `,
     ]);
     assignments = rowsFromResult<AssignmentRow>(assignmentResult);
     accounts = rowsFromResult<AccountRow>(accountResult);
     units = rowsFromResult<UnitRow>(unitResult);
     pendingOfficers = rowsFromResult<PendingOfficerRow>(pendingResult);
+    skTerakhir = rowsFromResult<SkTerakhir>(skResult)[0] ?? null;
+    daftarOrang = rowsFromResult<OrangKomunitas>(orangResult);
   } catch (reason) {
     const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
     console.warn("[penugasan-page] Source unavailable", errorType);
     unavailable = true;
   }
+
+  // Satu berkas SK untuk seluruh pengurus: nomor & tanggal SK diingat dan
+  // dipraktikkan otomatis; masa tugas dimulai hari ini (semua masih dapat diubah).
+  const hariIni = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
+  const skNomorSiap = skTerakhir?.sk_nomor ?? "";
+  const skTanggalSiap = skTerakhir?.sk_tanggal ?? "";
 
   return (
     <div className="space-y-5">
@@ -205,19 +247,35 @@ export default async function PenugasanPage({
                     {canManage ? (
                       <td>
                         {row.is_active ? (
-                          <form action={endRoleAssignment} className="space-y-1">
-                            <input type="hidden" name="assignment_id" value={row.id} />
-                            <input
-                              name="catatan"
-                              aria-label="Alasan pengakhiran penugasan (wajib)"
-                              required
-                              minLength={3}
-                              maxLength={1000}
-                              className="sb-input !h-7 w-[150px] text-[10px]"
-                              placeholder="Alasan pengakhiran (wajib)"
-                            />
-                            <button type="submit" className="sb-btn sb-btn-outline !h-7 !px-2 text-[10px]">Akhiri</button>
-                          </form>
+                          <div className="space-y-1.5">
+                            <form action={ubahPeranPenugasan} className="flex items-center gap-1">
+                              <input type="hidden" name="assignment_id" value={row.id} />
+                              <select
+                                name="role_key"
+                                aria-label={`Peran baru untuk ${row.person_name}`}
+                                defaultValue={row.role_key}
+                                className="sb-input !h-7 w-[132px] text-[10px]"
+                              >
+                                {ASSIGNMENT_ROLE_KEYS.map((key) => (
+                                  <option key={key} value={key}>{ROLE_LABEL[key] ?? key}</option>
+                                ))}
+                              </select>
+                              <button type="submit" className="sb-btn sb-btn-primary !h-7 !px-2 text-[10px]">Tetapkan</button>
+                            </form>
+                            <form action={endRoleAssignment} className="space-y-1">
+                              <input type="hidden" name="assignment_id" value={row.id} />
+                              <input
+                                name="catatan"
+                                aria-label="Alasan pengakhiran penugasan (wajib)"
+                                required
+                                minLength={3}
+                                maxLength={1000}
+                                className="sb-input !h-7 w-[150px] text-[10px]"
+                                placeholder="Alasan pengakhiran (wajib)"
+                              />
+                              <button type="submit" className="sb-btn sb-btn-outline !h-7 !px-2 text-[10px]">Akhiri</button>
+                            </form>
+                          </div>
                         ) : null}
                       </td>
                     ) : null}
@@ -236,21 +294,10 @@ export default async function PenugasanPage({
         <Card>
           <CardHeader
             title="Tambah pengurus (ketua, sekretaris, dan lainnya)"
-            subtitle="Masukkan nama + email + isian SK. Sudah berakun → penugasan langsung aktif; belum → email aktivasi 48 jam dikirim dan jabatan aktif otomatis setelah yang bersangkutan membuat kata sandi."
+            subtitle="Nama dapat dicari dari data komunitas (otomatis mengisi email & WhatsApp). Nomor & tanggal SK terisi otomatis dari satu berkas SK terakhir. Sudah berakun → langsung aktif; belum → email aktivasi 48 jam."
           />
           <form action={appointOfficer} className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
-            <label className="block text-[11px] font-semibold text-ink2">
-              Nama lengkap (wajib)
-              <input name="nama" required minLength={3} maxLength={160} className="sb-input mt-1 !h-9 text-[11px]" placeholder="Sesuai identitas" />
-            </label>
-            <label className="block text-[11px] font-semibold text-ink2">
-              Email (wajib)
-              <input name="email" required type="email" maxLength={254} className="sb-input mt-1 !h-9 text-[11px]" placeholder="nama@email.com" />
-            </label>
-            <label className="block text-[11px] font-semibold text-ink2">
-              Nomor WhatsApp
-              <input name="telepon" maxLength={20} className="sb-input mt-1 !h-9 text-[11px]" placeholder="Opsional — untuk pencocokan data" />
-            </label>
+            <IsiDataOrang orang={daftarOrang} />
             <label className="block text-[11px] font-semibold text-ink2">
               Jabatan (role)
               <select name="role_key" required className="sb-input mt-1 !h-9 text-[11px]">
@@ -278,7 +325,7 @@ export default async function PenugasanPage({
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
               Masa tugas mulai (wajib)
-              <input type="date" name="valid_from" required className="sb-input mt-1 !h-9 text-[11px]" />
+              <input type="date" name="valid_from" required defaultValue={hariIni} className="sb-input mt-1 !h-9 text-[11px]" />
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
               Masa tugas berakhir
@@ -286,11 +333,11 @@ export default async function PenugasanPage({
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
               Nomor SK (wajib)
-              <input name="sk_nomor" required minLength={3} maxLength={100} className="sb-input mt-1 !h-9 text-[11px]" placeholder="mis. 01/SK-KWT/I/2027" />
+              <input name="sk_nomor" required minLength={3} maxLength={100} defaultValue={skNomorSiap} className="sb-input mt-1 !h-9 text-[11px]" placeholder="mis. 01/SK-KWT/I/2027" />
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
               Tanggal SK (wajib)
-              <input type="date" name="sk_tanggal" required className="sb-input mt-1 !h-9 text-[11px]" />
+              <input type="date" name="sk_tanggal" required defaultValue={skTanggalSiap} className="sb-input mt-1 !h-9 text-[11px]" />
             </label>
             <label className="block text-[11px] font-semibold text-ink2 sm:col-span-2">
               Catatan
@@ -319,18 +366,13 @@ export default async function PenugasanPage({
         <Card>
           <CardHeader
             title="Catat penugasan baru"
-            subtitle="Isian minimum Lampiran C — tanpa nomor & tanggal SK, penugasan tidak dapat diaktifkan"
+            subtitle="Pilih personel + jabatan — data sudah terdaftar. Nomor & tanggal SK terisi otomatis dari satu berkas SK terakhir (wajib tercatat, Bagian 1.4); ubah bila berbeda."
           />
           <form action={createRoleAssignment} className="grid gap-3 px-4 pb-4 sm:grid-cols-2">
-            <label className="block text-[11px] font-semibold text-ink2">
+            <div className="block text-[11px] font-semibold text-ink2">
               Personel (akun)
-              <select name="user_id" required defaultValue={preselectedUser} className="sb-input mt-1 !h-9 text-[11px]">
-                <option value="">— pilih akun —</option>
-                {accounts.map((account) => (
-                  <option key={account.id} value={account.id}>{account.label}</option>
-                ))}
-              </select>
-            </label>
+              <PilihPersonel akun={accounts} name="user_id" awal={preselectedUser} />
+            </div>
             <label className="block text-[11px] font-semibold text-ink2">
               Jabatan (role)
               <select name="role_key" required className="sb-input mt-1 !h-9 text-[11px]">
@@ -358,7 +400,7 @@ export default async function PenugasanPage({
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
               Masa tugas mulai (wajib)
-              <input type="date" name="valid_from" required className="sb-input mt-1 !h-9 text-[11px]" />
+              <input type="date" name="valid_from" required defaultValue={hariIni} className="sb-input mt-1 !h-9 text-[11px]" />
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
               Masa tugas berakhir
@@ -366,11 +408,11 @@ export default async function PenugasanPage({
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
               Nomor SK (wajib)
-              <input name="sk_nomor" required minLength={3} maxLength={100} className="sb-input mt-1 !h-9 text-[11px]" placeholder="mis. 01/SK-KWT/I/2027" />
+              <input name="sk_nomor" required minLength={3} maxLength={100} defaultValue={skNomorSiap} className="sb-input mt-1 !h-9 text-[11px]" placeholder="mis. 01/SK-KWT/I/2027" />
             </label>
             <label className="block text-[11px] font-semibold text-ink2">
               Tanggal SK (wajib)
-              <input type="date" name="sk_tanggal" required className="sb-input mt-1 !h-9 text-[11px]" />
+              <input type="date" name="sk_tanggal" required defaultValue={skTanggalSiap} className="sb-input mt-1 !h-9 text-[11px]" />
             </label>
             <label className="block text-[11px] font-semibold text-ink2 sm:col-span-2">
               Catatan
@@ -385,7 +427,7 @@ export default async function PenugasanPage({
       ) : null}
 
       {search?.result ? (
-        <Notice tone={search.result.includes("created") || search.result.includes("ended") || search.result.includes("assigned") || search.result.includes("invited") ? "success" : "warning"} title="Hasil penyimpanan">
+        <Notice tone={search.result.includes("created") || search.result.includes("ended") || search.result.includes("assigned") || search.result.includes("invited") || search.result.includes("updated") ? "success" : "warning"} title="Hasil penyimpanan">
           {RESULT_LABEL[search.result] ?? "Proses selesai."}
         </Notice>
       ) : null}

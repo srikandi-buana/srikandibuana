@@ -220,7 +220,42 @@ try {
   assert.equal(hasil6.rows.length, 1, "penugasan diakhiri");
   assert.equal(await jumlahPenugasanAktif(akun3, "treasurer"), 0, "tidak lagi aktif");
 
-  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri)");
+  console.log("• Skenario 7: ubah peran penugasan satu klik (isian SK tetap)…");
+  const idSekretaris = (await db.query(
+    "SELECT id FROM v9.role_assignments WHERE user_id=$1 AND role_key='secretary' AND is_active=true",
+    [akun3],
+  )).rows[0].id;
+  const hasil7 = await query(
+    AKSI,
+    "ubahPeranPenugasan",
+    konteks({ assignmentId: idSekretaris, roleKey: "treasurer" }),
+    0,
+  );
+  assert.equal(hasil7.rows.length, 1, "peran berubah tepat satu baris");
+  assert.equal(
+    (await db.query("SELECT role_key FROM v9.role_assignments WHERE id=$1", [idSekretaris])).rows[0].role_key,
+    "treasurer",
+    "role_key kini bendahara (isian SK tidak tersentuh)",
+  );
+  assert.equal(
+    (await db.query("SELECT count(*)::int AS n FROM v9.audit_events WHERE action='role_assignment.updated'")).rows[0].n,
+    1,
+    "audit role_assignment.updated tersimpan satu peristiwa",
+  );
+  const hasil7b = await query(
+    AKSI,
+    "ubahPeranPenugasan",
+    konteks({ assignmentId: idSekretaris, roleKey: "treasurer" }),
+    0,
+  );
+  assert.equal(hasil7b.rows.length, 0, "perubahan ke peran yang sama ditolak (stale)");
+  assert.equal(
+    (await db.query("SELECT count(*)::int AS n FROM v9.audit_events WHERE action='role_assignment.updated'")).rows[0].n,
+    1,
+    "perubahan basi tidak meninggalkan jejak audit palsu",
+  );
+
+  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri, ubah peran)");
 } catch (error) {
   console.error("✗ test-management-assignments:", error.message);
   process.exitCode = 1;
