@@ -167,7 +167,7 @@ export default function HomeScreen() {
             ))}
           </View>
         ) : (
-          <View style={styles.emptyCard}><Text style={styles.emptyText}>Belum ada komunitas yang dapat ditampilkan.</Text></View>
+          <View style={styles.emptyCard}><Text style={styles.emptyText}>{data?.availability.communities === false ? 'Data komunitas sementara tidak tersedia.' : 'Belum ada komunitas yang dapat ditampilkan.'}</Text></View>
         )}
 
         <View style={styles.sectionHeading}>
@@ -191,7 +191,7 @@ export default function HomeScreen() {
             ))}
           </View>
         ) : (
-          <View style={styles.emptyCard}><Text style={styles.emptyText}>Belum ada kabar yang dapat ditampilkan.</Text></View>
+          <View style={styles.emptyCard}><Text style={styles.emptyText}>{data?.availability.feed === false ? 'Data kabar sementara tidak tersedia.' : 'Belum ada kabar yang dapat ditampilkan.'}</Text></View>
         )}
 
         <View style={styles.sectionHeading}>
@@ -213,7 +213,7 @@ export default function HomeScreen() {
             ))}
           </View>
         ) : (
-          <View style={styles.emptyCard}><Text style={styles.emptyText}>Belum ada agenda terbuka yang akan datang.</Text></View>
+          <View style={styles.emptyCard}><Text style={styles.emptyText}>{data?.availability.agenda === false ? 'Data agenda sementara tidak tersedia.' : 'Belum ada agenda terbuka yang akan datang.'}</Text></View>
         )}
 
         {(status === "offline" || loadError) && (
