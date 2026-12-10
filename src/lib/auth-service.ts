@@ -46,7 +46,7 @@ function homeFor(role: RoleRow): string {
     (role.role_key === "field_coordinator" || role.role_key === "field_staff") &&
     role.field_key
   ) {
-    return \`/app/bidang/\${role.field_key}\`;
+    return `/app/bidang/${role.field_key}`;
   }
   return ROLE_HOME[role.role_key] ?? "/app";
 }
@@ -60,17 +60,17 @@ async function recordFailedAttempt(
   subjectHash: string,
   ipHash: string
 ): Promise<void> {
-  await sql\`
+  await sql`
     WITH login_context AS MATERIALIZED (
       SELECT
         set_config('v9.auth_flow', 'login', true),
-        set_config('v9.login_subject_hash', \${subjectHash}, true),
-        set_config('v9.login_ip_hash', \${ipHash}, true)
+        set_config('v9.login_subject_hash', ${subjectHash}, true),
+        set_config('v9.login_ip_hash', ${ipHash}, true)
     )
     INSERT INTO v9.login_rate_limits (
       subject_hash, ip_hash, attempt_count, window_started_at, updated_at
     )
-    SELECT \${subjectHash}, \${ipHash}, 1, now(), now()
+    SELECT ${subjectHash}, ${ipHash}, 1, now(), now()
     FROM login_context
     ON CONFLICT (subject_hash, ip_hash)
     DO UPDATE SET
@@ -92,7 +92,7 @@ async function recordFailedAttempt(
         ELSE v9.login_rate_limits.locked_until
       END,
       updated_at = now()
-  \`;
+  `;
 }
 
 /**
@@ -120,25 +120,25 @@ export async function authenticateCredentials(
     }
 
     const ipAddress = metadata.ipAddress?.trim() || "unknown";
-    const subjectHash = hmac(pepper, \`email:\${email}\`);
-    const ipHash = hmac(pepper, \`ip:\${ipAddress}\`);
+    const subjectHash = hmac(pepper, `email:${email}`);
+    const ipHash = hmac(pepper, `ip:${ipAddress}`);
     const sql = getV9Sql();
 
     const limitRows = rowsFromResult<{ locked_until: string | null }>(
-      await sql\`
+      await sql`
         WITH login_context AS MATERIALIZED (
           SELECT
             set_config('v9.auth_flow', 'login', true),
-            set_config('v9.login_subject_hash', \${subjectHash}, true),
-            set_config('v9.login_ip_hash', \${ipHash}, true)
+            set_config('v9.login_subject_hash', ${subjectHash}, true),
+            set_config('v9.login_ip_hash', ${ipHash}, true)
         )
         SELECT limits.locked_until
         FROM v9.login_rate_limits AS limits
         CROSS JOIN login_context
-        WHERE limits.subject_hash = \${subjectHash}
-          AND limits.ip_hash = \${ipHash}
+        WHERE limits.subject_hash = ${subjectHash}
+          AND limits.ip_hash = ${ipHash}
         LIMIT 1
-      \`
+      `
     );
     const lockedUntil = limitRows[0]?.locked_until;
     if (lockedUntil && new Date(lockedUntil).getTime() > Date.now()) {
@@ -146,17 +146,17 @@ export async function authenticateCredentials(
     }
 
     const accountRows = rowsFromResult<AccountRow>(
-      await sql\`
+      await sql`
         WITH login_context AS MATERIALIZED (
-          SELECT set_config('v9.login_email', \${email}, true)
+          SELECT set_config('v9.login_email', ${email}, true)
         )
         SELECT account.id, account.password_hash, account.status,
           account.email_verified_at, account.legacy_auth_eligible
         FROM v9.user_accounts AS account
         CROSS JOIN login_context
-        WHERE lower(account.email) = \${email}
+        WHERE lower(account.email) = ${email}
         LIMIT 1
-      \`
+      `
     );
     const account = accountRows[0];
     const passwordValid = await verifyPasswordOrDummy(password, account?.password_hash);
@@ -172,9 +172,9 @@ export async function authenticateCredentials(
     }
 
     const roleRows = rowsFromResult<RoleRow>(
-      await sql\`
+      await sql`
         WITH login_context AS MATERIALIZED (
-          SELECT set_config('v9.login_user_id', \${account.id}, true)
+          SELECT set_config('v9.login_user_id', ${account.id}, true)
         )
         SELECT assignment.role_key, field_app.field_key
         FROM v9.role_assignments AS assignment
@@ -184,7 +184,7 @@ export async function authenticateCredentials(
           ON field_app.unit_id = assignment.scope_unit_id
           AND field_app.organization_id = assignment.organization_id
         CROSS JOIN login_context
-        WHERE assignment.user_id = \${account.id}
+        WHERE assignment.user_id = ${account.id}
           AND assignment.is_active = true
           AND assignment.valid_from <= now()
           AND (assignment.valid_until IS NULL OR assignment.valid_until > now())
@@ -205,7 +205,7 @@ export async function authenticateCredentials(
           END,
           assignment.created_at
         LIMIT 1
-      \`
+      `
     );
     const role = roleRows[0];
 
@@ -216,36 +216,36 @@ export async function authenticateCredentials(
 
     if (isLegacyPasswordHash(account.password_hash)) {
       const upgradedHash = await hashPassword(password);
-      await sql\`
+      await sql`
         WITH login_context AS MATERIALIZED (
-          SELECT set_config('v9.login_user_id', \${account.id}, true)
+          SELECT set_config('v9.login_user_id', ${account.id}, true)
         )
         UPDATE v9.user_accounts AS account
-        SET password_hash = \${upgradedHash},
+        SET password_hash = ${upgradedHash},
             password_changed_at = now(),
             updated_at = now()
         FROM login_context
-        WHERE account.id = \${account.id}
-          AND account.password_hash = \${account.password_hash}
+        WHERE account.id = ${account.id}
+          AND account.password_hash = ${account.password_hash}
           AND account.legacy_auth_eligible = true
-      \`;
+      `;
     }
 
     const token = randomBytes(32).toString("base64url");
     const tokenHash = createHash("sha256").update(token).digest("hex");
     const userAgent = metadata.userAgent?.slice(0, 512) ?? null;
     const sessionRows = rowsFromResult<{ id: string }>(
-      await sql\`
+      await sql`
         WITH login_context AS MATERIALIZED (
-          SELECT set_config('v9.login_user_id', \${account.id}, true)
+          SELECT set_config('v9.login_user_id', ${account.id}, true)
         ),
         created_session AS (
           INSERT INTO v9.sessions (
             user_id, token_hash, expires_at, ip_hash, user_agent
           )
           SELECT
-            \${account.id}, \${tokenHash}, now() + interval '8 hours',
-            \${ipHash}, \${userAgent}
+            ${account.id}, ${tokenHash}, now() + interval '8 hours',
+            ${ipHash}, ${userAgent}
           FROM login_context
           RETURNING user_id
         )
@@ -254,25 +254,25 @@ export async function authenticateCredentials(
         FROM created_session
         WHERE user_account.id = created_session.user_id
         RETURNING user_account.id
-      \`
+      `
     );
 
     if (!sessionRows[0]) {
       throw new Error("The V9 session could not be created.");
     }
 
-    await sql\`
+    await sql`
       WITH login_context AS MATERIALIZED (
         SELECT
           set_config('v9.auth_flow', 'login', true),
-          set_config('v9.login_subject_hash', \${subjectHash}, true),
-          set_config('v9.login_ip_hash', \${ipHash}, true)
+          set_config('v9.login_subject_hash', ${subjectHash}, true),
+          set_config('v9.login_ip_hash', ${ipHash}, true)
       )
       DELETE FROM v9.login_rate_limits AS limits
       USING login_context
-      WHERE limits.subject_hash = \${subjectHash}
-        AND limits.ip_hash = \${ipHash}
-    \`;
+      WHERE limits.subject_hash = ${subjectHash}
+        AND limits.ip_hash = ${ipHash}
+    `;
 
     return {
       ok: true,
