@@ -11,9 +11,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
-  AlertCircle, Archive, ArrowLeft, Bell, BellOff, Check, CheckCheck, Clock,
-  Edit3, Flag, Info, MessageCircle, MoreHorizontal, Paperclip, Plus, Reply,
-  Eraser, Search, Send, Settings, Smile, SmilePlus, Trash2, UserX, Users, X, Forward, Pin, PinOff } from "lucide-react";
+  AlertCircle, Archive, ArrowLeft, Bell, BellOff, Check, CheckCheck, ChevronRight, Clock,
+  Edit3, Images, Link2, MessageCircle, MoreHorizontal, Palette, Paperclip, Plus, Reply,
+  Eraser, Search, Send, Settings, SmilePlus, Trash2, User, UserPlus, UserX, Users, X, Forward, Pin, PinOff } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import type {
   DetailPercakapan, LampiranPesan, PesanChatItem, PercakapanRingkas, PermintaanPesanItem, PreferensiPesan, PinnedPesan,
@@ -40,7 +40,19 @@ interface Props {
 
 type TabKotak = "semua" | "belum" | "pribadi" | "grup" | "arsip";
 
-const EMOJI = ["😀", "😂", "🥰", "😍", "😊", "😉", "🤔", "😴", "😢", "😡", "👍", "👏", "🙏", "💪", "🌸", "🌿", "🌾", "✅", "❤️", "🔥", "🎉", "📌", "📎", "✨"];
+/** Pilihan wallpaper ruang percakapan — warna latar area pesan. */
+const DINDING = [
+  { id: "bawaan", label: "Bawaan", warna: "#eef7f2" },
+  { id: "hijau", label: "Hijau muda", warna: "#dcefe3" },
+  { id: "krem", label: "Krem", warna: "#f6efe1" },
+  { id: "biru", label: "Biru langit", warna: "#e2edf7" },
+  { id: "ungu", label: "Ungu lembut", warna: "#ebe7f5" },
+  { id: "gelap", label: "Gelap", warna: "#22303a" },
+] as const;
+
+function warnaDinding(id: string): string {
+  return DINDING.find((d) => d.id === id)?.warna ?? DINDING[0].warna;
+}
 
 async function ambilJson<T>(url: string, opsi?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: "no-store", ...opsi });
@@ -76,7 +88,9 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
   const [pilihanGrup, setPilihanGrup] = useState<AnggotaDirektori[]>([]);
   const [namaGrup, setNamaGrup] = useState("");
   const [fotoGrup, setFotoGrup] = useState<File | null>(null);
-  const [tampilkanEmoji, setTampilkanEmoji] = useState(false);
+  const [panelMedia, setPanelMedia] = useState(false);
+  const [panelWallpaper, setPanelWallpaper] = useState(false);
+  const [dinding, setDinding] = useState<string>("bawaan");
   const [menuPesan, setMenuPesan] = useState<string | null>(null);
   const [suntingId, setSuntingId] = useState<string | null>(null);
   const [suntingTeks, setSuntingTeks] = useState("");
@@ -489,7 +503,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
 
   async function kosongkanRiwayat() {
     if (!aktifId) return;
-    if (!window.confirm("Kosongkan seluruh riwayat percakapan ini dari tampilan Anda? Lawan bicara tidak terpengaruh.")) return;
+    if (!window.confirm("Hapus percakapan ini? Seluruh riwayat akan dikosongkan dari tampilan Anda. Lawan bicara tidak terpengaruh.")) return;
     try {
       await ambilJson(`/api/pesan/${aktifId}/bersihkan`, { method: "POST" });
       setPesan([]);
@@ -676,6 +690,16 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
     }
   }
 
+  // Wallpaper ruang percakapan — preferensi tersimpan di perangkat ini.
+  useEffect(() => {
+    try {
+      const v = window.localStorage.getItem("sb-dinding-chat");
+      if (v) setDinding(v);
+    } catch {
+      // penyimpanan lokal tidak tersedia — gunakan bawaan
+    }
+  }, []);
+
   useEffect(() => {
     if (dialogBaru || dialogGrup) void cariAnggotaDirektori("");
   }, [dialogBaru, dialogGrup]);
@@ -780,21 +804,35 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
       >
         <div className="flex items-center justify-between gap-2 px-4 pb-2 pt-4">
           <h1 className="font-display text-2xl font-semibold text-ink">Pesan</h1>
-          <button
-            type="button"
-            onClick={() => setDialogBaru(true)}
-            className="sb-btn sb-btn-primary min-h-9 gap-1.5 px-3 text-[12px]"
-          >
-            <Plus size={15} aria-hidden /> Pesan baru
-          </button>
-          <button
-            type="button"
-            onClick={() => void bukaGrupKomunitas()}
-            title="Grup percakapan anggota komunitas"
-            className="sb-btn sb-btn-outline min-h-9 gap-1.5 px-3 text-[12px]"
-          >
-            <Users size={15} aria-hidden /> Komunitas
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDialogBaru(true)}
+              title="Pesan baru"
+              aria-label="Pesan baru"
+              className="grid h-9 w-9 place-items-center rounded-full bg-primary-700 text-white shadow-sm transition hover:bg-primary-800"
+            >
+              <Plus size={18} aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => setDialogGrup(true)}
+              title="Buat grup"
+              aria-label="Buat grup"
+              className="grid h-9 w-9 place-items-center rounded-full border border-line text-ink2 transition hover:border-primary-300 hover:text-primary-800"
+            >
+              <UserPlus size={17} aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => void bukaGrupKomunitas()}
+              title="Grup percakapan anggota komunitas"
+              aria-label="Grup komunitas"
+              className="grid h-9 w-9 place-items-center rounded-full border border-line text-ink2 transition hover:border-primary-300 hover:text-primary-800"
+            >
+              <Users size={17} aria-hidden />
+            </button>
+          </div>
         </div>
 
         <div className="px-4 pt-1">
@@ -804,7 +842,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
               value={cari}
               onChange={(e) => setCari(e.target.value)}
               placeholder="Cari percakapan…"
-              className="w-full rounded-xl border border-line bg-paper py-2 pl-9 pr-3 text-[12.5px] text-ink outline-none focus:border-primary-400"
+              className="w-full rounded-full border border-transparent bg-[#f1f3f6] py-2 pl-9 pr-3 text-[12.5px] text-ink outline-none transition focus:border-primary-400 focus:bg-white"
             />
           </label>
         </div>
@@ -815,10 +853,10 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`rounded-full px-3 py-1 text-[11.5px] font-semibold transition ${
+              className={`rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold transition ${
                 tab === key
-                  ? "bg-[var(--sb-primary-700)] text-white"
-                  : "bg-paper text-ink2 hover:bg-[var(--sb-primary-50)]"
+                  ? "bg-primary-700 text-white shadow-sm"
+                  : "text-ink2 hover:bg-primary-50"
               }`}
             >
               {label}
@@ -895,13 +933,18 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setDialogGrup(true)}
-          className="mx-4 mb-4 flex items-center justify-center gap-1.5 rounded-xl border border-line py-2 text-[12px] font-semibold text-ink2 hover:border-primary-300 hover:text-primary-800"
-        >
-          <Users size={14} aria-hidden /> Buat grup
-        </button>
+        {/* Bilah navigasi bawah kotak masuk — mengikuti rancangan referensi. */}
+        <nav className="flex shrink-0 border-t border-line bg-white pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5 sm:hidden" aria-label="Navigasi utama">
+          <Link href="/app/pesan" className="flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold text-primary-700">
+            <MessageCircle size={19} aria-hidden /> Pesan
+          </Link>
+          <Link href="/app/komunitas" className="flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold text-muted transition hover:text-ink">
+            <Users size={19} aria-hidden /> Komunitas
+          </Link>
+          <Link href="/app/profil" className="flex flex-1 flex-col items-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold text-muted transition hover:text-ink">
+            <User size={19} aria-hidden /> Profil
+          </Link>
+        </nav>
       </aside>
 
       {/* AREA 3 — ruang chat */}
@@ -956,7 +999,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                   ) : mengetikLawan ? (
                     <span className="text-primary-700">Sedang mengetik…</span>
                   ) : (hadirLawan?.online ?? detail.lawan?.online) && (detail.lawan?.tampilkanOnline ?? true) ? (
-                    <span className="text-primary-700">● Online</span>
+                    <span className="text-primary-700">Sedang daring</span>
                   ) : detail.lawan && detail.lawan.tampilkanTerakhirDilihat ? (
                     labelTerakhirDilihat(detail.lawan.terakhirDilihat)
                   ) : (
@@ -965,14 +1008,6 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                 </div>
               </div>
               <div className="flex items-center gap-0.5">
-                <button
-                  type="button"
-                  onClick={() => setPanelCari((v) => !v)}
-                  className="sb-btn sb-btn-ghost min-h-8 w-8 px-0"
-                  aria-label="Cari pesan dalam percakapan"
-                >
-                  <Search size={16} aria-hidden />
-                </button>
                 <div className="relative">
                   <button
                     type="button"
@@ -984,26 +1019,71 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                   </button>
                   {menuPesan === "menu-aksi" && (
                     <>
-                    <button type="button" aria-label="Tutup menu percakapan" className="fixed inset-0 z-10 cursor-default" onClick={() => setMenuPesan(null)} />
-                    <div className="absolute right-0 z-20 mt-1 w-52 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg">
+                    <button type="button" aria-label="Tutup menu percakapan" className="fixed inset-0 z-30 cursor-default bg-black/35 sm:bg-transparent" onClick={() => setMenuPesan(null)} />
+                    <div className="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl border-t border-line bg-white pb-[max(env(safe-area-inset-bottom),10px)] pt-2 shadow-[0_-12px_34px_rgba(4,71,51,0.18)] sm:absolute sm:right-0 sm:top-full sm:z-40 sm:mt-1.5 sm:w-64 sm:rounded-xl sm:border sm:pb-1.5 sm:shadow-lg">
+                      <div className="mx-auto mb-1.5 h-1 w-10 rounded-full bg-line sm:hidden" />
+                      {detail.lawan && (
+                        <Link
+                          href={`/app/anggota/profil/${detail.lawan.userId}`}
+                          onClick={() => setMenuPesan(null)}
+                          className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-ink hover:bg-paper"
+                        >
+                          <User size={16} className="text-ink2" aria-hidden /> Lihat profil
+                        </Link>
+                      )}
                       <button
                         type="button"
-                        onClick={() => {
-                          setMenuPesan(null);
-                          void simpanSetelanPercakapan({ bisu: !detail.sayaBisu });
-                        }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-ink hover:bg-paper"
+                        onClick={() => { setMenuPesan(null); setPanelMedia(true); }}
+                        className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-ink hover:bg-paper"
                       >
-                        {detail.sayaBisu ? <Bell size={14} aria-hidden /> : <BellOff size={14} aria-hidden />}
-                        {detail.sayaBisu ? "Aktifkan notifikasi" : "Bisukan notifikasi"}
+                        <Images size={16} className="text-ink2" aria-hidden /> Media, tautan, dan dokumen
+                        <ChevronRight size={14} className="ml-auto text-muted2" aria-hidden />
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => { setMenuPesan(null); setPanelCari(true); }}
+                        className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-ink hover:bg-paper"
+                      >
+                        <Search size={16} className="text-ink2" aria-hidden /> Cari dalam percakapan
+                      </button>
+                      <div className="flex w-full items-center gap-3 px-5 py-2.5 text-[12.5px] text-ink">
+                        {detail.sayaBisu ? <BellOff size={16} className="text-ink2" aria-hidden /> : <Bell size={16} className="text-ink2" aria-hidden />}
+                        Bisukan notifikasi
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={detail.sayaBisu}
+                          aria-label="Bisukan notifikasi"
+                          onClick={() => void simpanSetelanPercakapan({ bisu: !detail.sayaBisu })}
+                          className={`ml-auto h-5 w-9 shrink-0 rounded-full p-0.5 transition ${detail.sayaBisu ? "bg-primary-700" : "bg-line"}`}
+                        >
+                          <span className={`block h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${detail.sayaBisu ? "translate-x-4" : ""}`} />
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => { setMenuPesan(null); setPanelWallpaper(true); }}
+                        className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-ink hover:bg-paper"
+                      >
+                        <Palette size={16} className="text-ink2" aria-hidden /> Wallpaper
+                        <ChevronRight size={14} className="ml-auto text-muted2" aria-hidden />
+                      </button>
+                      <div className="my-1 border-t border-line" />
+                      <button
+                        type="button"
+                        onClick={() => { setMenuPesan(null); void kosongkanRiwayat(); }}
+                        className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-red-700 hover:bg-red-50"
+                      >
+                        <Trash2 size={16} aria-hidden /> Hapus percakapan
+                      </button>
+                      <div className="my-1 border-t border-line" />
                       <button
                         type="button"
                         onClick={() => {
                           setMenuPesan(null);
                           void simpanSetelanPercakapan({ arsip: !detail.sayaArsip });
                         }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-ink hover:bg-paper"
+                        className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-ink hover:bg-paper"
                       >
                         <Archive size={14} aria-hidden />
                         {detail.sayaArsip ? "Keluarkan dari arsip" : "Arsipkan (keluar dari kotak masuk)"}
@@ -1011,23 +1091,17 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                       <Link
                         href="/app/pengaturan"
                         onClick={() => setMenuPesan(null)}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-ink hover:bg-paper"
+                        className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-ink hover:bg-paper"
                       >
                         <Settings size={14} aria-hidden /> Pengaturan pesan
                       </Link>
-                      <button
-                        type="button"
-                        onClick={() => { setMenuPesan(null); void kosongkanRiwayat(); }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-red-700 hover:bg-red-50"
-                      >
-                        <Eraser size={14} aria-hidden /> Kosongkan riwayat saya
-                      </button>
                       {detail.jenis === "grup" && detail.sayaPeran === "admin" && (
-                        <label className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-[12px] text-ink hover:bg-paper">
+                        <label className="flex w-full cursor-pointer items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-ink hover:bg-paper">
                           <Edit3 size={14} aria-hidden /> Ganti foto grup
                           <input
                             type="file"
                             accept="image/*"
+                            aria-label="Ganti foto grup"
                             className="hidden"
                             onChange={(e) => {
                               setMenuPesan(null);
@@ -1043,7 +1117,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                           setMenuPesan(null);
                           void ubahArsip();
                         }}
-                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-ink hover:bg-paper"
+                        className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-ink hover:bg-paper"
                       >
                         <Archive size={14} aria-hidden />
                         {daftar.find((x) => x.id === aktifId)?.arsip ? "Batalkan arsip" : "Arsipkan percakapan"}
@@ -1055,7 +1129,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                             setMenuPesan(null);
                             if (window.confirm("Keluar dari grup ini?")) void keluarGrup();
                           }}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-red-700 hover:bg-red-50"
+                          className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-red-700 hover:bg-red-50"
                         >
                           <Trash2 size={14} aria-hidden /> Keluar dari grup
                         </button>
@@ -1068,7 +1142,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                                 setMenuPesan(null);
                                 if (window.confirm(`Blokir ${detail.lawan?.nama}?`)) void blokirLawan();
                               }}
-                              className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-red-700 hover:bg-red-50"
+                              className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-[12.5px] text-red-700 hover:bg-red-50"
                             >
                               <UserX size={14} aria-hidden /> Blokir pengguna
                             </button>
@@ -1153,7 +1227,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
             )}
 
             {/* Area pesan */}
-            <div className="flex-1 space-y-1.5 overflow-y-auto bg-[var(--sb-primary-50)]/40 px-3 py-4 sm:px-5">
+            <div className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4 sm:px-5" style={{ backgroundColor: warnaDinding(dinding) }}>
               {adaLagi && (
                 <div className="text-center">
                   <button
@@ -1172,7 +1246,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                   <div key={p.id}>
                     {tglIni !== tglSebelum && (
                       <div className="my-3 text-center">
-                        <span className="rounded-full bg-white px-3 py-1 text-[10.5px] font-semibold text-muted shadow-sm">
+                        <span className="rounded-full bg-white/95 px-3 py-1 text-[10.5px] font-semibold text-muted shadow-sm">
                           {labelTanggal(p.dibuatPada)}
                         </span>
                       </div>
@@ -1254,24 +1328,6 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
 
             {/* Composer */}
             <div className="relative border-t border-line bg-white px-3 py-2.5 sm:px-4">
-              {tampilkanEmoji && (
-                <div className="absolute bottom-full left-3 z-10 mb-2 grid grid-cols-8 gap-1 rounded-xl border border-line bg-white p-2 shadow-lg">
-                  {EMOJI.map((e) => (
-                    <button
-                      key={e}
-                      type="button"
-                      onClick={() => {
-                        setDraft((d) => d + e);
-                        setTampilkanEmoji(false);
-                        tandaiMengetik();
-                      }}
-                      className="rounded-md p-1 text-lg hover:bg-paper"
-                    >
-                      {e}
-                    </button>
-                  ))}
-                </div>
-              )}
               {kirimGagal && (
                 <div className="mb-2 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-1.5 text-[11px] text-red-800">
                   <AlertCircle size={13} aria-hidden /> Pesan gagal dikirim.
@@ -1280,58 +1336,54 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                   </button>
                 </div>
               )}
-              <div className="flex items-end gap-1.5">
+              <div className="flex items-end gap-2">
                 <RekamSuara
                   onKirim={(file) => void kirim([file])}
                   onBatal={() => undefined}
                   disabled={sedangKirim || suntingId !== null}
                 />
-                <label className="sb-btn sb-btn-ghost min-h-9 w-9 shrink-0 cursor-pointer px-0" title="Lampirkan berkas">
-                  <Paperclip size={17} className="text-ink2" aria-hidden />
-                  <input
-                    type="file"
-                    multiple
-                    accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
-                    className="hidden"
+                <div className="flex min-h-[42px] flex-1 items-end gap-1 rounded-[22px] border border-line bg-white px-2.5 py-1 shadow-sm transition focus-within:border-primary-400">
+                  <textarea
+                    value={draft}
                     onChange={(e) => {
-                      const files = Array.from(e.target.files ?? []);
-                      if (files.length) setLampiranTertunda((lama) => [...lama, ...files].slice(0, 5));
-                      e.target.value = "";
+                      setDraft(e.target.value);
+                      tandaiMengetik();
                     }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey) {
+                        e.preventDefault();
+                        void kirim();
+                      }
+                    }}
+                    rows={1}
+                    placeholder="Tulis pesan…"
+                    aria-label="Tulis pesan"
+                    className="max-h-28 min-h-[30px] flex-1 resize-none bg-transparent px-1 py-1.5 text-[12.5px] leading-relaxed text-ink outline-none"
                   />
-                </label>
-                <button
-                  type="button"
-                  onClick={() => setTampilkanEmoji((v) => !v)}
-                  className="sb-btn sb-btn-ghost min-h-9 w-9 shrink-0 px-0"
-                  aria-label="Emoji"
-                >
-                  <Smile size={17} className="text-ink2" aria-hidden />
-                </button>
-                <textarea
-                  value={draft}
-                  onChange={(e) => {
-                    setDraft(e.target.value);
-                    tandaiMengetik();
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      void kirim();
-                    }
-                  }}
-                  rows={1}
-                  placeholder="Tulis pesan… (Enter untuk kirim, Shift+Enter baris baru)"
-                  className="max-h-28 min-h-[38px] flex-1 resize-none rounded-xl border border-line bg-paper px-3 py-2 text-[12.5px] leading-relaxed text-ink outline-none focus:border-primary-400"
-                />
+                  <label className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full text-ink2 transition hover:bg-paper hover:text-ink" title="Lampirkan berkas">
+                    <Paperclip size={17} aria-hidden />
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
+                      aria-label="Lampirkan berkas"
+                      className="hidden"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files ?? []);
+                        if (files.length) setLampiranTertunda((lama) => [...lama, ...files].slice(0, 5));
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
                 <button
                   type="button"
                   onClick={() => void kirim()}
                   disabled={!draft.trim() && lampiranTertunda.length === 0}
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--sb-primary-700)] text-white transition hover:bg-[var(--sb-primary-800)] disabled:cursor-not-allowed disabled:opacity-40"
+                  className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-700 text-white transition hover:bg-primary-800 disabled:cursor-not-allowed disabled:opacity-40"
                   aria-label="Kirim pesan"
                 >
-                  {sedangKirim ? <Clock size={16} className="animate-pulse" aria-hidden /> : <Send size={15} aria-hidden />}
+                  {sedangKirim ? <Clock size={16} className="animate-pulse" aria-hidden /> : <Send size={16} aria-hidden />}
                 </button>
               </div>
             </div>
@@ -1447,6 +1499,21 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
           </div>
         </div>
       )}
+      {panelMedia && <DialogMedia pesan={pesan} onTutup={() => setPanelMedia(false)} />}
+      {panelWallpaper && (
+        <DialogWallpaper
+          nilai={dinding}
+          onPilih={(id) => {
+            setDinding(id);
+            try {
+              window.localStorage.setItem("sb-dinding-chat", id);
+            } catch {
+              // penyimpanan lokal tidak tersedia
+            }
+          }}
+          onTutup={() => setPanelWallpaper(false)}
+        />
+      )}
     </div>
   );
 }
@@ -1505,28 +1572,28 @@ function GelembungPesan({
           <div className="mb-0.5 pl-1 text-[10.5px] font-semibold text-primary-800">{p.pengirimNama}</div>
         )}
         {p.teruskanDari && (
-          <div className={`mb-1 flex items-center gap-1 text-[10px] italic ${p.milikSaya ? "text-white/80" : "text-muted"}`}>
+          <div className="mb-1 flex items-center gap-1 text-[10px] italic text-muted">
             <Forward size={11} aria-hidden /> Diteruskan dari {p.teruskanDari}
           </div>
         )}
         {p.dipin && (
-          <div className={`mb-1 flex items-center gap-1 text-[10px] font-semibold ${p.milikSaya ? "text-white/85" : "text-primary-700"}`}>
+          <div className="mb-1 flex items-center gap-1 text-[10px] font-semibold text-primary-700">
             <Pin size={11} aria-hidden /> Disematkan
           </div>
         )}
         {p.balasKe && (
-          <div className={`mb-1 rounded-lg border-l-4 px-2.5 py-1.5 text-[11px] ${
-            p.milikSaya ? "border-white/60 bg-white/15 text-white/90" : "border-[var(--sb-primary)] bg-white text-ink2"
-          }`}>
+          <div className="mb-1 rounded-lg border-l-4 border-[var(--sb-primary)] bg-white/70 px-2.5 py-1.5 text-[11px] text-ink2">
             <div className="font-semibold">{p.balasKe.pengirimNama}</div>
             <div className="truncate opacity-80">{p.balasKe.isi || "Lampiran"}</div>
           </div>
         )}
         <div
           className={`rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed shadow-sm ${
-            p.milikSaya
-              ? "rounded-br-md bg-[var(--sb-primary)] text-white"
-              : "rounded-bl-md border border-line bg-white text-ink"
+            p.ditarik || p.dihapus
+              ? "rounded-bl-md border border-line bg-white text-muted"
+              : p.milikSaya
+                ? "rounded-br-md bg-[#d9fdd3] text-[#111b21]"
+                : "rounded-bl-md border border-line bg-white text-ink"
           }`}
         >
           {p.ditarik ? (
@@ -1549,7 +1616,7 @@ function GelembungPesan({
           ) : (
             <>
               {p.jenis === "suara" && p.lampiran.length > 0 ? (
-                <PemainSuara src={`${p.lampiran[0].url}?disposition=inline`} milikSaya={p.milikSaya} />
+                <PemainSuara src={`${p.lampiran[0].url}?disposition=inline`} milikSaya={false} />
               ) : null}
               {p.isi && <p className="whitespace-pre-wrap break-words">{p.isi}</p>}
               {p.lampiran.length > 0 && (
@@ -1561,17 +1628,17 @@ function GelembungPesan({
               )}
             </>
           )}
-          <div className={`mt-1 flex items-center justify-end gap-1 text-[9.5px] ${p.milikSaya ? "text-white/75" : "text-muted2"}`}>
+          <div className="mt-1 flex items-center justify-end gap-1 text-[9.5px] text-muted2">
             {p.diubahPada && !p.ditarik && <span className="italic">diubah</span>}
             <span>{jamMenit(p.dibuatPada)}</span>
-            {p.milikSaya && p.statusSaya === "dibaca" && <CheckCheck size={13} className="text-[#8fd8ff]" aria-label="Dibaca" />}
+            {p.milikSaya && p.statusSaya === "dibaca" && <CheckCheck size={13} className="text-[#53bdeb]" aria-label="Dibaca" />}
             {p.milikSaya && p.statusSaya === "terkirim" && <CheckCheck size={13} aria-label="Terkirim" />}
             {p.milikSaya && !p.statusSaya && !p.ditarik && <Check size={13} aria-label="Mengirim" />}
           </div>
         </div>
 
         {p.reaksi.length > 0 && (
-          <BarisReaksi reaksi={p.reaksi} onReaksi={(emoji) => void onReaksi(emoji)} gelap={p.milikSaya} />
+          <BarisReaksi reaksi={p.reaksi} onReaksi={(emoji) => void onReaksi(emoji)} gelap={false} />
         )}
 
         {/* Aksi pesan */}
@@ -1658,7 +1725,7 @@ function LampiranKartu({ l, milikSaya }: { l: LampiranPesan; milikSaya: boolean 
       target="_blank"
       rel="noreferrer"
       className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-[11.5px] ${
-        milikSaya ? "border-white/30 bg-white/10 text-white" : "border-line bg-paper text-ink2"
+        milikSaya ? "border-[var(--sb-primary-200)] bg-white/60 text-ink2" : "border-line bg-paper text-ink2"
       }`}
     >
       <Paperclip size={14} aria-hidden />
@@ -1718,6 +1785,121 @@ function DialogSeleksi({
               </button>
             ))
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== Dialog media, tautan, dan dokumen =====
+
+function DialogMedia({ pesan, onTutup }: { pesan: PesanChatItem[]; onTutup: () => void }) {
+  const gambar = pesan.flatMap((p) => p.lampiran.filter((l) => l.mime.startsWith("image/")));
+  const berkas = pesan.flatMap((p) => p.lampiran.filter((l) => !l.mime.startsWith("image/")));
+  const tautan = [
+    ...new Set(pesan.flatMap((p) => [...p.isi.matchAll(/https?:\/\/[^\s<>"')]+/g)].map((m) => m[0]))),
+  ];
+  return (
+    <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/35 p-0 sm:p-4">
+      <div className="my-0 flex h-dvh w-full max-w-none flex-col overflow-y-auto rounded-none border border-line bg-white p-4 shadow-xl sm:my-6 sm:h-auto sm:max-h-[85dvh] sm:max-w-lg sm:rounded-2xl sm:p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold text-ink">Media, tautan, dan dokumen</h2>
+          <button type="button" onClick={onTutup} aria-label="Tutup">
+            <X size={18} className="text-muted2" aria-hidden />
+          </button>
+        </div>
+        {gambar.length === 0 && berkas.length === 0 && tautan.length === 0 ? (
+          <p className="px-2 py-8 text-center text-[12px] text-muted">
+            Belum ada media, tautan, atau dokumen di percakapan ini.
+          </p>
+        ) : (
+          <div className="space-y-4">
+            {gambar.length > 0 && (
+              <section>
+                <h3 className="mb-2 text-[11.5px] font-semibold text-ink2">Gambar</h3>
+                <div className="grid grid-cols-3 gap-2">
+                  {gambar.map((l) => (
+                    <a key={l.id} href={l.url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-line">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`${l.url}?disposition=inline`} alt={l.nama} className="aspect-square w-full object-cover" loading="lazy" />
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+            {berkas.length > 0 && (
+              <section>
+                <h3 className="mb-2 text-[11.5px] font-semibold text-ink2">Dokumen</h3>
+                <ul className="space-y-1.5">
+                  {berkas.map((l) => (
+                    <li key={l.id}>
+                      <a href={l.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-[11.5px] text-ink2 hover:bg-paper">
+                        <Paperclip size={14} aria-hidden />
+                        <span className="min-w-0 flex-1 truncate">{l.nama}</span>
+                        <span className="shrink-0 text-muted">{ukuranBerkas(l.ukuran)}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+            {tautan.length > 0 && (
+              <section>
+                <h3 className="mb-2 text-[11.5px] font-semibold text-ink2">Tautan</h3>
+                <ul className="space-y-1.5">
+                  {tautan.map((t) => (
+                    <li key={t}>
+                      <a href={t} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-[11.5px] text-primary-800 hover:bg-paper">
+                        <Link2 size={14} aria-hidden />
+                        <span className="min-w-0 flex-1 truncate">{t}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ===== Dialog wallpaper =====
+
+function DialogWallpaper({
+  nilai,
+  onPilih,
+  onTutup,
+}: {
+  nilai: string;
+  onPilih: (id: string) => void;
+  onTutup: () => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/35 p-0 sm:p-4">
+      <div className="my-0 flex h-dvh w-full max-w-none flex-col overflow-y-auto rounded-none border border-line bg-white p-4 shadow-xl sm:my-6 sm:h-auto sm:max-h-[85dvh] sm:max-w-sm sm:rounded-2xl sm:p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="font-display text-lg font-semibold text-ink">Wallpaper</h2>
+          <button type="button" onClick={onTutup} aria-label="Tutup">
+            <X size={18} className="text-muted2" aria-hidden />
+          </button>
+        </div>
+        <p className="mb-3 text-[11.5px] text-muted">Pilih warna latar ruang percakapan di perangkat ini.</p>
+        <div className="grid grid-cols-2 gap-2.5">
+          {DINDING.map((d) => (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => onPilih(d.id)}
+              className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left text-[12px] transition ${
+                nilai === d.id ? "border-primary-700 bg-primary-50 font-semibold text-ink" : "border-line text-ink2 hover:bg-paper"
+              }`}
+            >
+              <span className="h-8 w-8 shrink-0 rounded-full border border-line" style={{ backgroundColor: d.warna }} />
+              {d.label}
+            </button>
+          ))}
         </div>
       </div>
     </div>
