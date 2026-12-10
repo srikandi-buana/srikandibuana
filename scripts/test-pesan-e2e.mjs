@@ -1,0 +1,280 @@
+/**
+ * E2E nyata sistem Chat/Pesan — aplikasi Next.js berjalan penuh melalui
+ * harness PGlite (scripts/lib/local-app-db.mjs) dengan sesi cookie asli
+ * (`sb_v9_session`), dua akun berbeda, dan seluruh rantai: API → basis data
+ * → API → UI data. Tidak ada bagian yang disimulasikan kecuali push eksternal.
+ */
+import assert from "node:assert/strict";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { startLocalDatabase } from "./lib/local-app-db.mjs";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const PORT = 3222;
+const BASE = `http://127.0.0.1:${PORT}`;
+
+const appEnv = (dbUrl) => ({
+  ...process.env,
+  NODE_ENV: "production",
+  V9_DATABASE_URL: dbUrl,
+  APP_URL: BASE,
+  CRON_SECRET: "rahasia-uji-cron-secret-000000000000000",
+});
+
+function cookie(token) {
+  return { cookie: `sb_v9_session=${token}` };
+}
+
+async function api(token, path, opsi = {}) {
+  const res = await fetch(`${BASE}${path}`, {
+    ...opsi,
+    headers: { origin: BASE, ...cookie(token), ...(opsi.headers ?? {}) },
+    redirect: "manual",
+    signal: AbortSignal.timeout(15000),
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    /* non-JSON */
+  }
+  return { status: res.status, data };
+}
+
+let rig;
+let next;
+let gagal = (pesan) => {
+  throw new Error(pesan);
+};
+
+try {
+  console.log("• menyiapkan basis data harness (semua migrasi + seed)…");
+  rig = await startLocalDatabase();
+
+  const akun = {};
+  for (const row of (await rig.db.query("SELECT id::text AS id, email FROM v9.user_accounts")).rows) {
+    akun[row.email] = row.id;
+  }
+  const emails = Object.keys(akun).sort();
+  assert.ok(emails.length >= 2, "Harness minimal dua akun");
+  const adminId = akun[emails.find((e) => e.includes("admin")) ?? emails[0]];
+  const anggotaId = akun[emails.find((e) => !e.includes("admin")) ?? emails[1]];
+  assert.ok(adminId && anggotaId && adminId !== anggotaId, "Dua akun berbeda tersedia");
+
+  const { cookies } = rig;
+  const tokAdmin = cookies.admin;
+  const tokAnggota = cookies.anggota;
+
+  if (!existsSync(join(root, ".next")) || !process.env.E2E_SKIP_BUILD) {
+    console.log("• membangun aplikasi…");
+    execFileSync("node", ["node_modules/next/dist/bin/next", "build"], {
+      env: appEnv(rig.url),
+      cwd: root,
+      stdio: ["ignore", "pipe", "inherit"],
+    });
+  }
+  console.log("• menjalankan server aplikasi…");
+  next = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", String(PORT)], {
+    env: appEnv(rig.url),
+    cwd: root,
+    stdio: ["ignore", "ignore", "inherit"],
+  });
+  for (let i = 0; i < 60; i++) {
+    try {
+      const cek = await fetch(`${BASE}/masuk`, { redirect: "manual", signal: AbortSignal.timeout(1500) });
+      if (cek.status < 500) break;
+    } catch {
+      /* belum siap */
+    }
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+
+  console.log("• alur DM end-to-end…");
+  const kotakAwal = await api(tokAdmin, "/api/pesan");
+  assert.equal(kotakAwal.status, 200, "GET /api/pesan 200");
+  assert.equal(kotakAwal.data.ok, true, "API merespons ok");
+
+  const direktori = await api(tokAdmin, "/api/pesan/direktori?q=");
+  assert.equal(direktori.status, 200, "Direktori 200");
+  assert.ok(direktori.data.anggota.some((a) => a.userId === anggotaId), "Anggota muncul di direktori");
+
+  const buat = await api(tokAdmin, "/api/pesan", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ kepada: anggotaId }),
+  });
+  assert.equal(buat.status, 200, "Buat DM 200");
+  const dmId = buat.data.percakapanId;
+  assert.ok(dmId, "DM punya id");
+  const buatLagi = await api(tokAdmin, "/api/pesan", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ kepada: anggotaId }),
+  });
+  assert.equal(buatLagi.data.percakapanId, dmId, "DM anti-duplikat (id sama)");
+
+  const form = new FormData();
+  form.append("isi", "Halo dari uji end-to-end");
+  const kirim = await api(tokAdmin, `/api/pesan/${dmId}/kirim`, { method: "POST", body: form });
+  assert.equal(kirim.status, 200, "Kirim pesan 200");
+  const pesanId = kirim.data.pesanId;
+  assert.ok(pesanId, "Pesan tersimpan");
+
+  const riwayatPenerima = await api(tokAnggota, `/api/pesan/${dmId}`);
+  assert.equal(riwayatPenerima.status, 200, "Penerima membuka riwayat 200");
+  assert.ok(
+    riwayatPenerima.data.pesan.some((p) => p.isi === "Halo dari uji end-to-end"),
+    "Pesan DITERIMA end-to-end oleh lawan",
+  );
+  const itemPesan = riwayatPenerima.data.pesan.find((p) => p.id === pesanId);
+  assert.equal(itemPesan.reaksi.length, 0, "Reaksi kosong di awal");
+
+  console.log("• reaksi, sematan, teruskan…");
+  const reaksi = await api(tokAnggota, `/api/pesan/${dmId}/pesan/${pesanId}/reaksi`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ emoji: "👍" }),
+  });
+  assert.equal(reaksi.status, 200, "Reaksi 200");
+  const riwayat2 = await api(tokAdmin, `/api/pesan/${dmId}`);
+  const dgnReaksi = riwayat2.data.pesan.find((p) => p.id === pesanId);
+  assert.equal(dgnReaksi.reaksi[0]?.emoji, "👍", "Reaksi tampil untuk lawan");
+  assert.equal(dgnReaksi.reaksi[0]?.jumlah, 1, "Jumlah reaksi akurat");
+
+  const pin = await api(tokAdmin, `/api/pesan/${dmId}/pin`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ pesanId }),
+  });
+  assert.equal(pin.status, 200, "Sematkan 200");
+  const pinGet = await api(tokAnggota, `/api/pesan/${dmId}/pin`);
+  assert.equal(pinGet.data.pinned.pesanId, pesanId, "Sematan terlihat lawan");
+
+  const grup = await api(tokAdmin, "/api/pesan", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ judul: "Grup Uji E2E", anggota: [anggotaId] }),
+  });
+  const grupId = grup.data.percakapanId;
+  const teruskan = await api(tokAdmin, `/api/pesan/${dmId}/pesan/${pesanId}/teruskan`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ kePercakapanId: grupId }),
+  });
+  assert.equal(teruskan.status, 200, "Teruskan 200");
+  const riwayatGrup = await api(tokAnggota, `/api/pesan/${grupId}`);
+  const hasilTerusan = riwayatGrup.data.pesan.find((p) => p.id === teruskan.data.pesanId);
+  assert.ok(hasilTerusan, "Hasil terusan tiba di grup");
+  assert.equal(hasilTerusan.teruskanDari, dgnReaksi.pengirimNama, "Jejak sumber (teruskan_dari_nama) = pengirim asli");
+
+  console.log("• arsip, suara, preferensi, komunitas…");
+  const arsip = await api(tokAdmin, `/api/pesan/${dmId}/arsip`, { method: "POST" });
+  assert.equal(arsip.status, 200, "Arsipkan 200");
+  const arsipList = await api(tokAdmin, "/api/pesan?arsip=1");
+  const dmArsip = arsipList.data.percakapan.find((p) => p.id === dmId);
+  assert.equal(dmArsip.arsip, true, "Status arsip tersimpan");
+  const batalArsip = await api(tokAdmin, `/api/pesan/${dmId}/arsip`, { method: "DELETE" });
+  assert.equal(batalArsip.status, 200, "Batal arsip 200");
+
+  const suara = new FormData();
+  suara.append("isi", "");
+  suara.append("lampiran", new File([Buffer.from([1, 2, 3, 4])], "suara.webm", { type: "audio/webm" }));
+  const kirimSuara = await api(tokAnggota, `/api/pesan/${dmId}/kirim`, { method: "POST", body: suara });
+  assert.equal(kirimSuara.status, 200, "Kirim voice note 200");
+  const riwayatSuara = await api(tokAdmin, `/api/pesan/${dmId}`);
+  const itemSuara = riwayatSuara.data.pesan.find((p) => p.id === kirimSuara.data.pesanId);
+  assert.equal(itemSuara.jenis, "suara", "Pesan suara tersimpan dengan jenis benar");
+  assert.equal(itemSuara.lampiran.length, 1, "Voice note punya lampiran audio");
+
+  const pref = await api(tokAnggota, "/api/pesan/preferensi", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ tandaBaca: false, notifikasiPush: true }),
+  });
+  assert.equal(pref.status, 200, "Preferensi 200");
+  assert.equal(pref.data.preferensi.tandaBaca, false, "Preferensi tersimpan efektif");
+
+  // Komunitas — bukan anggota ditolak; anggota dapat membuka grup (lazy).
+  await rig.db.query("INSERT INTO komunitas.anggota_komunitas (user_id, peran) VALUES ($1, 'anggota')", [adminId]);
+  const komunitasAdmin = await api(tokAdmin, "/api/pesan/komunitas", { method: "POST" });
+  assert.equal(komunitasAdmin.status, 200, "Anggota komunitas membuka grup 200");
+  const komunitasAsing = await api(tokAnggota, "/api/pesan/komunitas", { method: "POST" });
+  assert.equal(komunitasAsing.status, 403, "Bukan anggota komunitas DITOLAK (otorisasi nyata)");
+  const kId = komunitasAdmin.data.percakapanId;
+  const kirimKomunitas = await api(tokAdmin, `/api/pesan/${kId}/kirim`, {
+    method: "POST",
+    body: (() => { const f = new FormData(); f.append("isi", "Salam komunitas"); return f; })(),
+  });
+  assert.equal(kirimKomunitas.status, 200, "Kirim ke grup komunitas 200");
+
+  console.log("• langganan push + SSE (koneksi persisten)…");
+  const langganan = await api(tokAnggota, "/api/pesan/push/subscribe", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      langganan: {
+        endpoint: "https://fcm.googleapis.com/fcm/send/uji-e2e-endpoint",
+        keys: { p256dh: "kunci-p256dh-uji", auth: "kunci-auth-uji" },
+      },
+    }),
+  });
+  assert.equal(langganan.status, 200, "Langganan push tersimpan");
+  const vapid = await api(tokAnggota, "/api/pesan/push/vapid");
+  assert.equal(vapid.status, 200, "Endpoint VAPID menjawab");
+  assert.equal(typeof vapid.data.tersedia, "boolean", "Status VAPID jujur (boolean)");
+
+  // SSE: klien terhubung, admin mengirim, peristiwa `pesan` tiba.
+  const controller = new AbortController();
+  const sseRes = await fetch(`${BASE}/api/pesan/stream?percakapan=${dmId}`, {
+    headers: cookie(tokAnggota),
+    signal: controller.signal,
+  });
+  assert.equal(sseRes.status, 200, "Stream SSE 200");
+  assert.match(sseRes.headers.get("content-type") ?? "", /text\/event-stream/, "Konten SSE benar");
+  const pembaca = sseRes.body.getReader();
+  let buffer = "";
+  const kirimDiTengah = setTimeout(() => {
+    void api(tokAdmin, `/api/pesan/${dmId}/kirim`, {
+      method: "POST",
+      body: (() => { const f = new FormData(); f.append("isi", "Pesan masuk via SSE"); return f; })(),
+    });
+  }, 1200);
+  const batas = Date.now() + 12000;
+  let dapatPesanSse = false;
+  while (Date.now() < batas && !dapatPesanSse) {
+    const { value, done } = await pembaca.read().catch(() => ({ done: true }));
+    if (done) break;
+    buffer += new TextDecoder().decode(value);
+    if (buffer.includes("event: pesan") && buffer.includes("Pesan masuk via SSE")) dapatPesanSse = true;
+    if (buffer.includes("event: sambung") && buffer.length > 64 && Math.random() < 0) break;
+  }
+  clearTimeout(kirimDiTengah);
+  // Baca satu blok lagi (heartbeat ~2,5 dtk) sebelum menutup.
+  if (!buffer.includes("event: heartbeat") && !buffer.includes("event: hadir")) {
+    const blok = await Promise.race([
+      pembaca.read().catch(() => ({ done: true, value: undefined })),
+      new Promise((r) => setTimeout(() => r({ done: true, value: undefined }), 4000)),
+    ]);
+    if (blok && !blok.done && blok.value) buffer += new TextDecoder().decode(blok.value);
+  }
+  controller.abort();
+  assert.ok(dapatPesanSse, "Peristiwa pesan TIBA lewat SSE (koneksi persisten, bukan polling klien)");
+  assert.ok(buffer.includes("event: sambung"), "Handshake SSE tercatat");
+  assert.ok(buffer.includes("event: heartbeat") || buffer.includes("event: hadir"), "Denyut/kehadiran SSE berjalan");
+
+  console.log("✓ test-pesan-e2e: SEMUA BERHASIL (DM, reaksi, pin, teruskan, arsip, suara, komunitas, push, SSE)");
+} catch (error) {
+  gagal = () => {};
+  console.error("✗ test-pesan-e2e:", error.message);
+  process.exitCode = 1;
+} finally {
+  try {
+    next?.kill("SIGTERM");
+  } catch { /* sudah mati */ }
+  try {
+    await rig?.stop();
+  } catch { /* abaikan */ }
+}
+void gagal;

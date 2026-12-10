@@ -24,8 +24,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     for (const nilai of form.getAll("lampiran")) {
       if (nilai && typeof nilai === "object" && "arrayBuffer" in nilai) {
         const file = nilai as File;
-        if (!isAllowedFile(file)) {
-          return jsonGagal(400, "Jenis berkas tidak didukung (gambar, PDF, atau dokumen umum).", "lampiran");
+        const bolehAudio = /^audio\//.test(file.type) && file.size > 0 && file.size <= 3 * 1024 * 1024;
+        if (!isAllowedFile(file) && !bolehAudio) {
+          return jsonGagal(400, "Jenis berkas tidak didukung (gambar, audio, PDF, atau dokumen umum).", "lampiran");
         }
         lampiran.push({
           nama: file.name.slice(0, 180),

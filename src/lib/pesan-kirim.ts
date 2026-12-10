@@ -119,7 +119,7 @@ export async function kirimPesan(input: {
   userId: string;
   percakapanId: string;
   isi: string;
-  jenis?: "teks" | "gambar" | "dokumen";
+  jenis?: "teks" | "gambar" | "dokumen" | "suara";
   balasKeId?: string | null;
   lampiran?: LampiranKirim[];
   organizationId?: string;
@@ -222,18 +222,26 @@ export async function kirimPesan(input: {
   }
 
   // Validasi lampiran (jenis & ukuran) sebelum menyentuh penyimpanan.
+  const MIME_BOLEH = /^(image\/|audio\/|application\/pdf$|text\/|application\/msword$|application\/vnd\.openxmlformats-officedocument|application\/vnd\.ms-excel$)/;
   for (const lamp of lampiran) {
     if (lamp.bytes.byteLength < 1 || lamp.bytes.byteLength > MAX_FILE_BYTES) {
       return { ok: false, kode: "lampiran", pesan: "Ukuran berkas maksimal 3 MB." };
     }
+    if (!MIME_BOLEH.test(lamp.mime)) {
+      return { ok: false, kode: "lampiran", pesan: "Jenis berkas tidak didukung." };
+    }
   }
 
-  const jenisPesan: "teks" | "gambar" | "dokumen" =
-    lampiran.length > 0
-      ? lampiran.every((l) => l.mime.startsWith("image/"))
-        ? "gambar"
-        : "dokumen"
-      : input.jenis ?? "teks";
+  const jenisPesan: "teks" | "gambar" | "dokumen" | "suara" =
+    input.jenis === "suara"
+      ? "suara"
+      : lampiran.length > 0
+        ? lampiran.every((l) => l.mime.startsWith("image/"))
+          ? "gambar"
+          : lampiran.every((l) => l.mime.startsWith("audio/"))
+            ? "suara"
+            : "dokumen"
+        : input.jenis ?? "teks";
 
   const dibuat = rowsFromResult<{ id: string }>(await sql`
     INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi, balas_ke_id)
@@ -290,6 +298,45 @@ export async function kirimPesan(input: {
     }
   }
 
+  // Web Push fire-and-forget — jangan tunda pengiriman; kegagalan push diam.
+  if (status === "aktif") {
+    void (async () => {
+      try {
+        const { kirimPushKePengguna } = await import("@/lib/pesan-push");
+        const penerima = rowsFromResult<{ user_id: string; pratinjau: boolean; jenis: string; boleh: boolean }>(await sql`
+          SELECT
+            p.user_id::text AS user_id,
+            COALESCE(pref.pratinjau_pesan, true) AS pratinjau,
+            c.jenis,
+            CASE
+              WHEN c.jenis = 'pribadi' THEN COALESCE(pref.notifikasi_pesan, true)
+              WHEN c.jenis = 'komunitas' THEN COALESCE(pref.notifikasi_grup, true)
+              ELSE COALESCE(pref.notifikasi_grup, true)
+            END AS boleh
+          FROM pesan.peserta AS p
+          INNER JOIN pesan.percakapan AS c ON c.id = p.percakapan_id
+          LEFT JOIN pesan.preferensi AS pref ON pref.user_id = p.user_id
+          WHERE p.percakapan_id = ${input.percakapanId} AND p.user_id <> ${input.userId}
+            AND p.keluar_pada IS NULL
+        `);
+        for (const orang of penerima) {
+          if (!orang.boleh) continue;
+          const { muatPreferensi } = await import("@/lib/pesan");
+          const pref = await muatPreferensi(orang.user_id);
+          if (!pref.notifikasiPush) continue;
+          const pratinjauIsi = pref.pratinjauPesan
+            ? (isi || (lampiran.length ? "Mengirim lampiran" : "")).slice(0, 120)
+            : "Anda menerima pesan baru.";
+          await kirimPushKePengguna(
+            orang.user_id,
+            "Pesan baru · Srikandi Buana",
+            pratinjauIsi,
+            `/app/pesan/${input.percakapanId}`,
+          );
+        }
+      } catch { /* push tidak pernah menggagalkan pengiriman */ }
+    })();
+  }
   return { ok: true, pesanId, status };
 }
 
@@ -304,3 +351,196 @@ export async function catatPeristiwaGrup(percakapanId: string, pelakuId: string,
 }
 
 export { isAllowedFile, MAX_FILE_BYTES };
+
+// ===== Interaksi pesan: reaksi, sematan, arsip, penerusan =====
+
+export const EMOJI_BOLEH = ["👍", "❤️", "😂", "😮", "😢", "🙏"] as const;
+
+/** Set/hapus reaksi (satu emoji aktif per pengguna per pesan). */
+export async function gantiReaksi(
+  userId: string,
+  percakapanId: string,
+  pesanId: string,
+  emoji: string | null,
+): Promise<{ ok: boolean; pesan?: string }> {
+  const sql = getV9Sql();
+  if (!(await apakahPeserta(sql, percakapanId, userId))) return { ok: false, pesan: "Bukan peserta." };
+  const ada = rowsFromResult<{ id: string }>(await sql`
+    SELECT id FROM pesan.pesan WHERE id = ${pesanId} AND percakapan_id = ${percakapanId} LIMIT 1
+  `);
+  if (!ada[0]) return { ok: false, pesan: "Pesan tidak ditemukan." };
+  if (emoji === null) {
+    await sql`DELETE FROM pesan.reaksi WHERE pesan_id = ${pesanId} AND user_id = ${userId}`;
+  } else {
+    if (!(EMOJI_BOLEH as readonly string[]).includes(emoji)) return { ok: false, pesan: "Emoji tidak didukung." };
+    await sql`
+      INSERT INTO pesan.reaksi (pesan_id, user_id, emoji) VALUES (${pesanId}, ${userId}, ${emoji})
+      ON CONFLICT (pesan_id, user_id) DO UPDATE SET emoji = EXCLUDED.emoji, dibuat_pada = now()
+    `;
+  }
+  return { ok: true };
+}
+
+/** Sematkan pesan (baris pin di puncak percakapan; semua peserta melihat). */
+export async function sematkanPesan(
+  userId: string,
+  percakapanId: string,
+  pesanId: string,
+): Promise<{ ok: boolean; pesan?: string }> {
+  const sql = getV9Sql();
+  if (!(await apakahPeserta(sql, percakapanId, userId))) return { ok: false, pesan: "Bukan peserta." };
+  const ada = rowsFromResult<{ id: string }>(await sql`
+    SELECT id FROM pesan.pesan WHERE id = ${pesanId} AND percakapan_id = ${percakapanId} AND ditarik_pada IS NULL LIMIT 1
+  `);
+  if (!ada[0]) return { ok: false, pesan: "Pesan tidak ditemukan." };
+  // Satu sematan per percakapan — sematan lama dilepas otomatis.
+  await sql`DELETE FROM pesan.pin WHERE percakapan_id = ${percakapanId}`;
+  await sql`
+    INSERT INTO pesan.pin (pesan_id, percakapan_id, oleh_id) VALUES (${pesanId}, ${percakapanId}, ${userId})
+    ON CONFLICT (pesan_id) DO UPDATE SET dibuat_pada = now()
+  `;
+  return { ok: true };
+}
+
+/** Lepas sematan (pemasang atau admin grup/komunitas). */
+export async function lepasSematan(
+  userId: string,
+  percakapanId: string,
+  pesanId: string,
+): Promise<{ ok: boolean; pesan?: string }> {
+  const sql = getV9Sql();
+  if (!(await apakahPeserta(sql, percakapanId, userId))) return { ok: false, pesan: "Bukan peserta." };
+  const pin = rowsFromResult<{ oleh_id: string }>(await sql`
+    SELECT oleh_id FROM pesan.pin WHERE pesan_id = ${pesanId} AND percakapan_id = ${percakapanId} LIMIT 1
+  `);
+  if (!pin[0]) return { ok: true };
+  const peran = rowsFromResult<{ peran: string }>(await sql`
+    SELECT peran FROM pesan.peserta WHERE percakapan_id = ${percakapanId} AND user_id = ${userId} LIMIT 1
+  `);
+  if (pin[0].oleh_id !== userId && peran[0]?.peran !== "admin") {
+    return { ok: false, pesan: "Hanya pemasang atau admin yang dapat melepas sematan." };
+  }
+  await sql`DELETE FROM pesan.pin WHERE pesan_id = ${pesanId} AND percakapan_id = ${percakapanId}`;
+  return { ok: true };
+}
+
+/** Arsip/batal arsip percakapan — preferensi pribadi (peserta.arsip_pada). */
+export async function aturArsip(
+  userId: string,
+  percakapanId: string,
+  arsip: boolean,
+): Promise<{ ok: boolean; pesan?: string }> {
+  const sql = getV9Sql();
+  if (!(await apakahPeserta(sql, percakapanId, userId))) return { ok: false, pesan: "Bukan peserta." };
+  if (arsip) {
+    await sql`
+      UPDATE pesan.peserta SET arsip_pada = now()
+      WHERE percakapan_id = ${percakapanId} AND user_id = ${userId}
+    `;
+  } else {
+    await sql`
+      UPDATE pesan.peserta SET arsip_pada = NULL
+      WHERE percakapan_id = ${percakapanId} AND user_id = ${userId}
+    `;
+  }
+  return { ok: true };
+}
+
+/**
+ * Teruskan pesan ke percakapan lain — konten disalin dengan jejak sumber
+ * (teruskan_dari_nama mempertahankan nama pengirim asli).
+ */
+export async function teruskanPesan(
+  userId: string,
+  pesanId: string,
+  dariPercakapanId: string,
+  kePercakapanId: string,
+): Promise<{ ok: boolean; kode?: string; pesan?: string; pesanBaruId?: string }> {
+  const sql = getV9Sql();
+  if (!(await apakahPeserta(sql, dariPercakapanId, userId))) return { ok: false, pesan: "Bukan peserta percakapan sumber." };
+  if (!(await apakahPeserta(sql, kePercakapanId, userId))) return { ok: false, pesan: "Bukan peserta percakapan tujuan." };
+
+  const asal = rowsFromResult<{
+    id: string; isi: string; jenis: string; pengirim_nama: string; ditarik_pada: string | null;
+  }>(await sql`
+    SELECT m.id, m.isi, m.jenis, COALESCE(person.full_name, akun.email) AS pengirim_nama, m.ditarik_pada::text
+    FROM pesan.pesan AS m
+    INNER JOIN v9.user_accounts AS akun ON akun.id = m.pengirim_id
+    LEFT JOIN v9.people AS person ON person.id = akun.person_id
+    WHERE m.id = ${pesanId} AND m.percakapan_id = ${dariPercakapanId} LIMIT 1
+  `);
+  const sumber = asal[0];
+  if (!sumber) return { ok: false, pesan: "Pesan sumber tidak ditemukan." };
+  if (sumber.ditarik_pada) return { ok: false, pesan: "Pesan yang sudah ditarik tidak dapat diteruskan." };
+
+  const namaSumber = sumber.pengirim_nama;
+  const dibuat = rowsFromResult<{ id: string }>(await sql`
+    INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi, teruskan_dari_id, teruskan_dari_nama)
+    VALUES (${kePercakapanId}, ${userId}, ${sumber.jenis}, ${sumber.isi}, ${sumber.id}, ${namaSumber})
+    RETURNING id
+  `);
+  const baruId = dibuat[0]?.id;
+  if (!baruId) return { ok: false, pesan: "Gagal meneruskan pesan." };
+
+  // Lampiran ikut dirujuk (aset sama, izin unduh mengikuti peserta percakapan tujuan).
+  await sql`
+    INSERT INTO pesan.lampiran (pesan_id, asset_id, nama_berkas, mime_type, ukuran)
+    SELECT ${baruId}, l.asset_id, l.nama_berkas, l.mime_type, l.ukuran
+    FROM pesan.lampiran AS l WHERE l.pesan_id = ${sumber.id}
+    ON CONFLICT DO NOTHING
+  `;
+  await sql`UPDATE pesan.percakapan SET terakhir_pesan_pada = now() WHERE id = ${kePercakapanId}`;
+  return { ok: true, pesanBaruId: baruId };
+}
+
+// ===== Grup komunitas (jenis 'komunitas' — hanya anggota komunitas) =====
+
+/**
+ * Cari atau buat grup percakapan komunitas (idempoten lewat kunci_unik
+ * 'komunitas'). HANYA dibuat saat diminta anggota komunitas (lazy) — tidak
+ * otomatis saat komunitas dibentuk. Keanggotaan disinkronkan dari
+ * komunitas.anggota_komunitas setiap kali dibuka.
+ */
+export async function cariAtauBuatKomunitas(userId: string): Promise<
+  { ok: true; percakapanId: string } | { ok: false; pesan: string }
+> {
+  const sql = getV9Sql();
+  const anggota = rowsFromResult<{ peran: string }>(await sql`
+    SELECT peran FROM komunitas.anggota_komunitas WHERE user_id = ${userId} LIMIT 1
+  `);
+  if (!anggota[0]) return { ok: false, pesan: "Hanya anggota komunitas yang dapat membuka grup ini." };
+
+  const dibuat = rowsFromResult<{ id: string }>(await sql`
+    INSERT INTO pesan.percakapan (jenis, kunci_unik, judul, dibuat_oleh)
+    VALUES ('komunitas', 'komunitas', 'Grup Komunitas', ${userId})
+    ON CONFLICT (kunci_unik) WHERE jenis = 'komunitas' DO UPDATE SET diperbarui_pada = now()
+    RETURNING id
+  `);
+  const percakapanId = dibuat[0]?.id;
+  if (!percakapanId) {
+    const lagi = rowsFromResult<{ id: string }>(await sql`
+      SELECT id FROM pesan.percakapan WHERE kunci_unik = 'komunitas' AND jenis = 'komunitas' LIMIT 1
+    `);
+    if (!lagi[0]) return { ok: false, pesan: "Gagal menyiapkan grup komunitas." };
+    await sinkronAnggotaKomunitas(lagi[0].id);
+    return { ok: true, percakapanId: lagi[0].id };
+  }
+  await sinkronAnggotaKomunitas(percakapanId);
+  return { ok: true, percakapanId };
+}
+
+/** Sinkronkan anggota grup komunitas dengan keanggotaan komunitas terkini. */
+export async function sinkronAnggotaKomunitas(percakapanId: string): Promise<void> {
+  const sql = getV9Sql();
+  await sql`
+    INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
+    SELECT ${percakapanId}, ak.user_id, CASE WHEN ak.peran = 'pengelola' THEN 'admin' ELSE 'anggota' END
+    FROM komunitas.anggota_komunitas AS ak
+    ON CONFLICT (percakapan_id, user_id) DO UPDATE SET keluar_pada = NULL
+  `;
+  await sql`
+    UPDATE pesan.peserta AS p SET keluar_pada = now()
+    WHERE p.percakapan_id = ${percakapanId} AND p.keluar_pada IS NULL
+      AND NOT EXISTS (SELECT 1 FROM komunitas.anggota_komunitas AS ak WHERE ak.user_id = p.user_id)
+  `;
+}

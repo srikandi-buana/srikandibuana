@@ -12,13 +12,16 @@ import { useRouter } from "next/navigation";
 import {
   AlertCircle, Archive, ArrowLeft, Bell, BellOff, Check, CheckCheck, Clock,
   Edit3, Flag, Info, MessageCircle, MoreHorizontal, Paperclip, Plus, Reply,
-  Search, Send, Smile, SmilePlus, Trash2, UserX, Users, X,
-} from "lucide-react";
+  Search, Send, Smile, SmilePlus, Trash2, UserX, Users, X, Forward, Pin, PinOff } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import type {
-  DetailPercakapan, LampiranPesan, PesanChatItem, PercakapanRingkas, PermintaanPesanItem, PreferensiPesan,
+  DetailPercakapan, LampiranPesan, PesanChatItem, PercakapanRingkas, PermintaanPesanItem, PreferensiPesan, PinnedPesan,
 } from "@/lib/pesan";
 import { jamMenit, kunciTanggal, labelTanggal, labelTerakhirDilihat, ukuranBerkas, waktuDaftar } from "./format-waktu";
+import { PemainSuara } from "./pemain-suara";
+import { RekamSuara } from "./rekam-suara";
+import { BarisReaksi } from "./aksi-pesan";
+import { DialogTeruskan } from "./dialog-teruskan";
 import { mainkanNadaPesan } from "./notifikasi-suara";
 
 interface AnggotaDirektori {
@@ -33,7 +36,7 @@ interface Props {
   kepada?: string | null;
 }
 
-type TabKotak = "semua" | "belum" | "pribadi" | "grup";
+type TabKotak = "semua" | "belum" | "pribadi" | "grup" | "arsip";
 
 const EMOJI = ["😀", "😂", "🥰", "😍", "😊", "😉", "🤔", "😴", "😢", "😡", "👍", "👏", "🙏", "💪", "🌸", "🌿", "🌾", "✅", "❤️", "🔥", "🎉", "📌", "📎", "✨"];
 
@@ -78,6 +81,9 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
   const [cariPesan, setCariPesan] = useState("");
   const [hasilCari, setHasilCari] = useState<PesanChatItem[] | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
+  const [pinnedBar, setPinnedBar] = useState<PinnedPesan | null>(null);
+  const [dialogTeruskan, setDialogTeruskan] = useState<PesanChatItem | null>(null);
+  const [hadirLawan, setHadirLawan] = useState<{ online: boolean; mengetik: boolean } | null>(null);
 
   const akhirRef = useRef<HTMLDivElement | null>(null);
   const draftRef = useRef(draft);
@@ -91,7 +97,9 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
     let hasil = daftar;
     if (tab === "belum") hasil = hasil.filter((p) => p.belumBaca > 0);
     if (tab === "pribadi") hasil = hasil.filter((p) => p.jenis === "pribadi");
-    if (tab === "grup") hasil = hasil.filter((p) => p.jenis === "grup");
+    if (tab === "grup") hasil = hasil.filter((p) => p.jenis === "grup" || p.jenis === "komunitas");
+    if (tab === "arsip") hasil = hasil.filter((p) => p.arsip);
+    else hasil = hasil.filter((p) => !p.arsip);
     if (q) {
       hasil = hasil.filter(
         (p) => (p.judul ?? p.lawanNama ?? "").toLowerCase().includes(q) || p.pratinjau.toLowerCase().includes(q),
@@ -102,7 +110,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
 
   const muatKotak = useCallback(async () => {
     try {
-      const data = await ambilJson<{ percakapan: PercakapanRingkas[]; permintaan: PermintaanPesanItem[]; ok: boolean }>("/api/pesan");
+      const data = await ambilJson<{ percakapan: PercakapanRingkas[]; permintaan: PermintaanPesanItem[]; ok: boolean }>("/api/pesan?arsip=1");
       setDaftar(data.percakapan);
       setPermintaan(data.permintaan.filter((p) => p.status === "menunggu"));
     } catch {
@@ -147,6 +155,10 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
         setPesan(data.pesan);
         setKursor(data.kursor);
         setAdaLagi(data.adaLagi);
+        setHadirLawan(null);
+        ambilJson<{ pinned: PinnedPesan | null; ok: boolean }>(`/api/pesan/${id}/pin`)
+          .then((d) => setPinnedBar(d.pinned))
+          .catch(() => setPinnedBar(null));
         // Tandai dibaca (hanya bila preferensi tanda_baca aktif — dihormati server).
         void fetch(`/api/pesan/${id}/baca`, {
           method: "POST",
@@ -291,6 +303,54 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
     };
   }, [muatKotak, muatBadge]);
 
+  // Koneksi persisten (SSE) — peristiwa pesan/hadir dikirim dari server;
+  // polling di atas tetap menjadi fallback bila SSE putus (dedup by id).
+  useEffect(() => {
+    if (typeof EventSource === "undefined") return;
+    let sse: EventSource | null = null;
+    let mati = false;
+    try {
+      sse = new EventSource(`/api/pesan/stream${aktifId ? `?percakapan=${aktifId}` : ""}`);
+    } catch {
+      return; // fallback: polling
+    }
+    const segarkanTertunda = debounceSatuDetik(() => {
+      void muatKotak();
+      void muatBadge();
+    });
+    sse.addEventListener("pesan", (ev) => {
+      if (mati) return;
+      try {
+        const data = JSON.parse((ev as MessageEvent<string>).data) as { percakapanId: string };
+        segarkanTertunda();
+        if (aktifId && data.percakapanId === aktifId && !document.hidden) {
+          void ambilJson<{ pesan: PesanChatItem[]; ok: boolean }>(`/api/pesan/${aktifId}`).then((d) => {
+            setPesan((lama) => {
+              const ada = new Set(lama.map((x) => x.id));
+              const baru = d.pesan.filter((x) => !ada.has(x.id));
+              return baru.length ? [...lama, ...baru] : lama;
+            });
+          }).catch(() => undefined);
+        }
+      } catch { /* data tidak valid — abaikan */ }
+    });
+    sse.addEventListener("hadir", (ev) => {
+      if (mati) return;
+      try {
+        const data = JSON.parse((ev as MessageEvent<string>).data) as { online: boolean; mengetik: boolean };
+        setHadirLawan({ online: data.online, mengetik: data.mengetik });
+        setMengetikLawan(data.mengetik);
+      } catch { /* abaikan */ }
+    });
+    sse.onerror = () => {
+      // EventSource mencoba menyambung ulang sendiri; polling tetap jalan.
+    };
+    return () => {
+      mati = true;
+      sse?.close();
+    };
+  }, [aktifId, muatKotak, muatBadge]);
+
   useEffect(() => {
     akhirRef.current?.scrollIntoView({ block: "end" });
   }, [pesan.length, mengetikLawan]);
@@ -302,9 +362,10 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
     }, 4000);
   }
 
-  async function kirim() {
+  async function kirim(lampiranPaksa?: File[]) {
+    const lampiranUntukKirim = lampiranPaksa ?? lampiranTertunda;
     const isi = draft.trim();
-    if ((!isi && !lampiranTertunda.length) || !aktifId || sedangKirim) return;
+    if ((!isi && !lampiranUntukKirim.length) || !aktifId || sedangKirim) return;
     setSedangKirim(true);
     setKirimGagal(false);
     const optimistik: PesanChatItem = {
@@ -312,7 +373,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
       percakapanId: aktifId,
       pengirimId: identitasUserId,
       pengirimNama: "Saya",
-      jenis: lampiranTertunda.length > 0 ? (lampiranTertunda.every((l) => l.type.startsWith("image/")) ? "gambar" : "dokumen") : "teks",
+      jenis: lampiranUntukKirim.length > 0 ? (lampiranUntukKirim.every((l) => l.type.startsWith("image/")) ? "gambar" : lampiranUntukKirim.every((l) => l.type.startsWith("audio/")) ? "suara" : "dokumen") : "teks",
       isi,
       dibuatPada: new Date().toISOString(),
       diubahPada: null,
@@ -322,11 +383,14 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
       lampiran: [],
       milikSaya: true,
       statusSaya: null,
+      reaksi: [],
+      dipin: false,
+      teruskanDari: null,
     };
     setPesan((lama) => [...lama, optimistik]);
     setDraft("");
-    const lampiranKirim = lampiranTertunda;
-    setLampiranTertunda([]);
+    const lampiranKirim = lampiranUntukKirim;
+    if (!lampiranPaksa) setLampiranTertunda([]);
     const balasKirim = balasKe?.id ?? null;
     setBalasKe(null);
     try {
@@ -437,7 +501,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
     }
   }
 
-  async function aksiPesan(p: PesanChatItem, mode: "edit" | "tarik" | "hapus_saya" | "balas" | "salin") {
+  async function aksiPesan(p: PesanChatItem, mode: "edit" | "tarik" | "hapus_saya" | "balas" | "salin" | "teruskan" | "sematkan" | "lepas_sematan") {
     setMenuPesan(null);
     if (mode === "balas") {
       setBalasKe(p);
@@ -452,6 +516,28 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
       return;
     }
     if (!aktifId) return;
+    if (mode === "teruskan") {
+      setDialogTeruskan(p);
+      return;
+    }
+    if (mode === "sematkan" || mode === "lepas_sematan") {
+      try {
+        await ambilJson(`/api/pesan/${aktifId}/pin`, {
+          method: mode === "sematkan" ? "POST" : "DELETE",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ pesanId: p.id }),
+        });
+        setPinnedBar(
+          mode === "sematkan"
+            ? { pesanId: p.id, isi: p.isi.slice(0, 140), pengirimNama: p.pengirimNama, olehNama: "Anda", dibuatPada: new Date().toISOString() }
+            : null,
+        );
+        setPesan((lama) => lama.map((x) => (x.id === p.id ? { ...x, dipin: mode === "sematkan" } : x)));
+      } catch (e) {
+        setGalat(e instanceof Error ? e.message : "Gagal mengubah sematan.");
+      }
+      return;
+    }
     if (mode === "edit") {
       setSuntingId(p.id);
       setSuntingTeks(p.isi);
@@ -472,6 +558,62 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
       }
     } catch (e) {
       setGalat(e instanceof Error ? e.message : "Tindakan gagal.");
+    }
+  }
+
+  async function reaksiPesan(p: PesanChatItem, emoji: string | null) {
+    if (!aktifId) return;
+    setPesan((daftar) =>
+      daftar.map((x) => {
+        if (x.id !== p.id) return x;
+        let reaksi = x.reaksi
+          .map((r) => (r.olehSaya ? { ...r, jumlah: r.jumlah - 1, olehSaya: false } : { ...r }))
+          .filter((r) => r.jumlah > 0);
+        if (emoji) {
+          const ada = reaksi.find((r) => r.emoji === emoji);
+          if (ada) {
+            ada.jumlah += 1;
+            ada.olehSaya = true;
+          } else {
+            reaksi.push({ emoji, jumlah: 1, olehSaya: true });
+          }
+        }
+        return { ...x, reaksi };
+      }),
+    );
+    try {
+      await ambilJson(`/api/pesan/${aktifId}/pesan/${p.id}/reaksi`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ emoji }),
+      });
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Reaksi gagal tersimpan.");
+    }
+  }
+
+  async function ubahArsip() {
+    if (!aktifId) return;
+    const sekarang = daftar.find((x) => x.id === aktifId)?.arsip ?? false;
+    try {
+      await ambilJson(`/api/pesan/${aktifId}/arsip`, {
+        method: sekarang ? "DELETE" : "POST",
+      });
+      setDaftar((lama) => lama.map((x) => (x.id === aktifId ? { ...x, arsip: !sekarang } : x)));
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Gagal mengubah arsip.");
+    }
+  }
+
+  async function bukaGrupKomunitas() {
+    try {
+      const data = await ambilJson<{ percakapanId: string; ok: boolean }>("/api/pesan/komunitas", {
+        method: "POST",
+      });
+      void muatKotak();
+      void bukaPercakapan(data.percakapanId, { dorong: true });
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Grup komunitas hanya untuk anggota komunitas.");
     }
   }
 
@@ -593,9 +735,11 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
 
   // ===== Render =====
   const judulPanel = detail
-    ? detail.jenis === "grup"
-      ? detail.judul ?? "Grup"
-      : detail.lawan?.nama ?? "Percakapan"
+    ? detail.jenis === "komunitas"
+      ? detail.judul ?? "Grup Komunitas"
+      : detail.jenis === "grup"
+        ? detail.judul ?? "Grup"
+        : detail.lawan?.nama ?? "Percakapan"
     : "";
 
   return (
@@ -613,6 +757,14 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
           >
             <Plus size={15} aria-hidden /> Pesan baru
           </button>
+          <button
+            type="button"
+            onClick={() => void bukaGrupKomunitas()}
+            title="Grup percakapan anggota komunitas"
+            className="sb-btn sb-btn-outline min-h-9 gap-1.5 px-3 text-[12px]"
+          >
+            <Users size={15} aria-hidden /> Komunitas
+          </button>
         </div>
 
         <div className="px-4 pt-1">
@@ -628,7 +780,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
         </div>
 
         <div className="flex flex-wrap gap-1.5 px-4 py-3">
-          {([["semua", "Semua"], ["belum", "Belum dibaca"], ["pribadi", "Pribadi"], ["grup", "Grup"]] as const).map(([key, label]) => (
+          {([["semua", "Semua"], ["belum", "Belum dibaca"], ["pribadi", "Pribadi"], ["grup", "Grup"], ["arsip", "Arsip"]] as const).map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -773,7 +925,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                     detail.sayaPeran === "admin" ? "Anda admin grup" : "Grup pesan"
                   ) : mengetikLawan ? (
                     <span className="text-primary-700">Sedang mengetik…</span>
-                  ) : detail.lawan?.online && detail.lawan.tampilkanOnline ? (
+                  ) : (hadirLawan?.online ?? detail.lawan?.online) && (detail.lawan?.tampilkanOnline ?? true) ? (
                     <span className="text-primary-700">● Online</span>
                   ) : detail.lawan && detail.lawan.tampilkanTerakhirDilihat ? (
                     labelTerakhirDilihat(detail.lawan.terakhirDilihat)
@@ -839,7 +991,18 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                           />
                         </label>
                       )}
-                      {detail.jenis === "grup" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuPesan(null);
+                          void ubahArsip();
+                        }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-ink hover:bg-paper"
+                      >
+                        <Archive size={14} aria-hidden />
+                        {daftar.find((x) => x.id === aktifId)?.arsip ? "Batalkan arsip" : "Arsipkan percakapan"}
+                      </button>
+                      {detail.jenis === "komunitas" ? null : detail.jenis === "grup" ? (
                         <button
                           type="button"
                           onClick={() => {
@@ -871,6 +1034,29 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                 </div>
               </div>
             </header>
+
+            {/* Sematan (pin) */}
+            {pinnedBar && (
+              <div className="flex items-center gap-2 border-b border-line bg-[var(--sb-primary-50)] px-4 py-2">
+                <Pin size={13} className="shrink-0 text-primary-700" aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <div className="text-[10px] font-semibold text-primary-800">Disematkan · {pinnedBar.pengirimNama}</div>
+                  <div className="truncate text-[11px] text-ink2">{pinnedBar.isi || "Lampiran"}</div>
+                </div>
+                <button
+                  type="button"
+                  aria-label="Lepas sematan"
+                  onClick={() => {
+                    const p = pesan.find((x) => x.id === pinnedBar.pesanId);
+                    if (p) void aksiPesan(p, "lepas_sematan");
+                    else setPinnedBar(null);
+                  }}
+                  className="text-muted transition hover:text-ink"
+                >
+                  <PinOff size={13} />
+                </button>
+              </div>
+            )}
 
             {/* Pencarian dalam percakapan */}
             {panelCari && (
@@ -946,7 +1132,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                     )}
                     <GelembungPesan
                       p={p}
-                      tampilPengirim={detail.jenis === "grup"}
+                      tampilPengirim={detail.jenis === "grup" || detail.jenis === "komunitas"}
                       sedangSunting={suntingId === p.id}
                       suntingTeks={suntingTeks}
                       setSuntingTeks={setSuntingTeks}
@@ -955,6 +1141,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                       menuTerbuka={menuPesan === p.id}
                       setMenu={(v) => setMenuPesan(v ? p.id : null)}
                       aksi={(mode) => void aksiPesan(p, mode)}
+                      onReaksi={(emoji) => void reaksiPesan(p, emoji)}
                     />
                   </div>
                 );
@@ -1030,6 +1217,11 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                 </div>
               )}
               <div className="flex items-end gap-1.5">
+                <RekamSuara
+                  onKirim={(file) => void kirim([file])}
+                  onBatal={() => undefined}
+                  disabled={sedangKirim || suntingId !== null}
+                />
                 <label className="sb-btn sb-btn-ghost min-h-9 w-9 shrink-0 cursor-pointer px-0" title="Lampirkan berkas">
                   <Paperclip size={17} className="text-ink2" aria-hidden />
                   <input
@@ -1098,6 +1290,26 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
       )}
 
       {/* Dialog Buat grup */}
+      {dialogTeruskan && (
+        <DialogTeruskan
+          percakapan={daftar}
+          percakapanSekarang={aktifId}
+          onTutup={() => setDialogTeruskan(null)}
+          onPilih={async (tujuanId) => {
+            try {
+              await ambilJson(`/api/pesan/${dialogTeruskan.percakapanId}/pesan/${dialogTeruskan.id}/teruskan`, {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ kePercakapanId: tujuanId }),
+              });
+              setDialogTeruskan(null);
+              void muatKotak();
+            } catch (e) {
+              setGalat(e instanceof Error ? e.message : "Gagal meneruskan pesan.");
+            }
+          }}
+        />
+      )}
       {dialogGrup && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-black/35 p-4">
           <div className="w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-xl">
@@ -1175,6 +1387,14 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
   );
 }
 
+function debounceSatuDetik(aksi: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  return () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(aksi, 1000);
+  };
+}
+
 // ===== Gelembung pesan =====
 
 function GelembungPesan({
@@ -1188,6 +1408,7 @@ function GelembungPesan({
   menuTerbuka,
   setMenu,
   aksi,
+  onReaksi,
 }: {
   p: PesanChatItem;
   tampilPengirim: boolean;
@@ -1198,7 +1419,8 @@ function GelembungPesan({
   batalSunting: () => void;
   menuTerbuka: boolean;
   setMenu: (v: boolean) => void;
-  aksi: (mode: "edit" | "tarik" | "hapus_saya" | "balas" | "salin") => void;
+  aksi: (mode: "edit" | "tarik" | "hapus_saya" | "balas" | "salin" | "teruskan" | "sematkan" | "lepas_sematan") => void;
+  onReaksi: (emoji: string | null) => void;
 }) {
   const waktu = Date.now() - Date.parse(p.dibuatPada);
   const bolehEdit = p.milikSaya && p.jenis === "teks" && !p.ditarik && !p.dihapus && waktu < 15 * 60_000;
@@ -1217,6 +1439,16 @@ function GelembungPesan({
       <div className={`relative max-w-[min(78%,640px)] ${p.milikSaya ? "order-1" : ""}`}>
         {tampilPengirim && !p.milikSaya && (
           <div className="mb-0.5 pl-1 text-[10.5px] font-semibold text-primary-800">{p.pengirimNama}</div>
+        )}
+        {p.teruskanDari && (
+          <div className={`mb-1 flex items-center gap-1 text-[10px] italic ${p.milikSaya ? "text-white/80" : "text-muted"}`}>
+            <Forward size={11} aria-hidden /> Diteruskan dari {p.teruskanDari}
+          </div>
+        )}
+        {p.dipin && (
+          <div className={`mb-1 flex items-center gap-1 text-[10px] font-semibold ${p.milikSaya ? "text-white/85" : "text-primary-700"}`}>
+            <Pin size={11} aria-hidden /> Disematkan
+          </div>
         )}
         {p.balasKe && (
           <div className={`mb-1 rounded-lg border-l-4 px-2.5 py-1.5 text-[11px] ${
@@ -1252,6 +1484,9 @@ function GelembungPesan({
             </div>
           ) : (
             <>
+              {p.jenis === "suara" && p.lampiran.length > 0 ? (
+                <PemainSuara src={`${p.lampiran[0].url}?disposition=inline`} milikSaya={p.milikSaya} />
+              ) : null}
               {p.isi && <p className="whitespace-pre-wrap break-words">{p.isi}</p>}
               {p.lampiran.length > 0 && (
                 <div className={`mt-1.5 space-y-1.5 ${p.milikSaya ? "" : ""}`}>
@@ -1271,6 +1506,10 @@ function GelembungPesan({
           </div>
         </div>
 
+        {p.reaksi.length > 0 && (
+          <BarisReaksi reaksi={p.reaksi} onReaksi={(emoji) => void onReaksi(emoji)} gelap={p.milikSaya} />
+        )}
+
         {/* Aksi pesan */}
         <div className={`absolute top-1/2 -translate-y-1/2 ${p.milikSaya ? "-left-8" : "-right-8"} opacity-0 transition group-hover:opacity-100`}>
           <button
@@ -1282,9 +1521,32 @@ function GelembungPesan({
             <MoreHorizontal size={13} aria-hidden />
           </button>
           {menuTerbuka && (
-            <div className={`absolute z-20 mt-1 w-40 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg ${p.milikSaya ? "right-0" : "left-0"}`}>
+            <div className={`absolute z-20 mt-1 w-44 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg ${p.milikSaya ? "right-0" : "left-0"}`}>
+              <div className="flex items-center justify-between gap-0.5 border-b border-line px-2 py-1.5">
+                {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((e) => (
+                  <button
+                    key={e}
+                    type="button"
+                    onClick={() => {
+                      setMenu(false);
+                      void onReaksi(e);
+                    }}
+                    className="text-[15px] transition hover:scale-125"
+                    aria-label={`Reaksi ${e}`}
+                  >
+                    {e}
+                  </button>
+                ))}
+              </div>
               <button type="button" onClick={() => aksi("balas")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
                 <Reply size={12} aria-hidden /> Balas
+              </button>
+              <button type="button" onClick={() => aksi("teruskan")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
+                <Forward size={12} aria-hidden /> Teruskan
+              </button>
+              <button type="button" onClick={() => aksi(p.dipin ? "lepas_sematan" : "sematkan")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
+                {p.dipin ? <PinOff size={12} aria-hidden /> : <Pin size={12} aria-hidden />}
+                {p.dipin ? "Lepas sematan" : "Sematkan"}
               </button>
               {!p.ditarik && p.isi && (
                 <button type="button" onClick={() => aksi("salin")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">

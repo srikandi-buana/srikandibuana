@@ -55,7 +55,8 @@
     "data:wilayah": "node scripts/build-wilayah-data.mjs",
     "test:direktori": "node scripts/test-direktori-anggota.mjs",
     "verify:pesan": "node scripts/verify-pesan-contract.mjs",
-    "test:pesan": "node scripts/test-pesan.mjs"
+    "test:pesan": "node scripts/test-pesan.mjs",
+    "test:pesan-e2e": "node scripts/test-pesan-e2e.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
@@ -76,7 +77,8 @@
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "sanitize-html": "^2.18.2",
-    "unpdf": "^2.2.3"
+    "unpdf": "^2.2.3",
+    "web-push": "^4.0.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.1",
@@ -89,6 +91,7 @@
     "@types/react": "19.2.2",
     "@types/react-dom": "19.2.2",
     "@types/sanitize-html": "^2.16.2",
+    "@types/web-push": "^3.6.4",
     "jsqr": "^1.4.0",
     "pngjs": "^7.0.0",
     "tailwindcss": "4.1.17",
