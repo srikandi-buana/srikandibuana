@@ -8,14 +8,18 @@ import jsQR from 'jsqr';
 import { PNG } from 'pngjs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const compiled = ts.transpileModule(read('../src/lib/document-endorsement-policy.ts'), {compilerOptions:{module:ts.ModuleKind.ESNext}}).outputText;
-const {canEndorseDocument} = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
-for(const role of ['organization_admin','platform_admin','member','treasurer']) assert.equal(canEndorseDocument(role,'TPL-UND','routine'),false);
-assert.equal(canEndorseDocument('secretary','TPL-UND','routine'),true);
-assert.equal(canEndorseDocument('secretary','TPL-KEL','routine'),true);
-for(const code of ['TPL-SK','TPL-LAP','TPL-NOT','TPL-SPR']) assert.equal(canEndorseDocument('secretary',code,'routine'),false);
-assert.equal(canEndorseDocument('secretary','TPL-KEL','strategic'),false);
-assert.equal(canEndorseDocument('chair','TPL-SK','strategic'),true);
-assert.equal(canEndorseDocument('chair','TPL-SK','routine'),false);
+const {canSignDocument,stageForSignerRole} = await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
+for (const role of ['organization_admin','platform_admin','member','treasurer']) {
+  assert.equal(canSignDocument('penyusun',[role]),false,role+' cannot act as secretary');
+  assert.equal(canSignDocument('penanggung_jawab',[role]),false,role+' cannot act as chair');
+}
+assert.equal(canSignDocument('penyusun',['secretary']),true,'secretary can compile');
+assert.equal(canSignDocument('penanggung_jawab',['secretary']),false,'secretary cannot approve');
+assert.equal(canSignDocument('penyusun',['chair']),false,'chair cannot compile');
+assert.equal(canSignDocument('penanggung_jawab',['chair']),true,'chair can approve');
+assert.equal(canSignDocument('penanggung_jawab',['secretary','chair']),true,'role assignments are evaluated per stage');
+assert.equal(stageForSignerRole('secretary'),'penyusun');
+assert.equal(stageForSignerRole('chair'),'penanggung_jawab');
 const db = new PGlite();
 const org = '10000000-0000-4000-8000-000000000001';
 const other = '10000000-0000-4000-8000-000000000002';
