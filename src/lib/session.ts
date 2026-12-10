@@ -156,7 +156,9 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
   if (!token) return null;
 
   const tokenHash = createHash("sha256").update(token).digest("hex");
-  const requestedContext = jar.get(CONTEXT_COOKIE)?.value;
+  const requestedContext = authorization !== null
+    ? requestHeaders.get("x-sb-context") ?? undefined
+    : jar.get(CONTEXT_COOKIE)?.value;
   const sql = getV9Sql();
   const result = await withConnectRetry(() => sql`
     WITH request_context AS MATERIALIZED (
