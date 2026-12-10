@@ -12,17 +12,13 @@ import {
   View
 } from "react-native";
 import { router } from "expo-router";
-import * as SecureStore from "expo-secure-store";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
+import { useAuth } from "@/auth-context";
 import { theme } from "@/theme";
 
-const API_ORIGIN =
-  process.env.EXPO_PUBLIC_SRIKANDI_API_URL?.replace(/\/+$/, "") ??
-  "https://srikandibuana.vercel.app";
-const SESSION_KEY = "sb_mobile_session";
-
 export default function LoginScreen() {
+  const { signIn } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,26 +32,7 @@ export default function LoginScreen() {
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(API_ORIGIN + "/api/mobile/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password })
-      });
-      const body = await response.json().catch(() => ({})) as {
-        token?: string;
-        pesan?: string;
-      };
-      if (!response.ok) {
-        throw new Error(
-          typeof body.pesan === "string"
-            ? body.pesan
-            : "Layanan masuk aplikasi belum tersedia. Periksa koneksi atau hubungi pengelola."
-        );
-      }
-      if (!body.token || body.token.length < 40) {
-        throw new Error("Server tidak mengembalikan token sesi perangkat yang valid.");
-      }
-      await SecureStore.setItemAsync(SESSION_KEY, body.token);
+      await signIn(email, password);
       router.replace("/(tabs)");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Tidak dapat menghubungi server.");
