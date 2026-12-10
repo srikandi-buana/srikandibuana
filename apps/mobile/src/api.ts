@@ -1,6 +1,7 @@
 import * as SecureStore from "expo-secure-store";
 
 export const MOBILE_SESSION_KEY = "sb_mobile_session";
+export const MOBILE_CONTEXT_KEY = "sb_mobile_context";
 export const API_ORIGIN =
   process.env.EXPO_PUBLIC_SRIKANDI_API_URL?.replace(/\/+$/, "") ??
   "https://srikandibuana.vercel.app";
@@ -44,6 +45,12 @@ export async function storeMobileToken(token: string): Promise<void> {
 
 export async function deleteMobileToken(): Promise<void> {
   await SecureStore.deleteItemAsync(MOBILE_SESSION_KEY);
+  await SecureStore.deleteItemAsync(MOBILE_CONTEXT_KEY);
+}
+
+export async function setMobileContext(assignmentId: string | null): Promise<void> {
+  if (assignmentId) await SecureStore.setItemAsync(MOBILE_CONTEXT_KEY, assignmentId);
+  else await SecureStore.deleteItemAsync(MOBILE_CONTEXT_KEY);
 }
 
 export async function mobileApi<T>(
@@ -56,6 +63,8 @@ export async function mobileApi<T>(
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   headers.set("Authorization", "Bearer " + token);
+  const context = await SecureStore.getItemAsync(MOBILE_CONTEXT_KEY);
+  if (context) headers.set("X-SB-Context", context);
   if (init.body !== undefined && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
