@@ -27,7 +27,7 @@ const user = '20000000-0000-4000-8000-000000000001';
 const chairUser = '20000000-0000-4000-8000-000000000002';
 const adminUser = '20000000-0000-4000-8000-000000000003';
 const base = {'identity.organizationId':org,'identity.userId':user,'identity.roleKey':'secretary','identity.name':'Sekretaris Akun Uji',kind:'routine',stage:'penyusun'};
-function query(path, context, fn, index=0) {
+async function query(path, context, fn, index=0) {
   let text = read(path);
   if (fn) {
     const start = text.indexOf(`export async function ${fn}(`);
@@ -37,7 +37,7 @@ function query(path, context, fn, index=0) {
   const matches=[...text.matchAll(/await sql`([\s\S]*?)`/g)];
   assert.ok(matches[index],path + ' SQL #' + index);
   const params=[];
-  const statement=matches[index][1].replace(/\$\{([^}]+)\}/g,(_,key)=>{assert.ok(Object.hasOwn(context,key),key);params.push(context[key]);return `${params.length}`;});
+  const statement=matches[index][1].replace(/\$\{([^}]+)\}/g,(_,key)=>{assert.ok(Object.hasOwn(context,key),key);params.push(context[key]);return "$" + params.length;});
   try {
     return await db.query(statement,params);
   } catch (error) {
