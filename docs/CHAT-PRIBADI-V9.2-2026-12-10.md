@@ -249,3 +249,25 @@ untuk arsip). Dijaga oleh asersi kontrak (`verify:pesan` melarang pola tersebut)
 Tabel baru: `reaksi`, `pin`, `langganan_push`, `kehadiran`; kolom `teruskan_dari_id/nama`,
 `preferensi.notifikasi_push`; CHECK jenis diperluas (`suara`, `komunitas`); indeks unik
 grup komunitas. Semua aditif (tanpa destruksi).
+
+---
+
+## Asisten Srikandi Buana (2026-11-30, tahap 3)
+
+**Sapaan otomatis pengguna baru + asisten bantu-fitur di dalam modul Pesan — mesin LOKAL,
+tanpa API berbayar, tanpa panggilan jaringan apa pun.**
+
+- **Sapaan otomatis**: saat pengguna baru pertama kali membuka Pesan, percakapan dengan
+  "Asisten Srikandi Buana" dibuat otomatis (idempoten, `kunci_unik 'asisten:{userId}'`)
+  beserta pesan perkenalan, lalu langsung dibuka. Sapaan hanya dikirim sekali.
+- **Mesin jawab** (`src/lib/asisten-srikandi.ts`): pencocokan kata kunci berbobot di atas
+  basis pengetahuan seluruh fitur website (profil & akun, direktori, komunitas & forum,
+  agenda, tugas, dokumen & formulir, produk, modul pesan, notifikasi & Web Push, pengaturan,
+  studio pengelola) — deterministik, dapat diuji, nol biaya langganan.
+- **Balasan otomatis** terpasang di alur `kirimPesan`: pesan ke percakapan asisten langsung
+  dibalas (dengan tautan balasan); tanpa alur permintaan pesan; tanpa notifikasi push.
+- **Tombol saran pertanyaan** tampil di kolom pesan khusus percakapan asisten.
+- **Akun sistem** (migrasi `0081`): `asisten@srikandibuana.internal` — kata sandi mustahil
+  (tidak bisa masuk), tanpa keanggotaan (tidak muncul di direktori anggota).
+- **Uji**: E2E memverifikasi sapaan tepat sekali, balasan sesuai topik, menu bantuan,
+  dan idempoten; kontrak QA melarang panggilan jaringan di mesin asisten (anti API berbayar).

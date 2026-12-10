@@ -53,6 +53,17 @@ try {
     assert.match(read(path), /jagaApi/, `Route ${path} wajib lewat jagaApi (sesi+organisasi)`);
   }
 
+  /* ===== Asisten Srikandi Buana (lokal — tanpa API berbayar) ===== */
+  assert.ok(ada('src/lib/asisten-srikandi.ts'), 'Mesin asisten wajib');
+  const asisten = read('src/lib/asisten-srikandi.ts');
+  assert.ok(!/fetch\(|XMLHttpRequest|https?:\/\//.test(asisten), 'Mesin asisten WAJIB lokal tanpa panggilan jaringan/API berbayar');
+  assert.match(asisten, /sapaanPertama/, 'Sapaan otomatis pengguna baru wajib');
+  assert.match(asisten, /jawabAsisten/, 'Fungsi jawab wajib');
+  assert.match(read('src/lib/pesan-kirim.ts'), /jawabAsisten/, 'kirimPesan wajib memanggil mesin asisten');
+  assert.match(read('src/lib/pesan.ts'), /pastikanPercakapanAsisten/, 'Provisi percakapan asisten wajib');
+  assert.match(read('src/app/api/pesan/route.ts'), /pastikanPercakapanAsisten/, 'GET /api/pesan wajib memanggil provisi asisten');
+  assert.ok(ada('db/migrations/0081_asisten_srikandi_buana.sql'), 'Migrasi akun asisten wajib');
+
   /* ===== Aturan runtime (akar bug end-to-end) ===== */
   const semuaSumberChat = [
     "src/lib/pesan.ts", "src/lib/pesan-kirim.ts", "src/lib/pesan-email.ts", "src/lib/pesan-push.ts",

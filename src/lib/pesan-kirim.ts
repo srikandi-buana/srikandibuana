@@ -5,6 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
+import { jawabAsisten, NAMA_ASISTEN } from "@/lib/asisten-srikandi";
 import {
   adaBlokir,
   apakahPeserta,
@@ -133,14 +134,16 @@ export async function kirimPesan(input: {
     return { ok: false, kode: "bukan_peserta", pesan: "Anda bukan peserta percakapan ini." };
   }
 
-  const perca = rowsFromResult<{ jenis: "pribadi" | "grup" }>(await sql`
-    SELECT jenis FROM pesan.percakapan WHERE id = ${input.percakapanId} LIMIT 1
+  const perca = rowsFromResult<{ jenis: "pribadi" | "grup"; kunci_unik: string | null }>(await sql`
+    SELECT jenis, kunci_unik FROM pesan.percakapan WHERE id = ${input.percakapanId} LIMIT 1
   `);
   if (!perca[0]) return { ok: false, kode: "tidak_ditemukan", pesan: "Percakapan tidak ditemukan." };
+  // Percakapan dengan Asisten Srikandi Buana (kunci_unik 'asisten:{userId}').
+  const adlAsisten = (perca[0].kunci_unik ?? "").startsWith("asisten:");
 
   // Aturan percakapan pribadi: blokir, permintaan pesan, status permintaan.
   let status: "aktif" | "permintaan" = "aktif";
-  if (perca[0].jenis === "pribadi") {
+  if (perca[0].jenis === "pribadi" && !adlAsisten) {
     const pesertaRows = rowsFromResult<{ user_id: string }>(await sql`
       SELECT user_id::text FROM pesan.peserta
       WHERE percakapan_id = ${input.percakapanId} AND user_id <> ${input.userId} AND keluar_pada IS NULL
@@ -298,8 +301,35 @@ export async function kirimPesan(input: {
     }
   }
 
+  // Balasan otomatis Asisten Srikandi Buana — mesin lokal, tanpa API berbayar.
+  if (adlAsisten) {
+    const bot = rowsFromResult<{ id: string }>(await sql`
+      SELECT id::text AS id FROM v9.user_accounts WHERE email = ${"asisten@srikandibuana.internal"} LIMIT 1
+    `);
+    const botId = bot[0]?.id;
+    if (botId && input.userId !== botId) {
+      const jawaban = jawabAsisten(isi || "bantuan").slice(0, 4000);
+      const balas = rowsFromResult<{ id: string }>(await sql`
+        INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi, balas_ke_id)
+        VALUES (${input.percakapanId}, ${botId}, 'teks', ${jawaban}, ${pesanId})
+        RETURNING id
+      `);
+      const balasId = balas[0]?.id;
+      if (balasId) {
+        await sql`
+          INSERT INTO pesan.pembaca (pesan_id, user_id) VALUES (${balasId}, ${botId})
+          ON CONFLICT (pesan_id, user_id) DO NOTHING
+        `;
+      }
+      await sql`
+        UPDATE pesan.percakapan SET terakhir_pesan_pada = now(), diperbarui_pada = now()
+        WHERE id = ${input.percakapanId}
+      `;
+    }
+  }
+
   // Web Push fire-and-forget — jangan tunda pengiriman; kegagalan push diam.
-  if (status === "aktif") {
+  if (status === "aktif" && !adlAsisten) {
     void (async () => {
       try {
         const { kirimPushKePengguna } = await import("@/lib/pesan-push");
