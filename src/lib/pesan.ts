@@ -27,6 +27,7 @@ export interface PreferensiPesan {
   notifikasiPermintaan: boolean;
   pratinjauPesan: boolean;
   suaraNotifikasi: boolean;
+  notifikasiPush: boolean;
   emailRingkasan: boolean;
 }
 
@@ -42,6 +43,7 @@ export const PREFERENSI_AWAL: PreferensiPesan = {
   notifikasiPermintaan: true,
   pratinjauPesan: true,
   suaraNotifikasi: true,
+  notifikasiPush: true,
   emailRingkasan: false,
 };
 
@@ -54,12 +56,26 @@ export interface LampiranPesan {
   pratinjau: boolean;
 }
 
+export interface ReaksiItem {
+  emoji: string;
+  jumlah: number;
+  olehSaya: boolean;
+}
+
+export interface PinnedPesan {
+  pesanId: string;
+  isi: string;
+  pengirimNama: string;
+  olehNama: string;
+  dibuatPada: string;
+}
+
 export interface PesanChatItem {
   id: string;
   percakapanId: string;
   pengirimId: string;
   pengirimNama: string;
-  jenis: "teks" | "gambar" | "dokumen" | "sistem";
+  jenis: "teks" | "gambar" | "dokumen" | "sistem" | "suara";
   isi: string;
   dibuatPada: string;
   diubahPada: string | null;
@@ -69,6 +85,9 @@ export interface PesanChatItem {
   lampiran: LampiranPesan[];
   milikSaya: boolean;
   statusSaya: "terkirim" | "dibaca" | null;
+  reaksi: ReaksiItem[];
+  dipin: boolean;
+  teruskanDari: string | null;
 }
 
 export interface AnggotaPercakapan {
@@ -83,7 +102,7 @@ export interface AnggotaPercakapan {
 
 export interface PercakapanRingkas {
   id: string;
-  jenis: "pribadi" | "grup";
+  jenis: "pribadi" | "grup" | "komunitas";
   judul: string | null;
   fotoUrl: string | null;
   lawanUserId: string | null;
@@ -148,6 +167,7 @@ interface PreferensiRow {
   notifikasi_permintaan: boolean;
   pratinjau_pesan: boolean;
   suara_notifikasi: boolean;
+  notifikasi_push: boolean;
   email_ringkasan: boolean;
 }
 
@@ -165,6 +185,7 @@ function dariPreferensiRow(row: PreferensiRow | undefined): PreferensiPesan {
     notifikasiPermintaan: row.notifikasi_permintaan ?? true,
     pratinjauPesan: row.pratinjau_pesan ?? true,
     suaraNotifikasi: row.suara_notifikasi ?? true,
+    notifikasiPush: row.notifikasi_push ?? true,
     emailRingkasan: row.email_ringkasan ?? false,
   };
 }
@@ -189,12 +210,12 @@ export async function simpanPreferensi(userId: string, nilai: Partial<Preferensi
       user_id, izin_permintaan_pesan, izin_pengikut, tampilkan_status_online,
       tampilkan_terakhir_dilihat, tanda_baca, indikator_mengetik, notifikasi_pesan,
       notifikasi_grup, notifikasi_permintaan, pratinjau_pesan, suara_notifikasi,
-      email_ringkasan, diperbarui_pada
+      notifikasi_push, email_ringkasan, diperbarui_pada
     ) VALUES (
       ${userId}, ${baru.izinPermintaanPesan}, ${baru.izinPengikut}, ${baru.tampilkanStatusOnline},
       ${baru.tampilkanTerakhirDilihat}, ${baru.tandaBaca}, ${baru.indikatorMengetik}, ${baru.notifikasiPesan},
       ${baru.notifikasiGrup}, ${baru.notifikasiPermintaan}, ${baru.pratinjauPesan}, ${baru.suaraNotifikasi},
-      ${baru.emailRingkasan}, now()
+      ${baru.notifikasiPush}, ${baru.emailRingkasan}, now()
     )
     ON CONFLICT (user_id) DO UPDATE SET
       izin_permintaan_pesan = EXCLUDED.izin_permintaan_pesan,
@@ -208,6 +229,7 @@ export async function simpanPreferensi(userId: string, nilai: Partial<Preferensi
       notifikasi_permintaan = EXCLUDED.notifikasi_permintaan,
       pratinjau_pesan = EXCLUDED.pratinjau_pesan,
       suara_notifikasi = EXCLUDED.suara_notifikasi,
+      notifikasi_push = EXCLUDED.notifikasi_push,
       email_ringkasan = EXCLUDED.email_ringkasan,
       diperbarui_pada = now()
   `;
@@ -251,7 +273,7 @@ export async function sudahMengikuti(sql: SqlV9, pengikutId: string, targetId: s
 
 interface KotakRow {
   id: string;
-  jenis: "pribadi" | "grup";
+  jenis: "pribadi" | "grup" | "komunitas";
   judul: string | null;
   foto_asset_id: string | null;
   lawan_user_id: string | null;
@@ -269,7 +291,7 @@ interface KotakRow {
 
 export async function muatKotakMasuk(
   userId: string,
-  opsi: { tab?: "semua" | "belum" | "pribadi" | "grup"; cari?: string; sertakanArsip?: boolean } = {},
+  opsi: { tab?: "semua" | "belum" | "pribadi" | "grup" | "arsip"; cari?: string; sertakanArsip?: boolean } = {},
 ): Promise<PercakapanRingkas[]> {
   const sql = getV9Sql();
   const rows = rowsFromResult<KotakRow>(await sql`
@@ -331,10 +353,14 @@ export async function muatKotakMasuk(
     mengetik: Boolean(row.mengetik),
   }));
 
-  if (!opsi.sertakanArsip) hasil = hasil.filter((p) => !p.arsip);
+  if (opsi.tab === "arsip") {
+    hasil = hasil.filter((p) => p.arsip);
+  } else if (!opsi.sertakanArsip) {
+    hasil = hasil.filter((p) => !p.arsip);
+  }
   if (opsi.tab === "belum") hasil = hasil.filter((p) => p.belumBaca > 0);
   if (opsi.tab === "pribadi") hasil = hasil.filter((p) => p.jenis === "pribadi");
-  if (opsi.tab === "grup") hasil = hasil.filter((p) => p.jenis === "grup");
+  if (opsi.tab === "grup") hasil = hasil.filter((p) => p.jenis === "grup" || p.jenis === "komunitas");
   if (opsi.cari) {
     const q = opsi.cari.toLowerCase();
     hasil = hasil.filter(
@@ -360,10 +386,12 @@ function pratinjauTeks(
       ? "📷 Foto"
       : jenis === "dokumen"
         ? "📄 Berkas"
-        : jenis === "sistem"
-          ? isi ?? ""
-          : isi ?? "";
-  if (percakapanJenis === "grup" && pengirimTerakhir && pengirimTerakhir !== userId) {
+        : jenis === "suara"
+          ? "🎤 Pesan suara"
+          : jenis === "sistem"
+            ? isi ?? ""
+            : isi ?? "";
+  if ((percakapanJenis === "grup" || percakapanJenis === "komunitas") && pengirimTerakhir && pengirimTerakhir !== userId) {
     return `${lawanNama ?? "Anggota"}: ${teks}`.replace(/^(.*?): /, (c) => c);
   }
   return teks;
@@ -411,7 +439,7 @@ export async function hitungBelumBaca(userId: string): Promise<{
 
 export interface DetailPercakapan {
   id: string;
-  jenis: "pribadi" | "grup";
+  jenis: "pribadi" | "grup" | "komunitas";
   judul: string | null;
   fotoUrl: string | null;
   dibuatPada: string;
@@ -539,7 +567,7 @@ interface BarisPesan {
   percakapan_id: string;
   pengirim_id: string;
   pengirim_nama: string;
-  jenis: "teks" | "gambar" | "dokumen" | "sistem";
+  jenis: "teks" | "gambar" | "dokumen" | "sistem" | "suara";
   isi: string;
   dibuat_pada: string;
   diubah_pada: string | null;
@@ -548,6 +576,7 @@ interface BarisPesan {
   balas_ke_id: string | null;
   balas_isi: string | null;
   balas_pengirim: string | null;
+  teruskan_dari_nama: string | null;
 }
 
 export async function muatRiwayat(
@@ -571,7 +600,9 @@ export async function muatRiwayat(
       m.ditarik_pada::text AS ditarik_pada,
       m.balas_ke_id::text AS balas_ke_id,
       balas.isi AS balas_isi,
-      COALESCE(balas_person.full_name, balas_akun.email) AS balas_pengirim
+      COALESCE(balas_person.full_name, balas_akun.email) AS balas_pengirim,
+      m.teruskan_dari_nama,
+      EXISTS (SELECT 1 FROM pesan.pin AS pn WHERE pn.pesan_id = m.id) AS dipin
     FROM pesan.pesan AS m
     INNER JOIN v9.user_accounts AS akun ON akun.id = m.pengirim_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
@@ -580,7 +611,7 @@ export async function muatRiwayat(
     LEFT JOIN v9.people AS balas_person ON balas_person.id = balas_akun.person_id
     WHERE m.percakapan_id = ${percakapanId}
       AND NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${userId})
-      ${kursor ? sql`AND (m.dibuat_pada, m.id) < (${kursor.waktu}::timestamptz, ${kursor.id}::uuid)` : sql``}
+      AND (m.dibuat_pada, m.id) < ((${kursor?.waktu ?? "9999-12-31T00:00:00Z"})::timestamptz, (${kursor?.id ?? "ffffffff-ffff-ffff-ffff-ffffffffffff"})::uuid)
     ORDER BY m.dibuat_pada DESC, m.id DESC
     LIMIT ${batas + 1}
   `);
@@ -606,6 +637,26 @@ export async function muatRiwayat(
       pratinjau: row.mime_type.startsWith("image/") || row.mime_type === "application/pdf",
     });
     lampiranPerPesan.set(row.pesan_id, daftar);
+  }
+
+  const idList = potong.map((r) => r.id).join(",");
+  const reaksiRows = idList
+    ? rowsFromResult<{ pesan_id: string; emoji: string; user_id: string }>(await sql`
+        SELECT pesan_id::text, emoji, user_id::text FROM pesan.reaksi
+        WHERE pesan_id::text = ANY(string_to_array(${idList}, ','))
+      `)
+    : [];
+  const reaksiPerPesan = new Map<string, ReaksiItem[]>();
+  for (const r of reaksiRows) {
+    const daftar = reaksiPerPesan.get(r.pesan_id) ?? [];
+    const ada = daftar.find((x) => x.emoji === r.emoji);
+    if (ada) {
+      ada.jumlah += 1;
+      if (r.user_id === userId) ada.olehSaya = true;
+    } else {
+      daftar.push({ emoji: r.emoji, jumlah: 1, olehSaya: r.user_id === userId });
+    }
+    reaksiPerPesan.set(r.pesan_id, daftar);
   }
 
   // Status baca pesan milik saya — dari terakhir_baca_pada peserta lain (agregat ringan).
@@ -639,6 +690,9 @@ export async function muatRiwayat(
       lampiran: lampiranPerPesan.get(row.id) ?? [],
       milikSaya: row.pengirim_id === userId,
       statusSaya: null as PesanChatItem["statusSaya"],
+      reaksi: reaksiPerPesan.get(row.id) ?? [],
+      dipin: Boolean((row as unknown as { dipin?: boolean }).dipin),
+      teruskanDari: row.teruskan_dari_nama,
     }))
     .map((item): PesanChatItem => ({
       ...item,
@@ -719,5 +773,101 @@ export async function perbaruiDenyut(
     SET aktif_pada = now(),
       mengetik_pada = CASE WHEN ${opsi.mengetik ?? false} THEN now() ELSE mengetik_pada END
     WHERE percakapan_id = ${percakapanId} AND user_id = ${userId} AND keluar_pada IS NULL
+  `;
+}
+
+// ===== Interaksi tambahan (sematan & kehadiran) =====
+
+/** Pesan yang disematkan pada percakapan (untuk baris pin di puncak chat). */
+export async function muatPinnedPercakapan(percakapanId: string): Promise<PinnedPesan | null> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    pesan_id: string;
+    isi: string;
+    pengirim_nama: string;
+    oleh_nama: string;
+    dibuat_pada: string;
+  }>(await sql`
+    SELECT
+      m.id::text AS pesan_id,
+      m.isi,
+      COALESCE(person.full_name, akun.email) AS pengirim_nama,
+      COALESCE(oleh_person.full_name, oleh_akun.email) AS oleh_nama,
+      m.dibuat_pada::text AS dibuat_pada
+    FROM pesan.pin AS p
+    INNER JOIN pesan.pesan AS m ON m.id = p.pesan_id
+    INNER JOIN v9.user_accounts AS akun ON akun.id = m.pengirim_id
+    LEFT JOIN v9.people AS person ON person.id = akun.person_id
+    INNER JOIN v9.user_accounts AS oleh_akun ON oleh_akun.id = p.oleh_id
+    LEFT JOIN v9.people AS oleh_person ON oleh_person.id = oleh_akun.person_id
+    WHERE p.percakapan_id = ${percakapanId}
+    ORDER BY p.dibuat_pada DESC
+    LIMIT 1
+  `);
+  const row = rows[0];
+  if (!row) return null;
+  return {
+    pesanId: row.pesan_id,
+    isi: row.isi.slice(0, 140),
+    pengirimNama: row.pengirim_nama,
+    olehNama: row.oleh_nama,
+    dibuatPada: waktuIso(row.dibuat_pada) ?? "",
+  };
+}
+
+export interface StatusKehadiran {
+  userId: string;
+  online: boolean;
+  terakhirAktif: string | null;
+}
+
+/**
+ * Status kehadiran nyata (denyut pesan.kehadiran, jendela 45 detik) —
+ * hormati preferensi privasi pemilik sebelum ditampilkan.
+ */
+export async function muatKehadiran(
+  untukUserId: string,
+  targetIds: string[],
+): Promise<Record<string, StatusKehadiran>> {
+  const hasil: Record<string, StatusKehadiran> = {};
+  if (targetIds.length === 0) return hasil;
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    user_id: string;
+    aktif_pada: string | null;
+    tampilkan_status_online: boolean;
+    tampilkan_terakhir_dilihat: boolean;
+  }>(await sql`
+    SELECT
+      k.user_id::text AS user_id,
+      k.aktif_pada::text AS aktif_pada,
+      COALESCE(pref.tampilkan_status_online, true) AS tampilkan_status_online,
+      COALESCE(pref.tampilkan_terakhir_dilihat, true) AS tampilkan_terakhir_dilihat
+    FROM pesan.kehadiran AS k
+    LEFT JOIN pesan.preferensi AS pref ON pref.user_id = k.user_id
+    WHERE k.user_id::text = ANY(string_to_array(${targetIds.join(",")}, ','))
+  `);
+  for (const row of rows) {
+    const aktif = row.aktif_pada ? Date.now() - Date.parse(row.aktif_pada) < 45_000 : false;
+    hasil[row.user_id] = {
+      userId: row.user_id,
+      online: row.tampilkan_status_online ? aktif : false,
+      terakhirAktif:
+        row.tampilkan_terakhir_dilihat && row.aktif_pada ? waktuIso(row.aktif_pada) : null,
+    };
+  }
+  for (const id of targetIds) {
+    if (!hasil[id]) hasil[id] = { userId: id, online: false, terakhirAktif: null };
+  }
+  return hasil;
+}
+
+/** Denyut kehadiran — dipanggil saat SSE terhubung & setiap ~20 detik. */
+export async function denyutKehadiran(userId: string, percakapanId?: string | null): Promise<void> {
+  const sql = getV9Sql();
+  await sql`
+    INSERT INTO pesan.kehadiran (user_id, aktif_pada, percakapan_id)
+    VALUES (${userId}, now(), ${percakapanId ?? null})
+    ON CONFLICT (user_id) DO UPDATE SET aktif_pada = now(), percakapan_id = EXCLUDED.percakapan_id
   `;
 }

@@ -38,12 +38,32 @@ try {
     'src/app/api/pesan/[id]/anggota/route.ts': /export async function (POST|DELETE)/,
     'src/app/api/pesan/[id]/pesan/[pesanId]/route.ts': /export async function (PATCH|DELETE)/,
     'src/app/api/pesan/direktori/route.ts': /export async function GET/,
+    'src/app/api/pesan/komunitas/route.ts': /export async function POST/,
+    'src/app/api/pesan/stream/route.ts': /text\/event-stream/,
+    'src/app/api/pesan/push/subscribe/route.ts': /export async function (POST|DELETE)/,
+    'src/app/api/pesan/push/vapid/route.ts': /export async function GET/,
+    'src/app/api/pesan/[id]/pin/route.ts': /export async function (GET|POST|DELETE)/,
+    'src/app/api/pesan/[id]/arsip/route.ts': /export async function (POST|DELETE)/,
+    'src/app/api/pesan/[id]/pesan/[pesanId]/reaksi/route.ts': /export async function POST/,
+    'src/app/api/pesan/[id]/pesan/[pesanId]/teruskan/route.ts': /export async function POST/,
   };
   for (const [path, pola] of Object.entries(route)) {
     assert.ok(ada(path), `Route ${path} wajib ada`);
     assert.match(read(path), pola, `Route ${path} wajib mengekspor handler yang benar`);
     assert.match(read(path), /jagaApi/, `Route ${path} wajib lewat jagaApi (sesi+organisasi)`);
   }
+
+  /* ===== Aturan runtime (akar bug end-to-end) ===== */
+  const semuaSumberChat = [
+    "src/lib/pesan.ts", "src/lib/pesan-kirim.ts", "src/lib/pesan-email.ts", "src/lib/pesan-push.ts",
+    ...Object.keys(route).map((p) => p),
+  ].map(read).join("\n");
+  assert.ok(!/\$\{[^}]*\?\s*sql`/g.test(semuaSumberChat), "Fragmen sql bersarang DILARANG (tidak didukung runner db — pakai ekspresi inline)");
+  assert.match(read('src/lib/pesan-kirim.ts'), /EMOJI_BOLEH/, 'Reaksi emoji wajib dibatasi daftar');
+  assert.match(read('src/lib/pesan-kirim.ts'), /teruskan_dari_nama/, 'Penerusan wajib menyimpan jejak sumber');
+  assert.match(read('src/lib/pesan-kirim.ts'), /komunitas\.anggota_komunitas/, 'Grup komunitas wajib terikat keanggotaan komunitas');
+  assert.ok(ada('public/sw.js'), 'Service worker Web Push wajib');
+  assert.match(read('src/lib/pesan-push.ts'), /setVapidDetails/, 'Push wajib memakai VAPID');
 
   /* ===== Keamanan wajib ===== */
   const kirim = read('src/lib/pesan-kirim.ts');
@@ -121,6 +141,11 @@ try {
   assert.match(workspace, /kirimGagal/, 'Status gagal kirim wajib');
   assert.match(workspace, /Dibaca|dibaca/i, 'Read receipt wajib');
   assert.match(workspace, /PercakapanRingkas/, 'Daftar percakapan wajib');
+  assert.match(workspace, /EventSource/, 'Klien SSE (koneksi persisten) wajib');
+  assert.match(workspace, /RekamSuara/, 'Perekam voice note wajib');
+  assert.match(workspace, /PemainSuara/, 'Pemain voice note wajib');
+  assert.match(workspace, /DialogTeruskan/, 'Dialog teruskan wajib');
+  assert.match(workspace, /BarisReaksi/, 'Baris reaksi wajib');
 
   console.log('✓ verify-pesan-contract: SEMUA BERHASIL');
 } catch (error) {

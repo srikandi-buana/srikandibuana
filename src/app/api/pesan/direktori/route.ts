@@ -28,7 +28,7 @@ export async function GET(request: Request) {
     WHERE m.organization_id = ${identity.organizationId}
       AND m.status = 'active'
       AND akun.id <> ${identity.userId}
-      ${pola ? sql`AND COALESCE(person.full_name, akun.email) ILIKE ${pola}` : sql``}
+      AND COALESCE(person.full_name, akun.email) ILIKE ${pola ?? "%"}
     ORDER BY person.full_name NULLS LAST, akun.email
     LIMIT 50
   `);

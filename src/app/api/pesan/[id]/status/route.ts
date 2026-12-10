@@ -38,13 +38,15 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     jenis: PesanChatItem["jenis"]; isi: string; dibuat_pada: string;
     diubah_pada: string | null; dihapus_pada: string | null; ditarik_pada: string | null;
     balas_ke_id: string | null; balas_isi: string | null; balas_pengirim: string | null;
+    teruskan_dari_nama: string | null;
   }>(await sql`
     SELECT m.id, m.percakapan_id, m.pengirim_id,
       COALESCE(person.full_name, akun.email) AS pengirim_nama,
       m.jenis, m.isi, m.dibuat_pada::text AS dibuat_pada,
       m.diubah_pada::text AS diubah_pada, m.dihapus_pada::text AS dihapus_pada,
       m.ditarik_pada::text AS ditarik_pada, m.balas_ke_id::text AS balas_ke_id,
-      balas.isi AS balas_isi, COALESCE(bp.full_name, ba.email) AS balas_pengirim
+      balas.isi AS balas_isi, COALESCE(bp.full_name, ba.email) AS balas_pengirim,
+      m.teruskan_dari_nama
     FROM pesan.pesan AS m
     INNER JOIN v9.user_accounts AS akun ON akun.id = m.pengirim_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
@@ -53,7 +55,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     LEFT JOIN v9.people AS bp ON bp.id = ba.person_id
     WHERE m.percakapan_id = ${id}
       AND NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${identity.userId})
-      ${kursor ? sql`AND (m.dibuat_pada, m.id) > (${kursor.waktu}::timestamptz, ${kursor.id}::uuid)` : sql``}
+      AND (m.dibuat_pada, m.id) > ((${kursor?.waktu ?? "1970-01-01T00:00:00Z"})::timestamptz, (${kursor?.id ?? "00000000-0000-0000-0000-000000000000"})::uuid)
     ORDER BY m.dibuat_pada ASC, m.id ASC
     LIMIT 50
   `);
@@ -102,6 +104,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     lampiran: lampiranPerPesan.get(row.id) ?? [],
     milikSaya: row.pengirim_id === identity.userId,
     statusSaya: null,
+    reaksi: [],
+    dipin: false,
+    teruskanDari: row.teruskan_dari_nama ?? null,
   }));
 
   const terakhir = pesanRows[pesanRows.length - 1];

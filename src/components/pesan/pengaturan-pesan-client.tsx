@@ -23,10 +23,18 @@ const LABEL_IZIN_PENGIKUT: Record<PreferensiPesan["izinPengikut"], string> = {
   tidak_ada: "Tidak ada pengikut baru",
 };
 
+async function ambilJson<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  const data = (await res.json()) as T & { ok?: boolean; pesan?: string };
+  if (!res.ok || data.ok === false) throw new Error(data.pesan ?? "Permintaan gagal.");
+  return data;
+}
+
 export function PengaturanPesan({ bagian }: Props) {
   const [pref, setPref] = useState<PreferensiPesan | null>(null);
   const [tersimpan, setTersimpan] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
+  const [statusPush, setStatusPush] = useState<"memuat" | "aktif" | "nonaktif" | "tidak_tersedia">("memuat");
 
   const muat = useCallback(async () => {
     try {
@@ -41,6 +49,77 @@ export function PengaturanPesan({ bagian }: Props) {
   useEffect(() => {
     void muat();
   }, [muat]);
+
+  // Status langganan Web Push perangkat ini.
+  useEffect(() => {
+    if (typeof window === "undefined" || !("serviceWorker" in navigator) || !("PushManager" in window)) {
+      setStatusPush("tidak_tersedia");
+      return;
+    }
+    void (async () => {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration();
+        const langganan = await reg?.pushManager.getSubscription();
+        setStatusPush(langganan ? "aktif" : "nonaktif");
+      } catch {
+        setStatusPush("tidak_tersedia");
+      }
+    })();
+  }, []);
+
+  function base64KeUint8(base64: string): Uint8Array {
+    const polos = (base64 + "===".slice((base64.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+    const mentah = atob(polos);
+    return Uint8Array.from(mentah, (c) => c.charCodeAt(0));
+  }
+
+  async function aktifkanPush() {
+    try {
+      const izin = await Notification.requestPermission();
+      if (izin !== "granted") {
+        setGalat("Izin notifikasi tidak diberikan oleh browser.");
+        return;
+      }
+      const vapid = await ambilJson<{ tersedia: boolean; publicKey: string | null }>("/api/pesan/push/vapid");
+      if (!vapid.tersedia || !vapid.publicKey) {
+        setGalat("Layanan push belum dikonfigurasi pada server.");
+        return;
+      }
+      const reg = await navigator.serviceWorker.register("/sw.js");
+      await navigator.serviceWorker.ready;
+      const langganan = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: base64KeUint8(vapid.publicKey) as unknown as BufferSource,
+      });
+      await ambilJson("/api/pesan/push/subscribe", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ langganan: langganan.toJSON() }),
+      });
+      setStatusPush("aktif");
+      void simpan({ notifikasiPush: true });
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Gagal mengaktifkan notifikasi push.");
+    }
+  }
+
+  async function nonaktifkanPush() {
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      const langganan = await reg?.pushManager.getSubscription();
+      if (langganan) {
+        await ambilJson("/api/pesan/push/subscribe", {
+          method: "DELETE",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ endpoint: langganan.endpoint }),
+        });
+        await langganan.unsubscribe();
+      }
+      setStatusPush("nonaktif");
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Gagal menonaktifkan push.");
+    }
+  }
 
   async function simpan(nilai: Partial<PreferensiPesan>) {
     if (!pref) return;
@@ -136,6 +215,28 @@ export function PengaturanPesan({ bagian }: Props) {
             {barisSaklar("notifikasiPermintaan", "Notifikasi permintaan pesan", "Tampilkan pemberitahuan saat ada permintaan pesan baru.")}
             {barisSaklar("pratinjauPesan", "Pratinjau pesan", "Tampilkan isi ringkas pesan pada pemberitahuan. Nonaktifkan untuk privasi lebih.")}
             {barisSaklar("suaraNotifikasi", "Suara notifikasi", "Nada pendek saat pesan baru tiba di ruang chat yang sedang terbuka.")}
+            <div className="border-t border-line px-4 py-3">
+              <div className="text-[12.5px] font-semibold text-ink">Notifikasi push (Web Push)</div>
+              <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+                Pemberitahuan muncul di perangkat ini bahkan saat tab ditutup. Kanal resmi: Web Push (VAPID) — bukan Telegram.
+              </p>
+              <div className="mt-2 flex items-center gap-2">
+                {statusPush === "memuat" && <span className="text-[11px] text-muted">Memeriksa perangkat…</span>}
+                {statusPush === "tidak_tersedia" && (
+                  <span className="text-[11px] text-muted">Browser ini tidak mendukung Web Push.</span>
+                )}
+                {statusPush === "nonaktif" && (
+                  <button type="button" onClick={() => void aktifkanPush()} className="sb-btn sb-btn-primary min-h-8 px-3 text-[11.5px]">
+                    Aktifkan notifikasi push
+                  </button>
+                )}
+                {statusPush === "aktif" && (
+                  <button type="button" onClick={() => void nonaktifkanPush()} className="sb-btn sb-btn-outline min-h-8 px-3 text-[11.5px]">
+                    Nonaktifkan push di perangkat ini
+                  </button>
+                )}
+              </div>
+            </div>
           </>
         )}
 

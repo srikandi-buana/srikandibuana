@@ -204,3 +204,48 @@ test-task-notifications, test:direktori, test:form-interactions lulus).
 - Komunitas percakapan: TIDAK ada grup komunitas otomatis (larangan desain) — grup dibuat manual.
 - Email dikirim batching harian oleh cron, bukan per pesan (larangan spam email).
 - Status kehadiran "online" adalah sinyal aktivitas API (polling), bukan koneksi persisten.
+
+---
+
+## Pembaruan End-to-End (2026-12-10, tahap 2)
+
+**Pesan kini terhubung end-to-end dan diverifikasi otomatis penuh** — `npm run test:pesan-e2e`
+menjalankan aplikasi Next.js nyata di atas harness PGlite dengan dua akun ber-sesi:
+DM → kirim → terima, reaksi, sematan, penerusan, arsip, voice note, grup komunitas
+(+ otorisasi nyata), langganan push, hingga peristiwa SSE diterima klien — semuanya lulus.
+
+### Akar masalah "belum end-to-end" (ditemukan & diperbaiki)
+Runner `src/lib/db.ts` TIDAK mendukung fragmen `sql` bersarang
+(`${kursor ? sql\`...\` : sql\`\`}`) — seluruh kueri bersyarat tersebut gagal saat runtime
+(direktori, kursor riwayat, kursor polling status). Diganti pola ekspresi inline
+(batas kursor netral `9999-12-31` / `1970-01-01`, ILIKE fallback `%`, dua kueri utuh
+untuk arsip). Dijaga oleh asersi kontrak (`verify:pesan` melarang pola tersebut).
+
+### Fitur baru berfungsi penuh (dengan tombolnya)
+- **Reaksi** — 6 emoji resmi, toggle per pengguna per pesan, baris chip di bawah bubble.
+- **Teruskan** — dialog pilih tujuan; jejak "Diteruskan dari {pengirim asli}" tersimpan
+  (`teruskan_dari_nama`); lampiran ikut dirujuk.
+- **Sematkan (pin)** — satu sematan per percakapan; baris pin di puncak chat;
+  lepas oleh pemasang atau admin.
+- **Arsip** — tab "Arsip" di kotak masuk + aksi Arsipkan/Batalkan di menu header
+  (per-pengguna, `peserta.arsip_pada`).
+- **Voice note** — perekam MediaRecorder nyata (mic → rekam → pratinjau → kirim),
+  bubble audio dengan pemutar (putar/jeda/durasi), MIME tervalidasi.
+- **Grup komunitas** — jenis `komunitas` (hanya `komunitas.anggota_komunitas`);
+  dibuat lazy saat pertama diminta (idempoten), keanggotaan disinkronkan dari
+  komunitas; tombol "Komunitas" di sidebar pesan.
+
+### Status online = koneksi persisten (SSE) + Web Push
+- **SSE** `/api/pesan/stream` — koneksi HTTP persisten (bukan WebSocket server sendiri):
+  peristiwa `pesan`, `hadir` (online/mengetik, jendela 45 dtk dari denyut `pesan.kehadiran`),
+  `heartbeat`; fallback polling adaptif tetap berjalan bila SSE putus; dedup by id.
+- **Web Push (VAPID)** — `public/sw.js`, langganan per perangkat (`pesan.langganan_push`),
+  tombol aktif/nonaktif di Pengaturan → 09. Notifikasi; pengiriman otomatis saat pesan
+  baru (mengikuti preferensi notifikasi + pratinjau); langganan mati dibersihkan (404/410).
+  **Kanal resmi: Web Push — bukan Telegram Bot** (sesuai arahan).
+- VAPID keys terpasang di env Vercel (`VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`).
+
+### Migrasi 0080 (`0080_pesan_interaksi_push.sql`) — sudah diterapkan di produksi
+Tabel baru: `reaksi`, `pin`, `langganan_push`, `kehadiran`; kolom `teruskan_dari_id/nama`,
+`preferensi.notifikasi_push`; CHECK jenis diperluas (`suara`, `komunitas`); indeks unik
+grup komunitas. Semua aditif (tanpa destruksi).
