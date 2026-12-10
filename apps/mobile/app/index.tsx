@@ -1,30 +1,21 @@
-import { useEffect, useState } from "react";
 import { Redirect } from "expo-router";
-import * as SecureStore from "expo-secure-store";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { useAuth } from "@/auth-context";
 import { theme } from "@/theme";
 
 export default function IndexScreen() {
-  const [destination, setDestination] = useState<"/login" | "/(tabs)" | null>(null);
+  const { status } = useAuth();
 
-  useEffect(() => {
-    let active = true;
-    SecureStore.getItemAsync("sb_mobile_session")
-      .then((token) => {
-        if (active) setDestination(token ? "/(tabs)" : "/login");
-      })
-      .catch(() => {
-        if (active) setDestination("/login");
-      });
-    return () => { active = false; };
-  }, []);
+  if (status === "loading") {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={theme.color.forest} />
+      </View>
+    );
+  }
 
-  if (destination) return <Redirect href={destination} />;
-  return (
-    <View style={styles.loading}>
-      <ActivityIndicator color={theme.color.forest} />
-    </View>
-  );
+  if (status === "signed-out") return <Redirect href="/login" />;
+  return <Redirect href="/(tabs)" />;
 }
 
 const styles = StyleSheet.create({
