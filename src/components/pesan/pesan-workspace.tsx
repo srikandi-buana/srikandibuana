@@ -8,11 +8,12 @@
  * jeda saat tab tersembunyi, langsung saat fokus.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle, Archive, ArrowLeft, Bell, BellOff, Check, CheckCheck, Clock,
   Edit3, Flag, Info, MessageCircle, MoreHorizontal, Paperclip, Plus, Reply,
-  Search, Send, Smile, SmilePlus, Trash2, UserX, Users, X, Forward, Pin, PinOff } from "lucide-react";
+  Eraser, Search, Send, Settings, Smile, SmilePlus, Trash2, UserX, Users, X, Forward, Pin, PinOff } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import type {
   DetailPercakapan, LampiranPesan, PesanChatItem, PercakapanRingkas, PermintaanPesanItem, PreferensiPesan, PinnedPesan,
@@ -483,6 +484,21 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
       void muatKotak();
     } catch {
       setGalat("Perubahan tidak dapat disimpan.");
+    }
+  }
+
+  async function kosongkanRiwayat() {
+    if (!aktifId) return;
+    if (!window.confirm("Kosongkan seluruh riwayat percakapan ini dari tampilan Anda? Lawan bicara tidak terpengaruh.")) return;
+    try {
+      await ambilJson(`/api/pesan/${aktifId}/bersihkan`, { method: "POST" });
+      setPesan([]);
+      setKursor(null);
+      setAdaLagi(false);
+      void muatKotak();
+      void muatBadge();
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Sapu bersih gagal.");
     }
   }
 
@@ -992,6 +1008,20 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                         <Archive size={14} aria-hidden />
                         {detail.sayaArsip ? "Keluarkan dari arsip" : "Arsipkan (keluar dari kotak masuk)"}
                       </button>
+                      <Link
+                        href="/app/pengaturan"
+                        onClick={() => setMenuPesan(null)}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-ink hover:bg-paper"
+                      >
+                        <Settings size={14} aria-hidden /> Pengaturan pesan
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => { setMenuPesan(null); void kosongkanRiwayat(); }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] text-red-700 hover:bg-red-50"
+                      >
+                        <Eraser size={14} aria-hidden /> Kosongkan riwayat saya
+                      </button>
                       {detail.jenis === "grup" && detail.sayaPeran === "admin" && (
                         <label className="flex w-full cursor-pointer items-center gap-2 px-3 py-2 text-left text-[12px] text-ink hover:bg-paper">
                           <Edit3 size={14} aria-hidden /> Ganti foto grup
@@ -1345,8 +1375,8 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
         />
       )}
       {dialogGrup && (
-        <div className="fixed inset-0 z-40 grid place-items-center bg-black/35 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-xl">
+        <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/35 p-4">
+          <div className="my-6 max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-xl">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold text-ink">Buat grup</h2>
               <button type="button" onClick={() => setDialogGrup(false)} aria-label="Tutup">
@@ -1545,7 +1575,7 @@ function GelembungPesan({
         )}
 
         {/* Aksi pesan */}
-        <div className={`absolute top-1/2 -translate-y-1/2 ${p.milikSaya ? "-left-8" : "-right-8"} opacity-0 transition group-hover:opacity-100`}>
+        <div className={`absolute top-1/2 -translate-y-1/2 ${p.milikSaya ? "-left-8" : "-right-8"} opacity-70 transition hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100`}>
           <button
             type="button"
             onClick={() => setMenu(!menuTerbuka)}
@@ -1658,8 +1688,8 @@ function DialogSeleksi({
   onTutup: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center bg-black/35 p-4">
-      <div className="w-full max-w-md rounded-2xl border border-line bg-white p-5 shadow-xl">
+    <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/35 p-4">
+      <div className="my-6 max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-xl">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-lg font-semibold text-ink">{judul}</h2>
           <button type="button" onClick={onTutup} aria-label="Tutup">

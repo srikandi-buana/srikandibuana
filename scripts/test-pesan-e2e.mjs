@@ -308,7 +308,38 @@ try {
     "Tidak ada sapaan tambahan setelah kunjungan berikutnya",
   );
 
-  console.log("✓ test-pesan-e2e: SEMUA BERHASIL (DM, reaksi, pin, teruskan, arsip, suara, komunitas, push, SSE, asisten)");
+  console.log("• sapu bersih (kebersihan data)…");
+  // Kosongkan riwayat SATU percakapan — hanya di sisi pelaku.
+  const bersih = await api(tokAnggota, `/api/pesan/${dmId}/bersihkan`, { method: "POST" });
+  assert.equal(bersih.status, 200, "Kosongkan riwayat percakapan 200");
+  assert(bersih.data.disembunyikan >= 1, "Ada pesan yang dikosongkan dari tampilan");
+  const riaBersih = await api(tokAnggota, `/api/pesan/${dmId}`);
+  assert.equal(riaBersih.data.pesan.length, 0, "Riwayat kosong di sisi anggota");
+  const riaAdmin = await api(tokAdmin, `/api/pesan/${dmId}`);
+  assert(riaAdmin.data.pesan.length > 0, "Lawan bicara TETAP melihat riwayatnya (non-destruktif)");
+  const kotakBersih = await api(tokAnggota, "/api/pesan?arsip=1");
+  const barisDm = kotakBersih.data.percakapan.find((p) => p.id === dmId);
+  assert.equal(barisDm && barisDm.pratinjau, "Riwayat dikosongkan", "Pratinjau kotak masuk ikut bersih");
+  // Pesan baru setelah sapu tetap diterima.
+  const kirimBaru = await api(tokAdmin, `/api/pesan/${dmId}/kirim`, {
+    method: "POST",
+    body: (() => { const f = new FormData(); f.append("isi", "Setelah sapu bersih"); return f; })(),
+  });
+  assert.equal(kirimBaru.status, 200, "Kirim setelah sapu 200");
+  const riaBaru = await api(tokAnggota, `/api/pesan/${dmId}`);
+  assert.equal(riaBaru.data.pesan.length, 1, "Pesan baru tetap masuk setelah sapu");
+
+  // Sapu bersih akun — semua percakapan + data sementara; idempoten.
+  const sapu = await api(tokAdmin, "/api/pesan/sapu", { method: "POST" });
+  assert.equal(sapu.status, 200, "Sapu bersih akun 200");
+  assert(typeof sapu.data.tersembunyi === "number", "Jumlah pesan tersembunyi dilaporkan");
+  const riaAkhir = await api(tokAdmin, `/api/pesan/${dmId}`);
+  assert.equal(riaAkhir.data.pesan.length, 0, "Riwayat admin kosong setelah sapu akun");
+  const sapu2 = await api(tokAdmin, "/api/pesan/sapu", { method: "POST" });
+  assert.equal(sapu2.status, 200, "Sapu bersih ulang (idempoten) 200");
+  assert.equal(sapu2.data.tersembunyi, 0, "Tidak ada yang tersembunyi dua kali");
+
+  console.log("✓ test-pesan-e2e: SEMUA BERHASIL (DM, reaksi, pin, teruskan, arsip, suara, komunitas, push, SSE, asisten, sapu bersih)");
 } catch (error) {
   gagal = () => {};
   console.error("✗ test-pesan-e2e:", error.message);
