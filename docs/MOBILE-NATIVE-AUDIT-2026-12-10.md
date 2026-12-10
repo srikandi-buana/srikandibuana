@@ -181,3 +181,16 @@ Ditambahkan:
 Batasan tetap:
 - Tugas masih read-only; persetujuan/permintaan belum terhubung ke endpoint mobile.
 - Belum ada QA perangkat nyata/EAS build.
+
+## 12. Pass L (polesan layar stack lama ke pola native)
+
+Ditambahkan:
+- `app/messages.tsx` (inbox): header dipindah ke `PageHeader` dengan back button + aksi "Pesan baru", state loading/empty/error memakai komponen bersama, tipografi/touch target dinaikkan ke skala design system.
+- `app/directory.tsx`: `PageHeader` + back, loading/empty/error bersama, tipografi diperbaiki.
+- `app/forum.tsx`: `PageHeader` + back, loading/empty/error bersama, CTA pembuatan topik web dipertahankan (jujur).
+- `app/agenda.tsx`: `PageHeader` + back, loading/empty/error bersama, tipografi diperbaiki.
+- `app/products.tsx`: `PageHeader` + back (body katalog masih perlu migrasi penuh ke komponen bersama).
+
+Batasan tetap:
+- `register.tsx`, `community.tsx`, dan body `products.tsx` masih sebagian old-style.
+- Tidak ada perubahan kontrak API/fitur bisnis baru; pass ini fokus konsistensi UX native.

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { API_ORIGIN, mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
+import { EmptyState, ErrorNotice, LoadingState, PageHeader } from "@/ui";
 
 type Topic = {
   id: string;
@@ -54,13 +55,12 @@ export default function ForumScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.headerRow}>
-          <View style={styles.headerCopy}>
-            <Text style={styles.eyebrow}>RUANG DISKUSI</Text>
-            <Text style={styles.title}>Forum</Text>
-            <Text style={styles.subtitle}>Diskusi dan berbagi pengetahuan di antara komunitas Srikandi Buana.</Text>
-          </View>
-        </View>
+        <PageHeader
+          eyebrow="RUANG DISKUSI"
+          title="Forum"
+          subtitle="Diskusi dan berbagi pengetahuan di antara komunitas Srikandi Buana."
+          onBack={() => router.back()}
+        />
         <Pressable
           accessibilityRole="button"
           onPress={() => { void Linking.openURL(API_ORIGIN + "/forum").catch(() => {}); }}
@@ -76,7 +76,7 @@ export default function ForumScreen() {
           ))}
         </ScrollView>
         {loading && !topics.length ? (
-          <View style={styles.loading}><ActivityIndicator color={theme.color.forest} /><Text style={styles.meta}>Memuat diskusi...</Text></View>
+          <LoadingState label="Memuat diskusi..." />
         ) : topics.length ? (
           <View style={styles.list}>
             {topics.map((topic) => (
@@ -92,14 +92,9 @@ export default function ForumScreen() {
             ))}
           </View>
         ) : (
-          <View style={styles.empty}><Text style={styles.emptyTitle}>Belum ada diskusi untuk filter ini.</Text><Text style={styles.meta}>Coba filter lain atau kembali lagi nanti.</Text></View>
+          <EmptyState icon="forum" title="Belum ada diskusi untuk filter ini" body="Coba filter lain atau kembali lagi nanti." />
         )}
-        {!!error && (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorText}>{error}</Text>
-            <Pressable onPress={() => void load()}><Text style={styles.retry}>Coba lagi</Text></Pressable>
-          </View>
-        )}
+        {!!error && <ErrorNotice message={error} onRetry={() => void load()} />}
       </ScrollView>
     </SafeAreaView>
   );
@@ -108,30 +103,19 @@ export default function ForumScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   content: { padding: 22, paddingTop: 18, paddingBottom: 30 },
-  headerRow: { flexDirection: "row", alignItems: "flex-start" },
-  headerCopy: { flex: 1 },
-  eyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "800", letterSpacing: 1.8 },
-  createBtn: { marginTop: 14, minHeight: 46, borderRadius: 14, backgroundColor: theme.color.primarySoft, borderWidth: 1, borderColor: "#D3E7DE", alignItems: "center", justifyContent: "center" },
-  createBtnText: { color: theme.color.forest, fontSize: 12, fontWeight: "800" },
+  createBtn: { marginTop: 0, marginBottom: 4, minHeight: 48, borderRadius: 14, backgroundColor: theme.color.primarySoft, borderWidth: 1, borderColor: "#D3E7DE", alignItems: "center", justifyContent: "center" },
+  createBtnText: { color: theme.color.forest, fontSize: 13, fontWeight: "800" },
   pressed: { opacity: 0.84 },
-  title: { color: theme.color.ink, fontSize: 28, fontWeight: "800", marginTop: 8 },
-  subtitle: { color: theme.color.inkSoft, fontSize: 13, lineHeight: 20, marginTop: 8 },
-  filters: { gap: 7, paddingVertical: 18 },
-  filter: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 30, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
-  filterActive: { backgroundColor: theme.color.forest, borderColor: theme.color.forest },
-  filterText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "700" },
+  filters: { gap: 8, paddingVertical: 18 },
+  filter: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 30, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
+  filterActive: { backgroundColor: theme.color.forestDeep, borderColor: theme.color.forestDeep },
+  filterText: { color: theme.color.inkSoft, fontSize: 12, fontWeight: "700" },
   filterTextActive: { color: "#FFFFFF" },
   list: { gap: 10 },
-  card: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 17, padding: 15 },
-  category: { color: theme.color.primary, fontSize: 9, fontWeight: "800" },
-  topicTitle: { color: theme.color.ink, fontSize: 14, fontWeight: "800", lineHeight: 20, marginTop: 7 },
-  topicBody: { color: theme.color.inkSoft, fontSize: 11, lineHeight: 17, marginTop: 6 },
-  footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, gap: 6 },
-  meta: { color: theme.color.muted, fontSize: 9 },
-  loading: { padding: 30, alignItems: "center", gap: 10 },
-  empty: { backgroundColor: theme.color.surface, borderRadius: 16, padding: 24, alignItems: "center", borderWidth: 1, borderColor: theme.color.border },
-  emptyTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "800", marginBottom: 6 },
-  errorBox: { backgroundColor: theme.color.goldSoft, borderRadius: 14, padding: 14, marginTop: 15 },
-  errorText: { color: theme.color.ink, fontSize: 10 },
-  retry: { color: theme.color.forest, fontSize: 10, fontWeight: "800", marginTop: 9 }
+  card: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 18, padding: 16 },
+  category: { color: theme.color.primary, fontSize: 10, fontWeight: "800", letterSpacing: 0.4 },
+  topicTitle: { color: theme.color.ink, fontSize: 15, fontWeight: "800", lineHeight: 22, marginTop: 8 },
+  topicBody: { color: theme.color.inkSoft, fontSize: 12, lineHeight: 19, marginTop: 6 },
+  footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, gap: 8 },
+  meta: { color: theme.color.muted, fontSize: 11 }
 });

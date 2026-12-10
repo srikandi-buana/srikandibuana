@@ -4,10 +4,11 @@ import {
   StyleSheet, Text, TextInput, View
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Redirect, useFocusEffect } from "expo-router";
+import { Redirect, router, useFocusEffect } from "expo-router";
 import { API_ORIGIN, mobileApi } from "@/api";
 import { useAuth } from "@/auth-context";
 import { theme } from "@/theme";
+import { EmptyState, ErrorNotice, LoadingState, PageHeader } from "@/ui";
 
 type Product = {
   id: string; slug: string; name: string; category: string | null; unit: string;
@@ -58,9 +59,12 @@ export default function ProductsScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>USAHA ANGGOTA</Text>
-        <Text style={styles.title}>Produk pilihan</Text>
-        <Text style={styles.subtitle}>Produk yang telah diaktifkan dan dipublikasikan oleh pengurus.</Text>
+        <PageHeader
+          eyebrow="USAHA ANGGOTA"
+          title="Produk pilihan"
+          subtitle="Produk yang telah diaktifkan dan dipublikasikan oleh pengurus."
+          onBack={() => router.back()}
+        />
         <TextInput
           value={query}
           onChangeText={setQuery}
@@ -70,7 +74,7 @@ export default function ProductsScreen() {
           style={styles.search}
           returnKeyType="search"
         />
-        <Pressable onPress={() => void load()} style={styles.searchButton}><Text style={styles.searchButtonText}>Cari produk</Text></Pressable>
+        <Pressable onPress={() => void load()} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}><Text style={styles.searchButtonText}>Cari produk</Text></Pressable>
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categories}>

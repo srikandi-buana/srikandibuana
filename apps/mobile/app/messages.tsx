@@ -5,6 +5,8 @@ import { router, Redirect, useFocusEffect } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
+import { AppIcon, IconBadge } from "@/icons";
+import { EmptyState, ErrorNotice, LoadingState, PageHeader } from "@/ui";
 
 type Conversation = {
   id: string;
@@ -140,15 +142,18 @@ export default function MessagesScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <View style={styles.header}>
-        <View style={styles.headerCopy}>
-          <Text style={styles.eyebrow}>KOMUNIKASI</Text>
-          <Text style={styles.title}>Pesan</Text>
-          <Text style={styles.subtitle}>Percakapan pribadi dan grup anggota.</Text>
-        </View>
-        <Pressable onPress={() => void openDirectory()} accessibilityRole="button" style={styles.newButton}>
-          <Text style={styles.newButtonText}>Pesan baru</Text>
-        </Pressable>
+      <View style={styles.headerWrap}>
+        <PageHeader
+          eyebrow="KOMUNIKASI"
+          title="Pesan"
+          subtitle="Percakapan pribadi dan grup anggota."
+          onBack={() => router.back()}
+          action={(
+            <Pressable onPress={() => void openDirectory()} accessibilityRole="button" style={({ pressed }) => [styles.newButton, pressed && styles.pressed]}>
+              <Text style={styles.newButtonText}>Pesan baru</Text>
+            </Pressable>
+          )}
+        />
       </View>
 
       <View style={styles.folderTabs}>
@@ -185,7 +190,7 @@ export default function MessagesScreen() {
           </View>
         ) : null}
         {loading && !items.length ? (
-          <View style={styles.loading}><ActivityIndicator color={theme.color.forest} /><Text style={styles.muted}>Memuat kotak pesan...</Text></View>
+          <LoadingState label="Memuat kotak pesan..." />
         ) : items.length ? (
           <View style={styles.list}>
             {items.filter((item) => viewArchived ? item.arsip : !item.arsip).map((item) => (
@@ -208,14 +213,15 @@ export default function MessagesScreen() {
             ))}
           </View>
         ) : (
-          <View style={styles.empty}>
-            <View style={styles.emptyMark}><Text style={styles.emptyGlyph}>✉</Text></View>
-            <Text style={styles.emptyTitle}>{viewArchived ? "Belum ada percakapan di arsip" : "Belum ada percakapan"}</Text>
-            <Text style={styles.muted}>{viewArchived ? "Percakapan yang Anda arsipkan akan tampil di sini." : "Mulai percakapan dengan anggota aktif organisasi Anda."}</Text>
-            {!viewArchived ? <Pressable onPress={() => void openDirectory()} style={styles.emptyAction}><Text style={styles.emptyActionText}>Cari anggota</Text></Pressable> : null}
-          </View>
+          <EmptyState
+            icon="message"
+            title={viewArchived ? "Belum ada percakapan di arsip" : "Belum ada percakapan"}
+            body={viewArchived ? "Percakapan yang Anda arsipkan akan tampil di sini." : "Mulai percakapan dengan anggota aktif organisasi Anda."}
+            actionLabel={!viewArchived ? "Cari anggota" : undefined}
+            onAction={!viewArchived ? () => void openDirectory() : undefined}
+          />
         )}
-        {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>Coba lagi</Text></Pressable></View>}
+        {!!error && <ErrorNotice message={error} onRetry={() => void load()} />}
         <Text style={styles.footerNote}>Pesan, permintaan, arsip, dan grup sudah aktif. Pembaruan langsung penuh & push native menyusul.</Text>
       </ScrollView>
 
@@ -276,43 +282,31 @@ export default function MessagesScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
-  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 22, paddingTop: 15, paddingBottom: 15 },
-  headerCopy: { flex: 1 },
-  eyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "800", letterSpacing: 1.8 },
-  title: { color: theme.color.ink, fontSize: 28, fontWeight: "800", marginTop: 6 },
-  subtitle: { color: theme.color.inkSoft, fontSize: 11, marginTop: 5 },
-  newButton: { backgroundColor: theme.color.forest, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 11, marginLeft: 10 },
-  newButtonText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
-  content: { paddingHorizontal: 17, paddingBottom: 25, flexGrow: 1 },
-  folderTabs: { flexDirection: "row", gap: 7, paddingHorizontal: 20, paddingBottom: 10 },
-  folderTab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
-  folderTabActive: { backgroundColor: theme.color.forest, borderColor: theme.color.forest },
-  folderTabText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800" },
+  headerWrap: { paddingHorizontal: 20, paddingTop: 14 },
+  newButton: { backgroundColor: theme.color.forest, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  newButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
+  pressed: { opacity: 0.84 },
+  content: { paddingHorizontal: 20, paddingBottom: 28, flexGrow: 1 },
+  folderTabs: { flexDirection: "row", gap: 8, paddingHorizontal: 20, paddingBottom: 12 },
+  folderTab: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 20, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
+  folderTabActive: { backgroundColor: theme.color.forestDeep, borderColor: theme.color.forestDeep },
+  folderTabText: { color: theme.color.inkSoft, fontSize: 12, fontWeight: "700" },
   folderTabTextActive: { color: "#FFFFFF" },
-  list: { gap: 7 },
-  item: { minHeight: 76, borderRadius: 15, backgroundColor: theme.color.surface, borderColor: theme.color.border, borderWidth: 1, padding: 12, flexDirection: "row", alignItems: "center" },
-  itemPressed: { opacity: 0.82 },
-  avatar: { width: 43, height: 43, borderRadius: 15, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
+  list: { gap: 8 },
+  item: { minHeight: 76, borderRadius: 16, backgroundColor: theme.color.surface, borderColor: theme.color.border, borderWidth: 1, padding: 13, flexDirection: "row", alignItems: "center" },
+  itemPressed: { opacity: 0.84 },
+  avatar: { width: 44, height: 44, borderRadius: 15, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
   avatarText: { color: theme.color.forest, fontSize: 17, fontWeight: "900" },
-  itemCopy: { flex: 1, marginLeft: 11 },
-  itemTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 7 },
-  name: { flex: 1, color: theme.color.ink, fontSize: 12, fontWeight: "800" },
-  time: { color: theme.color.muted, fontSize: 9 },
-  preview: { color: theme.color.muted, fontSize: 10, marginTop: 6 },
-  unread: { minWidth: 20, height: 20, borderRadius: 10, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", paddingHorizontal: 5, marginLeft: 7 },
-  unreadText: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
+  itemCopy: { flex: 1, marginLeft: 12 },
+  itemTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  name: { flex: 1, color: theme.color.ink, fontSize: 14, fontWeight: "800" },
+  time: { color: theme.color.muted, fontSize: 11 },
+  preview: { color: theme.color.muted, fontSize: 12, marginTop: 5, lineHeight: 17 },
+  unread: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", paddingHorizontal: 6, marginLeft: 8 },
+  unreadText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
   loading: { padding: 32, alignItems: "center", gap: 10 },
-  muted: { color: theme.color.muted, fontSize: 10, lineHeight: 16 },
-  empty: { marginTop: 50, backgroundColor: theme.color.surface, borderColor: theme.color.border, borderWidth: 1, borderRadius: 18, padding: 25, alignItems: "center" },
-  emptyMark: { backgroundColor: theme.color.primarySoft, width: 54, height: 54, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-  emptyGlyph: { color: theme.color.forest, fontSize: 24 },
-  emptyTitle: { color: theme.color.ink, fontSize: 14, fontWeight: "800", marginTop: 15, marginBottom: 8 },
-  emptyAction: { backgroundColor: theme.color.forest, borderRadius: 12, paddingVertical: 10, paddingHorizontal: 15, marginTop: 15 },
-  emptyActionText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
-  errorBox: { backgroundColor: theme.color.goldSoft, padding: 13, borderRadius: 12, marginTop: 15 },
-  errorText: { color: theme.color.ink, fontSize: 10 },
-  retry: { color: theme.color.forest, fontWeight: "800", fontSize: 10, marginTop: 8 },
-  footerNote: { color: theme.color.muted, fontSize: 9, lineHeight: 14, textAlign: "center", marginTop: 20 },
+  muted: { color: theme.color.muted, fontSize: 12, lineHeight: 18 },
+  footerNote: { color: theme.color.muted, fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 20 },
   modalSafe: { flex: 1, backgroundColor: theme.color.canvas },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 20, borderBottomWidth: 1, borderBottomColor: theme.color.border },
   modalTitle: { color: theme.color.ink, fontSize: 18, fontWeight: "800", marginBottom: 4 },
