@@ -30,6 +30,8 @@ import {
 } from "@/lib/member-profile-view";
 import { loadKontakProfil, type KontakProfil } from "@/lib/member-kontak";
 import { loadKomunitasDiikuti, cekFavoritProfil } from "@/lib/direktori-anggota";
+import { WorkspaceHero, HeroStat, HeroAction } from "@/components/workspace-hero";
+import { WorkspaceTabs, type WorkspaceTabItem } from "@/components/workspace-tabs";
 import { ProfilAksiSosial } from "@/components/profil-aksi-sosial";
 import { ProfilShareButton, SalinTeks } from "@/components/profil-share-button";
 import { KartuAnggotaVisual } from "@/components/kartu-anggota-visual";
@@ -139,8 +141,9 @@ function LiniMasaAktivitas({ items }: { items: MemberProfileAktivitas[] }) {
 
 /**
  * Detail Anggota — tampilan lengkap profil, keanggotaan, dan aktivitas
- * (baca-saja). Kontak (email/telepon) hanya tampil bagi pemilik profil dan
- * Sekretariat; sesama anggota tetap melihat identitas dan bagian "Tentang".
+ * (baca-saja) dalam sistem UI ruang kerja global (WorkspaceHero + WorkspaceTabs
+ * + ritme kartu, lebar penuh seperti halaman Ruang Pribadi lainnya).
+ * Kontak (email/telepon) hanya tampil bagi pemilik profil dan Sekretariat.
  */
 export default async function ProfilAnggotaViewPage({
   params,
@@ -188,11 +191,7 @@ export default async function ProfilAnggotaViewPage({
     ? `${formatDate(view.joinedOn)} – ${view.validUntil ? formatDate(view.validUntil) : "tanpa batas"}`
     : "";
   const statusLabel = view?.membershipStatus === "active" ? "Anggota Aktif" : "Keanggotaan tidak aktif";
-  const peranLabel = view
-    ? PERAN_LABEL[view.roleKey ?? ""] ??
-      view.positionTitle ??
-      "Anggota"
-    : "";
+  const peranLabel = view ? PERAN_LABEL[view.roleKey ?? ""] ?? view.positionTitle ?? "Anggota" : "";
   const alamatLengkap = view
     ? [view.address, view.village, view.district, view.regency, view.province, view.postalCode]
         .filter(Boolean)
@@ -205,20 +204,59 @@ export default async function ProfilAnggotaViewPage({
     key === "profil"
       ? `/app/anggota/profil/${personId}`
       : `/app/anggota/profil/${personId}?tab=${key}`;
+  const tabs: WorkspaceTabItem[] = TAB_ITEMS.map((item) => ({
+    key: item.key,
+    label: item.label,
+    icon: <item.icon size={13} aria-hidden />,
+    href: hrefTab(item.key),
+    active: tab === item.key,
+  }));
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
-      <nav>
-        <Link
-          href="/app/daftar-anggota"
-          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-[12px] font-semibold text-ink transition hover:border-primary-500 hover:text-primary-700"
-        >
-          ← Daftar Anggota
-        </Link>
-      </nav>
+    <div className="pb-10">
+      <WorkspaceHero
+        image="/images/komunitas.jpg"
+        eyebrow="Total Detail Anggota"
+        title={view ? nama : "Detail Anggota"}
+        description="Informasi lengkap profil, keanggotaan, dan aktivitas anggota."
+        leading={
+          view ? (
+            <div className="relative">
+              <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-full border-4 border-white/30 bg-white/15 text-[24px] font-bold">
+                {view.avatarAssetId ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={`/api/files/${view.avatarAssetId}?disposition=inline`}
+                    alt={`Foto profil ${nama}`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  nama.slice(0, 1).toUpperCase()
+                )}
+              </div>
+              <span aria-hidden className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full border border-white/40 bg-[#e8c96a] text-[#5c4612]">
+                <Crown size={12} />
+              </span>
+            </div>
+          ) : null
+        }
+        chips={
+          view ? (
+            <>
+              <HeroStat label="Status keanggotaan" value={statusLabel} icon={<CalendarCheck size={13} aria-hidden />} />
+              <HeroStat label="Level" value="Gold" icon={<Crown size={13} aria-hidden />} />
+              <HeroStat label="Masa berlaku" value={masaBerlaku} icon={<CalendarRange size={13} aria-hidden />} />
+              <HeroStat label="Lama bergabung" value={lamaHari !== null ? `${lamaHari} hari` : "—"} icon={<Clock size={13} aria-hidden />} />
+            </>
+          ) : null
+        }
+        actions={
+          <HeroAction href="/app/daftar-anggota">← Daftar Anggota</HeroAction>
+        }
+      />
 
       {!view ? (
-        <section className="mt-6 rounded-2xl border border-line bg-white p-8 text-center">
+        <section className="rounded-2xl border border-line bg-white p-8 text-center">
           <p className="text-[15px] font-semibold text-ink">Profil tidak ditemukan</p>
           <p className="mx-auto mt-2 max-w-md text-[12.5px] leading-relaxed text-muted">
             Anggota ini tidak ditemukan atau bukan bagian dari organisasi Anda.
@@ -227,126 +265,28 @@ export default async function ProfilAnggotaViewPage({
         </section>
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
-            <header className="flex items-center gap-3">
-              <span aria-hidden className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-50 text-primary-700">
-                <UserRound size={20} />
-              </span>
-              <div>
-                <h1 className="text-[21px] font-bold text-ink">Total Detail Anggota</h1>
-                <p className="mt-0.5 text-[12px] text-muted">
-                  Informasi lengkap profil, keanggotaan, dan aktivitas anggota.
-                </p>
-              </div>
-            </header>
-            <div className="flex flex-wrap items-center gap-2">
-              {view.accountUserId && !isSelf ? (
-                <ProfilAksiSosial
-                  target={{ userId: view.accountUserId, nama, favoritSaya }}
-                  className="flex flex-wrap items-center gap-2"
-                />
-              ) : null}
-              <ProfilShareButton />
-              {isSelf ? (
-                <Link href="/app/pengaturan#profil-pribadi" className="sb-btn sb-btn-primary !h-9 px-3 text-[11.5px]">
-                  Ubah Data
-                </Link>
-              ) : null}
-            </div>
-          </div>
-
-          {/* ── Hero identitas + kartu anggota ── */}
-          <section className="relative mt-4 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0d3d20] via-[#12552c] to-[#0a2e18] p-5 text-white sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-6">
-              <div className="flex items-center gap-4">
-                <div className="relative">
-                  <div className="grid h-24 w-24 place-items-center overflow-hidden rounded-full border-4 border-white/30 bg-white/15 text-[28px] font-bold">
-                    {view.avatarAssetId ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={`/api/files/${view.avatarAssetId}?disposition=inline`}
-                        alt={`Foto profil ${nama}`}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      nama.slice(0, 1).toUpperCase()
-                    )}
-                  </div>
-                  <span aria-hidden className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full border border-white/40 bg-[#e8c96a] text-[#5c4612]">
-                    <Crown size={14} />
-                  </span>
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-[24px] font-bold">{nama}</h2>
-                    <BadgeCheck size={20} className="text-[#7ee2a8]" aria-label="Terverifikasi" />
-                  </div>
-                  <p className="mt-1.5">
-                    <span className="inline-flex rounded-full bg-[#2f9e5c] px-3 py-1 text-[11.5px] font-semibold">
-                      {statusLabel}
-                    </span>
-                  </p>
-                  <dl className="mt-3 space-y-1 text-[12px]">
-                    <div className="flex flex-wrap gap-2">
-                      <dt className="w-32 text-white/60">No ID Anggota</dt>
-                      <dd className="font-semibold">{view.memberNumber ?? "Belum diterbitkan"}</dd>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <dt className="w-32 text-white/60">Bergabung sejak</dt>
-                      <dd className="font-semibold">
-                        {formatDate(view.joinedOn)}
-                        {lamaHari !== null ? ` (+ ${lamaHari} hari)` : ""}
-                      </dd>
-                    </div>
-                  </dl>
-                </div>
-              </div>
-              <KartuAnggotaVisual nomor={view.memberNumber ?? "KWT-0000-0000"} nama={nama} />
-            </div>
-          </section>
-
-          {/* ── Ringkasan keanggotaan ── */}
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { icon: <CalendarCheck size={16} />, label: "Status Keanggotaan", value: statusLabel },
-              { icon: <Crown size={16} />, label: "Level", value: "Gold" },
-              { icon: <CalendarRange size={16} />, label: "Masa Berlaku", value: masaBerlaku },
-              { icon: <Clock size={16} />, label: "Lama Bergabung", value: lamaHari !== null ? `${lamaHari} hari` : "—" },
-            ].map((chip) => (
-              <div key={chip.label} className="flex items-center gap-2.5 rounded-2xl border border-line bg-white px-3.5 py-3">
-                <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700">
-                  {chip.icon}
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[10.5px] text-muted">{chip.label}</p>
-                  <p className="truncate text-[12.5px] font-bold text-ink">{chip.value}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* ── Tab ── */}
-          <nav aria-label="Bagian detail anggota" className="mt-4 flex flex-wrap gap-1.5 overflow-x-auto border-b border-line pb-2">
-            {TAB_ITEMS.map((item) => (
-              <Link
-                key={item.key}
-                href={hrefTab(item.key)}
-                aria-current={tab === item.key}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-[12px] font-semibold transition ${
-                  tab === item.key
-                    ? "bg-primary-700 text-white"
-                    : "text-ink2 hover:bg-primary-50 hover:text-primary-800"
-                }`}
-              >
-                <item.icon size={13} aria-hidden /> {item.label}
+          {/* Baris aksi — gaya tombol standar ruang kerja pada latar terang. */}
+          <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+            {view.accountUserId && !isSelf ? (
+              <ProfilAksiSosial
+                target={{ userId: view.accountUserId, nama, favoritSaya }}
+                className="flex flex-wrap items-center gap-2"
+              />
+            ) : null}
+            <ProfilShareButton />
+            {isSelf ? (
+              <Link href="/app/pengaturan#profil-pribadi" className="sb-btn sb-btn-primary !h-9 px-3 text-[11.5px]">
+                Ubah Data
               </Link>
-            ))}
-          </nav>
+            ) : null}
+          </div>
 
-          {tab === "profil" ? (
-            <>
-              <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-                <div className="space-y-4">
+          <WorkspaceTabs items={tabs} ariaLabel="Bagian detail anggota" />
+
+          <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <div className="space-y-4">
+              {tab === "profil" ? (
+                <>
                   <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
                     <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
                       <UserRound size={15} className="text-primary-700" aria-hidden /> Informasi Utama
@@ -416,7 +356,7 @@ export default async function ProfilAnggotaViewPage({
                   <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <section className="rounded-2xl border border-line bg-white p-4">
                       <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
-                        <span aria-hidden className="text-primary-700"><Sparkles size={14} /></span> Kontak
+                        <Sparkles size={14} className="text-primary-700" aria-hidden /> Kontak
                       </h2>
                       {kontak ? (
                         <dl className="mt-2.5 space-y-2.5">
@@ -481,164 +421,172 @@ export default async function ProfilAnggotaViewPage({
                       </dl>
                     </section>
                   </div>
-                </div>
 
-                <aside className="space-y-4">
-                  <section className="rounded-2xl border border-line bg-white p-4">
-                    <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
-                      <Users size={14} className="text-primary-700" aria-hidden /> Statistik Anggota
-                    </h2>
-                    <div className="mt-3 grid grid-cols-3 gap-2">
-                      {[
-                        { icon: <Newspaper size={14} />, value: view.jumlahPostingan, label: "Postingan" },
-                        { icon: <Sparkles size={14} />, value: view.jumlahKontribusi, label: "Kontribusi" },
-                        { icon: <Users size={14} />, value: view.jumlahKomunitas, label: "Komunitas Diikuti" },
-                      ].map((stat) => (
-                        <div key={stat.label} className="rounded-xl bg-primary-50/60 px-2 py-3 text-center">
-                          <span aria-hidden className="mx-auto grid h-7 w-7 place-items-center rounded-full bg-white text-primary-700">
-                            {stat.icon}
-                          </span>
-                          <p className="mt-1 font-display text-lg font-bold text-ink">{stat.value}</p>
-                          <p className="text-[9.5px] leading-tight text-muted">{stat.label}</p>
-                        </div>
+                  <div className="flex items-start gap-2 rounded-2xl border border-primary-200 bg-primary-50 px-4 py-3 text-[11px] leading-relaxed text-primary-800">
+                    <span aria-hidden className="mt-0.5"><BadgeCheck size={14} /></span>
+                    <p>
+                      Profil ini menampilkan data yang Anda berikan saat pendaftaran dan selama
+                      keanggotaan. Untuk perubahan data resmi (identitas, status, atau organisasi),
+                      hubungi Sekretariat organisasi.
+                    </p>
+                  </div>
+                </>
+              ) : null}
+
+              {tab === "keanggotaan" ? (
+                <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+                  <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                    <CreditCard size={15} className="text-primary-700" aria-hidden /> Keanggotaan
+                  </h2>
+                  <dl className="mt-4 grid content-start gap-x-8 gap-y-2.5 sm:grid-cols-2">
+                    <BarisData label="No ID Anggota" value={view.memberNumber ?? "Belum diterbitkan"} />
+                    <BarisData label="Status" value={statusLabel} />
+                    <BarisData label="Level kartu" value="Gold" />
+                    <BarisData label="Masa Berlaku" value={masaBerlaku} />
+                    <BarisData label="Lama Bergabung" value={lamaHari !== null ? `${lamaHari} hari` : "—"} />
+                    <BarisData label="Tanggal Bergabung" value={formatDate(view.joinedOn)} />
+                    <BarisData label="Peran" value={peranLabel} />
+                    <BarisData label="Divisi / Unit" value={view.unitName || "Umum"} />
+                  </dl>
+                </section>
+              ) : null}
+
+              {tab === "pendidikan" ? (
+                <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+                  <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                    <GraduationCap size={15} className="text-primary-700" aria-hidden /> Pendidikan
+                  </h2>
+                  {view.educations.length ? (
+                    <ul className="mt-3 space-y-2">
+                      {view.educations.map((item) => (
+                        <PendidikanLine key={item.id} item={item} />
                       ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-[12px] text-muted">Belum ada data pendidikan.</p>
+                  )}
+                </section>
+              ) : null}
+
+              {tab === "pengalaman" ? (
+                <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+                  <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                    <Briefcase size={15} className="text-primary-700" aria-hidden /> Pengalaman
+                  </h2>
+                  {view.experiences.length ? (
+                    <ul className="mt-3 space-y-2">
+                      {view.experiences.map((item) => (
+                        <PengalamanLine key={item.id} item={item} />
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-[12px] text-muted">Belum ada data pengalaman.</p>
+                  )}
+                </section>
+              ) : null}
+
+              {tab === "keterampilan" ? (
+                <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+                  <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                    <Wrench size={15} className="text-primary-700" aria-hidden /> Keterampilan &amp; Minat
+                  </h2>
+                  <h3 className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Minat</h3>
+                  {view.interests.length ? (
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {view.interests.map((item) => (
+                        <li key={item} className="rounded-full border border-line px-3 py-1 text-[11px] text-ink">{item}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-[12px] text-muted">Belum ada data minat.</p>
+                  )}
+                  <h3 className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Keterampilan</h3>
+                  {view.skills.length ? (
+                    <ul className="mt-2 flex flex-wrap gap-2">
+                      {view.skills.map((item) => (
+                        <li key={item} className="rounded-full border border-line px-3 py-1 text-[11px] text-ink">{item}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-[12px] text-muted">Belum ada data keterampilan.</p>
+                  )}
+                </section>
+              ) : null}
+
+              {tab === "komunitas" ? (
+                <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+                  <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                    <Users size={15} className="text-primary-700" aria-hidden /> Komunitas Diikuti
+                  </h2>
+                  {komunitasDiikuti.length ? (
+                    <ul className="mt-3 flex flex-wrap gap-2">
+                      {komunitasDiikuti.map((item) => (
+                        <li key={item} className="rounded-full border border-line px-3 py-1 text-[11.5px] text-ink">{item}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-3 text-[12px] text-muted">Belum mengikuti komunitas.</p>
+                  )}
+                </section>
+              ) : null}
+
+              {tab === "riwayat" ? (
+                <section className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+                  <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
+                    <History size={15} className="text-primary-700" aria-hidden /> Riwayat Aktivitas
+                  </h2>
+                  <p className="mt-1 text-[11px] text-muted">
+                    Peristiwa nyata yang tercatat — keanggotaan, komunitas, dan kontribusi publik.
+                  </p>
+                  <LiniMasaAktivitas items={view.aktivitasTerbaru} />
+                </section>
+              ) : null}
+            </div>
+
+            <aside className="space-y-4">
+              <section className="rounded-2xl border border-line bg-white p-4">
+                <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+                  <CreditCard size={14} className="text-primary-700" aria-hidden /> Kartu Anggota
+                </h2>
+                <div className="mt-3">
+                  <KartuAnggotaVisual nomor={view.memberNumber ?? "KWT-0000-0000"} nama={nama} />
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-line bg-white p-4">
+                <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+                  <Users size={14} className="text-primary-700" aria-hidden /> Statistik Anggota
+                </h2>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {[
+                    { icon: <Newspaper size={14} />, value: view.jumlahPostingan, label: "Postingan" },
+                    { icon: <Sparkles size={14} />, value: view.jumlahKontribusi, label: "Kontribusi" },
+                    { icon: <Users size={14} />, value: view.jumlahKomunitas, label: "Komunitas Diikuti" },
+                  ].map((stat) => (
+                    <div key={stat.label} className="rounded-xl bg-primary-50/60 px-2 py-3 text-center">
+                      <span aria-hidden className="mx-auto grid h-7 w-7 place-items-center rounded-full bg-white text-primary-700">
+                        {stat.icon}
+                      </span>
+                      <p className="mt-1 font-display text-lg font-bold text-ink">{stat.value}</p>
+                      <p className="text-[9.5px] leading-tight text-muted">{stat.label}</p>
                     </div>
-                  </section>
-
-                  <section className="rounded-2xl border border-line bg-white p-4">
-                    <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
-                      <History size={14} className="text-primary-700" aria-hidden /> Aktivitas Terbaru
-                      <Link href={hrefTab("riwayat")} className="ml-auto text-[11px] font-semibold text-primary-700 hover:underline">
-                        Lihat Semua →
-                      </Link>
-                    </h2>
-                    <LiniMasaAktivitas items={view.aktivitasTerbaru.slice(0, 4)} />
-                  </section>
-                </aside>
-              </div>
-
-              <div className="mt-4 flex items-start gap-2 rounded-2xl border border-primary-200 bg-primary-50 px-4 py-3 text-[11px] leading-relaxed text-primary-800">
-                <span aria-hidden className="mt-0.5"><BadgeCheck size={14} /></span>
-                <p>
-                  Profil ini menampilkan data yang Anda berikan saat pendaftaran dan selama
-                  keanggotaan. Untuk perubahan data resmi (identitas, status, atau organisasi),
-                  hubungi Sekretariat organisasi.
-                </p>
-              </div>
-            </>
-          ) : null}
-
-          {tab === "keanggotaan" ? (
-            <section className="mt-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
-              <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
-                <CreditCard size={15} className="text-primary-700" aria-hidden /> Keanggotaan
-              </h2>
-              <div className="mt-4 flex flex-wrap items-start gap-6">
-                <KartuAnggotaVisual nomor={view.memberNumber ?? "KWT-0000-0000"} nama={nama} />
-                <dl className="grid min-w-[240px] flex-1 content-start gap-x-8 gap-y-2.5 sm:grid-cols-2">
-                  <BarisData label="No ID Anggota" value={view.memberNumber ?? "Belum diterbitkan"} />
-                  <BarisData label="Status" value={statusLabel} />
-                  <BarisData label="Level kartu" value="Gold" />
-                  <BarisData label="Masa Berlaku" value={masaBerlaku} />
-                  <BarisData label="Lama Bergabung" value={lamaHari !== null ? `${lamaHari} hari` : "—"} />
-                  <BarisData label="Peran" value={peranLabel} />
-                </dl>
-              </div>
-            </section>
-          ) : null}
-
-          {tab === "pendidikan" ? (
-            <section className="mt-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
-              <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
-                <GraduationCap size={15} className="text-primary-700" aria-hidden /> Pendidikan
-              </h2>
-              {view.educations.length ? (
-                <ul className="mt-3 space-y-2">
-                  {view.educations.map((item) => (
-                    <PendidikanLine key={item.id} item={item} />
                   ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-[12px] text-muted">Belum ada data pendidikan.</p>
-              )}
-            </section>
-          ) : null}
+                </div>
+              </section>
 
-          {tab === "pengalaman" ? (
-            <section className="mt-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
-              <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
-                <Briefcase size={15} className="text-primary-700" aria-hidden /> Pengalaman
-              </h2>
-              {view.experiences.length ? (
-                <ul className="mt-3 space-y-2">
-                  {view.experiences.map((item) => (
-                    <PengalamanLine key={item.id} item={item} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-[12px] text-muted">Belum ada data pengalaman.</p>
-              )}
-            </section>
-          ) : null}
-
-          {tab === "keterampilan" ? (
-            <section className="mt-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
-              <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
-                <Wrench size={15} className="text-primary-700" aria-hidden /> Keterampilan &amp; Minat
-              </h2>
-              <h3 className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Minat</h3>
-              {view.interests.length ? (
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {view.interests.map((item) => (
-                    <li key={item} className="rounded-full border border-line px-3 py-1 text-[11px] text-ink">{item}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-[12px] text-muted">Belum ada data minat.</p>
-              )}
-              <h3 className="mt-4 text-[11px] font-bold uppercase tracking-[0.16em] text-muted">Keterampilan</h3>
-              {view.skills.length ? (
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {view.skills.map((item) => (
-                    <li key={item} className="rounded-full border border-line px-3 py-1 text-[11px] text-ink">{item}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-2 text-[12px] text-muted">Belum ada data keterampilan.</p>
-              )}
-            </section>
-          ) : null}
-
-          {tab === "komunitas" ? (
-            <section className="mt-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
-              <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
-                <Users size={15} className="text-primary-700" aria-hidden /> Komunitas Diikuti
-              </h2>
-              {komunitasDiikuti.length ? (
-                <ul className="mt-3 flex flex-wrap gap-2">
-                  {komunitasDiikuti.map((item) => (
-                    <li key={item} className="rounded-full border border-line px-3 py-1 text-[11.5px] text-ink">{item}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-[12px] text-muted">Belum mengikuti komunitas.</p>
-              )}
-            </section>
-          ) : null}
-
-          {tab === "riwayat" ? (
-            <section className="mt-4 rounded-2xl border border-line bg-white p-4 sm:p-5">
-              <h2 className="flex items-center gap-1.5 text-[13.5px] font-bold text-ink">
-                <History size={15} className="text-primary-700" aria-hidden /> Riwayat Aktivitas
-              </h2>
-              <p className="mt-1 text-[11px] text-muted">
-                Peristiwa nyata yang tercatat — keanggotaan, komunitas, dan kontribusi publik.
-              </p>
-              <LiniMasaAktivitas items={view.aktivitasTerbaru} />
-            </section>
-          ) : null}
+              <section className="rounded-2xl border border-line bg-white p-4">
+                <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+                  <History size={14} className="text-primary-700" aria-hidden /> Aktivitas Terbaru
+                  <Link href={hrefTab("riwayat")} className="ml-auto text-[11px] font-semibold text-primary-700 hover:underline">
+                    Lihat Semua →
+                  </Link>
+                </h2>
+                <LiniMasaAktivitas items={view.aktivitasTerbaru.slice(0, 4)} />
+              </section>
+            </aside>
+          </div>
         </>
       )}
-    </main>
+    </div>
   );
 }
