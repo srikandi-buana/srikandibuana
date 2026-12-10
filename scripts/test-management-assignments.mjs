@@ -1,0 +1,227 @@
+/**
+ * Uji aksi penugasan peran & penambahan pengurus ber-SK
+ * (src/app/actions/management-assignments.ts) terhadap PostgreSQL nyata (PGlite).
+ *
+ * SQL aksi diekstrak dari sumber apa adanya lalu dijalankan seperti pada
+ * produksi (pola sama dengan test-member-onboarding.mjs), sehingga galat
+ * "Gagal: terjadi kesalahan saat menyimpan" dapat direproduksi di sini dan
+ * tidak kembali lagi. Skenario mencakup: orang baru tanpa akun (jalur undangan
+ * + SK), orang berakun (jalur penugasan langsung), pengulangan (duplikat
+ * ditolak tanpa merusak), serta pencatatan SK untuk anggota berakun.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { PGlite } from "@electric-sql/pglite";
+
+const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const digest = (token) => createHash("sha256").update(token).digest("hex");
+const db = new PGlite();
+
+/** Ekstrak blok `await sql\`…\`` ke-n dari sebuah fungsi aksi, jalankan dengan parameter. */
+function query(path, fn, context, index = 0) {
+  const source = read(path).split(`export async function ${fn}(`)[1];
+  assert.ok(source, fn);
+  const matches = [...source.matchAll(/await sql`([\s\S]*?)`/g)];
+  assert.ok(matches[index], fn);
+  const params = [];
+  const text = matches[index][1].replace(/\$\{([^}]+)\}/g, (_, key) => {
+    assert.ok(Object.hasOwn(context, key), key);
+    params.push(context[key]);
+    return `$${params.length}`;
+  });
+  return db.query(text, params);
+}
+
+const AKSI = "../src/app/actions/management-assignments.ts";
+let org, user;
+
+// Penjaga: setiap blok `await sql` pada berkas aksi harus seimbang tanda
+// kurungnya — kurung ekstra pada jsonb_build_object pernah membuat seluruh
+// aksi "Gagal: terjadi kesalahan saat menyimpan".
+{
+  const sumber = read(AKSI);
+  for (const [i, m] of [...sumber.matchAll(/await sql`([\s\S]*?)`/g)].entries()) {
+    const blok = m[1];
+    let depth = 0;
+    for (const ch of blok) {
+      if (ch === "(") depth += 1;
+      if (ch === ")") depth -= 1;
+      assert.ok(depth >= 0, `blok sql ke-${i}: kurung tutup tanpa pasangan`);
+    }
+    assert.equal(depth, 0, `blok sql ke-${i}: tanda kurung tidak seimbang`);
+  }
+}
+
+function konteks(isi) {
+  return {
+    "identity.organizationId": org,
+    "identity.userId": user,
+    telepon: "",
+    catatan: "",
+    note: "",
+    scopeUnitId: "",
+    validUntil: "",
+    tokenHash: digest(randomBytes(32).toString("hex")),
+    ...isi,
+  };
+}
+
+function jumlahPenugasanAktif(userId, roleKey) {
+  return db.query(
+    "SELECT count(*)::int AS n FROM v9.role_assignments WHERE user_id=$1 AND role_key=$2 AND is_active=true",
+    [userId, roleKey],
+  ).then((r) => r.rows[0].n);
+}
+
+try {
+  await db.exec("CREATE ROLE v9_app");
+  for (const name of [
+    "0001_v9_identity_and_membership.sql",
+    "0002_membership_interest_context.sql",
+    "0004_membership_interest_org_scope.sql",
+    "0046_member_portal_invitations.sql",
+    "0047_member_invitation_email_delivery.sql",
+    "0052_membership_interest_email.sql",
+    "0053_people_email_verification.sql",
+    "0054_member_pending_assignment.sql",
+  ]) {
+    await db.exec(read("../db/migrations/" + name));
+  }
+  org = (await db.query("SELECT id FROM v9.organizations WHERE slug='srikandi-buana'")).rows[0].id;
+  user = (await db.query(
+    "INSERT INTO v9.user_accounts(email,password_hash,status) VALUES('petugas@example.test',$1,'active') RETURNING id",
+    [digest("x")],
+  )).rows[0].id;
+
+  console.log("• Skenario 1: orang BARU tanpa akun — penambahan pengurus + SK (jalur undangan)…");
+  const s1 = konteks({
+    nama: "Budi Santoso",
+    email: "budi@example.test",
+    telepon: "081234567890",
+    roleKey: "chair",
+    scopeKind: "organization",
+    validFrom: "2026-12-01",
+    validUntil: "2027-12-31",
+    skNomor: "01/SK-KWT/XII/2026",
+    skTanggal: "2026-12-01",
+  });
+  const hasil1 = await query(AKSI, "appointOfficer", s1, 0);
+  assert.equal(hasil1.rows.length, 1, "orang baru: satu baris hasil");
+  assert.equal(hasil1.rows[0].kind, "invited", "tanpa akun → jalur undangan");
+  const undangan = (await db.query(
+    "SELECT pending_assignment, token_hash FROM v9.member_portal_invitations WHERE email='budi@example.test' AND consumed_at IS NULL AND revoked_at IS NULL",
+  )).rows;
+  assert.equal(undangan.length, 1, "satu undangan terbuka");
+  assert.equal(undangan[0].pending_assignment.sk_nomor, "01/SK-KWT/XII/2026", "isian SK ikut tersimpan");
+  assert.equal(
+    (await db.query("SELECT count(*)::int AS n FROM v9.people WHERE lower(email)='budi@example.test'")).rows[0].n,
+    1,
+    "orang tidak terduplikasi",
+  );
+
+  console.log("• Skenario 2: ulangi untuk orang yang sama — tidak boleh terduplikasi/merusak…");
+  const s2 = konteks({
+    nama: "Budi Santoso",
+    email: "budi@example.test",
+    telepon: "081234567890",
+    roleKey: "chair",
+    scopeKind: "organization",
+    validFrom: "2026-12-01",
+    skNomor: "01/SK-KWT/XII/2026",
+    skTanggal: "2026-12-01",
+  });
+  const hasil2 = await query(AKSI, "appointOfficer", s2, 0);
+  assert.ok(hasil2.rows.length <= 1, "pengulangan: hasil tetap satu jalur");
+  assert.equal(
+    (await db.query("SELECT count(*)::int AS n FROM v9.people WHERE lower(email)='budi@example.test'")).rows[0].n,
+    1,
+    "pengulangan tidak menggandakan orang",
+  );
+
+  console.log("• Skenario 3: orang SUDAH berakun — penugasan SK langsung aktif…");
+  const email3 = "siti@example.test";
+  const person3 = (await db.query(
+    "INSERT INTO v9.people(full_name,email,email_verified_at) VALUES('Siti Rahayu',$1,now()) RETURNING id",
+    [email3],
+  )).rows[0].id;
+  const akun3 = (await db.query(
+    "INSERT INTO v9.user_accounts(person_id,email,password_hash,status) VALUES($1,$2,$3,'active') RETURNING id",
+    [person3, email3, digest("y")],
+  )).rows[0].id;
+  const hasil3 = await query(
+    AKSI,
+    "appointOfficer",
+    konteks({
+      nama: "Siti Rahayu",
+      email: email3,
+      roleKey: "secretary",
+      scopeKind: "organization",
+      validFrom: "2026-12-01",
+      skNomor: "02/SK-KWT/XII/2026",
+      skTanggal: "2026-12-01",
+    }),
+    0,
+  );
+  assert.equal(hasil3.rows.length, 1, "berakun: satu baris hasil");
+  assert.equal(hasil3.rows[0].kind, "assigned", "berakun → penugasan langsung");
+  assert.equal(await jumlahPenugasanAktif(akun3, "secretary"), 1, "penugasan SK aktif tercatat");
+
+  console.log("• Skenario 4: pencatatan SK untuk anggota berakun (createRoleAssignment)…");
+  const hasil4 = await query(
+    AKSI,
+    "createRoleAssignment",
+    konteks({
+      userId: akun3,
+      roleKey: "treasurer",
+      scopeKind: "organization",
+      validFrom: "2026-12-01",
+      skNomor: "03/SK-KWT/XII/2026",
+      skTanggal: "2026-12-01",
+      note: "Uji catatan",
+    }),
+    0,
+  );
+  assert.equal(hasil4.rows.length, 1, "SK tercatat");
+  assert.equal(await jumlahPenugasanAktif(akun3, "treasurer"), 1, "peran bendahara aktif");
+  const hasil4b = await query(
+    AKSI,
+    "createRoleAssignment",
+    konteks({
+      userId: akun3,
+      roleKey: "treasurer",
+      scopeKind: "organization",
+      validFrom: "2026-12-01",
+      skNomor: "03/SK-KWT/XII/2026",
+      skTanggal: "2026-12-01",
+    }),
+    0,
+  );
+  assert.equal(hasil4b.rows.length, 0, "duplikat peran aktif ditolak (stale) tanpa galat");
+  assert.equal(await jumlahPenugasanAktif(akun3, "treasurer"), 1, "tetap satu");
+
+  console.log("• Skenario 5: blok email gagal/delivered (pendamping undangan)…");
+  const hasilGagal = await query(AKSI, "appointOfficer", s2, 1);
+  assert.equal(hasilGagal.rows.length, 1, "undangan dicabut + tercatat saat email gagal");
+  const hasilDelivered = await query(AKSI, "appointOfficer", s2, 2);
+  assert.equal(hasilDelivered.rows.length, 0, "undangan tercabut tidak dikirim ulang");
+
+  console.log("• Skenario 6: pengakhiran penugasan (endRoleAssignment)…");
+  const idTugas = (await db.query(
+    "SELECT id FROM v9.role_assignments WHERE user_id=$1 AND role_key='treasurer' AND is_active=true",
+    [akun3],
+  )).rows[0].id;
+  const hasil6 = await query(
+    AKSI,
+    "endRoleAssignment",
+    konteks({ assignmentId: idTugas, reason: "Masa tugas berakhir" }),
+    0,
+  );
+  assert.equal(hasil6.rows.length, 1, "penugasan diakhiri");
+  assert.equal(await jumlahPenugasanAktif(akun3, "treasurer"), 0, "tidak lagi aktif");
+
+  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri)");
+} catch (error) {
+  console.error("✗ test-management-assignments:", error.message);
+  process.exitCode = 1;
+}

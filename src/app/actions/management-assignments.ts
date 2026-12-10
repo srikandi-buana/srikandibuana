@@ -84,7 +84,7 @@ export async function createRoleAssignment(formData: FormData): Promise<void> {
             'sk_nomor', ${skNomor}::text,
             'sk_tanggal', ${skTanggal}::text,
             'catatan', NULLIF(${note}, '')
-          )),
+          ),
           true, ${validFrom}::date, NULLIF(${validUntil}, '')::date
         FROM target
         RETURNING id
@@ -98,7 +98,7 @@ export async function createRoleAssignment(formData: FormData): Promise<void> {
             'scope_unit_id', NULLIF(${scopeUnitId}, ''),
             'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
             'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${note}, '')
-          ))
+          )
         FROM inserted
         RETURNING id
       )
@@ -106,6 +106,7 @@ export async function createRoleAssignment(formData: FormData): Promise<void> {
     `);
     if (!rows.length) fail("stale");
   } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
     const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
     console.warn("[role-assignment] create failed", errorType);
     fail("error");
@@ -129,7 +130,7 @@ export async function endRoleAssignment(formData: FormData): Promise<void> {
         UPDATE v9.role_assignments AS assignment
         SET is_active = false,
             valid_until = LEAST(COALESCE(assignment.valid_until, current_date), current_date),
-            conditions = assignment.conditions || jsonb_build_object('alasan_berakhir', ${reason}::text))
+            conditions = assignment.conditions || jsonb_build_object('alasan_berakhir', ${reason}::text)
         WHERE assignment.id = ${assignmentId}::uuid
           AND assignment.organization_id = ${identity.organizationId}
           AND assignment.is_active = true
@@ -139,7 +140,7 @@ export async function endRoleAssignment(formData: FormData): Promise<void> {
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT ${identity.organizationId}, ${identity.userId}, 'role_assignment.ended',
           'role_assignment', ended.id::text,
-          jsonb_build_object('alasan_berakhir', ${reason}::text))
+          jsonb_build_object('alasan_berakhir', ${reason}::text)
         FROM ended
         RETURNING id
       )
@@ -147,6 +148,7 @@ export async function endRoleAssignment(formData: FormData): Promise<void> {
     `);
     if (!rows.length) fail("stale");
   } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
     const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
     console.warn("[role-assignment] end failed", errorType);
     fail("error");
@@ -287,7 +289,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
           jsonb_build_object(
             'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text,
             'catatan', NULLIF(${catatan}, ''), 'appointed_via', 'officer_direct'
-          )),
+          ),
           true, ${validFrom}::date, NULLIF(${validUntil}, '')::date
         FROM membership CROSS JOIN existing_account
         WHERE NOT EXISTS (
@@ -312,7 +314,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
             'scope_unit_id', NULLIF(${scopeUnitId}, ''),
             'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
             'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, '')
-          ))
+          )
         FROM membership
         WHERE NOT EXISTS (SELECT 1 FROM existing_account)
           AND (SELECT count(*) FROM revoked) >= 0
@@ -328,7 +330,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
             'valid_until', NULLIF(${validUntil}, ''), 'sk_nomor', ${skNomor}::text,
             'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, ''),
             'appointed_via', 'officer_direct'
-          ))
+          )
         FROM direct_assignment
         CROSS JOIN membership CROSS JOIN existing_account
         RETURNING id
@@ -342,7 +344,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
             'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
             'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, ''),
             'appointed_via', 'officer_invitation'
-          ))
+          )
         FROM invitation CROSS JOIN membership
         RETURNING id
       )
@@ -371,11 +373,11 @@ export async function appointOfficer(formData: FormData): Promise<void> {
         WITH revoked AS (
           UPDATE v9.member_portal_invitations SET revoked_at = now()
           WHERE token_hash = ${tokenHash} AND organization_id = ${identity.organizationId}
-            AND consumed_at IS NULL AND revoked_at IS NULL RETURNING id
+            AND consumed_at IS NULL AND revoked_at IS NULL RETURNING id, organization_id
         ), audit AS (
           INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
           SELECT organization_id,${identity.userId},'member.portal.email_failed','member_invitation',id::text,
-            jsonb_build_object('smtp_accepted',false)) FROM revoked RETURNING id
+            jsonb_build_object('smtp_accepted',false) FROM revoked RETURNING id
         ) SELECT id FROM audit
       `;
       failPenugasan("officer-email-failed");
@@ -385,11 +387,11 @@ export async function appointOfficer(formData: FormData): Promise<void> {
         UPDATE v9.member_portal_invitations SET smtp_accepted_at = now()
         WHERE token_hash = ${tokenHash} AND organization_id = ${identity.organizationId}
           AND delivery_method = 'email' AND revoked_at IS NULL AND consumed_at IS NULL AND expires_at > now()
-        RETURNING id
+        RETURNING id, organization_id
       ), audit AS (
         INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
         SELECT organization_id,${identity.userId},'member.portal.email_accepted','member_invitation',id::text,
-          jsonb_build_object('smtp_accepted',true)) FROM delivered RETURNING id
+          jsonb_build_object('smtp_accepted',true) FROM delivered RETURNING id
       ) SELECT id FROM audit
     `;
     if (!rowsFromResult(recorded).length) failPenugasan("officer-email-failed");
