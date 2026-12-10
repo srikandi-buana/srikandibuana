@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  AppState,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -25,6 +26,7 @@ import {
   useAudioRecorder,
   useAudioRecorderState
 } from "expo-audio";
+import EventSource from "react-native-sse";
 import { theme } from "@/theme";
 
 type Reaction = { emoji: string; jumlah: number; olehSaya: boolean };
@@ -157,6 +159,7 @@ export default function ConversationScreen() {
   const { status, refresh } = useAuth();
   const [data, setData] = useState<DetailPayload | null>(null);
   const [presence, setPresence] = useState<Presence[]>([]);
+  const [streamConnected, setStreamConnected] = useState(false);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [text, setText] = useState("");
@@ -175,6 +178,7 @@ export default function ConversationScreen() {
   const voiceRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const voiceRecorderState = useAudioRecorderState(voiceRecorder, 250);
   const cursorRef = useRef<string | null>(null);
+  const streamRef = useRef<EventSource<"pesan" | "hadir" | "sambung" | "heartbeat"> | null>(null);
 
   const load = useCallback(async (quiet = false) => {
     if (!id) return;
@@ -223,10 +227,126 @@ export default function ConversationScreen() {
 
   useEffect(() => { void load(); }, [load]);
 
+  // Persistent SSE is the primary message/presence transport. It is closed
+  // while the app is backgrounded and reopened when the app becomes active.
   useFocusEffect(useCallback(() => {
-    const timer = setInterval(() => { void poll(); }, 5000);
+    let disposed = false;
+    let source: EventSource<"pesan" | "hadir" | "sambung" | "heartbeat"> | null = null;
+    let appStateSubscription: ReturnType<typeof AppState.addEventListener> | null = null;
+
+    const connect = async () => {
+      const token = await readMobileToken();
+      const context = await readMobileContext();
+      if (disposed || !token || !id) return;
+      if (AppState.currentState !== "active") return;
+
+      source = new EventSource<"pesan" | "hadir" | "sambung" | "heartbeat">(
+        API_ORIGIN + "/api/pesan/stream?percakapan=" + encodeURIComponent(id),
+        {
+          headers: {
+            Authorization: "Bearer " + token,
+            ...(context ? { "X-SB-Context": context } : {})
+          },
+          timeout: 0,
+          timeoutBeforeConnection: 500,
+          pollingInterval: 5000
+        }
+      );
+      streamRef.current = source;
+
+      source.addEventListener("open", () => {
+        if (!disposed) setStreamConnected(true);
+      });
+      source.addEventListener("sambung", () => {
+        if (!disposed) setStreamConnected(true);
+      });
+      source.addEventListener("pesan", (event) => {
+        if (disposed || !event.data) return;
+        try {
+          const payload = JSON.parse(event.data) as { percakapanId?: string };
+          if (payload.percakapanId === id) void load(true);
+        } catch {
+          void load(true);
+        }
+      });
+      source.addEventListener("hadir", (event) => {
+        if (disposed || !event.data) return;
+        try {
+          const next = JSON.parse(event.data) as Presence;
+          if (!next.userId) return;
+          setPresence((current) => [
+            ...current.filter((person) => person.userId !== next.userId),
+            next
+          ]);
+        } catch {
+          // A malformed presence delta does not interrupt the stream.
+        }
+      });
+      source.addEventListener("error", () => {
+        if (!disposed) setStreamConnected(false);
+      });
+      source.addEventListener("done", () => {
+        if (!disposed) setStreamConnected(false);
+      });
+    };
+
+    void connect();
+    appStateSubscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") {
+        if (source) source.open();
+        else void connect();
+      } else {
+        source?.close();
+        setStreamConnected(false);
+      }
+    });
+
+    return () => {
+      disposed = true;
+      appStateSubscription?.remove();
+      source?.removeAllEventListeners();
+      source?.close();
+      if (streamRef.current === source) streamRef.current = null;
+      setStreamConnected(false);
+    };
+  }, [id, load]));
+
+  // Polling is only a fallback while SSE is disconnected.
+  useFocusEffect(useCallback(() => {
+    if (streamConnected) return;
+    const timer = setInterval(() => {
+      if (AppState.currentState === "active") void poll();
+    }, 5000);
     return () => clearInterval(timer);
-  }, [poll]));
+  }, [poll, streamConnected]));
+
+  // Typing presence is a short authenticated heartbeat, not a message poll.
+  useEffect(() => {
+    if (!id || !text.trim() || !streamConnected) return;
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const params = new URLSearchParams({ mengetik: "1" });
+      if (cursorRef.current) params.set("setelah", cursorRef.current);
+      try {
+        const result = await mobileApi<{
+          ok: true;
+          pesan: MessageItem[];
+          kursor: string | null;
+          hadir: Presence[];
+        }>("/api/pesan/" + encodeURIComponent(id) + "/status?" + params.toString());
+        if (cancelled) return;
+        setPresence(result.hadir);
+        if (result.pesan.length) void load(true);
+        else if (result.kursor) cursorRef.current = result.kursor;
+      } catch {
+        // The SSE connection remains the source for messages and presence.
+      }
+    }, 600);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [id, text, streamConnected, load]);
 
   if (status === "signed-out") return <Redirect href="/login" />;
 
@@ -451,7 +571,7 @@ export default function ConversationScreen() {
 
   const presenceLabel = conversation?.jenis === "grup" || conversation?.jenis === "komunitas"
     ? (conversation.anggota.filter((person) => !person.keluar).length + " anggota")
-    : typing ? "Sedang mengetik..." : online ? "Online · diperbarui berkala" : "Pembaruan berkala";
+    : typing ? "Sedang mengetik..." : online ? (streamConnected ? "Online" : "Online · status terakhir") : streamConnected ? "Offline" : "Menyambungkan...";
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -576,7 +696,7 @@ export default function ConversationScreen() {
             {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.sendText}>↑</Text>}
           </Pressable>
         </View>
-        <Text style={styles.transportNote}>Pesan suara dapat direkam dan diputar. Pembaruan pesan masih polling 5 detik; unggah foto/dokumen dan push native belum diaktifkan.</Text>
+        <Text style={styles.transportNote}>Pesan suara dapat direkam dan diputar. Pesan dan kehadiran memakai SSE; polling 5 detik hanya menjadi fallback. Unggah foto/dokumen dan push native belum diaktifkan.</Text>
       </KeyboardAvoidingView>
 
       <Modal visible={messageMenuOpen} transparent animationType="fade" onRequestClose={() => setMessageMenuOpen(false)}>
