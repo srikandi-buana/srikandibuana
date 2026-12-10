@@ -19,7 +19,8 @@ type Conversation = {
   arsip: boolean;
   mengetik: boolean;
 };
-type InboxPayload = { ok: true; percakapan: Conversation[]; permintaan: unknown[]; asisten: unknown };
+type MessageRequest = { id: string; percakapanId: string; pengirimNama: string; status: "menunggu" | "diterima" | "ditolak" | "diblokir"; pratinjau: string; kategori: "diikuti" | "lainnya" | "ditolak" | "diblokir" };
+type InboxPayload = { ok: true; percakapan: Conversation[]; permintaan: MessageRequest[]; asisten: unknown };
 type DirectoryPerson = { userId: string; nama: string; avatarUrl: string | null };
 type DirectoryPayload = { ok: true; anggota: DirectoryPerson[] };
 type StartPayload = { ok: true; percakapanId: string };
@@ -27,6 +28,11 @@ type StartPayload = { ok: true; percakapanId: string };
 export default function MessagesScreen() {
   const { status, refresh } = useAuth();
   const [items, setItems] = useState<Conversation[]>([]);
+  const [requests, setRequests] = useState<MessageRequest[]>([]);
+  const [requestBusy, setRequestBusy] = useState("");
+  const [showGroup, setShowGroup] = useState(false);
+  const [groupTitle, setGroupTitle] = useState("");
+  const [groupMembers, setGroupMembers] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showDirectory, setShowDirectory] = useState(false);
@@ -40,6 +46,7 @@ export default function MessagesScreen() {
     try {
       const result = await mobileApi<InboxPayload>("/api/pesan?tab=semua");
       setItems(result.percakapan);
+      setRequests(result.permintaan ?? []);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Kotak pesan belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
@@ -60,6 +67,54 @@ export default function MessagesScreen() {
       setError(cause instanceof Error ? cause.message : "Direktori anggota belum dapat dimuat.");
     } finally {
       setDirectoryLoading(false);
+    }
+  };
+
+  const toggleGroupMember = (userId: string) => {
+    setGroupMembers((current) =>
+      current.includes(userId) ? current.filter((id) => id !== userId) : [...current, userId]
+    );
+  };
+
+  const createGroup = async () => {
+    const judul = groupTitle.trim();
+    if (!judul || groupMembers.length < 1) {
+      setError("Nama grup dan minimal satu anggota lain wajib dipilih.");
+      return;
+    }
+    setStarting("group");
+    setError("");
+    try {
+      const result = await mobileApi<StartPayload>("/api/pesan", {
+        method: "POST",
+        body: JSON.stringify({ judul, anggota: groupMembers })
+      });
+      setShowGroup(false);
+      setShowDirectory(false);
+      setGroupTitle("");
+      setGroupMembers([]);
+      router.push({ pathname: "/messages/[id]", params: { id: result.percakapanId } });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Grup belum dapat dibuat.");
+    } finally {
+      setStarting("");
+    }
+  };
+
+  const resolveRequest = async (requestId: string, aksi: "terima" | "tolak" | "blokir") => {
+    setRequestBusy(requestId + ":" + aksi);
+    setError("");
+    try {
+      const result = await mobileApi<{ ok: true; permintaan: MessageRequest[] }>("/api/pesan/permintaan", {
+        method: "POST",
+        body: JSON.stringify({ permintaanId: requestId, aksi })
+      });
+      setRequests(result.permintaan ?? []);
+      if (aksi === "terima") await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Permintaan pesan belum dapat diproses.");
+    } finally {
+      setRequestBusy("");
     }
   };
 
@@ -96,6 +151,30 @@ export default function MessagesScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        {requests.some((item) => item.status === "menunggu") ? (
+          <View style={styles.requestSection}>
+            <Text style={styles.requestHeading}>Permintaan pesan</Text>
+            {requests.filter((item) => item.status === "menunggu").map((item) => (
+              <View key={item.id} style={styles.requestCard}>
+                <View style={styles.requestCopy}>
+                  <Text style={styles.requestName}>{item.pengirimNama}</Text>
+                  <Text style={styles.requestPreview} numberOfLines={2}>{item.pratinjau || "Meminta memulai percakapan."}</Text>
+                </View>
+                <View style={styles.requestActions}>
+                  <Pressable disabled={!!requestBusy} onPress={() => void resolveRequest(item.id, "terima")} style={styles.acceptButton}>
+                    {requestBusy === item.id + ":terima" ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.acceptText}>Terima</Text>}
+                  </Pressable>
+                  <Pressable disabled={!!requestBusy} onPress={() => void resolveRequest(item.id, "tolak")} style={styles.rejectButton}>
+                    <Text style={styles.rejectText}>Tolak</Text>
+                  </Pressable>
+                  <Pressable disabled={!!requestBusy} onPress={() => void resolveRequest(item.id, "blokir")} style={styles.blockButton}>
+                    <Text style={styles.blockText}>Blokir</Text>
+                  </Pressable>
+                </View>
+              </View>
+            ))}
+          </View>
+        ) : null}
         {loading && !items.length ? (
           <View style={styles.loading}><ActivityIndicator color={theme.color.forest} /><Text style={styles.muted}>Memuat kotak pesan...</Text></View>
         ) : items.length ? (
@@ -135,7 +214,10 @@ export default function MessagesScreen() {
         <SafeAreaView style={styles.modalSafe}>
           <View style={styles.modalHeader}>
             <View><Text style={styles.modalTitle}>Pesan baru</Text><Text style={styles.muted}>Anggota aktif organisasi Anda</Text></View>
-            <Pressable onPress={() => setShowDirectory(false)}><Text style={styles.close}>Tutup</Text></Pressable>
+            <View style={styles.modalHeaderActions}>
+              <Pressable onPress={() => { setShowDirectory(false); setShowGroup(true); }}><Text style={styles.close}>Buat grup</Text></Pressable>
+              <Pressable onPress={() => setShowDirectory(false)}><Text style={styles.close}>Tutup</Text></Pressable>
+            </View>
           </View>
           <ScrollView contentContainerStyle={styles.modalContent}>
             {directoryLoading ? <View style={styles.loading}><ActivityIndicator color={theme.color.forest} /></View> : directory.map((person) => (
@@ -147,6 +229,36 @@ export default function MessagesScreen() {
             ))}
             {!directoryLoading && !directory.length && <Text style={styles.muted}>Tidak ada anggota yang tersedia.</Text>}
           </ScrollView>
+        </SafeAreaView>
+      </Modal>
+
+      <Modal visible={showGroup} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowGroup(false)}>
+        <SafeAreaView style={styles.modalSafe}>
+          <View style={styles.modalHeader}>
+            <View><Text style={styles.modalTitle}>Buat grup</Text><Text style={styles.muted}>Pilih anggota dan nama grup.</Text></View>
+            <Pressable onPress={() => setShowGroup(false)}><Text style={styles.close}>Tutup</Text></Pressable>
+          </View>
+          <View style={styles.groupForm}>
+            <TextInput value={groupTitle} onChangeText={setGroupTitle} placeholder="Nama grup" placeholderTextColor={theme.color.muted} style={styles.groupInput} maxLength={120} />
+            <Text style={styles.groupCount}>{groupMembers.length} anggota dipilih</Text>
+          </View>
+          <ScrollView contentContainerStyle={styles.modalContent}>
+            {directory.map((person) => {
+              const selected = groupMembers.includes(person.userId);
+              return (
+                <Pressable key={person.userId} onPress={() => toggleGroupMember(person.userId)} style={[styles.directoryItem, selected && styles.directorySelected]}>
+                  <View style={styles.avatar}><Text style={styles.avatarText}>{person.nama.slice(0,1).toUpperCase()}</Text></View>
+                  <Text style={styles.directoryName}>{person.nama}</Text>
+                  <Text style={styles.groupCheck}>{selected ? "✓" : "+"}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+          <View style={styles.groupFooter}>
+            <Pressable disabled={starting === "group" || !groupTitle.trim() || !groupMembers.length} onPress={() => void createGroup()} style={[styles.createGroupButton, (starting === "group" || !groupTitle.trim() || !groupMembers.length) && styles.disabledButton]}>
+              {starting === "group" ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.createGroupText}>Buat grup</Text>}
+            </Pressable>
+          </View>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
@@ -194,5 +306,28 @@ const styles = StyleSheet.create({
   modalContent: { padding: 16, gap: 8 },
   directoryItem: { minHeight: 62, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 14, padding: 11, flexDirection: "row", alignItems: "center", gap: 10 },
   directoryName: { color: theme.color.ink, fontSize: 12, fontWeight: "700", flex: 1 },
-  chevron: { color: theme.color.muted, fontSize: 22 }
+  chevron: { color: theme.color.muted, fontSize: 22 },
+  requestSection: { marginBottom: 18, gap: 9 },
+  requestHeading: { color: theme.color.ink, fontSize: 14, fontWeight: "800" },
+  requestCard: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 15, padding: 13 },
+  requestCopy: { marginBottom: 10 },
+  requestName: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
+  requestPreview: { color: theme.color.muted, fontSize: 10, marginTop: 4, lineHeight: 15 },
+  requestActions: { flexDirection: "row", gap: 7, flexWrap: "wrap" },
+  acceptButton: { backgroundColor: theme.color.forest, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, minWidth: 70, alignItems: "center" },
+  acceptText: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
+  rejectButton: { backgroundColor: theme.color.surfaceSoft, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  rejectText: { color: theme.color.inkSoft, fontSize: 9, fontWeight: "800" },
+  blockButton: { backgroundColor: "#FFF2F0", borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
+  blockText: { color: theme.color.danger, fontSize: 9, fontWeight: "800" },
+  modalHeaderActions: { flexDirection: "row", alignItems: "center", gap: 16 },
+  directorySelected: { borderColor: theme.color.primary, backgroundColor: theme.color.primarySoft },
+  groupForm: { paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.color.border },
+  groupInput: { minHeight: 46, borderRadius: 12, borderWidth: 1, borderColor: theme.color.border, backgroundColor: theme.color.surface, paddingHorizontal: 13, color: theme.color.ink, fontSize: 12 },
+  groupCount: { color: theme.color.muted, fontSize: 9, marginTop: 8 },
+  groupCheck: { color: theme.color.forest, fontSize: 17, fontWeight: "900", paddingHorizontal: 7 },
+  groupFooter: { padding: 15, borderTopWidth: 1, borderTopColor: theme.color.border },
+  createGroupButton: { minHeight: 48, backgroundColor: theme.color.forest, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  createGroupText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  disabledButton: { opacity: 0.45 }
 });
