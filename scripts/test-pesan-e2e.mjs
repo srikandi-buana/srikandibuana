@@ -264,7 +264,51 @@ try {
   assert.ok(buffer.includes("event: sambung"), "Handshake SSE tercatat");
   assert.ok(buffer.includes("event: heartbeat") || buffer.includes("event: hadir"), "Denyut/kehadiran SSE berjalan");
 
-  console.log("✓ test-pesan-e2e: SEMUA BERHASIL (DM, reaksi, pin, teruskan, arsip, suara, komunitas, push, SSE)");
+  console.log("• asisten & sapaan pengguna baru…");
+  // Sapaan otomatis: percakapan Asisten Srikandi Buana tersedia + pesan pembuka (sekali).
+  const kotakAs = await api(tokAdmin, "/api/pesan");
+  assert(kotakAs.data.asisten && kotakAs.data.asisten.percakapanId, "Info asisten tersedia di kotak masuk");
+  const idAs = kotakAs.data.asisten.percakapanId;
+  assert(kotakAs.data.percakapan.some((p) => p.id === idAs), "Percakapan asisten tampil di kotak masuk");
+  const riaAs1 = await api(tokAdmin, `/api/pesan/${idAs}`);
+  assert.equal(riaAs1.status, 200, "Riwayat asisten 200");
+  const botPertama = riaAs1.data.pesan.filter((p) => p.pengirimNama === "Asisten Srikandi Buana");
+  assert.equal(botPertama.length, 1, "Tepat satu sapaan pembuka");
+  assert(/halo/i.test(botPertama[0].isi) && /asisten srikandi buana/i.test(botPertama[0].isi), "Sapaan memperkenalkan Asisten Srikandi Buana");
+
+  // Tanya jawab berfungsi (mesin LOKAL — tanpa API berbayar).
+  const tanyaProfil = await api(tokAdmin, `/api/pesan/${idAs}/kirim`, {
+    method: "POST",
+    body: (() => { const f = new FormData(); f.append("isi", "Bagaimana cara mengubah profil?"); return f; })(),
+  });
+  assert.equal(tanyaProfil.status, 200, "Tanya asisten 200");
+  const riaAs2 = await api(tokAdmin, `/api/pesan/${idAs}`);
+  const botKini = riaAs2.data.pesan.filter((p) => p.pengirimNama === "Asisten Srikandi Buana");
+  assert.equal(botKini.length, 2, "Asisten membalas otomatis");
+  assert(/profil/i.test(botKini[1].isi), "Jawaban sesuai topik (profil)");
+  assert(botKini[1].id !== botKini[0].id, "Balasan = pesan terpisah dari sapaan");
+
+  const tanyaMenu = await api(tokAdmin, `/api/pesan/${idAs}/kirim`, {
+    method: "POST",
+    body: (() => { const f = new FormData(); f.append("isi", "bantuan"); return f; })(),
+  });
+  assert.equal(tanyaMenu.status, 200, "Tanya bantuan 200");
+  const riaAs3 = await api(tokAdmin, `/api/pesan/${idAs}`);
+  const botAkhir = riaAs3.data.pesan.filter((p) => p.pengirimNama === "Asisten Srikandi Buana");
+  assert.equal(botAkhir.length, 3, "Jawaban bantuan terkirim");
+  assert(/topik/i.test(botAkhir[2].isi), "Menu bantuan berisi daftar topik");
+
+  // Idempoten: sapaan tidak pernah berulang.
+  const kotakAs2 = await api(tokAdmin, "/api/pesan");
+  assert.equal(kotakAs2.data.asisten.baru, false, "Sapaan hanya sekali (idempoten)");
+  const riaAs4 = await api(tokAdmin, `/api/pesan/${idAs}`);
+  assert.equal(
+    riaAs4.data.pesan.filter((p) => p.pengirimNama === "Asisten Srikandi Buana").length,
+    3,
+    "Tidak ada sapaan tambahan setelah kunjungan berikutnya",
+  );
+
+  console.log("✓ test-pesan-e2e: SEMUA BERHASIL (DM, reaksi, pin, teruskan, arsip, suara, komunitas, push, SSE, asisten)");
 } catch (error) {
   gagal = () => {};
   console.error("✗ test-pesan-e2e:", error.message);

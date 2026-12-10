@@ -4,7 +4,7 @@
  */
 import { NextResponse } from "next/server";
 import { buatGrup, cariAtauBuatPribadi } from "@/lib/pesan-kirim";
-import { muatKotakMasuk, muatPermintaan } from "@/lib/pesan";
+import { muatKotakMasuk, muatPermintaan, pastikanPercakapanAsisten } from "@/lib/pesan";
 import { jagaApi, jsonGagal, jsonSukses } from "@/lib/pesan-api";
 
 export async function GET(request: Request) {
@@ -17,11 +17,20 @@ export async function GET(request: Request) {
   const cari = url.searchParams.get("q") ?? "";
   const sertakanArsip = url.searchParams.get("arsip") === "1";
 
+  // Sapaan otomatis pengguna baru: percakapan dengan Asisten Srikandi Buana
+  // disiapkan sekali (idempoten) beserta pesan pembukanya.
+  let asisten: { percakapanId: string; baru: boolean } | null = null;
+  try {
+    asisten = await pastikanPercakapanAsisten(identity.userId);
+  } catch {
+    asisten = null;
+  }
+
   const [percakapan, permintaan] = await Promise.all([
     muatKotakMasuk(identity.userId, { tab, cari, sertakanArsip }),
     muatPermintaan(identity.userId),
   ]);
-  return jsonSukses({ percakapan, permintaan });
+  return jsonSukses({ percakapan, permintaan, asisten });
 }
 
 export async function POST(request: Request) {

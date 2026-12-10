@@ -21,6 +21,7 @@ import { jamMenit, kunciTanggal, labelTanggal, labelTerakhirDilihat, ukuranBerka
 import { PemainSuara } from "./pemain-suara";
 import { RekamSuara } from "./rekam-suara";
 import { BarisReaksi } from "./aksi-pesan";
+import { saranPertanyaan } from "@/lib/asisten-srikandi";
 import { DialogTeruskan } from "./dialog-teruskan";
 import { mainkanNadaPesan } from "./notifikasi-suara";
 
@@ -52,6 +53,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
   const [tab, setTab] = useState<TabKotak>("semua");
   const [cari, setCari] = useState("");
   const [daftar, setDaftar] = useState<PercakapanRingkas[]>([]);
+  const [infoAsisten, setInfoAsisten] = useState<{ percakapanId: string; baru: boolean } | null>(null);
   const [permintaan, setPermintaan] = useState<PermintaanPesanItem[]>([]);
   const [belumBaca, setBelumBaca] = useState({ pesan: 0, permintaan: 0 });
   const [aktifId, setAktifId] = useState<string | null>(awalId);
@@ -110,9 +112,13 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
 
   const muatKotak = useCallback(async () => {
     try {
-      const data = await ambilJson<{ percakapan: PercakapanRingkas[]; permintaan: PermintaanPesanItem[]; ok: boolean }>("/api/pesan?arsip=1");
+      const data = await ambilJson<{
+        percakapan: PercakapanRingkas[]; permintaan: PermintaanPesanItem[];
+        asisten?: { percakapanId: string; baru: boolean } | null; ok: boolean;
+      }>("/api/pesan?arsip=1");
       setDaftar(data.percakapan);
       setPermintaan(data.permintaan.filter((p) => p.status === "menunggu"));
+      if (data.asisten) setInfoAsisten(data.asisten);
     } catch {
       /* jaringan sementara gagal — polling berikutnya memuat ulang */
     }
@@ -362,9 +368,17 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
     }, 4000);
   }
 
-  async function kirim(lampiranPaksa?: File[]) {
+  // Sapaan otomatis pengguna baru: buka percakapan Asisten Srikandi Buana
+  // begitu kotak masuk pertama kali menyiapkannya (sekali saja).
+  useEffect(() => {
+    if (infoAsisten?.baru && !aktifId) {
+      void bukaPercakapan(infoAsisten.percakapanId);
+    }
+  }, [infoAsisten, aktifId, bukaPercakapan]);
+
+  async function kirim(lampiranPaksa?: File[], teksPaksa?: string) {
     const lampiranUntukKirim = lampiranPaksa ?? lampiranTertunda;
-    const isi = draft.trim();
+    const isi = (teksPaksa ?? draft).trim();
     if ((!isi && !lampiranUntukKirim.length) || !aktifId || sedangKirim) return;
     setSedangKirim(true);
     setKirimGagal(false);
@@ -388,7 +402,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
       teruskanDari: null,
     };
     setPesan((lama) => [...lama, optimistik]);
-    setDraft("");
+    if (!teksPaksa) setDraft("");
     const lampiranKirim = lampiranUntukKirim;
     if (!lampiranPaksa) setLampiranTertunda([]);
     const balasKirim = balasKe?.id ?? null;
@@ -1184,6 +1198,23 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                       <X size={12} aria-hidden />
                     </button>
                   </span>
+                ))}
+              </div>
+            )}
+
+            {/* Saran pertanyaan — khusus percakapan dengan Asisten Srikandi Buana */}
+            {infoAsisten?.percakapanId === aktifId && (
+              <div className="flex flex-wrap gap-1.5 border-t border-line bg-white px-3 pb-1 pt-2 sm:px-4">
+                {saranPertanyaan().map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => void kirim(undefined, s)}
+                    disabled={sedangKirim}
+                    className="rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] text-primary-800 hover:border-primary-400 hover:bg-primary-50 disabled:opacity-50"
+                  >
+                    {s}
+                  </button>
                 ))}
               </div>
             )}

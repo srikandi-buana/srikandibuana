@@ -10,6 +10,7 @@
  *     kehadiran) dihormati sebelum data dikirim ke klien.
  */
 import { getV9Sql, rowsFromResult } from "@/lib/db";
+import { EMAIL_ASISTEN, NAMA_ASISTEN, sapaanPertama } from "@/lib/asisten-srikandi";
 
 type SqlV9 = ReturnType<typeof getV9Sql>;
 
@@ -870,4 +871,78 @@ export async function denyutKehadiran(userId: string, percakapanId?: string | nu
     VALUES (${userId}, now(), ${percakapanId ?? null})
     ON CONFLICT (user_id) DO UPDATE SET aktif_pada = now(), percakapan_id = EXCLUDED.percakapan_id
   `;
+}
+
+
+// ===== Asisten Srikandi Buana (bot penjawab lokal — tanpa API berbayar) =====
+
+/** Id akun sistem asisten (null bila migrasi 0081 belum diterapkan). */
+export async function idAsisten(): Promise<string | null> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{ id: string }>(await sql`
+    SELECT id::text AS id FROM v9.user_accounts WHERE email = ${EMAIL_ASISTEN} LIMIT 1
+  `);
+  return rows[0]?.id ?? null;
+}
+
+/**
+ * Sapaan otomatis pengguna baru: pastikan percakapan asisten (satu per pengguna,
+ * kunci_unik 'asisten:{userId}') ada dengan pesan pembuka. Idempoten — sapaan
+ * hanya dikirim sekali. Mengembalikan null bila akun asisten belum tersedia.
+ */
+export async function pastikanPercakapanAsisten(
+  userId: string,
+): Promise<{ percakapanId: string; baru: boolean } | null> {
+  const sql = getV9Sql();
+  const botId = await idAsisten();
+  if (!botId) return null;
+
+  const kunci = `asisten:${userId}`;
+  const dibuat = rowsFromResult<{ id: string }>(await sql`
+    INSERT INTO pesan.percakapan (jenis, kunci_unik, dibuat_oleh)
+    VALUES ('pribadi', ${kunci}, ${botId})
+    ON CONFLICT (kunci_unik) WHERE jenis = 'pribadi' DO NOTHING
+    RETURNING id
+  `);
+  let percakapanId = dibuat[0]?.id;
+  const baru = Boolean(percakapanId);
+  if (!percakapanId) {
+    const lama = rowsFromResult<{ id: string }>(await sql`
+      SELECT id::text AS id FROM pesan.percakapan WHERE kunci_unik = ${kunci} AND jenis = 'pribadi' LIMIT 1
+    `);
+    percakapanId = lama[0]?.id;
+  }
+  if (!percakapanId) return null;
+
+  await sql`
+    INSERT INTO pesan.peserta (percakapan_id, user_id)
+    VALUES (${percakapanId}, ${userId}), (${percakapanId}, ${botId})
+    ON CONFLICT (percakapan_id, user_id) DO NOTHING
+  `;
+
+  // Sapaan pembuka — hanya saat percakapan baru atau masih kosong.
+  const jumlah = rowsFromResult<{ jumlah: number }>(await sql`
+    SELECT count(*)::int AS jumlah FROM pesan.pesan WHERE percakapan_id = ${percakapanId}
+  `);
+  if (Number(jumlah[0]?.jumlah ?? 0) === 0) {
+    const sapa = sapaanPertama().slice(0, 4000);
+    const pesan = rowsFromResult<{ id: string }>(await sql`
+      INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi)
+      VALUES (${percakapanId}, ${botId}, 'teks', ${sapa})
+      RETURNING id
+    `);
+    const pesanId = pesan[0]?.id;
+    if (pesanId) {
+      await sql`
+        INSERT INTO pesan.pembaca (pesan_id, user_id) VALUES (${pesanId}, ${botId})
+        ON CONFLICT (pesan_id, user_id) DO NOTHING
+      `;
+    }
+    await sql`
+      UPDATE pesan.percakapan SET terakhir_pesan_pada = now(), diperbarui_pada = now()
+      WHERE id = ${percakapanId}
+    `;
+    return { percakapanId, baru: true };
+  }
+  return { percakapanId, baru };
 }
