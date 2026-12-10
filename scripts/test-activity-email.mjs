@@ -96,7 +96,8 @@ try {
  assert.equal((await controls.sendEmailTest({},new FormData())).ok,false,'test only own verified account');
  // Endpoint authorization is independent from browser sessions and never trusts a query secret.
  const cronMock=url('export async function processActivityEmails(){return {processed:0,accepted:0,skipped:0}}');
- const route=await import(url(read('../src/app/api/cron/activity-email/route.ts').replace("'@/lib/activity-email'",JSON.stringify(cronMock))));
+ const summaryMock=url('export async function prosesEmailRingkasan(){return {antre:0,terkirim:0,dilewati:0}}');
+ const route=await import(url(read('../src/app/api/cron/activity-email/route.ts').replace("'@/lib/activity-email'",JSON.stringify(cronMock)).replace("'@/lib/pesan-email'",JSON.stringify(summaryMock))));
  const previousSecret=process.env.CRON_SECRET;
  try {
   delete process.env.CRON_SECRET;
