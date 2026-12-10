@@ -171,6 +171,7 @@ export default function ConversationScreen() {
   const [actionBusy, setActionBusy] = useState(false);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const voiceBusyRef = useRef(false);
+  const voiceRecordingRef = useRef(false);
   const voiceRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const voiceRecorderState = useAudioRecorderState(voiceRecorder, 250);
   const cursorRef = useRef<string | null>(null);
@@ -272,6 +273,7 @@ export default function ConversationScreen() {
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
       await voiceRecorder.prepareToRecordAsync();
       voiceRecorder.record();
+      voiceRecordingRef.current = true;
       setNotice("Merekam pesan suara. Tekan tombol berhenti untuk mengirim; batas 60 detik.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Perekaman suara belum dapat dimulai.");
@@ -310,6 +312,7 @@ export default function ConversationScreen() {
       setError(cause instanceof Error ? cause.message : "Pesan suara belum berhasil dikirim.");
       setNotice("");
     } finally {
+      voiceRecordingRef.current = false;
       try { await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }); } catch { /* no-op */ }
       voiceBusyRef.current = false;
       setVoiceBusy(false);
@@ -324,9 +327,12 @@ export default function ConversationScreen() {
 
   useEffect(() => {
     return () => {
-      if (voiceRecorderState.isRecording) void voiceRecorder.stop().catch(() => undefined);
+      if (voiceRecordingRef.current) {
+        voiceRecordingRef.current = false;
+        void voiceRecorder.stop().catch(() => undefined);
+      }
     };
-  }, [voiceRecorder, voiceRecorderState.isRecording]);
+  }, [voiceRecorder]);
 
   const reactToMessage = async (emoji: string | null) => {
     if (!selectedMessage || !id) return;
