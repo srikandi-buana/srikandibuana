@@ -133,6 +133,12 @@ export default function LoginScreen() {
             <Text style={styles.footerText}>
               Satu identitas · Satu ekosistem · Banyak ruang kerja
             </Text>
+            <View style={styles.registerRow}>
+              <Text style={styles.registerPrompt}>Belum memiliki akun?</Text>
+              <Pressable onPress={() => router.push("/register")} accessibilityRole="button">
+                <Text style={styles.registerLink}>Daftar sekarang</Text>
+              </Pressable>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -190,5 +196,8 @@ const styles = StyleSheet.create({
   note: { color: theme.color.muted, fontSize: 11, lineHeight: 16, textAlign: "center", marginTop: 16 },
   footer: { alignItems: "center", marginTop: 44 },
   footerLine: { width: 42, height: 3, borderRadius: 4, backgroundColor: theme.color.gold, marginBottom: 12 },
-  footerText: { color: theme.color.muted, fontSize: 10, letterSpacing: 0.2 }
+  footerText: { color: theme.color.muted, fontSize: 10, letterSpacing: 0.2 },
+  registerRow: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 17 },
+  registerPrompt: { color: theme.color.muted, fontSize: 11 },
+  registerLink: { color: theme.color.primary, fontSize: 11, fontWeight: "900" }
 });
