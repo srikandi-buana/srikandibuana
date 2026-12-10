@@ -16,8 +16,17 @@ const presentationUrl = moduleUrl(read('../src/lib/document-presentation.ts'));
 const presentation = await import(presentationUrl);
 const templates = (await import(moduleUrl(read('../src/lib/secretariat-templates.ts')))).SECRETARIAT_TEMPLATES;
 const formatUrl = moduleUrl(read('../src/lib/format.ts'));
+const richTextUrl = moduleUrl(read('../src/lib/rich-text.ts'));
+const richTextComponentUrl = moduleUrl(`
+  export function RichTextContent({ value }) {
+    return value ? jsx("div", { children: value }) : null;
+  }
+`);
 const { SecretariatDocumentSheet } = await import(moduleUrl(read('../src/components/secretariat-document-sheet.tsx')
-  .replace('"@/lib/document-presentation"', JSON.stringify(presentationUrl)).replace('"@/lib/format"', JSON.stringify(formatUrl))));
+  .replace('"@/lib/document-presentation"', JSON.stringify(presentationUrl))
+  .replace('"@/lib/format"', JSON.stringify(formatUrl))
+  .replace('"@/lib/rich-text"', JSON.stringify(richTextUrl))
+  .replace('"@/components/rich-text-content"', JSON.stringify(richTextComponentUrl))));
 const legacyOrganization = { legal_name: 'Kelompok Wanita Tani Srikandi Buana', short_name: 'Srikandi Buana', address: 'Desa Ngadimulyo' };
 assert.equal(presentation.documentOrganization(legacyOrganization).shortName, 'Srikandi Buana');
 const form = new FormData();
