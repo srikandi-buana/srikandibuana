@@ -24,6 +24,7 @@ export interface DirektoriItem {
   /** Label peran pengurus (Ketua, Sekretaris, …) bila berjabatan. */
   peranPengurus: string | null;
   minat: string[];
+  keterampilan: string[];
   bergabungPada: string;
   /** Waktu aktivitas sosial publik terakhir (kabar/topik/balasan/apresiasi) —
    *  BUKAN waktu login; ditampilkan kasar demi privasi kehadiran. */
@@ -44,22 +45,22 @@ export interface StatistikDirektori {
 
 export interface FilterDirektori {
   q?: string;
-  /** Tab: semua | resmi | peserta | pengurus | mengikuti | pengikut */
+  /** Tab: semua | resmi | peserta | pengurus | mengikuti | pengikut | favorit */
   tab?: string;
-  provinsi?: string;
-  kabupaten?: string;
-  kecamatan?: string;
-  desa?: string;
-  minat?: string;
+  /** Wilayah = provinsi (satu tingkat) — bukan per-desa (keputusan pengguna 2026-12-30). */
+  wilayah?: string;
+  /** Multi-pilih: saring bila memiliki SALAH SATU minat terpilih. */
+  minat?: string[];
+  /** Multi-pilih: saring bila memiliki SALAH SATU keterampilan terpilih. */
+  keterampilan?: string[];
+  /** relevansi (baku) | nama | terbaru | aktivitas (aktivitas sosial, bukan login). */
   urutan?: string;
 }
 
 export interface OpsiWilayah {
   provinsi: string[];
-  kabupaten: string[];
-  kecamatan: string[];
-  desa: string[];
   minat: string[];
+  keterampilan: string[];
 }
 
 const PERAN_PENGURUS: Record<string, string> = {
@@ -85,6 +86,7 @@ interface DirektoriRow {
   status: string;
   peran_pengurus: string | null;
   minat: string | null;
+  keterampilan: string | null;
   bergabung_pada: string;
   aktivitas_sosial_pada: string | null;
   diikuti_saya: boolean;
@@ -133,6 +135,12 @@ export async function loadDirektoriAnggota(
   const q = (filter.q ?? "").trim().slice(0, 80);
   const tab = filter.tab ?? "semua";
   const pola = q ? `%${q}%` : "";
+  const polaAwal = q ? `${q}%` : "";
+  const wilayah = (filter.wilayah ?? "").trim().slice(0, 80);
+  const norm = (values: string[] | undefined): string =>
+    (values ?? []).map((v) => v.trim().slice(0, 60)).filter(Boolean).slice(0, 10).join(",");
+  const minatKey = norm(filter.minat);
+  const keterampilanKey = norm(filter.keterampilan);
 
   const rows = rowsFromResult<DirektoriRow>(await sql`
     SELECT
@@ -154,6 +162,9 @@ export async function loadDirektoriAnggota(
       (
         SELECT string_agg(pi.interest_key, ',') FROM v9.person_interests pi WHERE pi.person_id = person.id
       ) AS minat,
+      (
+        SELECT string_agg(ps.skill_label, ',') FROM v9.person_skills ps WHERE ps.person_id = person.id
+      ) AS keterampilan,
       to_char(account.created_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS bergabung_pada,
       to_char(GREATEST(
         (SELECT MAX(t.dibuat_pada) FROM komunitas.topik t WHERE t.penulis_id = account.id),
@@ -179,12 +190,14 @@ export async function loadDirektoriAnggota(
     INNER JOIN v9.people AS person ON person.id = account.person_id
     WHERE account.status = 'active'
       AND (${pola} = '' OR person.full_name ILIKE ${pola} OR person.preferred_name ILIKE ${pola})
-      AND (${filter.provinsi ?? ""} = '' OR person.province = ${filter.provinsi ?? ""})
-      AND (${filter.kabupaten ?? ""} = '' OR person.regency = ${filter.kabupaten ?? ""})
-      AND (${filter.kecamatan ?? ""} = '' OR person.district = ${filter.kecamatan ?? ""})
-      AND (${filter.desa ?? ""} = '' OR person.village = ${filter.desa ?? ""})
-      AND (${filter.minat ?? ""} = '' OR EXISTS (
-        SELECT 1 FROM v9.person_interests pi WHERE pi.person_id = person.id AND pi.interest_key = ${filter.minat ?? ""}
+      AND (${wilayah} = '' OR person.province = ${wilayah})
+      AND (${minatKey} = '' OR EXISTS (
+        SELECT 1 FROM v9.person_interests pi
+        WHERE pi.person_id = person.id AND pi.interest_key = ANY(string_to_array(${minatKey}, ','))
+      ))
+      AND (${keterampilanKey} = '' OR EXISTS (
+        SELECT 1 FROM v9.person_skills ps
+        WHERE ps.person_id = person.id AND ps.skill_label = ANY(string_to_array(${keterampilanKey}, ','))
       ))
       AND (
         CASE ${tab}
@@ -208,13 +221,11 @@ export async function loadDirektoriAnggota(
       )
       AND (${tab} <> 'semua' OR account.id <> ${viewerId}::uuid)
     ORDER BY
-      CASE ${filter.urutan ?? "nama"}
-        WHEN 'terbaru' THEN 0
-        WHEN 'aktivitas' THEN 0
-        ELSE 0
-      END,
-      CASE WHEN ${filter.urutan ?? "nama"} = 'terbaru' THEN account.created_at END DESC,
-      CASE WHEN ${filter.urutan ?? "nama"} = 'aktivitas' THEN account.last_login_at END DESC NULLS LAST,
+      CASE WHEN ${filter.urutan ?? "relevansi"} = 'relevansi' AND ${polaAwal} <> '' THEN
+        CASE WHEN person.full_name ILIKE ${polaAwal} OR person.preferred_name ILIKE ${polaAwal} THEN 0 ELSE 1 END
+      ELSE 0 END ASC,
+      CASE WHEN ${filter.urutan ?? "relevansi"} = 'terbaru' THEN account.created_at END DESC,
+      CASE WHEN ${filter.urutan ?? "relevansi"} = 'aktivitas' THEN aktivitas_sosial_pada END DESC NULLS LAST,
       person.full_name ASC
     LIMIT 60
   `);
@@ -230,6 +241,7 @@ export async function loadDirektoriAnggota(
     status: row.status === "resmi" ? "resmi" : "peserta",
     peranPengurus: row.peran_pengurus ? (PERAN_PENGURUS[row.peran_pengurus] ?? row.peran_pengurus) : null,
     minat: row.minat ? row.minat.split(",").filter(Boolean) : [],
+    keterampilan: row.keterampilan ? row.keterampilan.split(",").filter(Boolean) : [],
     bergabungPada: row.bergabung_pada,
     aktivitasSosialPada: row.aktivitas_sosial_pada,
     diikutiSaya: Boolean(row.diikuti_saya),
@@ -244,28 +256,24 @@ export async function loadDirektoriAnggota(
 export async function loadOpsiWilayah(): Promise<OpsiWilayah> {
   const { getV9Sql, rowsFromResult } = await import("@/lib/db");
   const sql = getV9Sql();
-  const rows = rowsFromResult<{
-    provinsi: string | null;
-    kabupaten: string | null;
-    kecamatan: string | null;
-    desa: string | null;
-  }>(await sql`
-    SELECT DISTINCT province AS provinsi, regency AS kabupaten, district AS kecamatan, village AS desa
+  const rows = rowsFromResult<{ provinsi: string | null }>(await sql`
+    SELECT DISTINCT province AS provinsi
     FROM v9.people
-    WHERE province IS NOT NULL OR regency IS NOT NULL OR district IS NOT NULL OR village IS NOT NULL
-    LIMIT 2000
+    WHERE province IS NOT NULL
+    LIMIT 200
   `);
   const minatRows = rowsFromResult<{ interest_key: string }>(await sql`
     SELECT DISTINCT interest_key FROM v9.person_interests ORDER BY interest_key LIMIT 60
+  `);
+  const keterampilanRows = rowsFromResult<{ skill_label: string }>(await sql`
+    SELECT DISTINCT skill_label FROM v9.person_skills ORDER BY skill_label LIMIT 60
   `);
   const unik = (values: (string | null)[]): string[] =>
     [...new Set(values.filter((v): v is string => Boolean(v && v.trim())))].sort((a, b) => a.localeCompare(b));
   return {
     provinsi: unik(rows.map((r) => r.provinsi)),
-    kabupaten: unik(rows.map((r) => r.kabupaten)),
-    kecamatan: unik(rows.map((r) => r.kecamatan)),
-    desa: unik(rows.map((r) => r.desa)),
     minat: minatRows.map((r) => r.interest_key),
+    keterampilan: keterampilanRows.map((r) => r.skill_label),
   };
 }
 
