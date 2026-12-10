@@ -311,6 +311,7 @@ export async function muatKotakMasuk(
           AND m.pengirim_id <> ${userId}
           AND m.dibuat_pada > COALESCE(saya.terakhir_baca_pada, ${KURSOR_EPOCH}::timestamptz)
           AND m.ditarik_pada IS NULL
+          AND NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${userId})
       ) AS belum_baca,
       saya.bisu_pada, saya.arsip_pada,
       EXISTS (
@@ -330,6 +331,7 @@ export async function muatKotakMasuk(
       SELECT m.isi, m.jenis, m.pengirim_id
       FROM pesan.pesan AS m
       WHERE m.percakapan_id = c.id
+        AND NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${userId})
       ORDER BY m.dibuat_pada DESC, m.id DESC
       LIMIT 1
     ) AS terakhir ON true
@@ -345,7 +347,7 @@ export async function muatKotakMasuk(
     fotoUrl: row.foto_asset_id ? `/api/files/${row.foto_asset_id}?disposition=inline` : null,
     lawanUserId: row.lawan_user_id,
     lawanNama: row.lawan_nama,
-    pratinjau: pratinjauTeks(row.pratinjau, row.pratinjau_jenis, row.pengirim_terakhir, userId, row.jenis, row.lawan_nama),
+    pratinjau: row.pratinjau == null ? "Riwayat dikosongkan" : pratinjauTeks(row.pratinjau, row.pratinjau_jenis, row.pengirim_terakhir, userId, row.jenis, row.lawan_nama),
     waktu: waktuIso(row.waktu),
     belumBaca: Number(row.belum_baca ?? 0),
     pengirimTerakhirId: row.pengirim_terakhir,

@@ -271,6 +271,16 @@ export default async function PengaturanPage({
             </div>
           </section>
 
+          <section id="sapu-bersih" className="scroll-mt-24">
+            <div className="mb-2">
+              <h2 className="text-[15px] font-semibold text-ink">11. Sapu bersih</h2>
+              <p className="mt-0.5 text-[11.5px] text-muted">
+                Kebersihan data pesan di sisi Anda — riwayat, langganan push lama, dan jejak sementara.
+              </p>
+            </div>
+            <PengaturanPesan bagian="sapu" />
+          </section>
+
           <div className="flex items-start gap-2 rounded-sb-sm border border-[var(--sb-info)]/25 bg-[var(--sb-info-bg)] px-3.5 py-3 text-[11.5px] leading-relaxed text-[var(--sb-info)]">
             <UserRound size={14} className="mt-0.5 shrink-0" />
             <p>

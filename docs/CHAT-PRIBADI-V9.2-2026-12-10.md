@@ -271,3 +271,28 @@ tanpa API berbayar, tanpa panggilan jaringan apa pun.**
   (tidak bisa masuk), tanpa keanggotaan (tidak muncul di direktori anggota).
 - **Uji**: E2E memverifikasi sapaan tepat sekali, balasan sesuai topik, menu bantuan,
   dan idempoten; kontrak QA melarang panggilan jaringan di mesin asisten (anti API berbayar).
+
+---
+
+## Pengaturan, Sapu Bersih, dan Kenyamanan Mobile (2026-12-10, tahap 4)
+
+**Pengaturan** (sudah lengkap + kini mudah ditemukan): Pengaturan Pesan di halaman Pengaturan
+memuat izin pesan, privasi (status online/terakhir dilihat), notifikasi + Web Push, tanda baca,
+indikator mengetik, dan ringkasan email. Menu ⋮ percakapan kini punya pintasan "Pengaturan pesan".
+
+**Sapu bersih** (fitur baru, berfungsi penuh):
+- Menu ⋮ → **"Kosongkan riwayat saya"** — mengosongkan seluruh riwayat satu percakapan dari
+  tampilan pengguna (pesan.sembunyi); lawan bicara TIDAK terpengaruh; pesan baru tetap masuk.
+- Pengaturan → **11. Sapu bersih** → "Sapu bersih sekarang" — membersihkan seluruh riwayat
+  (semua percakapan), langganan Web Push yang gagal, dan jejak "mengetik". Idempoten & non-destruktif.
+- Pratinjau kotak masuk, hitungan belum-baca, dan riwayat ikut menyaring pesan tersembunyi
+  ("Riwayat dikosongkan").
+
+**Kenyamanan mobile** (audit + perbaikan):
+- Tombol aksi pesan kini terlihat di layar sentuh (sebelumnya hanya muncul saat hover).
+- Dialog "Buat grup" & "Teruskan" aman di layar pendek (gulir internal, maks 85dvh).
+- Sebelumnya sudah baik: daftar↔percakapan bertukar penuh dengan tombol Kembali, bubble
+  melebar maks 78% dengan pemenggalan kata, tinggi layar dvh (bebas getar keyboard), tombol
+  sentuh 36–42px, chip saran membungkus baris, pemutar suara ringkas.
+- E2E memverifikasi sapu bersih: kosong per percakapan, non-destruktif bagi lawan, pratinjau
+  bersih, pesan baru tetap masuk, sapu akun idempoten.

@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { PreferensiPesan } from "@/lib/pesan";
 
 interface Props {
-  bagian: "sosial" | "notifikasi" | "komunikasi";
+  bagian: "sosial" | "notifikasi" | "komunikasi" | "sapu";
 }
 
 const LABEL_IZIN_PESAN: Record<PreferensiPesan["izinPermintaanPesan"], string> = {
@@ -34,6 +34,33 @@ export function PengaturanPesan({ bagian }: Props) {
   const [pref, setPref] = useState<PreferensiPesan | null>(null);
   const [tersimpan, setTersimpan] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
+  const [hasilSapu, setHasilSapu] = useState<string | null>(null);
+  const [menyapu, setMenyapu] = useState(false);
+
+  /** Sapu bersih data pesan di sisi pengguna — aman, tidak menghapus pesan siapa pun. */
+  async function sapuBersih() {
+    if (!window.confirm(
+      "Sapu bersih akan mengosongkan seluruh riwayat percakapan dari tampilan Anda, "
+      + "membersihkan langganan push yang tidak aktif, dan menghapus jejak mengetik. "
+      + "Pesan milik orang lain tidak terhapus. Lanjutkan?",
+    )) return;
+    setMenyapu(true);
+    setHasilSapu(null);
+    setGalat(null);
+    try {
+      const res = await fetch("/api/pesan/sapu", { method: "POST" });
+      const data = (await res.json()) as { ok: boolean; tersembunyi?: number; push?: number; pesan?: string };
+      if (!res.ok || data.ok === false) throw new Error(data.pesan ?? "Sapu bersih gagal.");
+      setHasilSapu(
+        `Selesai — ${data.tersembunyi ?? 0} pesan dikosongkan dari tampilan Anda, `
+        + `${data.push ?? 0} langganan push lama dibersihkan.`,
+      );
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : "Sapu bersih gagal.");
+    } finally {
+      setMenyapu(false);
+    }
+  }
   const [statusPush, setStatusPush] = useState<"memuat" | "aktif" | "nonaktif" | "tidak_tersedia">("memuat");
 
   const muat = useCallback(async () => {
@@ -246,6 +273,29 @@ export function PengaturanPesan({ bagian }: Props) {
             {barisSaklar("indikatorMengetik", "Indikator mengetik", "Tampilkan sinyal \"sedang mengetik\" kepada lawan bicara.")}
             {barisSaklar("emailRingkasan", "Ringkasan email pesan", "Satu email ringkasan harian bila ada pesan/belum dibaca (tanpa isi pesan sensitif). Email tidak dikirim untuk setiap pesan.")}
           </>
+        )}
+
+        {bagian === "sapu" && (
+          <div className="px-4 py-4">
+            <div className="text-[12.5px] font-semibold text-ink">Sapu bersih data pesan</div>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">
+              Mengosongkan seluruh riwayat percakapan dari tampilan Anda (lawan bicara tidak
+              terpengaruh), membersihkan langganan notifikasi push yang sudah tidak aktif, dan
+              menghapus jejak "sedang mengetik". Tindakan ini tidak menghapus pesan siapa pun
+              dan dapat dilakukan kapan saja.
+            </p>
+            <button
+              type="button"
+              onClick={() => void sapuBersih()}
+              disabled={menyapu}
+              className="mt-3 inline-flex min-h-9 items-center rounded-xl bg-[var(--sb-primary)] px-3.5 py-2 text-[12px] font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
+            >
+              {menyapu ? "Menyapu bersih…" : "Sapu bersih sekarang"}
+            </button>
+            {hasilSapu && (
+              <p role="status" className="mt-2 text-[11.5px] font-semibold text-primary-800">{hasilSapu}</p>
+            )}
+          </div>
         )}
       </div>
       {galat && (
