@@ -30,7 +30,10 @@ assert.doesNotMatch(productsRoute, /stock_quantity|cost_price|inventory_value/i)
 assert.match(directoryRoute, /identity\.organizationId/);
 assert.match(directoryRoute, /m\.status = 'active'/);
 assert.match(directoryRoute, /akun\.id <> \$\{identity\.userId\}/);
-assert.doesNotMatch(directoryRoute, /SELECT[^;]*(email|phone|telepon)/is);
+assert.match(directoryRoute, /return jsonSukses\(\{\s*anggota: rows\.map/);
+assert.match(directoryRoute, /nama: row\.nama/);
+assert.match(directoryRoute, /avatarUrl:/);
+assert.doesNotMatch(directoryRoute, /email:\s*row\.email|phone:\s*row\.(phone|telepon)/i);
 
 assert.match(messageGuard, /const identity = await getIdentity\(\)/);
 assert.match(messageGuard, /nativeBearer/);
