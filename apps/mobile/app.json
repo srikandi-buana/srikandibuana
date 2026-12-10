@@ -15,7 +15,6 @@
         "foregroundImage": "./assets/brand-mark.png",
         "backgroundColor": "#044733"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": true
     },
     "ios": {
