@@ -6,12 +6,24 @@ on:
       - 'mobile/**'
     paths:
       - 'apps/mobile/**'
+      - 'src/app/api/mobile/**'
+      - 'src/app/actions/register-account.ts'
+      - 'src/app/actions/registration-pathways.ts'
+      - 'src/lib/public-registration.ts'
+      - 'src/lib/community-forum.ts'
+      - 'scripts/verify-mobile-registration-contract.mjs'
       - '.github/workflows/mobile-quality.yml'
   pull_request:
     branches:
       - main
     paths:
       - 'apps/mobile/**'
+      - 'src/app/api/mobile/**'
+      - 'src/app/actions/register-account.ts'
+      - 'src/app/actions/registration-pathways.ts'
+      - 'src/lib/public-registration.ts'
+      - 'src/lib/community-forum.ts'
+      - 'scripts/verify-mobile-registration-contract.mjs'
       - '.github/workflows/mobile-quality.yml'
   workflow_dispatch:
 
@@ -33,6 +45,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Mobile registration contract
+        working-directory: .
+        run: node scripts/verify-mobile-registration-contract.mjs
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
