@@ -75,10 +75,10 @@ export default function ActivityScreen() {
             <Text style={styles.summaryValue}>{unread?.permintaan ?? "—"}</Text>
             <Text style={styles.summaryLabel}>Permintaan</Text>
           </Pressable>
-          <View style={styles.summaryCard}>
+          <Pressable style={({ pressed }) => [styles.summaryCard, pressed && styles.pressed]} onPress={() => router.push("/tasks")} accessibilityRole="button">
             <Text style={styles.summaryValue}>{openTasks.length}</Text>
             <Text style={styles.summaryLabel}>Tugas aktif</Text>
-          </View>
+          </Pressable>
         </View>
 
         <Pressable onPress={() => router.push("/messages")} style={({ pressed }) => [styles.messageCard, pressed && styles.pressed]} accessibilityRole="button">
@@ -97,7 +97,9 @@ export default function ActivityScreen() {
             <Text style={styles.sectionTitle}>Tugas saya</Text>
             <Text style={styles.sectionSub}>Tindak lanjut yang ditugaskan kepada Anda.</Text>
           </View>
-          <Text style={styles.sectionNote}>{home?.tasks.length ?? 0}</Text>
+          <Pressable onPress={() => router.push("/tasks")} accessibilityRole="button">
+            <Text style={styles.sectionLink}>Lihat semua</Text>
+          </Pressable>
         </View>
         <View style={styles.filterRow}>
           {(["semua", "aktif", "terlambat", "selesai"] as const).map((key) => (
@@ -191,6 +193,7 @@ const styles = StyleSheet.create({
   sectionTitle: { color: theme.color.ink, fontSize: 16, fontWeight: "800" },
   sectionSub: { color: theme.color.muted, fontSize: 10, marginTop: 4, lineHeight: 15 },
   sectionNote: { color: theme.color.primary, fontSize: 12, fontWeight: "800", paddingTop: 2 },
+  sectionLink: { color: theme.color.primary, fontSize: 12, fontWeight: "800", paddingTop: 2 },
   filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
   filterChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
   filterChipActive: { backgroundColor: theme.color.forest, borderColor: theme.color.forest },

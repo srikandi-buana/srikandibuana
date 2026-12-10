@@ -33,6 +33,7 @@ export default function RootLayout() {
           <Stack.Screen name="help" />
           <Stack.Screen name="notifications" />
           <Stack.Screen name="search" />
+          <Stack.Screen name="tasks" />
         </Stack>
       </AuthProvider>
     </SafeAreaProvider>
