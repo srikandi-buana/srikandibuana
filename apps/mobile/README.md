@@ -2,11 +2,21 @@
 
 Native application workspace: Expo SDK 58 / React Native 0.88.
 
-## Status
+## Current status
 
-This is an isolated native foundation with initial app screens and a shared V9 mobile-session API. Browser and native login now call the same V9 credential/session issuer. The API returns an opaque bearer token once; the app stores it in Expo SecureStore, while the server stores only its SHA-256 hash in v9.sessions. GET validates the device session and DELETE revokes it.
+This is an isolated native app foundation with shared V9 authentication and initial connected domain reads.
 
-The screens for Beranda, Komunitas, Aktivitas, Jelajahi, Lainnya, Forum, Pesan, Agenda, Workspace, Profil, Pengaturan and Bantuan are still an initial UI shell. Except for authentication/session lifecycle, their production data workflows are not connected. Do not distribute this build.
+- Browser and native sign-in use the same V9 credential/session issuer.
+- The native API returns an opaque bearer token once. Expo SecureStore stores the token; V9 stores only its SHA-256 hash.
+- The server resolves identity, role, organization scope, and permissions from the same V9 assignments used by the website.
+- Mobile can switch only between server-issued role assignments; the selected context is stored in SecureStore and validated again by the server.
+- Native home reads profile, feed, community directory, tasks, training, and agenda data via existing V9 domain loaders.
+- Community and forum screens are read-only and backed by the existing domain loaders.
+- Messaging currently reads inbox and directory, creates a direct conversation, reads message history, marks it read, and sends text through the existing Pesan API. Refresh is manual; native streaming, voice notes, media upload, reactions, forwarding, pinning, archiving, and native push remain unimplemented.
+- Agenda and member profile screens read data via the shared member-area loader.
+- Workspace, settings, and help are still partial UI/workflow surfaces.
+
+**Do not distribute this build. It is not a production APK.** The current work is in an isolated draft PR and has not been deployed or merged to main.
 
 ## Local setup
 
@@ -18,13 +28,13 @@ Run these commands from apps/mobile:
 - npx expo install --check
 - npx expo-doctor
 - npm run typecheck
-- npx expo start
+- npm run export:android
 
-Set EXPO_PUBLIC_SRIKANDI_API_URL to the HTTPS origin of the Srikandi Buana API for non-production test environments. Do not put secrets in EXPO_PUBLIC_* variables.
+Set EXPO_PUBLIC_SRIKANDI_API_URL to the HTTPS origin of the Srikandi Buana API for non-production test environments. Never put secrets in EXPO_PUBLIC_* variables.
 
 ## Build profiles
 
 - preview: internal Android APK.
 - production: Android App Bundle for Play Store distribution.
 
-The Android package ID id.srikandibuana.mobile is provisional and must be confirmed before publishing. The official Srikandi Buana mark and wordmark are bundled. A final signed release and app-store artwork still require review.
+The Android package ID id.srikandibuana.mobile is provisional and must be confirmed before release. The official Srikandi Buana mark and wordmark are bundled. A final signed release requires the app owner to configure EAS ownership, Android signing, Firebase/FCM credentials, privacy declarations, and physical-device QA.
