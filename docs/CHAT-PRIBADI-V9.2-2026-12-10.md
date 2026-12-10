@@ -330,3 +330,11 @@ indikator mengetik, dan ringkasan email. Menu ⋮ percakapan kini punya pintasan
 - Semua dialog baru memakai pola pop up tahap 5 (tengah layar, layar penuh di mobile).
 - Ikon panggilan video/telepon pada referensi sengaja TIDAK dipasang (fitur belum ada —
   hanya tombol yang benar-benar berfungsi).
+
+### Perbaikan menu titik tiga pesan (2026-12-10)
+
+- Menu aksi pesan (Balas, Teruskan, Sematkan, Salin teks, Ubah, Tarik, Hapus untuk saya)
+  kini tampil **DI ATAS isi pesan**, bukan di bawahnya.
+- Menu **diam di tempatnya** (terkunci pada layar): selama menu terbuka, area pesan tidak
+  dapat digulir (roda/sentuh/seret bilah gulir) dan auto-gulir pesan baru ditahan —
+  menu tidak ikut tenggelam. Escape atau klik di luar menutup menu.
