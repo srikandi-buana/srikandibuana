@@ -5,6 +5,7 @@ import { requireIdentity } from "@/lib/session";
 import { loadSelfProfile } from "@/lib/self-profile";
 import { loadFeedSaya, loadKomunitasDirectory, loadTopikPopuler } from "@/lib/komunitas-feed";
 import { loadMemberAreaData } from "@/lib/member-area";
+import { urlFotoProfil } from "@/lib/foto-orang";
 import { formatDateID } from "@/lib/format";
 import {
   KabarComposer, FeedCard, KomunitasRail, TopikPopulerRail, StatistikRail,
@@ -72,7 +73,7 @@ export default async function BerandaKomunitasPage() {
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* Kolom utama — komposer + feed */}
         <div className="space-y-4">
-          <KabarComposer nama={nama} />
+          <KabarComposer nama={nama} fotoSrc={urlFotoProfil(identity.avatarAssetId)} />
 
           {feed.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-line bg-white px-4 py-10 text-center">

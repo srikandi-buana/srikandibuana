@@ -5,6 +5,7 @@ import { ArrowRight, Building2, Network, ShieldCheck, Users } from "lucide-react
 import {
   Avatar, Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, ComingSoonBadge,
 } from "@/components/ui";
+import { urlFotoProfil } from "@/lib/foto-orang";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireRoles } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
@@ -33,6 +34,7 @@ interface MemberRow {
   membership_id: string;
   full_name: string;
   preferred_name: string | null;
+  avatar_asset_id: string | null;
   member_number: string | null;
   position_title: string | null;
   valid_from: string | null;
@@ -132,6 +134,7 @@ export default async function OrganisasiStudio() {
           membership.id::text AS membership_id,
           person.full_name,
           person.preferred_name,
+          profile.avatar_asset_id::text AS avatar_asset_id,
           membership.member_number,
           membership.position_title,
           membership.valid_from::text AS valid_from,
@@ -145,6 +148,8 @@ export default async function OrganisasiStudio() {
         LEFT JOIN v9.organization_units AS unit
           ON unit.id = membership.unit_id
           AND unit.organization_id = membership.organization_id
+        LEFT JOIN v9.person_profiles AS profile
+          ON profile.person_id = person.id
         WHERE membership.organization_id = ${identity.organizationId}
           AND membership.status = 'active'
           AND (membership.valid_from IS NULL OR membership.valid_from <= (now() AT TIME ZONE 'Asia/Jakarta')::date)
@@ -325,7 +330,7 @@ export default async function OrganisasiStudio() {
                   <div className="max-h-[420px] divide-y divide-line overflow-y-auto">
                     {members.map((person) => (
                       <div key={person.membership_id} className="flex items-center gap-3 px-4 py-2.5">
-                        <Avatar name={person.preferred_name ?? person.full_name} size={32} />
+                        <Avatar name={person.preferred_name ?? person.full_name} size={32} photoSrc={urlFotoProfil(person.avatar_asset_id)} />
                         <div className="min-w-0 flex-1">
                           <div className="text-[11.5px] font-semibold text-ink">{person.preferred_name ?? person.full_name}</div>
                           <div className="text-[10px] text-muted">{person.position_title ?? person.unit_name ?? "Anggota"}</div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Check, Leaf, MapPin, MoreHorizontal, Star, UserCheck, UserPlus, Wrench } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui";
+import { urlFotoProfil } from "@/lib/foto-orang";
 import { toggleIkutiPengguna, toggleFavoritProfil } from "@/app/actions/komunitas";
 import type { DirektoriItem } from "@/lib/direktori-anggota";
 
@@ -184,7 +185,7 @@ export function DirektoriKartu({
   tampilan?: "grid" | "list";
 }) {
   const profil = item.personId ? `/app/anggota/profil/${item.personId}` : null;
-  const avatar = <Avatar name={item.nama} size={48} />;
+  const avatar = <Avatar name={item.nama} size={48} photoSrc={urlFotoProfil(item.avatarAssetId)} />;
   const badge =
     item.status === "resmi" ? (
       <Badge tone="success">

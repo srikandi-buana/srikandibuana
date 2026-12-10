@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Save, Camera, ImageIcon } from "lucide-react";
 import { MEMBER_INTEREST_OPTIONS } from "@/config/member-profile";
 import { Badge, Card, CardHeader, Avatar } from "@/components/ui";
+import { urlFotoProfil } from "@/lib/foto-orang";
 import { Btn, Field, TextInput } from "@/components/act";
 import { updateMemberProfile } from "@/app/actions/member-profile";
 import { AlamatLengkapInput, type AlamatLengkapValue } from "@/components/alamat-lengkap";
@@ -188,7 +189,7 @@ export function ProfilEditor({
                   className="h-20 w-20 rounded-full border border-line object-cover"
                 />
               ) : (
-                <Avatar name={preferredName || profile.legalName} size={80} />
+                <Avatar name={preferredName || profile.legalName} size={80} photoSrc={urlFotoProfil(cv?.avatarAssetId)} />
               )}
               <button
                 type="button"
@@ -250,7 +251,7 @@ export function ProfilEditor({
         />
         <div className="space-y-3 p-4">
           <div className="flex items-center gap-3 rounded-sb-sm bg-paper p-3">
-            <Avatar name={preferredName || profile.legalName} size={44} />
+            <Avatar name={preferredName || profile.legalName} size={44} photoSrc={urlFotoProfil(cv?.avatarAssetId)} />
             <div className="min-w-0">
               <div className="text-[13px] font-semibold text-ink">{preferredName || profile.legalName}</div>
               <div className="text-[11px] text-muted">{profile.role} · {profile.memberNumber ?? "Nomor anggota belum diterbitkan"}</div>

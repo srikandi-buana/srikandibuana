@@ -283,7 +283,21 @@ export function Progress({ value, tone = "primary" }: { value: number; tone?: "p
   );
 }
 
-export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
+/** Avatar orang — SATU komponen tampilan foto profil. photoSrc dari
+ *  urlFotoProfil() (lib/foto-orang); tanpa foto → avatar huruf. */
+export function Avatar({ name, size = 32, photoSrc, className }: { name: string; size?: number; photoSrc?: string | null; className?: string }) {
+  if (photoSrc) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={photoSrc}
+        alt=""
+        aria-hidden
+        className={`inline-flex shrink-0 rounded-full object-cover ${className ?? "bg-primary-100"}`}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
   const init = name
     .split(/\s+/)
     .slice(0, 2)
@@ -291,7 +305,7 @@ export function Avatar({ name, size = 32 }: { name: string; size?: number }) {
     .join("");
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center rounded-full bg-primary-100 font-semibold text-primary-800"
+      className={`inline-flex shrink-0 items-center justify-center rounded-full font-semibold ${className ?? "bg-primary-100 text-primary-800"}`}
       style={{ width: size, height: size, fontSize: size * 0.36 }}
       aria-hidden
     >

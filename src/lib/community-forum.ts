@@ -18,6 +18,7 @@ export interface ForumUser {
   userId: string;
   name: string;
   email: string;
+  avatarAssetId: string | null;
   isAnggota: boolean;
   peran: string | null;
 }
@@ -33,18 +34,21 @@ export async function getCurrentForumUser(): Promise<ForumUser | null> {
     user_id: string;
     name: string;
     email: string;
+    avatar_asset_id: string | null;
     is_anggota: boolean;
     peran: string | null;
   }>(await sql`
     SELECT
       account.id AS user_id,
       COALESCE(person.full_name, account.email) AS name,
+      profile.avatar_asset_id::text AS avatar_asset_id,
       account.email,
       EXISTS (SELECT 1 FROM komunitas.anggota_komunitas AS a WHERE a.user_id = account.id) AS is_anggota,
       (SELECT a.peran FROM komunitas.anggota_komunitas AS a WHERE a.user_id = account.id) AS peran
     FROM v9.sessions AS session
     INNER JOIN v9.user_accounts AS account ON account.id = session.user_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE session.token_hash = ${tokenHash}
       AND session.expires_at > now()
       AND account.status = 'active'
@@ -56,6 +60,7 @@ export async function getCurrentForumUser(): Promise<ForumUser | null> {
     userId: row.user_id,
     name: row.name,
     email: row.email,
+    avatarAssetId: row.avatar_asset_id ?? null,
     isAnggota: row.is_anggota,
     peran: row.peran,
   };
@@ -196,6 +201,7 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
     INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE topik.status = 'aktif'
     ORDER BY topik.dibuat_pada DESC
     LIMIT 24
@@ -249,6 +255,7 @@ export interface ForumBalasanDetail {
   id: string;
   penulis: string;
   penulisId: string;
+  penulisAvatarAssetId: string | null;
   isi: string;
   waktu: string;
   status: string;
@@ -264,6 +271,7 @@ export interface ForumTopikDetail {
   isi: string;
   penulis: string;
   penulisId: string;
+  penulisAvatarAssetId: string | null;
   kategori: string;
   kategoriSlug: string;
   jenis: string;
@@ -289,6 +297,7 @@ export async function getTopikDetail(
   const rows = rowsFromResult<{
     id: string;
     slug: string; judul: string; isi: string; penulis: string; penulis_id: string;
+    penulis_avatar_asset_id: string | null;
     kategori: string; kategori_slug: string; jenis: string;
     status: string; catatan_moderasi: string | null;
     waktu: string; jumlah_dilihat: number; jumlah_suka: number; disukai_saya: boolean;
@@ -296,6 +305,7 @@ export async function getTopikDetail(
     SELECT
       topik.id, topik.slug, topik.judul, topik.isi,
       COALESCE(person.full_name, account.email) AS penulis,
+      profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       topik.penulis_id,
       kategori.nama AS kategori, kategori.slug AS kategori_slug,
       topik.jenis, topik.status, topik.catatan_moderasi,
@@ -308,6 +318,7 @@ export async function getTopikDetail(
     INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE topik.slug = ${slug}
     LIMIT 1
   `);
@@ -322,12 +333,13 @@ export async function getTopikDetail(
   }
 
   const balasanRows = rowsFromResult<{
-    id: string; penulis: string; penulis_id: string; isi: string; waktu: string;
+    id: string; penulis: string; penulis_id: string; penulis_avatar_asset_id: string | null; isi: string; waktu: string;
     status: string; catatan_moderasi: string | null; jumlah_suka: number; disukai_saya: boolean;
   }>(await sql`
     SELECT
       b.id,
       COALESCE(person.full_name, account.email) AS penulis,
+      profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       b.penulis_id,
       b.isi,
       to_char(b.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
@@ -338,6 +350,7 @@ export async function getTopikDetail(
     FROM komunitas.balasan AS b
     INNER JOIN v9.user_accounts AS account ON account.id = b.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE b.topik_id = ${topik.id}
     ORDER BY b.dibuat_pada ASC
   `);
@@ -349,6 +362,7 @@ export async function getTopikDetail(
     isi: topik.isi,
     penulis: topik.penulis,
     penulisId: topik.penulis_id,
+    penulisAvatarAssetId: topik.penulis_avatar_asset_id ?? null,
     kategori: topik.kategori,
     kategoriSlug: topik.kategori_slug,
     jenis: topik.jenis,
@@ -362,6 +376,7 @@ export async function getTopikDetail(
       id: b.id,
       penulis: b.penulis,
       penulisId: b.penulis_id,
+      penulisAvatarAssetId: b.penulis_avatar_asset_id ?? null,
       isi: b.isi,
       waktu: b.waktu,
       status: b.status,

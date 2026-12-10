@@ -6,12 +6,15 @@ import { useEffect, useState } from "react";
 import { ChevronDown, CircleHelp, LayoutDashboard, LogOut, Settings, User } from "lucide-react";
 import { logout, switchIdentityContext } from "@/app/actions/auth";
 import type { IdentityContext } from "@/lib/identity";
+import { urlFotoProfil } from "@/lib/foto-orang";
+import { Avatar } from "@/components/ui";
 
 /** Data identitas yang dibutuhkan menu akun (serializable dari server). */
 export interface AccountMenuIdentity {
   name: string;
   role: string;
   scope: string;
+  avatarAssetId?: string | null;
   note: string;
   home: string;
   field?: string;
@@ -56,9 +59,7 @@ export function AccountMenu({
         aria-expanded={open}
         aria-label="Menu akun"
       >
-        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-[var(--sb-primary-700)] text-[11px] font-bold text-white ring-2 ring-[var(--sb-primary-200)]">
-          {identity.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
-        </span>
+        <Avatar name={identity.name} size={28} photoSrc={urlFotoProfil(identity.avatarAssetId)} className="bg-[var(--sb-primary-700)] text-white ring-2 ring-[var(--sb-primary-200)]" />
         <span className="hidden text-left sm:block">
           <span className="block text-[11.5px] font-semibold leading-tight text-ink">{identity.name}</span>
           <span className="block text-[9.5px] leading-tight text-muted2">{identity.role}</span>
