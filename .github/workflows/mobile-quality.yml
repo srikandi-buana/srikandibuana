@@ -12,6 +12,8 @@ on:
       - 'src/lib/public-registration.ts'
       - 'src/lib/community-forum.ts'
       - 'scripts/verify-mobile-registration-contract.mjs'
+      - 'scripts/verify-mobile-api-contract.mjs'
+      - 'scripts/test-activity-email.mjs'
       - '.github/workflows/mobile-quality.yml'
   pull_request:
     branches:
@@ -48,6 +50,9 @@ jobs:
       - name: Mobile registration contract
         working-directory: .
         run: node scripts/verify-mobile-registration-contract.mjs
+      - name: Mobile API boundary contract
+        working-directory: .
+        run: node scripts/verify-mobile-api-contract.mjs
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
