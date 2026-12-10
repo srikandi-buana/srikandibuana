@@ -48,6 +48,10 @@ export async function deleteMobileToken(): Promise<void> {
   await SecureStore.deleteItemAsync(MOBILE_CONTEXT_KEY);
 }
 
+export async function readMobileContext(): Promise<string | null> {
+  return SecureStore.getItemAsync(MOBILE_CONTEXT_KEY);
+}
+
 export async function setMobileContext(assignmentId: string | null): Promise<void> {
   if (assignmentId) await SecureStore.setItemAsync(MOBILE_CONTEXT_KEY, assignmentId);
   else await SecureStore.deleteItemAsync(MOBILE_CONTEXT_KEY);
