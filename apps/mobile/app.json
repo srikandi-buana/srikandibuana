@@ -4,6 +4,7 @@
     "slug": "srikandi-buana-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./assets/brand-mark.png",
     "scheme": "srikandibuana",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -11,14 +12,16 @@
       "package": "id.srikandibuana.mobile",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#066145"
+        "foregroundImage": "./assets/brand-mark.png",
+        "backgroundColor": "#044733"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": true
     },
     "ios": {
       "bundleIdentifier": "id.srikandibuana.mobile",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "icon": "./assets/brand-mark.png"
     },
     "plugins": [
       "expo-router",

@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, Text, View, Image } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { theme } from "@/theme";
 
@@ -14,7 +14,7 @@ export default function HomeScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.topline}>
-          <View style={styles.brandIcon}><Text style={styles.brandLetter}>S</Text></View>
+          <Image source={require("../../assets/brand-mark.png")} style={styles.brandIcon} resizeMode="contain" accessibilityLabel="Lambang Srikandi Buana" />
           <View style={styles.brandText}>
             <Text style={styles.brandName}>Srikandi Buana</Text>
             <Text style={styles.brandTag}>EKOSISTEM ORGANISASI</Text>
@@ -63,11 +63,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 28 },
   topline: { flexDirection: "row", alignItems: "center", marginBottom: 24 },
-  brandIcon: {
-    width: 42, height: 42, borderRadius: 14, backgroundColor: theme.color.forest,
-    borderWidth: 1.5, borderColor: theme.color.gold, alignItems: "center", justifyContent: "center"
-  },
-  brandLetter: { color: "#FFFFFF", fontSize: 24, fontWeight: "800" },
+  brandIcon: { width: 44, height: 44 },
   brandText: { marginLeft: 10, flex: 1 },
   brandName: { color: theme.color.ink, fontSize: 16, fontWeight: "800" },
   brandTag: { color: theme.color.gold, fontSize: 8, fontWeight: "800", letterSpacing: 1.3, marginTop: 2 },

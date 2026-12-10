@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -74,15 +75,12 @@ export default function LoginScreen() {
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.brandRow}>
-            <View style={styles.brandMark}>
-              <Text style={styles.brandMarkText}>S</Text>
-            </View>
-            <View>
-              <Text style={styles.brandName}>Srikandi Buana</Text>
-              <Text style={styles.brandCaption}>RUANG TUMBUH BERSAMA</Text>
-            </View>
-          </View>
+          <Image
+            source={require("../assets/wordmark-alpha.png")}
+            style={styles.wordmark}
+            resizeMode="contain"
+            accessibilityLabel="Logo Srikandi Buana"
+          />
 
           <View style={styles.hero}>
             <Text style={styles.eyebrow}>APLIKASI MOBILE</Text>
@@ -175,21 +173,8 @@ const styles = StyleSheet.create({
     paddingBottom: 26,
     justifyContent: "space-between"
   },
-  brandRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  brandMark: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: theme.color.forest,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: 2,
-    borderColor: theme.color.gold
-  },
-  brandMarkText: { color: "#FFFFFF", fontSize: 27, fontWeight: "800" },
-  brandName: { color: theme.color.ink, fontSize: 17, fontWeight: "800", letterSpacing: -0.4 },
-  brandCaption: { color: theme.color.gold, fontSize: 9, fontWeight: "800", letterSpacing: 1.6, marginTop: 2 },
-  hero: { marginTop: 72, marginBottom: 30 },
+  wordmark: { width: 248, height: 86, alignSelf: "flex-start" },
+  hero: { marginTop: 38, marginBottom: 30 },
   eyebrow: { color: theme.color.primary, fontSize: 10, fontWeight: "800", letterSpacing: 2 },
   title: { color: theme.color.ink, fontSize: 34, lineHeight: 40, fontWeight: "800", letterSpacing: -1.2, marginTop: 13 },
   subtitle: { color: theme.color.inkSoft, fontSize: 15, lineHeight: 23, marginTop: 12, maxWidth: 310 },
