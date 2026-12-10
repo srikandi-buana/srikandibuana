@@ -109,5 +109,11 @@ Visual Daftar Anggota disesuaikan dengan desain acuan pengguna:
 - Data: `DirektoriItem.keterampilan` dari `v9.person_skills.skill_label`; opsi dari data riil (`person_interests`, `person_skills`).
 - QA putaran ini: tsc 0 · build ✓ · kontrak member-profile-visibility & komunitas-feed & ui-consistency (245 file) & registration-pathways ✓ · responsive-pages 129 rute × 320/360/768/1200/1440 PASS.
 
+### Putaran perbaikan direktori + redesain detail anggota (2026-12-31)
+- **Perbaikan (P0 runtime)** — `/app/daftar-anggota` tidak memuat kartu: `ORDER BY` memakai alias output (`aktivitas_sosial_pada`) di dalam ekspresi CASE (dilarang PostgreSQL) → loader melempar → direktori selalu kosong. Diperbaiki dengan mengulang ekspresi `GREATEST(...)` transaksi sosial di ORDER BY. **Tes regresi runtime baru `test:direktori`** (`scripts/test-direktori-anggota.mjs`) membuktikan bug sebelum diperbaiki (kartu kosong) dan mengunci hasil setelahnya: kartu termuat + 8 kombinasi filter + detail anggota (7 tab + gerbang kontak) — semuanya terhadap basis data nyata.
+- **Redesain Detail Anggota** (mengikuti desain acuan pengguna) — hero hijau + kartu anggota digital (level Gold = tingkat desain kartu), ringkasan keanggotaan (Status/Level/Masa Berlaku/Lama Bergabung dari data riil `v9.memberships`), tab **Profil · Keanggotaan · Pendidikan · Pengalaman · Keterampilan · Komunitas · Riwayat Aktivitas**, Informasi Utama (foto + 8 bidang), Statistik Anggota (postingan/kontribusi/komunitas — data riil), Aktivitas Terbaru (lini masa peristiwa nyata: komunitas, topik, keanggotaan, pembuatan akun), kartu Kontak/Alamat/Organisasi, dan pemberitahuan "hubungi Sekretariat untuk perubahan data resmi".
+- **Privasi kontak dijaga** — email/telepon hanya tampil untuk **pemilik profil & Sekretariat** (`loadKontakProfil` di modul terpisah + gerbang `secretariat:read`); sesama anggota melihat pesan privasi jujur. Kontrak `verify-member-profile-visibility` diperluas (gerbang kontak, modul terpisah, pesan jujur).
+- QA putaran ini: tsc 0 · build ✓ · **29/29 kontrak** ✓ · `test:direktori` ✓ (runtime) · responsive-pages 129 rute × 5 lebar ✓ · member-experience-responsive ✓.
+
 ### Status deployment
 _(Diperbarui setelah merge ke main — lihat komentar PR.)_
