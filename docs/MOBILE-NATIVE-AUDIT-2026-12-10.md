@@ -205,3 +205,17 @@ Batasan tetap:
 - Body `products.tsx` masih old-style (header sudah).
 - Belum ada flow "ikuti komunitas" tulis (API/kontrak perlu audit).
 - QA perangkat nyata/EAS build/push native belum dilakukan.
+
+## 14. Pass N (marketplace produk gaya marketplace premium)
+
+Ditambahkan (`app/products.tsx`):
+- Header marketplace + pencarian dengan ikon/clear/reset, chip kategori, strip kepercayaan (dikurasi/publikasi resmi/harga transparan).
+- Toolbar hasil + sort lokal berbasis data nyata (relevan/harga terendah/tertinggi/nama A-Z).
+- Grid produk 2 kolom dengan hierarki visual marketplace (gambar, badge resmi, kategori, nama, produsen, harga, satuan).
+- Detail produk bottom-sheet: gambar besar, badge, harga/satuan, deskripsi, info penjual, assurance, CTA ke halaman resmi/pemesanan web, aksi bagikan.
+- State loading/empty/error/refresh memakai pola bersama; tanpa data dummy.
+
+Batasan tetap:
+- Checkout/pembayaran/pesan-in-app belum ada (CTA mengarah ke halaman resmi produk di web).
+- Keranjang, wishlist, ulasan, rating, stok real-time, dan pelacakan pesanan belum ada kontrak/API mobile.
+- Data katalog tetap mengikuti endpoint publikasi resmi (`/api/mobile/products`).
