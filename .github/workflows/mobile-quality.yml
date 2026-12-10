@@ -41,8 +41,8 @@ jobs:
           cache-dependency-path: apps/mobile/package.json
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Align Expo modules with SDK
-        run: npx expo install --fix
+      - name: Verify Expo module compatibility
+        run: npx expo install --check
       - name: Expo Doctor
         run: npx expo-doctor
       - name: TypeScript
