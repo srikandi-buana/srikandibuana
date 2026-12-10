@@ -55,7 +55,7 @@ export function DialogTeruskan({ percakapan, percakapanSekarang, onTutup, onPili
                   }}
                   className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-paper disabled:opacity-60"
                 >
-                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[var(--sb-primary-100)] text-[11px] font-bold text-primary-900">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary-100 text-[11px] font-bold text-primary-900">
                     {(p.judul ?? p.lawanNama ?? "?").slice(0, 1).toUpperCase()}
                   </span>
                   <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink">

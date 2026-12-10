@@ -308,3 +308,25 @@ indikator mengetik, dan ringkasan email. Menu ⋮ percakapan kini punya pintasan
   situs publik, dialog chat: Buat grup, Pilih anggota, Teruskan) kini **tampil di tengah
   layar** dan **memenuhi layar penuh di mobile** (tinggi dvh, tanpa sudut membulat, daftar
   bergulir internal) — di desktop tetap kartu terpusat (maks 85–88dvh).
+
+## UI/UX Mengikuti Rancangan Referensi (2026-12-10, tahap 6)
+
+- **Kotak masuk**: judul "Pesan" + tombol bulat (Pesan baru, Buat grup, Grup komunitas),
+  kolom "Cari percakapan…" membulat, chip saring gaya referensi (Semua · Belum dibaca ·
+  Pribadi · Grup · Arsip; aktif hijau), dan **bilah navigasi bawah** (Pesan · Komunitas ·
+  Profil) di tampilan kotak masuk mobile.
+- **Utas percakapan**: header (kembali, avatar, nama, "Terakhir dilihat pukul …" / "Sedang
+  daring" / "Sedang mengetik…"), chip tanggal "Hari ini, …", gelembung **hijau muda milik
+  sendiri** (centang terkirim/dibaca), gelembung putih lawan bicara, "Pesan telah ditarik"
+  bergaya netral, dan **komposer pill**: perekam suara · "Tulis pesan…" + lampirkan berkas ·
+  tombol kirim bulat.
+- **Menu ⋮ = lembar bawah di HP** (dropdown di desktop) mengikuti referensi: Lihat profil ·
+  Media, tautan, dan dokumen · Cari dalam percakapan · Bisukan notifikasi (sakelar) ·
+  Wallpaper · **Hapus percakapan** (merah, konfirmasi). Aksi lama tetap ada di bawah
+  (arsip, pengaturan pesan, ganti foto grup, keluar grup / blokir).
+- **Media, tautan, dan dokumen**: dialog berisi gambar, dokumen, dan tautan dari percakapan.
+- **Wallpaper**: 6 pilihan warna latar ruang percakapan, tersimpan di perangkat
+  (`sb-dinding-chat`).
+- Semua dialog baru memakai pola pop up tahap 5 (tengah layar, layar penuh di mobile).
+- Ikon panggilan video/telepon pada referensi sengaja TIDAK dipasang (fitur belum ada —
+  hanya tombol yang benar-benar berfungsi).
