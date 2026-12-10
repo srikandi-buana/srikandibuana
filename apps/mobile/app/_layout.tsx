@@ -1,16 +1,22 @@
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
+import { AuthProvider } from "@/auth-context";
 
 export default function RootLayout() {
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="login" options={{ animation: "slide_from_right" }} />
-        <Stack.Screen name="(tabs)" />
-      </Stack>
+      <AuthProvider>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
+          <Stack.Screen name="index" />
+          <Stack.Screen name="login" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="messages" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="forum" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="agenda" options={{ animation: "slide_from_right" }} />
+        </Stack>
+      </AuthProvider>
     </SafeAreaProvider>
   );
 }
