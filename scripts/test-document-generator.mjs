@@ -19,6 +19,7 @@ const formatUrl = moduleUrl(read('../src/lib/format.ts'));
 const richTextUrl = moduleUrl(read('../src/lib/rich-text.ts')
   .replace('"sanitize-html"', JSON.stringify(pathToFileURL(require.resolve('sanitize-html')).href)));
 const richTextComponentUrl = moduleUrl(`
+  import { jsx } from "react/jsx-runtime";
   export function RichTextContent({ value }) {
     return value ? jsx("div", { children: value }) : null;
   }
