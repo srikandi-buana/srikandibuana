@@ -147,7 +147,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
   const authorization = requestHeaders.get("authorization");
   let token: string | undefined;
   if (authorization !== null) {
-    const match = /^Bearer\\s+([A-Za-z0-9_-]{40,})$/i.exec(authorization);
+    const match = /^Bearer\s+([A-Za-z0-9_-]{40,})$/i.exec(authorization);
     if (!match) return null;
     token = match[1];
   } else {
