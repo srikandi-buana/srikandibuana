@@ -91,7 +91,7 @@ export default function CommunityScreen() {
               <View key={item.slug} style={styles.popularCard}>
                 <Text style={styles.popularCategory}>{item.kategori}</Text>
                 <Text style={styles.popularTitle}>{item.judul}</Text>
-                <Text style={styles.meta}>{item.dilihat} dilihat · {item.jumlahBalasan} balasan</Text>
+                <Text style={styles.meta}>{item.dilihat} dilihat · {item.balasan} balasan</Text>
               </View>
             ))}
           </>
