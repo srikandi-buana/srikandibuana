@@ -13,6 +13,7 @@ type ProfilePayload = {
     personId: string; legalName: string; preferredName: string | null; memberNumber: string | null;
     village: string | null; membershipId: string | null; membershipStatus: string | null; joinedOn: string | null;
   } | null;
+  availability: { member: boolean };
 };
 
 const membershipLabel: Record<string, string> = {
@@ -75,7 +76,7 @@ export default function ProfileScreen() {
               <Detail label="Tanggal bergabung" value={member?.joinedOn ?? "Belum tercatat"} />
               <Detail label="ID keanggotaan" value={member?.membershipId ? "Terverifikasi" : "Belum diterbitkan"} last />
             </View>
-            <Text style={styles.readonly}>Halaman profil hanya untuk melihat data. Perubahan data pribadi dilakukan melalui Pengaturan setelah alur edit profil mobile tersedia.</Text>
+            <Text style={styles.readonly}>{data?.availability.member === false ? "Data keanggotaan belum dapat dimuat. " : ""}Halaman profil hanya untuk melihat data. Perubahan data pribadi dilakukan melalui Pengaturan setelah alur edit profil mobile tersedia.</Text>
           </>
         )}
 
