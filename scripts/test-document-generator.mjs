@@ -96,7 +96,16 @@ try {
     };
     const html=renderToStaticMarkup(createElement(SecretariatDocumentSheet,{content,number:null,date:content.documentDate,reference:'DOC-TEST',revision:1,draft:true}));
     assert.ok(html.includes('Srikandi Buana') && html.includes('DRAF — BELUM DISAHKAN'));
-    assert.ok(html.includes(template.code==='TPL-NOT' ? 'Isi terverifikasi notulis' : template.code==='TPL-LAP' ? 'Isi terverifikasi penyusun' : 'Isi terverifikasi penandatangan'));
+    const expectedBodyField = ({
+      'TPL-SK': 'menetapkan',
+      'TPL-UND': 'agenda_pembahasan',
+      'TPL-KEL': 'isi_surat',
+      'TPL-NOT': 'peserta',
+      'TPL-LAP': 'pelaksanaan',
+      'TPL-SPR': 'materi'
+    })[template.code];
+    assert.ok(expectedBodyField, `${template.code}: expected body field must be mapped`);
+    assert.ok(html.includes('Isi terverifikasi ' + expectedBodyField), `${template.code}: body field ${expectedBodyField} should be rendered`);
     assert.ok(!html.includes('undefined'));
     const escaped = renderToStaticMarkup(createElement(SecretariatDocumentSheet,{content:{...content,title:'<script>alert(1)</script>'},number:null,date:content.documentDate,reference:'DOC-TEST',revision:1,draft:true}));
     assert.ok(!escaped.includes('<script>'));
