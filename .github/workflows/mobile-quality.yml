@@ -26,6 +26,8 @@ on:
       - 'src/lib/public-registration.ts'
       - 'src/lib/community-forum.ts'
       - 'scripts/verify-mobile-registration-contract.mjs'
+      - 'scripts/verify-mobile-api-contract.mjs'
+      - 'scripts/test-activity-email.mjs'
       - '.github/workflows/mobile-quality.yml'
   workflow_dispatch:
 
