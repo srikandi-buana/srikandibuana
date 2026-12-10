@@ -8,6 +8,7 @@
  * jeda saat tab tersembunyi, langsung saat fokus.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -373,8 +374,9 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
   }, [aktifId, muatKotak, muatBadge]);
 
   useEffect(() => {
+    if (menuPesan) return;
     akhirRef.current?.scrollIntoView({ block: "end" });
-  }, [pesan.length, mengetikLawan]);
+  }, [pesan.length, mengetikLawan, menuPesan]);
 
   function tandaiMengetik() {
     mengetikRef.current = true;
@@ -1227,7 +1229,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
             )}
 
             {/* Area pesan */}
-            <div className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4 sm:px-5" style={{ backgroundColor: warnaDinding(dinding) }}>
+            <div className={`flex-1 space-y-1.5 px-3 py-4 sm:px-5 ${menuPesan ? "overflow-hidden" : "overflow-y-auto"}`} style={{ backgroundColor: warnaDinding(dinding) }}>
               {adaLagi && (
                 <div className="text-center">
                   <button
@@ -1553,6 +1555,32 @@ function GelembungPesan({
   aksi: (mode: "edit" | "tarik" | "hapus_saya" | "balas" | "salin" | "teruskan" | "sematkan" | "lepas_sematan") => void;
   onReaksi: (emoji: string | null) => void;
 }) {
+  // Menu titik tiga selalu tampil DI ATAS pesan, tertambat pada layar
+  // (portal posisi-tetap). Selama menu terbuka, latar belakang tidak dapat
+  // digulir sehingga menu tidak ikut bergerak/tenggelam.
+  const bungkusRef = useRef<HTMLDivElement | null>(null);
+  const [posisiMenu, setPosisiMenu] = useState<{ kiri: number; atas?: number; dasar?: number; tinggi: number } | null>(null);
+
+  useEffect(() => {
+    if (!menuTerbuka) return;
+    const cegahGulir = (e: Event) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("[data-menu-pesan]")) return;
+      e.preventDefault();
+    };
+    const tombol = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenu(false);
+    };
+    document.addEventListener("wheel", cegahGulir, { passive: false });
+    document.addEventListener("touchmove", cegahGulir, { passive: false });
+    document.addEventListener("keydown", tombol);
+    return () => {
+      document.removeEventListener("wheel", cegahGulir);
+      document.removeEventListener("touchmove", cegahGulir);
+      document.removeEventListener("keydown", tombol);
+    };
+  }, [menuTerbuka, setMenu]);
+
   const waktu = Date.now() - Date.parse(p.dibuatPada);
   const bolehEdit = p.milikSaya && p.jenis === "teks" && !p.ditarik && !p.dihapus && waktu < 15 * 60_000;
   const bolehTarik = p.milikSaya && !p.ditarik && !p.dihapus && waktu < 24 * 60 * 60_000;
@@ -1567,7 +1595,7 @@ function GelembungPesan({
 
   return (
     <div className={`group flex items-end gap-2 ${p.milikSaya ? "justify-end" : "justify-start"}`}>
-      <div className={`relative max-w-[min(78%,640px)] ${p.milikSaya ? "order-1" : ""}`}>
+      <div ref={bungkusRef} className={`relative max-w-[min(78%,640px)] ${p.milikSaya ? "order-1" : ""}`}>
         {tampilPengirim && !p.milikSaya && (
           <div className="mb-0.5 pl-1 text-[10.5px] font-semibold text-primary-800">{p.pengirimNama}</div>
         )}
@@ -1641,65 +1669,89 @@ function GelembungPesan({
           <BarisReaksi reaksi={p.reaksi} onReaksi={(emoji) => void onReaksi(emoji)} gelap={false} />
         )}
 
-        {/* Aksi pesan */}
+        {/* Aksi pesan — menu titik tiga tampil DI ATAS isi pesan */}
         <div className={`absolute top-1/2 -translate-y-1/2 ${p.milikSaya ? "-left-8" : "-right-8"} opacity-70 transition hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100`}>
           <button
             type="button"
-            onClick={() => setMenu(!menuTerbuka)}
+            onClick={(e) => {
+              if (menuTerbuka) {
+                setMenu(false);
+                return;
+              }
+              const r = bungkusRef.current?.getBoundingClientRect() ?? e.currentTarget.getBoundingClientRect();
+              const lebarMenu = 176;
+              const kiri = Math.min(Math.max(r.left, 12), Math.max(12, window.innerWidth - lebarMenu - 12));
+              const ruangAtas = r.top - 16;
+              setPosisiMenu(
+                ruangAtas >= 220
+                  ? { kiri, dasar: window.innerHeight - r.top + 8, tinggi: ruangAtas }
+                  : { kiri, atas: r.bottom + 8, tinggi: Math.max(160, window.innerHeight - r.bottom - 16) },
+              );
+              setMenu(true);
+            }}
             className="grid h-6 w-6 place-items-center rounded-full bg-white text-muted2 shadow-sm"
             aria-label="Menu pesan"
           >
             <MoreHorizontal size={13} aria-hidden />
           </button>
-          {menuTerbuka && (
-            <div className={`absolute z-20 mt-1 w-44 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg ${p.milikSaya ? "right-0" : "left-0"}`}>
-              <div className="flex items-center justify-between gap-0.5 border-b border-line px-2 py-1.5">
-                {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((e) => (
-                  <button
-                    key={e}
-                    type="button"
-                    onClick={() => {
-                      setMenu(false);
-                      void onReaksi(e);
-                    }}
-                    className="text-[15px] transition hover:scale-125"
-                    aria-label={`Reaksi ${e}`}
-                  >
-                    {e}
-                  </button>
-                ))}
-              </div>
-              <button type="button" onClick={() => aksi("balas")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
-                <Reply size={12} aria-hidden /> Balas
-              </button>
-              <button type="button" onClick={() => aksi("teruskan")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
-                <Forward size={12} aria-hidden /> Teruskan
-              </button>
-              <button type="button" onClick={() => aksi(p.dipin ? "lepas_sematan" : "sematkan")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
-                {p.dipin ? <PinOff size={12} aria-hidden /> : <Pin size={12} aria-hidden />}
-                {p.dipin ? "Lepas sematan" : "Sematkan"}
-              </button>
-              {!p.ditarik && p.isi && (
-                <button type="button" onClick={() => aksi("salin")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
-                  <SmilePlus size={12} aria-hidden /> Salin teks
-                </button>
-              )}
-              {bolehEdit && (
-                <button type="button" onClick={() => aksi("edit")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
-                  <Edit3 size={12} aria-hidden /> Ubah (15 mnt)
-                </button>
-              )}
-              {bolehTarik && (
-                <button type="button" onClick={() => aksi("tarik")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-red-700 hover:bg-red-50">
-                  <Trash2 size={12} aria-hidden /> Tarik pesan
-                </button>
-              )}
-              <button type="button" onClick={() => aksi("hapus_saya")} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-red-700 hover:bg-red-50">
-                <X size={12} aria-hidden /> Hapus untuk saya
-              </button>
-            </div>
-          )}
         </div>
+        {menuTerbuka && posisiMenu && typeof document !== "undefined" &&
+          createPortal(
+            <>
+              <button type="button" aria-label="Tutup menu pesan" className="fixed inset-0 z-[60] cursor-default" onClick={() => setMenu(false)} />
+              <div
+                data-menu-pesan
+                className="fixed z-[61] w-44 overflow-y-auto rounded-xl border border-line bg-white py-1 shadow-lg"
+                style={{ left: posisiMenu.kiri, top: posisiMenu.atas, bottom: posisiMenu.dasar, maxHeight: posisiMenu.tinggi }}
+              >
+                <div className="flex items-center justify-between gap-0.5 border-b border-line px-2 py-1.5">
+                  {["👍", "❤️", "😂", "😮", "😢", "🙏"].map((e) => (
+                    <button
+                      key={e}
+                      type="button"
+                      onClick={() => {
+                        setMenu(false);
+                        void onReaksi(e);
+                      }}
+                      className="text-[15px] transition hover:scale-125"
+                      aria-label={`Reaksi ${e}`}
+                    >
+                      {e}
+                    </button>
+                  ))}
+                </div>
+                <button type="button" onClick={() => { setMenu(false); aksi("balas"); }} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
+                  <Reply size={12} aria-hidden /> Balas
+                </button>
+                <button type="button" onClick={() => { setMenu(false); aksi("teruskan"); }} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
+                  <Forward size={12} aria-hidden /> Teruskan
+                </button>
+                <button type="button" onClick={() => { setMenu(false); aksi(p.dipin ? "lepas_sematan" : "sematkan"); }} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
+                  {p.dipin ? <PinOff size={12} aria-hidden /> : <Pin size={12} aria-hidden />}
+                  {p.dipin ? "Lepas sematan" : "Sematkan"}
+                </button>
+                {!p.ditarik && p.isi && (
+                  <button type="button" onClick={() => { setMenu(false); aksi("salin"); }} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
+                    <SmilePlus size={12} aria-hidden /> Salin teks
+                  </button>
+                )}
+                {bolehEdit && (
+                  <button type="button" onClick={() => { setMenu(false); aksi("edit"); }} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-ink hover:bg-paper">
+                    <Edit3 size={12} aria-hidden /> Ubah (15 mnt)
+                  </button>
+                )}
+                {bolehTarik && (
+                  <button type="button" onClick={() => { setMenu(false); aksi("tarik"); }} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-red-700 hover:bg-red-50">
+                    <Trash2 size={12} aria-hidden /> Tarik pesan
+                  </button>
+                )}
+                <button type="button" onClick={() => { setMenu(false); aksi("hapus_saya"); }} className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11.5px] text-red-700 hover:bg-red-50">
+                  <X size={12} aria-hidden /> Hapus untuk saya
+                </button>
+              </div>
+            </>,
+            document.body,
+          )}
       </div>
     </div>
   );
