@@ -14,6 +14,8 @@ import {
   mobileApi,
   MOBILE_SESSION_KEY,
   readMobileToken,
+  readMobileContext,
+  setMobileContext,
   storeMobileToken,
   type MobileIdentity
 } from "@/api";
@@ -27,6 +29,7 @@ interface AuthContextValue {
   refresh: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  switchContext: (assignmentId: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -104,6 +107,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError("Sesi perangkat tersimpan, tetapi profil belum dapat dimuat. Periksa koneksi.");
     }
   }, []);
+
+  const switchContext = useCallback(async (assignmentId: string) => {
+    const currentIdentity = identity;
+    if (!currentIdentity || !currentIdentity.contexts.some((context) => context.assignmentId === assignmentId)) {
+      throw new MobileApiError("Ruang kerja tidak termasuk penugasan akun ini.", 403);
+    }
+    const previous = await readMobileContext();
+    await setMobileContext(assignmentId);
+    try {
+      const response = await mobileApi<{ ok: true; identity: MobileIdentity }>("/api/mobile/session");
+      if (response.identity.assignmentId !== assignmentId) {
+        throw new MobileApiError("Server tidak mengaktifkan ruang kerja yang diminta.", 403);
+      }
+      setIdentity(response.identity);
+      setStatus("signed-in");
+      setError(null);
+    } catch (cause) {
+      await setMobileContext(previous);
+      throw cause;
+    }
+  }, [identity]);
 
   const signOut = useCallback(async () => {
     const token = await readMobileToken();
