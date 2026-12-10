@@ -3,10 +3,13 @@
   "compilerOptions": {
     "strict": true,
     "noEmit": true,
-    "types": ["expo/types"],
-    "baseUrl": ".",
+    "types": [
+      "expo/types"
+    ],
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": [
+        "src/*"
+      ]
     }
   },
   "include": [
