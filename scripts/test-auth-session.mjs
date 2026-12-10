@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto';
 import ts from 'typescript';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const moduleUrl=source=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
-const fixture={mode:'ok',queries:[],cookie:null,options:null,deleted:0,queriesFail:false,token:null};
+const fixture={mode:'ok',queries:[],cookie:null,authorization:null,options:null,deleted:0,queriesFail:false,token:null};
 globalThis.__authFixture=fixture;
 const account={id:'20000000-0000-4000-8000-000000000001',password_hash:'fixture-modern-hash',status:'active',email_verified_at:'2026-01-01',legacy_auth_eligible:false};
 fixture.account=account;
@@ -23,7 +23,7 @@ const db=moduleUrl(`export const rowsFromResult=x=>x;export const getV9Sql=()=>a
  if(text.includes('AS user_id'))return f.mode==='expired'?[]:[{user_id:f.account.id,organization_id:'10000000-0000-4000-8000-000000000001',name:'Fixture Member',role_key:'member',scope_kind:'self',member_number:'TEST',field_key:null,unit_name:null}];
  return [];
 };`);
-const headers=moduleUrl(`export const headers=async()=>new Headers({'x-forwarded-for':'192.0.2.1','user-agent':'test'});export const cookies=async()=>({get:()=>globalThis.__authFixture.cookie?{value:globalThis.__authFixture.cookie}:undefined,set:(name,value,options)=>{const f=globalThis.__authFixture;f.cookie=value;f.options=options;},delete:()=>{globalThis.__authFixture.cookie=null;globalThis.__authFixture.deleted++;}});`);
+const headers=moduleUrl(`export const headers=async()=>new Headers({'x-forwarded-for':'192.0.2.1','user-agent':'test',...(globalThis.__authFixture.authorization?{authorization:globalThis.__authFixture.authorization}:{})});export const cookies=async()=>({get:()=>globalThis.__authFixture.cookie?{value:globalThis.__authFixture.cookie}:undefined,set:(name,value,options)=>{const f=globalThis.__authFixture;f.cookie=value;f.options=options;},delete:()=>{globalThis.__authFixture.cookie=null;globalThis.__authFixture.deleted++;}});`);
 const navigation=moduleUrl(`export function redirect(url){throw Object.assign(new Error('test-redirect'),{url});}`);
 const password=moduleUrl(`export async function verifyPasswordOrDummy(password,hash){return password==='fixture-password'&&!!hash;}export function isLegacyPasswordHash(){return false;}export async function hashPassword(){throw Error('Unexpected legacy upgrade');}`);
 const identity=moduleUrl(read('../src/lib/identity.ts'));
@@ -34,7 +34,7 @@ const authServiceUrl=moduleUrl(prepare(read('../src/lib/auth-service.ts')).repla
 const auth=await import(moduleUrl(prepare(read('../src/app/actions/auth.ts')).replace('"@/lib/auth-service"',JSON.stringify(authServiceUrl)).replace('"@/lib/session"',JSON.stringify(sessionUrl))));
 const oldPepper=process.env.V9_HASH_PEPPER,oldNode=process.env.NODE_ENV;
 process.env.V9_HASH_PEPPER='test-pepper-not-real-'.repeat(3);process.env.NODE_ENV='production';
-function reset(mode='ok'){Object.assign(fixture,{mode,queries:[],cookie:null,options:null,deleted:0,queriesFail:false});}
+function reset(mode='ok'){Object.assign(fixture,{mode,queries:[],cookie:null,authorization:null,options:null,deleted:0,queriesFail:false});}
 function form(email='member@example.invalid',password='fixture-password'){const data=new FormData();data.set('email',email);data.set('password',password);return data;}
 async function redirected(fn,url){await assert.rejects(fn,error=>error.url===url);}
 try {
@@ -53,7 +53,9 @@ try {
  assert.ok(!fixture.queries.some(q=>q.params.includes(token)),'Never store raw session token in SQL');
  const identityResult=await session.getIdentity();assert.equal(identityResult.userId,account.id);
  const identityQuery=fixture.queries.at(-1);assert.match(identityQuery.text,/v9.session_token_hash/);assert.ok(identityQuery.params.includes(hash));
- fixture.mode='expired';assert.equal(await session.getIdentity(),null);fixture.mode='ok';
+ fixture.cookie=null;fixture.authorization=`Bearer ${token}`;assert.equal((await session.getIdentity()).userId,account.id,'Bearer token resolves the same V9 identity');
+ fixture.cookie=token;fixture.authorization='Bearer invalid-token';assert.equal(await session.getIdentity(),null,'invalid Bearer must not fall back to a valid browser cookie');
+ fixture.authorization=null;fixture.mode='expired';assert.equal(await session.getIdentity(),null);fixture.mode='ok';
  await session.revokeCurrentSession();assert.equal(fixture.cookie,null);assert.equal(fixture.deleted,1);assert.match(fixture.queries.at(-1).text,/UPDATE v9.sessions/);
  const count=fixture.queries.length;assert.equal(await session.getIdentity(),null);assert.equal(fixture.queries.length,count);
  fixture.cookie=token;fixture.queriesFail=true;await session.revokeCurrentSession();assert.equal(fixture.cookie,null,'Clear browser cookie even if DB unavailable');
