@@ -88,15 +88,20 @@ export async function ensureAnggotaKomunitas(userByEmailOrId: {
     return;
   }
   if (userByEmailOrId.email) {
-    const inserted = rowsFromResult<{ user_id: string }>(await sql`
+    await sql`
       INSERT INTO komunitas.anggota_komunitas (user_id, sumber)
       SELECT account.id, 'kmt' FROM v9.user_accounts AS account
       WHERE lower(account.email) = lower(${userByEmailOrId.email})
-      ON CONFLICT (user_id) DO UPDATE SET user_id = EXCLUDED.user_id
-      RETURNING user_id::text
+        AND account.status = 'active'
+      ON CONFLICT (user_id) DO NOTHING
+    `;
+    const accounts = rowsFromResult<{ user_id: string }>(await sql`
+      SELECT id::text AS user_id FROM v9.user_accounts
+      WHERE lower(email) = lower(${userByEmailOrId.email}) AND status = 'active'
+      LIMIT 1
     `);
-    for (const row of inserted) {
-      const group = await cariAtauBuatKomunitas(row.user_id);
+    if (accounts[0]) {
+      const group = await cariAtauBuatKomunitas(accounts[0].user_id);
       if (!group.ok) console.warn("[community-forum] community chat group is not ready", group.pesan);
     }
   }
