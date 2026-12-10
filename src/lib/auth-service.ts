@@ -22,7 +22,7 @@ export type CredentialResult =
   | { ok: false; error: string };
 
 const ROLE_HOME: Record<string, string> = {
-  super_admin: "/studio",
+  super_admin: "/app",
   platform_admin: "/studio",
   organization_admin: "/app/pengurus",
   chair: "/app/pengurus",
