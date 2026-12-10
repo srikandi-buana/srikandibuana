@@ -133,7 +133,7 @@ export function Modal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-[rgb(15_26_43/0.45)] p-4 py-[6vh]">
+    <div className="fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto bg-[rgb(15_26_43/0.45)] p-0 sm:p-4">
       <div
         aria-hidden
         className="fixed inset-0"
@@ -145,7 +145,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
-        className="relative z-10 w-full break-words rounded-sb border border-line bg-white shadow-[var(--sb-shadow-lg)]"
+        className="relative z-10 flex min-h-dvh w-full flex-col overflow-y-auto break-words rounded-none border border-line bg-white shadow-[var(--sb-shadow-lg)] sm:min-h-0 sm:max-h-[88dvh] sm:rounded-sb"
         style={{ maxWidth: width }}
       >
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3.5">

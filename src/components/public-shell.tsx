@@ -399,13 +399,13 @@ function SitePalette({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-start justify-center bg-[var(--sb-forest)]/40 px-4 pt-[12vh] backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[var(--sb-forest)]/40 p-0 sm:px-4 sm:py-10"
       role="dialog"
       aria-modal="true"
       aria-label="Cari di situs"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div className="w-full max-w-[560px] overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_28px_60px_-24px_rgba(18,61,50,0.45)]">
+      <div className="flex h-dvh w-full max-w-none flex-col overflow-hidden rounded-none border border-line bg-white shadow-[0_28px_60px_-24px_rgba(18,61,50,0.45)] sm:h-auto sm:max-h-[85dvh] sm:max-w-[560px] sm:rounded-[14px]">
         <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
           <Search size={16} className="text-muted2" />
           <input
@@ -421,7 +421,7 @@ function SitePalette({
             <X size={16} />
           </button>
         </div>
-        <ul className="max-h-[46vh] overflow-y-auto p-1.5">
+        <ul className="min-h-0 flex-1 overflow-y-auto p-1.5 sm:max-h-[46vh] sm:flex-none">
           {hits.slice(0, 8).map((h) => (
             <li key={h.href + h.label}>
               <button

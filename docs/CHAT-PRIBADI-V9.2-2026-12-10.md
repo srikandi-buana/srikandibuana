@@ -296,3 +296,15 @@ indikator mengetik, dan ringkasan email. Menu ⋮ percakapan kini punya pintasan
   sentuh 36–42px, chip saran membungkus baris, pemutar suara ringkas.
 - E2E memverifikasi sapu bersih: kosong per percakapan, non-destruktif bagi lawan, pratinjau
   bersih, pesan baru tetap masuk, sapu akun idempoten.
+
+---
+
+## Footer Nonaktif di Chat + Pop Up Tengah Layar (2026-12-10, tahap 5)
+
+- **Footer workspace** kini **tidak pernah tampil di halaman Pesan/chat** dan **menyingkir
+  otomatis saat pengguna mengetik** di halaman mana pun (kembali setelah kolom ditinggalkan)
+  — ruang mengetik lebih leluasa.
+- **Seluruh pop up / dialog** (modal generik lintas modul, pencarian aplikasi ⌘K, pencarian
+  situs publik, dialog chat: Buat grup, Pilih anggota, Teruskan) kini **tampil di tengah
+  layar** dan **memenuhi layar penuh di mobile** (tinggi dvh, tanpa sudut membulat, daftar
+  bergulir internal) — di desktop tetap kartu terpusat (maks 85–88dvh).

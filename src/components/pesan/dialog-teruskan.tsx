@@ -21,8 +21,8 @@ export function DialogTeruskan({ percakapan, percakapanSekarang, onTutup, onPili
       ((p.judul ?? p.lawanNama ?? "").toLowerCase().includes(cari.toLowerCase())),
   );
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/35 p-4" role="dialog" aria-label="Teruskan pesan ke">
-      <div className="w-full max-w-sm overflow-hidden rounded-2xl border border-line bg-white shadow-2xl">
+    <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-black/35 p-0 sm:p-4" role="dialog" aria-label="Teruskan pesan ke">
+      <div className="flex h-dvh w-full max-w-none flex-col overflow-hidden rounded-none border border-line bg-white shadow-2xl sm:h-auto sm:max-h-[85dvh] sm:max-w-sm sm:rounded-2xl">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="flex items-center gap-2 text-[13px] font-semibold text-ink">
             <Forward size={15} /> Teruskan pesan ke
@@ -39,7 +39,7 @@ export function DialogTeruskan({ percakapan, percakapanSekarang, onTutup, onPili
             className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-[12px] outline-none focus:border-primary-400"
           />
         </div>
-        <ul className="max-h-64 overflow-y-auto">
+        <ul className="min-h-0 flex-1 overflow-y-auto sm:max-h-64 sm:flex-none">
           {daftar.length === 0 ? (
             <li className="px-4 py-5 text-center text-[11.5px] text-muted">Tidak ada percakapan tujuan.</li>
           ) : (

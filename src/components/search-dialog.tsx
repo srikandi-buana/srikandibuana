@@ -257,7 +257,7 @@ function SearchDialog() {
             first.focus();
           }
         }}
-        className="absolute left-1/2 top-[8vh] w-[min(92vw,780px)] -translate-x-1/2 overflow-hidden rounded-[18px] border border-[var(--sb-border-strong)] bg-white shadow-[0_40px_90px_-30px_rgba(6,22,12,0.6)] animate-rise"
+        className="absolute inset-x-0 top-0 flex h-dvh w-full flex-col overflow-hidden rounded-none border border-[var(--sb-border-strong)] bg-white shadow-[0_40px_90px_-30px_rgba(6,22,12,0.6)] animate-rise sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:h-auto sm:max-h-[85dvh] sm:w-[min(92vw,780px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[18px]"
       >
         <div className="flex items-start justify-between gap-4 px-5 pb-1 pt-4">
           <div className="min-w-0">
@@ -311,7 +311,7 @@ function SearchDialog() {
           id="search-dialog-results"
           aria-live="polite"
           aria-busy={isSearching}
-          className="max-h-[min(60dvh,520px)] overflow-y-auto border-t border-[var(--sb-primary-100)]"
+          className="min-h-0 flex-1 overflow-y-auto border-t border-[var(--sb-primary-100)] sm:max-h-[min(60dvh,520px)] sm:flex-none"
         >
           {/* applications first — the same hierarchy the old dialog used */}
           {shown.length > 0 && (
