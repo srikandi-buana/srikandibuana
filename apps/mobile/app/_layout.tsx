@@ -11,6 +11,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, animation: "fade" }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="login" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="register" options={{ animation: "slide_from_right" }} />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="messages" options={{ animation: "slide_from_right" }} />
           <Stack.Screen name="messages/[id]" options={{ animation: "slide_from_right" }} />
