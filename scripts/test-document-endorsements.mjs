@@ -38,7 +38,12 @@ function query(path, context, fn, index=0) {
   assert.ok(matches[index],path + ' SQL #' + index);
   const params=[];
   const statement=matches[index][1].replace(/\$\{([^}]+)\}/g,(_,key)=>{assert.ok(Object.hasOwn(context,key),key);params.push(context[key]);return `${params.length}`;});
-  return db.query(statement,params);
+  try {
+    return await db.query(statement,params);
+  } catch (error) {
+    console.error('[document-endorsement-fixture] SQL failed', { path, fn: fn ?? 'first-export', index, message: error instanceof Error ? error.message : 'UnknownError' });
+    throw error;
+  }
 }
 const sign = (doc, overrides={}) => {
   const context={...base,...doc,token:randomBytes(32).toString('hex'),...overrides};
