@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -31,6 +31,7 @@ type MessageItem = {
   dipin: boolean;
   reaksi: Reaction[];
   lampiran: Array<{ id: string; nama: string; mime: string; url: string }>;
+  teruskanDari: string | null;
 };
 type Presence = {
   userId: string;
@@ -85,7 +86,6 @@ export default function ConversationScreen() {
   const [forwardLoading, setForwardLoading] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
   const cursorRef = useRef<string | null>(null);
-  const scrollRef = useRef<ScrollView>(null);
 
   const load = useCallback(async (quiet = false) => {
     if (!id) return;
@@ -302,11 +302,9 @@ export default function ConversationScreen() {
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
-          ref={scrollRef}
           contentContainerStyle={styles.messages}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={theme.color.forest} />}
           keyboardShouldPersistTaps="handled"
-          onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
         >
           {loading && !data ? (
             <View style={styles.loading}>
