@@ -53,6 +53,7 @@ export default function NotificationsScreen() {
         eyebrow="PEMBARUAN"
         title="Notifikasi"
         subtitle="Pembaruan penting terkait pesan, permintaan, dan tugas Anda."
+        onBack={() => router.back()}
       />
 
       <SectionHeader title="Perlu perhatian" />
@@ -73,7 +74,7 @@ export default function NotificationsScreen() {
             </Pressable>
           ) : null}
           {hasTaskUpdates ? (
-            <Pressable style={({ pressed }) => [styles.item, pressed && styles.pressed]} onPress={() => router.push("/(tabs)/activity")} accessibilityRole="button">
+            <Pressable style={({ pressed }) => [styles.item, pressed && styles.pressed]} onPress={() => router.push("/tasks")} accessibilityRole="button">
               <IconBadge name="task" />
               <View style={styles.itemCopy}>
                 <Text style={styles.itemTitle}>{overdueTasks.length > 0 ? "Tugas perlu perhatian" : "Tugas aktif"}</Text>

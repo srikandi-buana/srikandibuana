@@ -25,6 +25,7 @@ export default function SearchScreen() {
         eyebrow="PENCARIAN"
         title="Cari"
         subtitle="Temukan anggota, diskusi, pesan, atau agenda. Pencarian global lintas modul akan diperluas bertahap."
+        onBack={() => router.back()}
       />
 
       <View style={styles.searchWrap}>

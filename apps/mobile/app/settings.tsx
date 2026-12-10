@@ -52,6 +52,7 @@ export default function SettingsScreen() {
         eyebrow="PENGATURAN"
         title="Pengaturan akun"
         subtitle="Pusat pengelolaan akun, keamanan, privasi, dan sesi perangkat."
+        onBack={() => router.back()}
       />
 
       <SectionHeader title="Sesi & perangkat" />

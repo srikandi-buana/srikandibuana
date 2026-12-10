@@ -50,16 +50,29 @@ export function PageHeader({
   title,
   subtitle,
   action,
-  compact = false
+  compact = false,
+  onBack
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
   action?: ReactNode;
   compact?: boolean;
+  onBack?: () => void;
 }) {
   return (
     <View style={[styles.header, compact && styles.headerCompact]}>
+      {onBack ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Kembali"
+          onPress={onBack}
+          hitSlop={8}
+          style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
+        >
+          <AppIcon name="arrowLeft" color={theme.color.forest} size={22} />
+        </Pressable>
+      ) : null}
       <View style={styles.headerCopy}>
         {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
         <Text style={[styles.title, compact && styles.titleCompact]}>{title}</Text>
@@ -339,6 +352,7 @@ const styles = StyleSheet.create({
   scrollContent: { paddingBottom: 28 },
   padded: { paddingHorizontal: 20, paddingTop: 14 },
   header: { marginBottom: 18, flexDirection: "row", alignItems: "flex-start" },
+  backButton: { width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center", marginRight: 8, marginLeft: -6, marginTop: 2 },
   headerCompact: { marginBottom: 12 },
   headerCopy: { flex: 1, paddingRight: 12 },
   headerAction: { paddingTop: 4 },

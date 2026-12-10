@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
+import { AppIcon, IconBadge } from "@/icons";
+import { BadgePill, Card, EmptyState, ErrorNotice, LoadingState, PageHeader, SectionHeader } from "@/ui";
 
 type Task = {
   id: string;
@@ -22,6 +24,7 @@ type Payload = {
   summary: { total: number; aktif: number; terlambat: number; selesai: number };
   availability: { tasks: boolean };
 };
+type FilterKey = "semua" | "aktif" | "terlambat" | "selesai";
 
 const statusLabel: Record<Task["status"], string> = {
   belum: "Belum dikerjakan",
@@ -36,12 +39,46 @@ const priorityLabel: Record<Task["priority"], string> = {
   rendah: "Rendah"
 };
 
+const fieldLabel: Record<string, string> = {
+  sekretariat: "Sekretariat",
+  keuangan: "Keuangan",
+  usaha: "Usaha",
+  pertanian: "Pertanian",
+  pelatihan: "Pelatihan",
+  organisasi: "Organisasi",
+  pengelola: "Pengelola"
+};
+
+function labelField(key: string): string {
+  return fieldLabel[key] ?? key.replace(/[_-]+/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+function formatDate(value: string | null): string {
+  if (!value) return "Belum ditetapkan";
+  const d = new Date(value + "T00:00:00");
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
+
+function statusTone(task: Task): "neutral" | "success" | "warning" | "danger" | "info" {
+  if (task.isOverdue) return "danger";
+  if (task.status === "selesai") return "success";
+  if (task.status === "proses") return "info";
+  if (task.status === "dibatalkan") return "neutral";
+  return "warning";
+}
+
+function statusText(task: Task): string {
+  if (task.isOverdue && task.status !== "selesai" && task.status !== "dibatalkan") return "Terlambat";
+  return statusLabel[task.status];
+}
+
 export default function TasksScreen() {
   const { status, refresh } = useAuth();
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [filter, setFilter] = useState<"semua" | "aktif" | "terlambat" | "selesai">("semua");
+  const [filter, setFilter] = useState<FilterKey>("semua");
   const [selected, setSelected] = useState<Task | null>(null);
 
   const load = useCallback(async () => {
@@ -57,79 +94,168 @@ export default function TasksScreen() {
     }
   }, [refresh]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const counts = useMemo(() => {
+    const tasks = data?.tasks ?? [];
+    return {
+      semua: tasks.length,
+      aktif: tasks.filter((t) => t.status !== "selesai" && t.status !== "dibatalkan").length,
+      terlambat: tasks.filter((t) => t.isOverdue).length,
+      selesai: tasks.filter((t) => t.status === "selesai").length
+    };
+  }, [data]);
+
+  const filtered = useMemo(() => {
+    const tasks = data?.tasks ?? [];
+    return tasks.filter((t) => {
+      if (filter === "aktif") return t.status !== "selesai" && t.status !== "dibatalkan";
+      if (filter === "terlambat") return t.isOverdue;
+      if (filter === "selesai") return t.status === "selesai";
+      return true;
+    });
+  }, [data, filter]);
+
   if (status === "signed-out") return <Redirect href="/login" />;
 
-  const filtered = (data?.tasks ?? []).filter((t) => {
-    if (filter === "aktif") return t.status !== "selesai" && t.status !== "dibatalkan";
-    if (filter === "terlambat") return t.isOverdue;
-    if (filter === "selesai") return t.status === "selesai";
-    return true;
-  });
+  const unavailable = data?.availability.tasks === false;
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView
         contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={theme.color.forest} />}
       >
-        <Text style={styles.eyebrow}>PUSAT PEKERJAAN</Text>
-        <Text style={styles.title}>Tugas saya</Text>
-        <Text style={styles.subtitle}>Daftar tugas yang ditugaskan kepada akun Anda. Data dimuat dari server V9.</Text>
+        <PageHeader
+          eyebrow="PUSAT PEKERJAAN"
+          title="Tugas saya"
+          subtitle="Tugas yang ditugaskan kepada akun Anda. Data dimuat langsung dari server Srikandi Buana."
+          onBack={() => router.back()}
+        />
 
         <View style={styles.summaryRow}>
-          <View style={styles.summaryCard}><Text style={styles.summaryValue}>{data?.summary.aktif ?? "—"}</Text><Text style={styles.summaryLabel}>Aktif</Text></View>
-          <View style={styles.summaryCard}><Text style={[styles.summaryValue, (data?.summary.terlambat ?? 0) > 0 && styles.dangerValue]}>{data?.summary.terlambat ?? "—"}</Text><Text style={styles.summaryLabel}>Terlambat</Text></View>
-          <View style={styles.summaryCard}><Text style={styles.summaryValue}>{data?.summary.selesai ?? "—"}</Text><Text style={styles.summaryLabel}>Selesai</Text></View>
+          <SummaryCard label="Aktif" value={data ? counts.aktif : "—"} active={filter === "aktif"} onPress={() => setFilter("aktif")} />
+          <SummaryCard label="Terlambat" value={data ? counts.terlambat : "—"} tone={counts.terlambat > 0 ? "danger" : "default"} active={filter === "terlambat"} onPress={() => setFilter("terlambat")} />
+          <SummaryCard label="Selesai" value={data ? counts.selesai : "—"} active={filter === "selesai"} onPress={() => setFilter("selesai")} />
         </View>
 
-        <View style={styles.filterRow}>
-          {(["semua", "aktif", "terlambat", "selesai"] as const).map((key) => (
-            <Pressable key={key} onPress={() => setFilter(key)} style={[styles.filterChip, filter === key && styles.filterChipActive]}>
-              <Text style={[styles.filterChipText, filter === key && styles.filterChipTextActive]}>{key[0].toUpperCase() + key.slice(1)}</Text>
+        <SectionHeader title="Daftar tugas" subtitle="Ketuk tugas untuk melihat detail." />
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filterRow}>
+          {(["semua", "aktif", "terlambat", "selesai"] as FilterKey[]).map((key) => (
+            <Pressable
+              key={key}
+              onPress={() => setFilter(key)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: filter === key }}
+              style={({ pressed }) => [styles.filterChip, filter === key && styles.filterChipActive, pressed && styles.pressed]}
+            >
+              <Text style={[styles.filterChipText, filter === key && styles.filterChipTextActive]}>
+                {key[0].toUpperCase() + key.slice(1)}
+              </Text>
+              <View style={[styles.filterCount, filter === key && styles.filterCountActive]}>
+                <Text style={[styles.filterCountText, filter === key && styles.filterCountTextActive]}>{data ? counts[key] : "—"}</Text>
+              </View>
             </Pressable>
           ))}
-        </View>
+        </ScrollView>
 
         {loading && !data ? (
-          <View style={styles.loading}><ActivityIndicator color={theme.color.forest} /><Text style={styles.muted}>Memuat tugas...</Text></View>
-        ) : filtered.length ? (
+          <LoadingState label="Memuat tugas..." />
+        ) : unavailable ? (
+          <EmptyState
+            icon="task"
+            title="Data tugas belum tersedia"
+            body="Server belum dapat memuat tugas saat ini. Coba lagi beberapa saat lagi."
+            actionLabel="Muat ulang"
+            onAction={() => void load()}
+          />
+        ) : filtered.length > 0 ? (
           <View style={styles.list}>
             {filtered.map((task) => (
-              <Pressable key={task.id} style={({ pressed }) => [styles.task, pressed && styles.pressed]} onPress={() => setSelected(task)} accessibilityRole="button">
+              <Pressable
+                key={task.id}
+                style={({ pressed }) => [styles.taskCard, task.isOverdue && styles.taskCardOverdue, pressed && styles.pressed]}
+                onPress={() => setSelected(task)}
+                accessibilityRole="button"
+                accessibilityLabel={`Buka detail tugas ${task.title}`}
+              >
                 <View style={styles.taskTop}>
-                  <Text style={styles.taskRef}>{task.referenceNo}</Text>
-                  <Text style={[styles.status, task.isOverdue && styles.overdue]}>{task.isOverdue ? "Terlambat" : statusLabel[task.status]}</Text>
+                  <View style={styles.taskRefRow}>
+                    <Text style={styles.taskRef}>{task.referenceNo}</Text>
+                    <Text style={styles.taskField}>{labelField(task.fieldKey)}</Text>
+                  </View>
+                  <BadgePill label={statusText(task)} tone={statusTone(task)} />
                 </View>
                 <Text style={styles.taskTitle}>{task.title}</Text>
-                <Text style={styles.taskMeta}>{task.fieldKey} · Prioritas {priorityLabel[task.priority]}{task.dueDate ? " · Tenggat " + task.dueDate : ""}</Text>
+                <View style={styles.taskMetaRow}>
+                  <MetaChip icon="clock" text={formatDate(task.dueDate)} danger={task.isOverdue} />
+                  <MetaChip icon="info" text={`Prioritas ${priorityLabel[task.priority]}`} />
+                </View>
               </Pressable>
             ))}
           </View>
         ) : (
-          <View style={styles.empty}>
-            <Text style={styles.emptyTitle}>{data?.availability.tasks === false ? "Data tugas belum tersedia" : (data?.tasks.length ? "Tidak ada tugas untuk filter ini" : "Belum ada tugas")}</Text>
-            <Text style={styles.muted}>{data?.tasks.length ? "Coba pilih filter lain." : "Tugas yang ditugaskan kepada akun ini akan tampil di sini."}</Text>
-          </View>
+          <EmptyState
+            icon="task"
+            title={data?.tasks.length ? "Tidak ada tugas untuk filter ini" : "Belum ada tugas"}
+            body={data?.tasks.length ? "Coba pilih filter lain untuk melihat tugas dengan status berbeda." : "Tugas yang ditugaskan kepada akun ini akan muncul di sini."}
+            actionLabel={data?.tasks.length ? "Lihat semua" : undefined}
+            onAction={data?.tasks.length ? () => setFilter("semua") : undefined}
+          />
         )}
 
-        {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>Coba lagi</Text></Pressable></View>}
+        {!!error && <ErrorNotice message={error} onRetry={() => void load()} />}
 
-        <Text style={styles.footerNote}>Tampilan ini read-only. Perubahan status/komentar tugas akan ditambahkan saat endpoint workflow mobile tersedia.</Text>
+        <SectionHeader title="Persetujuan & permintaan" subtitle="Alur persetujuan organisasi akan tampil di sini." />
+        <Card style={styles.approvalCard}>
+          <View style={styles.approvalRow}>
+            <IconBadge name="shield" background={theme.color.surfaceSoft} color={theme.color.muted} />
+            <View style={styles.approvalCopy}>
+              <Text style={styles.approvalTitle}>Belum terhubung ke sumber persetujuan</Text>
+              <Text style={styles.approvalBody}>
+                Endpoint mobile untuk persetujuan/permintaan workflow belum tersedia. Saat sudah terhubung, item yang menunggu keputusan Anda akan muncul di bagian ini tanpa data palsu.
+              </Text>
+            </View>
+          </View>
+        </Card>
+
+        <Card style={styles.footerCard} tone="soft">
+          <Text style={styles.footerTitle}>Catatan</Text>
+          <Text style={styles.footerBody}>
+            Tampilan ini bersifat baca-saja. Aksi workflow (ubah status, komentar, lampiran, persetujuan) akan ditambahkan saat endpoint mobile tersedia.
+          </Text>
+        </Card>
       </ScrollView>
 
-      <Modal visible={!!selected} transparent animationType="fade" onRequestClose={() => setSelected(null)}>
+      <Modal visible={!!selected} transparent animationType="slide" onRequestClose={() => setSelected(null)}>
         <View style={styles.modalBackdrop}>
+          <Pressable style={styles.modalDismiss} onPress={() => setSelected(null)} accessibilityLabel="Tutup detail" />
           <View style={styles.modalCard}>
+            <View style={styles.modalHandle} />
             <Text style={styles.modalEyebrow}>DETAIL TUGAS</Text>
             <Text style={styles.modalTitle}>{selected?.title ?? ""}</Text>
-            <Meta label="Referensi" value={selected?.referenceNo ?? "-"} />
-            <Meta label="Status" value={selected ? (selected.isOverdue ? "Terlambat" : statusLabel[selected.status]) : "-"} danger={selected?.isOverdue} />
-            <Meta label="Bidang" value={selected?.fieldKey ?? "-"} />
-            <Meta label="Prioritas" value={selected ? priorityLabel[selected.priority] : "-"} />
-            <Meta label="Tenggat" value={selected?.dueDate ?? "Belum ditetapkan"} />
-            <Text style={styles.modalNote}>Aksi workflow (ubah status, komentar, lampiran, persetujuan) menyusul saat endpoint mobile tersedia.</Text>
-            <Pressable style={styles.modalClose} onPress={() => setSelected(null)} accessibilityRole="button"><Text style={styles.modalCloseText}>Tutup</Text></Pressable>
+            {selected ? <View style={styles.modalBadgeRow}><BadgePill label={statusText(selected)} tone={statusTone(selected)} /></View> : null}
+
+            <View style={styles.modalRows}>
+              <DetailRow label="Referensi" value={selected?.referenceNo ?? "-"} />
+              <DetailRow label="Bidang" value={selected ? labelField(selected.fieldKey) : "-"} />
+              <DetailRow label="Prioritas" value={selected ? priorityLabel[selected.priority] : "-"} />
+              <DetailRow label="Tenggat" value={selected ? formatDate(selected.dueDate) : "-"} danger={selected?.isOverdue} />
+              <DetailRow label="Status" value={selected ? statusLabel[selected.status] : "-"} />
+            </View>
+
+            <View style={styles.modalNoteBox}>
+              <IconBadge name="info" size={16} badgeSize={30} background={theme.color.infoBg} color={theme.color.info} />
+              <Text style={styles.modalNote}>Aksi workflow (ubah status, komentar, lampiran, persetujuan) menyusul saat endpoint mobile tersedia.</Text>
+            </View>
+
+            <Pressable style={({ pressed }) => [styles.modalClose, pressed && styles.pressed]} onPress={() => setSelected(null)} accessibilityRole="button">
+              <Text style={styles.modalCloseText}>Tutup</Text>
+            </Pressable>
           </View>
         </View>
       </Modal>
@@ -137,56 +263,139 @@ export default function TasksScreen() {
   );
 }
 
-function Meta({ label, value, danger = false }: { label: string; value: string; danger?: boolean }) {
+function SummaryCard({
+  label,
+  value,
+  tone = "default",
+  active,
+  onPress
+}: {
+  label: string;
+  value: number | string;
+  tone?: "default" | "danger";
+  active: boolean;
+  onPress: () => void;
+}) {
   return (
-    <View style={styles.modalMetaRow}>
-      <Text style={styles.modalMetaLabel}>{label}</Text>
-      <Text style={[styles.modalMetaValue, danger && styles.overdue]}>{value}</Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      style={({ pressed }) => [styles.summaryCard, active && styles.summaryCardActive, pressed && styles.pressed]}
+    >
+      <Text style={[styles.summaryValue, tone === "danger" && styles.dangerValue, active && styles.summaryValueActive]}>{value}</Text>
+      <Text style={[styles.summaryLabel, active && styles.summaryLabelActive]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function MetaChip({ icon, text, danger = false }: { icon: "clock" | "info"; text: string; danger?: boolean }) {
+  return (
+    <View style={styles.metaChip}>
+      <AppIcon name={icon} size={13} color={danger ? theme.color.danger : theme.color.muted} style={styles.metaChipIcon} />
+      <Text style={[styles.metaChipText, danger && styles.dangerText]}>{text}</Text>
+    </View>
+  );
+}
+
+function DetailRow({ label, value, danger = false }: { label: string; value: string; danger?: boolean }) {
+  return (
+    <View style={styles.detailRow}>
+      <Text style={styles.detailLabel}>{label}</Text>
+      <Text style={[styles.detailValue, danger && styles.dangerText]}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
-  content: { padding: 20, paddingTop: 14, paddingBottom: 30 },
-  eyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "800", letterSpacing: 1.8 },
-  title: { color: theme.color.ink, fontSize: 30, fontWeight: "800", marginTop: 8 },
-  subtitle: { color: theme.color.inkSoft, fontSize: 13, lineHeight: 20, marginTop: 8 },
-  summaryRow: { flexDirection: "row", gap: 10, marginTop: 20, marginBottom: 16 },
-  summaryCard: { flex: 1, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14, minHeight: 78 },
-  summaryValue: { color: theme.color.forest, fontSize: 24, fontWeight: "900" },
+  content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
+  summaryRow: { flexDirection: "row", gap: 10, marginBottom: 6 },
+  summaryCard: {
+    flex: 1,
+    backgroundColor: theme.color.surface,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    borderRadius: theme.radius.md,
+    padding: 14,
+    minHeight: 82
+  },
+  summaryCardActive: { borderColor: theme.color.primary, backgroundColor: theme.color.primarySoft },
+  summaryValue: { color: theme.color.forest, fontSize: 26, fontWeight: "900" },
+  summaryValueActive: { color: theme.color.forestDeep },
   dangerValue: { color: theme.color.danger },
-  summaryLabel: { color: theme.color.muted, fontSize: 10, marginTop: 6 },
-  filterRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
-  filterChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
-  filterChipActive: { backgroundColor: theme.color.forest, borderColor: theme.color.forest },
-  filterChipText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "700" },
+  summaryLabel: { color: theme.color.muted, fontSize: 11, marginTop: 6, fontWeight: "600" },
+  summaryLabelActive: { color: theme.color.forest },
+  filterRow: { gap: 8, paddingBottom: 4, marginBottom: 12 },
+  filterChip: {
+    minHeight: 40,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.color.surface,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8
+  },
+  filterChipActive: { backgroundColor: theme.color.forestDeep, borderColor: theme.color.forestDeep },
+  filterChipText: { color: theme.color.inkSoft, fontSize: 12, fontWeight: "700" },
   filterChipTextActive: { color: "#FFFFFF" },
+  filterCount: { minWidth: 22, paddingHorizontal: 6, height: 22, borderRadius: 11, backgroundColor: theme.color.surfaceSoft, alignItems: "center", justifyContent: "center" },
+  filterCountActive: { backgroundColor: "rgba(255,255,255,0.18)" },
+  filterCountText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800" },
+  filterCountTextActive: { color: "#FFFFFF" },
   list: { gap: 10 },
-  task: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14 },
+  taskCard: {
+    backgroundColor: theme.color.surface,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    borderRadius: theme.radius.lg,
+    padding: 16
+  },
+  taskCardOverdue: { borderColor: "#EBCFCB", backgroundColor: "#FFFBFA" },
+  taskTop: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
+  taskRefRow: { flex: 1, paddingTop: 2 },
+  taskRef: { color: theme.color.primary, fontSize: 10, fontWeight: "800", letterSpacing: 0.4 },
+  taskField: { color: theme.color.muted, fontSize: 11, marginTop: 4 },
+  taskTitle: { color: theme.color.ink, fontSize: 15, fontWeight: "800", marginTop: 10, lineHeight: 22 },
+  taskMetaRow: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 12 },
+  metaChip: { flexDirection: "row", alignItems: "center", minHeight: 20 },
+  metaChipIcon: { marginRight: 2 },
+  metaChipText: { color: theme.color.muted, fontSize: 11, lineHeight: 16 },
+  dangerText: { color: theme.color.danger, fontWeight: "700" },
+  approvalCard: { padding: 14 },
+  approvalRow: { flexDirection: "row", alignItems: "flex-start" },
+  approvalCopy: { flex: 1, marginLeft: 12 },
+  approvalTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800" },
+  approvalBody: { color: theme.color.muted, fontSize: 12, lineHeight: 18, marginTop: 5 },
+  footerCard: { marginTop: 18 },
+  footerTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
+  footerBody: { color: theme.color.inkSoft, fontSize: 12, lineHeight: 18, marginTop: 6 },
   pressed: { opacity: 0.84 },
-  taskTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  taskRef: { color: theme.color.primary, fontSize: 9, fontWeight: "800" },
-  status: { color: theme.color.inkSoft, fontSize: 9, fontWeight: "700" },
-  overdue: { color: theme.color.danger },
-  taskTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800", marginTop: 8, lineHeight: 19 },
-  taskMeta: { color: theme.color.muted, fontSize: 10, marginTop: 6, lineHeight: 15 },
-  loading: { padding: 28, alignItems: "center", gap: 10 },
-  muted: { color: theme.color.muted, fontSize: 10, lineHeight: 16, textAlign: "center" },
-  empty: { padding: 20, borderRadius: 16, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, alignItems: "center" },
-  emptyTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "800", marginBottom: 6, textAlign: "center" },
-  errorBox: { backgroundColor: theme.color.goldSoft, borderRadius: 13, padding: 13, marginTop: 16 },
-  errorText: { color: theme.color.ink, fontSize: 10, lineHeight: 16 },
-  retry: { color: theme.color.forest, fontSize: 10, fontWeight: "800", marginTop: 8 },
-  footerNote: { color: theme.color.muted, fontSize: 10, lineHeight: 16, textAlign: "center", marginTop: 20 },
-  modalBackdrop: { flex: 1, backgroundColor: "#00000066", justifyContent: "flex-end" },
-  modalCard: { backgroundColor: theme.color.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, paddingBottom: 28 },
-  modalEyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
-  modalTitle: { color: theme.color.ink, fontSize: 20, fontWeight: "800", marginTop: 8, marginBottom: 14 },
-  modalMetaRow: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.color.border },
-  modalMetaLabel: { color: theme.color.muted, fontSize: 12 },
-  modalMetaValue: { color: theme.color.ink, fontSize: 12, fontWeight: "700", flexShrink: 1, textAlign: "right" },
-  modalNote: { color: theme.color.muted, fontSize: 11, lineHeight: 17, marginTop: 14 },
-  modalClose: { marginTop: 16, minHeight: 48, borderRadius: 14, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
-  modalCloseText: { color: theme.color.forest, fontSize: 13, fontWeight: "800" }
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(16, 35, 28, 0.34)", justifyContent: "flex-end" },
+  modalDismiss: { flex: 1 },
+  modalCard: {
+    backgroundColor: theme.color.surface,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    paddingBottom: 28,
+    borderWidth: 1,
+    borderColor: theme.color.border
+  },
+  modalHandle: { alignSelf: "center", width: 42, height: 4, borderRadius: 2, backgroundColor: "#D7E4DE", marginBottom: 16 },
+  modalEyebrow: { color: theme.color.primary, fontSize: 10, fontWeight: "800", letterSpacing: 1.6 },
+  modalTitle: { color: theme.color.ink, fontSize: 24, lineHeight: 30, fontWeight: "800", marginTop: 8 },
+  modalBadgeRow: { marginTop: 12, marginBottom: 4 },
+  modalRows: { marginTop: 8 },
+  detailRow: { flexDirection: "row", justifyContent: "space-between", gap: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.color.border },
+  detailLabel: { color: theme.color.muted, fontSize: 12, lineHeight: 18 },
+  detailValue: { color: theme.color.ink, fontSize: 12, lineHeight: 18, fontWeight: "700", flexShrink: 1, textAlign: "right" },
+  modalNoteBox: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 16, padding: 14, backgroundColor: theme.color.infoBg, borderRadius: theme.radius.md },
+  modalNote: { flex: 1, color: theme.color.inkSoft, fontSize: 12, lineHeight: 18 },
+  modalClose: { marginTop: 18, minHeight: 50, borderRadius: 14, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
+  modalCloseText: { color: theme.color.forest, fontSize: 14, fontWeight: "800" }
 });

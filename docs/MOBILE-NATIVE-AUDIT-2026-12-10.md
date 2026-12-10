@@ -158,3 +158,26 @@ Masih tertunda:
 - Ubah foto grup dari mobile (API PATCH multipart sudah ada; UI picker bisa ditambah).
 - Promosi/demote admin (butuh endpoint/kontrak yang jelas).
 - Pengaturan notifikasi push per-percakapan tingkat OS (butuh FCM).
+
+## 10. Pass J (kontrak workflow mobile read-only)
+
+Ditambahkan:
+- Endpoint mobile baru: `GET /api/mobile/tasks` (bearer auth + server identity, reuse `loadMemberAreaData` V9) mengembalikan daftar tugas + ringkasan aktif/terlambat/selesai; tanpa data dummy.
+- Layar mobile baru: `app/tasks.tsx` ("Pusat Pekerjaan / Tugas saya") — ringkasan, filter, daftar, detail sheet; read-only.
+- Aktivitas (`(tabs)/activity.tsx`) diberi tautan ke `/tasks`; route didaftarkan di root layout.
+
+Batasan:
+- Belum ada endpoint aksi workflow (ubah status tugas, komentar, lampiran, persetujuan).
+- Belum ada endpoint persetujuan/permintaan workflow mobile.
+
+## 11. Pass K (penyempurnaan pusat tugas + UX navigasi)
+
+Ditambahkan:
+- `app/tasks.tsx` dipoles ke pola design system (komponen UI bersama), back button, filter dengan hitungan, summary card interaktif, badge status/prioritas, label bidang manusiawi, state "data tidak tersedia" yang jujur, serta seksi "Persetujuan & permintaan" (placeholder jujur, tanpa data palsu) untuk framing Pusat Pekerjaan.
+- `src/ui.tsx` `PageHeader` mendukung `onBack` opsional (tombol kembali native) tanpa memengaruhi layar tab.
+- Tombol kembali ditambahkan ke layar stack utama: profil, pengaturan, ruang kerja, notifikasi, pencarian, bantuan, tugas.
+- Navigasi tugas dipertegas: banner tugas Beranda -> `/tasks`, Notifikasi -> `/tasks`, Lainnya menambah "Tugas saya" -> `/tasks`, Aktivitas punya "Lihat semua".
+
+Batasan tetap:
+- Tugas masih read-only; persetujuan/permintaan belum terhubung ke endpoint mobile.
+- Belum ada QA perangkat nyata/EAS build.

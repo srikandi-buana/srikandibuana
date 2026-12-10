@@ -110,11 +110,11 @@ export default function HomeScreen() {
         </View>
 
         {openTasks > 0 ? (
-          <Pressable style={({ pressed }) => [styles.taskBanner, pressed && styles.pressed]} onPress={() => router.push("/(tabs)/activity")} accessibilityRole="button">
+          <Pressable style={({ pressed }) => [styles.taskBanner, pressed && styles.pressed]} onPress={() => router.push("/tasks")} accessibilityRole="button">
             <IconBadge name="task" background="#FFF6D8" color="#8A6500" />
             <View style={styles.taskBannerCopy}>
               <Text style={styles.taskBannerTitle}>{openTasks} tugas perlu ditindaklanjuti</Text>
-              <Text style={styles.taskBannerBody}>Lihat daftar tugas dan aktivitas Anda.</Text>
+              <Text style={styles.taskBannerBody}>Lihat daftar tugas dan tenggat Anda.</Text>
             </View>
             <AppIcon name="chevron" color={theme.color.muted} />
           </Pressable>

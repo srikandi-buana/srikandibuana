@@ -62,6 +62,7 @@ export default function ProfileScreen() {
         eyebrow="IDENTITAS"
         title="Profil"
         subtitle="Informasi identitas dan status keanggotaan Anda. Halaman ini hanya untuk melihat data."
+        onBack={() => router.back()}
       />
 
       {loading && !data ? (

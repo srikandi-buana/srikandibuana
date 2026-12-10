@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { Redirect } from "expo-router";
+import { Redirect, router } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { hasAnyPermission } from "@/api";
 import { theme } from "@/theme";
@@ -53,6 +53,8 @@ export default function WorkspaceScreen() {
         eyebrow="RUANG KERJA"
         title="Ruang kerja saya"
         subtitle="Akses modul operasional sesuai penugasan dan izin yang divalidasi server."
+     
+        onBack={() => router.back()}
       />
 
       <Card tone="forest" style={styles.current}>

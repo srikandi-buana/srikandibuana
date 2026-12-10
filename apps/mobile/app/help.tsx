@@ -1,4 +1,5 @@
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
 import { API_ORIGIN } from "@/api";
 import { theme } from "@/theme";
 import { Card, InfoBanner, PageHeader, RowLink, Screen, SectionHeader } from "@/ui";
@@ -21,6 +22,7 @@ export default function HelpScreen() {
         eyebrow="DUKUNGAN"
         title="Pusat bantuan"
         subtitle="Panduan singkat penggunaan aplikasi Srikandi Buana."
+        onBack={() => router.back()}
       />
 
       <SectionHeader title="Panduan cepat" />

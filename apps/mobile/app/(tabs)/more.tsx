@@ -59,6 +59,7 @@ export default function MoreScreen() {
 
       <SectionHeader title="Akun" />
       <RowLink icon="bell" title="Notifikasi" body="Pembaruan pesan, tugas, dan informasi penting." onPress={() => router.push("/notifications")} />
+      <RowLink icon="task" title="Tugas saya" body="Lihat tugas aktif, tenggat, dan riwayat penyelesaian." onPress={() => router.push("/tasks")} />
       <RowLink icon="profile" title="Profil & kartu anggota" body="Lihat identitas dan status keanggotaan Anda." onPress={() => router.push("/profile")} />
       <RowLink icon="settings" title="Pengaturan" body="Sesi perangkat, privasi, dan preferensi akun." onPress={() => router.push("/settings")} />
 
