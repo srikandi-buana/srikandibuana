@@ -61,10 +61,10 @@ try {
  fixture.cookie=token;fixture.queriesFail=true;await session.revokeCurrentSession();assert.equal(fixture.cookie,null,'Clear browser cookie even if DB unavailable');
  reset();fixture.queriesFail=true;assert.match((await auth.login({},form())).error,/tidak tersedia/);assert.equal(fixture.cookie,null);
  // Each query's context is local to its own statement, never a prior HTTP call.
- for(const file of ['../src/app/actions/auth.ts','../src/lib/session.ts']){
+ for(const file of ['../src/app/actions/auth.ts','../src/lib/auth-service.ts','../src/lib/session.ts']){
   const source=read(file);for(const match of source.matchAll(/set_config\([^\n]+/g))assert.match(match[0],/, true\)/);
  }
- console.log('Authentication/session boundary PASS: validation, lockout, failed attempts, inactive/unknown accounts, role denial, session failure, login redirect, secure cookie, hashed SQL token, identity context, expiry, revocation and DB failures. SQL/password/Next boundaries mocked; no live RLS or credential test.');
+ console.log('Authentication/session boundary PASS: validation, lockout, failed attempts, inactive/unknown accounts, role denial, session failure, login redirect, secure cookie, hashed SQL token, identity context, Bearer resolution, cookie-fallback rejection, expiry, revocation and DB failures. SQL/password/Next boundaries mocked; no live RLS or credential test.');
 } finally {
  if(oldPepper===undefined)delete process.env.V9_HASH_PEPPER;else process.env.V9_HASH_PEPPER=oldPepper;
  if(oldNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldNode;
