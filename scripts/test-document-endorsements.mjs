@@ -62,12 +62,12 @@ async function draft(code='TPL-UND', visibility='internal') {
 }
 try {
   await db.exec(`CREATE SCHEMA v9;
-    CREATE TABLE v9.organizations(id uuid PRIMARY KEY,status text,legal_name text);
+    CREATE TABLE v9.organizations(id uuid PRIMARY KEY,status text,legal_name text,address text);
     CREATE TABLE v9.user_accounts(id uuid PRIMARY KEY);
     CREATE TABLE v9.role_assignments(organization_id uuid,user_id uuid,role_key text,is_active boolean DEFAULT true);
     CREATE TABLE v9.schema_migrations(name text PRIMARY KEY,checksum text);
     CREATE TABLE v9.audit_events(id bigint GENERATED ALWAYS AS IDENTITY,organization_id uuid,actor_user_id uuid,action text,entity_type text,entity_id text,before_state jsonb,after_state jsonb);`);
-  await db.query("INSERT INTO v9.organizations VALUES($1,'active','Organisasi Uji'),($2,'active','Organisasi Lain')",[org,other]);
+  await db.query("INSERT INTO v9.organizations(id,status,legal_name,address) VALUES($1,'active','Organisasi Uji','Jl. Uji 1'),($2,'active','Organisasi Lain','Jl. Uji 2')",[org,other]);
   await db.query('INSERT INTO v9.user_accounts VALUES($1),($2),($3)',[user,chairUser,adminUser]);
   await db.query("INSERT INTO v9.role_assignments(organization_id,user_id,role_key,is_active) VALUES($1,$2,'secretary',true),($1,$3,'chair',true)",[org,user,chairUser]);
   for(const migration of ['0008_secretariat_document_register_and_files.sql','0040_secretariat_document_generator.sql','0045_secretariat_document_endorsements.sql']) await db.exec(read('../db/migrations/'+migration));
