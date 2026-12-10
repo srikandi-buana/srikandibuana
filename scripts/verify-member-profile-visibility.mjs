@@ -71,6 +71,15 @@ assert.ok(
   !viewPage.includes("profile.phone") && !viewPage.includes("profile.email"),
   "halaman tampilan tidak boleh menampilkan kontak.",
 );
+
+// --- 3b. Kontak hanya untuk pemilik profil & Sekretariat (2026-12-31) --------
+const kontakLoader = read("../src/lib/member-kontak.ts");
+assert.match(viewPage, /loadKontakProfil/, "kontak dimuat lewat gerbang khusus (bukan loader tampilan)");
+assert.ok(viewPage.includes("secretariat:read"), "kontak hanya untuk pemilik profil / Sekretariat");
+assert.ok(!viewPage.includes("account.email"), "halaman tidak membaca kontak langsung");
+assert.ok(/hanya tampil untuk pemilik profil/.test(viewPage), "ada pesan jujur saat kontak tidak boleh tampil");
+assert.match(kontakLoader, /loadKontakProfil/, "loader kontak pemilik ada di modul terpisah");
+assert.ok(!viewLoader.includes("loadKontakProfil"), "loader tampilan publik tidak menyentuh kontak");
 assert.match(directory, /redirect\("\/app\/daftar-anggota"\)/, "alamat direktori lama mengalihkan ke direktori kanonik");
 assert.match(canonicalDirectory, /loadDirektori/, "direktori kanonik memakai loader direktori");
 assert.ok(direktoriCards.includes("/app/anggota/profil/"), "kartu direktori menautkan ke halaman profil anggota");

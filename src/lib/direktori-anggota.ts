@@ -225,7 +225,11 @@ export async function loadDirektoriAnggota(
         CASE WHEN person.full_name ILIKE ${polaAwal} OR person.preferred_name ILIKE ${polaAwal} THEN 0 ELSE 1 END
       ELSE 0 END ASC,
       CASE WHEN ${filter.urutan ?? "relevansi"} = 'terbaru' THEN account.created_at END DESC,
-      CASE WHEN ${filter.urutan ?? "relevansi"} = 'aktivitas' THEN aktivitas_sosial_pada END DESC NULLS LAST,
+      CASE WHEN ${filter.urutan ?? "relevansi"} = 'aktivitas' THEN GREATEST(
+        (SELECT MAX(t.dibuat_pada) FROM komunitas.topik t WHERE t.penulis_id = account.id),
+        (SELECT MAX(b.dibuat_pada) FROM komunitas.balasan b WHERE b.penulis_id = account.id),
+        (SELECT MAX(su.dibuat_pada) FROM komunitas.suka su WHERE su.pengguna_id = account.id)
+      ) END DESC NULLS LAST,
       person.full_name ASC
     LIMIT 60
   `);

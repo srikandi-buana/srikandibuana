@@ -36,7 +36,21 @@ export interface MemberProfileView {
   memberNumber: string | null;
   membershipStatus: string | null;
   joinedOn: string | null;
+  validUntil: string | null;
+  positionTitle: string | null;
+  unitName: string | null;
+  roleKey: string | null;
   village: string;
+  district: string;
+  regency: string;
+  province: string;
+  postalCode: string;
+  address: string;
+  bergabungAkun: string | null;
+  jumlahPostingan: number;
+  jumlahKontribusi: number;
+  jumlahKomunitas: number;
+  aktivitasTerbaru: MemberProfileAktivitas[];
   interests: string[];
   summary: string;
   educations: MemberProfileEducation[];
@@ -44,6 +58,13 @@ export interface MemberProfileView {
   skills: string[];
   avatarAssetId: string | null;
   bannerAssetId: string | null;
+}
+
+/** Satu peristiwa nyata pada lini masa profil (bukan waktu login). */
+export interface MemberProfileAktivitas {
+  judul: string;
+  sub: string;
+  waktu: string;
 }
 
 export interface MemberDirectoryEntry {
@@ -77,6 +98,19 @@ export async function loadMemberProfileView(
     member_number: string | null;
     membership_status: string | null;
     joined_on: string | null;
+    valid_until: string | null;
+    position_title: string | null;
+    unit_name: string | null;
+    role_key: string | null;
+    address: string | null;
+    district: string | null;
+    regency: string | null;
+    province: string | null;
+    postal_code: string | null;
+    bergabung_akun: string | null;
+    jumlah_postingan: number;
+    jumlah_kontribusi: number;
+    jumlah_komunitas: number;
     summary: string | null;
     avatar_asset_id: string | null;
     banner_asset_id: string | null;
@@ -90,6 +124,23 @@ export async function loadMemberProfileView(
       membership.member_number,
       membership.status AS membership_status,
       to_char(membership.valid_from, 'YYYY-MM-DD') AS joined_on,
+      to_char(membership.valid_until, 'YYYY-MM-DD') AS valid_until,
+      membership.position_title,
+      unit.name AS unit_name,
+      (
+        SELECT ra.role_key FROM v9.role_assignments ra
+        WHERE ra.user_id = account.id AND ra.is_active = true
+        ORDER BY ra.created_at ASC LIMIT 1
+      ) AS role_key,
+      person.address,
+      person.district,
+      person.regency,
+      person.province,
+      person.postal_code,
+      to_char(account.created_at, 'YYYY-MM-DD') AS bergabung_akun,
+      (SELECT count(*) FROM komunitas.topik t WHERE t.penulis_id = account.id AND t.status = 'aktif')::int AS jumlah_postingan,
+      (SELECT count(*) FROM komunitas.balasan b WHERE b.penulis_id = account.id)::int AS jumlah_kontribusi,
+      (SELECT count(*) FROM komunitas.ikuti_kategori ik WHERE ik.user_id = account.id)::int AS jumlah_komunitas,
       profile.summary,
       profile.avatar_asset_id::text AS avatar_asset_id,
       profile.banner_asset_id::text AS banner_asset_id
@@ -103,6 +154,8 @@ export async function loadMemberProfileView(
     LEFT JOIN v9.person_profiles AS profile
       ON profile.person_id = person.id
       AND profile.organization_id = ${organizationId}
+    LEFT JOIN v9.organization_units AS unit
+      ON unit.id = membership.unit_id
     WHERE person.id = ${personId}::uuid
       AND person.status = 'active'
     LIMIT 1
@@ -158,6 +211,45 @@ export async function loadMemberProfileView(
     ORDER BY sort_order ASC, created_at ASC
   `);
 
+  // Lini masa aktivitas nyata: komunitas, keanggotaan, akun, dan postingan.
+  const aktivitas: MemberProfileAktivitas[] = [];
+  if (row.account_user_id) {
+    const ikutRows = rowsFromResult<{ nama: string; waktu: string }>(await sql`
+      SELECT k.nama, to_char(i.dibuat_pada, 'YYYY-MM-DD"T"HH24:MI') AS waktu
+      FROM komunitas.ikuti_kategori AS i
+      INNER JOIN komunitas.kategori AS k ON k.id = i.kategori_id
+      WHERE i.user_id = ${row.account_user_id}::uuid
+      ORDER BY i.dibuat_pada DESC
+      LIMIT 3
+    `);
+    for (const item of ikutRows) {
+      aktivitas.push({ judul: "Bergabung dengan komunitas", sub: item.nama, waktu: item.waktu });
+    }
+    const topikRows = rowsFromResult<{ judul: string; waktu: string }>(await sql`
+      SELECT judul, to_char(dibuat_pada, 'YYYY-MM-DD"T"HH24:MI') AS waktu
+      FROM komunitas.topik
+      WHERE penulis_id = ${row.account_user_id}::uuid AND status = 'aktif'
+      ORDER BY dibuat_pada DESC
+      LIMIT 3
+    `);
+    for (const item of topikRows) {
+      aktivitas.push({ judul: "Membagikan topik", sub: item.judul, waktu: item.waktu });
+    }
+  }
+  if (row.bergabung_akun) {
+    aktivitas.push({
+      judul: "Akun dibuat",
+      sub: "Pendaftaran anggota baru",
+      waktu: `${row.bergabung_akun}T00:00`,
+    });
+  }
+  aktivitas.push({
+    judul: "Menjadi anggota Srikandi Buana",
+    sub: row.member_number ? `No. ${row.member_number}` : "Keanggotaan aktif",
+    waktu: `${row.joined_on ?? row.bergabung_akun ?? ""}T00:00`,
+  });
+  aktivitas.sort((a, b) => (a.waktu < b.waktu ? 1 : a.waktu > b.waktu ? -1 : 0));
+
   return {
     personId: row.person_id,
     accountUserId: row.account_user_id,
@@ -166,7 +258,21 @@ export async function loadMemberProfileView(
     memberNumber: row.member_number,
     membershipStatus: row.membership_status,
     joinedOn: row.joined_on,
+    validUntil: row.valid_until,
+    positionTitle: row.position_title,
+    unitName: row.unit_name,
+    roleKey: row.role_key,
     village: row.village ?? "",
+    district: row.district ?? "",
+    regency: row.regency ?? "",
+    province: row.province ?? "",
+    postalCode: row.postal_code ?? "",
+    address: row.address ?? "",
+    bergabungAkun: row.bergabung_akun,
+    jumlahPostingan: Number(row.jumlah_postingan ?? 0),
+    jumlahKontribusi: Number(row.jumlah_kontribusi ?? 0),
+    jumlahKomunitas: Number(row.jumlah_komunitas ?? 0),
+    aktivitasTerbaru: aktivitas.slice(0, 6),
     interests: interestRows.map((interest) => interest.interest_key),
     summary: row.summary ?? "",
     educations: educationRows.map((education) => ({

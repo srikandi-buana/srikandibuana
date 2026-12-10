@@ -69,12 +69,14 @@ function FormLaporkanAkun({ terlaporId, close }: { terlaporId: string; close: ()
  */
 export function ProfilAksiSosial({
   target,
+  className = "mt-4 flex flex-wrap items-center gap-2",
 }: {
   target: { userId: string; nama: string; favoritSaya: boolean };
+  className?: string;
 }) {
   const [favorit, setFavorit] = useState(target.favoritSaya);
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-2">
+    <div className={className}>
       <form
         action={async (formData: FormData) => {
           setFavorit((value) => !value);
