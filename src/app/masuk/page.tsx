@@ -75,7 +75,7 @@ export default async function MasukPage({
           </Link>
           <Link
             href="/"
-            className="shrink-0 rounded-full px-3 py-1.5 text-[12px] font-semibold text-white/85 ring-1 ring-inset ring-white/25 transition hover:bg-white/10 hover:text-white"
+            className="shrink-0 rounded-xl px-3 py-1.5 text-[12px] font-semibold text-white/85 ring-1 ring-inset ring-white/25 transition hover:bg-white/10 hover:text-white"
           >
             ← <span className="hidden sm:inline">{content.backLinkLabel} </span>Website
           </Link>

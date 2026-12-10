@@ -179,7 +179,7 @@ export function DirektoriControls({
                     );
                   }}
                   aria-label={`Tambah ${tipe}`}
-                  className="sb-input !h-7 !min-h-0 appearance-none !rounded-full !border-0 !bg-transparent py-0 pl-2 pr-6 text-[11px] text-muted"
+                  className="sb-input !h-7 !min-h-0 appearance-none !rounded-sb-sm !border-0 !bg-transparent py-0 pl-2 pr-6 text-[11px] text-muted"
                 >
                   <option value="">{tipe === "minat" ? "Tambah minat…" : "Tambah keterampilan…"}</option>
                   {opsiTipe.map((value) => (

@@ -192,7 +192,7 @@ export function DataTable<T>({
             onChange={(e) => { setQ(e.target.value); setPage(0); }}
             placeholder={`Cari ${noun}…`}
             aria-label={`Cari ${noun}`}
-            className="w-full rounded-full border border-line bg-[var(--sb-canvas)] py-[7px] pl-8 pr-3 text-[12px] text-ink placeholder:text-muted2 focus:border-primary-400 focus:bg-white focus:outline-none"
+            className="w-full rounded-sb-sm border border-line bg-[var(--sb-canvas)] py-[7px] pl-8 pr-3 text-[12px] text-ink placeholder:text-muted2 focus:border-primary-400 focus:bg-white focus:outline-none"
           />
         </div>
         <span className="hidden text-[11px] text-muted2 sm:inline">
@@ -202,7 +202,7 @@ export function DataTable<T>({
           <button
             type="button"
             onClick={() => exportCsv(columns, sorted, `srikandi-${noun}.csv`)}
-            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[11.5px] font-semibold text-ink2 transition hover:border-primary-300 hover:text-primary-800"
+            className="inline-flex min-h-[32px] items-center gap-1.5 rounded-xl border border-line bg-white px-3 text-[11.5px] font-semibold text-ink2 transition hover:border-primary-300 hover:text-primary-800"
           >
             <Download size={13} /> Ekspor CSV
           </button>
@@ -210,7 +210,7 @@ export function DataTable<T>({
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full bg-primary-700 px-3.5 text-[11.5px] font-bold text-white transition hover:bg-primary-800"
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-xl bg-primary-700 px-3.5 text-[11.5px] font-bold text-white transition hover:bg-primary-800"
             >
               <Plus size={14} /> Tambah {noun}
             </button>

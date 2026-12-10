@@ -26,8 +26,17 @@ export function FileShareButton({ fileId, disabled = false }: { fileId: string; 
       if (!response.ok || !payload.url) throw new Error(payload.error || "Tautan tidak dapat dibuat.");
       setUrl(payload.url);
       setShareId(payload.id || "");
-      await navigator.clipboard.writeText(payload.url);
-      setMessage("Tautan 7 hari dibuat dan disalin.");
+      // Salin ke papan klip bersifat pelengkap — bila izin papan klip ditolak
+      // (konteks tidak aman / peramban lama), tautan tetap dibuat dan pengguna
+      // diarahkan menyalin manual, bukan diberi pesan gagal yang menyesatkan.
+      let tersalin = false;
+      try {
+        await navigator.clipboard.writeText(payload.url);
+        tersalin = true;
+      } catch {
+        tersalin = false;
+      }
+      setMessage(tersalin ? "Tautan 7 hari dibuat dan disalin." : `Tautan 7 hari dibuat. Salin tautan secara manual: ${payload.url}`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Tautan tidak dapat dibuat.");
     } finally {

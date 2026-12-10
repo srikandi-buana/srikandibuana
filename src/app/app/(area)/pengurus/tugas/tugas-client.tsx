@@ -291,7 +291,7 @@ function Inner({
                         type="button"
                         onClick={() => void cycle(task)}
                         disabled={!canAdvance || pending}
-                        className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-[11.5px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-70"
+                        className="inline-flex min-h-[32px] items-center gap-1.5 rounded-xl border border-line bg-white px-2.5 text-[11.5px] font-semibold text-ink disabled:cursor-not-allowed disabled:opacity-70"
                         title={canAdvance ? "Ubah status tugas" : "Status tidak dapat diubah"}
                       >
                         {status === "selesai" ? <CheckCircle2 size={13} className="text-[var(--sb-success)]" />
@@ -307,7 +307,7 @@ function Inner({
                           type="button"
                           onClick={() => { setAssignOpen(task.id); setAssignee(task.assigneeLabel); setAssigneeUserId(task.assignedToUserId ?? ""); setDueDate(task.dueDate ?? ""); setErr(null); }}
                           disabled={pending}
-                          className="inline-flex min-h-[32px] items-center gap-1 rounded-full px-2 text-[11.5px] font-semibold text-primary-700 hover:bg-primary-50 disabled:opacity-50"
+                          className="inline-flex min-h-[32px] items-center gap-1 rounded-xl px-2 text-[11.5px] font-semibold text-primary-700 hover:bg-primary-50 disabled:opacity-50"
                           title="Delegasikan ulang"
                         >
                           <UserPlus size={13} /> Delegasi

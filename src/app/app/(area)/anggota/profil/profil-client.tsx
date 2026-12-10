@@ -180,13 +180,13 @@ export function ProfilClient({
                     setTimeout(() => setBagikan(null), 2200);
                   });
                 }}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/30 px-3 text-xs hover:bg-white/10"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/30 px-3 text-xs hover:bg-white/10"
               >
                 <Share2 size={13} /> {bagikan ?? "Bagikan profil"}
               </button>
               <Link
                 href="/app/pengaturan#profil-pribadi"
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/30 px-3 text-xs hover:bg-white/10"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-white/30 px-3 text-xs hover:bg-white/10"
               >
                 <PencilLine size={13} /> Edit profil
               </Link>

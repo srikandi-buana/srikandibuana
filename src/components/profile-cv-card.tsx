@@ -311,7 +311,7 @@ export function ProfileCvCard({ cv }: { cv: ProfileCvData }) {
                 type="button"
                 aria-label={`Hapus keterampilan ${label}`}
                 onClick={() => setSkills((items) => items.filter((item) => item !== label))}
-                className="min-h-[30px] rounded-full border border-primary-600 bg-primary-600 px-3 text-[11.5px] font-semibold text-white"
+                className="min-h-[30px] rounded-xl border border-primary-600 bg-primary-600 px-3 text-[11.5px] font-semibold text-white"
               >
                 {label} <span aria-hidden>×</span>
               </button>

@@ -52,7 +52,7 @@ export function AccountMenu({
       <button
         type="button"
         onClick={() => { setOpen((v) => !v); onOpen?.(); }}
-        className="inline-flex items-center gap-1.5 rounded-full bg-white py-1 pl-1 pr-2.5 ring-1 ring-black/10 shadow-sm transition hover:ring-[var(--sb-primary-300)]"
+        className="inline-flex items-center gap-1.5 rounded-xl bg-white py-1 pl-1 pr-2.5 ring-1 ring-black/10 shadow-sm transition hover:ring-[var(--sb-primary-300)]"
         aria-expanded={open}
         aria-label="Menu akun"
       >

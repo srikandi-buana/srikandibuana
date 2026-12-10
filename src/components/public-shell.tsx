@@ -165,7 +165,7 @@ export function PublicHeader({
 
             <div className="hidden min-w-0 shrink items-center gap-1.5 lg:flex xl:gap-2">
               {settings.navigation.showSearch ? (
-                <button type="button" onClick={() => setPalette(true)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-[12.5px] font-medium text-muted transition hover:border-primary-300 hover:text-ink xl:gap-2 xl:px-3" aria-label="Cari di situs">
+                <button type="button" onClick={() => setPalette(true)} className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border border-line bg-white px-2.5 text-[12.5px] font-medium text-muted transition hover:border-primary-300 hover:text-ink xl:gap-2 xl:px-3" aria-label="Cari di situs">
                   <Search size={14} /><span className="hidden xl:inline">Cari</span>
                   <kbd className="hidden rounded border border-line bg-[var(--sb-canvas)] px-1.5 py-0.5 font-sans text-[10px] text-muted2 2xl:inline">⌘K</kbd>
                 </button>
@@ -180,7 +180,7 @@ export function PublicHeader({
                 identity ? (
                   <AccountMenu identity={identity} showHomeLink />
                 ) : (
-                  <Link href="/masuk" aria-label="Masuk" className="inline-flex h-9 items-center rounded-full bg-[var(--sb-primary-700)] px-4 text-[12.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(8,127,91,0.7)] transition hover:bg-[var(--sb-primary-800)]">
+                  <Link href="/masuk" aria-label="Masuk" className="inline-flex h-9 items-center rounded-xl bg-[var(--sb-primary-700)] px-4 text-[12.5px] font-semibold text-white shadow-[0_6px_16px_-8px_rgba(8,127,91,0.7)] transition hover:bg-[var(--sb-primary-800)]">
                     Masuk
                   </Link>
                 )
