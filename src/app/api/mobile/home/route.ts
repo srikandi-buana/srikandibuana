@@ -55,7 +55,11 @@ export async function GET(request: Request) {
     feed,
     communities,
     popular,
-    agenda: area?.events.slice(0, 3) ?? [],
+    agenda: area?.events ?? [],
+    tasks: area?.tasks ?? [],
+    trainings: area?.trainings ?? [],
+    member: area?.profile ?? null,
+    attendance: area?.attendance ?? null,
     availability: {
       profile: profileResult.status === "fulfilled",
       feed: feedResult.status === "fulfilled",
