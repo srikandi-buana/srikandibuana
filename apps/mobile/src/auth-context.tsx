@@ -90,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new MobileApiError("Server tidak mengembalikan token sesi yang valid.", 502);
     }
 
+    await setMobileContext(null);
     await storeMobileToken(payload.token);
     try {
       const current = await mobileApi<{ ok: true; identity: MobileIdentity }>(
