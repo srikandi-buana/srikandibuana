@@ -1,0 +1,67 @@
+import { NextResponse } from "next/server";
+import { getIdentity } from "@/lib/session";
+import { loadSelfProfile } from "@/lib/self-profile";
+import {
+  loadFeedSaya,
+  loadKomunitasDirectory,
+  loadTopikPopuler
+} from "@/lib/komunitas-feed";
+import { loadMemberAreaData } from "@/lib/member-area";
+
+export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store" } as const;
+
+function unauthorized() {
+  return NextResponse.json(
+    { ok: false, pesan: "Sesi perangkat tidak valid atau sudah kedaluwarsa." },
+    { status: 401, headers: NO_STORE }
+  );
+}
+
+/** Read-only home bootstrap; reuses the same V9 domain loaders as the web home. */
+export async function GET(request: Request) {
+  const authorization = request.headers.get("authorization");
+  if (!authorization || !/^Bearer\s+[A-Za-z0-9_-]{40,}$/i.test(authorization)) {
+    return unauthorized();
+  }
+
+  const identity = await getIdentity();
+  if (!identity) return unauthorized();
+
+  const [profileResult, feedResult, communitiesResult, popularResult, areaResult] =
+    await Promise.allSettled([
+      loadSelfProfile(identity),
+      loadFeedSaya(identity.userId, 20),
+      loadKomunitasDirectory(identity.userId),
+      loadTopikPopuler(identity.userId, 3),
+      loadMemberAreaData(identity)
+    ]);
+
+  const profile = profileResult.status === "fulfilled" ? profileResult.value : null;
+  const feed = feedResult.status === "fulfilled" ? feedResult.value : [];
+  const communities = communitiesResult.status === "fulfilled" ? communitiesResult.value : [];
+  const popular = popularResult.status === "fulfilled" ? popularResult.value : [];
+  const area = areaResult.status === "fulfilled" ? areaResult.value : null;
+
+  return NextResponse.json({
+    ok: true,
+    profile: {
+      name: profile?.preferredName || profile?.legalName || identity.name || "Anggota",
+      memberId: identity.memberId,
+      role: identity.role,
+      roleKey: identity.roleKey
+    },
+    feed,
+    communities,
+    popular,
+    agenda: area?.events.slice(0, 3) ?? [],
+    availability: {
+      profile: profileResult.status === "fulfilled",
+      feed: feedResult.status === "fulfilled",
+      communities: communitiesResult.status === "fulfilled",
+      popular: popularResult.status === "fulfilled",
+      agenda: areaResult.status === "fulfilled"
+    }
+  }, { headers: NO_STORE });
+}
