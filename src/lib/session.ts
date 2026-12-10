@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getV9Sql, rowsFromResult, withConnectRetry } from "@/lib/db";
 import { SESSION_COOKIE, CONTEXT_COOKIE, can, type AppIdentity, type IdentityContext } from "@/lib/identity";
@@ -143,7 +143,16 @@ function homeFor(roleKey: string, fieldKey: string | null): string {
 /** Resolve the current account from a hash of the opaque session cookie. */
 async function resolveIdentity(): Promise<AppIdentity | null> {
   const jar = await cookies();
-  const token = jar.get(SESSION_COOKIE)?.value;
+  const requestHeaders = await headers();
+  const authorization = requestHeaders.get("authorization");
+  let token: string | undefined;
+  if (authorization !== null) {
+    const match = /^Bearer\\s+([A-Za-z0-9_-]{40,})$/i.exec(authorization);
+    if (!match) return null;
+    token = match[1];
+  } else {
+    token = jar.get(SESSION_COOKIE)?.value;
+  }
   if (!token) return null;
 
   const tokenHash = createHash("sha256").update(token).digest("hex");
@@ -306,26 +315,30 @@ export async function requireRoles(allowedRoles: readonly string[]): Promise<App
   return identity;
 }
 
-/** Revoke the server-side session first, then remove the browser cookie. */
+/** Revoke an opaque V9 session token by its hash. */
+export async function revokeSessionToken(token: string): Promise<void> {
+  if (!token || !/^[A-Za-z0-9_-]{40,}$/.test(token)) return;
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const sql = getV9Sql();
+  await sql`
+    WITH session_context AS MATERIALIZED (
+      SELECT set_config('v9.session_token_hash', ${tokenHash}, true)
+    )
+    UPDATE v9.sessions
+    SET revoked_at = now()
+    FROM session_context
+    WHERE token_hash = ${tokenHash}
+      AND revoked_at IS NULL
+  `;
+}
+
+/** Revoke the server-side browser session first, then remove its cookies. */
 export async function revokeCurrentSession(): Promise<void> {
   const jar = await cookies();
   const token = jar.get(SESSION_COOKIE)?.value;
 
   try {
-    if (token) {
-      const tokenHash = createHash("sha256").update(token).digest("hex");
-      const sql = getV9Sql();
-      await sql`
-        WITH session_context AS MATERIALIZED (
-          SELECT set_config('v9.session_token_hash', ${tokenHash}, true)
-        )
-        UPDATE v9.sessions
-        SET revoked_at = now()
-        FROM session_context
-        WHERE token_hash = ${tokenHash}
-          AND revoked_at IS NULL
-      `;
-    }
+    if (token) await revokeSessionToken(token);
   } catch (error) {
     const errorType =
       error instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(error.name)
