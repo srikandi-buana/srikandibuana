@@ -194,3 +194,14 @@ Ditambahkan:
 Batasan tetap:
 - `register.tsx`, `community.tsx`, dan body `products.tsx` masih sebagian old-style.
 - Tidak ada perubahan kontrak API/fitur bisnis baru; pass ini fokus konsistensi UX native.
+
+## 13. Pass M (komunitas tab + register back nav)
+
+Ditambahkan:
+- `app/(tabs)/community.tsx`: dimigrasikan ke pola `PageHeader` + komponen state bersama + refresh control; tipografi/spacing diselaraskan.
+- `app/register.tsx`: header form memakai `PageHeader` dengan tombol kembali.
+
+Batasan tetap:
+- Body `products.tsx` masih old-style (header sudah).
+- Belum ada flow "ikuti komunitas" tulis (API/kontrak perlu audit).
+- QA perangkat nyata/EAS build/push native belum dilakukan.

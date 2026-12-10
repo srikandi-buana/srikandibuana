@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, Redirect } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
 import { AppIcon, IconBadge } from "@/icons";
+import { EmptyState, ErrorNotice, LoadingState, PageHeader, SectionHeader } from "@/ui";
 
 type Community = {
   slug: string;
@@ -47,10 +48,16 @@ export default function CommunityScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Text style={styles.eyebrow}>RUANG PARTISIPASI</Text>
-        <Text style={styles.title}>Komunitas</Text>
-        <Text style={styles.subtitle}>Temukan ruang belajar, kegiatan, dan kolaborasi. Untuk percakapan topik, gunakan Forum.</Text>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={theme.color.forest} />}
+      >
+        <PageHeader
+          eyebrow="RUANG PARTISIPASI"
+          title="Komunitas"
+          subtitle="Temukan ruang belajar, kegiatan, dan kolaborasi. Untuk percakapan topik, gunakan Forum."
+        />
 
         {data?.stats ? (
           <View style={styles.stats}>
@@ -83,7 +90,7 @@ export default function CommunityScreen() {
         </View>
 
         {loading && !data ? (
-          <View style={styles.loading}><ActivityIndicator color={theme.color.forest} /><Text style={styles.muted}>Memuat data komunitas...</Text></View>
+          <LoadingState label="Memuat data komunitas..." />
         ) : data?.communities.length ? (
           <View style={styles.list}>
             {data.communities.map((item) => (
@@ -101,7 +108,7 @@ export default function CommunityScreen() {
             ))}
           </View>
         ) : (
-          <View style={styles.empty}><Text style={styles.emptyTitle}>Belum ada komunitas</Text><Text style={styles.muted}>Tidak ada komunitas yang dapat ditampilkan saat ini.</Text></View>
+          <EmptyState icon="community" title="Belum ada komunitas" body="Tidak ada komunitas yang dapat ditampilkan saat ini." />
         )}
 
         {!!data?.popular.length && (
@@ -120,12 +127,7 @@ export default function CommunityScreen() {
           </>
         )}
 
-        {!!error && (
-          <View style={styles.errorBox}>
-            <Text style={styles.errorText}>{error}</Text>
-            <Pressable onPress={() => void load()} accessibilityRole="button"><Text style={styles.retry}>Coba lagi</Text></Pressable>
-          </View>
-        )}
+        {!!error && <ErrorNotice message={error} onRetry={() => void load()} />}
       </ScrollView>
     </SafeAreaView>
   );
@@ -134,18 +136,15 @@ export default function CommunityScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   content: { padding: 20, paddingTop: 14, paddingBottom: 30 },
-  eyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "800", letterSpacing: 1.8 },
-  title: { color: theme.color.ink, fontSize: 30, fontWeight: "800", marginTop: 8 },
-  subtitle: { color: theme.color.inkSoft, fontSize: 13, lineHeight: 20, marginTop: 8 },
-  stats: { flexDirection: "row", gap: 10, marginTop: 20 },
+  stats: { flexDirection: "row", gap: 10, marginBottom: 6 },
   stat: { flex: 1, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14 },
   statValue: { color: theme.color.forest, fontSize: 22, fontWeight: "900" },
-  statLabel: { color: theme.color.muted, fontSize: 10, marginTop: 4 },
+  statLabel: { color: theme.color.muted, fontSize: 11, marginTop: 4 },
   actionRow: { flexDirection: "row", gap: 10, marginTop: 14 },
   actionCard: { flex: 1, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14 },
   actionCopy: { marginTop: 10 },
-  actionTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800" },
-  actionBody: { color: theme.color.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
+  actionTitle: { color: theme.color.ink, fontSize: 14, fontWeight: "800" },
+  actionBody: { color: theme.color.muted, fontSize: 11, lineHeight: 16, marginTop: 4 },
   sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 24, marginBottom: 12, gap: 12 },
   sectionTitle: { color: theme.color.ink, fontSize: 17, fontWeight: "800" },
   sectionMeta: { color: theme.color.primary, fontSize: 12, fontWeight: "800" },
@@ -154,20 +153,13 @@ const styles = StyleSheet.create({
   card: { flexDirection: "row", alignItems: "flex-start", backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 18, padding: 14 },
   copy: { flex: 1, marginLeft: 12 },
   nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  name: { color: theme.color.ink, fontSize: 13, fontWeight: "800", flex: 1 },
-  description: { color: theme.color.inkSoft, fontSize: 11, lineHeight: 16, marginTop: 5 },
-  meta: { color: theme.color.muted, fontSize: 10, marginTop: 6 },
+  name: { color: theme.color.ink, fontSize: 14, fontWeight: "800", flex: 1 },
+  description: { color: theme.color.inkSoft, fontSize: 12, lineHeight: 18, marginTop: 5 },
+  meta: { color: theme.color.muted, fontSize: 11, marginTop: 6 },
   followingPill: { backgroundColor: theme.color.primarySoft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
-  followingText: { color: theme.color.primary, fontSize: 9, fontWeight: "800" },
-  empty: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 18, padding: 22, alignItems: "center" },
-  emptyTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800", marginBottom: 7 },
-  muted: { color: theme.color.muted, fontSize: 10, lineHeight: 16, textAlign: "center" },
-  loading: { padding: 28, alignItems: "center", gap: 9 },
+  followingText: { color: theme.color.primary, fontSize: 10, fontWeight: "800" },
   popularCard: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14, marginBottom: 10 },
-  popularCategory: { color: theme.color.primary, fontSize: 9, fontWeight: "800" },
-  popularTitle: { color: theme.color.ink, fontSize: 13, lineHeight: 19, fontWeight: "700", marginTop: 5 },
-  errorBox: { backgroundColor: theme.color.goldSoft, borderRadius: 14, padding: 14, marginTop: 15 },
-  errorText: { color: theme.color.ink, fontSize: 10, lineHeight: 16 },
-  retry: { color: theme.color.forest, fontSize: 10, fontWeight: "800", marginTop: 9 },
+  popularCategory: { color: theme.color.primary, fontSize: 10, fontWeight: "800" },
+  popularTitle: { color: theme.color.ink, fontSize: 14, lineHeight: 20, fontWeight: "700", marginTop: 5 },
   pressed: { opacity: 0.84 }
 });

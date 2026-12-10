@@ -8,6 +8,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/auth-context";
 import { API_ORIGIN, setMobileContext, storeMobileToken } from "@/api";
 import { theme } from "@/theme";
+import { PageHeader } from "@/ui";
 
 const INTERESTS = [
   { value: "komunitas", label: "Komunitas" }, { value: "kegiatan", label: "Kegiatan" },
@@ -112,11 +113,12 @@ export default function RegisterScreen() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Image source={require("../assets/wordmark-alpha.png")} style={styles.wordmark} resizeMode="contain" />
-          <View style={styles.heading}>
-            <Text style={styles.eyebrow}>BERGABUNG DENGAN KAMI</Text>
-            <Text style={styles.title}>Mulai bertumbuh bersama.</Text>
-            <Text style={styles.subtitle}>Buat akun untuk berpartisipasi dalam komunitas dan kegiatan Srikandi Buana.</Text>
-          </View>
+          <PageHeader
+            eyebrow="BERGABUNG DENGAN KAMI"
+            title="Mulai bertumbuh bersama."
+            subtitle="Buat akun untuk berpartisipasi dalam komunitas dan kegiatan Srikandi Buana."
+            onBack={() => router.back()}
+          />
           <View style={styles.form}>
             <Text style={styles.label}>Nama lengkap</Text>
             <TextInput value={name} onChangeText={setName} placeholder="Nama sesuai identitas" placeholderTextColor={theme.color.muted} style={styles.input} autoCapitalize="words" textContentType="name" editable={!busy} maxLength={160} />
