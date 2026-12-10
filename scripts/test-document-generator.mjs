@@ -16,7 +16,8 @@ const presentationUrl = moduleUrl(read('../src/lib/document-presentation.ts'));
 const presentation = await import(presentationUrl);
 const templates = (await import(moduleUrl(read('../src/lib/secretariat-templates.ts')))).SECRETARIAT_TEMPLATES;
 const formatUrl = moduleUrl(read('../src/lib/format.ts'));
-const richTextUrl = moduleUrl(read('../src/lib/rich-text.ts'));
+const richTextUrl = moduleUrl(read('../src/lib/rich-text.ts')
+  .replace('"sanitize-html"', JSON.stringify(pathToFileURL(require.resolve('sanitize-html')).href)));
 const richTextComponentUrl = moduleUrl(`
   export function RichTextContent({ value }) {
     return value ? jsx("div", { children: value }) : null;
