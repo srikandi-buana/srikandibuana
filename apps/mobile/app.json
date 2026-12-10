@@ -31,6 +31,13 @@
           "enableBackgroundRecording": false,
           "enableBackgroundPlayback": false
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Izinkan Srikandi Buana mengakses foto untuk mengirim lampiran pesan.",
+          "cameraPermission": "Izinkan Srikandi Buana menggunakan kamera untuk mengambil foto lampiran."
+        }
       ]
     ],
     "experiments": {

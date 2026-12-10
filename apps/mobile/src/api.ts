@@ -107,3 +107,38 @@ export async function mobileApi<T>(
 
   return payload;
 }
+
+export function hasPermission(identity: MobileIdentity | null | undefined, permission: string): boolean {
+  if (!identity) return false;
+  const perms = identity.permissions ?? [];
+  if (perms.includes("*")) return true;
+  if (perms.includes(permission)) return true;
+  const parts = permission.split(":");
+  for (let i = parts.length - 1; i >= 1; i--) {
+    const prefix = parts.slice(0, i).join(":");
+    if (perms.includes(prefix + ":*")) return true;
+  }
+  return false;
+}
+
+export function hasAnyPermission(identity: MobileIdentity | null | undefined, permissions: string[]): boolean {
+  return permissions.some((permission) => hasPermission(identity, permission));
+}
+
+export function roleLabel(roleKey: string | undefined | null): string {
+  const map: Record<string, string> = {
+    chair: "Ketua",
+    secretary: "Sekretariat",
+    treasurer: "Bendahara",
+    field_coordinator: "Koordinator Bidang",
+    field_staff: "Anggota Tim",
+    cashier: "Kasir",
+    member: "Anggota",
+    government_viewer: "Mitra Pemerintah",
+    ngo_viewer: "Mitra NGO",
+    partner_viewer: "Mitra/Rekanan",
+    organization_admin: "Admin Organisasi",
+    platform_admin: "Pengelola Sistem"
+  };
+  return (roleKey && map[roleKey]) || roleKey || "Pengguna";
+}

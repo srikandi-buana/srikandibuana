@@ -1,0 +1,427 @@
+import type { PropsWithChildren, ReactNode } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { theme } from "@/theme";
+import { AppIcon, IconBadge, type IconName } from "@/icons";
+
+export function Screen({
+  children,
+  scroll = true,
+  padded = true,
+  style,
+  contentStyle
+}: PropsWithChildren<{
+  scroll?: boolean;
+  padded?: boolean;
+  style?: StyleProp<ViewStyle>;
+  contentStyle?: StyleProp<ViewStyle>;
+}>) {
+  const content = (
+    <View style={[padded && styles.padded, contentStyle]}>{children}</View>
+  );
+  return (
+    <SafeAreaView style={[styles.safe, style]} edges={["top"]}>
+      {scroll ? (
+        <ScrollView
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {content}
+        </ScrollView>
+      ) : (
+        content
+      )}
+    </SafeAreaView>
+  );
+}
+
+export function PageHeader({
+  eyebrow,
+  title,
+  subtitle,
+  action,
+  compact = false
+}: {
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  compact?: boolean;
+}) {
+  return (
+    <View style={[styles.header, compact && styles.headerCompact]}>
+      <View style={styles.headerCopy}>
+        {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
+        <Text style={[styles.title, compact && styles.titleCompact]}>{title}</Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      </View>
+      {action ? <View style={styles.headerAction}>{action}</View> : null}
+    </View>
+  );
+}
+
+export function SectionHeader({
+  title,
+  subtitle,
+  actionLabel,
+  onAction
+}: {
+  title: string;
+  subtitle?: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <View style={styles.sectionHeader}>
+      <View style={styles.sectionCopy}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        {subtitle ? <Text style={styles.sectionSubtitle}>{subtitle}</Text> : null}
+      </View>
+      {actionLabel && onAction ? (
+        <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8}>
+          <Text style={styles.sectionAction}>{actionLabel}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function Card({
+  children,
+  style,
+  tone = "default"
+}: PropsWithChildren<{ style?: StyleProp<ViewStyle>; tone?: "default" | "forest" | "soft" | "danger" }>) {
+  return (
+    <View
+      style={[
+        styles.card,
+        tone === "forest" && styles.cardForest,
+        tone === "soft" && styles.cardSoft,
+        tone === "danger" && styles.cardDanger,
+        style
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+export function RowLink({
+  icon,
+  title,
+  body,
+  onPress,
+  right,
+  accessibilityLabel
+}: {
+  icon: IconName;
+  title: string;
+  body?: string;
+  onPress: () => void;
+  right?: ReactNode;
+  accessibilityLabel?: string;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? title}
+      onPress={onPress}
+      style={({ pressed }) => [styles.rowLink, pressed && styles.pressed]}
+    >
+      <IconBadge name={icon} />
+      <View style={styles.rowCopy}>
+        <Text style={styles.rowTitle}>{title}</Text>
+        {body ? <Text style={styles.rowBody}>{body}</Text> : null}
+      </View>
+      {right ?? <AppIcon name="chevron" color={theme.color.muted} />}
+    </Pressable>
+  );
+}
+
+export function StatCard({
+  label,
+  value,
+  tone = "default"
+}: {
+  label: string;
+  value: string | number;
+  tone?: "default" | "forest";
+}) {
+  return (
+    <View style={[styles.stat, tone === "forest" && styles.statForest]}>
+      <Text style={[styles.statValue, tone === "forest" && styles.statValueForest]}>{value}</Text>
+      <Text style={[styles.statLabel, tone === "forest" && styles.statLabelForest]}>{label}</Text>
+    </View>
+  );
+}
+
+export function BadgePill({
+  label,
+  tone = "neutral"
+}: {
+  label: string;
+  tone?: "neutral" | "success" | "warning" | "danger" | "info";
+}) {
+  return (
+    <View
+      style={[
+        styles.badgePill,
+        tone === "success" && styles.badgeSuccess,
+        tone === "warning" && styles.badgeWarning,
+        tone === "danger" && styles.badgeDanger,
+        tone === "info" && styles.badgeInfo
+      ]}
+    >
+      <Text
+        style={[
+          styles.badgePillText,
+          tone === "success" && styles.badgeTextSuccess,
+          tone === "warning" && styles.badgeTextWarning,
+          tone === "danger" && styles.badgeTextDanger,
+          tone === "info" && styles.badgeTextInfo
+        ]}
+      >
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+export function Avatar({
+  label,
+  size = 44
+}: {
+  label: string;
+  size?: number;
+}) {
+  const initial = (label.trim().slice(0, 1) || "S").toUpperCase();
+  return (
+    <View style={[styles.avatar, { width: size, height: size, borderRadius: size * 0.36 }]}>
+      <Text style={[styles.avatarText, { fontSize: Math.max(14, size * 0.38) }]}>{initial}</Text>
+    </View>
+  );
+}
+
+export function EmptyState({
+  icon = "info",
+  title,
+  body,
+  actionLabel,
+  onAction
+}: {
+  icon?: IconName;
+  title: string;
+  body: string;
+  actionLabel?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <Card style={styles.empty}>
+      <IconBadge name={icon} background={theme.color.surfaceSoft} color={theme.color.forest} />
+      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={styles.emptyBody}>{body}</Text>
+      {actionLabel && onAction ? <SecondaryButton label={actionLabel} onPress={onAction} /> : null}
+    </Card>
+  );
+}
+
+export function LoadingState({ label = "Memuat data..." }: { label?: string }) {
+  return (
+    <Card style={styles.loading}>
+      <ActivityIndicator color={theme.color.forest} />
+      <Text style={styles.loadingText}>{label}</Text>
+    </Card>
+  );
+}
+
+export function ErrorNotice({
+  message,
+  onRetry,
+  retryLabel = "Coba lagi"
+}: {
+  message: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+}) {
+  return (
+    <View style={styles.errorBox}>
+      <Text style={styles.errorTitle}>Belum dapat dimuat</Text>
+      <Text style={styles.errorText}>{message}</Text>
+      {onRetry ? (
+        <Pressable onPress={onRetry} accessibilityRole="button" style={styles.retryButton}>
+          <Text style={styles.retryText}>{retryLabel}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+}
+
+export function PrimaryButton({
+  label,
+  onPress,
+  disabled,
+  loading,
+  tone = "primary"
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+  tone?: "primary" | "danger";
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled || loading}
+      style={({ pressed }) => [
+        styles.primaryButton,
+        tone === "danger" && styles.primaryDanger,
+        (disabled || loading) && styles.buttonDisabled,
+        pressed && styles.pressed
+      ]}
+    >
+      {loading ? <ActivityIndicator color={theme.color.white} /> : <Text style={styles.primaryButtonText}>{label}</Text>}
+    </Pressable>
+  );
+}
+
+export function SecondaryButton({
+  label,
+  onPress,
+  disabled
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [styles.secondaryButton, disabled && styles.buttonDisabled, pressed && styles.pressed]}
+    >
+      <Text style={styles.secondaryButtonText}>{label}</Text>
+    </Pressable>
+  );
+}
+
+export function InfoBanner({
+  title,
+  body,
+  tone = "info"
+}: {
+  title: string;
+  body: string;
+  tone?: "info" | "warning" | "neutral";
+}) {
+  return (
+    <View style={[styles.banner, tone === "warning" && styles.bannerWarning, tone === "neutral" && styles.bannerNeutral]}>
+      <Text style={styles.bannerTitle}>{title}</Text>
+      <Text style={styles.bannerBody}>{body}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: theme.color.canvas },
+  scrollContent: { paddingBottom: 28 },
+  padded: { paddingHorizontal: 20, paddingTop: 14 },
+  header: { marginBottom: 18, flexDirection: "row", alignItems: "flex-start" },
+  headerCompact: { marginBottom: 12 },
+  headerCopy: { flex: 1, paddingRight: 12 },
+  headerAction: { paddingTop: 4 },
+  eyebrow: { color: theme.color.primary, fontSize: 10, fontWeight: "800", letterSpacing: 1.6, marginBottom: 6 },
+  title: { color: theme.color.ink, fontSize: 30, lineHeight: 36, fontWeight: "800", letterSpacing: -0.6 },
+  titleCompact: { fontSize: 24, lineHeight: 30 },
+  subtitle: { color: theme.color.inkSoft, fontSize: 13, lineHeight: 20, marginTop: 8 },
+  sectionHeader: { marginTop: 24, marginBottom: 12, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between", gap: 12 },
+  sectionCopy: { flex: 1 },
+  sectionTitle: { color: theme.color.ink, fontSize: 17, fontWeight: "800" },
+  sectionSubtitle: { color: theme.color.muted, fontSize: 11, marginTop: 4, lineHeight: 16 },
+  sectionAction: { color: theme.color.primary, fontSize: 12, fontWeight: "800" },
+  card: {
+    backgroundColor: theme.color.surface,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    padding: 16
+  },
+  cardForest: { backgroundColor: theme.color.forestDeep, borderColor: theme.color.forestDeep },
+  cardSoft: { backgroundColor: theme.color.surfaceSoft },
+  cardDanger: { backgroundColor: theme.color.dangerBg, borderColor: "#E9C9C5" },
+  rowLink: {
+    minHeight: 72,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: theme.color.surface,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 10
+  },
+  rowCopy: { flex: 1, marginLeft: 12, marginRight: 8 },
+  rowTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800" },
+  rowBody: { color: theme.color.muted, fontSize: 11, lineHeight: 16, marginTop: 4 },
+  stat: {
+    flex: 1,
+    backgroundColor: theme.color.surface,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    borderRadius: theme.radius.md,
+    padding: 14,
+    minHeight: 78
+  },
+  statForest: { backgroundColor: theme.color.forestDeep, borderColor: theme.color.forestDeep },
+  statValue: { color: theme.color.forest, fontSize: 22, fontWeight: "900" },
+  statValueForest: { color: theme.color.white },
+  statLabel: { color: theme.color.muted, fontSize: 10, marginTop: 4, lineHeight: 14 },
+  statLabelForest: { color: "#D8E9E2" },
+  badgePill: { alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 5, borderRadius: theme.radius.pill, backgroundColor: theme.color.surfaceSoft },
+  badgePillText: { fontSize: 10, fontWeight: "800", color: theme.color.inkSoft },
+  badgeSuccess: { backgroundColor: theme.color.primarySoft },
+  badgeWarning: { backgroundColor: theme.color.goldSoft },
+  badgeDanger: { backgroundColor: theme.color.dangerBg },
+  badgeInfo: { backgroundColor: theme.color.infoBg },
+  badgeTextSuccess: { color: theme.color.forest },
+  badgeTextWarning: { color: "#7A5600" },
+  badgeTextDanger: { color: theme.color.danger },
+  badgeTextInfo: { color: theme.color.info },
+  avatar: { backgroundColor: theme.color.forestDeep, alignItems: "center", justifyContent: "center", borderWidth: 2, borderColor: theme.color.gold },
+  avatarText: { color: theme.color.white, fontWeight: "900" },
+  empty: { alignItems: "center", paddingVertical: 24, paddingHorizontal: 18 },
+  emptyTitle: { color: theme.color.ink, fontSize: 14, fontWeight: "800", marginTop: 12, textAlign: "center" },
+  emptyBody: { color: theme.color.muted, fontSize: 11, lineHeight: 17, marginTop: 6, textAlign: "center", marginBottom: 4 },
+  loading: { alignItems: "center", justifyContent: "center", paddingVertical: 26, gap: 10 },
+  loadingText: { color: theme.color.muted, fontSize: 11 },
+  errorBox: { backgroundColor: theme.color.goldSoft, borderRadius: theme.radius.md, padding: 14, marginTop: 14, borderWidth: 1, borderColor: "#F0E2B8" },
+  errorTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
+  errorText: { color: theme.color.inkSoft, fontSize: 11, lineHeight: 17, marginTop: 5 },
+  retryButton: { alignSelf: "flex-start", marginTop: 10, backgroundColor: theme.color.forestDeep, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 },
+  retryText: { color: theme.color.white, fontSize: 11, fontWeight: "800" },
+  primaryButton: { minHeight: 52, borderRadius: 14, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
+  primaryDanger: { backgroundColor: theme.color.danger },
+  primaryButtonText: { color: theme.color.white, fontSize: 14, fontWeight: "800" },
+  secondaryButton: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: theme.color.borderStrong, backgroundColor: theme.color.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 10 },
+  secondaryButtonText: { color: theme.color.forest, fontSize: 12, fontWeight: "800" },
+  buttonDisabled: { opacity: 0.55 },
+  pressed: { opacity: 0.84 },
+  banner: { backgroundColor: theme.color.infoBg, borderRadius: theme.radius.md, padding: 14, borderWidth: 1, borderColor: "#D7E8F4" },
+  bannerWarning: { backgroundColor: theme.color.goldSoft, borderColor: "#F0E2B8" },
+  bannerNeutral: { backgroundColor: theme.color.surface, borderColor: theme.color.border },
+  bannerTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
+  bannerBody: { color: theme.color.inkSoft, fontSize: 11, lineHeight: 17, marginTop: 5 }
+});

@@ -5,6 +5,7 @@ import { router, Redirect } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
+import { AppIcon, IconBadge } from "@/icons";
 
 type Community = {
   slug: string;
@@ -46,22 +47,39 @@ export default function CommunityScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <Text style={styles.eyebrow}>RUANG PARTISIPASI</Text>
         <Text style={styles.title}>Komunitas</Text>
-        <Text style={styles.subtitle}>Temukan ruang belajar, kegiatan, dan kolaborasi dalam ekosistem Srikandi Buana.</Text>
+        <Text style={styles.subtitle}>Temukan ruang belajar, kegiatan, dan kolaborasi. Untuk percakapan topik, gunakan Forum.</Text>
 
-        {data?.stats && (
+        {data?.stats ? (
           <View style={styles.stats}>
             <View style={styles.stat}><Text style={styles.statValue}>{data.stats.totalKomunitas}</Text><Text style={styles.statLabel}>Komunitas</Text></View>
             <View style={styles.stat}><Text style={styles.statValue}>{data.stats.totalAnggota}</Text><Text style={styles.statLabel}>Partisipan</Text></View>
             <View style={styles.stat}><Text style={styles.statValue}>{data.stats.totalTopik}</Text><Text style={styles.statLabel}>Topik</Text></View>
           </View>
-        )}
+        ) : null}
+
+        <View style={styles.actionRow}>
+          <Pressable style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]} onPress={() => router.push("/forum")} accessibilityRole="button">
+            <IconBadge name="forum" />
+            <View style={styles.actionCopy}>
+              <Text style={styles.actionTitle}>Buka Forum</Text>
+              <Text style={styles.actionBody}>Diskusi dan berbagi pengetahuan.</Text>
+            </View>
+          </Pressable>
+          <Pressable style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]} onPress={() => router.push("/agenda")} accessibilityRole="button">
+            <IconBadge name="agenda" />
+            <View style={styles.actionCopy}>
+              <Text style={styles.actionTitle}>Agenda</Text>
+              <Text style={styles.actionBody}>Kegiatan dan pelatihan.</Text>
+            </View>
+          </Pressable>
+        </View>
 
         <View style={styles.sectionRow}>
           <Text style={styles.sectionTitle}>Semua komunitas</Text>
-          <Pressable onPress={() => router.push("/forum")} accessibilityRole="button"><Text style={styles.link}>Buka forum</Text></Pressable>
+          <Text style={styles.sectionMeta}>{data?.communities.length ?? 0}</Text>
         </View>
 
         {loading && !data ? (
@@ -70,13 +88,15 @@ export default function CommunityScreen() {
           <View style={styles.list}>
             {data.communities.map((item) => (
               <View key={item.slug} style={styles.card}>
-                <View style={styles.mark}><Text style={styles.markText}>◉</Text></View>
+                <IconBadge name="community" />
                 <View style={styles.copy}>
-                  <Text style={styles.name}>{item.nama}</Text>
+                  <View style={styles.nameRow}>
+                    <Text style={styles.name}>{item.nama}</Text>
+                    {item.diikuti ? <View style={styles.followingPill}><Text style={styles.followingText}>Diikuti</Text></View> : null}
+                  </View>
                   {!!item.deskripsi && <Text style={styles.description} numberOfLines={2}>{item.deskripsi}</Text>}
                   <Text style={styles.meta}>{item.jumlahTopik} topik · {item.jumlahPengikut} pengikut</Text>
                 </View>
-                {item.diikuti ? <Text style={styles.following}>Diikuti</Text> : null}
               </View>
             ))}
           </View>
@@ -86,7 +106,10 @@ export default function CommunityScreen() {
 
         {!!data?.popular.length && (
           <>
-            <Text style={[styles.sectionTitle, styles.popularHeading]}>Diskusi populer</Text>
+            <View style={styles.sectionRow}>
+              <Text style={styles.sectionTitle}>Diskusi populer</Text>
+              <Pressable onPress={() => router.push("/forum")} accessibilityRole="button"><Text style={styles.link}>Lihat forum</Text></Pressable>
+            </View>
             {data.popular.map((item) => (
               <View key={item.slug} style={styles.popularCard}>
                 <Text style={styles.popularCategory}>{item.kategori}</Text>
@@ -110,35 +133,41 @@ export default function CommunityScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
-  content: { padding: 22, paddingTop: 18, paddingBottom: 30 },
+  content: { padding: 20, paddingTop: 14, paddingBottom: 30 },
   eyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "800", letterSpacing: 1.8 },
-  title: { color: theme.color.ink, fontSize: 28, fontWeight: "800", marginTop: 8 },
+  title: { color: theme.color.ink, fontSize: 30, fontWeight: "800", marginTop: 8 },
   subtitle: { color: theme.color.inkSoft, fontSize: 13, lineHeight: 20, marginTop: 8 },
-  stats: { flexDirection: "row", gap: 9, marginTop: 20 },
-  stat: { flex: 1, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 15, padding: 13 },
-  statValue: { color: theme.color.forest, fontSize: 20, fontWeight: "900" },
-  statLabel: { color: theme.color.muted, fontSize: 9, marginTop: 4 },
-  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 25, marginBottom: 13 },
-  sectionTitle: { color: theme.color.ink, fontSize: 16, fontWeight: "800" },
-  link: { color: theme.color.primary, fontSize: 11, fontWeight: "800" },
-  list: { gap: 9 },
-  card: { flexDirection: "row", alignItems: "center", backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 17, padding: 13 },
-  mark: { width: 40, height: 40, borderRadius: 13, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
-  markText: { color: theme.color.forest, fontSize: 21 },
-  copy: { flex: 1, marginLeft: 11 },
-  name: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
-  description: { color: theme.color.inkSoft, fontSize: 10, lineHeight: 15, marginTop: 4 },
-  meta: { color: theme.color.muted, fontSize: 9, marginTop: 5 },
-  following: { color: theme.color.primary, fontSize: 9, fontWeight: "800", marginLeft: 6 },
-  empty: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 17, padding: 22, alignItems: "center" },
+  stats: { flexDirection: "row", gap: 10, marginTop: 20 },
+  stat: { flex: 1, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14 },
+  statValue: { color: theme.color.forest, fontSize: 22, fontWeight: "900" },
+  statLabel: { color: theme.color.muted, fontSize: 10, marginTop: 4 },
+  actionRow: { flexDirection: "row", gap: 10, marginTop: 14 },
+  actionCard: { flex: 1, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14 },
+  actionCopy: { marginTop: 10 },
+  actionTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800" },
+  actionBody: { color: theme.color.muted, fontSize: 10, lineHeight: 15, marginTop: 4 },
+  sectionRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 24, marginBottom: 12, gap: 12 },
+  sectionTitle: { color: theme.color.ink, fontSize: 17, fontWeight: "800" },
+  sectionMeta: { color: theme.color.primary, fontSize: 12, fontWeight: "800" },
+  link: { color: theme.color.primary, fontSize: 12, fontWeight: "800" },
+  list: { gap: 10 },
+  card: { flexDirection: "row", alignItems: "flex-start", backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 18, padding: 14 },
+  copy: { flex: 1, marginLeft: 12 },
+  nameRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  name: { color: theme.color.ink, fontSize: 13, fontWeight: "800", flex: 1 },
+  description: { color: theme.color.inkSoft, fontSize: 11, lineHeight: 16, marginTop: 5 },
+  meta: { color: theme.color.muted, fontSize: 10, marginTop: 6 },
+  followingPill: { backgroundColor: theme.color.primarySoft, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 999 },
+  followingText: { color: theme.color.primary, fontSize: 9, fontWeight: "800" },
+  empty: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 18, padding: 22, alignItems: "center" },
   emptyTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800", marginBottom: 7 },
-  muted: { color: theme.color.muted, fontSize: 10, lineHeight: 15 },
+  muted: { color: theme.color.muted, fontSize: 10, lineHeight: 16, textAlign: "center" },
   loading: { padding: 28, alignItems: "center", gap: 9 },
-  popularHeading: { marginTop: 27, marginBottom: 12 },
-  popularCard: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 15, padding: 14, marginBottom: 9 },
+  popularCard: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14, marginBottom: 10 },
   popularCategory: { color: theme.color.primary, fontSize: 9, fontWeight: "800" },
-  popularTitle: { color: theme.color.ink, fontSize: 12, lineHeight: 18, fontWeight: "700", marginTop: 5 },
+  popularTitle: { color: theme.color.ink, fontSize: 13, lineHeight: 19, fontWeight: "700", marginTop: 5 },
   errorBox: { backgroundColor: theme.color.goldSoft, borderRadius: 14, padding: 14, marginTop: 15 },
   errorText: { color: theme.color.ink, fontSize: 10, lineHeight: 16 },
-  retry: { color: theme.color.forest, fontSize: 10, fontWeight: "800", marginTop: 9 }
+  retry: { color: theme.color.forest, fontSize: 10, fontWeight: "800", marginTop: 9 },
+  pressed: { opacity: 0.84 }
 });

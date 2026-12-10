@@ -1,68 +1,59 @@
-import { useState } from "react";
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { API_ORIGIN } from "@/api";
 import { theme } from "@/theme";
+import { Card, InfoBanner, PageHeader, RowLink, Screen, SectionHeader } from "@/ui";
 
-const links = [
-  { title: "Panduan penggunaan", body: "Panduan layanan dan fitur Srikandi Buana.", path: "/bantuan", mark: "?" },
-  { title: "Pertanyaan umum", body: "Jawaban untuk pertanyaan yang sering diajukan.", path: "/faq", mark: "Q" },
-  { title: "Hubungi organisasi", body: "Kanal komunikasi resmi dan dukungan.", path: "/kontak", mark: "✉" },
-  { title: "Kebijakan Privasi", body: "Informasi pengelolaan data dan privasi.", path: "/privasi", mark: "◇" }
+const FAQ = [
+  { q: "Bagaimana cara mengubah data profil?", a: "Buka Pengaturan untuk pengelolaan akun. Perubahan data yang sudah terhubung ke server akan mengikuti aturan dan status verifikasi yang berlaku." },
+  { q: "Mengapa beberapa menu tidak muncul?", a: "Menu dan modul ditampilkan berdasarkan peran, penugasan, dan izin yang divalidasi server. Ini normal untuk menjaga keamanan dan kejelasan akses." },
+  { q: "Apa bedanya Komunitas dan Forum?", a: "Komunitas adalah wadah keanggotaan dan kegiatan. Forum adalah ruang percakapan/topik di dalam ekosistem komunitas." },
+  { q: "Kenapa pesan/notifikasi belum real-time penuh?", a: "Fondasi mobile sedang dikembangkan bertahap. Status fitur yang belum aktif akan ditampilkan apa adanya, tanpa data palsu." }
 ];
 
 export default function HelpScreen() {
-  const [error, setError] = useState("");
   async function open(path: string) {
-    setError("");
-    try { await Linking.openURL(API_ORIGIN + path); }
-    catch { setError("Halaman bantuan belum dapat dibuka. Periksa koneksi perangkat."); }
+    try { await Linking.openURL(API_ORIGIN + path); } catch { /* ignore */ }
   }
+
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>PUSAT INFORMASI</Text>
-        <Text style={styles.title}>Bantuan</Text>
-        <Text style={styles.subtitle}>Temukan panduan dan kanal dukungan resmi Srikandi Buana.</Text>
-        <View style={styles.list}>
-          {links.map((item) => (
-            <Pressable key={item.path} onPress={() => void open(item.path)} accessibilityRole="link" style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
-              <View style={styles.mark}><Text style={styles.markText}>{item.mark}</Text></View>
-              <View style={styles.copy}>
-                <Text style={styles.itemTitle}>{item.title}</Text>
-                <Text style={styles.itemBody}>{item.body}</Text>
-              </View>
-              <Text style={styles.arrow}>↗</Text>
-            </Pressable>
-          ))}
-        </View>
-        {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text></View>}
-        <View style={styles.note}>
-          <Text style={styles.noteTitle}>Dukungan operasional</Text>
-          <Text style={styles.noteBody}>Jangan membagikan kata sandi atau token sesi kepada siapa pun, termasuk pihak yang mengaku sebagai petugas dukungan.</Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
+    <Screen>
+      <PageHeader
+        eyebrow="DUKUNGAN"
+        title="Pusat bantuan"
+        subtitle="Panduan singkat penggunaan aplikasi Srikandi Buana."
+      />
+
+      <SectionHeader title="Panduan cepat" />
+      <Card style={styles.faqCard}>
+        {FAQ.map((item, index) => (
+          <View key={item.q} style={[styles.faqItem, index === FAQ.length - 1 && styles.faqLast]}>
+            <Text style={styles.q}>{item.q}</Text>
+            <Text style={styles.a}>{item.a}</Text>
+          </View>
+        ))}
+      </Card>
+
+      <SectionHeader title="Informasi resmi" />
+      <RowLink icon="doc" title="Syarat & Ketentuan" body="Buka dokumen resmi di web." onPress={() => void open("/syarat")} />
+      <RowLink icon="shield" title="Kebijakan Privasi" body="Buka kebijakan privasi resmi." onPress={() => void open("/privasi")} />
+      <RowLink icon="message" title="Kontak organisasi" body="Lihat informasi kontak resmi Srikandi Buana." onPress={() => void open("/kontak")} />
+
+      <View style={styles.note}>
+        <InfoBanner
+          tone="neutral"
+          title="Butuh bantuan lebih lanjut?"
+          body="Untuk kendala akun, keanggotaan, atau akses peran, hubungi pengelola organisasi melalui kanal resmi yang tercantum di halaman kontak."
+        />
+      </View>
+    </Screen>
   );
 }
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: theme.color.canvas },
-  content: { padding: 22, paddingTop: 18, paddingBottom: 30 },
-  eyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "900", letterSpacing: 1.8 },
-  title: { color: theme.color.ink, fontSize: 28, fontWeight: "900", marginTop: 8 },
-  subtitle: { color: theme.color.inkSoft, fontSize: 12, lineHeight: 19, marginTop: 8 },
-  list: { marginTop: 22, gap: 9 },
-  item: { minHeight: 72, flexDirection: "row", alignItems: "center", backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 15, padding: 13 },
-  pressed: { opacity: 0.8 },
-  mark: { width: 39, height: 39, borderRadius: 12, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
-  markText: { color: theme.color.forest, fontSize: 15, fontWeight: "900" },
-  copy: { flex: 1, marginLeft: 11 },
-  itemTitle: { color: theme.color.ink, fontSize: 11, fontWeight: "800" },
-  itemBody: { color: theme.color.muted, fontSize: 9, lineHeight: 14, marginTop: 4 },
-  arrow: { color: theme.color.primary, fontSize: 17, paddingHorizontal: 4 },
-  errorBox: { backgroundColor: theme.color.goldSoft, borderRadius: 12, padding: 12, marginTop: 14 },
-  errorText: { color: theme.color.ink, fontSize: 10 },
-  note: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 15, padding: 15, marginTop: 19 },
-  noteTitle: { color: theme.color.ink, fontSize: 11, fontWeight: "900" },
-  noteBody: { color: theme.color.muted, fontSize: 9, lineHeight: 15, marginTop: 6 }
+  faqCard: { paddingHorizontal: 16, paddingVertical: 4 },
+  faqItem: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: theme.color.border },
+  faqLast: { borderBottomWidth: 0 },
+  q: { color: theme.color.ink, fontSize: 13, fontWeight: "800", lineHeight: 19 },
+  a: { color: theme.color.muted, fontSize: 12, lineHeight: 18, marginTop: 6 },
+  note: { marginTop: 18 }
 });

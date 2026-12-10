@@ -1,40 +1,48 @@
 # Srikandi Buana Mobile
 
-Native application workspace: Expo SDK 58 / React Native 0.88.
+Native application workspace: Expo SDK 58 / React Native 0.88 (Expo Router).
 
 ## Current status
 
-This is an isolated native app foundation with shared V9 authentication and initial connected domain reads.
+Native mobile foundation for Srikandi Buana, connected to the existing V9 web/API backend (no direct DB access from mobile).
 
-- Browser and native sign-in use the same V9 credential/session issuer.
-- The native API returns an opaque bearer token once. Expo SecureStore stores the token; V9 stores only its SHA-256 hash.
-- The server resolves identity, role, organization scope, and permissions from the same V9 assignments used by the website.
-- Mobile can switch only between server-issued role assignments; the selected context is stored in SecureStore and validated again by the server.
-- Native home reads profile, feed, community directory, tasks, training, and agenda data via existing V9 domain loaders.
-- Community and forum screens are read-only and backed by the existing domain loaders.
-- Messaging currently reads inbox and directory, creates a direct conversation, reads message history, marks it read, and sends text through the existing Pesan API. Refresh is manual; native streaming, voice notes, media upload, reactions, forwarding, pinning, archiving, and native push remain unimplemented.
-- Agenda and member profile screens read data via the shared member-area loader.
-- Workspace, settings, and help are still partial UI/workflow surfaces.
+### Implemented
+- **Auth/session**: native sign-in uses the same V9 credential/session issuer. Server returns an opaque bearer token once; app stores it in SecureStore (V9 stores SHA-256 hash only). Identity/role/scope/permissions resolved server-side. Context switch only across server-issued assignments.
+- **Shell**: branded splash, onboarding (first run), login/register, 5-tab navigation (Beranda/Komunitas/Aktivitas/Jelajahi/Lainnya), global search hub, notification center, 404 screen.
+- **Home**: profile greeting, quick actions, task summary, feed, communities, agenda; loading/offline/error states.
+- **Community/Forum/Agenda/Directory/Products**: read views backed by existing mobile/domain APIs.
+- **Messaging**: inbox (utama/arsip), message requests (accept/reject/block), direct chat + group creation, conversation detail with SSE + polling fallback, typing/presence, text, voice note record/play, image/camera/document attachments, reply, reactions, forward, pin, edit, copy, unsend, hide-for-me, in-conversation search, archive/mute, group info (rename/photo/add/remove/leave).
+- **Activity**: unread messages/requests + tasks + trainings summary.
+- **Profile**: output-only identity/membership view + digital member card.
+- **Settings**: session/device status, account/privacy links, role-aware workspace entry (honest status for features not yet wired).
+- **Workspace**: active context + server-validated context switch + permission-aware module map.
+- **Role-aware UI**: menu visibility follows server identity/permissions (server remains the authorization source).
 
-**Do not distribute this build. It is not a production APK.** The current work is in an isolated draft PR and has not been deployed or merged to main.
+### Not production-ready yet
+- Native Android push (FCM) + server-side token registry (Web Push is not a substitute).
+- Real-device / EAS dev-build QA (camera/gallery/mic/audio/SSE/attachments/permissions/deep links).
+- Mobile API contracts for organization workflows (approvals/revisions/history) and operational modules (Sekretariat/Keuangan/Bidang/POS) beyond foundation.
+- Full dark mode, deeper deep-link handling, and release hardening (EAS owner/signing/Firebase/privacy).
 
 ## Local setup
 
-Requirements: Node.js 22.13.x or newer, Android Studio + Android SDK for local Android builds, and an Expo account for EAS builds.
+Requirements: Node.js 22.13.x or newer, Android Studio + Android SDK for local Android builds, Expo account for EAS builds.
 
-Run these commands from apps/mobile:
+Run from `apps/mobile`:
 
-- npm install
-- npx expo install --check
-- npx expo-doctor
-- npm run typecheck
-- npm run export:android
+```bash
+npm install
+npx expo install --check
+npx expo-doctor
+npm run typecheck
+npm run export:android
+```
 
-Set EXPO_PUBLIC_SRIKANDI_API_URL to the HTTPS origin of the Srikandi Buana API for non-production test environments. Never put secrets in EXPO_PUBLIC_* variables.
+Set `EXPO_PUBLIC_SRIKANDI_API_URL` to the HTTPS origin of the Srikandi Buana API for non-production test environments. Never put secrets in `EXPO_PUBLIC_*` variables.
 
 ## Build profiles
 
-- preview: internal Android APK.
-- production: Android App Bundle for Play Store distribution.
+- `preview`: internal Android APK.
+- `production`: Android App Bundle for Play Store distribution.
 
-The Android package ID id.srikandibuana.mobile is provisional and must be confirmed before release. The official Srikandi Buana mark and wordmark are bundled. A final signed release requires the app owner to configure EAS ownership, Android signing, Firebase/FCM credentials, privacy declarations, and physical-device QA.
+The Android package ID `id.srikandibuana.mobile` is provisional and must be confirmed before release. A final signed release requires EAS ownership, Android signing, Firebase/FCM credentials, privacy declarations, and physical-device QA.

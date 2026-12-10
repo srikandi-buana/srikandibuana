@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect } from "expo-router";
 import { useAuth } from "@/auth-context";
-import { mobileApi, MobileApiError } from "@/api";
+import { API_ORIGIN, mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
 
 type Topic = {
@@ -54,9 +54,20 @@ export default function ForumScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>RUANG DISKUSI</Text>
-        <Text style={styles.title}>Forum</Text>
-        <Text style={styles.subtitle}>Diskusi dan berbagi pengetahuan di antara komunitas Srikandi Buana.</Text>
+        <View style={styles.headerRow}>
+          <View style={styles.headerCopy}>
+            <Text style={styles.eyebrow}>RUANG DISKUSI</Text>
+            <Text style={styles.title}>Forum</Text>
+            <Text style={styles.subtitle}>Diskusi dan berbagi pengetahuan di antara komunitas Srikandi Buana.</Text>
+          </View>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => { void Linking.openURL(API_ORIGIN + "/forum").catch(() => {}); }}
+          style={({ pressed }) => [styles.createBtn, pressed && styles.pressed]}
+        >
+          <Text style={styles.createBtnText}>＋  Buat topik di forum web</Text>
+        </Pressable>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {filters.map((item) => (
             <Pressable key={item.key} onPress={() => setFilter(item.key)} style={[styles.filter, filter === item.key && styles.filterActive]}>
@@ -97,7 +108,12 @@ export default function ForumScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   content: { padding: 22, paddingTop: 18, paddingBottom: 30 },
+  headerRow: { flexDirection: "row", alignItems: "flex-start" },
+  headerCopy: { flex: 1 },
   eyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "800", letterSpacing: 1.8 },
+  createBtn: { marginTop: 14, minHeight: 46, borderRadius: 14, backgroundColor: theme.color.primarySoft, borderWidth: 1, borderColor: "#D3E7DE", alignItems: "center", justifyContent: "center" },
+  createBtnText: { color: theme.color.forest, fontSize: 12, fontWeight: "800" },
+  pressed: { opacity: 0.84 },
   title: { color: theme.color.ink, fontSize: 28, fontWeight: "800", marginTop: 8 },
   subtitle: { color: theme.color.inkSoft, fontSize: 13, lineHeight: 20, marginTop: 8 },
   filters: { gap: 7, paddingVertical: 18 },

@@ -216,7 +216,7 @@ export default function MessagesScreen() {
           </View>
         )}
         {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>Coba lagi</Text></Pressable></View>}
-        <Text style={styles.footerNote}>Daftar pesan dimuat dari layanan Pesan V9. Notifikasi push native dan pembaruan percakapan langsung belum diaktifkan.</Text>
+        <Text style={styles.footerNote}>Pesan, permintaan, arsip, dan grup sudah aktif. Pembaruan langsung penuh & push native menyusul.</Text>
       </ScrollView>
 
       <Modal visible={showDirectory} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowDirectory(false)}>
