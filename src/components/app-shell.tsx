@@ -57,6 +57,7 @@ export function AppShell({
   const [user, setUser] = useState(false);
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [footerShown, setFooterShown] = useState(false);
+  const [sedangMengetik, setSedangMengetik] = useState(false);
   const [chatMenu, setChatMenu] = useState(false);
   const [pesanBelumBaca, setPesanBelumBaca] = useState(0);
   const [chatTerbaru, setChatTerbaru] = useState<PercakapanRingkas[]>([]);
@@ -72,6 +73,26 @@ export function AppShell({
   useEffect(() => {
     footerShownRef.current = footerShown;
   }, [footerShown]);
+  // Footer menyingkir saat pengguna mengetik (di halaman mana pun) — ruang
+  // gerak kolom tulis lebih leluasa; kembali setelah kolom ditinggalkan.
+  useEffect(() => {
+    const fokusMasuk = () => setSedangMengetik(true);
+    const fokusKeluar = () => {
+      window.setTimeout(() => {
+        const a = document.activeElement;
+        const masih =
+          a instanceof HTMLElement &&
+          (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || a.isContentEditable);
+        setSedangMengetik(masih);
+      }, 0);
+    };
+    document.addEventListener("focusin", fokusMasuk);
+    document.addEventListener("focusout", fokusKeluar);
+    return () => {
+      document.removeEventListener("focusin", fokusMasuk);
+      document.removeEventListener("focusout", fokusKeluar);
+    };
+  }, []);
   useEffect(() => {
     const pane = scrollRef.current;
     if (!pane) return;
@@ -702,7 +723,7 @@ export function AppShell({
 
           {/* Workspace footer: always below the pane; revealed only when the
               scroll reaches its end so it never crowds the workspace. */}
-          <div ref={footerRef} className={`sb-main-col shrink-0 overflow-hidden bg-[var(--sb-canvas)] transition-[max-height,opacity] duration-300 ${footerShown ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown}>
+          <div ref={footerRef} className={`sb-main-col shrink-0 overflow-hidden bg-[var(--sb-canvas)] transition-[max-height,opacity] duration-300 ${footerShown && !sedangMengetik && !pathname.startsWith("/app/pesan") ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown || sedangMengetik || pathname.startsWith("/app/pesan")}>
             <div className="flex flex-col items-center gap-2 rounded-[12px] border border-line bg-white px-4 py-2.5 text-center text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:text-left">
               <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[var(--sb-primary-500)] shadow-[0_0_0_3px_rgba(34,163,74,0.16)]" />

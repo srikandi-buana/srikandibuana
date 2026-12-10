@@ -1375,8 +1375,8 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
         />
       )}
       {dialogGrup && (
-        <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/35 p-4">
-          <div className="my-6 max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-xl">
+        <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/35 p-0 sm:p-4">
+          <div className="my-0 flex h-dvh w-full max-w-none flex-col overflow-y-auto rounded-none border border-line bg-white p-4 shadow-xl sm:my-6 sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl sm:p-5">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-display text-lg font-semibold text-ink">Buat grup</h2>
               <button type="button" onClick={() => setDialogGrup(false)} aria-label="Tutup">
@@ -1688,8 +1688,8 @@ function DialogSeleksi({
   onTutup: () => void;
 }) {
   return (
-    <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/35 p-4">
-      <div className="my-6 max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-xl">
+    <div className="fixed inset-0 z-40 grid place-items-center overflow-y-auto bg-black/35 p-0 sm:p-4">
+      <div className="my-0 flex h-dvh w-full max-w-none flex-col overflow-y-auto rounded-none border border-line bg-white p-4 shadow-xl sm:my-6 sm:h-auto sm:max-h-[85dvh] sm:max-w-md sm:rounded-2xl sm:p-5">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-lg font-semibold text-ink">{judul}</h2>
           <button type="button" onClick={onTutup} aria-label="Tutup">
