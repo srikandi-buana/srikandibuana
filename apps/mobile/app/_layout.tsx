@@ -13,6 +13,7 @@ export default function RootLayout() {
           <Stack.Screen name="login" options={{ animation: "slide_from_right" }} />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="messages" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="messages/[id]" options={{ animation: "slide_from_right" }} />
           <Stack.Screen name="forum" options={{ animation: "slide_from_right" }} />
           <Stack.Screen name="agenda" options={{ animation: "slide_from_right" }} />
           <Stack.Screen name="workspace" options={{ animation: "slide_from_right" }} />
