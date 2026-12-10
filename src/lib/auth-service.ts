@@ -191,7 +191,6 @@ export async function authenticateCredentials(
           AND organization.status = 'active'
         ORDER BY
           CASE assignment.role_key
-            WHEN 'super_admin' THEN 0
             WHEN 'platform_admin' THEN 1
             WHEN 'organization_admin' THEN 2
             WHEN 'chair' THEN 3
