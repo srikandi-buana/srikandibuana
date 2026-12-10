@@ -17,6 +17,8 @@ function fail(status: number, pesan: string, extra: Record<string, unknown> = {}
 
 /** Public native registration reuses the same V9 interest/account services as web. */
 export async function POST(request: Request) {
+  let participationRef: string | null = null;
+  let accountCreated = false;
   const origin = request.headers.get("origin");
   if (origin && !isSameOrigin(origin, [
     request.headers.get("host"),
@@ -71,6 +73,7 @@ export async function POST(request: Request) {
     form.set("website", "");
     const interestResult = await submitCommunityInterest({ ok: false, message: "" }, form);
     if (!interestResult.ok) return fail(400, interestResult.message);
+    participationRef = interestResult.ref ?? null;
 
     const account = await createPublicAccount({ name, email, password });
     if (!account.ok) {
@@ -83,6 +86,7 @@ export async function POST(request: Request) {
       );
     }
 
+    accountCreated = true;
     try {
       await ensureAnggotaKomunitas({ email });
     } catch (error) {
@@ -126,6 +130,19 @@ export async function POST(request: Request) {
         ? error.name
         : "UnknownError";
     console.error("[mobile-register] Registration API failed", errorType);
-    return fail(503, "Layanan pendaftaran sedang tidak tersedia. Data tidak boleh dianggap berhasil sebelum ada konfirmasi.");
+    if (accountCreated) {
+      return fail(503, "Akun berhasil dibuat, tetapi sesi masuk belum dapat diterbitkan. Masuk kembali dengan email dan kata sandi Anda.", {
+        accountCreated: true,
+        partialRegistration: true,
+        participationRef
+      });
+    }
+    if (participationRef) {
+      return fail(503, "Pencatatan partisipasi sudah tersimpan, tetapi akun belum dipastikan berhasil dibuat. Hubungi Sekretariat dengan nomor pencatatan ini.", {
+        partialRegistration: true,
+        participationRef
+      });
+    }
+    return fail(503, "Layanan pendaftaran sedang tidak tersedia. Silakan coba kembali.");
   }
 }
