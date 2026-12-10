@@ -100,5 +100,14 @@ Tidak ada route yang dihapus seluruhnya — seluruh alamat lama tetap merespons 
 ### Kepatuhan batasan eksekusi
 Tidak ada fitur berjalan yang dihapus (direktori lama = redirect, loader dipertahankan); kebijakan keanggotaan tidak diubah; riwayat migrasi tidak disentuh (0 migrasi baru); tanpa operasi database destruktif; tanpa perubahan kredensial; halaman tetap fungsional (bukan mockup); kompatibilitas URL lama dijaga.
 
+### Putaran redesain direktori (2026-12-30 — permintaan pengguna)
+Visual Daftar Anggota disesuaikan dengan desain acuan pengguna:
+- **Filter Anggota** — satu dropdown **Wilayah = provinsi** ("Semua wilayah" — **bukan per-desa**); **Data Minat & Keterampilan** = multi-pilih kategori ganda (toggle Minat/Keterampilan + chip yang dapat dilepas, saringan = SALAH SATU nilai terpilih per kategori) + "Reset filter".
+- **Bilah alat** — pencarian "Cari nama anggota atau nama pengguna…", "N anggota ditemukan", pengalih tampilan **kumpulan/daftar**, "Urutkan: Relevansi/Nama/Terbaru/Aktivitas komunitas" (aktivitas = transaksi sosial, bukan login).
+- **Kartu anggota** — avatar inisial, nama (tautan profil), lencana status, "Wilayah: {provinsi}", pil peran pengurus, baris **Minat** & **Keterampilan** (+N), penanda aktivitas kasar (kebijakan privasi tetap), favorit + Ikuti.
+- **Sidebar** — Status keanggotaan (CTA "Lihat status keanggotaan saya") · Ikuti & diikuti · **Tentang Data Minat & Keterampilan** (kartu info hijau).
+- Data: `DirektoriItem.keterampilan` dari `v9.person_skills.skill_label`; opsi dari data riil (`person_interests`, `person_skills`).
+- QA putaran ini: tsc 0 · build ✓ · kontrak member-profile-visibility & komunitas-feed & ui-consistency (245 file) & registration-pathways ✓ · responsive-pages 129 rute × 320/360/768/1200/1440 PASS.
+
 ### Status deployment
 _(Diperbarui setelah merge ke main — lihat komentar PR.)_
