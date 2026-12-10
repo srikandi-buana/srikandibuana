@@ -268,9 +268,17 @@ export default function ConversationScreen() {
     setActionBusy(true);
     setError("");
     try {
-      await mobileApi("/api/pesan/" + encodeURIComponent(id) + "/arsip", { method: "POST" });
+      const restoring = Boolean(data?.percakapan.sayaArsip);
+      await mobileApi("/api/pesan/" + encodeURIComponent(id) + "/arsip", {
+        method: restoring ? "DELETE" : "POST"
+      });
       setConversationMenuOpen(false);
-      router.back();
+      if (restoring) {
+        await load(true);
+        setNotice("Percakapan dikembalikan ke kotak masuk.");
+      } else {
+        router.back();
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Percakapan belum dapat diarsipkan.");
     } finally {
@@ -463,7 +471,7 @@ export default function ConversationScreen() {
               <Text style={styles.sheetActionText}>{conversation?.sayaBisu ? "Aktifkan notifikasi" : "Bisukan percakapan"}</Text>
             </Pressable>
             <Pressable disabled={actionBusy} onPress={() => void archiveConversation()} style={styles.sheetAction}>
-              <Text style={styles.sheetActionText}>Arsipkan percakapan</Text>
+              <Text style={styles.sheetActionText}>{conversation?.sayaArsip ? "Kembalikan ke kotak masuk" : "Arsipkan percakapan"}</Text>
             </Pressable>
             <Pressable onPress={() => setConversationMenuOpen(false)} style={styles.sheetCancel}>
               <Text style={styles.sheetCancelText}>Tutup</Text>
