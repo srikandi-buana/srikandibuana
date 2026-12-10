@@ -967,6 +967,8 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                     <MoreHorizontal size={16} aria-hidden />
                   </button>
                   {menuPesan === "menu-aksi" && (
+                    <>
+                    <button type="button" aria-label="Tutup menu percakapan" className="fixed inset-0 z-10 cursor-default" onClick={() => setMenuPesan(null)} />
                     <div className="absolute right-0 z-20 mt-1 w-52 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg">
                       <button
                         type="button"
@@ -1044,6 +1046,7 @@ export function PesanWorkspace({ identitasUserId, awalId = null, kepada = null }
                         </>
                       )}
                     </div>
+                    </>
                   )}
                 </div>
               </div>
