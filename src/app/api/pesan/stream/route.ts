@@ -11,7 +11,7 @@
  */
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { jagaApi } from "@/lib/pesan-api";
-import { denyutKehadiran } from "@/lib/pesan";
+import { denyutKehadiran, muatPreferensi } from "@/lib/pesan";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -92,10 +92,18 @@ export async function GET(request: Request) {
               WHERE p.percakapan_id = ${percakapanFokus} AND p.user_id <> ${identity.userId} AND p.keluar_pada IS NULL
             `);
             for (const orang of lawan) {
+              const preferensi = await muatPreferensi(orang.user_id);
+              const online = Boolean(orang.aktif_pada && Date.now() - Date.parse(orang.aktif_pada) < 45_000);
               kirim("hadir", {
                 userId: orang.user_id,
-                online: orang.aktif_pada ? Date.now() - Date.parse(orang.aktif_pada) < 45_000 : false,
-                mengetik: Boolean(orang.mengetik_pada && Date.now() - Date.parse(orang.mengetik_pada) < 8_000),
+                online: preferensi.tampilkanStatusOnline ? online : false,
+                terakhirDilihat:
+                  preferensi.tampilkanTerakhirDilihat && !online && orang.aktif_pada
+                    ? new Date(orang.aktif_pada).toISOString()
+                    : null,
+                mengetik: preferensi.indikatorMengetik
+                  ? Boolean(orang.mengetik_pada && Date.now() - Date.parse(orang.mengetik_pada) < 8_000)
+                  : false,
               });
             }
           }
