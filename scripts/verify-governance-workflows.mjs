@@ -29,6 +29,9 @@ assert.match(assignments, /role_assignment\.ended/, "A: ending an assignment is 
 assert.match(assignments, /valid_from/, "A: validity start is mandatory.");
 assert.match(penugasanPage, /createRoleAssignment/, "A: the penugasan page wires the create action.");
 assert.match(penugasanPage, /endRoleAssignment/, "A: the penugasan page wires the end action.");
+assert.match(assignments, /role_assignment\.updated/, "A: changing an assignment role is audited.");
+assert.match(assignments, /ubahPeranPenugasan/, "A: the quick role-change action exists.");
+assert.match(penugasanPage, /ubahPeranPenugasan/, "A: the penugasan page wires the role-change action.");
 
 // ── B: approval delegations — recorded, reasoned, time-bounded ──
 assert.match(delegations, /reason-required/, "B: delegation requires a reason (Blueprint 7.4).");
