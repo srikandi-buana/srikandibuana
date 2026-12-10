@@ -10,7 +10,7 @@ type Task = {
   id: string; referenceNo: string; title: string; fieldKey: string; dueDate: string | null;
   priority: "tinggi" | "sedang" | "rendah"; status: "belum" | "proses" | "selesai" | "dibatalkan"; isOverdue: boolean;
 };
-type Home = { ok: true; tasks: Task[]; trainings: Array<{ id: string; title: string; date: string; registrationStatus: string | null }> };
+type Home = { ok: true; tasks: Task[]; trainings: Array<{ id: string; title: string; date: string; registrationStatus: string | null }>; availability: { tasks: boolean; trainings: boolean } };
 type Unread = { ok: true; pesan: number; permintaan: number; total: number };
 
 export default function ActivityScreen() {
@@ -79,7 +79,7 @@ export default function ActivityScreen() {
             ))}
           </View>
         ) : (
-          <View style={styles.empty}><Text style={styles.emptyTitle}>Belum ada tugas</Text><Text style={styles.muted}>Tugas yang ditugaskan kepada akun ini akan tampil di sini.</Text></View>
+          <View style={styles.empty}><Text style={styles.emptyTitle}>{home?.availability.tasks === false ? "Data tugas belum tersedia" : "Belum ada tugas"}</Text><Text style={styles.muted}>Tugas yang ditugaskan kepada akun ini akan tampil di sini.</Text></View>
         )}
 
         <View style={styles.sectionRow}>
@@ -92,7 +92,7 @@ export default function ActivityScreen() {
             <Text style={styles.taskMeta}>{item.date}{item.registrationStatus ? " · " + item.registrationStatus : ""}</Text>
           </View>
         )) : (
-          <View style={styles.empty}><Text style={styles.muted}>Belum ada pelatihan mendatang.</Text></View>
+          <View style={styles.empty}><Text style={styles.muted}>{home?.availability.trainings === false ? "Data pelatihan belum tersedia." : "Belum ada pelatihan mendatang."}</Text></View>
         )}
 
         {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>Coba lagi</Text></Pressable></View>}
