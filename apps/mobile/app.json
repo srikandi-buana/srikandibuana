@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Srikandi Buana",
+    "slug": "srikandi-buana-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "srikandibuana",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": {
+      "package": "id.srikandibuana.mobile",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#066145"
+      },
+      "edgeToEdgeEnabled": true,
+      "predictiveBackGestureEnabled": true
+    },
+    "ios": {
+      "bundleIdentifier": "id.srikandibuana.mobile",
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

@@ -1,0 +1,51 @@
+name: Srikandi Buana Mobile Quality Gate
+
+on:
+  push:
+    branches:
+      - 'mobile/**'
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/mobile-quality.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'apps/mobile/**'
+      - '.github/workflows/mobile-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-quality-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Expo SDK and Android bundle validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.x
+          cache: npm
+          cache-dependency-path: apps/mobile/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Align Expo modules with SDK
+        run: npx expo install --fix
+      - name: Expo Doctor
+        run: npx expo-doctor
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Export Android JavaScript bundle
+        run: npm run export:android
