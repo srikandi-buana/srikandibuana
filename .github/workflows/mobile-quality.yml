@@ -6,6 +6,14 @@ on:
       - 'mobile/**'
     paths:
       - 'apps/mobile/**'
+      - 'src/app/api/pesan/**'
+      - 'src/lib/pesan.ts'
+      - 'src/lib/pesan-api.ts'
+      - 'src/lib/pesan-kirim.ts'
+      - 'src/lib/pesan-push.ts'
+      - 'public/sw.js'
+      - 'src/components/pesan/pengaturan-pesan-client.tsx'
+
       - 'src/app/api/mobile/**'
       - 'src/app/actions/register-account.ts'
       - 'src/app/actions/registration-pathways.ts'
@@ -20,6 +28,14 @@ on:
       - main
     paths:
       - 'apps/mobile/**'
+      - 'src/app/api/pesan/**'
+      - 'src/lib/pesan.ts'
+      - 'src/lib/pesan-api.ts'
+      - 'src/lib/pesan-kirim.ts'
+      - 'src/lib/pesan-push.ts'
+      - 'public/sw.js'
+      - 'src/components/pesan/pengaturan-pesan-client.tsx'
+
       - 'src/app/api/mobile/**'
       - 'src/app/actions/register-account.ts'
       - 'src/app/actions/registration-pathways.ts'
