@@ -7,7 +7,6 @@
     "icon": "./assets/brand-mark.png",
     "scheme": "srikandibuana",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
     "android": {
       "package": "id.srikandibuana.mobile",
       "versionCode": 1,
