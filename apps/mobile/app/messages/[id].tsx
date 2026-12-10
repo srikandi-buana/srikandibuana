@@ -15,7 +15,16 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/auth-context";
-import { mobileApi, MobileApiError } from "@/api";
+import { API_ORIGIN, mobileApi, MobileApiError, readMobileContext, readMobileToken } from "@/api";
+import {
+  AudioModule,
+  RecordingPresets,
+  setAudioModeAsync,
+  useAudioPlayer,
+  useAudioPlayerStatus,
+  useAudioRecorder,
+  useAudioRecorderState
+} from "expo-audio";
 import { theme } from "@/theme";
 
 type Reaction = { emoji: string; jumlah: number; olehSaya: boolean };
@@ -68,6 +77,81 @@ type DetailPayload = {
 
 const REACTIONS = ["👍", "❤️", "😂", "😮", "😢", "🙏"] as const;
 
+type VoiceAttachment = { id: string; nama: string; mime: string; url: string };
+
+function formatAudioTime(seconds: number) {
+  const safe = Math.max(0, Math.floor(seconds || 0));
+  return Math.floor(safe / 60) + ":" + String(safe % 60).padStart(2, "0");
+}
+
+function VoiceAttachmentPlayer({ attachment }: { attachment: VoiceAttachment }) {
+  const player = useAudioPlayer(null);
+  const playback = useAudioPlayerStatus(player);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function prepare() {
+      try {
+        const token = await readMobileToken();
+        const context = await readMobileContext();
+        if (!token) throw new Error("Sesi perangkat berakhir. Masuk kembali untuk memutar audio.");
+        if (!active) return;
+        await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
+        player.replace({
+          uri: API_ORIGIN + attachment.url,
+          headers: {
+            Authorization: "Bearer " + token,
+            ...(context ? { "X-SB-Context": context } : {})
+          }
+        });
+        setReady(true);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Audio belum dapat dimuat.");
+      }
+    }
+    void prepare();
+    return () => {
+      active = false;
+      player.pause();
+    };
+  }, [attachment.id, attachment.url, player]);
+
+  function togglePlayback() {
+    if (!ready || !playback.isLoaded) return;
+    if (playback.playing) {
+      player.pause();
+      return;
+    }
+    if (playback.didJustFinish) void player.seekTo(0);
+    player.play();
+  }
+
+  return (
+    <View style={styles.audioPlayer}>
+      <Pressable
+        disabled={!ready || !playback.isLoaded}
+        onPress={togglePlayback}
+        accessibilityRole="button"
+        accessibilityLabel={playback.playing ? "Jeda pesan suara" : "Putar pesan suara"}
+        style={[styles.audioPlayButton, (!ready || !playback.isLoaded) && styles.sendDisabled]}
+      >
+        {playback.isBuffering ? <ActivityIndicator color="#FFFFFF" size="small" /> :
+          <Text style={styles.audioPlayText}>{playback.playing ? "Ⅱ" : "▶"}</Text>}
+      </Pressable>
+      <View style={styles.audioProgress}>
+        <Text style={styles.audioName}>Pesan suara</Text>
+        <Text style={styles.audioDuration}>
+          {formatAudioTime(playback.currentTime)} / {formatAudioTime(playback.duration)}
+        </Text>
+        {!!error && <Text style={styles.audioError}>{error}</Text>}
+        {!!playback.error && <Text style={styles.audioError}>Audio tidak dapat diputar.</Text>}
+      </View>
+    </View>
+  );
+}
+
 export default function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { status, refresh } = useAuth();
@@ -85,6 +169,10 @@ export default function ConversationScreen() {
   const [destinations, setDestinations] = useState<ConversationListItem[]>([]);
   const [forwardLoading, setForwardLoading] = useState(false);
   const [actionBusy, setActionBusy] = useState(false);
+  const [voiceBusy, setVoiceBusy] = useState(false);
+  const voiceBusyRef = useRef(false);
+  const voiceRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+  const voiceRecorderState = useAudioRecorderState(voiceRecorder, 250);
   const cursorRef = useRef<string | null>(null);
 
   const load = useCallback(async (quiet = false) => {
@@ -170,6 +258,75 @@ export default function ConversationScreen() {
       setSending(false);
     }
   };
+
+  const beginVoiceNote = useCallback(async () => {
+    if (!id || sending || voiceBusyRef.current || voiceRecorderState.isRecording) return;
+    setError("");
+    setNotice("");
+    try {
+      const permission = await AudioModule.requestRecordingPermissionsAsync();
+      if (!permission.granted) {
+        setError("Izin mikrofon ditolak. Aktifkan izin mikrofon di Pengaturan perangkat.");
+        return;
+      }
+      await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: true });
+      await voiceRecorder.prepareToRecordAsync();
+      voiceRecorder.record();
+      setNotice("Merekam pesan suara. Tekan tombol berhenti untuk mengirim; batas 60 detik.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Perekaman suara belum dapat dimulai.");
+      try { await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }); } catch { /* no-op */ }
+    }
+  }, [id, sending, voiceRecorder, voiceRecorderState.isRecording]);
+
+  const finishVoiceNote = useCallback(async (automatic = false) => {
+    if (!id || voiceBusyRef.current) return;
+    voiceBusyRef.current = true;
+    setVoiceBusy(true);
+    setError("");
+    setNotice(automatic ? "Batas 60 detik tercapai. Mengirim pesan suara..." : "Mengirim pesan suara...");
+    try {
+      await voiceRecorder.stop();
+      const uri = voiceRecorder.uri;
+      if (!uri) throw new Error("Berkas rekaman tidak ditemukan. Coba rekam kembali.");
+
+      const extension = uri.toLowerCase().endsWith(".3gp") ? "3gp" : "m4a";
+      const mime = extension === "3gp" ? "audio/3gpp" : "audio/mp4";
+      const form = new FormData();
+      form.append("isi", "");
+      form.append("lampiran", {
+        uri,
+        name: "pesan-suara-" + Date.now() + "." + extension,
+        type: mime
+      } as unknown as Blob);
+
+      await mobileApi("/api/pesan/" + encodeURIComponent(id) + "/kirim", {
+        method: "POST",
+        body: form
+      });
+      await load(true);
+      setNotice("Pesan suara terkirim.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Pesan suara belum berhasil dikirim.");
+      setNotice("");
+    } finally {
+      try { await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false }); } catch { /* no-op */ }
+      voiceBusyRef.current = false;
+      setVoiceBusy(false);
+    }
+  }, [id, voiceRecorder, load]);
+
+  useEffect(() => {
+    if (voiceRecorderState.isRecording && voiceRecorderState.durationMillis >= 60_000) {
+      void finishVoiceNote(true);
+    }
+  }, [voiceRecorderState.isRecording, voiceRecorderState.durationMillis, finishVoiceNote]);
+
+  useEffect(() => {
+    return () => {
+      if (voiceRecorderState.isRecording) void voiceRecorder.stop().catch(() => undefined);
+    };
+  }, [voiceRecorder, voiceRecorderState.isRecording]);
 
   const reactToMessage = async (emoji: string | null) => {
     if (!selectedMessage || !id) return;
@@ -351,7 +508,9 @@ export default function ConversationScreen() {
                   )}
                   {message.teruskanDari ? <Text style={styles.forwarded}>Diteruskan dari {message.teruskanDari}</Text> : null}
                   {message.lampiran.map((attachment) => (
-                    <Text key={attachment.id} style={styles.attachment}>Lampiran: {attachment.nama}</Text>
+                    attachment.mime.startsWith("audio/")
+                      ? <VoiceAttachmentPlayer key={attachment.id} attachment={attachment} />
+                      : <Text key={attachment.id} style={styles.attachment}>Lampiran: {attachment.nama}</Text>
                   ))}
                   {!!message.reaksi.length && (
                     <View style={styles.reactions}>
@@ -392,16 +551,26 @@ export default function ConversationScreen() {
             accessibilityLabel="Isi pesan"
           />
           <Pressable
+            onPress={() => voiceRecorderState.isRecording ? void finishVoiceNote() : void beginVoiceNote()}
+            disabled={sending || voiceBusy}
+            accessibilityRole="button"
+            accessibilityLabel={voiceRecorderState.isRecording ? "Berhenti dan kirim pesan suara" : "Rekam pesan suara"}
+            style={[styles.voiceButton, voiceRecorderState.isRecording && styles.voiceButtonRecording, (sending || voiceBusy) && styles.sendDisabled]}
+          >
+            {voiceBusy ? <ActivityIndicator color={theme.color.forest} size="small" /> :
+              <Text style={styles.voiceButtonText}>{voiceRecorderState.isRecording ? "■" : "●"}</Text>}
+          </Pressable>
+          <Pressable
             onPress={() => void send()}
-            disabled={!text.trim() || sending}
+            disabled={!text.trim() || sending || voiceRecorderState.isRecording || voiceBusy}
             accessibilityRole="button"
             accessibilityLabel="Kirim pesan"
-            style={[styles.send, (!text.trim() || sending) && styles.sendDisabled]}
+            style={[styles.send, (!text.trim() || sending || voiceRecorderState.isRecording || voiceBusy) && styles.sendDisabled]}
           >
             {sending ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.sendText}>↑</Text>}
           </Pressable>
         </View>
-        <Text style={styles.transportNote}>Pembaruan pesan dan status kehadiran diperiksa berkala (polling 5 detik), bukan koneksi persisten. Voice note, unggah media, dan push native belum diaktifkan.</Text>
+        <Text style={styles.transportNote}>Pesan suara dapat direkam dan diputar. Pembaruan pesan masih polling 5 detik; unggah foto/dokumen dan push native belum diaktifkan.</Text>
       </KeyboardAvoidingView>
 
       <Modal visible={messageMenuOpen} transparent animationType="fade" onRequestClose={() => setMessageMenuOpen(false)}>
@@ -524,6 +693,16 @@ const styles = StyleSheet.create({
   composer: { flexDirection: "row", alignItems: "flex-end", padding: 11, backgroundColor: theme.color.surface, borderTopWidth: 1, borderTopColor: theme.color.border, gap: 8 },
   input: { flex: 1, minHeight: 44, maxHeight: 110, backgroundColor: theme.color.canvas, borderWidth: 1, borderColor: theme.color.border, borderRadius: 15, paddingHorizontal: 13, paddingVertical: 10, fontSize: 12, color: theme.color.ink },
   send: { width: 44, height: 44, backgroundColor: theme.color.forest, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  voiceButton: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: theme.color.border, backgroundColor: theme.color.surfaceSoft, alignItems: "center", justifyContent: "center" },
+  voiceButtonRecording: { borderColor: theme.color.danger, backgroundColor: "#FDECEA" },
+  voiceButtonText: { color: theme.color.forest, fontSize: 16, fontWeight: "900" },
+  audioPlayer: { minWidth: 190, maxWidth: 250, flexDirection: "row", alignItems: "center", gap: 9, padding: 8, marginTop: 7, borderRadius: 12, backgroundColor: theme.color.surfaceSoft },
+  audioPlayButton: { width: 34, height: 34, borderRadius: 17, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center" },
+  audioPlayText: { color: "#FFFFFF", fontSize: 13, fontWeight: "900" },
+  audioProgress: { flex: 1 },
+  audioName: { color: theme.color.ink, fontSize: 9, fontWeight: "800" },
+  audioDuration: { color: theme.color.muted, fontSize: 8, marginTop: 3 },
+  audioError: { color: theme.color.danger, fontSize: 8, marginTop: 3 },
   sendDisabled: { opacity: 0.42 },
   sendText: { color: "#FFFFFF", fontSize: 23, fontWeight: "800" },
   transportNote: { color: theme.color.muted, fontSize: 8, textAlign: "center", paddingHorizontal: 12, paddingBottom: 5, backgroundColor: theme.color.surface },
