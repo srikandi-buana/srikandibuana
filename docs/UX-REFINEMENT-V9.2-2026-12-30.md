@@ -124,5 +124,13 @@ Halaman Detail Anggota sebelumnya memakai bungkus sendiri (`max-w-5xl` + padding
 - Konten & kebijakan tidak berubah (kontak tergerbang pemilik/Sekretariat, statistik & lini masa data riil).
 - QA: tsc 0 · build ✓ · kontrak visibilitas/komunitas/ui-consistency ✓ · `test:direktori` ✓ · responsive-pages 129 rute × 5 lebar ✓.
 
+### Modernisasi kartu direktori — tampilan daftar & grid (2026-12-31)
+Kartu anggota pada Daftar Anggota didesain ulang agar **modern, profesional, rapi, dan menarik**, dengan bahasa visual yang sama untuk mode **grid** dan **daftar (list)**:
+- **Grid** — hiasan gelombang hijau lembut di sudut kanan-atas (SVG dekoratif `--sb-primary-50/100/200`), kartu `rounded-2xl` dengan bayangan halus + hover (border primer-200, bayangan naik), dan menu titik-tiga (Lihat profil · Salin tautan profil).
+- **Bidang Minat & Keterampilan** — kotak `bg-primary-50/70` bertepi lembut; grid dua kolom bersekat (pada list: dua baris bertumpuk); chip pil putih (`border-line bg-white`) untuk nilai minat/keterampilan + chip `+N`; "Belum diisi" tetap tampil jujur.
+- **Header seragam** — avatar lingkaran hijau lembut, nama tebal tertaut profil, badge status ("Anggota resmi"/"Peserta komunitas"), "Wilayah: ..." berikon pin; pill peran pengurus (hijau outline).
+- **Footer konsisten** — jejak aktivitas publik (titik hijau/abu + label apa adanya: "Aktif berkomunitas …" / "Belum ada aktivitas publik"), tombol favorit (bintang) + tombol "Ikuti"/"Mengikuti" (`sb-btn`).
+- Privasi dipertahankan: tanpa kontak di kartu; label aktivitas tetap kasar (bukan waktu login).
+
 ### Status deployment
 _(Diperbarui setelah merge ke main — lihat komentar PR.)_
