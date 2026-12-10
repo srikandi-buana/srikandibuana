@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, CircleHelp, LayoutDashboard, LogOut, Settings, User } from "lucide-react";
 import { logout, switchIdentityContext } from "@/app/actions/auth";
 import type { IdentityContext } from "@/lib/identity";
@@ -39,7 +39,16 @@ export function AccountMenu({
   onOpen?: () => void;
 }) {
   const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
@@ -51,7 +60,7 @@ export function AccountMenu({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <div className="relative">
+    <div className="relative" ref={wrapRef}>
       <button
         type="button"
         onClick={() => { setOpen((v) => !v); onOpen?.(); }}

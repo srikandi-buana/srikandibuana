@@ -61,14 +61,38 @@ export function AppShell({
   const [pesanBelumBaca, setPesanBelumBaca] = useState(0);
   const [chatTerbaru, setChatTerbaru] = useState<PercakapanRingkas[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const chatRef = useRef<HTMLDivElement>(null);
+  const bellRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLDivElement>(null);
+  const asideRef = useRef<HTMLElement>(null);
+  const footerRef = useRef<HTMLDivElement>(null);
+  const footerShownRef = useRef(false);
+  const sentuhMulai = useRef<{ x: number; y: number } | null>(null);
+  const [sidebarPeek, setSidebarPeek] = useState(false);
+  useEffect(() => {
+    footerShownRef.current = footerShown;
+  }, [footerShown]);
   useEffect(() => {
     const pane = scrollRef.current;
     if (!pane) return;
-    const evaluate = () => setFooterShown(pane.scrollHeight - pane.scrollTop - pane.clientHeight < 8);
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    // Jarak ke dasar kanvas KERJA dihitung dengan kompensasi tinggi footer:
+    // tanpa ini, kemunculan footer memendekkan pane dan mengubah hasil ukur —
+    // sumber "bergetar" (ganti-ganti cepat) di mobile.
+    const evaluate = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        const kompensasi = footerShownRef.current ? (footerRef.current?.offsetHeight ?? 0) : 0;
+        const jarak = pane.scrollHeight - pane.scrollTop - pane.clientHeight - kompensasi;
+        // Histeresis: tampil di < 8px, baru sembunyi di >= 56px.
+        setFooterShown((lama) => (lama ? jarak < 56 : jarak < 8));
+      }, 120);
+    };
     evaluate();
     pane.addEventListener("scroll", evaluate, { passive: true });
     window.addEventListener("resize", evaluate);
     return () => {
+      if (timer) clearTimeout(timer);
       pane.removeEventListener("scroll", evaluate);
       window.removeEventListener("resize", evaluate);
     };
@@ -139,12 +163,25 @@ export function AppShell({
     setLauncher(false);
     setBell(false);
     setUser(false);
+    setChatMenu(false);
+    setSidebarPeek(false);
   }, [pathname]);
+
+  useEffect(() => {
+    if (!chatMenu && !bell && !launcher) return;
+    const onDown = (e: PointerEvent) => {
+      const t = e.target as Node;
+      if (chatRef.current?.contains(t) || bellRef.current?.contains(t) || launcherRef.current?.contains(t)) return;
+      setChatMenu(false); setBell(false); setLauncher(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [chatMenu, bell, launcher]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setLauncher(false); setBell(false); setUser(false); setMobileOpen(false);
+        setLauncher(false); setBell(false); setUser(false); setMobileOpen(false); setChatMenu(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -173,6 +210,48 @@ export function AppShell({
       /* abaikan */
     }
   };
+
+  // Tepi kiri (desktop): kursor didorong ke tepi kiri → sidebar muncul sebentar
+  // (overlay); kursor menjauh → otomatis tersembunyi kembali.
+  useEffect(() => {
+    if (!sidebarHidden) {
+      setSidebarPeek(false);
+      return;
+    }
+    const gerak = (e: MouseEvent) => {
+      if (window.innerWidth < 1024) return;
+      if (e.clientX <= 12) setSidebarPeek(true);
+      else if (e.clientX > 300) setSidebarPeek(false);
+    };
+    window.addEventListener("mousemove", gerak, { passive: true });
+    return () => window.removeEventListener("mousemove", gerak);
+  }, [sidebarHidden]);
+
+  // Geser layar (mobile): geser dari tepi kiri ke kanan → buka sidebar;
+  // geser pada sidebar (ke kiri maupun ke kanan) → sidebar menutup sendiri.
+  useEffect(() => {
+    const mulai = (e: TouchEvent) => {
+      if (window.innerWidth >= 1024) return;
+      if (asideRef.current?.contains(e.target as Node)) return;
+      const t = e.touches[0];
+      if (t.clientX <= 28) sentuhMulai.current = { x: t.clientX, y: t.clientY };
+    };
+    const akhir = (e: TouchEvent) => {
+      const awal = sentuhMulai.current;
+      sentuhMulai.current = null;
+      if (!awal || window.innerWidth >= 1024) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - awal.x;
+      const dy = t.clientY - awal.y;
+      if (dx > 50 && Math.abs(dy) < 60) setMobileOpen(true);
+    };
+    window.addEventListener("touchstart", mulai, { passive: true });
+    window.addEventListener("touchend", akhir, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", mulai);
+      window.removeEventListener("touchend", akhir);
+    };
+  }, []);
 
   return (
     <div className="min-h-dvh bg-[var(--sb-canvas)]">
@@ -236,7 +315,7 @@ export function AppShell({
             <SearchButton />
 
             {/* pesan — badge & akses cepat percakapan terbaru (data nyata) */}
-            <div className="relative">
+            <div className="relative" ref={chatRef}>
               <button
                 type="button"
                 onClick={() => { setChatMenu((v) => !v); setBell(false); setLauncher(false); setUser(false); }}
@@ -294,7 +373,7 @@ export function AppShell({
             </div>
 
             {/* notifications */}
-            <div className="relative">
+            <div className="relative" ref={bellRef}>
               <button
                 type="button"
                 onClick={() => { setBell((v) => !v); setLauncher(false); setUser(false); setChatMenu(false); }}
@@ -349,10 +428,10 @@ export function AppShell({
 
             {/* aplikasi — ikon grid sederhana (gaya mockup): membuka peluncur
                 aplikasi "Aplikasi Srikandi" berupa grid tile ikon+label. */}
-            <div className="relative">
+            <div className="relative" ref={launcherRef}>
               <button
                 type="button"
-                onClick={() => { setLauncher((v) => !v); setBell(false); setUser(false); }}
+                onClick={() => { setLauncher((v) => !v); setBell(false); setUser(false); setChatMenu(false); }}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)]"
                 aria-label="Aplikasi Srikandi"
                 aria-expanded={launcher}
@@ -422,7 +501,7 @@ export function AppShell({
             </div>
 
             {/* user — satu elemen identitas bersama (AccountMenu) */}
-            <AccountMenu identity={identity} onOpen={() => { setLauncher(false); setBell(false); }} />
+            <AccountMenu identity={identity} onOpen={() => { setLauncher(false); setBell(false); setChatMenu(false); }} />
           </div>
         </div>
       </header>
@@ -432,9 +511,26 @@ export function AppShell({
                logo: the brand lives once, in the topbar. This panel opens by
                saying which application you are in. ── */}
         <aside
-          className={`no-print fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-hidden border-r border-line bg-white pt-[68px] transition-[transform,width] duration-300 lg:sticky lg:top-[80px] lg:h-[calc(100dvh-80px)] lg:pt-0 lg:translate-x-0 ${
+          ref={asideRef}
+          onMouseLeave={() => { if (sidebarPeek) setSidebarPeek(false); }}
+          onTouchStart={(e) => {
+            const t = e.touches[0];
+            sentuhMulai.current = { x: t.clientX, y: t.clientY };
+          }}
+          onTouchEnd={(e) => {
+            const awal = sentuhMulai.current;
+            sentuhMulai.current = null;
+            if (!awal) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - awal.x;
+            const dy = t.clientY - awal.y;
+            if (Math.abs(dx) > 50 && Math.abs(dy) < 60) setMobileOpen(false);
+          }}
+          className={`no-print fixed inset-y-0 left-0 z-30 flex w-[264px] flex-col overflow-hidden border-r border-line bg-white pt-[68px] transition-[transform,width] duration-300 lg:top-[80px] lg:h-[calc(100dvh-80px)] lg:pt-0 lg:translate-x-0 ${
             mobileOpen ? "translate-x-0 shadow-xl" : "-translate-x-full"
-          } ${sidebarHidden ? "lg:w-0 lg:border-r-0" : "lg:w-[264px]"}`}
+          } ${sidebarHidden ? "lg:fixed" : "lg:sticky"} ${
+            sidebarHidden && !sidebarPeek ? "lg:w-0 lg:border-r-0" : "lg:w-[264px]"
+          } ${sidebarPeek ? "lg:shadow-2xl" : ""}`}
         >
           {/* ── KARTU ANGGOTA — kartu pengenal premium seimbang tema:
                  dasar hijau tua Emerald + aksen gold terkendali (chip, embos,
@@ -606,7 +702,7 @@ export function AppShell({
 
           {/* Workspace footer: always below the pane; revealed only when the
               scroll reaches its end so it never crowds the workspace. */}
-          <div className={`sb-main-col shrink-0 overflow-hidden bg-[var(--sb-canvas)] transition-[max-height,opacity] duration-300 ${footerShown ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown}>
+          <div ref={footerRef} className={`sb-main-col shrink-0 overflow-hidden bg-[var(--sb-canvas)] transition-[max-height,opacity] duration-300 ${footerShown ? "visible max-h-40 pb-3 pt-2 opacity-100" : "invisible max-h-0 opacity-0"}`} aria-hidden={!footerShown}>
             <div className="flex flex-col items-center gap-2 rounded-[12px] border border-line bg-white px-4 py-2.5 text-center text-[11px] text-muted sm:flex-row sm:items-center sm:justify-between sm:text-left">
               <span className="inline-flex flex-wrap items-center justify-center gap-1.5">
                 <span className="h-2 w-2 rounded-full bg-[var(--sb-primary-500)] shadow-[0_0_0_3px_rgba(34,163,74,0.16)]" />
