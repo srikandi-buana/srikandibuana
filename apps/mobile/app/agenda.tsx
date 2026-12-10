@@ -8,7 +8,7 @@ import { theme } from "@/theme";
 
 type EventItem = { id: string; title: string; date: string; timeLabel: string | null; location: string | null; kind: "kegiatan" | "rapat"; referenceNo: string };
 type TrainingItem = { id: string; title: string; date: string; startTime: string | null; location: string | null; topic: string | null; registrationStatus: string | null };
-type Payload = { ok: true; agenda: EventItem[]; trainings: TrainingItem[] };
+type Payload = { ok: true; agenda: EventItem[]; trainings: TrainingItem[]; availability: { agenda: boolean; trainings: boolean } };
 
 function dateParts(value: string) {
   const d = new Date(value + "T00:00:00");
@@ -57,7 +57,7 @@ export default function AgendaScreen() {
                 </View>
               </View>
             );
-          })}</View> : <View style={styles.empty}><Text style={styles.emptyText}>Belum ada agenda terbuka yang akan datang.</Text></View>
+          })}</View> : <View style={styles.empty}><Text style={styles.emptyText}>{data?.availability.agenda === false ? "Data agenda sementara tidak tersedia." : "Belum ada agenda terbuka yang akan datang."}</Text></View>
         }
 
         <View style={styles.sectionRow}><Text style={styles.sectionTitle}>Program pelatihan</Text><Text style={styles.count}>{data?.trainings.length ?? 0}</Text></View>
@@ -69,7 +69,7 @@ export default function AgendaScreen() {
             {!!training.location && <Text style={styles.eventMeta}>{training.location}</Text>}
             {!!training.registrationStatus && <Text style={styles.registration}>Status: {training.registrationStatus}</Text>}
           </View>
-        )) : <View style={styles.empty}><Text style={styles.emptyText}>Belum ada pelatihan yang dibuka.</Text></View>}
+        )) : <View style={styles.empty}><Text style={styles.emptyText}>{data?.availability.trainings === false ? "Data pelatihan sementara tidak tersedia." : "Belum ada pelatihan yang dibuka."}</Text></View>}
 
         {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>Coba lagi</Text></Pressable></View>}
       </ScrollView>
