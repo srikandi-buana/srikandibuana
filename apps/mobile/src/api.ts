@@ -69,7 +69,13 @@ export async function mobileApi<T>(
   headers.set("Authorization", "Bearer " + token);
   const context = await SecureStore.getItemAsync(MOBILE_CONTEXT_KEY);
   if (context) headers.set("X-SB-Context", context);
-  if (init.body !== undefined && !headers.has("Content-Type")) {
+  // React Native fetch must generate the multipart boundary for FormData.
+  // Only JSON/string payloads receive an explicit JSON content type.
+  if (
+    init.body !== undefined &&
+    !(typeof FormData !== "undefined" && init.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
     headers.set("Content-Type", "application/json");
   }
 
