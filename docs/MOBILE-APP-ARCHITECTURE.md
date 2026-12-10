@@ -61,12 +61,12 @@ Tab adalah prioritas navigasi, bukan daftar seluruh fitur. Modul pengurus, sekre
 Web saat ini memakai cookie HTTP-only. React Native tidak boleh mengandalkan cookie browser sebagai satu-satunya session transport.
 
 Desain native yang dituju:
-- POST /api/mobile/session menerima kredensial dan memanggil layanan autentikasi V9 yang sama dengan web.
+- POST /api/mobile/session menerima kredensial dan memanggil layanan autentikasi V9 yang sama dengan web. Implementasi saat ini berada pada src/app/api/mobile/session/route.ts dan src/lib/auth-service.ts.
 - Token acak berentropi tinggi dikembalikan satu kali ke aplikasi native; hanya hash SHA-256 yang disimpan pada v9.sessions.
-- Aplikasi menyimpan token hanya menggunakan expo-secure-store, bukan AsyncStorage, file konfigurasi, atau log.
-- Permintaan native mengirim Authorization: Bearer ...; server mengubah bearer menjadi identitas V9 yang sama dan menjalankan seluruh pemeriksaan session/role/permission.
-- Mutasi dengan Bearer tidak bergantung pada cookie ambient; guard API hanya melewati pemeriksaan Origin/CSRF setelah bearer tervalidasi sebagai mekanisme otorisasi.
-- DELETE /api/mobile/session mencabut sesi server-side sebelum token lokal dihapus.
+- Aplikasi menyimpan token hanya menggunakan expo-secure-store, bukan AsyncStorage, file konfigurasi, atau log. AuthProvider dan src/api.ts mengelola pemuatan identitas, status offline, login, serta logout.
+- Permintaan native mengirim Authorization: Bearer ...; src/lib/session.ts memprioritaskan Bearer dan menolak fallback ke cookie jika header Authorization tidak valid. Server mengubah bearer menjadi identitas V9 yang sama dan menjalankan pemeriksaan session/role/permission.
+- Mutasi API Pesan dengan Bearer tidak bergantung pada cookie ambient; jagaApi hanya melewati pemeriksaan Origin/CSRF jika identitas berhasil di-resolve dari sesi Bearer yang sama. Guard modul lain tetap harus diaudit satu per satu.
+- DELETE /api/mobile/session mencabut sesi server-side sebelum token lokal dihapus. GET /api/mobile/session mengembalikan identitas yang sudah divalidasi server.
 - Peralihan role memakai assignment ID yang divalidasi terhadap identity.contexts, tidak menerima permission dari payload klien.
 - Token tidak boleh dimasukkan ke URL, analytics, crash report, atau log.
 
@@ -109,8 +109,8 @@ Supabase linter menandai 108 tabel dengan RLS nonaktif. Pemeriksaan hak PostgreS
 ## 10. Tahap implementasi
 
 1. Repository audit dan arsitektur — selesai sebagai audit awal.
-2. Isolated native project + design foundation — sedang dikerjakan.
-3. Shared mobile authentication API + bearer session.
+2. Isolated native project + design foundation — initial foundation and key routes committed; production data workflows remain pending.
+3. Shared mobile authentication API + bearer session — implemented in branch; regression execution still pending.
 4. Native navigation, member home, community, activity, profile, settings.
 5. Chat dan native push integration.
 6. Role-based workspaces dan operational APIs.
