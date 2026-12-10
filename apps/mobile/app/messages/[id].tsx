@@ -178,7 +178,7 @@ export default function ConversationScreen() {
   const voiceRecorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const voiceRecorderState = useAudioRecorderState(voiceRecorder, 250);
   const cursorRef = useRef<string | null>(null);
-  const streamRef = useRef<EventSource<"pesan" | "hadir" | "sambung" | "heartbeat"> | null>(null);
+  const streamRef = useRef<EventSource<"pesan" | "hadir" | "sambung" | "heartbeat" | "done"> | null>(null);
 
   const load = useCallback(async (quiet = false) => {
     if (!id) return;
@@ -231,7 +231,7 @@ export default function ConversationScreen() {
   // while the app is backgrounded and reopened when the app becomes active.
   useFocusEffect(useCallback(() => {
     let disposed = false;
-    let source: EventSource<"pesan" | "hadir" | "sambung" | "heartbeat"> | null = null;
+    let source: EventSource<"pesan" | "hadir" | "sambung" | "heartbeat" | "done"> | null = null;
     let appStateSubscription: ReturnType<typeof AppState.addEventListener> | null = null;
 
     const connect = async () => {
@@ -240,7 +240,7 @@ export default function ConversationScreen() {
       if (disposed || !token || !id) return;
       if (AppState.currentState !== "active") return;
 
-      source = new EventSource<"pesan" | "hadir" | "sambung" | "heartbeat">(
+      source = new EventSource<"pesan" | "hadir" | "sambung" | "heartbeat" | "done">(
         API_ORIGIN + "/api/pesan/stream?percakapan=" + encodeURIComponent(id),
         {
           headers: {
