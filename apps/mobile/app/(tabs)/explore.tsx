@@ -9,10 +9,10 @@ const sections = [
   { title: "Agenda", body: "Kegiatan, rapat, dan pelatihan mendatang.", mark: "▦", route: "/agenda" as const },
   { title: "Komunitas", body: "Ruang partisipasi dan kolaborasi anggota.", mark: "◉", route: "/(tabs)/community" as const },
   { title: "Forum", body: "Diskusi, topik, dan berbagi pengetahuan.", mark: "▤", route: "/forum" as const },
-  { title: "Direktori anggota", body: "Cari anggota aktif dan mulai percakapan.", mark: "◎", route: "/directory" as const }
+  { title: "Direktori anggota", body: "Cari anggota aktif dan mulai percakapan.", mark: "◎", route: "/directory" as const },
+  { title: "Produk anggota", body: "Jelajahi katalog produk yang disetujui pengurus.", mark: "◈", route: "/products" as const }
 ];
 const publicSections = [
-  { title: "Produk anggota", body: "Katalog produk dan usaha anggota melalui halaman resmi.", mark: "◈", path: "/produk" },
   { title: "Profil organisasi", body: "Identitas, informasi, dan kanal resmi Srikandi Buana.", mark: "⌘", path: "/profil" },
   { title: "Pusat bantuan", body: "Panduan publik dan informasi layanan.", mark: "?", path: "/bantuan" }
 ];
