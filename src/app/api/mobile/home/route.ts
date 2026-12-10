@@ -65,7 +65,11 @@ export async function GET(request: Request) {
       feed: feedResult.status === "fulfilled",
       communities: communitiesResult.status === "fulfilled",
       popular: popularResult.status === "fulfilled",
-      agenda: areaResult.status === "fulfilled"
+      agenda: areaResult.status === "fulfilled" && !areaResult.value.errors.includes("events"),
+      tasks: areaResult.status === "fulfilled" && !areaResult.value.errors.includes("tasks"),
+      trainings: areaResult.status === "fulfilled" && !areaResult.value.errors.includes("trainings"),
+      member: areaResult.status === "fulfilled" && !areaResult.value.errors.includes("profile"),
+      attendance: areaResult.status === "fulfilled" && !areaResult.value.errors.includes("attendance")
     }
   }, { headers: NO_STORE });
 }
