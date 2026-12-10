@@ -53,7 +53,9 @@
     "test:responsive-pages": "node scripts/test-responsive-pages.mjs",
     "test:form-interactions": "node scripts/test-form-interactions.mjs",
     "data:wilayah": "node scripts/build-wilayah-data.mjs",
-    "test:direktori": "node scripts/test-direktori-anggota.mjs"
+    "test:direktori": "node scripts/test-direktori-anggota.mjs",
+    "verify:pesan": "node scripts/verify-pesan-contract.mjs",
+    "test:pesan": "node scripts/test-pesan.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

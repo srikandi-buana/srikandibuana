@@ -17,6 +17,26 @@ async function canReadAsset(asset: StoredAssetRow, identity: Awaited<ReturnType<
   // Foto profil & banner hero tampil pada halaman profil anggota yang dapat
   // dilihat seluruh anggota, sehingga asetnya ikut dapat dibaca sesama anggota.
   if (asset.category === "profile_photo" || asset.category === "profile_banner") return true;
+  // Lampiran & foto grup chat: hanya peserta percakapan yang bersangkutan
+  // (otorisasi partisipasi — bukan files:read umum).
+  if (asset.category === "chat" || asset.category === "chat_foto_grup") {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ ada: boolean }>(await sql`
+      SELECT EXISTS (
+        SELECT 1 FROM pesan.lampiran AS l
+        INNER JOIN pesan.pesan AS m ON m.id = l.pesan_id
+        INNER JOIN pesan.peserta AS p
+          ON p.percakapan_id = m.percakapan_id AND p.user_id = ${identity.userId} AND p.keluar_pada IS NULL
+        WHERE l.asset_id = ${asset.id}
+        UNION
+        SELECT 1 FROM pesan.percakapan AS c
+        INNER JOIN pesan.peserta AS p2
+          ON p2.percakapan_id = c.id AND p2.user_id = ${identity.userId} AND p2.keluar_pada IS NULL
+        WHERE c.foto_asset_id = ${asset.id}
+      ) AS ada
+    `);
+    return Boolean(rows[0]?.ada);
+  }
   if (!can(identity, "files:read")) return false;
   if (can(identity, "files:manage")) return true;
   if (asset.scope_kind === "self") return asset.uploaded_by === identity.userId;

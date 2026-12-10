@@ -310,6 +310,11 @@ export async function toggleIkutiPengguna(formData: FormData): Promise<void> {
         WHERE pengikut_id = ${user.userId} AND diikuti_id = ${diikutiId}::uuid
       `;
     } else {
+      // Preferensi "Siapa yang dapat mengikuti saya" (pesan.preferensi) —
+      // 'tidak_ada' berarti pengguna menolak pengikut baru (efek nyata).
+      const { muatPreferensi } = await import("@/lib/pesan");
+      const prefPemilik = await muatPreferensi(diikutiId);
+      if (prefPemilik.izinPengikut === "tidak_ada") return;
       await sql`
         INSERT INTO komunitas.ikuti_pengguna (pengikut_id, diikuti_id)
         VALUES (${user.userId}, ${diikutiId}::uuid)

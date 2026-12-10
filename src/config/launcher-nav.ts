@@ -35,6 +35,7 @@ export const LAUNCHER_NAV: LauncherNavGroup[] = [
       { label: "Komunitas", href: "/app/komunitas" },
       { label: "Forum", href: "/forum" },
       { label: "Daftar Anggota", href: "/app/daftar-anggota" },
+      { label: "Pesan", href: "/app/pesan" },
     ],
   },
   {

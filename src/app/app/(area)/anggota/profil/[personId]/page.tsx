@@ -252,7 +252,12 @@ export default async function ProfilAnggotaViewPage({
           ) : null
         }
         actions={
-          <HeroAction href="/app/daftar-anggota">← Daftar Anggota</HeroAction>
+          <>
+            {view && !isSelf ? (
+              <HeroAction href={`/app/pesan?kepada=${view.accountUserId}`}>Kirim Pesan</HeroAction>
+            ) : null}
+            <HeroAction href="/app/daftar-anggota">← Daftar Anggota</HeroAction>
+          </>
         }
       />
 
