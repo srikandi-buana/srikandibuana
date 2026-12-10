@@ -96,6 +96,13 @@ function MenuKartu({ item, profil }: { item: DirektoriItem; profil: string | nul
             onClick={() => setBuka(false)}
           />
           <div className="absolute right-0 top-8 z-20 w-44 overflow-hidden rounded-xl border border-line bg-white py-1 shadow-lg">
+            <Link
+              href={`/app/pesan?kepada=${item.userId}`}
+              onClick={() => setBuka(false)}
+              className="block px-3 py-1.5 text-[11px] font-medium text-ink hover:bg-primary-50"
+            >
+              Kirim Pesan
+            </Link>
             {profil ? (
               <Link
                 href={profil}

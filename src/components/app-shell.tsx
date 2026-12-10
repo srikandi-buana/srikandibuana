@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  Bell, ChevronRight, Menu, Plus, X, Check,
+  Bell, ChevronRight, Menu, Plus, X, Check, MessageCircle,
   Settings, Mail, FileText, ListChecks, BarChart3, Activity, Target,
   ClipboardCheck, CalendarDays, Users, Network, SlidersHorizontal, Home, LockKeyhole,
   CircleHelp, ArrowUpRight, ArrowRight, Facebook, Instagram, Youtube,
@@ -16,6 +16,7 @@ import { AppIcon } from "@/components/brand";
 import { SearchProvider, SearchButton } from "@/components/search-dialog";
 import type { DemoIdentity } from "@/lib/identity";
 import { AccountMenu } from "@/components/account-menu";
+import type { PercakapanRingkas } from "@/lib/pesan";
 
 interface NavItem { label: string; href: string; badge?: number; comingSoon?: string }
 interface NavGroup { label?: string; items: NavItem[] }
@@ -56,6 +57,9 @@ export function AppShell({
   const [user, setUser] = useState(false);
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [footerShown, setFooterShown] = useState(false);
+  const [chatMenu, setChatMenu] = useState(false);
+  const [pesanBelumBaca, setPesanBelumBaca] = useState(0);
+  const [chatTerbaru, setChatTerbaru] = useState<PercakapanRingkas[]>([]);
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const pane = scrollRef.current;
@@ -69,6 +73,37 @@ export function AppShell({
       window.removeEventListener("resize", evaluate);
     };
   }, [pathname]);
+  useEffect(() => {
+    let mati = false;
+    const segarkan = async () => {
+      if (document.hidden) return;
+      try {
+        const res = await fetch("/api/pesan/unread", { cache: "no-store" });
+        const data = (await res.json()) as { ok: boolean; pesan: number };
+        if (!mati && res.ok && data.ok) setPesanBelumBaca(Number(data.pesan ?? 0));
+      } catch { /* diamkan */ }
+    };
+    void segarkan();
+    const timer = setInterval(segarkan, 45000);
+    window.addEventListener("focus", segarkan);
+    return () => {
+      mati = true;
+      clearInterval(timer);
+      window.removeEventListener("focus", segarkan);
+    };
+  }, []);
+  useEffect(() => {
+    if (!chatMenu) return;
+    let mati = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/pesan?tab=semua", { cache: "no-store" });
+        const data = (await res.json()) as { ok: boolean; percakapan: PercakapanRingkas[] };
+        if (!mati && res.ok) setChatTerbaru(data.percakapan.slice(0, 4));
+      } catch { /* diamkan */ }
+    })();
+    return () => { mati = true; };
+  }, [chatMenu]);
   const unread = notices.filter((n) => n.unread).length;
   const availableApps = APPS.filter((candidate) => canAccessApp(identity, candidate.key));
   /* Nomor kartu anggota — ditata gaya nomor kartu debit (embos). */
@@ -78,7 +113,13 @@ export function AppShell({
     : memberNo.replace(/[^A-Z0-9]/g, "").slice(0, 12).replace(/(.{4})/g, "$1 ").trim();
   const visibleNav = nav
     .map((group) => ({ ...group, items: group.items.filter((item) => canAccessAppHref(identity, item.href)) }))
-    .filter((group) => group.items.length > 0);
+    .filter((group) => group.items.length > 0)
+    .map((group) => ({
+      ...group,
+      items: group.items.map((item) =>
+        item.href === "/app/pesan" && pesanBelumBaca > 0 ? { ...item, badge: pesanBelumBaca } : item,
+      ),
+    }));
 
   /**
    * Only one nav item may look active. A parent route like `/app/pengurus`
@@ -194,11 +235,69 @@ export function AppShell({
 
             <SearchButton />
 
+            {/* pesan — badge & akses cepat percakapan terbaru (data nyata) */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => { setChatMenu((v) => !v); setBell(false); setLauncher(false); setUser(false); }}
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)]"
+                aria-label={`Pesan${pesanBelumBaca ? `, ${pesanBelumBaca} belum dibaca` : ""}`}
+                aria-expanded={chatMenu}
+              >
+                <MessageCircle size={16} />
+                {pesanBelumBaca > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--sb-primary)] px-1 text-[9.5px] font-bold text-white">
+                    {pesanBelumBaca}
+                  </span>
+                )}
+              </button>
+              {chatMenu && (
+                <div className="fixed inset-x-3 top-[76px] z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:w-[min(92vw,320px)]">
+                  <div className="overflow-hidden rounded-[14px] border border-line bg-white shadow-[0_28px_60px_-24px_rgba(15,26,43,0.4)] animate-rise">
+                    <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+                      <span className="text-[12px] font-semibold text-ink">Pesan terbaru</span>
+                      <Link href="/app/pesan" onClick={() => setChatMenu(false)} className="text-[11px] font-semibold text-primary-700">Buka Pesan</Link>
+                    </div>
+                    {chatTerbaru.length === 0 ? (
+                      <p className="px-4 py-4 text-[11.5px] text-muted">Belum ada percakapan.</p>
+                    ) : (
+                      chatTerbaru.map((c) => (
+                        <Link
+                          key={c.id}
+                          href={`/app/pesan/${c.id}`}
+                          onClick={() => setChatMenu(false)}
+                          className="flex items-center gap-2.5 px-4 py-2.5 hover:bg-paper"
+                        >
+                          <span className={`grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--sb-primary-100)] text-[11px] font-bold text-primary-900 ${c.fotoUrl ? "" : ""}`}>
+                            {c.fotoUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={c.fotoUrl} alt="" className="h-full w-full object-cover" />
+                            ) : (
+                              (c.judul ?? c.lawanNama ?? "?").slice(0, 1).toUpperCase()
+                            )}
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-[11.5px] font-semibold text-ink">{c.judul ?? c.lawanNama ?? "Percakapan"}</span>
+                            <span className="block truncate text-[10.5px] text-muted">{c.pratinjau}</span>
+                          </span>
+                          {c.belumBaca > 0 && (
+                            <span className="grid min-w-[18px] place-items-center rounded-full bg-[var(--sb-primary)] px-1 text-[10px] font-bold text-white">
+                              {c.belumBaca}
+                            </span>
+                          )}
+                        </Link>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* notifications */}
             <div className="relative">
               <button
                 type="button"
-                onClick={() => { setBell((v) => !v); setLauncher(false); setUser(false); }}
+                onClick={() => { setBell((v) => !v); setLauncher(false); setUser(false); setChatMenu(false); }}
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink2 ring-1 ring-black/10 shadow-sm transition hover:bg-[var(--sb-primary-50)] hover:text-[var(--sb-primary)]"
                 aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ""}`}
                 aria-expanded={bell}

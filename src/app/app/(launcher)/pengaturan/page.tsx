@@ -9,6 +9,7 @@ import { AccountSecurityCard } from "@/components/account-security-card";
 import { ProfilEditor } from "@/components/profil-editor";
 import { ProfileCvCard } from "@/components/profile-cv-card";
 import { PengaturanNav } from "@/components/pengaturan-nav";
+import { PengaturanPesan } from "@/components/pesan/pengaturan-pesan-client";
 import { Card, CardHeader, Notice } from "@/components/ui";
 import { formatDateID } from "@/lib/format";
 
@@ -197,11 +198,11 @@ export default async function PengaturanPage({
                 Preferensi hubungan sosial (ikuti, favorit, pengikut).
               </p>
             </div>
-            <Notice title="Pengaturan sosial lanjutan — dalam pengembangan">
-              Ikuti, favorit profil, dan laporkan akun sudah berjalan langsung dari Daftar Anggota
-              dan halaman profil (data nyata, terpisah dari keanggotaan). Pengaturan massal dan
-              privasi hubungan sosial menyusul setelah backend-nya tersedia.
-            </Notice>
+            <PengaturanPesan bagian="sosial" />
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              Ikuti, favorit profil, dan laporkan akun berjalan langsung dari Daftar Anggota dan
+              halaman profil (data nyata, terpisah dari keanggotaan).
+            </p>
           </section>
 
           <section id="notifikasi" className="scroll-mt-24">
@@ -211,11 +212,7 @@ export default async function PengaturanPage({
                 Pemberitahuan dalam aplikasi.
               </p>
             </div>
-            <Notice title="Pengaturan notifikasi dalam aplikasi — dalam pengembangan">
-              Pemberitahuan dalam aplikasi saat ini ditampilkan untuk semua pengguna tanpa
-              preferensi granular — kontrolnya menyusul setelah backend preferensinya tersedia.
-              Preferensi <b>email</b> dapat diatur pada bagian 10. Komunikasi.
-            </Notice>
+            <PengaturanPesan bagian="notifikasi" />
           </section>
 
           <section id="komunikasi" className="scroll-mt-24">
@@ -262,6 +259,15 @@ export default async function PengaturanPage({
                 Email keamanan dan aktivasi akun tidak dipengaruhi pilihan ini. Notifikasi dalam aplikasi tetap tersedia.
                 {can(identity, "secretariat:meetings:write") ? " Penerima agenda dikelola melalui halaman Rapat & Undangan." : ""}
               </div>
+            </div>
+            <div className="mt-3">
+              <div className="mb-2">
+                <h3 className="text-[12.5px] font-semibold text-ink">Preferensi percakapan (Pesan)</h3>
+                <p className="mt-0.5 text-[11px] text-muted">
+                  Berlaku untuk seluruh percakapan pribadi dan grup di modul Pesan.
+                </p>
+              </div>
+              <PengaturanPesan bagian="komunikasi" />
             </div>
           </section>
 

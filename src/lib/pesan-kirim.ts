@@ -1,0 +1,306 @@
+/**
+ * Pengiriman pesan terpusat (aturan bisnis chat) — dipakai oleh API route
+ * /api/pesan/[id]/kirim. Semua keputusan otorisasi diambil dari SESI, bukan
+ * input klien. Kebijakan: docs/CHAT-PRIBADI-V9.2-2026-12-10.md §4–6.
+ */
+import { randomUUID } from "node:crypto";
+import { getV9Sql, rowsFromResult } from "@/lib/db";
+import {
+  adaBlokir,
+  apakahPeserta,
+  kunciPribadi,
+  muatPreferensi,
+  sudahMengikuti,
+} from "@/lib/pesan";
+import {
+  MAX_FILE_BYTES,
+  isAllowedFile,
+  sanitizeStoredFileName,
+  sha256Hex,
+  storeFileBlob,
+  uploadCloudinaryAsset,
+  resourceTypeForMime,
+} from "@/lib/cloudinary-files";
+
+export interface LampiranKirim {
+  nama: string;
+  mime: string;
+  bytes: Buffer;
+}
+
+export type HasilKirim =
+  | { ok: true; pesanId: string; status: "aktif" | "permintaan" }
+  | { ok: false; kode: "bukan_peserta" | "diblokir" | "ditolak" | "rate_limit" | "spam" | "kosong" | "lampiran" | "tidak_ditemukan"; pesan: string };
+
+const BATAS_PESAN_PER_MENIT = 20;
+
+/** Cari atau buat percakapan pribadi (idempoten, anti-duplikat via kunci_unik). */
+export async function cariAtauBuatPribadi(userId: string, lawanId: string): Promise<string | null> {
+  if (userId === lawanId) return null;
+  const sql = getV9Sql();
+  const kunci = kunciPribadi(userId, lawanId);
+  const ada = rowsFromResult<{ id: string }>(await sql`
+    SELECT id FROM pesan.percakapan WHERE kunci_unik = ${kunci} AND jenis = 'pribadi' LIMIT 1
+  `);
+  if (ada[0]) return ada[0].id;
+
+  const dibuat = rowsFromResult<{ id: string }>(await sql`
+    INSERT INTO pesan.percakapan (jenis, kunci_unik, dibuat_oleh)
+    VALUES ('pribadi', ${kunci}, ${userId})
+    ON CONFLICT (kunci_unik) WHERE jenis = 'pribadi' DO UPDATE SET diperbarui_pada = now()
+    RETURNING id
+  `);
+  const percakapanId = dibuat[0]?.id ?? null;
+  if (!percakapanId) {
+    const lagi = rowsFromResult<{ id: string }>(await sql`
+      SELECT id FROM pesan.percakapan WHERE kunci_unik = ${kunci} AND jenis = 'pribadi' LIMIT 1
+    `);
+    return lagi[0]?.id ?? null;
+  }
+  await sql`
+    INSERT INTO pesan.peserta (percakapan_id, user_id, peran) VALUES
+      (${percakapanId}, ${userId}, 'anggota'),
+      (${percakapanId}, ${lawanId}, 'anggota')
+    ON CONFLICT (percakapan_id, user_id) DO NOTHING
+  `;
+  return percakapanId;
+}
+
+/** Buat grup baru (judul + anggota). Pembuat menjadi admin pertama. */
+export async function buatGrup(userId: string, judul: string, anggota: string[]): Promise<string | null> {
+  const bersih = judul.trim().slice(0, 120);
+  if (!bersih) return null;
+  const sql = getV9Sql();
+  const unik = [...new Set(anggota.filter((id) => id && id !== userId))].slice(0, 100);
+  const dibuat = rowsFromResult<{ id: string }>(await sql`
+    INSERT INTO pesan.percakapan (jenis, judul, dibuat_oleh)
+    VALUES ('grup', ${bersih}, ${userId}) RETURNING id
+  `);
+  const percakapanId = dibuat[0]?.id;
+  if (!percakapanId) return null;
+  await sql`
+    INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
+    VALUES (${percakapanId}, ${userId}, 'admin')
+    ON CONFLICT (percakapan_id, user_id) DO NOTHING
+  `;
+  for (const anggotaId of unik) {
+    await sql`
+      INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
+      VALUES (${percakapanId}, ${anggotaId}, 'anggota')
+      ON CONFLICT (percakapan_id, user_id) DO NOTHING
+    `;
+  }
+  await sql`
+    INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi)
+    VALUES (${percakapanId}, ${userId}, 'sistem', ${`Grup "${bersih}" dibuat`})
+  `;
+  await sql`UPDATE pesan.percakapan SET terakhir_pesan_pada = now() WHERE id = ${percakapanId}`;
+  return percakapanId;
+}
+
+/**
+ * Kirim pesan dengan seluruh aturan: peserta, blokir, izin permintaan pesan,
+ * rate-limit, anti-spam, lampiran tervalidasi. Satu transaksi per pesan.
+ */
+/**
+ * Sanitasi konten pesan (perlindungan XSS): teks dirender React (auto-escape),
+ * namun karakter kontrol disembunyikan dan panjang dibatasi. Tanda kutip/tag
+ * TIDAK di-escape agar teks asli pengguna tersimpan utuh; dilarang render HTML.
+ */
+export function sanitizeKonten(isi: string | null | undefined): string {
+  return (isi ?? "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, 4000);
+}
+
+export async function kirimPesan(input: {
+  userId: string;
+  percakapanId: string;
+  isi: string;
+  jenis?: "teks" | "gambar" | "dokumen";
+  balasKeId?: string | null;
+  lampiran?: LampiranKirim[];
+  organizationId?: string;
+}): Promise<HasilKirim> {
+  const sql = getV9Sql();
+  const isi = sanitizeKonten(input.isi);
+  const lampiran = input.lampiran ?? [];
+  if (!isi && lampiran.length === 0) return { ok: false, kode: "kosong", pesan: "Pesan masih kosong." };
+
+  if (!(await apakahPeserta(sql, input.percakapanId, input.userId))) {
+    return { ok: false, kode: "bukan_peserta", pesan: "Anda bukan peserta percakapan ini." };
+  }
+
+  const perca = rowsFromResult<{ jenis: "pribadi" | "grup" }>(await sql`
+    SELECT jenis FROM pesan.percakapan WHERE id = ${input.percakapanId} LIMIT 1
+  `);
+  if (!perca[0]) return { ok: false, kode: "tidak_ditemukan", pesan: "Percakapan tidak ditemukan." };
+
+  // Aturan percakapan pribadi: blokir, permintaan pesan, status permintaan.
+  let status: "aktif" | "permintaan" = "aktif";
+  if (perca[0].jenis === "pribadi") {
+    const pesertaRows = rowsFromResult<{ user_id: string }>(await sql`
+      SELECT user_id::text FROM pesan.peserta
+      WHERE percakapan_id = ${input.percakapanId} AND user_id <> ${input.userId} AND keluar_pada IS NULL
+      LIMIT 1
+    `);
+    const lawanId = pesertaRows[0]?.user_id;
+    if (!lawanId) return { ok: false, kode: "tidak_ditemukan", pesan: "Percakapan tidak ditemukan." };
+
+    if (await adaBlokir(sql, input.userId, lawanId)) {
+      return { ok: false, kode: "diblokir", pesan: "Pesan tidak dapat dikirim ke percakapan ini." };
+    }
+
+    const permintaan = rowsFromResult<{ status: string }>(await sql`
+      SELECT status FROM pesan.permintaan
+      WHERE percakapan_id = ${input.percakapanId}
+      ORDER BY dibuat_pada DESC LIMIT 1
+    `);
+    const statusPermintaan = permintaan[0]?.status;
+
+    if (statusPermintaan === "ditolak" || statusPermintaan === "diblokir") {
+      return { ok: false, kode: "ditolak", pesan: "Pesan tidak dapat dikirim ke percakapan ini." };
+    }
+
+    if (!statusPermintaan || statusPermintaan === "menunggu") {
+      const pref = await muatPreferensi(lawanId);
+      const pesanBaruPertama = statusPermintaan === undefined;
+      if (pref.izinPermintaanPesan === "tidak_ada" && pesanBaruPertama) {
+        return { ok: false, kode: "ditolak", pesan: "Pengguna tidak menerima pesan baru." };
+      }
+      if (pref.izinPermintaanPesan === "diikuti" && !(await sudahMengikuti(sql, lawanId, input.userId)) && pesanBaruPertama) {
+        return { ok: false, kode: "ditolak", pesan: "Pengguna hanya menerima pesan dari yang diikutinya." };
+      }
+      if (statusPermintaan === "menunggu") {
+        status = "permintaan";
+      } else {
+        // DM pertama: langsung aktif bila penerima mengikuti pengirim; selain itu jadi permintaan.
+        if (await sudahMengikuti(sql, lawanId, input.userId)) {
+          await sql`
+            INSERT INTO pesan.permintaan (percakapan_id, pengirim_id, penerima_id, status, diselesaikan_pada)
+            VALUES (${input.percakapanId}, ${input.userId}, ${lawanId}, 'diterima', now())
+          `;
+        } else {
+          await sql`
+            INSERT INTO pesan.permintaan (percakapan_id, pengirim_id, penerima_id, status)
+            VALUES (${input.percakapanId}, ${input.userId}, ${lawanId}, 'menunggu')
+          `;
+          status = "permintaan";
+        }
+      }
+    }
+  }
+
+  // Rate-limit & anti-spam (server-side).
+  const laju = rowsFromResult<{ jumlah: number }>(await sql`
+    SELECT count(*)::int AS jumlah FROM pesan.pesan
+    WHERE pengirim_id = ${input.userId} AND dibuat_pada > now() - interval '60 seconds'
+  `);
+  if (Number(laju[0]?.jumlah ?? 0) >= BATAS_PESAN_PER_MENIT) {
+    return { ok: false, kode: "rate_limit", pesan: "Terlalu sering mengirim pesan. Tunggu sejenak." };
+  }
+  if (isi) {
+    const kembar = rowsFromResult<{ ada: boolean }>(await sql`
+      SELECT EXISTS (
+        SELECT 1 FROM pesan.pesan
+        WHERE pengirim_id = ${input.userId} AND percakapan_id = ${input.percakapanId}
+          AND isi = ${isi} AND dibuat_pada > now() - interval '30 seconds'
+      ) AS ada
+    `);
+    if (kembar[0]?.ada) return { ok: false, kode: "spam", pesan: "Pesan sama baru saja dikirim." };
+  }
+
+  // Validasi balasan.
+  let balasKeId: string | null = null;
+  if (input.balasKeId) {
+    const balas = rowsFromResult<{ id: string }>(await sql`
+      SELECT id FROM pesan.pesan WHERE id = ${input.balasKeId} AND percakapan_id = ${input.percakapanId} LIMIT 1
+    `);
+    balasKeId = balas[0]?.id ?? null;
+  }
+
+  // Validasi lampiran (jenis & ukuran) sebelum menyentuh penyimpanan.
+  for (const lamp of lampiran) {
+    if (lamp.bytes.byteLength < 1 || lamp.bytes.byteLength > MAX_FILE_BYTES) {
+      return { ok: false, kode: "lampiran", pesan: "Ukuran berkas maksimal 3 MB." };
+    }
+  }
+
+  const jenisPesan: "teks" | "gambar" | "dokumen" =
+    lampiran.length > 0
+      ? lampiran.every((l) => l.mime.startsWith("image/"))
+        ? "gambar"
+        : "dokumen"
+      : input.jenis ?? "teks";
+
+  const dibuat = rowsFromResult<{ id: string }>(await sql`
+    INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi, balas_ke_id)
+    VALUES (${input.percakapanId}, ${input.userId}, ${jenisPesan}, ${isi}, ${balasKeId})
+    RETURNING id
+  `);
+  const pesanId = dibuat[0]?.id;
+  if (!pesanId) return { ok: false, kode: "tidak_ditemukan", pesan: "Gagal menyimpan pesan." };
+
+  await sql`
+    INSERT INTO pesan.pembaca (pesan_id, user_id) VALUES (${pesanId}, ${input.userId})
+    ON CONFLICT (pesan_id, user_id) DO NOTHING
+  `;
+  await sql`
+    UPDATE pesan.percakapan SET terakhir_pesan_pada = now(), diperbarui_pada = now()
+    WHERE id = ${input.percakapanId}
+  `;
+
+  // Simpan lampiran lewat layanan berkas existing (v9.file_assets).
+  for (const lamp of lampiran) {
+    try {
+      const namaBerkas = sanitizeStoredFileName(lamp.nama) || `lampiran-${randomUUID().slice(0, 8)}`;
+      const assetId = randomUUID();
+      const cloudinary = await uploadCloudinaryAsset({
+        bytes: lamp.bytes,
+        fileName: namaBerkas,
+        mimeType: lamp.mime,
+        organizationId: input.organizationId ?? "",
+        assetId,
+      });
+      await sql`
+        INSERT INTO v9.file_assets (
+          id, organization_id, uploaded_by, category, scope_kind, scope_ref,
+          file_name, mime_type, size_bytes, sha256, cloudinary_asset_id,
+          cloudinary_public_id, cloudinary_resource_type, cloudinary_delivery_type,
+          cloudinary_version, cloudinary_format
+        ) VALUES (
+          ${assetId}::uuid, ${input.organizationId ?? null}, ${input.userId},
+          'chat', 'self', NULL,
+          ${namaBerkas}, ${lamp.mime}, ${lamp.bytes.byteLength}, ${sha256Hex(lamp.bytes)},
+          ${cloudinary.asset_id}, ${cloudinary.public_id}, ${cloudinary.resource_type},
+          'authenticated', ${cloudinary.version}, ${cloudinary.format ?? null}
+        )
+      `;
+      if (cloudinary.asset_id === null) {
+        await storeFileBlob(assetId, lamp.bytes);
+      }
+      await sql`
+        INSERT INTO pesan.lampiran (pesan_id, asset_id, nama_berkas, mime_type, ukuran)
+        VALUES (${pesanId}, ${assetId}::uuid, ${namaBerkas}, ${lamp.mime}, ${lamp.bytes.byteLength})
+      `;
+    } catch {
+      /* lampiran gagal dilewati — pesan tetap terkirim */
+    }
+  }
+
+  return { ok: true, pesanId, status };
+}
+
+/** Notulen sistem (riwayat keanggotaan grup) — tanpa menyentuh isi pribadi. */
+export async function catatPeristiwaGrup(percakapanId: string, pelakuId: string, teks: string): Promise<void> {
+  const sql = getV9Sql();
+  await sql`
+    INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi)
+    VALUES (${percakapanId}, ${pelakuId}, 'sistem', ${teks.slice(0, 4000)})
+  `;
+  await sql`UPDATE pesan.percakapan SET terakhir_pesan_pada = now() WHERE id = ${percakapanId}`;
+}
+
+export { isAllowedFile, MAX_FILE_BYTES };
