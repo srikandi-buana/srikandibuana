@@ -15,6 +15,10 @@ export default function RootLayout() {
           <Stack.Screen name="messages" options={{ animation: "slide_from_right" }} />
           <Stack.Screen name="forum" options={{ animation: "slide_from_right" }} />
           <Stack.Screen name="agenda" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="workspace" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="profile" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="settings" options={{ animation: "slide_from_right" }} />
+          <Stack.Screen name="help" options={{ animation: "slide_from_right" }} />
         </Stack>
       </AuthProvider>
     </SafeAreaProvider>
