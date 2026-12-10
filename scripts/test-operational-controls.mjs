@@ -73,7 +73,8 @@ try {
   // Authorization happens before SQL; ensure new endpoint retains its explicit leadership guard
   // (Matriks 2.4: "Ketua/Admin Organisasi saja" — Gap G1 removes platform_admin).
   const action = read('../src/app/actions/field-settings.ts');
-  assert.match(action, /\["organization_admin", "chair"\]\.includes\(identity\.roleKey\)/);
+  assert.match(action, /\["super_admin", "organization_admin", "chair"\]\.includes\(identity\.roleKey\)/);
+  assert.doesNotMatch(action, /platform_admin/);
   assert.ok(action.indexOf('includes(identity.roleKey)') < action.indexOf('getV9Sql();'));
   console.log('Operational controls PostgreSQL integration: PASS (period lifecycle, date locks, separation, tenant scope, optimistic versions, atomic audit)');
 } finally {
