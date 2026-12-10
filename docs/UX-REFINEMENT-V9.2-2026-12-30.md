@@ -115,5 +115,14 @@ Visual Daftar Anggota disesuaikan dengan desain acuan pengguna:
 - **Privasi kontak dijaga** — email/telepon hanya tampil untuk **pemilik profil & Sekretariat** (`loadKontakProfil` di modul terpisah + gerbang `secretariat:read`); sesama anggota melihat pesan privasi jujur. Kontrak `verify-member-profile-visibility` diperluas (gerbang kontak, modul terpisah, pesan jujur).
 - QA putaran ini: tsc 0 · build ✓ · **29/29 kontrak** ✓ · `test:direktori` ✓ (runtime) · responsive-pages 129 rute × 5 lebar ✓ · member-experience-responsive ✓.
 
+### Penyatuan Detail Anggota ke UI ruang kerja global (2026-12-31)
+Halaman Detail Anggota sebelumnya memakai bungkus sendiri (`max-w-5xl` + padding ganda) sehingga terlihat seperti "tempelan" di dalam ruang kerja. Kini menyatu penuh dengan sistem UI workspace/Ruang Pribadi:
+- Pembungkus `pb-10` lebar penuh (tanpa max-w/padding sendiri) — sama seperti Beranda/Aktivitas/Daftar Anggota.
+- **WorkspaceHero** (satu-satunya widget hero) — eyebrow "Total Detail Anggota", judul nama anggota, avatar + mahkota level, chip HeroStat (Status keanggotaan/Level/Masa berlaku/Lama bergabung), aksi "← Daftar Anggota" (HeroAction).
+- **WorkspaceTabs** (satu-satunya widget tab) untuk 7 bagian (Profil · Keanggotaan · Pendidikan · Pengalaman · Keterampilan · Komunitas · Riwayat Aktivitas).
+- Ritme kartu workspace (rounded-2xl border-line bg-white) + grid `lg:grid-cols-[minmax(0,1fr)_320px]` seperti Daftar Anggota: kolom utama = pane tab; sidebar = Kartu Anggota · Statistik Anggota · Aktivitas Terbaru.
+- Konten & kebijakan tidak berubah (kontak tergerbang pemilik/Sekretariat, statistik & lini masa data riil).
+- QA: tsc 0 · build ✓ · kontrak visibilitas/komunitas/ui-consistency ✓ · `test:direktori` ✓ · responsive-pages 129 rute × 5 lebar ✓.
+
 ### Status deployment
 _(Diperbarui setelah merge ke main — lihat komentar PR.)_
