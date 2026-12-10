@@ -23,7 +23,7 @@ assert.match(nativeRoute, /participationRef/);
 assert.doesNotMatch(nativeRoute, /INSERT INTO v9\.memberships/i);
 assert.doesNotMatch(nativeRoute, /issueAutoMembership/i);
 assert.ok(
-  nativeRoute.indexOf("submitCommunityInterest(") < nativeRoute.indexOf("createPublicAccount("),
+  nativeRoute.indexOf("await submitCommunityInterest(") < nativeRoute.indexOf("await createPublicAccount("),
   "The participation interest and verification email must be recorded before account creation."
 );
 
