@@ -28,6 +28,7 @@ type StartPayload = { ok: true; percakapanId: string };
 export default function MessagesScreen() {
   const { status, refresh } = useAuth();
   const [items, setItems] = useState<Conversation[]>([]);
+  const [viewArchived, setViewArchived] = useState(false);
   const [requests, setRequests] = useState<MessageRequest[]>([]);
   const [requestBusy, setRequestBusy] = useState("");
   const [showGroup, setShowGroup] = useState(false);
@@ -44,7 +45,7 @@ export default function MessagesScreen() {
     setLoading(true);
     setError("");
     try {
-      const result = await mobileApi<InboxPayload>("/api/pesan?tab=semua");
+      const result = await mobileApi<InboxPayload>("/api/pesan?tab=semua" + (viewArchived ? "&arsip=1" : ""));
       setItems(result.percakapan);
       setRequests(result.permintaan ?? []);
     } catch (cause) {
@@ -53,7 +54,7 @@ export default function MessagesScreen() {
     } finally {
       setLoading(false);
     }
-  }, [refresh]);
+  }, [refresh, viewArchived]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
 
@@ -150,8 +151,16 @@ export default function MessagesScreen() {
         </Pressable>
       </View>
 
+      <View style={styles.folderTabs}>
+        <Pressable onPress={() => setViewArchived(false)} style={[styles.folderTab, !viewArchived && styles.folderTabActive]}>
+          <Text style={[styles.folderTabText, !viewArchived && styles.folderTabTextActive]}>Utama</Text>
+        </Pressable>
+        <Pressable onPress={() => setViewArchived(true)} style={[styles.folderTab, viewArchived && styles.folderTabActive]}>
+          <Text style={[styles.folderTabText, viewArchived && styles.folderTabTextActive]}>Arsip</Text>
+        </Pressable>
+      </View>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        {requests.some((item) => item.status === "menunggu") ? (
+        {!viewArchived && requests.some((item) => item.status === "menunggu") ? (
           <View style={styles.requestSection}>
             <Text style={styles.requestHeading}>Permintaan pesan</Text>
             {requests.filter((item) => item.status === "menunggu").map((item) => (
@@ -179,7 +188,7 @@ export default function MessagesScreen() {
           <View style={styles.loading}><ActivityIndicator color={theme.color.forest} /><Text style={styles.muted}>Memuat kotak pesan...</Text></View>
         ) : items.length ? (
           <View style={styles.list}>
-            {items.filter((item) => !item.arsip).map((item) => (
+            {items.filter((item) => viewArchived ? item.arsip : !item.arsip).map((item) => (
               <Pressable
                 key={item.id}
                 onPress={() => router.push({ pathname: "/messages/[id]", params: { id: item.id } })}
@@ -201,9 +210,9 @@ export default function MessagesScreen() {
         ) : (
           <View style={styles.empty}>
             <View style={styles.emptyMark}><Text style={styles.emptyGlyph}>✉</Text></View>
-            <Text style={styles.emptyTitle}>Belum ada percakapan</Text>
-            <Text style={styles.muted}>Mulai percakapan dengan anggota aktif organisasi Anda.</Text>
-            <Pressable onPress={() => void openDirectory()} style={styles.emptyAction}><Text style={styles.emptyActionText}>Cari anggota</Text></Pressable>
+            <Text style={styles.emptyTitle}>{viewArchived ? "Belum ada percakapan di arsip" : "Belum ada percakapan"}</Text>
+            <Text style={styles.muted}>{viewArchived ? "Percakapan yang Anda arsipkan akan tampil di sini." : "Mulai percakapan dengan anggota aktif organisasi Anda."}</Text>
+            {!viewArchived ? <Pressable onPress={() => void openDirectory()} style={styles.emptyAction}><Text style={styles.emptyActionText}>Cari anggota</Text></Pressable> : null}
           </View>
         )}
         {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>Coba lagi</Text></Pressable></View>}
@@ -275,6 +284,11 @@ const styles = StyleSheet.create({
   newButton: { backgroundColor: theme.color.forest, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 11, marginLeft: 10 },
   newButtonText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
   content: { paddingHorizontal: 17, paddingBottom: 25, flexGrow: 1 },
+  folderTabs: { flexDirection: "row", gap: 7, paddingHorizontal: 20, paddingBottom: 10 },
+  folderTab: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
+  folderTabActive: { backgroundColor: theme.color.forest, borderColor: theme.color.forest },
+  folderTabText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800" },
+  folderTabTextActive: { color: "#FFFFFF" },
   list: { gap: 7 },
   item: { minHeight: 76, borderRadius: 15, backgroundColor: theme.color.surface, borderColor: theme.color.border, borderWidth: 1, padding: 12, flexDirection: "row", alignItems: "center" },
   itemPressed: { opacity: 0.82 },
