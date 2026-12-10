@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MessageCircle, Eye, ShieldAlert } from "lucide-react";
 import { Avatar, Badge, Notice } from "@/components/ui";
+import { urlFotoProfil } from "@/lib/foto-orang";
 import {
   getCurrentForumUser, getTopikDetail, peranBolehModerasi,
   JENIS_TOPIK, STATUS_TOPIK,
@@ -65,7 +66,7 @@ export default async function ForumTopikPage({
         </p>
         <h1 className="mt-2.5 font-display text-[24px] font-extrabold leading-snug text-ink">{topik.judul}</h1>
         <div className="mt-3 flex items-center gap-2.5">
-          <Avatar name={topik.penulis} size={34} />
+          <Avatar name={topik.penulis} photoSrc={urlFotoProfil(topik.penulisAvatarAssetId)} size={34} />
           <div className="leading-tight">
             <p className="text-[12.5px] font-bold text-ink">{topik.penulis}</p>
             <p className="flex items-center gap-3 text-[11px] text-muted">
@@ -125,7 +126,7 @@ export default async function ForumTopikPage({
             if (NON_AKTIF.has(b.status) && !pemilikBalasan && !bolehModerasi) return null;
             return (
               <article key={b.id} className="flex gap-3 rounded-2xl border border-[var(--sb-border)] bg-white px-5 py-4">
-                <Avatar name={b.penulis} size={32} />
+                <Avatar name={b.penulis} photoSrc={urlFotoProfil(b.penulisAvatarAssetId)} size={32} />
                 <div className="min-w-0 flex-1">
                   <p className="text-[12px] font-bold text-ink">
                     {b.penulis} <span className="font-normal text-muted">· {b.waktu}</span>

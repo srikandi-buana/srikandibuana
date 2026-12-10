@@ -9,6 +9,7 @@ import {
   Link2, FileText, X,
 } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui";
+import { urlFotoProfil } from "@/lib/foto-orang";
 import { ForumSukaForm } from "@/components/forum-aksi";
 import { gambarKategori } from "@/lib/komunitas-media";
 import { buatKabar, ubahKabar, hapusKabar, toggleIkutiKategori, type KomunitasActionState } from "@/app/actions/komunitas";
@@ -20,7 +21,7 @@ const AWAL: KomunitasActionState = { ok: false, message: "" };
 
 /* ── Komposer kabar (feed Beranda) ─────────────────────────────────── */
 
-export function KabarComposer({ nama }: { nama: string }) {
+export function KabarComposer({ nama, fotoSrc }: { nama: string; fotoSrc?: string | null }) {
   const [state, action, pending] = useActionState<KomunitasActionState, FormData>(buatKabar, AWAL);
   const formRef = useRef<HTMLFormElement | null>(null);
   const fotoInputRef = useRef<HTMLInputElement | null>(null);
@@ -64,7 +65,7 @@ export function KabarComposer({ nama }: { nama: string }) {
       className="rounded-2xl border border-line bg-white p-4 shadow-[0_10px_30px_-24px_rgba(15,26,43,0.45)]"
     >
       <div className="flex items-start gap-3">
-        <Avatar name={nama} size={44} />
+        <Avatar name={nama} size={44} photoSrc={fotoSrc} />
         <div className="min-w-0 flex-1">
           <textarea
             name="isi"
@@ -328,7 +329,7 @@ export function FeedCard({ item, bolehKelola = false }: { item: FeedItem; bolehK
   return (
     <article className="rounded-2xl border border-line bg-white p-4 shadow-[0_10px_30px_-24px_rgba(15,26,43,0.45)]">
       <header className="flex flex-wrap items-center gap-3">
-        <Avatar name={item.penulis} size={44} />
+        <Avatar name={item.penulis} size={44} photoSrc={urlFotoProfil(item.penulisAvatarAssetId)} />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[13.5px] font-bold text-ink">{item.penulis}</p>
           <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">

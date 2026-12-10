@@ -41,6 +41,8 @@ export interface AppIdentity {
   assignmentId?: string;
   /** Every active role binding of this account, each bounded by its own permissions and validity period. */
   contexts?: IdentityContext[];
+  /** Foto profil dari sumber tunggal v9.person_profiles.avatar_asset_id (lihat lib/foto-orang). */
+  avatarAssetId?: string | null;
 }
 
 /** Kept as a temporary compatibility alias while UI components are migrated. */

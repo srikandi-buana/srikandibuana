@@ -10,6 +10,7 @@ export interface FeedItem {
   jenis: string;
   penulis: string;
   penulisId: string;
+  penulisAvatarAssetId: string | null;
   kategori: string;
   kategoriSlug: string;
   waktu: string;
@@ -100,6 +101,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     isi: string;
     jenis: string;
     penulis: string;
+    penulis_avatar_asset_id: string | null;
     penulis_id: string;
     kategori: string;
     kategori_slug: string;
@@ -112,6 +114,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     SELECT
       topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
       COALESCE(person.full_name, account.email) AS penulis,
+      profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       topik.penulis_id::text AS penulis_id,
       kategori.nama AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
@@ -123,6 +126,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE topik.status = 'aktif'
     ORDER BY topik.dibuat_pada DESC
     LIMIT ${limit}
@@ -135,6 +139,7 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
     isi: row.isi,
     jenis: row.jenis,
     penulis: row.penulis,
+    penulisAvatarAssetId: row.penulis_avatar_asset_id ?? null,
     penulisId: row.penulis_id,
     kategori: row.kategori,
     kategoriSlug: row.kategori_slug,
@@ -202,6 +207,7 @@ export async function loadTopikDiskusi(
     isi: string;
     jenis: string;
     penulis: string;
+    penulis_avatar_asset_id: string | null;
     penulis_id: string;
     kategori: string;
     kategori_slug: string;
@@ -214,6 +220,7 @@ export async function loadTopikDiskusi(
     SELECT
       topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
       COALESCE(person.full_name, account.email) AS penulis,
+      profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       topik.penulis_id::text AS penulis_id,
       kategori.nama AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
@@ -225,6 +232,7 @@ export async function loadTopikDiskusi(
     INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE topik.status = 'aktif'
       AND topik.jenis <> 'status'
       AND (${kategoriSlug}::text IS NULL OR kategori.slug = ${kategoriSlug})
@@ -246,6 +254,7 @@ export async function loadTopikDiskusi(
     isi: row.isi,
     jenis: row.jenis,
     penulis: row.penulis,
+    penulisAvatarAssetId: row.penulis_avatar_asset_id ?? null,
     penulisId: row.penulis_id,
     kategori: row.kategori,
     kategoriSlug: row.kategori_slug,
@@ -294,6 +303,7 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
     isi: string;
     jenis: string;
     penulis: string;
+    penulis_avatar_asset_id: string | null;
     penulis_id: string;
     kategori: string;
     kategori_slug: string;
@@ -306,6 +316,7 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
     SELECT
       topik.id::text, topik.slug, topik.judul, topik.isi, topik.jenis,
       COALESCE(person.full_name, account.email) AS penulis,
+      profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       topik.penulis_id::text AS penulis_id,
       kategori.nama AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
@@ -317,6 +328,7 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
     INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     INNER JOIN komunitas.ikuti_kategori AS ikuti ON ikuti.kategori_id = kategori.id AND ikuti.user_id = ${userId}::uuid
     WHERE topik.status = 'aktif' AND topik.jenis <> 'status'
     ORDER BY topik.dibuat_pada DESC
@@ -329,6 +341,7 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
     isi: row.isi,
     jenis: row.jenis,
     penulis: row.penulis,
+    penulisAvatarAssetId: row.penulis_avatar_asset_id ?? null,
     penulisId: row.penulis_id,
     kategori: row.kategori,
     kategoriSlug: row.kategori_slug,

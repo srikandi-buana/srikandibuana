@@ -39,6 +39,7 @@ export default async function ProfilSayaPage() {
         jenis: item.jenis,
         penulis: nama,
         penulisId: identity.userId,
+        penulisAvatarAssetId: identity.avatarAssetId ?? null,
         kategori: item.kategori,
         kategoriSlug: item.kategoriSlug,
         waktu: item.waktu,

@@ -7,6 +7,7 @@ import {
 } from "@/lib/komunitas-feed";
 import { gambarKategori } from "@/lib/komunitas-media";
 import { Avatar, Badge, EmptyState, Notice } from "@/components/ui";
+import { urlFotoProfil } from "@/lib/foto-orang";
 import { ForumSukaForm } from "@/components/forum-aksi";
 import { ForumTulisPopup } from "@/components/forum-tulis-form";
 import { TopikPopulerRail, IkutiButton } from "@/components/komunitas-cards";
@@ -134,7 +135,7 @@ export default async function ForumPage({
         <div>
           {/* Komposer topik — popup "Mulai Diskusi" (elemen CRUD global ModalForm) */}
           <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white p-3.5">
-            <Avatar name={identity ? "Pengguna" : "Tamu"} size={40} />
+            <Avatar name={identity ? "Pengguna" : "Tamu"} size={40} photoSrc={urlFotoProfil(identity?.avatarAssetId)} />
             <ForumTulisPopup
               variant="composer"
               kategori={kategoriOpsi}
@@ -197,7 +198,7 @@ export default async function ForumPage({
                     <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-muted">{t.isi}</p>
                     <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[10.5px] text-muted">
                       <span className="inline-flex items-center gap-1.5">
-                        <Avatar name={t.penulis} size={18} /> {t.penulis}
+                        <Avatar name={t.penulis} photoSrc={urlFotoProfil(t.penulisAvatarAssetId)} size={18} /> {t.penulis}
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <Eye size={11} aria-hidden /> {t.dilihat} anggota melihat

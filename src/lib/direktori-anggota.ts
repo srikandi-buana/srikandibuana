@@ -15,6 +15,8 @@ export interface DirektoriItem {
   userId: string;
   personId: string | null;
   nama: string;
+  /** Id aset foto profil (sumber tunggal person_profiles.avatar_asset_id). */
+  avatarAssetId: string | null;
   desa: string;
   kecamatan: string;
   kabupaten: string;
@@ -79,6 +81,7 @@ interface DirektoriRow {
   user_id: string;
   person_id: string | null;
   nama: string;
+  avatar_asset_id: string | null;
   desa: string | null;
   kecamatan: string | null;
   kabupaten: string | null;
@@ -147,6 +150,7 @@ export async function loadDirektoriAnggota(
       account.id::text AS user_id,
       person.id::text AS person_id,
       COALESCE(NULLIF(person.preferred_name, ''), NULLIF(person.full_name, ''), 'Anggota') AS nama,
+      profile.avatar_asset_id::text AS avatar_asset_id,
       person.village AS desa,
       person.district AS kecamatan,
       person.regency AS kabupaten,
@@ -188,6 +192,7 @@ export async function loadDirektoriAnggota(
       (SELECT count(*) FROM komunitas.ikuti_pengguna ip3 WHERE ip3.pengikut_id = account.id)::int AS jumlah_mengikuti
     FROM v9.user_accounts AS account
     INNER JOIN v9.people AS person ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE account.status = 'active'
       AND (${pola} = '' OR person.full_name ILIKE ${pola} OR person.preferred_name ILIKE ${pola})
       AND (${wilayah} = '' OR person.province = ${wilayah})
@@ -238,6 +243,7 @@ export async function loadDirektoriAnggota(
     userId: row.user_id,
     personId: row.person_id,
     nama: row.nama,
+    avatarAssetId: row.avatar_asset_id ?? null,
     desa: row.desa ?? "",
     kecamatan: row.kecamatan ?? "",
     kabupaten: row.kabupaten ?? "",

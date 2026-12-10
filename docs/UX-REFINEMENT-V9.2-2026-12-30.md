@@ -139,5 +139,13 @@ Kartu anggota pada Daftar Anggota didesain ulang agar **modern, profesional, rap
 
 Hasil pengujian putaran ini: tsc 0 · build ✓ · **29/29 kontrak** ✓ · `test:form-interactions` **14/14 PASS** · `test:direktori` ✓ · `test:responsive-pages` 129 rute × 5 lebar ✓ · `test:member-experience-responsive` ✓.
 
+### Penyatuan foto profil & hero ke satu sumber (2026-12-10 — permintaan pengguna)
+- **Masalah**: foto profil anggota tersimpan di `v9.person_profiles` (`avatar_asset_id`, `banner_asset_id`) tetapi tidak terhubung ke tampilan mana pun — kartu direktori, feed, forum, struktur pengurus, studio, editor, dan menu akun masih memakai inisial; hero memakai gambar statis.
+- **Satu sumber data** — `v9.person_profiles.avatar_asset_id` (foto) & `banner_asset_id` (hero). **Satu pembangun URL** — `src/lib/foto-orang.ts` (`urlBerkasTampil`/`urlFotoProfil`/`urlHeroOrang` → `/api/files/{id}?disposition=inline`). **Satu komponen avatar** — `Avatar` di `src/components/ui.tsx` (props `photoSrc`, fallback inisial).
+- **Pengait data**: identitas sesi (`session.ts`/`identity.ts`) membawa `avatarAssetId` (topbar, menu akun, komposer kabar); `direktori-anggota.ts`, 3 loader `komunitas-feed.ts`, `community-forum.ts` (topik + balasan), serta kueri struktur pengurus & studio organisasi membawa `avatar_asset_id`/`banner_asset_id` via LEFT JOIN `v9.person_profiles`.
+- **Tampilan**: seluruh kartu avatar (direktori, feed, forum, topik+balasan, struktur, studio, editor, komposer) + pill menu akun menampilkan foto nyata bila ada (fallback inisial seperti semula); hero profil pribadi & Detail Anggota memakai `banner_asset_id` (fallback `/images/komunitas.jpg`).
+- **Batas sengaja**: hero publik beranda tetap dari Pengaturan Situs lewat endpoint anonim `/api/public-site/banner/{id}` (domain auth berbeda, tidak disatukan); tanpa migrasi DB — kolom sudah ada sejak migrasi 0071.
+- **QA**: 29 kontrak ✓ · `test:direktori` ✓ · `test:form-interactions` 14/14 ✓ · responsif 129 rute × 5 lebar ✓ · tsc 0 · build ✓.
+
 ### Status deployment
 _(Diperbarui setelah merge ke main — lihat komentar PR.)_

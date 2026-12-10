@@ -21,6 +21,7 @@ interface IdentityRow {
   unit_name: string | null;
   field_key: string | null;
   delegated_powers: string[] | null;
+  avatar_asset_id: string | null;
 }
 
 const ROLE_LABEL: Record<string, string> = {
@@ -157,6 +158,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       account.id AS user_id,
       organization.id AS organization_id,
       COALESCE(person.full_name, account.email) AS name,
+      profile.avatar_asset_id::text AS avatar_asset_id,
       membership.member_number,
       assignment.role_key,
       assignment.scope_kind,
@@ -173,6 +175,8 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
       ON organization.id = assignment.organization_id
     LEFT JOIN v9.people AS person
       ON person.id = account.person_id
+    LEFT JOIN v9.person_profiles AS profile
+      ON profile.person_id = person.id
     LEFT JOIN v9.organization_units AS unit
       ON unit.id = assignment.scope_unit_id
       AND unit.organization_id = assignment.organization_id
@@ -263,6 +267,7 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
   return {
     userId: row.user_id,
     organizationId: row.organization_id,
+    avatarAssetId: row.avatar_asset_id ?? null,
     memberId: row.member_number ?? row.user_id,
     name: row.name,
     role: roleLabel,

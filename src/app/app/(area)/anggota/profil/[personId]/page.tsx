@@ -29,6 +29,7 @@ import {
   type MemberProfileExperience,
 } from "@/lib/member-profile-view";
 import { loadKontakProfil, type KontakProfil } from "@/lib/member-kontak";
+import { urlFotoProfil, urlHeroOrang } from "@/lib/foto-orang";
 import { loadKomunitasDiikuti, cekFavoritProfil } from "@/lib/direktori-anggota";
 import { WorkspaceHero, HeroStat, HeroAction } from "@/components/workspace-hero";
 import { WorkspaceTabs, type WorkspaceTabItem } from "@/components/workspace-tabs";
@@ -215,7 +216,7 @@ export default async function ProfilAnggotaViewPage({
   return (
     <div className="pb-10">
       <WorkspaceHero
-        image="/images/komunitas.jpg"
+        image={view ? (urlHeroOrang(view.bannerAssetId) ?? "/images/komunitas.jpg") : "/images/komunitas.jpg"}
         eyebrow="Total Detail Anggota"
         title={view ? nama : "Detail Anggota"}
         description="Informasi lengkap profil, keanggotaan, dan aktivitas anggota."
@@ -226,7 +227,7 @@ export default async function ProfilAnggotaViewPage({
                 {view.avatarAssetId ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
-                    src={`/api/files/${view.avatarAssetId}?disposition=inline`}
+                    src={urlFotoProfil(view.avatarAssetId) ?? undefined}
                     alt={`Foto profil ${nama}`}
                     className="h-full w-full object-cover"
                   />
@@ -299,7 +300,7 @@ export default async function ProfilAnggotaViewPage({
                             {view.avatarAssetId ? (
                               // eslint-disable-next-line @next/next/no-img-element
                               <img
-                                src={`/api/files/${view.avatarAssetId}?disposition=inline`}
+                                src={urlFotoProfil(view.avatarAssetId) ?? undefined}
                                 alt={`Foto profil ${nama}`}
                                 className="h-full w-full object-cover"
                               />

@@ -6,6 +6,7 @@ import { Sparkles, MailCheck, Lock, ImageIcon, Camera, PencilLine, ArrowRight, S
 import { Badge, Card, CardHeader, Notice } from "@/components/ui";
 import { Btn } from "@/components/act";
 import { formatDateID } from "@/lib/format";
+import { urlFotoProfil, urlHeroOrang } from "@/lib/foto-orang";
 import { resendCommunityVerification } from "@/app/actions/registration-pathways";
 import { ProfileCvView } from "@/components/profile-cv-view";
 import { FeedCard } from "@/components/komunitas-cards";
@@ -135,7 +136,7 @@ export function ProfilClient({
         {cvData.bannerAssetId ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`/api/files/${cvData.bannerAssetId}?disposition=inline`}
+            src={urlHeroOrang(cvData.bannerAssetId) ?? undefined}
             alt="Banner hero profil"
             className="absolute inset-0 h-full w-full object-cover"
           />
@@ -149,7 +150,7 @@ export function ProfilClient({
               {cvData.avatarAssetId ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
-                  src={`/api/files/${cvData.avatarAssetId}?disposition=inline`}
+                  src={urlFotoProfil(cvData.avatarAssetId) ?? undefined}
                   alt="Foto profil"
                   width={900}
                   height={900}
@@ -296,7 +297,7 @@ export function ProfilClient({
               <div className="overflow-hidden rounded-xl border border-line">
                 {cvData.avatarAssetId ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/files/${cvData.avatarAssetId}?disposition=inline`} alt="Foto profil tersimpan" className="aspect-square w-full object-cover" />
+                  <img src={urlFotoProfil(cvData.avatarAssetId) ?? undefined} alt="Foto profil tersimpan" className="aspect-square w-full object-cover" />
                 ) : (
                   <div className="grid aspect-square w-full place-items-center bg-paper text-[11px] text-muted">
                     <ImageIcon size={18} className="mb-1 text-muted2" /> Belum ada foto profil
@@ -306,7 +307,7 @@ export function ProfilClient({
               <div className="overflow-hidden rounded-xl border border-line">
                 {cvData.bannerAssetId ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`/api/files/${cvData.bannerAssetId}?disposition=inline`} alt="Banner tersimpan" className="aspect-video w-full object-cover" />
+                  <img src={urlHeroOrang(cvData.bannerAssetId) ?? undefined} alt="Banner tersimpan" className="aspect-video w-full object-cover" />
                 ) : (
                   <div className="grid aspect-video w-full place-items-center bg-paper text-[11px] text-muted">
                     <ImageIcon size={18} className="mb-1 text-muted2" /> Belum ada banner
