@@ -235,8 +235,8 @@ export function DesignThemeEditor({
                 <div className="mt-1 text-[17px] font-bold leading-tight">Bersama tumbuh, bersama berdaya.</div>
                 <p className="mt-1 text-[10px] leading-relaxed" style={{ color: theme.colors.muted }}>Pratinjau token untuk kartu, teks, latar, dan aksi utama.</p>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <span className="rounded-full px-3 py-1.5 text-[9px] font-semibold text-white" style={{ backgroundColor: theme.colors.primary }}>Simpan perubahan</span>
-                  <span className="rounded-full border px-3 py-1.5 text-[9px] font-semibold" style={{ borderColor: theme.colors.border }}>Lihat detail</span>
+                  <span className="rounded-xl px-3 py-1.5 text-[9px] font-semibold text-white" style={{ backgroundColor: theme.colors.primary }}>Simpan perubahan</span>
+                  <span className="rounded-xl border px-3 py-1.5 text-[9px] font-semibold" style={{ borderColor: theme.colors.border }}>Lihat detail</span>
                 </div>
                 <div className="mt-3 h-1.5 overflow-hidden rounded-full" style={{ backgroundColor: theme.colors.surface }}>
                   <div className="h-full w-2/3 rounded-full" style={{ backgroundColor: theme.colors.accent }} />

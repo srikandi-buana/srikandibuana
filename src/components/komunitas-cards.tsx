@@ -216,7 +216,7 @@ function LampiranKabar({ items }: { items: LampiranItem[] }) {
               key={item.id}
               src={`/api/files/${item.assetId}?disposition=inline`}
               alt={item.judul}
-              className={`w-full bg-paper object-cover ${foto.length === 1 ? "max-h-[380px]" : "aspect-square"}`}
+              className="aspect-[3/2] w-full bg-paper object-cover"
             />
           ))}
         </div>

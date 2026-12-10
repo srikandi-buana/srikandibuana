@@ -244,7 +244,7 @@ export default async function BidangIndex() {
                         <>
                           <Link
                             href={validFieldRoute(field.route, field.field_key)}
-                            className="inline-flex min-h-[32px] items-center gap-1 rounded-full border border-white/25 px-3 text-[11.5px] font-semibold text-white transition hover:border-white/50 hover:bg-white/10"
+                            className="inline-flex min-h-[32px] items-center gap-1 rounded-xl border border-white/25 px-3 text-[11.5px] font-semibold text-white transition hover:border-white/50 hover:bg-white/10"
                           >
                             Ringkasan
                           </Link>

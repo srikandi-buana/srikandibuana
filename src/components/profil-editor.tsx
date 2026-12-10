@@ -289,7 +289,7 @@ export function ProfilEditor({
                     type="button"
                     aria-pressed={selected}
                     onClick={() => toggleInterest(option.key)}
-                    className={`min-h-[34px] rounded-full border px-3 text-[11.5px] font-semibold transition ${
+                    className={`min-h-[34px] rounded-xl border px-3 text-[11.5px] font-semibold transition ${
                       selected ? "border-primary-600 bg-primary-600 text-white" : "border-line bg-white text-ink2 hover:border-primary-300"
                     }`}
                   >

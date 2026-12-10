@@ -192,7 +192,7 @@ export default async function KelolaKomunitasPage({
                         <option value="moderator">Moderator</option>
                         <option value="pengelola">Pengelola</option>
                       </select>
-                      <button type="submit" className="rounded-full bg-primary-50 px-3.5 py-1.5 text-[11.5px] font-bold text-primary-800 hover:bg-primary-100">
+                      <button type="submit" className="rounded-xl bg-primary-50 px-3.5 py-1.5 text-[11.5px] font-bold text-primary-800 hover:bg-primary-100">
                         Simpan
                       </button>
                     </form>

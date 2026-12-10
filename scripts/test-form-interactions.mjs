@@ -118,7 +118,11 @@ try {
   const sesi = async (peran) => {
     const b = await playwright.launch({ executablePath: await chromium.executablePath(), args: chromium.args, headless: true });
     browserKasus.push(b);
-    const context = await b.newContext();
+    // Chromium headless terkadang mengirim fetch POST same-origin tanpa header
+    // Origin — padahal browser asli selalu menyertakannya (dipakai pemeriksaan
+    // CSRF rute berkas). Suntikkan header Origin sesuai halaman agar uji
+    // merepresentasikan perilaku browser nyata.
+    const context = await b.newContext({ extraHTTPHeaders: { origin: ORIGIN } });
     await context.addCookies([{ name: 'sb_v9_session', value: SESSION_TOKENS[peran], url: ORIGIN }]);
     return context.newPage();
   };
@@ -175,7 +179,7 @@ try {
       await page.locator(pemicuSunting).first().click({ timeout: 8000, force: true });
       await page.waitForSelector('input[name="selling_price"]', { timeout: 10000 });
       await page.fill('input[name="selling_price"]', '19500');
-      await page.locator('form:has(input[name="product_name"]) button[type="submit"]').last().click({ timeout: 8000, force: true });
+      await page.locator('button:text-is("Simpan perubahan")').click({ timeout: 8000, force: true });
       let isi = '';
       for (let i = 0; i < 15; i++) {
         await page.waitForTimeout(1000);
@@ -216,6 +220,13 @@ try {
   {
     const page = await sesi('sekretaris');
     try {
+      // Benih berkas milik sekretaris (canShare = pemilik) — tombol Bagikan muncul di barisnya.
+      await db.db.query(`INSERT INTO v9.file_assets (organization_id, uploaded_by, category, scope_kind, file_name, mime_type, size_bytes, sha256, cloudinary_asset_id, cloudinary_public_id, cloudinary_resource_type, cloudinary_version)
+        SELECT DISTINCT ra.organization_id, u.id, 'general', 'self', 'berkas-uji-bagikan.pdf', 'application/pdf', 2048, repeat('a', 64),
+               'asset-uji-' || gen_random_uuid(), 'public-uji-' || gen_random_uuid(), 'raw', 1
+        FROM v9.user_accounts AS u
+        INNER JOIN v9.role_assignments AS ra ON ra.user_id = u.id
+        WHERE u.email = 'sekretaris@example.test'`);
       await page.goto(`${ORIGIN}/app/berkas`, { waitUntil: 'load', timeout: 45000 });
       await page.waitForTimeout(6000);
       await page.locator('button:has-text("Bagikan")').first().click({ timeout: 8000, force: true });
@@ -240,46 +251,63 @@ try {
       const ok = tautanDibuat && aktifTampil && dicabutTampil;
       catat('I', 'Share — bagikan → kelola → cabut tautan', ok, ok ? 'siklus tautan berbagi lengkap' : `buat=${tautanDibuat} aktif=${aktifTampil} cabut=${dicabutTampil}`);
     } catch (error) {
-      catat('I', 'Share — bagikan → kelola → cabut tautan', false, error.message.slice(0, 120));
+      const probe = await page.evaluate(async () => {
+        const a = document.querySelector('a[aria-label^="Unduh "]');
+        const m = a ? (a.getAttribute('href') || '').match(/\/api\/files\/([^/]+)/) : null;
+        if (!m) return 'probe: tanpa-id';
+        const id = m[1];
+        const g = await fetch(`/api/files/${id}/share`, { cache: 'no-store' });
+        const p = await fetch(`/api/files/${id}/share`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ expiresInDays: 7 }), cache: 'no-store' });
+        return `probe: GET=${g.status} POST=${p.status} origin=${location.origin} body=${(await p.text()).slice(0, 70)}`;
+      }).catch((e) => `probe gagal: ${e.message}`);
+      catat('I', 'Share — bagikan → kelola → cabut tautan', false, `${error.message.slice(0, 70)} | ${probe}`);
     } finally {
       await page.close();
     }
   }
   // —— H. Delete: hapus produk + dialog konfirmasi ————————————————————
+  // Penghapusan produk berstatus aksi ber-izin setuju (canApprove) — dijalankan
+  // sebagai pendiri (super_admin) sesuai kebijakan tombol Hapus di UI.
   {
-    const page = await sesi('koordinator_usaha');
+    const page = await sesi('pendiri');
     try {
       await page.goto(`${ORIGIN}/app/bidang/usaha/katalog`, { waitUntil: 'load', timeout: 45000 });
       await page.waitForTimeout(6000);
       let isi = (await page.textContent('body')) ?? '';
-      const identitasTampil = isi.includes('Sunting Produk Uji');
-      // buka dialog konfirmasi — coba tiap tombol Hapus sampai judul dialog muncul
-      let dialog = isi.includes('Hapus produk?');
-      const pemicuHapus = 'button:has-text("Hapus"), button[title*="Hapus"], [role="button"]:has-text("Hapus")';
-      if (!(await page.locator(pemicuHapus).count())) {
+      const identitasTampil = (await page.locator('article').filter({ hasText: produkUji.nama }).count()) > 0;
+      // buka dialog konfirmasi — klik tombol Hapus (ConfirmButton) yang aktif sampai dialog tampil
+      let dialog = false;
+      // Bidik tombol Hapus pada kartu produk uji (kasus D) — jangan produk benih lain.
+      const pemicuHapus = page.locator('article').filter({ hasText: produkUji.nama }).locator('button:text-is("Hapus")');
+      if (!(await pemicuHapus.count())) {
         await page.reload({ waitUntil: 'load', timeout: 45000 });
         await page.waitForTimeout(6000);
       }
-      const jumlah = await page.locator(pemicuHapus).count();
+      const jumlah = await pemicuHapus.count();
       for (let k = 0; k < jumlah && !dialog; k++) {
-        await page.locator(pemicuHapus).nth(k).click({ timeout: 8000, force: true });
-        await page.waitForTimeout(2000);
-        isi = (await page.textContent('body')) ?? '';
-        dialog = isi.includes('Hapus produk?');
+        const tombol = pemicuHapus.nth(k);
+        if (await tombol.isDisabled().catch(() => true)) continue;
+        await tombol.click({ timeout: 8000 }).catch(() => {});
+        await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 5000 })
+          .then(() => { dialog = true; }).catch(() => {});
         if (!dialog) await page.keyboard.press('Escape').catch(() => {});
       }
       // konfirmasi
       let produkHilang = false;
       if (dialog) {
-        await page.locator('button:has-text("Hapus permanen")').first().click({ timeout: 8000, force: true });
+        const konfirmasi = page.locator('[role="dialog"] button:has-text("Hapus permanen")');
+        if (!(await konfirmasi.count())) {
+          console.log('[debug H] isi dialog:', (await page.locator('[role="dialog"]').allInnerTexts()).join(' | ').slice(0, 300));
+        }
+        await konfirmasi.first().click({ timeout: 8000 });
         for (let i = 0; i < 12; i++) {
           await page.waitForTimeout(1000);
           isi = (await page.textContent('body')) ?? '';
-          if (!isi.includes('Sunting Produk Uji')) { produkHilang = true; break; }
+          if ((await page.locator('article').filter({ hasText: produkUji.nama }).count()) === 0) { produkHilang = true; break; }
         }
       }
       const ok = identitasTampil && dialog && produkHilang;
-      catat('H', 'Delete — hapus produk + konfirmasi', ok, ok ? 'dialog konfirmasi → produk terhapus' : `dialog=${dialog} identitas=${identitasTampil} hilang=${produkHilang}`);
+      catat('H', 'Delete — hapus produk + konfirmasi', ok, ok ? 'dialog konfirmasi → produk terhapus' : `dialog=${dialog} identitas=${identitasTampil} hilang=${produkHilang} url=${page.url().slice(-80)}`);
     } catch (error) {
       catat('H', 'Delete — hapus produk + konfirmasi', false, error.message.slice(0, 120));
     } finally {
@@ -556,7 +584,7 @@ try {
       await page.goto(`${ORIGIN}/app/daftar-anggota?tab=favorit`, { waitUntil: 'load', timeout: 45000 });
       const diTabFavorit = (await page.locator('button[aria-label*="dari favorit"]').count()) > 0;
       // laporkan akun dari profil publik
-      await page.locator('a:has-text("Lihat profil")').first().click();
+      await page.locator('a[aria-label^="Profil "]').first().click();
       await page.waitForLoadState('load');
       await page.locator('button:has-text("Laporkan akun")').first().click();
       await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 10000 });

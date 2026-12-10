@@ -464,7 +464,7 @@ export function GrowthCard({ href }: { href: string }) {
         <p className="mt-1.5 max-w-[24ch] text-[11.5px] leading-relaxed text-white/85">
           Bergabunglah dalam berbagai program pemberdayaan dan kemitraan.
         </p>
-        <Link href={href} className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-bold text-[var(--sb-primary-950)] transition hover:bg-[var(--sb-primary-50)]">
+        <Link href={href} className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white px-3.5 py-1.5 text-[11.5px] font-bold text-[var(--sb-primary-950)] transition hover:bg-[var(--sb-primary-50)]">
           Jelajahi Peluang <ArrowRight size={13} />
         </Link>
       </div>
@@ -548,7 +548,7 @@ export function WorkspaceCard({ pct, label, name, role, href }: { pct: number; l
         <div className="min-w-0">
           <div className="truncate text-[12px] font-semibold text-ink">{name}</div>
           <div className="truncate text-[10.5px] text-muted">{role} · {label}</div>
-          <Link href={href} className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-[10.5px] font-semibold text-ink2 hover:border-primary-300 hover:text-primary-800">
+          <Link href={href} className="mt-1.5 inline-flex items-center gap-1 rounded-xl border border-line px-2.5 py-1 text-[10.5px] font-semibold text-ink2 hover:border-primary-300 hover:text-primary-800">
             Lihat Profil <ArrowRight size={11} />
           </Link>
         </div>
@@ -667,7 +667,7 @@ export function AppBanner({
                   <Link
                     key={a.href + a.label}
                     href={a.href}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/25 px-3.5 py-1.5 text-[11.5px] font-semibold text-white transition hover:border-white/50 hover:bg-white/10"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 px-3.5 py-1.5 text-[11.5px] font-semibold text-white transition hover:border-white/50 hover:bg-white/10"
                   >
                     {a.label}
                   </Link>

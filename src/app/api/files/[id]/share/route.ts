@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getIdentity, can } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { createOpaqueShareToken, sha256Hex, type StoredFileAsset } from "@/lib/cloudinary-files";
+import { isSameOrigin } from "@/lib/request-origin";
 
 function deny(status = 404) {
   return NextResponse.json({ error: "Berkas tidak ditemukan atau akses tidak diizinkan." }, {
@@ -64,7 +65,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!identity || !can(identity, "files:share")) return deny(403);
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return deny();
-  if (request.headers.get("origin") !== new URL(request.url).origin) return deny(403);
+  if (!isSameOrigin(request.headers.get("origin"), [request.headers.get("host"), request.headers.get("x-forwarded-host")])) return deny(403);
 
   try {
     const sql = getV9Sql();
@@ -152,7 +153,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) return deny();
 
   try {
-    if (request.headers.get("origin") !== new URL(request.url).origin) return deny(403);
+    if (!isSameOrigin(request.headers.get("origin"), [request.headers.get("host"), request.headers.get("x-forwarded-host")])) return deny(403);
     const body = await request.json().catch(() => ({})) as { shareId?: string } | null;
     if (!body?.shareId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(body.shareId)) return deny(400);
     const shareId = body.shareId;

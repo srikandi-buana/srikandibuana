@@ -49,7 +49,7 @@ export function ProductGallery({
               <img
                 src={image.image_path}
                 alt={image.alt_text ?? `Foto ${index + 1} ${productName}`}
-                className="aspect-square w-full object-cover"
+                className="aspect-[4/3] w-full object-cover"
               />
             </button>
           ))}

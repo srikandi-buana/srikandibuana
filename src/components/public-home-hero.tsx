@@ -27,7 +27,7 @@ export function PublicHomeHero({
           {hero.primaryLabel} <ArrowRight size={15} />
         </Link>
       ) : null}
-      <Link href={hero.secondaryHref || "/profil"} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 py-3 text-[12.5px] font-bold text-white backdrop-blur-sm transition hover:bg-white/15">
+      <Link href={hero.secondaryHref || "/profil"} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/35 bg-white/10 px-5 py-3 text-[12.5px] font-bold text-white backdrop-blur-sm transition hover:bg-white/15">
         {hero.secondaryLabel}
       </Link>
     </div>

@@ -6,6 +6,7 @@ import {
   MAX_FILE_BYTES, getCloudinaryConfig, isAllowedFile, sanitizeStoredFileName, sha256Hex,
   storeFileBlob, uploadCloudinaryAsset, verifyFileSignature,
 } from "@/lib/cloudinary-files";
+import { isSameOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
 
@@ -43,7 +44,7 @@ export async function GET() {
 export async function POST(request: Request) {
   const identity = await getIdentity();
   if (!identity || !can(identity, "files:upload")) return fail("Akses unggah tidak diizinkan.", 403);
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  if (!isSameOrigin(request.headers.get("origin"), [request.headers.get("host"), request.headers.get("x-forwarded-host")])) {
     return fail("Permintaan lintas situs ditolak.", 403);
   }
 
