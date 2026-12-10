@@ -8,6 +8,10 @@ const productsRoute = read("../src/app/api/mobile/products/route.ts");
 const directoryRoute = read("../src/app/api/pesan/direktori/route.ts");
 const sessionResolver = read("../src/lib/session.ts");
 const messageGuard = read("../src/lib/pesan-api.ts");
+const mobileApi = read("../apps/mobile/src/api.ts");
+const mobileChat = read("../apps/mobile/app/messages/[id].tsx");
+const mobilePackage = read("../apps/mobile/package.json");
+const mobileApp = read("../apps/mobile/app.json");
 
 assert.match(sessionRoute, /function bearerToken/);
 assert.match(sessionRoute, /authenticateCredentials/);
@@ -37,4 +41,14 @@ assert.doesNotMatch(directoryRoute, /email:\s*row\.email|phone:\s*row\.(phone|te
 
 assert.match(messageGuard, /const identity = await getIdentity\(\)/);
 assert.match(messageGuard, /nativeBearer/);
+assert.match(mobileApi, /init\.body instanceof FormData/);
+assert.match(mobileChat, /useAudioRecorder\(RecordingPresets\.HIGH_QUALITY\)/);
+assert.match(mobileChat, /AudioModule\.requestRecordingPermissionsAsync/);
+assert.match(mobileChat, /durationMillis >= 60_000/);
+assert.match(mobileChat, /form\.append\("lampiran"/);
+assert.match(mobileChat, /player\.replace\(/);
+assert.match(mobileChat, /Authorization: "Bearer " \+ token/);
+assert.equal(JSON.parse(mobilePackage).dependencies["expo-audio"], "~58.0.12");
+assert.equal(JSON.parse(mobilePackage).dependencies["expo-asset"], "~58.0.21");
+assert.ok(JSON.stringify(JSON.parse(mobileApp).expo.plugins).includes("expo-audio"));
 console.log("Mobile API contracts: OK");
