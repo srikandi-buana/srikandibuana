@@ -1,0 +1,141 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode
+} from "react";
+import {
+  API_ORIGIN,
+  deleteMobileToken,
+  MobileApiError,
+  mobileApi,
+  MOBILE_SESSION_KEY,
+  readMobileToken,
+  storeMobileToken,
+  type MobileIdentity
+} from "@/api";
+
+type AuthStatus = "loading" | "signed-in" | "signed-out" | "offline";
+
+interface AuthContextValue {
+  status: AuthStatus;
+  identity: MobileIdentity | null;
+  error: string | null;
+  refresh: () => Promise<void>;
+  signIn: (email: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<AuthStatus>("loading");
+  const [identity, setIdentity] = useState<MobileIdentity | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    const token = await readMobileToken();
+    if (!token) {
+      setIdentity(null);
+      setError(null);
+      setStatus("signed-out");
+      return;
+    }
+    try {
+      const response = await mobileApi<{ ok: true; identity: MobileIdentity }>(
+        "/api/mobile/session"
+      );
+      setIdentity(response.identity);
+      setError(null);
+      setStatus("signed-in");
+    } catch (cause) {
+      if (cause instanceof MobileApiError && cause.status === 401) {
+        setIdentity(null);
+        setError(cause.message);
+        setStatus("signed-out");
+      } else {
+        setError(cause instanceof Error ? cause.message : "Status sesi belum dapat diperiksa.");
+        setStatus("offline");
+      }
+    }
+  }, []);
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    setError(null);
+    const response = await fetch(API_ORIGIN + "/api/mobile/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email: email.trim().toLowerCase(), password })
+    }).catch(() => {
+      throw new MobileApiError("Tidak dapat terhubung ke server. Periksa jaringan Anda.", 0);
+    });
+
+    const payload = await response.json().catch(() => ({})) as {
+      token?: string;
+      pesan?: string;
+    };
+    if (!response.ok) {
+      throw new MobileApiError(
+        payload.pesan ?? "Email atau kata sandi belum dapat diverifikasi.",
+        response.status
+      );
+    }
+    if (!payload.token || payload.token.length < 40) {
+      throw new MobileApiError("Server tidak mengembalikan token sesi yang valid.", 502);
+    }
+
+    await storeMobileToken(payload.token);
+    try {
+      const current = await mobileApi<{ ok: true; identity: MobileIdentity }>(
+        "/api/mobile/session"
+      );
+      setIdentity(current.identity);
+      setStatus("signed-in");
+      setError(null);
+    } catch (cause) {
+      if (cause instanceof MobileApiError && cause.status === 401) {
+        await deleteMobileToken();
+        throw cause;
+      }
+      setStatus("offline");
+      setError("Sesi perangkat tersimpan, tetapi profil belum dapat dimuat. Periksa koneksi.");
+    }
+  }, []);
+
+  const signOut = useCallback(async () => {
+    const token = await readMobileToken();
+    if (token) {
+      try {
+        await mobileApi<{ ok: true }>("/api/mobile/session", { method: "DELETE" });
+      } catch (cause) {
+        if (!(cause instanceof MobileApiError && cause.status === 401)) {
+          throw cause;
+        }
+      }
+    }
+    await deleteMobileToken();
+    setIdentity(null);
+    setError(null);
+    setStatus("signed-out");
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const value = useMemo(
+    () => ({ status, identity, error, refresh, signIn, signOut }),
+    [status, identity, error, refresh, signIn, signOut]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("useAuth must be used within AuthProvider.");
+  return context;
+}
