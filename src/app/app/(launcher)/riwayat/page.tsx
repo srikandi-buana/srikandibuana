@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, ScrollText, CalendarCheck2, ClipboardList, HandCoins, IdCard } from "lucide-react";
+import { ShieldCheck, ScrollText, CalendarCheck2, ClipboardList, HandCoins, IdCard, Users } from "lucide-react";
 import { requireIdentity } from "@/lib/session";
 import { loadMemberAreaData } from "@/lib/member-area";
 import { loadRiwayatSaya } from "@/lib/member-riwayat";
@@ -24,6 +24,19 @@ const STATUS_HADIR: Record<string, string> = {
   not_marked: "Belum dicatat",
 };
 
+const JENIS_SOSIAL: Record<string, string> = {
+  postingan: "Menerbitkan topik",
+  balasan: "Membalas diskusi",
+  apresiasi: "Memberi apresiasi",
+  ikuti_pengguna: "Mengikuti akun",
+  berhenti_ikuti_pengguna: "Berhenti mengikuti akun",
+  ikuti_kategori: "Mengikuti komunitas",
+  berhenti_ikuti_kategori: "Berhenti mengikuti komunitas",
+  favorit_profil: "Menandai favorit",
+  hapus_favorit_profil: "Menghapus favorit",
+  lapor_akun: "Melaporkan akun",
+};
+
 const STATUS_KEANGGOTAAN: Record<string, string> = {
   active: "Aktif",
   pending: "Menunggu verifikasi",
@@ -37,6 +50,7 @@ const KATEGORI = [
   { id: "agenda", label: "Agenda & kehadiran" },
   { id: "penugasan", label: "Penugasan" },
   { id: "kontribusi", label: "Kontribusi" },
+  { id: "sosial", label: "Sosial" },
   { id: "akun", label: "Akun" },
 ] as const;
 
@@ -228,6 +242,39 @@ export default async function RiwayatPage() {
         </Card>
       </section>
 
+      <section id="sosial" className="mb-5 scroll-mt-24">
+        <Card>
+          <CardHeader
+            title="Riwayat sosial"
+            subtitle="Postingan, interaksi, dan perubahan hubungan sosial — kronologis terbaru"
+            action={<Users size={14} className="text-muted2" />}
+          />
+          {riwayat?.sosial.length ? (
+            <ul className="divide-y divide-line">
+              {riwayat.sosial.map((item) => (
+                <li key={item.id} className="px-4 py-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[12px] font-semibold text-ink">
+                      {JENIS_SOSIAL[item.jenis] ?? item.jenis}
+                      {item.judul ? ` — ${item.judul}` : ""}
+                    </p>
+                    <p className="text-[11px] text-muted">{item.waktu ? `${item.waktu} WIB` : ""}</p>
+                  </div>
+                  {item.sub ? <p className="mt-0.5 text-[11px] text-muted2">{item.sub}</p> : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <EmptyInline>Belum ada riwayat sosial yang tercatat.</EmptyInline>
+          )}
+          <div className="border-t border-line px-4 py-2.5 text-[10.5px] leading-relaxed text-muted2">
+            Perubahan hubungan sosial (ikuti, favorit, lapor) tercatat sejak fitur ini tersedia —
+            peristiwa lebih dahulu tidak dapat direkonstruksi. Riwayat bersifat hanya-tambah dan
+            tidak dapat diubah dari halaman ini.
+          </div>
+        </Card>
+      </section>
+
       <section id="akun" className="mb-5 scroll-mt-24">
         <Card>
           <CardHeader
@@ -261,8 +308,7 @@ export default async function RiwayatPage() {
         <p>
           Riwayat administratif tidak dapat dihapus atau dimanipulasi seperti postingan. Data
           kehadiran, persetujuan, penugasan, dan pengesahan bersumber dari transaksi organisasi
-          yang sah. Riwayat sosial (postingan dan interaksi terdahulu) menyusul pada tahap
-          berikutnya — lihat{" "}
+          yang sah. Riwayat sosial tersedia pada bagian Sosial di atas; kabar terkini tetap di{" "}
           <Link href="/app/aktivitas" className="font-semibold underline">Aktivitas</Link>.
         </p>
       </div>

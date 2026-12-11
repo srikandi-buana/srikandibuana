@@ -208,7 +208,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
   // Menu mengikuti Blueprint §9.3 (14 menu).
   sekretariat: [
     { label: "Dashboard Sekretariat", href: "/app/sekretariat" },
-    { label: "Buku Induk Anggota", href: "/app/sekretariat/anggota" },
+    { label: "Buku Induk Anggota", href: "/app/sekretariat/keanggotaan" },
     { label: "Pendaftaran & Verifikasi", href: "/app/sekretariat/verifikasi" },
     { label: "Struktur & SK", href: "/app/sekretariat/sk" },
     { label: "Surat Masuk & Keluar", href: "/app/sekretariat/surat" },

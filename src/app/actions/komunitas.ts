@@ -196,17 +196,27 @@ export async function toggleIkutiKategori(formData: FormData): Promise<void> {
   try {
     await sql`
       WITH target AS (
-        SELECT id FROM komunitas.kategori WHERE slug = ${kategoriSlug} LIMIT 1
+        SELECT id, nama FROM komunitas.kategori WHERE slug = ${kategoriSlug} LIMIT 1
       ), removed AS (
         DELETE FROM komunitas.ikuti_kategori
         WHERE user_id = ${user.userId}
           AND kategori_id = (SELECT id FROM target)
           AND EXISTS (SELECT 1 FROM target)
         RETURNING 1
+      ), added AS (
+        INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
+        SELECT ${user.userId}, (SELECT id FROM target)
+        WHERE EXISTS (SELECT 1 FROM target) AND NOT EXISTS (SELECT 1 FROM removed)
+        RETURNING 1
+      ), riwayat AS (
+        INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+        SELECT ${user.userId},
+          CASE WHEN EXISTS (SELECT 1 FROM removed) THEN 'berhenti_ikuti_kategori' ELSE 'ikuti_kategori' END,
+          'kategori', (SELECT id FROM target), COALESCE((SELECT nama FROM target), '')
+        WHERE EXISTS (SELECT 1 FROM removed) OR EXISTS (SELECT 1 FROM added)
+        RETURNING id
       )
-      INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
-      SELECT ${user.userId}, (SELECT id FROM target)
-      WHERE EXISTS (SELECT 1 FROM target) AND NOT EXISTS (SELECT 1 FROM removed)
+      SELECT 1
     `;
     revalidatePath("/app/komunitas");
     revalidatePath("/app/beranda");
@@ -321,6 +331,13 @@ export async function toggleIkutiPengguna(formData: FormData): Promise<void> {
         ON CONFLICT DO NOTHING
       `;
     }
+    const aksiRiwayat = existing[0] ? "berhenti_ikuti_pengguna" : "ikuti_pengguna";
+    await sql`
+      INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+      SELECT ${user.userId}, ${aksiRiwayat}, 'pengguna', ${diikutiId}::uuid,
+        COALESCE((SELECT p.full_name FROM v9.user_accounts u
+          INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = ${diikutiId}::uuid), '')
+    `;
     revalidatePath("/app/daftar-anggota");
     /* kegagalan relasi tidak merusak halaman — pengguna dapat mencoba lagi */
   } catch {
@@ -354,6 +371,13 @@ export async function toggleFavoritProfil(formData: FormData): Promise<void> {
         ON CONFLICT DO NOTHING
       `;
     }
+    const aksiRiwayat = existing[0] ? "hapus_favorit_profil" : "favorit_profil";
+    await sql`
+      INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+      SELECT ${user.userId}, ${aksiRiwayat}, 'pengguna', ${targetId}::uuid,
+        COALESCE((SELECT p.full_name FROM v9.user_accounts u
+          INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = ${targetId}::uuid), '')
+    `;
     revalidatePath("/app/daftar-anggota");
   } catch {
     /* diam — halaman tetap tampil */
@@ -413,6 +437,12 @@ export async function laporkanAkun(_prev: KomunitasActionState, formData: FormDa
         ? "Laporan Anda untuk akun ini sudah terkirim dan sedang ditanggani."
         : "Tunggu sejenak sebelum mengirim laporan berikutnya." };
     }
+    await sql`
+      INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+      SELECT ${user.userId}, 'lapor_akun', 'akun', ${terlaporId}::uuid,
+        COALESCE((SELECT p.full_name FROM v9.user_accounts u
+          INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = ${terlaporId}::uuid), '')
+    `;
     revalidatePath("/app/pengurus/laporan-akun");
     return { ok: true, message: "Laporan terkirim. Pengurus akan menindaklanjuti." };
   } catch {
@@ -457,5 +487,104 @@ export async function tindakLaporanAkun(_prev: KomunitasActionState, formData: F
     return { ok: true, message: status === "selesai" ? "Laporan ditandai selesai." : "Laporan sedang diproses." };
   } catch {
     return { ...AWAL, message: "Keputusan belum tersimpan. Silakan coba lagi." };
+  }
+}
+
+export interface HasilSosialMassal {
+  ok: boolean;
+  message: string;
+  dihapus: number;
+}
+
+/**
+ * Hapus massal hubungan sosial pribadi (ikuti pengguna/komunitas, favorit
+ * profil) dari Pengaturan → 08. Sosial. Setiap penghapusan dicatat pada
+ * riwayat sosial; data akun lain tidak tersentuh.
+ */
+export async function hapusHubunganSosialMassal(input: { target?: unknown }): Promise<HasilSosialMassal> {
+  const user = await getCurrentForumUser();
+  if (!user) redirect("/masuk");
+  const mentah = Array.isArray(input?.target) ? input.target.slice(0, 200) : [];
+  const ikuti: string[] = [];
+  const favorit: string[] = [];
+  const kategori: string[] = [];
+  for (const butir of mentah) {
+    const [jenis, targetId] = String(butir ?? "").split(":");
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(targetId ?? "")) continue;
+    if (jenis === "ikuti" && ikuti.length < 200) ikuti.push(targetId);
+    else if (jenis === "favorit" && favorit.length < 200) favorit.push(targetId);
+    else if (jenis === "kategori" && kategori.length < 200) kategori.push(targetId);
+  }
+  if (!ikuti.length && !favorit.length && !kategori.length) {
+    return { ok: false, message: "Belum ada hubungan sosial yang dipilih.", dihapus: 0 };
+  }
+  const sql = getV9Sql();
+  let dihapus = 0;
+  try {
+    if (ikuti.length) {
+      const rows = rowsFromResult<{ n: number }>(await sql`
+        WITH dihapus AS (
+          DELETE FROM komunitas.ikuti_pengguna
+          WHERE pengikut_id = ${user.userId} AND diikuti_id = ANY(${ikuti}::uuid[])
+          RETURNING diikuti_id AS target_id
+        ), riwayat AS (
+          INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+          SELECT ${user.userId}, 'berhenti_ikuti_pengguna', 'pengguna', d.target_id,
+            COALESCE((SELECT p.full_name FROM v9.user_accounts u
+              INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = d.target_id), '')
+          FROM dihapus d
+          RETURNING id
+        )
+        SELECT count(*)::int AS n FROM dihapus
+      `);
+      dihapus += rows[0]?.n ?? 0;
+    }
+    if (favorit.length) {
+      const rows = rowsFromResult<{ n: number }>(await sql`
+        WITH dihapus AS (
+          DELETE FROM komunitas.favorit_profil
+          WHERE pemilik_id = ${user.userId} AND target_id = ANY(${favorit}::uuid[])
+          RETURNING target_id
+        ), riwayat AS (
+          INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+          SELECT ${user.userId}, 'hapus_favorit_profil', 'pengguna', d.target_id,
+            COALESCE((SELECT p.full_name FROM v9.user_accounts u
+              INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = d.target_id), '')
+          FROM dihapus d
+          RETURNING id
+        )
+        SELECT count(*)::int AS n FROM dihapus
+      `);
+      dihapus += rows[0]?.n ?? 0;
+    }
+    if (kategori.length) {
+      const rows = rowsFromResult<{ n: number }>(await sql`
+        WITH dihapus AS (
+          DELETE FROM komunitas.ikuti_kategori
+          WHERE user_id = ${user.userId} AND kategori_id = ANY(${kategori}::uuid[])
+          RETURNING kategori_id AS target_id
+        ), riwayat AS (
+          INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+          SELECT ${user.userId}, 'berhenti_ikuti_kategori', 'kategori', d.target_id,
+            COALESCE((SELECT k.nama FROM komunitas.kategori k WHERE k.id = d.target_id), '')
+          FROM dihapus d
+          RETURNING id
+        )
+        SELECT count(*)::int AS n FROM dihapus
+      `);
+      dihapus += rows[0]?.n ?? 0;
+    }
+    revalidatePath("/app/pengaturan");
+    revalidatePath("/app/daftar-anggota");
+    revalidatePath("/app/riwayat");
+    return {
+      ok: true,
+      message: `${dihapus} hubungan sosial dihapus dari daftar Anda dan tercatat di riwayat.`,
+      dihapus,
+    };
+  } catch (reason) {
+    const name = reason instanceof Error ? reason.name : "UnknownError";
+    console.warn("[komunitas] mass social removal failed", name);
+    return { ok: false, message: "Penghapusan belum berhasil. Periksa koneksi lalu coba kembali.", dihapus: 0 };
   }
 }

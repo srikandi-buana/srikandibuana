@@ -70,7 +70,7 @@ for (const [label, path] of [
 const mgmt = read('src/app/actions/management-assignments.ts');
 if (!mgmt.includes('skNomor') || !mgmt.includes('skTanggal') || !mgmt.includes('sk-required')) fail('SK-gating createRoleAssignment wajib dipertahankan');
 else ok('SK-gating createRoleAssignment dipertahankan (nomor + tanggal SK wajib)');
-const akses = read('src/app/app/(area)/sekretariat/anggota/akses/page.tsx');
+const akses = read('src/app/app/(area)/sekretariat/keanggotaan/akses/page.tsx');
 if (!akses.includes('Anggota beri SK jadi pengurus') || !akses.includes('/app/pengurus/penugasan?user=')) fail('pintasan SK dari akses anggota wajib ada');
 else ok('pintasan "Anggota beri SK jadi pengurus" tersedia dari akses anggota');
 const penugasan = read('src/app/app/(area)/pengurus/penugasan/page.tsx');
@@ -105,7 +105,7 @@ if (onboardingForms.includes('name="email"') || onboardingForms.includes('type="
 else ok('panel undangan portal tanpa kolom email input');
 if (!onboardingForms.includes('Kirim email aktivasi') || !onboardingForms.includes('Kirim ulang tautan verifikasi')) fail('panel undangan wajib memuat tombol kirim undangan + kirim ulang verifikasi');
 else ok('panel undangan: tombol kirim undangan + kirim ulang verifikasi');
-const aksesPage = read('src/app/app/(area)/sekretariat/anggota/akses/page.tsx');
+const aksesPage = read('src/app/app/(area)/sekretariat/keanggotaan/akses/page.tsx');
 if (!aksesPage.includes('Email belum tercatat') || !aksesPage.includes('/gabung')) fail('halaman akses wajib memuat status email tidak tercatat + arahan /gabung');
 else ok('halaman akses: status email tidak tercatat + arahan /gabung');
 if (!verifyPage.includes('UPDATE v9.people')) fail('halaman verifikasi wajib mempropagasi verifikasi ke people');
@@ -129,6 +129,21 @@ else ok('aktivasi akun mematerialisasi penugasan SK dari undangan');
 const penugasanPage = read('src/app/app/(area)/pengurus/penugasan/page.tsx');
 if (!penugasanPage.includes('Tambah pengurus') || !penugasanPage.includes('Menunggu aktivasi')) fail('halaman penugasan wajib memuat form tambah pengurus + status menunggu aktivasi');
 else ok('halaman penugasan: form tambah pengurus + status menunggu aktivasi');
+
+// 10. Rename /app/sekretariat/anggota -> /app/sekretariat/keanggotaan (putusan
+// pengguna 2026-12-11): halaman kanonik pindah, URL lama tetap hidup via redirect.
+const kanonik = read('src/app/app/(area)/sekretariat/keanggotaan/page.tsx');
+if (!kanonik || !kanonik.includes('Buku Induk')) fail('halaman kanonik keanggotaan wajib ada');
+else ok('halaman kanonik Buku Induk di /app/sekretariat/keanggotaan');
+const legacy = read('src/app/app/(area)/sekretariat/anggota/page.tsx');
+if (!legacy.includes('redirect("/app/sekretariat/keanggotaan")')) fail('URL lama /app/sekretariat/anggota wajib mengalihkan permanen');
+else ok('URL lama /app/sekretariat/anggota mengalihkan ke /app/sekretariat/keanggotaan');
+const legacyAkses = read('src/app/app/(area)/sekretariat/anggota/akses/page.tsx');
+if (!legacyAkses.includes('redirect("/app/sekretariat/keanggotaan/akses")')) fail('URL lama akses wajib mengalihkan permanen');
+else ok('URL lama /app/sekretariat/anggota/akses mengalihkan ke tujuan kanonik');
+const appsMenu = read('src/config/apps.ts');
+if (appsMenu.includes('href: "/app/sekretariat/anggota"')) fail('menu aplikasi wajib menunjuk tujuan kanonik');
+else ok('menu aplikasi menunjuk /app/sekretariat/keanggotaan');
 
 if (process.exitCode) {
   console.error('verify-member-flow-contract: FAIL');

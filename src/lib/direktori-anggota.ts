@@ -163,18 +163,18 @@ export async function loadDirektoriAnggota(
         WHERE ra.user_id = account.id AND ra.is_active = true AND ra.role_key = ANY(string_to_array(${TAB_RESMI.join(",")}, ','))
         ORDER BY ra.created_at ASC LIMIT 1
       ) AS peran_pengurus,
-      (
+      CASE WHEN COALESCE(profile.tampilkan_minat, true) THEN (
         SELECT string_agg(pi.interest_key, ',') FROM v9.person_interests pi WHERE pi.person_id = person.id
-      ) AS minat,
-      (
+      ) END AS minat,
+      CASE WHEN COALESCE(profile.tampilkan_keterampilan, true) THEN (
         SELECT string_agg(ps.skill_label, ',') FROM v9.person_skills ps WHERE ps.person_id = person.id
-      ) AS keterampilan,
+      ) END AS keterampilan,
       to_char(account.created_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS bergabung_pada,
-      to_char(GREATEST(
+      CASE WHEN COALESCE(profile.tampilkan_aktivitas, true) THEN to_char(GREATEST(
         (SELECT MAX(t.dibuat_pada) FROM komunitas.topik t WHERE t.penulis_id = account.id),
         (SELECT MAX(b.dibuat_pada) FROM komunitas.balasan b WHERE b.penulis_id = account.id),
         (SELECT MAX(su.dibuat_pada) FROM komunitas.suka su WHERE su.pengguna_id = account.id)
-      ), 'YYYY-MM-DD"T"HH24:MI:SS') AS aktivitas_sosial_pada,
+      ), 'YYYY-MM-DD"T"HH24:MI:SS') END AS aktivitas_sosial_pada,
       EXISTS (
         SELECT 1 FROM komunitas.ikuti_pengguna ip
         WHERE ip.pengikut_id = ${viewerId}::uuid AND ip.diikuti_id = account.id
@@ -196,13 +196,19 @@ export async function loadDirektoriAnggota(
     WHERE account.status = 'active'
       AND (${pola} = '' OR person.full_name ILIKE ${pola} OR person.preferred_name ILIKE ${pola})
       AND (${wilayah} = '' OR person.province = ${wilayah})
-      AND (${minatKey} = '' OR EXISTS (
-        SELECT 1 FROM v9.person_interests pi
-        WHERE pi.person_id = person.id AND pi.interest_key = ANY(string_to_array(${minatKey}, ','))
+      AND (${minatKey} = '' OR (
+        NOT EXISTS (SELECT 1 FROM v9.person_profiles pp WHERE pp.person_id = person.id AND pp.tampilkan_minat = false)
+        AND EXISTS (
+          SELECT 1 FROM v9.person_interests pi
+          WHERE pi.person_id = person.id AND pi.interest_key = ANY(string_to_array(${minatKey}, ','))
+        )
       ))
-      AND (${keterampilanKey} = '' OR EXISTS (
-        SELECT 1 FROM v9.person_skills ps
-        WHERE ps.person_id = person.id AND ps.skill_label = ANY(string_to_array(${keterampilanKey}, ','))
+      AND (${keterampilanKey} = '' OR (
+        NOT EXISTS (SELECT 1 FROM v9.person_profiles pp WHERE pp.person_id = person.id AND pp.tampilkan_keterampilan = false)
+        AND EXISTS (
+          SELECT 1 FROM v9.person_skills ps
+          WHERE ps.person_id = person.id AND ps.skill_label = ANY(string_to_array(${keterampilanKey}, ','))
+        )
       ))
       AND (
         CASE ${tab}
@@ -230,7 +236,7 @@ export async function loadDirektoriAnggota(
         CASE WHEN person.full_name ILIKE ${polaAwal} OR person.preferred_name ILIKE ${polaAwal} THEN 0 ELSE 1 END
       ELSE 0 END ASC,
       CASE WHEN ${filter.urutan ?? "relevansi"} = 'terbaru' THEN account.created_at END DESC,
-      CASE WHEN ${filter.urutan ?? "relevansi"} = 'aktivitas' THEN GREATEST(
+      CASE WHEN ${filter.urutan ?? "relevansi"} = 'aktivitas' AND COALESCE(profile.tampilkan_aktivitas, true) THEN GREATEST(
         (SELECT MAX(t.dibuat_pada) FROM komunitas.topik t WHERE t.penulis_id = account.id),
         (SELECT MAX(b.dibuat_pada) FROM komunitas.balasan b WHERE b.penulis_id = account.id),
         (SELECT MAX(su.dibuat_pada) FROM komunitas.suka su WHERE su.pengguna_id = account.id)
@@ -311,4 +317,51 @@ export async function cekFavoritProfil(pemilikId: string, targetUserId: string):
     LIMIT 1
   `);
   return Boolean(rows[0]);
+}
+
+export interface HubunganSosialSaya {
+  mengikuti: Array<{ id: string; label: string }>;
+  favorit: Array<{ id: string; label: string }>;
+  kategori: Array<{ id: string; label: string }>;
+}
+
+/** Hubungan sosial pribadi (ikuti pengguna/komunitas, favorit) untuk kelola massal. */
+export async function muatHubunganSosialSaya(userId: string): Promise<HubunganSosialSaya> {
+  const { getV9Sql, rowsFromResult } = await import("@/lib/db");
+  const sql = getV9Sql();
+  const [mengikuti, favorit, kategori] = await Promise.all([
+    sql`
+      SELECT relasi.diikuti_id::text AS id,
+        COALESCE(people.preferred_name, people.full_name, '') AS label
+      FROM komunitas.ikuti_pengguna AS relasi
+      LEFT JOIN v9.user_accounts AS akun ON akun.id = relasi.diikuti_id
+      LEFT JOIN v9.people AS people ON people.id = akun.person_id
+      WHERE relasi.pengikut_id = ${userId}::uuid
+      ORDER BY label ASC
+      LIMIT 200
+    `,
+    sql`
+      SELECT relasi.target_id::text AS id,
+        COALESCE(people.preferred_name, people.full_name, '') AS label
+      FROM komunitas.favorit_profil AS relasi
+      LEFT JOIN v9.user_accounts AS akun ON akun.id = relasi.target_id
+      LEFT JOIN v9.people AS people ON people.id = akun.person_id
+      WHERE relasi.pemilik_id = ${userId}::uuid
+      ORDER BY label ASC
+      LIMIT 200
+    `,
+    sql`
+      SELECT relasi.kategori_id::text AS id, kategori.nama AS label
+      FROM komunitas.ikuti_kategori AS relasi
+      INNER JOIN komunitas.kategori AS kategori ON kategori.id = relasi.kategori_id
+      WHERE relasi.user_id = ${userId}::uuid
+      ORDER BY label ASC
+      LIMIT 200
+    `,
+  ]);
+  return {
+    mengikuti: rowsFromResult<{ id: string; label: string }>(mengikuti).map((r) => ({ id: r.id, label: r.label || "(tanpa nama)" })),
+    favorit: rowsFromResult<{ id: string; label: string }>(favorit).map((r) => ({ id: r.id, label: r.label || "(tanpa nama)" })),
+    kategori: rowsFromResult<{ id: string; label: string }>(kategori).map((r) => ({ id: r.id, label: r.label || "(tanpa nama)" })),
+  };
 }

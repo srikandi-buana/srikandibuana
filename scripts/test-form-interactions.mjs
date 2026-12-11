@@ -855,6 +855,91 @@ try {
     await page.close();
   }
 
+  // —— T. Pengaturan — status personal, privasi per bagian, hapus sosial massal ——
+  {
+    const page = await sesi('anggota');
+    try {
+      // Benih hubungan sosial nyata untuk dikelola massal.
+      await db.db.query("INSERT INTO komunitas.ikuti_pengguna(pengikut_id, diikuti_id) SELECT a.id, s.id FROM v9.user_accounts a, v9.user_accounts s WHERE a.email='anggota@example.test' AND s.email='sekretaris@example.test' ON CONFLICT DO NOTHING");
+      await db.db.query("INSERT INTO komunitas.favorit_profil(pemilik_id, target_id) SELECT a.id, b.id FROM v9.user_accounts a, v9.user_accounts b WHERE a.email='anggota@example.test' AND b.email='bendahara@example.test' ON CONFLICT DO NOTHING");
+
+      await page.goto(`${ORIGIN}/app/pengaturan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('#status-personal', { timeout: 15000 });
+
+      // (a) Status personal — simpan → "Tersimpan" → tersimpan di basis data
+      await page.fill('#status-personal', 'Panen raya minggu ini');
+      await page.locator('button:text-is("Simpan status")').click();
+      await page.waitForSelector('text=Tersimpan', { timeout: 8000 });
+      let statusSimpan = null;
+      for (let i = 0; i < 10; i++) {
+        const cek = await db.db.query("SELECT status_personal FROM v9.person_profiles pp INNER JOIN v9.people p ON p.id=pp.person_id WHERE p.email='anggota@example.test'");
+        statusSimpan = cek.rows?.[0]?.status_personal ?? null;
+        if (statusSimpan === 'Panen raya minggu ini') break;
+        await page.waitForTimeout(500);
+      }
+
+      // (b) Privasi per bagian — matikan "Tampilkan minat" → auto-simpan
+      await page.locator('label:has-text("Tampilkan minat") input[type="checkbox"]').click();
+      let minatMati = false;
+      for (let i = 0; i < 16; i++) {
+        await page.waitForTimeout(500);
+        const cek = await db.db.query("SELECT tampilkan_minat FROM v9.person_profiles pp INNER JOIN v9.people p ON p.id=pp.person_id WHERE p.email='anggota@example.test'");
+        if (cek.rows?.[0]?.tampilkan_minat === false) { minatMati = true; break; }
+      }
+
+      // (c) Kelola sosial massal — pilih semua pada tiap grup lalu hapus
+      // Tombol berubah label menjadi "Kosongkan pilihan" setelah diklik —
+      // selalu bidik sisa tombol "Pilih semua" dari awal agar tidak meleset.
+      for (let guard = 0; guard < 6; guard++) {
+        const sisa = page.locator('button:text-is("Pilih semua")');
+        if ((await sisa.count()) === 0) break;
+        await sisa.nth(0).click();
+      }
+      await page.locator('button:has-text("Hapus pilihan")').click();
+      await page.waitForSelector('button:text-is("Ya, hapus")', { timeout: 5000 });
+      await page.locator('button:text-is("Ya, hapus")').click();
+      let massalBersih = false;
+      for (let i = 0; i < 16; i++) {
+        await page.waitForTimeout(500);
+        const cek = await db.db.query("SELECT (SELECT count(*) FROM komunitas.ikuti_pengguna ip INNER JOIN v9.user_accounts u ON u.id=ip.pengikut_id WHERE u.email='anggota@example.test')::int + (SELECT count(*) FROM komunitas.favorit_profil fp INNER JOIN v9.user_accounts u2 ON u2.id=fp.pemilik_id WHERE u2.email='anggota@example.test')::int AS n");
+        if (cek.rows?.[0]?.n === 0) { massalBersih = true; break; }
+      }
+      const riwayat = await db.db.query("SELECT count(*)::int AS n FROM komunitas.riwayat_sosial rs INNER JOIN v9.user_accounts u ON u.id=rs.user_id WHERE u.email='anggota@example.test' AND rs.aksi IN ('berhenti_ikuti_pengguna','hapus_favorit_profil')");
+      const ok = statusSimpan === 'Panen raya minggu ini' && minatMati && massalBersih && riwayat.rows?.[0]?.n >= 2;
+      catat('T', 'Pengaturan — status personal, privasi bagian, hapus sosial massal', ok,
+        ok ? 'status tersimpan, minat disembunyikan, hubungan terpilih terhapus + tercatat'
+          : `status=${statusSimpan} minatMati=${minatMati} massalBersih=${massalBersih} riwayat=${riwayat.rows?.[0]?.n}`);
+    } catch (error) {
+      catat('T', 'Pengaturan — status personal, privasi bagian, hapus sosial massal', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— U. Riwayat sosial tampil & alamat sekretariat lama mengalihkan ——
+  {
+    const page = await sesi('admin');
+    try {
+      await db.db.query("INSERT INTO komunitas.riwayat_sosial(user_id, aksi, target_jenis, target_id, target_label) SELECT id, 'ikuti_pengguna', 'pengguna', id, 'Siti Aminah' FROM v9.user_accounts WHERE email='admin@example.test'");
+
+      await page.goto(`${ORIGIN}/app/sekretariat/anggota`, { waitUntil: 'load', timeout: 45000 });
+      const urlKan = page.url();
+      await page.goto(`${ORIGIN}/app/sekretariat/anggota/akses`, { waitUntil: 'load', timeout: 45000 });
+      const urlAkses = page.url();
+
+      await page.goto(`${ORIGIN}/app/riwayat`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('text=Riwayat sosial', { timeout: 15000 });
+      const isi = (await page.textContent('body')) ?? '';
+      const ok = urlKan.includes('/app/sekretariat/keanggotaan') && urlAkses.includes('/app/sekretariat/keanggotaan/akses')
+        && isi.includes('Riwayat sosial') && isi.includes('Siti Aminah');
+      catat('U', 'Riwayat — seksi sosial tampil & alamat lama mengalihkan', ok,
+        ok ? 'redirect permanen /anggota→/keanggotaan dan peristiwa sosial tampil'
+          : `urlKan=${urlKan.slice(-40)} urlAkses=${urlAkses.slice(-40)} sosial=${isi.includes('Riwayat sosial')} label=${isi.includes('Siti Aminah')}`);
+    } catch (error) {
+      catat('U', 'Riwayat — seksi sosial tampil & alamat lama mengalihkan', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
   for (const b of browserKasus) await b.close().catch(() => {});
   await browser.close();
 

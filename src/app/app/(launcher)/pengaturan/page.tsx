@@ -3,13 +3,17 @@ import Link from "next/link";
 import { Mail, ShieldCheck, Lock, UserRound } from "lucide-react";
 import { requireIdentity, can } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
-import { loadSelfProfile, loadSelfProfileCv } from "@/lib/self-profile";
+import { loadSelfProfile, loadSelfProfileCv, muatPreferensiProfilSaya, type PreferensiProfilSaya } from "@/lib/self-profile";
+import { muatHubunganSosialSaya, type HubunganSosialSaya } from "@/lib/direktori-anggota";
 import { saveActivityEmailPreference } from "@/app/actions/activity-email";
 import { AccountSecurityCard } from "@/components/account-security-card";
 import { ProfilEditor } from "@/components/profil-editor";
 import { ProfileCvCard } from "@/components/profile-cv-card";
 import { PengaturanNav } from "@/components/pengaturan-nav";
 import { PengaturanPesan } from "@/components/pesan/pengaturan-pesan-client";
+import { StatusPersonalForm } from "@/components/status-personal-form";
+import { PrivasiProfilClient } from "@/components/privasi-profil-client";
+import { KelolaSosialMassal } from "@/components/kelola-sosial-massal";
 import { Card, CardHeader, Notice } from "@/components/ui";
 import { formatDateID } from "@/lib/format";
 
@@ -55,6 +59,30 @@ export default async function PengaturanPage({
     } catch {
       cv = null;
     }
+  }
+
+  let prefProfil: PreferensiProfilSaya | null = null;
+  let prefUnavailable = false;
+  try {
+    prefProfil = await muatPreferensiProfilSaya(identity);
+  } catch (reason) {
+    prefUnavailable = true;
+    const errorType =
+      reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
+        ? reason.name
+        : "UnknownError";
+    console.warn("[pengaturan] Profile preferences unavailable", errorType);
+  }
+
+  let hubunganSosial: HubunganSosialSaya | null = null;
+  try {
+    hubunganSosial = await muatHubunganSosialSaya(identity.userId);
+  } catch (reason) {
+    const errorType =
+      reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
+        ? reason.name
+        : "UnknownError";
+    console.warn("[pengaturan] Social graph unavailable", errorType);
   }
 
   let enabled = true;
@@ -105,7 +133,10 @@ export default async function PengaturanPage({
                 Layanan data anggota sedang tidak tersedia. Muat ulang halaman setelah koneksi pulih.
               </Notice>
             ) : profile ? (
-              <ProfilEditor profile={profile} cv={cv ?? undefined} />
+              <div className="space-y-3">
+                <ProfilEditor profile={profile} cv={cv ?? undefined} />
+                {prefProfil ? <StatusPersonalForm awal={prefProfil.statusPersonal} /> : null}
+              </div>
             ) : (
               <Notice tone="warning" title="Data anggota belum terhubung">
                 Akun Anda belum memiliki data orang yang terhubung di buku induk organisasi.
@@ -182,13 +213,20 @@ export default async function PengaturanPage({
                 Kendali visibilitas data pribadi Anda.
               </p>
             </div>
-            <Notice title="Sebagian kendali privasi masih dalam pengembangan">
-              Yang sudah berlaku: email dan telepon tidak pernah tampil sebagai identitas publik;
-              status aktivitas di direktori ditampilkan kasar tanpa waktu persis; berkas pribadi
-              hanya dapat dibaca sesuai izin. Kendali lanjutan (visibilitas per bagian profil,
-              status kehadiran) menunggu backend preferensinya — belum kami tampilkan sebagai
-              tombol agar tidak ada kontrol palsu.
-            </Notice>
+            <p className="mb-2 text-[11.5px] leading-relaxed text-muted">
+              Yang berlaku tetap: email dan telepon tidak pernah tampil sebagai identitas publik;
+              status aktivitas ditampilkan kasar tanpa waktu persis; berkas pribadi hanya dapat
+              dibaca sesuai izin. Kendali per bagian di bawah langsung berlaku pada profil dan
+              Daftar Anggota — Anda sendiri selalu melihat seluruh data Anda.
+            </p>
+            {prefUnavailable || !prefProfil ? (
+              <Notice tone="danger" title="Kendali privasi belum dapat dimuat">
+                Layanan preferensi sedang tidak tersedia. Muat ulang halaman setelah koneksi pulih —
+                perubahan tidak disimpan sampai kendali tampil kembali.
+              </Notice>
+            ) : (
+              <PrivasiProfilClient awal={prefProfil} />
+            )}
           </section>
 
           <section id="sosial" className="scroll-mt-24">
@@ -203,6 +241,20 @@ export default async function PengaturanPage({
               Ikuti, favorit profil, dan laporkan akun berjalan langsung dari Daftar Anggota dan
               halaman profil (data nyata, terpisah dari keanggotaan).
             </p>
+            <div className="mt-3">
+              <h3 className="mb-1.5 text-[12.5px] font-semibold text-ink">Kelola hubungan sosial</h3>
+              <p className="mb-2 text-[11px] leading-relaxed text-muted">
+                Hapus massal akun yang diikuti, favorit, dan komunitas yang diikuti. Setiap
+                penghapusan tercatat pada Riwayat sosial.
+              </p>
+              {hubunganSosial ? (
+                <KelolaSosialMassal hubungan={hubunganSosial} />
+              ) : (
+                <Notice tone="warning" title="Daftar hubungan sosial belum dapat dimuat">
+                  Muat ulang halaman setelah koneksi pulih.
+                </Notice>
+              )}
+            </div>
           </section>
 
           <section id="notifikasi" className="scroll-mt-24">

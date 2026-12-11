@@ -94,7 +94,7 @@ export default async function KeanggotaanPage() {
         title="Anggota & keanggotaan"
         description="Ringkasan status keanggotaan organisasi. Pengurus membaca data; pencatatan induk dan aktivasi resmi dilakukan Sekretariat."
         actions={
-          <Link href="/app/sekretariat/anggota" className="sb-btn sb-btn-outline">
+          <Link href="/app/sekretariat/keanggotaan" className="sb-btn sb-btn-outline">
             Buka Buku Induk
           </Link>
         }
@@ -166,9 +166,9 @@ export default async function KeanggotaanPage() {
         title="Ringkasan keanggotaan"
         subtitle="Angka ringkas dengan arah tindak lanjut — kelola data resmi melalui Buku Induk."
         items={[
-          { label: "Anggota aktif", value: summary.active_count, note: "Catatan resmi berstatus aktif", href: "/app/sekretariat/anggota", action: "Buka Buku Induk" },
-          { label: "Menunggu verifikasi", value: summary.pending_count, note: "Perlu keputusan Sekretariat", href: "/app/sekretariat/anggota?status=menunggu", action: "Proses verifikasi" },
-          { label: "Nonaktif", value: summary.inactive_count, note: "Riwayat tetap tersimpan", href: "/app/sekretariat/anggota", action: "Periksa riwayat nonaktif" },
+          { label: "Anggota aktif", value: summary.active_count, note: "Catatan resmi berstatus aktif", href: "/app/sekretariat/keanggotaan", action: "Buka Buku Induk" },
+          { label: "Menunggu verifikasi", value: summary.pending_count, note: "Perlu keputusan Sekretariat", href: "/app/sekretariat/keanggotaan?status=menunggu", action: "Proses verifikasi" },
+          { label: "Nonaktif", value: summary.inactive_count, note: "Riwayat tetap tersimpan", href: "/app/sekretariat/keanggotaan", action: "Periksa riwayat nonaktif" },
           { label: "Aplikasi Bidang", value: summary.field_count, note: "Terdaftar pada organisasi", href: "/app/pengurus/bidang", action: "Buka Lintas Bidang" },
         ]}
       />
