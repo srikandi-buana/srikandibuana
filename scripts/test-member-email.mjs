@@ -20,6 +20,15 @@ const cacheUrl=moduleUrl('export function revalidatePath(){}');
 const actionUrl=moduleUrl(read('../src/app/actions/member-onboarding.ts')
  .replace("'next/cache'",JSON.stringify(cacheUrl)).replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/password'",JSON.stringify(passwordUrl)).replace("'@/lib/member-activation-email'",JSON.stringify(mailUrl)).replace("'@/lib/member-registration-email'",JSON.stringify(registrationUrl)));
 const actions=await import(actionUrl);
+const navUrl=moduleUrl(`export function redirect(url){throw Object.assign(new Error('NEXT_REDIRECT'),{digest:'NEXT_REDIRECT;'+url});}`);
+const sessionUrl2=moduleUrl(`export async function requireIdentity(){return globalThis.__memberEmailFixture.identity;}
+export function can(identity,permission){if(permission!=='organization:tasks:write')throw Error('Wrong power');return true;}`);
+const governanceUrl=moduleUrl(`export const ASSIGNMENT_ROLE_KEYS=['chair','secretary','treasurer','field_coordinator','member'];`);
+const mgmtUrl=moduleUrl(read('../src/app/actions/management-assignments.ts')
+ .replace('"next/cache"',JSON.stringify(cacheUrl)).replace('"next/navigation"',JSON.stringify(navUrl))
+ .replace('"@/lib/db"',JSON.stringify(dbUrl)).replace('"@/lib/session"',JSON.stringify(sessionUrl2))
+ .replace('"@/lib/governance"',JSON.stringify(governanceUrl)).replace('"@/lib/member-activation-email"',JSON.stringify(mailUrl)));
+const mgmt=await import(mgmtUrl);
 const configFixture={GMAIL_USER:'sender@example.test',GMAIL_APP_PASSWORD:'test-only-app-password',MEMBER_ACTIVATION_ORIGIN:'https://portal.example.test'};
 assert.equal(mail.memberMailConfiguration(configFixture).port,465);
 assert.equal(mail.memberMailConfiguration({...configFixture,SMTP_PORT:'587'}).port,587);
@@ -69,6 +78,30 @@ try{
  await db.exec('ALTER TABLE v9.audit_events DROP CONSTRAINT reject_email_mark');
  const manual=await member();const form=invitationForm(manual,'manual');before=scope.sent.length;
  const manualResult=await actions.inviteMemberPortal({},form);assert.equal(manualResult.ok,true,'delivery field ignored — invite always via verified registration email');assert.equal(manualResult.path,undefined,'Token never returned to staff');assert.equal(scope.sent.length,before+1,'Invite always sends via SMTP');
+ // —— Kirim ulang tautan aktivasi pengurus (management-assignments) ——
+ const inviteForm=id=>{const f=new FormData();f.set('invitation_id',id);return f;};
+ const runResend=async id=>{try{await mgmt.kirimUlangAktivasiPengurus(inviteForm(id));return 'tanpa-redirect';}catch(e){return e.digest;}};
+ const undanganUji=JSON.stringify({role_key:'chair',scope_kind:'organization',scope_unit_id:'',valid_from:'2026-12-01',valid_until:'',sk_nomor:'01/SK-UJI',sk_tanggal:'2026-12-01',catatan:''});
+ const mkInvite=async()=>{const m=await member();const row=(await db.query(`INSERT INTO v9.member_portal_invitations(organization_id,membership_id,email,token_hash,created_by,delivery_method,pending_assignment) VALUES($1,$2,$3,$4,$5,'email',$6::jsonb) RETURNING id`,[org,m.id,m.email,'1'.repeat(64),staff,undanganUji])).rows[0];return row.id;};
+ const invA=await mkInvite();
+ scope.mode='accepted';
+ assert.equal(await runResend(invA),'NEXT_REDIRECT;/app/pengurus/penugasan?result=activation-sent','kirim ulang berhasil → activation-sent');
+ const tokenA=tokenFrom(scope.sent.at(-1));
+ const recA=(await db.query('SELECT token_hash, smtp_accepted_at FROM v9.member_portal_invitations WHERE id=$1',[invA])).rows[0];
+ assert.notEqual(recA.token_hash,'1'.repeat(64),'token dirotasi ke tautan baru');
+ assert.ok(recA.smtp_accepted_at,'SMTP mengonfirmasi → penanda terkirim tercatat');
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM v9.audit_events WHERE action='officer.activation_resent'")).rows[0].n,1,'audit kirim ulang tercatat');
+ assert.equal((await actions.activateMemberPortal({},activationForm(tokenA))).ok,true,'tautan hasil kirim ulang benar-benar berfungsi');
+ assert.equal(await runResend(invA),'NEXT_REDIRECT;/app/pengurus/penugasan?result=stale','undangan yang sudah dipakai ditolak');
+ const invB=await mkInvite();
+ scope.mode='throw';
+ assert.equal(await runResend(invB),'NEXT_REDIRECT;/app/pengurus/penugasan?result=activation-failed','SMTP gagal → activation-failed');
+ const recB=(await db.query('SELECT token_hash, smtp_accepted_at, revoked_at FROM v9.member_portal_invitations WHERE id=$1',[invB])).rows[0];
+ assert.equal(recB.smtp_accepted_at,null,'tidak ada klaim terkirim saat gagal');
+ assert.equal(recB.revoked_at,null,'undangan tetap terbuka untuk dicoba ulang');
+ scope.mode='accepted';
+ assert.equal(await runResend(invB),'NEXT_REDIRECT;/app/pengurus/penugasan?result=activation-sent','pulih: kirim ulang setelah gagal berhasil');
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM v9.audit_events WHERE action='officer.activation_resent'")).rows[0].n,3,'tiga peristiwa audit (sukses, gagal, sukses ulang)');
  const secrets=JSON.stringify((await db.query('SELECT after_state FROM v9.audit_events')).rows);assert.ok(!secrets.includes(token));assert.ok(!secrets.includes(configFixture.GMAIL_APP_PASSWORD));
- console.log('Member email PASS: actual server actions and PostgreSQL, mocked SMTP acceptance/rejection/timeout boundary, TLS config, trusted origin, no token exposure, email-link verification, one-use, pending-delivery denial, audit rollback, explicit manual fallback. No real email sent.');
+ console.log('Member email PASS: actual server actions and PostgreSQL, mocked SMTP acceptance/rejection/timeout boundary, TLS config, trusted origin, no token exposure, email-link verification, one-use, pending-delivery denial, audit rollback, explicit manual fallback, activation resend (rotation, honest failure, retry). No real email sent.');
 }finally{for(const[k,v]of Object.entries(saved)){if(v===undefined)delete process.env[k];else process.env[k]=v;}delete globalThis.__memberEmailFixture;await db.close();}

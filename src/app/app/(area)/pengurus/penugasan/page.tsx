@@ -4,7 +4,7 @@ import { Card, CardHeader, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
-import { createRoleAssignment, endRoleAssignment, appointOfficer, ubahPeranPenugasan, perbaruiIsianSK } from "@/app/actions/management-assignments";
+import { createRoleAssignment, endRoleAssignment, appointOfficer, ubahPeranPenugasan, perbaruiIsianSK, kirimUlangAktivasiPengurus } from "@/app/actions/management-assignments";
 import { IsiDataOrang, PilihPersonel } from "@/components/penugasan-client";
 import { ASSIGNMENT_ROLE_KEYS } from "@/lib/governance";
 
@@ -77,6 +77,8 @@ const RESULT_LABEL: Record<string, string> = {
   "assignment-ended": "Penugasan diakhiri. Akses terkait otomatis tidak berlaku.",
   "role-updated": "Peran kepengurusan diperbarui — izin akses otomatis mengikuti peran baru.",
   "sk-updated": "Isian SK diperbarui — penugasan tetap aktif, perubahan tercatat di jejak audit.",
+  "activation-sent": "Tautan aktivasi dikirim ulang — berlaku 48 jam, tautan lama tidak berlaku.",
+  "activation-failed": "SMTP tidak mengonfirmasi penerimaan. Undangan tetap terbuka — ulangi 'Kirim ulang tautan' beberapa saat lagi.",
   "officer-assigned": "Pengurus berhasil ditambahkan — penugasan langsung aktif mengikuti masa tugas SK.",
   "officer-invited": "Email aktivasi dikirim ke alamat yang dimasukkan. Setelah yang bersangkutan membuka tautan dan membuat kata sandi, jabatan aktif otomatis sesuai SK.",
   "officer-email-failed": "Gagal: SMTP tidak mengonfirmasi penerimaan email aktivasi. Undangan dinonaktifkan; ulangi penambahan setelah email siap. Tidak ada klaim email berhasil masuk.",
@@ -351,13 +353,17 @@ export default async function PenugasanPage({
           {pendingOfficers.length ? (
             <div className="border-t border-line px-4 py-4">
               <h3 className="text-[12px] font-semibold text-ink2">Menunggu aktivasi akun</h3>
-              <p className="mt-1 text-[11px] text-muted">Tautan aktivasi berlaku 48 jam. Jabatan beserta isian SK aktif otomatis saat yang bersangkutan membuka tautan dan membuat kata sandi sendiri.</p>
+              <p className="mt-1 text-[11px] text-muted">Tautan aktivasi berlaku 48 jam. Jabatan beserta isian SK aktif otomatis saat yang bersangkutan membuka tautan dan membuat kata sandi sendiri. Email belum diterima? Gunakan "Kirim ulang tautan aktivasi".</p>
               <ul className="mt-2.5 space-y-2">
                 {pendingOfficers.map((row) => (
                   <li key={row.id} className="rounded-[11px] border border-line bg-paper px-3 py-2 text-[11px]">
                     <span className="font-semibold text-ink">{row.person_name}</span>
                     <span className="text-muted"> — {row.email} · {ROLE_LABEL[row.role_key ?? ""] ?? row.role_key} · SK {row.sk_nomor ?? "—"}</span>
                     <div className="mt-0.5 text-[10.5px] text-muted2">Tautan s.d. {row.expires_at} WIB · {row.email_sent ? "diterima SMTP (belum terbukti masuk kotak)" : "belum ada konfirmasi SMTP"}</div>
+                    <form action={kirimUlangAktivasiPengurus} className="mt-1.5">
+                      <input type="hidden" name="invitation_id" value={row.id} />
+                      <button type="submit" className="sb-btn sb-btn-outline !h-9 sm:!h-7 !px-2 text-[11px] sm:text-[10px]">Kirim ulang tautan aktivasi</button>
+                    </form>
                   </li>
                 ))}
               </ul>
@@ -461,7 +467,7 @@ export default async function PenugasanPage({
       ) : null}
 
       {search?.result ? (
-        <Notice tone={search.result.includes("created") || search.result.includes("ended") || search.result.includes("assigned") || search.result.includes("invited") || search.result.includes("updated") ? "success" : "warning"} title="Hasil penyimpanan">
+        <Notice tone={search.result.includes("created") || search.result.includes("ended") || search.result.includes("assigned") || search.result.includes("invited") || search.result.includes("updated") || search.result.includes("activation-sent") ? "success" : "warning"} title="Hasil penyimpanan">
           {RESULT_LABEL[search.result] ?? "Proses selesai."}
         </Notice>
       ) : null}

@@ -565,3 +565,73 @@ export async function perbaruiIsianSK(formData: FormData): Promise<void> {
   revalidatePath("/app/pengurus/penugasan");
   redirect("/app/pengurus/penugasan?result=sk-updated");
 }
+
+/**
+ * Kirim ulang tautan aktivasi untuk pengurus yang belum berakun.
+ *
+ * Tautan lama otomatis tidak berlaku (token dirotasi, masa berlaku 48 jam
+ * dihitung ulang) — aman bila email pertama tertahan atau hilang. Bila SMTP
+ * tidak mengonfirmasi penerimaan, undangan tetap terbuka dan dapat dicoba
+ * ulang; tidak ada klaim email berhasil masuk.
+ */
+export async function kirimUlangAktivasiPengurus(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const invitationId = String(formData.get("invitation_id") ?? "").trim();
+  if (!UUID.test(invitationId)) failPenugasan("invalid");
+
+  const token = randomBytes(32).toString("hex");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  let email = "";
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ id: string; email: string }>(await sql`
+      WITH dirotasi AS (
+        UPDATE v9.member_portal_invitations AS invitation
+        SET token_hash = ${tokenHash},
+            expires_at = now() + interval '48 hours',
+            smtp_accepted_at = NULL
+        WHERE invitation.id = ${invitationId}::uuid
+          AND invitation.organization_id = ${identity.organizationId}
+          AND invitation.consumed_at IS NULL
+          AND invitation.revoked_at IS NULL
+        RETURNING invitation.id, invitation.email
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${identity.organizationId}, ${identity.userId}, 'officer.activation_resent', 'member_portal_invitation',
+          dirotasi.id::text,
+          jsonb_build_object('email', dirotasi.email, 'berlaku_jam', 48)
+        FROM dirotasi
+        RETURNING id
+      )
+      SELECT dirotasi.id::text AS id, dirotasi.email AS email FROM dirotasi JOIN audit ON true
+    `);
+    if (!rows.length) failPenugasan("stale");
+    email = rows[0].email;
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[role-assignment] activation resend failed", errorType);
+    failPenugasan("error");
+  }
+
+  let accepted = false;
+  try {
+    accepted = await sendMemberActivationEmail(email, token);
+    if (accepted) {
+      const sql = getV9Sql();
+      await sql`
+        UPDATE v9.member_portal_invitations AS invitation
+        SET smtp_accepted_at = now()
+        WHERE invitation.id = ${invitationId}::uuid
+          AND invitation.smtp_accepted_at IS NULL
+        RETURNING invitation.id
+      `;
+    }
+  } catch {
+    accepted = false;
+  }
+  revalidatePath("/app/pengurus/penugasan");
+  redirect(`/app/pengurus/penugasan?result=activation-${accepted ? "sent" : "failed"}`);
+}
