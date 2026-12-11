@@ -24,3 +24,9 @@ local-release/
 tmp-humanize.py
 .session-memory.md
 docs/draft-data-nyata-kwt.md
+
+# Firebase / Google service credentials (keep local)
+google-services.json
+**/google-services.json
+*-firebase-adminsdk-*.json
+*service-account*.json

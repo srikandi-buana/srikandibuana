@@ -328,11 +328,12 @@ export async function kirimPesan(input: {
     }
   }
 
-  // Web Push fire-and-forget — jangan tunda pengiriman; kegagalan push diam.
+  // Push fire-and-forget (web + native mobile) — jangan tunda pengiriman; kegagalan push diam.
   if (status === "aktif" && !adlAsisten) {
     void (async () => {
       try {
         const { kirimPushKePengguna } = await import("@/lib/pesan-push");
+        const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
         const penerima = rowsFromResult<{ user_id: string; pratinjau: boolean; jenis: string; boleh: boolean }>(await sql`
           SELECT
             p.user_id::text AS user_id,
@@ -357,12 +358,20 @@ export async function kirimPesan(input: {
           const pratinjauIsi = pref.pratinjauPesan
             ? (isi || (lampiran.length ? "Mengirim lampiran" : "")).slice(0, 120)
             : "Anda menerima pesan baru.";
-          await kirimPushKePengguna(
-            orang.user_id,
-            "Pesan baru · Srikandi Buana",
-            pratinjauIsi,
-            `/app/pesan/${input.percakapanId}`,
-          );
+          await Promise.allSettled([
+            kirimPushKePengguna(
+              orang.user_id,
+              "Pesan baru · Srikandi Buana",
+              pratinjauIsi,
+              `/app/pesan/${input.percakapanId}`,
+            ),
+            kirimPushMobileKePengguna(orang.user_id, {
+              title: "Pesan baru · Srikandi Buana",
+              body: pratinjauIsi,
+              route: `/messages/${input.percakapanId}`,
+              channelId: "default"
+            })
+          ]);
         }
       } catch { /* push tidak pernah menggagalkan pengiriman */ }
     })();
