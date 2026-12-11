@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router } from "expo-router";
 import { useAuth } from "@/auth-context";
@@ -27,7 +27,6 @@ export default function ActivityScreen() {
   const [unread, setUnread] = useState<Unread | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
   const [taskFilter, setTaskFilter] = useState<"semua" | "aktif" | "terlambat" | "selesai">("semua");
 
   const load = useCallback(async () => {
@@ -117,7 +116,13 @@ export default function ActivityScreen() {
         ) : filteredTasks.length ? (
           <View style={styles.list}>
             {filteredTasks.map((task) => (
-              <Pressable key={task.id} style={({ pressed }) => [styles.task, pressed && styles.pressed]} onPress={() => setSelectedTask(task)} accessibilityRole="button">
+              <Pressable
+                key={task.id}
+                style={({ pressed }) => [styles.task, pressed && styles.pressed]}
+                onPress={() => router.push({ pathname: "/tasks", params: { taskId: task.id } } as never)}
+                accessibilityRole="button"
+                accessibilityLabel={`Buka tugas ${task.title}`}
+              >
                 <View style={styles.taskTop}>
                   <Text style={styles.taskRef}>{task.referenceNo}</Text>
                   <Text style={[styles.status, task.isOverdue && styles.overdue]}>
@@ -160,21 +165,6 @@ export default function ActivityScreen() {
         {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void load()}><Text style={styles.retry}>Coba lagi</Text></Pressable></View>}
       </ScrollView>
 
-      <Modal visible={!!selectedTask} transparent animationType="fade" onRequestClose={() => setSelectedTask(null)}>
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalEyebrow}>DETAIL TUGAS</Text>
-            <Text style={styles.modalTitle}>{selectedTask?.title ?? ""}</Text>
-            <View style={styles.modalMetaRow}><Text style={styles.modalMetaLabel}>Referensi</Text><Text style={styles.modalMetaValue}>{selectedTask?.referenceNo ?? "-"}</Text></View>
-            <View style={styles.modalMetaRow}><Text style={styles.modalMetaLabel}>Status</Text><Text style={[styles.modalMetaValue, selectedTask?.isOverdue && styles.overdue]}>{selectedTask ? (selectedTask.isOverdue ? "Terlambat" : statusLabel[selectedTask.status]) : "-"}</Text></View>
-            <View style={styles.modalMetaRow}><Text style={styles.modalMetaLabel}>Bidang</Text><Text style={styles.modalMetaValue}>{selectedTask?.fieldKey ?? "-"}</Text></View>
-            <View style={styles.modalMetaRow}><Text style={styles.modalMetaLabel}>Tenggat</Text><Text style={styles.modalMetaValue}>{selectedTask?.dueDate ?? "Belum ditetapkan"}</Text></View>
-            <View style={styles.modalMetaRow}><Text style={styles.modalMetaLabel}>Prioritas</Text><Text style={styles.modalMetaValue}>{selectedTask?.priority ?? "-"}</Text></View>
-            <Text style={styles.modalNote}>Tindakan lanjutan tugas (ubah status/komentar/lampiran) akan tersedia saat endpoint workflow mobile diaktifkan.</Text>
-            <Pressable style={styles.modalClose} onPress={() => setSelectedTask(null)} accessibilityRole="button"><Text style={styles.modalCloseText}>Tutup</Text></Pressable>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }
@@ -232,6 +222,9 @@ const styles = StyleSheet.create({
   modalMetaLabel: { color: theme.color.muted, fontSize: 12 },
   modalMetaValue: { color: theme.color.ink, fontSize: 12, fontWeight: "700", flexShrink: 1, textAlign: "right" },
   modalNote: { color: theme.color.muted, fontSize: 11, lineHeight: 17, marginTop: 14 },
-  modalClose: { marginTop: 16, minHeight: 48, borderRadius: 14, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
+  modalActions: { gap: 10, marginTop: 16 },
+  modalPrimary: { minHeight: 48, borderRadius: 14, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center" },
+  modalPrimaryText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
+  modalClose: { minHeight: 48, borderRadius: 14, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
   modalCloseText: { color: theme.color.forest, fontSize: 13, fontWeight: "800" }
 });
