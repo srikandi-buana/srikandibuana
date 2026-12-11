@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Redirect, router } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
@@ -75,10 +75,14 @@ function statusText(task: Task): string {
 
 export default function TasksScreen() {
   const { status, refresh } = useAuth();
+  const params = useLocalSearchParams<{ field?: string }>();
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState<FilterKey>("semua");
+  const [fieldFilter, setFieldFilter] = useState<string | null>(
+    typeof params.field === "string" && params.field.trim() ? params.field.trim().toLowerCase() : null
+  );
   const [selected, setSelected] = useState<Task | null>(null);
 
   const load = useCallback(async () => {
@@ -98,25 +102,29 @@ export default function TasksScreen() {
     void load();
   }, [load]);
 
-  const counts = useMemo(() => {
+  const scopedTasks = useMemo(() => {
     const tasks = data?.tasks ?? [];
+    if (!fieldFilter) return tasks;
+    return tasks.filter((t) => t.fieldKey.toLowerCase() === fieldFilter);
+  }, [data, fieldFilter]);
+
+  const counts = useMemo(() => {
     return {
-      semua: tasks.length,
-      aktif: tasks.filter((t) => t.status !== "selesai" && t.status !== "dibatalkan").length,
-      terlambat: tasks.filter((t) => t.isOverdue).length,
-      selesai: tasks.filter((t) => t.status === "selesai").length
+      semua: scopedTasks.length,
+      aktif: scopedTasks.filter((t) => t.status !== "selesai" && t.status !== "dibatalkan").length,
+      terlambat: scopedTasks.filter((t) => t.isOverdue).length,
+      selesai: scopedTasks.filter((t) => t.status === "selesai").length
     };
-  }, [data]);
+  }, [scopedTasks]);
 
   const filtered = useMemo(() => {
-    const tasks = data?.tasks ?? [];
-    return tasks.filter((t) => {
+    return scopedTasks.filter((t) => {
       if (filter === "aktif") return t.status !== "selesai" && t.status !== "dibatalkan";
       if (filter === "terlambat") return t.isOverdue;
       if (filter === "selesai") return t.status === "selesai";
       return true;
     });
-  }, [data, filter]);
+  }, [scopedTasks, filter]);
 
   if (status === "signed-out") return <Redirect href="/login" />;
 
@@ -133,9 +141,30 @@ export default function TasksScreen() {
         <PageHeader
           eyebrow="PUSAT PEKERJAAN"
           title="Tugas saya"
-          subtitle="Tugas yang ditugaskan kepada akun Anda. Data dimuat langsung dari server Srikandi Buana."
+          subtitle={
+            fieldFilter
+              ? `Tugas bidang ${labelField(fieldFilter)} yang ditugaskan kepada akun Anda.`
+              : "Tugas yang ditugaskan kepada akun Anda. Data dimuat langsung dari server Srikandi Buana."
+          }
           onBack={() => router.back()}
         />
+
+        {fieldFilter ? (
+          <View style={styles.fieldBanner}>
+            <View style={styles.fieldBannerCopy}>
+              <Text style={styles.fieldBannerLabel}>FILTER BIDANG</Text>
+              <Text style={styles.fieldBannerValue}>{labelField(fieldFilter)}</Text>
+            </View>
+            <Pressable
+              onPress={() => setFieldFilter(null)}
+              accessibilityRole="button"
+              accessibilityLabel="Hapus filter bidang"
+              style={({ pressed }) => [styles.fieldBannerClear, pressed && styles.pressed]}
+            >
+              <Text style={styles.fieldBannerClearText}>Tampilkan semua</Text>
+            </Pressable>
+          </View>
+        ) : null}
 
         <View style={styles.summaryRow}>
           <SummaryCard label="Aktif" value={data ? counts.aktif : "—"} active={filter === "aktif"} onPress={() => setFilter("aktif")} />
@@ -201,10 +230,28 @@ export default function TasksScreen() {
         ) : (
           <EmptyState
             icon="task"
-            title={data?.tasks.length ? "Tidak ada tugas untuk filter ini" : "Belum ada tugas"}
-            body={data?.tasks.length ? "Coba pilih filter lain untuk melihat tugas dengan status berbeda." : "Tugas yang ditugaskan kepada akun ini akan muncul di sini."}
-            actionLabel={data?.tasks.length ? "Lihat semua" : undefined}
-            onAction={data?.tasks.length ? () => setFilter("semua") : undefined}
+            title={
+              scopedTasks.length > 0
+                ? "Tidak ada tugas untuk filter ini"
+                : fieldFilter
+                  ? `Belum ada tugas ${labelField(fieldFilter)}`
+                  : "Belum ada tugas"
+            }
+            body={
+              scopedTasks.length > 0
+                ? "Coba pilih filter status lain untuk melihat tugas dengan status berbeda."
+                : fieldFilter
+                  ? "Tidak ada tugas pada bidang ini untuk akun Anda. Anda bisa melihat semua bidang."
+                  : "Tugas yang ditugaskan kepada akun ini akan muncul di sini."
+            }
+            actionLabel={scopedTasks.length > 0 ? "Lihat semua status" : fieldFilter ? "Lihat semua bidang" : undefined}
+            onAction={
+              scopedTasks.length > 0
+                ? () => setFilter("semua")
+                : fieldFilter
+                  ? () => setFieldFilter(null)
+                  : undefined
+            }
           />
         )}
 
@@ -311,6 +358,24 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
   summaryRow: { flexDirection: "row", gap: 10, marginBottom: 6 },
+  fieldBanner: {
+    marginTop: 10,
+    marginBottom: 8,
+    padding: 12,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.color.primarySoft,
+    borderWidth: 1,
+    borderColor: "#CFE3D9",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12
+  },
+  fieldBannerCopy: { flex: 1 },
+  fieldBannerLabel: { color: theme.color.forest, fontSize: 9, fontWeight: "800", letterSpacing: 1.2 },
+  fieldBannerValue: { color: theme.color.ink, fontSize: 13, fontWeight: "800", marginTop: 4 },
+  fieldBannerClear: { paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
+  fieldBannerClearText: { color: theme.color.forest, fontSize: 10, fontWeight: "800" },
   summaryCard: {
     flex: 1,
     backgroundColor: theme.color.surface,

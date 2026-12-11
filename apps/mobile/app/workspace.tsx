@@ -4,7 +4,7 @@ import { Redirect, router } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { hasAnyPermission } from "@/api";
 import { theme } from "@/theme";
-import { IconBadge } from "@/icons";
+import { AppIcon, IconBadge } from "@/icons";
 import { BadgePill, Card, InfoBanner, PageHeader, Screen, SectionHeader } from "@/ui";
 
 type ModuleItem = {
@@ -14,15 +14,71 @@ type ModuleItem = {
   body: string;
   permission: string[];
   status: "Tersedia" | "Fondasi";
+  href: string;
+  actionLabel: string;
 };
 
 const MODULES: ModuleItem[] = [
-  { key: "secretariat", icon: "doc", title: "Sekretariat", body: "Surat, dokumen, rapat, dan administrasi.", permission: ["secretariat:read", "secretariat:*", "documents:read"], status: "Fondasi" },
-  { key: "finance", icon: "task", title: "Keuangan", body: "Pencatatan, persetujuan, dan laporan keuangan.", permission: ["finance:read", "finance:*"], status: "Fondasi" },
-  { key: "field", icon: "org", title: "Bidang & program", body: "Rencana kerja, kegiatan, tugas, dan laporan bidang.", permission: ["field:read", "field:pertanian:read", "field:pelatihan:read", "field:usaha:read", "field:organisasi:read"], status: "Fondasi" },
-  { key: "pos", icon: "agenda", title: "POS & usaha", body: "Penjualan, katalog, dan operasional usaha.", permission: ["pos:sell", "catalog:read"], status: "Fondasi" },
-  { key: "org", icon: "workspace", title: "Pengelolaan organisasi", body: "Penugasan, keanggotaan, dan pengawasan operasional.", permission: ["organization:read", "organization:*", "approval:read"], status: "Fondasi" },
-  { key: "system", icon: "shield", title: "Konsol sistem", body: "Konfigurasi teknis dan administrasi sistem.", permission: ["*"], status: "Fondasi" }
+  {
+    key: "secretariat",
+    icon: "doc",
+    title: "Sekretariat",
+    body: "Surat, dokumen, rapat, dan administrasi. Tugas sekretariat yang ditugaskan ke akun Anda tersedia di mobile.",
+    permission: ["secretariat:read", "secretariat:*", "documents:read"],
+    status: "Fondasi",
+    href: "/tasks?field=sekretariat",
+    actionLabel: "Lihat tugas"
+  },
+  {
+    key: "finance",
+    icon: "task",
+    title: "Keuangan",
+    body: "Pencatatan dan pelaporan keuangan. Tugas keuangan yang ditugaskan ke akun Anda tersedia di mobile.",
+    permission: ["finance:read", "finance:*"],
+    status: "Fondasi",
+    href: "/tasks?field=keuangan",
+    actionLabel: "Lihat tugas"
+  },
+  {
+    key: "field",
+    icon: "org",
+    title: "Bidang & program",
+    body: "Rencana kerja, kegiatan, tugas, dan laporan bidang sesuai penugasan Anda.",
+    permission: ["field:read", "field:pertanian:read", "field:pelatihan:read", "field:usaha:read", "field:organisasi:read"],
+    status: "Fondasi",
+    href: "/tasks",
+    actionLabel: "Lihat tugas"
+  },
+  {
+    key: "pos",
+    icon: "agenda",
+    title: "POS & usaha",
+    body: "Katalog dan layanan usaha. Transaksi POS operasional menyusul setelah endpoint mobile tersedia.",
+    permission: ["pos:sell", "catalog:read"],
+    status: "Fondasi",
+    href: "/products",
+    actionLabel: "Buka katalog"
+  },
+  {
+    key: "org",
+    icon: "workspace",
+    title: "Pengelolaan organisasi",
+    body: "Penugasan, keanggotaan, dan koordinasi operasional. Direktori anggota tersedia di mobile.",
+    permission: ["organization:read", "organization:*", "approval:read"],
+    status: "Fondasi",
+    href: "/directory",
+    actionLabel: "Buka direktori"
+  },
+  {
+    key: "system",
+    icon: "shield",
+    title: "Konsol sistem",
+    body: "Konfigurasi teknis dan administrasi sistem. Pengaturan akun dan sesi tersedia di mobile.",
+    permission: ["*"],
+    status: "Fondasi",
+    href: "/settings",
+    actionLabel: "Buka pengaturan"
+  }
 ];
 
 export default function WorkspaceScreen() {
@@ -68,7 +124,13 @@ export default function WorkspaceScreen() {
       {visibleModules.length > 0 ? (
         <View style={styles.moduleList}>
           {visibleModules.map((module) => (
-            <View key={module.key} style={styles.moduleCard}>
+            <Pressable
+              key={module.key}
+              accessibilityRole="button"
+              accessibilityLabel={`${module.actionLabel} ${module.title}`}
+              onPress={() => router.push(module.href as never)}
+              style={({ pressed }) => [styles.moduleCard, pressed && styles.pressed]}
+            >
               <IconBadge name={module.icon} />
               <View style={styles.moduleCopy}>
                 <View style={styles.moduleTitleRow}>
@@ -76,8 +138,12 @@ export default function WorkspaceScreen() {
                   <BadgePill label={module.status} tone={module.status === "Tersedia" ? "success" : "warning"} />
                 </View>
                 <Text style={styles.moduleBody}>{module.body}</Text>
+                <View style={styles.moduleActionRow}>
+                  <Text style={styles.moduleAction}>{module.actionLabel}</Text>
+                  <AppIcon name="chevron" color={theme.color.primary} size={16} />
+                </View>
               </View>
-            </View>
+            </Pressable>
           ))}
         </View>
       ) : (
@@ -122,8 +188,8 @@ export default function WorkspaceScreen() {
       <View style={styles.noteWrap}>
         <InfoBanner
           tone="neutral"
-          title="Batasan fase ini"
-          body="Workspace mobile saat ini menyediakan konteks peran dan peta modul. Dashboard operasional rinci (sekretariat, keuangan, bidang, POS) akan dihubungkan bertahap ke endpoint mobile yang tervalidasi."
+          title="Catatan fase ini"
+          body="Setiap modul di atas membuka data nyata yang sudah tersedia di mobile (tugas, direktori, katalog, atau pengaturan). Aksi workflow lanjutan (persetujuan, dokumen operasional, transaksi POS) akan ditambahkan saat endpoint mobile tervalidasi tersedia."
         />
       </View>
     </Screen>
@@ -150,6 +216,8 @@ const styles = StyleSheet.create({
   moduleTitleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   moduleTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800", flex: 1 },
   moduleBody: { color: theme.color.muted, fontSize: 11, lineHeight: 16, marginTop: 5 },
+  moduleActionRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 10 },
+  moduleAction: { color: theme.color.primary, fontSize: 11, fontWeight: "800" },
   emptyCard: { padding: 18 },
   emptyTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800", marginBottom: 6 },
   emptyBody: { color: theme.color.muted, fontSize: 11, lineHeight: 17 },

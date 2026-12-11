@@ -48,7 +48,7 @@ export default function NotificationsScreen() {
   const hasTaskUpdates = openTasks.length > 0;
 
   return (
-    <Screen>
+    <Screen refreshing={loading && !!unread} onRefresh={() => void load()}>
       <PageHeader
         eyebrow="PEMBARUAN"
         title="Notifikasi"

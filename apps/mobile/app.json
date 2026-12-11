@@ -2,19 +2,33 @@
   "expo": {
     "name": "Srikandi Buana",
     "slug": "srikandi-buana",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/brand-mark.png",
     "scheme": "srikandibuana",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "id.srikandibuana.mobile",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand-mark.png",
         "backgroundColor": "#044733"
       },
-      "predictiveBackGestureEnabled": true
+      "predictiveBackGestureEnabled": true,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": false,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "srikandibuana.vercel.app",
+              "pathPrefix": "/"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "ios": {
       "bundleIdentifier": "id.srikandibuana.mobile",

@@ -57,7 +57,7 @@ export default function ProfileScreen() {
   const label = member?.membershipStatus ? (membershipLabel[member.membershipStatus] ?? member.membershipStatus) : "Belum terdaftar sebagai anggota";
 
   return (
-    <Screen>
+    <Screen refreshing={loading && !!data} onRefresh={() => void load()}>
       <PageHeader
         eyebrow="IDENTITAS"
         title="Profil"
