@@ -31,14 +31,27 @@ Requirements: Node.js 22.13.x or newer, Android Studio + Android SDK for local A
 Run from `apps/mobile`:
 
 ```bash
-npm install
+npm install --legacy-peer-deps
 npx expo install --check
 npx expo-doctor
 npm run typecheck
 npm run export:android
 ```
 
-Set `EXPO_PUBLIC_SRIKANDI_API_URL` to the HTTPS origin of the Srikandi Buana API for non-production test environments. Never put secrets in `EXPO_PUBLIC_*` variables.
+Set `EXPO_PUBLIC_SRIKANDI_API_URL` to the HTTPS origin of the Srikandi Buana API. Default saat ini: `https://srikandibuana.vercel.app` (website publik aktif). Never put secrets in `EXPO_PUBLIC_*` variables.
+
+## Build APK (siap instal)
+
+Profil EAS sudah disiapkan (`apps/mobile/eas.json`): `preview` menghasilkan **APK** internal.
+
+```bash
+cd apps/mobile
+npm install --legacy-peer-deps
+npx eas login
+npx eas build -p android --profile preview
+```
+
+Setelah build selesai, EAS akan menampilkan **tautan unduh APK** di halaman build Expo. Tautan itu yang bisa dibagikan untuk instalasi langsung di perangkat Android.
 
 ## Build profiles
 
