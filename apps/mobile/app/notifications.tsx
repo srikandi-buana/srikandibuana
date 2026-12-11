@@ -215,7 +215,7 @@ export default function NotificationsScreen() {
         <ChannelRow label="Pembaruan pesan" value="Aktif (saat dibuka)" tone="success" />
         <ChannelRow label="Permintaan pesan" value="Aktif (saat dibuka)" tone="success" />
         <ChannelRow label="Ringkasan tugas" value="Aktif (saat dibuka)" tone="success" />
-        <ChannelRow label="Push native Android" value="Belum diaktifkan" tone="warning" />
+        <ChannelRow label="Push native Android" value="Fondasi (belum aktif)" tone="warning" />
         <ChannelRow label="Pusat notifikasi organisasi" value="Fondasi" tone="warning" last />
       </Card>
 

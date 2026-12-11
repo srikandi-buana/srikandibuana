@@ -94,8 +94,8 @@ export default function SettingsScreen() {
       <SectionHeader title="Preferensi" />
       <SettingItem
         title="Notifikasi"
-        body="Pengaturan notifikasi aplikasi dan push native."
-        status="Menyusul"
+        body="Pusat notifikasi aktif saat dibuka. Registrasi token push native sudah disiapkan (pengiriman menyusul)."
+        status="Fondasi"
         onPress={() => router.push("/notifications")}
       />
       <SettingItem
@@ -125,7 +125,7 @@ export default function SettingsScreen() {
         <Text style={styles.buildTitle}>Srikandi Buana Mobile</Text>
         <Text style={styles.buildText}>Versi {Constants.expoConfig?.version ?? "1.0.0"}</Text>
         <Text style={styles.buildText}>Paket: {Constants.expoConfig?.android?.package ?? "id.srikandibuana.mobile"}</Text>
-        <Text style={styles.buildText}>Push native Android: belum diaktifkan</Text>
+        <Text style={styles.buildText}>Push native Android: fondasi token (belum aktif)</Text>
       </Card>
 
       <Pressable disabled={busy} onPress={() => void exit()} style={({ pressed }) => [styles.signOut, pressed && styles.pressed, busy && styles.disabled]} accessibilityRole="button">

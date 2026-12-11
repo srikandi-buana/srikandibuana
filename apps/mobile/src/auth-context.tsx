@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode
 } from "react";
@@ -19,6 +20,7 @@ import {
   storeMobileToken,
   type MobileIdentity
 } from "@/api";
+import { registerPushToken, unregisterPushToken } from "@/push";
 
 type AuthStatus = "loading" | "signed-in" | "signed-out" | "offline";
 
@@ -38,10 +40,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [identity, setIdentity] = useState<MobileIdentity | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const pushRegisteredRef = useRef(false);
+
+  const ensurePushRegistered = useCallback(() => {
+    if (pushRegisteredRef.current) return;
+    pushRegisteredRef.current = true;
+    void registerPushToken().then((result) => {
+      // Retry later only for transient failures. Permission denial/unsupported are stable for this session.
+      if (!result.ok && (result.state === "error" || result.state === "unavailable")) {
+        pushRegisteredRef.current = false;
+      }
+    });
+  }, []);
 
   const refresh = useCallback(async () => {
     const token = await readMobileToken();
     if (!token) {
+      pushRegisteredRef.current = false;
       setIdentity(null);
       setError(null);
       setStatus("signed-out");
@@ -54,8 +69,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIdentity(response.identity);
       setError(null);
       setStatus("signed-in");
+      ensurePushRegistered();
     } catch (cause) {
       if (cause instanceof MobileApiError && cause.status === 401) {
+        pushRegisteredRef.current = false;
         setIdentity(null);
         setError(cause.message);
         setStatus("signed-out");
@@ -64,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus("offline");
       }
     }
-  }, []);
+  }, [ensurePushRegistered]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     setError(null);
@@ -103,6 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIdentity(current.identity);
       setStatus("signed-in");
       setError(null);
+      ensurePushRegistered();
     } catch (cause) {
       if (cause instanceof MobileApiError && cause.status === 401) {
         await deleteMobileToken();
@@ -111,7 +129,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStatus("offline");
       setError("Sesi perangkat tersimpan, tetapi profil belum dapat dimuat. Periksa koneksi.");
     }
-  }, []);
+  }, [ensurePushRegistered]);
 
   const switchContext = useCallback(async (assignmentId: string) => {
     const currentIdentity = identity;
@@ -137,6 +155,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     const token = await readMobileToken();
     if (token) {
+      // Best-effort: revoke this device token before the session is removed.
+      try {
+        await unregisterPushToken();
+      } catch {
+        // ignore
+      }
       try {
         await mobileApi<{ ok: true }>("/api/mobile/session", { method: "DELETE" });
       } catch (cause) {
@@ -146,6 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
     await deleteMobileToken();
+    pushRegisteredRef.current = false;
     setIdentity(null);
     setError(null);
     setStatus("signed-out");
