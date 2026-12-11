@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Srikandi Buana",
+    "slug": "srikandi-buana",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/brand-mark.png",
+    "scheme": "srikandibuana",
+    "userInterfaceStyle": "automatic",
+    "android": {
+      "package": "id.srikandibuana.mobile",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand-mark.png",
+        "backgroundColor": "#044733"
+      },
+      "predictiveBackGestureEnabled": true
+    },
+    "ios": {
+      "bundleIdentifier": "id.srikandibuana.mobile",
+      "supportsTablet": true,
+      "icon": "./assets/brand-mark.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Izinkan Srikandi Buana mengakses mikrofon untuk merekam pesan suara.",
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Izinkan Srikandi Buana mengakses foto untuk mengirim lampiran pesan.",
+          "cameraPermission": "Izinkan Srikandi Buana menggunakan kamera untuk mengambil foto lampiran."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "owner": "kwt.srikandi.buana",
+    "extra": {
+      "eas": {
+        "projectId": "07e866aa-9a11-4255-83d3-f1afceb207e1"
+      }
+    }
+  }
+}

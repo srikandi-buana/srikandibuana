@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { SESSION_COOKIE } from "@/lib/session";
+import { cariAtauBuatKomunitas } from "@/lib/pesan-kirim";
 
 /**
  * Data & identitas aplikasi Forum/Komunitas ("Rumah Komunitas" —
@@ -82,6 +83,8 @@ export async function ensureAnggotaKomunitas(userByEmailOrId: {
       VALUES (${userByEmailOrId.userId}, 'kmt')
       ON CONFLICT (user_id) DO NOTHING
     `;
+    const group = await cariAtauBuatKomunitas(userByEmailOrId.userId);
+    if (!group.ok) console.warn("[community-forum] community chat group is not ready", group.pesan);
     return;
   }
   if (userByEmailOrId.email) {
@@ -89,8 +92,18 @@ export async function ensureAnggotaKomunitas(userByEmailOrId: {
       INSERT INTO komunitas.anggota_komunitas (user_id, sumber)
       SELECT account.id, 'kmt' FROM v9.user_accounts AS account
       WHERE lower(account.email) = lower(${userByEmailOrId.email})
+        AND account.status = 'active'
       ON CONFLICT (user_id) DO NOTHING
     `;
+    const accounts = rowsFromResult<{ user_id: string }>(await sql`
+      SELECT id::text AS user_id FROM v9.user_accounts
+      WHERE lower(email) = lower(${userByEmailOrId.email}) AND status = 'active'
+      LIMIT 1
+    `);
+    if (accounts[0]) {
+      const group = await cariAtauBuatKomunitas(accounts[0].user_id);
+      if (!group.ok) console.warn("[community-forum] community chat group is not ready", group.pesan);
+    }
   }
 }
 

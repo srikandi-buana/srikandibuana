@@ -7,11 +7,11 @@ import {createHash} from 'node:crypto';
 import ts from 'typescript';
 const read=p=>readFileSync(new URL(p,import.meta.url),'utf8');
 const moduleUrl=source=>'data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64');
-const fixture={mode:'ok',queries:[],cookie:null,options:null,deleted:0,queriesFail:false,token:null};
+const fixture={mode:'ok',queries:[],cookie:null,authorization:null,options:null,deleted:0,queriesFail:false,token:null};
 globalThis.__authFixture=fixture;
 const account={id:'20000000-0000-4000-8000-000000000001',password_hash:'fixture-modern-hash',status:'active',email_verified_at:'2026-01-01',legacy_auth_eligible:false};
 fixture.account=account;
-const db=moduleUrl(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(strings,...params)=>{
+const db=moduleUrl(`export const rowsFromResult=x=>x;export const withConnectRetry=fn=>fn();export const getV9Sql=()=>async(strings,...params)=>{
  const f=globalThis.__authFixture;const text=strings.join('?');f.queries.push({text,params});
  if(f.queriesFail)throw new Error('fixture-database-error');
  if(!text.includes('set_config('))throw new Error('Missing transaction-local RLS context');
@@ -23,17 +23,18 @@ const db=moduleUrl(`export const rowsFromResult=x=>x;export const getV9Sql=()=>a
  if(text.includes('AS user_id'))return f.mode==='expired'?[]:[{user_id:f.account.id,organization_id:'10000000-0000-4000-8000-000000000001',name:'Fixture Member',role_key:'member',scope_kind:'self',member_number:'TEST',field_key:null,unit_name:null}];
  return [];
 };`);
-const headers=moduleUrl(`export const headers=async()=>new Headers({'x-forwarded-for':'192.0.2.1','user-agent':'test'});export const cookies=async()=>({get:()=>globalThis.__authFixture.cookie?{value:globalThis.__authFixture.cookie}:undefined,set:(name,value,options)=>{const f=globalThis.__authFixture;f.cookie=value;f.options=options;},delete:()=>{globalThis.__authFixture.cookie=null;globalThis.__authFixture.deleted++;}});`);
+const headers=moduleUrl(`export const headers=async()=>new Headers({'x-forwarded-for':'192.0.2.1','user-agent':'test',...(globalThis.__authFixture.authorization?{authorization:globalThis.__authFixture.authorization}:{})});export const cookies=async()=>({get:()=>globalThis.__authFixture.cookie?{value:globalThis.__authFixture.cookie}:undefined,set:(name,value,options)=>{const f=globalThis.__authFixture;f.cookie=value;f.options=options;},delete:()=>{globalThis.__authFixture.cookie=null;globalThis.__authFixture.deleted++;}});`);
 const navigation=moduleUrl(`export function redirect(url){throw Object.assign(new Error('test-redirect'),{url});}`);
 const password=moduleUrl(`export async function verifyPasswordOrDummy(password,hash){return password==='fixture-password'&&!!hash;}export function isLegacyPasswordHash(){return false;}export async function hashPassword(){throw Error('Unexpected legacy upgrade');}`);
 const identity=moduleUrl(read('../src/lib/identity.ts'));
 function prepare(source){return source.replace('import "server-only";','').replaceAll('"@/lib/db"',JSON.stringify(db)).replaceAll('"next/headers"',JSON.stringify(headers)).replaceAll('"next/navigation"',JSON.stringify(navigation)).replaceAll('"@/lib/identity"',JSON.stringify(identity));}
 const sessionUrl=moduleUrl(prepare(read('../src/lib/session.ts')));
 const session=await import(sessionUrl);
-const auth=await import(moduleUrl(prepare(read('../src/app/actions/auth.ts')).replace('"@/lib/password"',JSON.stringify(password)).replace('"@/lib/session"',JSON.stringify(sessionUrl))));
+const authServiceUrl=moduleUrl(prepare(read('../src/lib/auth-service.ts')).replace('"@/lib/password"',JSON.stringify(password)));
+const auth=await import(moduleUrl(prepare(read('../src/app/actions/auth.ts')).replace('"@/lib/auth-service"',JSON.stringify(authServiceUrl)).replace('"@/lib/session"',JSON.stringify(sessionUrl))));
 const oldPepper=process.env.V9_HASH_PEPPER,oldNode=process.env.NODE_ENV;
 process.env.V9_HASH_PEPPER='test-pepper-not-real-'.repeat(3);process.env.NODE_ENV='production';
-function reset(mode='ok'){Object.assign(fixture,{mode,queries:[],cookie:null,options:null,deleted:0,queriesFail:false});}
+function reset(mode='ok'){Object.assign(fixture,{mode,queries:[],cookie:null,authorization:null,options:null,deleted:0,queriesFail:false});}
 function form(email='member@example.invalid',password='fixture-password'){const data=new FormData();data.set('email',email);data.set('password',password);return data;}
 async function redirected(fn,url){await assert.rejects(fn,error=>error.url===url);}
 try {
@@ -41,9 +42,9 @@ try {
  reset('locked');assert.match((await auth.login({},form())).error,/15 menit/);assert.equal(fixture.queries.length,1);
  for(const mode of ['unknown','inactive','wrong-password']){
   reset(mode);const result=await auth.login({},form('member@example.invalid',mode==='wrong-password'?'incorrect':'fixture-password'));
-  assert.match(result.error,/tidak cocok/);assert.equal(fixture.cookie,null);assert.ok(fixture.queries.some(q=>q.text.includes('INSERT INTO v9.login_rate_limits')));
+  assert.match(result.error,/belum tepat/);assert.equal(fixture.cookie,null);assert.ok(fixture.queries.some(q=>q.text.includes('INSERT INTO v9.login_rate_limits')));
  }
- reset('no-role');assert.match((await auth.login({},form())).error,/penugasan/);assert.equal(fixture.cookie,null);
+ reset('no-role');assert.match((await auth.login({},form())).error,/akses aktif/);assert.equal(fixture.cookie,null);
  reset('no-session');assert.match((await auth.login({},form())).error,/tidak tersedia/);assert.equal(fixture.cookie,null);
  reset();await redirected(()=>auth.login({},form(' Member@Example.invalid ')),'/app/anggota');
  assert.ok(fixture.cookie.length>=40);assert.deepEqual(fixture.options,{httpOnly:true,sameSite:'lax',secure:true,path:'/',maxAge:28800});
@@ -52,16 +53,18 @@ try {
  assert.ok(!fixture.queries.some(q=>q.params.includes(token)),'Never store raw session token in SQL');
  const identityResult=await session.getIdentity();assert.equal(identityResult.userId,account.id);
  const identityQuery=fixture.queries.at(-1);assert.match(identityQuery.text,/v9.session_token_hash/);assert.ok(identityQuery.params.includes(hash));
- fixture.mode='expired';assert.equal(await session.getIdentity(),null);fixture.mode='ok';
+ fixture.cookie=null;fixture.authorization=`Bearer ${token}`;assert.equal((await session.getIdentity()).userId,account.id,'Bearer token resolves the same V9 identity');
+ fixture.cookie=token;fixture.authorization='Bearer invalid-token';assert.equal(await session.getIdentity(),null,'invalid Bearer must not fall back to a valid browser cookie');
+ fixture.authorization=null;fixture.mode='expired';assert.equal(await session.getIdentity(),null);fixture.mode='ok';
  await session.revokeCurrentSession();assert.equal(fixture.cookie,null);assert.equal(fixture.deleted,1);assert.match(fixture.queries.at(-1).text,/UPDATE v9.sessions/);
  const count=fixture.queries.length;assert.equal(await session.getIdentity(),null);assert.equal(fixture.queries.length,count);
  fixture.cookie=token;fixture.queriesFail=true;await session.revokeCurrentSession();assert.equal(fixture.cookie,null,'Clear browser cookie even if DB unavailable');
  reset();fixture.queriesFail=true;assert.match((await auth.login({},form())).error,/tidak tersedia/);assert.equal(fixture.cookie,null);
  // Each query's context is local to its own statement, never a prior HTTP call.
- for(const file of ['../src/app/actions/auth.ts','../src/lib/session.ts']){
+ for(const file of ['../src/app/actions/auth.ts','../src/lib/auth-service.ts','../src/lib/session.ts']){
   const source=read(file);for(const match of source.matchAll(/set_config\([^\n]+/g))assert.match(match[0],/, true\)/);
  }
- console.log('Authentication/session boundary PASS: validation, lockout, failed attempts, inactive/unknown accounts, role denial, session failure, login redirect, secure cookie, hashed SQL token, identity context, expiry, revocation and DB failures. SQL/password/Next boundaries mocked; no live RLS or credential test.');
+ console.log('Authentication/session boundary PASS: validation, lockout, failed attempts, inactive/unknown accounts, role denial, session failure, login redirect, secure cookie, hashed SQL token, identity context, Bearer resolution, cookie-fallback rejection, expiry, revocation and DB failures. SQL/password/Next boundaries mocked; no live RLS or credential test.');
 } finally {
  if(oldPepper===undefined)delete process.env.V9_HASH_PEPPER;else process.env.V9_HASH_PEPPER=oldPepper;
  if(oldNode===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=oldNode;

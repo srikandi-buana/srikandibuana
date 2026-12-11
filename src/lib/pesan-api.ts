@@ -26,7 +26,12 @@ export async function jagaApi(
       request.headers.get("host"),
       request.headers.get("x-forwarded-host"),
     ]);
-    if (!aman) return { gagal: jsonGagal(403, "Permintaan ditolak (asal tidak dikenal).", "csrf") };
+    const authorization = request.headers.get("authorization");
+    const nativeBearer = authorization !== null &&
+      /^Bearer\s+[A-Za-z0-9_-]{40,}$/i.test(authorization);
+    if (!aman && !nativeBearer) {
+      return { gagal: jsonGagal(403, "Permintaan ditolak (asal tidak dikenal).", "csrf") };
+    }
   }
   return { identity };
 }

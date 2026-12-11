@@ -62,7 +62,7 @@ for (const action of admin.filter(action => action.createHref)) {
 const shell = read('../src/components/app-shell.tsx');
 const button = shell.match(/<Link href="\/app\/cepat"[^>]*>/)?.[0];
 assert.ok(button);
-assert.match(button, /aria-label="Tambah dan kelola data layanan"/);
+assert.match(button, /aria-label="Buat dan kelola data layanan"/);
 const className = button.match(/className="([^"]+)"/)?.[1];
 assert.ok(className.split(' ').includes('inline-flex'));
 assert.ok(!className.split(' ').some(token => token === 'hidden' || token.endsWith(':hidden')), 'Create link must remain visible at all breakpoints');

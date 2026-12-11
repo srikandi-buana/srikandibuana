@@ -1,0 +1,89 @@
+name: Srikandi Buana Mobile Quality Gate
+
+on:
+  push:
+    branches:
+      - 'mobile/**'
+    paths:
+      - 'apps/mobile/**'
+      - 'src/app/api/pesan/**'
+      - 'src/lib/pesan.ts'
+      - 'src/lib/pesan-api.ts'
+      - 'src/lib/pesan-kirim.ts'
+      - 'src/lib/pesan-push.ts'
+      - 'public/sw.js'
+      - 'src/components/pesan/pengaturan-pesan-client.tsx'
+
+      - 'src/app/api/mobile/**'
+      - 'src/app/actions/register-account.ts'
+      - 'src/app/actions/registration-pathways.ts'
+      - 'src/lib/public-registration.ts'
+      - 'src/lib/community-forum.ts'
+      - 'scripts/verify-mobile-registration-contract.mjs'
+      - 'scripts/verify-mobile-api-contract.mjs'
+      - 'scripts/test-activity-email.mjs'
+      - '.github/workflows/mobile-quality.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'apps/mobile/**'
+      - 'src/app/api/pesan/**'
+      - 'src/lib/pesan.ts'
+      - 'src/lib/pesan-api.ts'
+      - 'src/lib/pesan-kirim.ts'
+      - 'src/lib/pesan-push.ts'
+      - 'public/sw.js'
+      - 'src/components/pesan/pengaturan-pesan-client.tsx'
+
+      - 'src/app/api/mobile/**'
+      - 'src/app/actions/register-account.ts'
+      - 'src/app/actions/registration-pathways.ts'
+      - 'src/lib/public-registration.ts'
+      - 'src/lib/community-forum.ts'
+      - 'scripts/verify-mobile-registration-contract.mjs'
+      - 'scripts/verify-mobile-api-contract.mjs'
+      - 'scripts/test-activity-email.mjs'
+      - '.github/workflows/mobile-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-quality-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Expo SDK and Android bundle validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Mobile registration contract
+        working-directory: .
+        run: node scripts/verify-mobile-registration-contract.mjs
+      - name: Mobile API boundary contract
+        working-directory: .
+        run: node scripts/verify-mobile-api-contract.mjs
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.13.x
+          cache: npm
+          cache-dependency-path: apps/mobile/package.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Verify Expo module compatibility
+        run: npx expo install --check
+      - name: Expo Doctor
+        run: npx expo-doctor
+      - name: TypeScript
+        run: npm run typecheck
+      - name: Export Android JavaScript bundle
+        run: npm run export:android
