@@ -248,19 +248,19 @@ export default async function PenugasanPage({
                       <td>
                         {row.is_active ? (
                           <div className="space-y-1.5">
-                            <form action={ubahPeranPenugasan} className="flex items-center gap-1">
+                            <form action={ubahPeranPenugasan} className="flex flex-wrap items-center gap-1">
                               <input type="hidden" name="assignment_id" value={row.id} />
                               <select
                                 name="role_key"
                                 aria-label={`Peran baru untuk ${row.person_name}`}
                                 defaultValue={row.role_key}
-                                className="sb-input !h-7 w-[132px] text-[10px]"
+                                className="sb-input !h-9 sm:!h-7 w-[132px] max-w-full text-[11px] sm:text-[10px]"
                               >
                                 {ASSIGNMENT_ROLE_KEYS.map((key) => (
                                   <option key={key} value={key}>{ROLE_LABEL[key] ?? key}</option>
                                 ))}
                               </select>
-                              <button type="submit" className="sb-btn sb-btn-primary !h-7 !px-2 text-[10px]">Tetapkan</button>
+                              <button type="submit" className="sb-btn sb-btn-primary !h-9 sm:!h-7 !px-2 text-[11px] sm:text-[10px]">Tetapkan</button>
                             </form>
                             <form action={endRoleAssignment} className="space-y-1">
                               <input type="hidden" name="assignment_id" value={row.id} />
@@ -270,10 +270,10 @@ export default async function PenugasanPage({
                                 required
                                 minLength={3}
                                 maxLength={1000}
-                                className="sb-input !h-7 w-[150px] text-[10px]"
+                                className="sb-input !h-9 sm:!h-7 w-[150px] max-w-full text-[11px] sm:text-[10px]"
                                 placeholder="Alasan pengakhiran (wajib)"
                               />
-                              <button type="submit" className="sb-btn sb-btn-outline !h-7 !px-2 text-[10px]">Akhiri</button>
+                              <button type="submit" className="sb-btn sb-btn-outline !h-9 sm:!h-7 !px-2 text-[11px] sm:text-[10px]">Akhiri</button>
                             </form>
                           </div>
                         ) : null}
