@@ -81,6 +81,9 @@ export function IsiDataOrang({
   const [email, setEmail] = useState(awalEmail);
   const [telepon, setTelepon] = useState(awalTelepon);
   const [tutupSaran, setTutupSaran] = useState(true);
+  // Orang yang barusan dipilih dari saran — dipakai menjaga agar isian
+  // otomatis tidak tertinggal saat nama diganti menjadi orang lain.
+  const [sumber, setSumber] = useState<{ nama: string; email: string; telepon: string } | null>(null);
 
   const q = nama.trim().toLowerCase();
   const saran = tutupSaran || q.length < 1
@@ -90,12 +93,20 @@ export function IsiDataOrang({
   function ubahNama(nilai: string) {
     setNama(nilai);
     setTutupSaran(false);
+    if (sumber && nilai.trim().toLowerCase() !== sumber.nama.toLowerCase()) {
+      // Nama berubah menjadi orang lain — kosongkan email/WhatsApp yang
+      // terisi otomatis (bila belum disunting sendiri) agar tidak salah sasaran.
+      setEmail((kini) => (kini === sumber.email ? "" : kini));
+      setTelepon((kini) => (kini === sumber.telepon ? "" : kini));
+      setSumber(null);
+    }
   }
 
   function pilihSaran(o: { nama: string; email: string; telepon: string }) {
     setNama(o.nama);
     setEmail(o.email);
     setTelepon(o.telepon);
+    setSumber(o);
     setTutupSaran(true);
   }
 

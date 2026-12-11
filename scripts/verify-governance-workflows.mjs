@@ -32,6 +32,9 @@ assert.match(penugasanPage, /endRoleAssignment/, "A: the penugasan page wires th
 assert.match(assignments, /role_assignment\.updated/, "A: changing an assignment role is audited.");
 assert.match(assignments, /ubahPeranPenugasan/, "A: the quick role-change action exists.");
 assert.match(penugasanPage, /ubahPeranPenugasan/, "A: the penugasan page wires the role-change action.");
+assert.match(assignments, /export async function perbaruiIsianSK/, "A: the SK update action exists.");
+assert.match(assignments, /role_assignment\.sk_updated/, "A: SK field updates are audited.");
+assert.match(penugasanPage, /perbaruiIsianSK/, "A: the penugasan page wires the SK update action.");
 
 // ── B: approval delegations — recorded, reasoned, time-bounded ──
 assert.match(delegations, /reason-required/, "B: delegation requires a reason (Blueprint 7.4).");

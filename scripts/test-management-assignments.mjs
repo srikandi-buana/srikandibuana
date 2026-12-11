@@ -255,7 +255,39 @@ try {
     "perubahan basi tidak meninggalkan jejak audit palsu",
   );
 
-  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri, ubah peran)");
+  console.log("• Skenario 8: perbarui isian SK (satu berkas, semua aktif + satu penugasan)…");
+  const hasil8 = await query(
+    AKSI,
+    "perbaruiIsianSK",
+    konteks({ sasaran: "all", semua: true, sasaranLabel: "semua_penugasan_aktif", skNomor: "04/SK-KWT/XII/2026", skTanggal: "2026-12-05" }),
+    0,
+  );
+  assert.equal(hasil8.rows.length, 1, "perbaruan SK untuk semua penugasan aktif berjalan");
+  const skSesudah8 = (await db.query("SELECT conditions->>'sk_nomor' AS sk FROM v9.role_assignments WHERE id=$1", [idSekretaris])).rows[0].sk;
+  assert.equal(skSesudah8, "04/SK-KWT/XII/2026", "isian SK terbarui (penugasan tetap aktif)");
+  const hasil8b = await query(
+    AKSI,
+    "perbaruiIsianSK",
+    konteks({ sasaran: "all", semua: true, sasaranLabel: "semua_penugasan_aktif", skNomor: "04/SK-KWT/XII/2026", skTanggal: "2026-12-05" }),
+    0,
+  );
+  assert.equal(hasil8b.rows.length, 0, "perbaruan identik ditolak (stale)");
+  const hasil8c = await query(
+    AKSI,
+    "perbaruiIsianSK",
+    konteks({ sasaran: idSekretaris, semua: false, sasaranLabel: "satu_penugasan", skNomor: "05/SK-KWT/XII/2026", skTanggal: "2026-12-06" }),
+    0,
+  );
+  assert.equal(hasil8c.rows.length, 1, "perbaruan satu penugasan berjalan");
+  const skSesudah8c = (await db.query("SELECT conditions->>'sk_nomor' AS sk FROM v9.role_assignments WHERE id=$1", [idSekretaris])).rows[0].sk;
+  assert.equal(skSesudah8c, "05/SK-KWT/XII/2026", "isian SK satu penugasan terbarui");
+  assert.equal(
+    (await db.query("SELECT count(*)::int AS n FROM v9.audit_events WHERE action='role_assignment.sk_updated'")).rows[0].n,
+    2,
+    "audit role_assignment.sk_updated tercatat dua peristiwa",
+  );
+
+  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri, ubah peran, perbarui SK)");
 } catch (error) {
   console.error("✗ test-management-assignments:", error.message);
   process.exitCode = 1;
