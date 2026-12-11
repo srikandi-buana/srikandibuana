@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, Redirect, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { AppIcon, IconBadge } from "@/icons";
 import { EmptyState, ErrorNotice, LoadingState, PageHeader } from "@/ui";
@@ -165,7 +166,8 @@ export default function MessagesScreen() {
           <Text style={[styles.folderTabText, viewArchived && styles.folderTabTextActive]}>Arsip</Text>
         </Pressable>
       </View>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}>
         {!viewArchived && requests.some((item) => item.status === "menunggu") ? (
           <View style={styles.requestSection}>
             <Text style={styles.requestHeading}>Permintaan pesan</Text>
@@ -225,6 +227,7 @@ export default function MessagesScreen() {
         {!!error && <ErrorNotice message={error} onRetry={() => void load()} />}
         <Text style={styles.footerNote}>Pesan, permintaan, arsip, dan grup sudah aktif. Pembaruan langsung penuh & push native menyusul.</Text>
       </ScrollView>
+      </KeyboardAvoidingView>
 
       <Modal visible={showDirectory} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowDirectory(false)}>
         <SafeAreaView style={styles.modalSafe}>
@@ -235,7 +238,7 @@ export default function MessagesScreen() {
               <Pressable onPress={() => setShowDirectory(false)}><Text style={styles.close}>Tutup</Text></Pressable>
             </View>
           </View>
-          <ScrollView contentContainerStyle={styles.modalContent}>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             {directoryLoading ? <View style={styles.loading}><ActivityIndicator color={theme.color.forest} /></View> : directory.map((person) => (
               <Pressable key={person.userId} disabled={!!starting} onPress={() => void startDirect(person)} style={styles.directoryItem}>
                 <View style={styles.avatar}><Text style={styles.avatarText}>{person.nama.slice(0,1).toUpperCase()}</Text></View>
@@ -250,6 +253,7 @@ export default function MessagesScreen() {
 
       <Modal visible={showGroup} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowGroup(false)}>
         <SafeAreaView style={styles.modalSafe}>
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
           <View style={styles.modalHeader}>
             <View><Text style={styles.modalTitle}>Buat grup</Text><Text style={styles.muted}>Pilih anggota dan nama grup.</Text></View>
             <Pressable onPress={() => setShowGroup(false)}><Text style={styles.close}>Tutup</Text></Pressable>
@@ -258,7 +262,7 @@ export default function MessagesScreen() {
             <TextInput value={groupTitle} onChangeText={setGroupTitle} placeholder="Nama grup" placeholderTextColor={theme.color.muted} style={styles.groupInput} maxLength={120} />
             <Text style={styles.groupCount}>{groupMembers.length} anggota dipilih</Text>
           </View>
-          <ScrollView contentContainerStyle={styles.modalContent}>
+          <ScrollView contentContainerStyle={styles.modalContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}>
             {directory.map((person) => {
               const selected = groupMembers.includes(person.userId);
               return (
@@ -271,10 +275,13 @@ export default function MessagesScreen() {
             })}
           </ScrollView>
           <View style={styles.groupFooter}>
-            <Pressable disabled={starting === "group" || !groupTitle.trim() || !groupMembers.length} onPress={() => void createGroup()} style={[styles.createGroupButton, (starting === "group" || !groupTitle.trim() || !groupMembers.length) && styles.disabledButton]}>
-              {starting === "group" ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.createGroupText}>Buat grup</Text>}
+            <Pressable disabled={starting === "group" || !groupTitle.trim() || !groupMembers.length} onPress={() => void createGroup()} style={[styles.createGroupButtonWrap, (starting === "group" || !groupTitle.trim() || !groupMembers.length) && styles.disabledButton]}>
+              <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.createGroupButton}>
+                {starting === "group" ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.createGroupText}>Buat grup</Text>}
+              </LinearGradient>
             </Pressable>
           </View>
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
@@ -336,7 +343,8 @@ const styles = StyleSheet.create({
   groupCount: { color: theme.color.muted, fontSize: 9, marginTop: 8 },
   groupCheck: { color: theme.color.forest, fontSize: 17, fontWeight: "900", paddingHorizontal: 7 },
   groupFooter: { padding: 15, borderTopWidth: 1, borderTopColor: theme.color.border },
-  createGroupButton: { minHeight: 48, backgroundColor: theme.color.forest, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  createGroupButtonWrap: { borderRadius: 13, overflow: "hidden" },
+  createGroupButton: { minHeight: 48, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   createGroupText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   disabledButton: { opacity: 0.45 }
 });

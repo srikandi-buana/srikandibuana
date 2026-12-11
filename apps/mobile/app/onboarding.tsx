@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { StatusBar } from "expo-status-bar";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 
 const KEY = "sb_mobile_onboarded_v1";
@@ -99,8 +100,10 @@ export default function OnboardingScreen() {
             <View key={i} style={[styles.dot, i === index && styles.dotActive]} />
           ))}
         </View>
-        <Pressable style={({ pressed }) => [styles.button, pressed && styles.pressed]} onPress={next} accessibilityRole="button">
-          <Text style={styles.buttonText}>{index === slides.length - 1 ? "Mulai" : "Lanjut"}</Text>
+        <Pressable style={({ pressed }) => [styles.buttonWrap, pressed && styles.pressed]} onPress={next} accessibilityRole="button">
+          <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
+            <Text style={styles.buttonText}>{index === slides.length - 1 ? "Mulai" : "Lanjut"}</Text>
+          </LinearGradient>
         </Pressable>
         <Text style={styles.footerNote}>Srikandi Buana · Bersama Tumbuh, Bersama Berdaya</Text>
       </View>
@@ -123,8 +126,9 @@ const styles = StyleSheet.create({
   footer: { paddingHorizontal: 24, paddingBottom: 20, paddingTop: 10 },
   dots: { flexDirection: "row", gap: 8, marginBottom: 22 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#D2DDD8" },
-  dotActive: { width: 22, backgroundColor: theme.color.forest },
-  button: { minHeight: 54, borderRadius: 16, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center" },
+  dotActive: { width: 22, backgroundColor: "#0A8A64" },
+  buttonWrap: { borderRadius: 16, overflow: "hidden", shadowColor: "#066145", shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  button: { minHeight: 54, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   pressed: { opacity: 0.88 },
   buttonText: { color: "#FFFFFF", fontSize: 15, fontWeight: "800" },
   footerNote: { color: theme.color.muted, fontSize: 10, textAlign: "center", marginTop: 16 }

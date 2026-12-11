@@ -1,9 +1,10 @@
 import { useCallback, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { EmptyState, ErrorNotice, LoadingState, PageHeader } from "@/ui";
 
@@ -71,11 +72,14 @@ export default function DirectoryScreen() {
           onSubmitEditing={() => void load(queryRef.current)}
           autoCapitalize="words"
         />
-        <Pressable onPress={() => void load(queryRef.current)} accessibilityRole="button" style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}>
-          <Text style={styles.searchButtonText}>Cari anggota</Text>
+        <Pressable onPress={() => void load(queryRef.current)} accessibilityRole="button" style={({ pressed }) => [styles.searchButtonWrap, pressed && styles.pressed]}>
+          <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.searchButton}>
+            <Text style={styles.searchButtonText}>Cari anggota</Text>
+          </LinearGradient>
         </Pressable>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}>
         <Text style={styles.count}>{people.length} hasil ditampilkan · maksimal 50</Text>
         {loading ? (
           <LoadingState label="Memuat direktori..." />
@@ -109,6 +113,7 @@ export default function DirectoryScreen() {
         {!!error && <ErrorNotice message={error} onRetry={() => void load(queryRef.current)} />}
         <Text style={styles.privacy}>Direktori hanya menampilkan nama anggota aktif. Data kontak pribadi tidak ditampilkan.</Text>
       </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -117,7 +122,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   header: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 14 },
   search: { minHeight: 48, borderWidth: 1, borderColor: theme.color.border, borderRadius: 14, backgroundColor: theme.color.surface, paddingHorizontal: 14, color: theme.color.ink, fontSize: 13, marginTop: 0 },
-  searchButton: { alignSelf: "flex-end", backgroundColor: theme.color.forest, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10, marginTop: 10 },
+  searchButtonWrap: { alignSelf: "flex-end", borderRadius: 12, overflow: "hidden", marginTop: 10 },
+  searchButton: { borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
   searchButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
   content: { paddingHorizontal: 20, paddingBottom: 28 },
   count: { color: theme.color.muted, fontSize: 11, marginBottom: 12 },
