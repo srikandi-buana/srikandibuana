@@ -10,6 +10,7 @@
     "android": {
       "package": "id.srikandibuana.mobile",
       "versionCode": 3,
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand-mark.png",
         "backgroundColor": "#044733"
