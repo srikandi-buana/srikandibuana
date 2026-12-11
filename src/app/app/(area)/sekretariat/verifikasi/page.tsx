@@ -113,7 +113,7 @@ export default async function VerifikasiPage() {
         title="Pendaftaran & verifikasi anggota"
         description="Pemantauan pengajuan minat bergabung dari website. Peninjauan awal dilakukan Bidang Organisasi & Keanggotaan; pengesahan data anggota dan aktivasi dilakukan melalui Buku Induk Sekretariat."
         actions={
-          <Link href="/app/sekretariat/anggota?status=menunggu" className="sb-btn sb-btn-outline">
+          <Link href="/app/sekretariat/keanggotaan?status=menunggu" className="sb-btn sb-btn-outline">
             Buku Induk · Menunggu
           </Link>
         }
@@ -209,7 +209,7 @@ export default async function VerifikasiPage() {
         items={[
           { label: "Menunggu tinjauan", value: counts.submitted_count, note: "Pengajuan baru", href: "#riwayat-pengajuan", action: "Tinjau pengajuan baru" },
           { label: "Sedang ditinjau", value: counts.review_count, note: "Dalam proses Bidang Organisasi", href: "#riwayat-pengajuan", action: "Lanjutkan peninjauan" },
-          { label: "Disetujui", value: counts.approved_count, note: "Menunggu aktivasi di Buku Induk", href: "/app/sekretariat/anggota", action: "Buka Buku Induk" },
+          { label: "Disetujui", value: counts.approved_count, note: "Menunggu aktivasi di Buku Induk", href: "/app/sekretariat/keanggotaan", action: "Buka Buku Induk" },
           { label: "Ditolak", value: counts.rejected_count, note: "Keputusan tersimpan", href: "#riwayat-pengajuan", action: "Lihat keputusan tersimpan" },
         ]}
       />

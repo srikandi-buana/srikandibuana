@@ -53,7 +53,7 @@ function DaftarSosial({ items, label }: { items: HubunganSosialItem[]; label: st
  * terstruktur (kabar, diskusi forum, komentar, apresiasi, hubungan sosial),
  * semuanya dari transaksi komunitas yang sebenarnya. Filter bekerja lewat
  * parameter URL (dapat dibagikan). Aktivitas login bukan aktivitas sosial —
- * status personal dan pesan pribadi menyusul pada tahap arsitektur berikutnya.
+ * status personal diatur di Pengaturan; pesan pribadi tersedia di /app/pesan.
  */
 export default async function AktivitasPage({
   searchParams,
@@ -266,11 +266,14 @@ export default async function AktivitasPage({
 
           <div className="rounded-sb-sm border border-[var(--sb-info)]/25 bg-[var(--sb-info-bg)] px-3.5 py-3 text-[11.5px] leading-relaxed text-[var(--sb-info)]">
             <div className="mb-0.5 flex items-center gap-1.5 font-semibold">
-              <Sparkles size={13} /> Bertahap sesuai arsitektur
+              <Sparkles size={13} /> Sumber data
             </div>
             {totalInteraksi > 0 ? "Interaksi Anda di atas tercatat langsung dari transaksi komunitas. " : ""}
-            Status personal dan pesan pribadi (direct message) menyusul pada tahap berikutnya —
-            lihat dokumen Arsitektur Pengalaman Pengguna.
+            Status personal diatur pada Pengaturan &rarr; 01 dan tampil di profil Anda; pesan
+            pribadi tersedia di{" "}
+            <Link href="/app/pesan" className="font-semibold underline">Pesan</Link>. Arsip
+            lengkap ada di{" "}
+            <Link href="/app/riwayat" className="font-semibold underline">Riwayat</Link>.
           </div>
         </div>
       </div>

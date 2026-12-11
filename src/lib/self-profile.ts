@@ -250,3 +250,53 @@ export async function loadSelfProfile(identity: AppIdentity): Promise<SelfProfil
     interests: interestRows.map((interest)=>interest.interest_key),
   };
 }
+
+export interface PreferensiProfilSaya {
+  statusPersonal: string;
+  tampilkanAktivitas: boolean;
+  tampilkanRingkasan: boolean;
+  tampilkanMinat: boolean;
+  tampilkanPendidikan: boolean;
+  tampilkanPengalaman: boolean;
+  tampilkanKeterampilan: boolean;
+}
+
+/**
+ * Status personal + kendali privasi per bagian profil milik akun yang masuk.
+ * Saklar yang belum pernah diatur (baris lama) dianggap menampilkan (true).
+ */
+export async function muatPreferensiProfilSaya(identity: AppIdentity): Promise<PreferensiProfilSaya> {
+  const sql = getV9Sql();
+  const rows = rowsFromResult<{
+    status_personal: string | null;
+    tampilkan_aktivitas: boolean | null;
+    tampilkan_ringkasan: boolean | null;
+    tampilkan_minat: boolean | null;
+    tampilkan_pendidikan: boolean | null;
+    tampilkan_pengalaman: boolean | null;
+    tampilkan_keterampilan: boolean | null;
+  }>(await sql`
+    SELECT
+      profile.status_personal,
+      profile.tampilkan_aktivitas,
+      profile.tampilkan_ringkasan,
+      profile.tampilkan_minat,
+      profile.tampilkan_pendidikan,
+      profile.tampilkan_pengalaman,
+      profile.tampilkan_keterampilan
+    FROM v9.user_accounts AS account
+    LEFT JOIN v9.person_profiles AS profile ON profile.person_id = account.person_id
+    WHERE account.id = ${identity.userId}
+    LIMIT 1
+  `);
+  const row = rows[0];
+  return {
+    statusPersonal: row?.status_personal ?? "",
+    tampilkanAktivitas: row?.tampilkan_aktivitas ?? true,
+    tampilkanRingkasan: row?.tampilkan_ringkasan ?? true,
+    tampilkanMinat: row?.tampilkan_minat ?? true,
+    tampilkanPendidikan: row?.tampilkan_pendidikan ?? true,
+    tampilkanPengalaman: row?.tampilkan_pengalaman ?? true,
+    tampilkanKeterampilan: row?.tampilkan_keterampilan ?? true,
+  };
+}

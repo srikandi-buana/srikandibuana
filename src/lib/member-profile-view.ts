@@ -58,6 +58,13 @@ export interface MemberProfileView {
   skills: string[];
   avatarAssetId: string | null;
   bannerAssetId: string | null;
+  /** Baris singkat di bawah nama (status personal) — boleh kosong. */
+  statusPersonal: string;
+  /**
+   * Bagian yang disembunyikan pemiliknya dari pemirsa ini (kosong bila semua
+   * tampil). Hanya berlaku untuk pemirsa lain — pemilik selalu melihat semua.
+   */
+  tersembunyi: string[];
 }
 
 /** Satu peristiwa nyata pada lini masa profil (bukan waktu login). */
@@ -79,10 +86,13 @@ export interface MemberDirectoryEntry {
 /**
  * Memuat profil publik seorang anggota (keanggotaan aktif pada organisasi yang
  * sama dengan pemirsa). Mengembalikan null bila orang/keanggotaan tidak ada.
+ * `viewerUserId` dipakai untuk kendali privasi: bagian yang dimatikan
+ * pemiliknya disembunyikan dari pemirsa lain (pemilik selalu melihat semua).
  */
 export async function loadMemberProfileView(
   organizationId: string,
   personId: string,
+  viewerUserId?: string,
 ): Promise<MemberProfileView | null> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(personId)) {
     return null;
@@ -112,6 +122,13 @@ export async function loadMemberProfileView(
     jumlah_kontribusi: number;
     jumlah_komunitas: number;
     summary: string | null;
+    status_personal: string | null;
+    tampilkan_aktivitas: boolean | null;
+    tampilkan_ringkasan: boolean | null;
+    tampilkan_minat: boolean | null;
+    tampilkan_pendidikan: boolean | null;
+    tampilkan_pengalaman: boolean | null;
+    tampilkan_keterampilan: boolean | null;
     avatar_asset_id: string | null;
     banner_asset_id: string | null;
   }>(await sql`
@@ -142,6 +159,13 @@ export async function loadMemberProfileView(
       (SELECT count(*) FROM komunitas.balasan b WHERE b.penulis_id = account.id)::int AS jumlah_kontribusi,
       (SELECT count(*) FROM komunitas.ikuti_kategori ik WHERE ik.user_id = account.id)::int AS jumlah_komunitas,
       profile.summary,
+      profile.status_personal,
+      profile.tampilkan_aktivitas,
+      profile.tampilkan_ringkasan,
+      profile.tampilkan_minat,
+      profile.tampilkan_pendidikan,
+      profile.tampilkan_pengalaman,
+      profile.tampilkan_keterampilan,
       profile.avatar_asset_id::text AS avatar_asset_id,
       profile.banner_asset_id::text AS banner_asset_id
     FROM v9.people AS person
@@ -250,6 +274,23 @@ export async function loadMemberProfileView(
   });
   aktivitas.sort((a, b) => (a.waktu < b.waktu ? 1 : a.waktu > b.waktu ? -1 : 0));
 
+  // Kendali privasi (Pengaturan → 07): pemilik selalu melihat semua bagian;
+  // pemirsa lain hanya melihat bagian yang diizinkan pemiliknya. Saklar yang
+  // tidak pernah diatur (baris lama tanpa profil) dianggap menampilkan.
+  const pemilik = Boolean(viewerUserId) && row.account_user_id === viewerUserId;
+  const tersembunyi: string[] = [];
+  const sembunyikan = (kunci: string, boleh: boolean | null): boolean => {
+    if (pemilik || boleh !== false) return false;
+    tersembunyi.push(kunci);
+    return true;
+  };
+  const sembunyiAktivitas = sembunyikan("aktivitas", row.tampilkan_aktivitas);
+  const sembunyiRingkasan = sembunyikan("ringkasan", row.tampilkan_ringkasan);
+  const sembunyiMinat = sembunyikan("minat", row.tampilkan_minat);
+  const sembunyiPendidikan = sembunyikan("pendidikan", row.tampilkan_pendidikan);
+  const sembunyiPengalaman = sembunyikan("pengalaman", row.tampilkan_pengalaman);
+  const sembunyiKeterampilan = sembunyikan("keterampilan", row.tampilkan_keterampilan);
+
   return {
     personId: row.person_id,
     accountUserId: row.account_user_id,
@@ -269,13 +310,13 @@ export async function loadMemberProfileView(
     postalCode: row.postal_code ?? "",
     address: row.address ?? "",
     bergabungAkun: row.bergabung_akun,
-    jumlahPostingan: Number(row.jumlah_postingan ?? 0),
-    jumlahKontribusi: Number(row.jumlah_kontribusi ?? 0),
-    jumlahKomunitas: Number(row.jumlah_komunitas ?? 0),
-    aktivitasTerbaru: aktivitas.slice(0, 6),
-    interests: interestRows.map((interest) => interest.interest_key),
-    summary: row.summary ?? "",
-    educations: educationRows.map((education) => ({
+    jumlahPostingan: sembunyiAktivitas ? 0 : Number(row.jumlah_postingan ?? 0),
+    jumlahKontribusi: sembunyiAktivitas ? 0 : Number(row.jumlah_kontribusi ?? 0),
+    jumlahKomunitas: sembunyiAktivitas ? 0 : Number(row.jumlah_komunitas ?? 0),
+    aktivitasTerbaru: sembunyiAktivitas ? [] : aktivitas.slice(0, 6),
+    interests: sembunyiMinat ? [] : interestRows.map((interest) => interest.interest_key),
+    summary: sembunyiRingkasan ? "" : row.summary ?? "",
+    educations: sembunyiPendidikan ? [] : educationRows.map((education) => ({
       id: education.id,
       institution: education.institution,
       level: education.level,
@@ -284,7 +325,7 @@ export async function loadMemberProfileView(
       endYear: education.end_year,
       notes: education.notes,
     })),
-    experiences: experienceRows.map((experience) => ({
+    experiences: sembunyiPengalaman ? [] : experienceRows.map((experience) => ({
       id: experience.id,
       organizationName: experience.organization_name,
       roleTitle: experience.role_title,
@@ -293,9 +334,11 @@ export async function loadMemberProfileView(
       startYear: experience.start_year,
       endYear: experience.end_year,
     })),
-    skills: skillRows.map((skill) => skill.skill_label),
+    skills: sembunyiKeterampilan ? [] : skillRows.map((skill) => skill.skill_label),
     avatarAssetId: row.avatar_asset_id,
     bannerAssetId: row.banner_asset_id,
+    statusPersonal: row.status_personal ?? "",
+    tersembunyi,
   };
 }
 
