@@ -1,6 +1,8 @@
 import type { PropsWithChildren, ReactNode } from "react";
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -11,6 +13,7 @@ import {
   type ViewStyle
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { AppIcon, IconBadge, type IconName } from "@/icons";
 
@@ -35,22 +38,32 @@ export function Screen({
   );
   return (
     <SafeAreaView style={[styles.safe, style]} edges={["top"]}>
-      {scroll ? (
-        <ScrollView
-          contentContainerStyle={styles.scrollContent}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          refreshControl={
-            onRefresh ? (
-              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.color.forest} />
-            ) : undefined
-          }
-        >
-          {content}
-        </ScrollView>
-      ) : (
-        content
-      )}
+      <LinearGradient
+        colors={["#F8FCFA", "#EEF6F2", "#F7F5EF"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.3, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        {scroll ? (
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}
+            automaticallyAdjustKeyboardInsets
+            refreshControl={
+              onRefresh ? (
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.color.forest} />
+              ) : undefined
+            }
+          >
+            {content}
+          </ScrollView>
+        ) : (
+          <View style={styles.flex}>{content}</View>
+        )}
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -124,18 +137,31 @@ export function Card({
   style,
   tone = "default"
 }: PropsWithChildren<{ style?: StyleProp<ViewStyle>; tone?: "default" | "forest" | "soft" | "danger" }>) {
+  if (tone === "forest") {
+    return (
+      <LinearGradient colors={["#0E7A5A", "#066247", "#044733"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, styles.cardForest, style]}>
+        {children}
+      </LinearGradient>
+    );
+  }
+  if (tone === "soft") {
+    return (
+      <LinearGradient colors={["#FBFDFC", "#F2F8F5"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, styles.cardSoft, style]}>
+        {children}
+      </LinearGradient>
+    );
+  }
+  if (tone === "danger") {
+    return (
+      <LinearGradient colors={["#FFF8F7", "#FBECEB"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, styles.cardDanger, style]}>
+        {children}
+      </LinearGradient>
+    );
+  }
   return (
-    <View
-      style={[
-        styles.card,
-        tone === "forest" && styles.cardForest,
-        tone === "soft" && styles.cardSoft,
-        tone === "danger" && styles.cardDanger,
-        style
-      ]}
-    >
+    <LinearGradient colors={["#FFFFFF", "#F9FBFA"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.card, style]}>
       {children}
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -180,11 +206,19 @@ export function StatCard({
   value: string | number;
   tone?: "default" | "forest";
 }) {
+  if (tone === "forest") {
+    return (
+      <LinearGradient colors={["#0E7A5A", "#055C43", "#044733"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.stat, styles.statForest]}>
+        <Text style={[styles.statValue, styles.statValueForest]}>{value}</Text>
+        <Text style={[styles.statLabel, styles.statLabelForest]}>{label}</Text>
+      </LinearGradient>
+    );
+  }
   return (
-    <View style={[styles.stat, tone === "forest" && styles.statForest]}>
-      <Text style={[styles.statValue, tone === "forest" && styles.statValueForest]}>{value}</Text>
-      <Text style={[styles.statLabel, tone === "forest" && styles.statLabelForest]}>{label}</Text>
-    </View>
+    <LinearGradient colors={["#FFFFFF", "#F7FAF9"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.stat}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </LinearGradient>
   );
 }
 
@@ -229,9 +263,9 @@ export function Avatar({
 }) {
   const initial = (label.trim().slice(0, 1) || "S").toUpperCase();
   return (
-    <View style={[styles.avatar, { width: size, height: size, borderRadius: size * 0.36 }]}>
+    <LinearGradient colors={["#0E7A5A", "#055C43"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.avatar, { width: size, height: size, borderRadius: size * 0.36 }]}>
       <Text style={[styles.avatarText, { fontSize: Math.max(14, size * 0.38) }]}>{initial}</Text>
-    </View>
+    </LinearGradient>
   );
 }
 
@@ -308,13 +342,19 @@ export function PrimaryButton({
       onPress={onPress}
       disabled={disabled || loading}
       style={({ pressed }) => [
-        styles.primaryButton,
-        tone === "danger" && styles.primaryDanger,
+        styles.primaryButtonWrap,
         (disabled || loading) && styles.buttonDisabled,
         pressed && styles.pressed
       ]}
     >
-      {loading ? <ActivityIndicator color={theme.color.white} /> : <Text style={styles.primaryButtonText}>{label}</Text>}
+      <LinearGradient
+        colors={tone === "danger" ? [...theme.gradient.danger] : [...theme.gradient.primary]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.primaryButton}
+      >
+        {loading ? <ActivityIndicator color={theme.color.white} /> : <Text style={styles.primaryButtonText}>{label}</Text>}
+      </LinearGradient>
     </Pressable>
   );
 }
@@ -333,9 +373,16 @@ export function SecondaryButton({
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
-      style={({ pressed }) => [styles.secondaryButton, disabled && styles.buttonDisabled, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.secondaryButtonWrap, disabled && styles.buttonDisabled, pressed && styles.pressed]}
     >
-      <Text style={styles.secondaryButtonText}>{label}</Text>
+      <LinearGradient
+        colors={[...theme.gradient.primarySoft]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.secondaryButton}
+      >
+        <Text style={styles.secondaryButtonText}>{label}</Text>
+      </LinearGradient>
     </Pressable>
   );
 }
@@ -359,6 +406,7 @@ export function InfoBanner({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
+  flex: { flex: 1 },
   scrollContent: { paddingBottom: 28 },
   padded: { paddingHorizontal: 20, paddingTop: 14 },
   header: { marginBottom: 18, flexDirection: "row", alignItems: "flex-start" },
@@ -436,13 +484,15 @@ const styles = StyleSheet.create({
   errorText: { color: theme.color.inkSoft, fontSize: 11, lineHeight: 17, marginTop: 5 },
   retryButton: { alignSelf: "flex-start", marginTop: 10, backgroundColor: theme.color.forestDeep, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 },
   retryText: { color: theme.color.white, fontSize: 11, fontWeight: "800" },
-  primaryButton: { minHeight: 52, borderRadius: 14, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
+  primaryButtonWrap: { borderRadius: 16, overflow: "hidden", shadowColor: "#066145", shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  primaryButton: { minHeight: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
   primaryDanger: { backgroundColor: theme.color.danger },
-  primaryButtonText: { color: theme.color.white, fontSize: 14, fontWeight: "800" },
-  secondaryButton: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: theme.color.borderStrong, backgroundColor: theme.color.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, marginTop: 10 },
+  primaryButtonText: { color: theme.color.white, fontSize: 14, fontWeight: "800", letterSpacing: 0.2 },
+  secondaryButtonWrap: { borderRadius: 14, overflow: "hidden", marginTop: 10, borderWidth: 1, borderColor: "#CFE2D9" },
+  secondaryButton: { minHeight: 46, borderRadius: 14, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
   secondaryButtonText: { color: theme.color.forest, fontSize: 12, fontWeight: "800" },
   buttonDisabled: { opacity: 0.55 },
-  pressed: { opacity: 0.84 },
+  pressed: { opacity: 0.88 },
   banner: { backgroundColor: theme.color.infoBg, borderRadius: theme.radius.md, padding: 14, borderWidth: 1, borderColor: "#D7E8F4" },
   bannerWarning: { backgroundColor: theme.color.goldSoft, borderColor: "#F0E2B8" },
   bannerNeutral: { backgroundColor: theme.color.surface, borderColor: theme.color.border },

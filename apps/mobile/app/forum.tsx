@@ -54,7 +54,7 @@ export default function ForumScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <PageHeader
           eyebrow="RUANG DISKUSI"
           title="Forum"

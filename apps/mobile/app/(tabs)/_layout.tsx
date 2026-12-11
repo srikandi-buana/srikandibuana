@@ -1,22 +1,58 @@
-import { Tabs } from "expo-router";
-import { Platform } from "react-native";
+import { Tabs, router, usePathname } from "expo-router";
+import { useEffect, useRef } from "react";
+import { BackHandler, Platform, ToastAndroid } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { theme } from "@/theme";
 import { AppIcon } from "@/icons";
 
 export default function MainTabs() {
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
+  const lastBackRef = useRef(0);
   const bottom = Math.max(insets.bottom, 8);
+
+  useEffect(() => {
+    if (Platform.OS !== "android") return;
+    const onBack = () => {
+      // If there's navigation history, let the default back behavior happen.
+      if (router.canGoBack()) return false;
+
+      const onHomeTab =
+        !pathname ||
+        pathname === "/" ||
+        pathname === "/index" ||
+        pathname === "/(tabs)" ||
+        pathname === "/(tabs)/" ||
+        pathname.endsWith("/(tabs)") ||
+        pathname.endsWith("/(tabs)/index");
+
+      if (!onHomeTab) {
+        router.replace("/(tabs)");
+        return true;
+      }
+
+      const now = Date.now();
+      if (now - lastBackRef.current < 1500) {
+        BackHandler.exitApp();
+        return true;
+      }
+      lastBackRef.current = now;
+      ToastAndroid.show("Tekan sekali lagi untuk keluar", ToastAndroid.SHORT);
+      return true;
+    };
+    const sub = BackHandler.addEventListener("hardwareBackPress", onBack);
+    return () => sub.remove();
+  }, [pathname]);
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: theme.color.forest,
-        tabBarInactiveTintColor: "#7C8A84",
+        tabBarInactiveTintColor: "#8A9992",
         tabBarHideOnKeyboard: true,
         tabBarStyle: {
-          height: 58 + bottom,
+          height: 60 + bottom,
           paddingTop: 8,
           paddingBottom: bottom,
           backgroundColor: theme.color.surface,
@@ -43,35 +79,35 @@ export default function MainTabs() {
         name="index"
         options={{
           title: "Beranda",
-          tabBarIcon: ({ color, focused }) => <AppIcon name="home" color={color} size={focused ? 22 : 20} />
+          tabBarIcon: ({ color, focused }) => <AppIcon name={focused ? "homeFilled" : "home"} color={color} size={22} />
         }}
       />
       <Tabs.Screen
         name="community"
         options={{
           title: "Komunitas",
-          tabBarIcon: ({ color, focused }) => <AppIcon name="community" color={color} size={focused ? 22 : 20} />
+          tabBarIcon: ({ color, focused }) => <AppIcon name={focused ? "communityFilled" : "community"} color={color} size={22} />
         }}
       />
       <Tabs.Screen
         name="activity"
         options={{
           title: "Aktivitas",
-          tabBarIcon: ({ color, focused }) => <AppIcon name="activity" color={color} size={focused ? 22 : 20} />
+          tabBarIcon: ({ color, focused }) => <AppIcon name={focused ? "activityFilled" : "activity"} color={color} size={22} />
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
           title: "Jelajahi",
-          tabBarIcon: ({ color, focused }) => <AppIcon name="explore" color={color} size={focused ? 22 : 20} />
+          tabBarIcon: ({ color, focused }) => <AppIcon name={focused ? "exploreFilled" : "explore"} color={color} size={22} />
         }}
       />
       <Tabs.Screen
         name="more"
         options={{
           title: "Lainnya",
-          tabBarIcon: ({ color, focused }) => <AppIcon name="more" color={color} size={focused ? 22 : 20} />
+          tabBarIcon: ({ color, focused }) => <AppIcon name={focused ? "moreFilled" : "more"} color={color} size={22} />
         }}
       />
     </Tabs>

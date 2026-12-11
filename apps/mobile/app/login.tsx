@@ -17,6 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useAuth } from "@/auth-context";
 import { API_ORIGIN } from "@/api";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 
 export default function LoginScreen() {
@@ -56,7 +57,7 @@ export default function LoginScreen() {
     <SafeAreaView style={styles.safe}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false}>
           <View style={styles.top}>
             <Image
               source={require("../assets/wordmark-alpha.png")}
@@ -135,9 +136,11 @@ export default function LoginScreen() {
               accessibilityLabel="Masuk ke Srikandi Buana"
               disabled={busy}
               onPress={() => void submit()}
-              style={({ pressed }) => [styles.button, pressed && styles.buttonPressed, busy && styles.buttonDisabled]}
+              style={({ pressed }) => [styles.buttonWrap, pressed && styles.buttonPressed, busy && styles.buttonDisabled]}
             >
-              {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Masuk</Text>}
+              <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
+                {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Masuk</Text>}
+              </LinearGradient>
             </Pressable>
 
             <Text style={styles.note}>
@@ -210,7 +213,8 @@ const styles = StyleSheet.create({
   showToggleText: { color: theme.color.primary, fontSize: 12, fontWeight: "700" },
   errorBox: { backgroundColor: "#FDECEA", padding: 12, borderRadius: 12, marginTop: 16, borderWidth: 1, borderColor: "#F3D4D1" },
   errorText: { color: theme.color.danger, fontSize: 12, lineHeight: 18 },
-  button: { minHeight: 54, borderRadius: 15, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", marginTop: 22 },
+  buttonWrap: { marginTop: 22, borderRadius: 16, overflow: "hidden", shadowColor: "#066145", shadowOpacity: 0.2, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  button: { minHeight: 54, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   buttonPressed: { opacity: 0.88, transform: [{ scale: 0.995 }] },
   buttonDisabled: { opacity: 0.65 },
   buttonText: { color: "#FFFFFF", fontWeight: "800", fontSize: 15, letterSpacing: 0.2 },

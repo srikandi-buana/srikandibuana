@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router, Redirect } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { AppIcon, IconBadge } from "@/icons";
 import { EmptyState, ErrorNotice, LoadingState, PageHeader, SectionHeader } from "@/ui";
@@ -48,6 +49,12 @@ export default function CommunityScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      <LinearGradient
+        colors={["#F8FCFA", "#EEF6F2", "#F7F5EF"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.3, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />{/* GRADIENT_BG */}
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}

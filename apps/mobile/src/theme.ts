@@ -51,6 +51,17 @@ export const theme = {
     infoBg: palette.infoBg,
     white: palette.white
   },
+  gradient: {
+    primary: ["#0B8C66", "#066145"] as const,
+    primarySoft: ["#F5FBF8", "#E7F3EE"] as const,
+    forest: ["#0A6A4D", "#044733"] as const,
+    hero: ["#0C7A5A", "#044E38"] as const,
+    gold: ["#F2C14E", "#D99600"] as const,
+    warm: ["#FFFDF8", "#F7F2E8"] as const,
+    surface: ["#FFFFFF", "#F7FAF9"] as const,
+    danger: ["#E05A50", "#C0382E"] as const,
+    muted: ["#F8FAFA", "#EEF3F1"] as const
+  },
   radius: {
     xs: 10,
     sm: 12,

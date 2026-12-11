@@ -135,7 +135,7 @@ export default function ProductsScreen() {
         contentContainerStyle={styles.page}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load(submittedQuery, selectedCategory)} tintColor={theme.color.forest} />}
-        keyboardShouldPersistTaps="handled"
+        keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
       >
         <View style={styles.header}>
           <PageHeader

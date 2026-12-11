@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/auth-context";
 import { API_ORIGIN, setMobileContext, storeMobileToken } from "@/api";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { PageHeader } from "@/ui";
 
@@ -97,8 +98,10 @@ export default function RegisterScreen() {
           <Text style={styles.memberNote}>
             No ID anggota diterbitkan otomatis setelah tautan verifikasi email dikonsumsi. Pendaftaran ini belum menerbitkan No ID.
           </Text>
-          <Pressable accessibilityRole="button" onPress={() => router.replace(result.token ? "/(tabs)" : "/login")} style={styles.button}>
-            <Text style={styles.buttonText}>{result.token ? "Lanjut ke aplikasi" : "Masuk ke akun"}</Text>
+          <Pressable accessibilityRole="button" onPress={() => router.replace(result.token ? "/(tabs)" : "/login")} style={styles.buttonWrap}>
+            <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
+              <Text style={styles.buttonText}>{result.token ? "Lanjut ke aplikasi" : "Masuk ke akun"}</Text>
+            </LinearGradient>
           </Pressable>
           <Pressable onPress={() => router.replace("/login")} style={styles.secondaryButton}>
             <Text style={styles.secondaryText}>Kembali ke halaman masuk</Text>
@@ -111,7 +114,7 @@ export default function RegisterScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
           <Image source={require("../assets/wordmark-alpha.png")} style={styles.wordmark} resizeMode="contain" />
           <PageHeader
             eyebrow="BERGABUNG DENGAN KAMI"
@@ -150,8 +153,10 @@ export default function RegisterScreen() {
               <Pressable onPress={() => void openPolicy("privasi")}><Text style={styles.policyLink}>Kebijakan Privasi</Text></Pressable>
             </View>
             {!!error && <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text></View>}
-            <Pressable disabled={busy} onPress={() => void submit()} style={[styles.button, busy && styles.buttonDisabled]}>
-              {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Buat akun</Text>}
+            <Pressable disabled={busy} onPress={() => void submit()} style={[styles.buttonWrap, busy && styles.buttonDisabled]}>
+              <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
+                {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.buttonText}>Buat akun</Text>}
+              </LinearGradient>
             </Pressable>
             <Text style={styles.footnote}>Verifikasi email berlaku 48 jam dan sekali pakai. Setelah verifikasi, sistem menerbitkan keanggotaan aktif beserta No ID anggota otomatis.</Text>
           </View>
@@ -194,7 +199,8 @@ const styles = StyleSheet.create({
   policyLink: { color: theme.color.primary, fontSize: 9, fontWeight: "800", textDecorationLine: "underline" },
   errorBox: { backgroundColor: "#FDECEA", borderRadius: 11, padding: 11, marginTop: 13 },
   errorText: { color: theme.color.danger, fontSize: 10, lineHeight: 15 },
-  button: { minHeight: 51, borderRadius: 13, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", marginTop: 19 },
+  buttonWrap: { marginTop: 20, borderRadius: 16, overflow: "hidden", shadowColor: "#066145", shadowOpacity: 0.18, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 },
+  button: { minHeight: 52, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   buttonDisabled: { opacity: 0.6 }, buttonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "900" },
   footnote: { color: theme.color.muted, fontSize: 9, lineHeight: 14, textAlign: "center", marginTop: 13 },
   loginRow: { flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 6, marginTop: 22 },

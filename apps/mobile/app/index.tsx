@@ -3,6 +3,7 @@ import { Redirect, router } from "expo-router";
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import * as SecureStore from "expo-secure-store";
+import { LinearGradient } from "expo-linear-gradient";
 import { useAuth } from "@/auth-context";
 import { theme } from "@/theme";
 
@@ -49,21 +50,24 @@ export default function IndexScreen() {
 
   if (stillLoading && !offlineButKnown) {
     return (
-      <View style={styles.splash}>
+      <LinearGradient colors={["#0A6A4D", "#055C43", "#043F2D"]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.splash}>
         <StatusBar style="light" />
-        <View style={styles.glow} />
-        <Image
-          source={require("../assets/brand-mark.png")}
-          style={styles.logo}
-          resizeMode="contain"
-          accessibilityLabel="Logo Srikandi Buana"
-        />
-        <Text style={styles.name}>Srikandi Buana</Text>
-        <Text style={styles.tagline}>EKOSISTEM ORGANISASI</Text>
+        <View style={styles.brandBlock}>
+          <Image
+            source={require("../assets/brand-mark.png")}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityLabel="Logo Srikandi Buana"
+          />
+          <Text style={styles.brandName}>Srikandi Buana</Text>
+          <Text style={styles.tagline}>EKOSISTEM ORGANISASI</Text>
+        </View>
+
         <View style={styles.footer}>
-          <View style={styles.rule} />
-          <Text style={styles.footerText}>Memuat ruang kerja Anda...</Text>
-          <ActivityIndicator color="#D4E6DE" style={styles.spinner} />
+          <View style={styles.loadingRow}>
+            <ActivityIndicator color="#E8C46B" />
+            <Text style={styles.footerText}>Memuat ruang kerja Anda...</Text>
+          </View>
           {slow ? (
             <View style={styles.slowBox}>
               <Text style={styles.slowText}>
@@ -72,7 +76,7 @@ export default function IndexScreen() {
               {error ? <Text style={styles.slowError}>{error}</Text> : null}
               <View style={styles.slowActions}>
                 <Pressable
-                  style={({ pressed }) => [styles.retryBtn, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.retryBtnWrap, pressed && styles.pressed]}
                   accessibilityRole="button"
                   onPress={() => {
                     if (retryingRef.current) return;
@@ -82,7 +86,9 @@ export default function IndexScreen() {
                     });
                   }}
                 >
-                  <Text style={styles.retryBtnText}>Coba lagi</Text>
+                  <LinearGradient colors={["#F2C85E", "#D9A92E"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.retryBtn}>
+                    <Text style={styles.retryBtnText}>Coba lagi</Text>
+                  </LinearGradient>
                 </Pressable>
                 <Pressable
                   style={({ pressed }) => [styles.secondaryBtn, pressed && styles.pressed]}
@@ -95,7 +101,7 @@ export default function IndexScreen() {
             </View>
           ) : null}
         </View>
-      </View>
+      </LinearGradient>
     );
   }
 
@@ -107,73 +113,68 @@ export default function IndexScreen() {
 const styles = StyleSheet.create({
   splash: {
     flex: 1,
-    backgroundColor: theme.color.forestDeep,
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 32,
+    paddingTop: 120,
+    paddingBottom: 56
+  },
+  brandBlock: {
+    flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 32
-  },
-  glow: {
-    position: "absolute",
-    top: "18%",
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: "#0A6A4D",
-    opacity: 0.45
-  },
-  logo: {
-    width: 96,
-    height: 96,
-    marginBottom: 18
-  },
-  name: {
-    color: "#FFFFFF",
-    fontSize: 30,
-    fontWeight: "800",
-    letterSpacing: -0.5
-  },
-  tagline: {
-    color: "#E8C46B",
-    fontSize: 10,
-    fontWeight: "800",
-    letterSpacing: 2.2,
-    marginTop: 10
-  },
-  footer: {
-    position: "absolute",
-    bottom: 48,
-    alignItems: "center",
-    paddingHorizontal: 24,
     width: "100%"
   },
-  rule: {
-    width: 36,
-    height: 3,
-    borderRadius: 3,
-    backgroundColor: theme.color.gold,
-    marginBottom: 14
+  logo: {
+    width: 132,
+    height: 132,
+    marginBottom: 22
   },
-  footerText: {
-    color: "#D4E6DE",
-    fontSize: 12,
-    fontWeight: "600"
+  brandName: {
+    color: "#FFFFFF",
+    fontSize: 34,
+    fontWeight: "800",
+    letterSpacing: -0.8,
+    textAlign: "center"
   },
-  spinner: {
-    marginTop: 14
+  tagline: {
+    marginTop: 10,
+    color: "#E7C86A",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 2.2,
+    textAlign: "center"
   },
-  slowBox: {
-    marginTop: 14,
+  footer: {
+    alignItems: "center",
+    gap: 14,
+    minHeight: 120,
+    width: "100%"
+  },
+  loadingRow: {
+    flexDirection: "row",
     alignItems: "center",
     gap: 10
   },
+  footerText: {
+    color: "#D6E8E1",
+    fontSize: 13,
+    fontWeight: "600"
+  },
+  slowBox: {
+    marginTop: 4,
+    alignItems: "center",
+    gap: 10,
+    paddingHorizontal: 8
+  },
   slowText: {
-    color: "#D4E6DE",
+    color: "#D6E8E1",
     fontSize: 12,
     lineHeight: 18,
     textAlign: "center"
   },
   slowError: {
-    color: "#E8C46B",
+    color: "#C7DDD4",
     fontSize: 11,
     lineHeight: 16,
     textAlign: "center"
@@ -185,24 +186,29 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "center"
   },
+  retryBtnWrap: {
+    borderRadius: 14,
+    overflow: "hidden"
+  },
   retryBtn: {
-    backgroundColor: theme.color.gold,
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderRadius: 12
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center"
   },
   retryBtnText: {
-    color: "#1A2E14",
+    color: "#0A3D2C",
     fontSize: 12,
     fontWeight: "800"
   },
   secondaryBtn: {
-    backgroundColor: "transparent",
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderRadius: 12,
+    backgroundColor: "rgba(255,255,255,0.08)",
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#6FA58E"
+    borderColor: "rgba(255,255,255,0.18)"
   },
   secondaryBtnText: {
     color: "#FFFFFF",

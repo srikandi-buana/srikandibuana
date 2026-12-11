@@ -32,7 +32,9 @@ import EventSource from "react-native-sse";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import * as Clipboard from "expo-clipboard";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
+import { AppIcon } from "@/icons";
 
 type Reaction = { emoji: string; jumlah: number; olehSaya: boolean };
 type MessageItem = {
@@ -958,7 +960,7 @@ export default function ConversationScreen() {
     <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
         <Pressable onPress={() => router.back()} accessibilityRole="button" style={styles.back}>
-          <Text style={styles.backText}>‹</Text>
+          <AppIcon name="arrowLeft" color={theme.color.forest} size={24} />
         </Pressable>
         <Pressable
           style={styles.headerCenter}
@@ -1013,7 +1015,7 @@ export default function ConversationScreen() {
         <ScrollView
           contentContainerStyle={styles.messages}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={theme.color.forest} />}
-          keyboardShouldPersistTaps="handled"
+          keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
         >
           {loading && !data ? (
             <View style={styles.loading}>
@@ -1175,9 +1177,11 @@ export default function ConversationScreen() {
             disabled={editingMessage ? (!editText.trim() || actionBusy) : (!text.trim() || sending || voiceRecorderState.isRecording || voiceBusy)}
             accessibilityRole="button"
             accessibilityLabel={editingMessage ? "Simpan perubahan pesan" : "Kirim pesan"}
-            style={[styles.send, (editingMessage ? (!editText.trim() || actionBusy) : (!text.trim() || sending || voiceRecorderState.isRecording || voiceBusy)) && styles.sendDisabled]}
+            style={[styles.sendWrap, (editingMessage ? (!editText.trim() || actionBusy) : (!text.trim() || sending || voiceRecorderState.isRecording || voiceBusy)) && styles.sendDisabled]}
           >
-            {(editingMessage ? actionBusy : sending) ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.sendText}>{editingMessage ? "✓" : "↑"}</Text>}
+            <LinearGradient colors={["#11A06F", "#07845C"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.send}>
+              {(editingMessage ? actionBusy : sending) ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.sendText}>{editingMessage ? "✓" : "↑"}</Text>}
+            </LinearGradient>
           </Pressable>
         </View>
         <Text style={styles.transportNote}>Teks, suara, dan lampiran foto/dokumen aktif. Push native & sinkronisasi lanjutan menyusul.</Text>
@@ -1475,7 +1479,8 @@ const styles = StyleSheet.create({
   replyBarClose: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: theme.color.surfaceSoft },
   replyBarCloseText: { color: theme.color.ink, fontSize: 18, lineHeight: 20 },
   input: { flex: 1, minHeight: 44, maxHeight: 110, backgroundColor: theme.color.canvas, borderWidth: 1, borderColor: theme.color.border, borderRadius: 15, paddingHorizontal: 13, paddingVertical: 10, fontSize: 12, color: theme.color.ink },
-  send: { width: 44, height: 44, backgroundColor: theme.color.forest, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  sendWrap: { width: 44, height: 44, borderRadius: 14, overflow: "hidden", shadowColor: "#066145", shadowOpacity: 0.22, shadowRadius: 8, shadowOffset: { width: 0, height: 3 }, elevation: 3 },
+  send: { width: 44, height: 44, borderRadius: 14, alignItems: "center", justifyContent: "center" },
   voiceButton: { width: 42, height: 42, borderRadius: 14, borderWidth: 1, borderColor: theme.color.border, backgroundColor: theme.color.surfaceSoft, alignItems: "center", justifyContent: "center" },
   voiceButtonRecording: { borderColor: theme.color.danger, backgroundColor: "#FDECEA" },
   voiceButtonText: { color: theme.color.forest, fontSize: 16, fontWeight: "900" },

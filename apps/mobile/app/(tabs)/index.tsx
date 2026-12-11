@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { router, type Href, Redirect } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { AppIcon, IconBadge } from "@/icons";
 
@@ -79,22 +80,25 @@ export default function HomeScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      <LinearGradient
+        colors={["#F8FCFA", "#EEF6F2", "#F7F5EF"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 0.3, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />{/* GRADIENT_BG */}
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={loading && !!data} onRefresh={() => void load()} tintColor={theme.color.forest} />}
       >
         <View style={styles.topline}>
-          <Image source={require("../../assets/brand-mark.png")} style={styles.brandIcon} resizeMode="contain" accessibilityLabel="Lambang Srikandi Buana" />
-          <View style={styles.brandText}>
-            <Text style={styles.brandName}>Srikandi Buana</Text>
-            <Text style={styles.brandTag}>EKOSISTEM ORGANISASI</Text>
-          </View>
+          <Image source={require("../../assets/wordmark-alpha.png")} style={styles.wordmark} resizeMode="contain" accessibilityLabel="Logo Srikandi Buana" />
+          <View style={styles.toplineSpacer} />
           <Pressable accessibilityRole="button" accessibilityLabel="Buka pencarian" onPress={() => router.push("/search")} style={styles.iconButton}>
-            <AppIcon name="search" color={theme.color.forest} size={18} />
+            <AppIcon name="search" color={theme.color.forest} size={20} />
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Buka notifikasi" onPress={() => router.push("/notifications")} style={[styles.iconButton, styles.iconButtonLast]}>
-            <AppIcon name="bell" color={theme.color.forest} size={18} />
+            <AppIcon name="bell" color={theme.color.forest} size={20} />
             {unreadTotal > 0 ? (
               <View style={styles.notifBadge}>
                 <Text style={styles.notifBadgeText}>{unreadTotal > 99 ? "99+" : unreadTotal}</Text>
@@ -115,7 +119,12 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        <View style={styles.hero}>
+        <LinearGradient
+          colors={["#0C7A5A", "#055C43", "#044733"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.hero}
+        >
           <Text style={styles.kicker}>RUANG TUMBUH BERSAMA</Text>
           <Text style={styles.heroTitle}>Bersama Tumbuh,{"\n"}Bersama Berdaya.</Text>
           <Text style={styles.heroDescription}>
@@ -123,7 +132,7 @@ export default function HomeScreen() {
           </Text>
           <View style={styles.heroRule} />
           <Text style={styles.heroFooter}>Satu identitas · Satu ekosistem · Banyak ruang kerja</Text>
-        </View>
+        </LinearGradient>
 
         {openTasks > 0 ? (
           <Pressable
@@ -254,10 +263,8 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 28 },
   topline: { flexDirection: "row", alignItems: "center", marginBottom: 16 },
-  brandIcon: { width: 42, height: 42 },
-  brandText: { marginLeft: 10, flex: 1 },
-  brandName: { color: theme.color.ink, fontSize: 16, fontWeight: "800" },
-  brandTag: { color: theme.color.gold, fontSize: 8, fontWeight: "800", letterSpacing: 1.3, marginTop: 2 },
+  wordmark: { width: 156, height: 44 },
+  toplineSpacer: { flex: 1 },
   iconButton: { height: 40, width: 40, borderRadius: 20, borderWidth: 1, borderColor: theme.color.border, backgroundColor: theme.color.surface, alignItems: "center", justifyContent: "center", marginLeft: 8 },
   iconButtonLast: { marginLeft: 8 },
   notifBadge: { position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: "#D9534F", alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 2, borderColor: theme.color.canvas },
