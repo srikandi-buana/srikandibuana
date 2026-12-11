@@ -628,6 +628,102 @@ try {
     await page.close().catch(() => {});
   }
 
+  // —— O. Penugasan Peran (SK): saran nama + SK otomatis + ubah peran 1 klik ——
+  {
+    const page = await sesi('admin');
+    try {
+      // Benih: (1) sumber "satu berkas SK" terakhir untuk prefill; (2) orang
+      // komunitas berakun untuk pencarian pintar + penugasan langsung.
+      await db.db.query(`INSERT INTO v9.role_assignments(organization_id, user_id, role_key, scope_kind, conditions, valid_from)
+        SELECT $1, u.id, 'field_staff', 'organization', jsonb_build_object('sk_nomor','01/SK-UJI/XII/2026','sk_tanggal','2026-12-01'), current_date
+        FROM v9.user_accounts u WHERE u.email='sekretaris@example.test'`, [db.org]);
+      await db.db.query("INSERT INTO v9.people(full_name, phone, email) VALUES('Siti Penugasan Uji', '081200000001', 'siti-penugasan@example.test')");
+      await db.db.query("INSERT INTO v9.user_accounts(person_id, email, password_hash, status, must_change_password, email_verified_at) SELECT id, 'siti-penugasan@example.test', 'x', 'active', false, now() FROM v9.people WHERE full_name='Siti Penugasan Uji' LIMIT 1");
+      await db.db.query("INSERT INTO v9.memberships(organization_id, person_id, unit_id, member_number, status, valid_from) SELECT $1, p.id, NULL, 'KWT-UJI-PENUGASAN-O', 'active', current_date FROM v9.people p WHERE p.full_name='Siti Penugasan Uji'", [db.org]);
+
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('form:has(input[name="nama"]) input[name="sk_nomor"]', { timeout: 10000 });
+      // (a) Nomor & tanggal SK terisi otomatis dari berkas SK terakhir; masa tugas mulai hari ini
+      const skNomor = await page.locator('form:has(input[name="nama"]) input[name="sk_nomor"]').inputValue();
+      const skTanggal = await page.locator('form:has(input[name="nama"]) input[name="sk_tanggal"]').inputValue();
+      const validFrom = await page.locator('form:has(input[name="nama"]) input[name="valid_from"]').inputValue();
+      const skOtomatis = skNomor === '01/SK-UJI/XII/2026' && skTanggal === '2026-12-01' && /^\d{4}-\d{2}-\d{2}$/.test(validFrom);
+
+      // (c) Pencarian pintar nama → pilih saran → email & WhatsApp terisi otomatis
+      await page.fill('form:has(input[name="nama"]) input[name="nama"]', 'Siti Penugasan');
+      await page.locator('form:has(input[name="nama"]) button:has-text("siti-penugasan@example.test")').first().click({ timeout: 8000 });
+      const emailTerisi = await page.locator('form:has(input[name="nama"]) input[name="email"]').inputValue();
+      const teleponTerisi = await page.locator('form:has(input[name="nama"]) input[name="telepon"]').inputValue();
+      const autofill = emailTerisi === 'siti-penugasan@example.test' && teleponTerisi === '081200000001';
+
+      // Tambah pengurus → penugasan langsung aktif + isian SK tersimpan
+      await page.locator('form:has(input[name="nama"]) select[name="role_key"]').selectOption('secretary');
+      await page.locator('form:has(input[name="nama"]) button[type="submit"]').click();
+      let urlSimpan = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        urlSimpan = page.url();
+        if (urlSimpan.includes('result=')) break;
+      }
+      await page.waitForTimeout(1500);
+      const skTersimpan = await db.db.query(`SELECT ra.conditions->>'sk_nomor' AS sk FROM v9.role_assignments ra
+        INNER JOIN v9.user_accounts u ON u.id = ra.user_id
+        WHERE u.email='siti-penugasan@example.test' AND ra.role_key='secretary' AND ra.is_active=true`);
+      const simpanOk = urlSimpan.includes('result=') && skTersimpan.rows?.[0]?.sk === '01/SK-UJI/XII/2026';
+
+      // (b) Ubah peran 1 klik — isian SK tidak tersentuh, jejak audit tercatat
+      const baris = page.locator('tr', { hasText: 'Siti Penugasan Uji' });
+      await baris.locator('form:has(button:text-is("Tetapkan")) select[name="role_key"]').selectOption('treasurer');
+      await baris.locator('button:text-is("Tetapkan")').click();
+      let urlUbah = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        urlUbah = page.url();
+        if (urlUbah.includes('role-updated')) break;
+      }
+      const isiAkhir = (await page.textContent('body')) ?? '';
+      const setelahUbah = await db.db.query(`SELECT ra.role_key, ra.conditions->>'sk_nomor' AS sk,
+        (SELECT count(*)::int FROM v9.audit_events ae WHERE ae.action='role_assignment.updated') AS audit
+        FROM v9.role_assignments ra INNER JOIN v9.user_accounts u ON u.id = ra.user_id
+        WHERE u.email='siti-penugasan@example.test' AND ra.is_active=true`);
+      const ubahOk = urlUbah.includes('role-updated') && isiAkhir.includes('Peran kepengurusan diperbarui')
+        && setelahUbah.rows?.[0]?.role_key === 'treasurer' && setelahUbah.rows?.[0]?.sk === '01/SK-UJI/XII/2026'
+        && Number(setelahUbah.rows?.[0]?.audit) >= 1;
+
+      const ok = skOtomatis && autofill && simpanOk && ubahOk;
+      catat('O', 'Penugasan Peran (SK) — saran nama + SK otomatis + ubah peran', ok,
+        ok ? 'SK terisi otomatis, saran mengisi data, ubah peran 1 klik tersimpan'
+          : `skOtomatis=${skOtomatis} autofill=${autofill} simpan=${simpanOk} ubah=${ubahOk}`);
+    } catch (error) {
+      catat('O', 'Penugasan Peran (SK) — saran nama + SK otomatis + ubah peran', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— P. Penugasan Peran aman di layar mobile (390px) ————————————————————
+  {
+    const page = await sesi('admin');
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('form:has(input[name="nama"]) input[name="nama"]', { timeout: 10000 });
+      const ukuran = await page.evaluate(() => ({
+        lebarDokumen: document.documentElement.scrollWidth,
+        lebarLayar: window.innerWidth,
+      }));
+      const adaBaris = await page.locator('form:has(button:text-is("Tetapkan"))').count();
+      const kotak = adaBaris ? await page.locator('form:has(button:text-is("Tetapkan")) select').first().boundingBox() : { width: 0 };
+      const skTerlihat = await page.locator('form:has(input[name="nama"]) input[name="sk_nomor"]').isVisible();
+      const ok = ukuran.lebarDokumen <= ukuran.lebarLayar + 2 && (kotak?.width ?? 999) <= 390 && skTerlihat;
+      catat('P', 'Penugasan Peran — aman di layar mobile 390px', ok,
+        ok ? 'tanpa luapan horizontal + kendali baris muat'
+          : `lebarDokumen=${ukuran.lebarDokumen} lebarLayar=${ukuran.lebarLayar} lebarKendali=${kotak?.width} baris=${adaBaris}`);
+    } catch (error) {
+      catat('P', 'Penugasan Peran — aman di layar mobile 390px', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
   for (const b of browserKasus) await b.close().catch(() => {});
   await browser.close();
 
