@@ -16,6 +16,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import { API_ORIGIN, mobileApi } from "@/api";
 import { useAuth } from "@/auth-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { AppIcon, IconBadge } from "@/icons";
 import { BadgePill, EmptyState, ErrorNotice, LoadingState, PageHeader } from "@/ui";
@@ -131,6 +132,7 @@ export default function ProductsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      <LinearGradient colors={["#F8FCFA", "#EEF6F2", "#F7F5EF"]} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />{/* GRADIENT_BG */}
       <ScrollView
         contentContainerStyle={styles.page}
         showsVerticalScrollIndicator={false}
@@ -173,8 +175,10 @@ export default function ProductsScreen() {
                 </Pressable>
               ) : null}
             </View>
-            <Pressable onPress={() => void submitSearch()} style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Cari">
-              <Text style={styles.searchButtonText}>Cari</Text>
+            <Pressable onPress={() => void submitSearch()} style={({ pressed }) => [styles.searchButtonWrap, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel="Cari">
+              <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.searchButton}>
+                <Text style={styles.searchButtonText}>Cari</Text>
+              </LinearGradient>
             </Pressable>
           </View>
 
@@ -383,8 +387,10 @@ function ProductDetail({ product, onOrder, onShare, onClose }: { product: Produc
           <Assurance icon="info" label="Info transparan" />
         </View>
 
-        <Pressable onPress={onOrder} style={({ pressed }) => [styles.orderButton, pressed && styles.pressed]} accessibilityRole="button">
-          <Text style={styles.orderText}>Lihat rincian & pemesanan resmi</Text>
+        <Pressable onPress={onOrder} style={({ pressed }) => [styles.orderButtonWrap, pressed && styles.pressed]} accessibilityRole="button">
+          <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.orderButton}>
+            <Text style={styles.orderText}>Lihat rincian & pemesanan resmi</Text>
+          </LinearGradient>
         </Pressable>
         <View style={styles.secondaryActions}>
           <Pressable onPress={onShare} style={({ pressed }) => [styles.secondaryAction, pressed && styles.pressed]} accessibilityRole="button">
@@ -427,7 +433,8 @@ const styles = StyleSheet.create({
   searchIcon: { marginRight: 4 },
   search: { flex: 1, color: theme.color.ink, fontSize: 14, minHeight: 48, paddingVertical: 10 },
   clearButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  searchButton: { minHeight: 50, paddingHorizontal: 18, borderRadius: 16, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center" },
+  searchButtonWrap: { borderRadius: 16, overflow: "hidden" },
+  searchButton: { minHeight: 50, paddingHorizontal: 18, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   searchButtonText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" },
   categories: { paddingTop: 14, paddingBottom: 4, gap: 8 },
   category: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 999, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border },
@@ -495,7 +502,8 @@ const styles = StyleSheet.create({
   assuranceRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 20 },
   assuranceItem: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: theme.color.surfaceSoft, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 999 },
   assuranceLabel: { color: theme.color.inkSoft, fontSize: 11, fontWeight: "700" },
-  orderButton: { marginTop: 24, minHeight: 52, borderRadius: 16, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
+  orderButtonWrap: { marginTop: 24, borderRadius: 16, overflow: "hidden" },
+  orderButton: { minHeight: 52, borderRadius: 16, alignItems: "center", justifyContent: "center", paddingHorizontal: 18 },
   orderText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
   secondaryActions: { flexDirection: "row", gap: 10, marginTop: 10 },
   secondaryAction: { flex: 1, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: theme.color.border, backgroundColor: theme.color.surface, alignItems: "center", justifyContent: "center" },

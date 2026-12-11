@@ -977,13 +977,13 @@ export default function ConversationScreen() {
           </View>
         </Pressable>
         <Pressable onPress={() => { setSearchMode((v) => { const next = !v; if (!next) { setSearchQuery(""); setSearchResults(null); } return next; }); }} accessibilityRole="button" accessibilityLabel="Cari pesan" style={styles.headerAction}>
-          <Text style={styles.headerActionText}>⌕</Text>
+          <AppIcon name="search" color={theme.color.inkSoft} size={20} />
         </Pressable>
         <Pressable onPress={() => void load()} accessibilityRole="button" accessibilityLabel="Perbarui percakapan" style={styles.headerAction}>
-          <Text style={styles.headerActionText}>↻</Text>
+          <AppIcon name="refresh" color={theme.color.inkSoft} size={20} />
         </Pressable>
         <Pressable onPress={() => setConversationMenuOpen(true)} accessibilityRole="button" accessibilityLabel="Pengaturan percakapan" style={styles.headerAction}>
-          <Text style={styles.headerActionText}>⋯</Text>
+          <AppIcon name="more" color={theme.color.inkSoft} size={20} />
         </Pressable>
       </View>
       {searchMode ? (
@@ -999,8 +999,10 @@ export default function ConversationScreen() {
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <Pressable onPress={() => void runSearch()} accessibilityRole="button" style={styles.searchBtn}>
-            <Text style={styles.searchBtnText}>{searching ? "..." : "Cari"}</Text>
+          <Pressable onPress={() => void runSearch()} accessibilityRole="button" style={styles.searchBtnWrap}>
+            <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.searchBtn}>
+              <Text style={styles.searchBtnText}>{searching ? "..." : "Cari"}</Text>
+            </LinearGradient>
           </Pressable>
         </View>
       ) : null}
@@ -1078,7 +1080,10 @@ export default function ConversationScreen() {
                     attachment.mime.startsWith("audio/")
                       ? <VoiceAttachmentPlayer key={attachment.id} attachment={attachment} />
                       : <Pressable key={attachment.id} onPress={() => void openAttachment(attachment.url)} accessibilityRole="link">
-                          <Text style={[styles.attachment, message.milikSaya && styles.attachmentMine]} numberOfLines={1}>📎 {attachment.nama}</Text>
+                          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                            <AppIcon name="doc" color={message.milikSaya ? "rgba(255,255,255,0.9)" : theme.color.forest} size={16} />
+                            <Text style={[styles.attachment, message.milikSaya && styles.attachmentMine, { marginTop: 0, flex: 1 }]} numberOfLines={1}>{attachment.nama}</Text>
+                          </View>
                         </Pressable>
                   ))}
                   {!!message.reaksi.length && (
@@ -1123,7 +1128,7 @@ export default function ConversationScreen() {
               <Text style={styles.replyBarText} numberOfLines={1}>Pesan hanya dapat diubah dalam 15 menit.</Text>
             </View>
             <Pressable onPress={() => { setEditingMessage(null); setEditText(""); }} accessibilityRole="button" accessibilityLabel="Batalkan edit" style={styles.replyBarClose}>
-              <Text style={styles.replyBarCloseText}>×</Text>
+              <AppIcon name="close" color={theme.color.inkSoft} size={18} />
             </Pressable>
           </View>
         ) : replyTo ? (
@@ -1133,7 +1138,7 @@ export default function ConversationScreen() {
               <Text style={styles.replyBarText} numberOfLines={1}>{replyTo.isi || (replyTo.jenis === "suara" ? "Pesan suara" : "Lampiran")}</Text>
             </View>
             <Pressable onPress={() => setReplyTo(null)} accessibilityRole="button" accessibilityLabel="Batalkan balasan" style={styles.replyBarClose}>
-              <Text style={styles.replyBarCloseText}>×</Text>
+              <AppIcon name="close" color={theme.color.inkSoft} size={18} />
             </Pressable>
           </View>
         ) : null}
@@ -1146,7 +1151,7 @@ export default function ConversationScreen() {
               accessibilityLabel="Lampirkan foto atau dokumen"
               style={[styles.attachButton, (sending || voiceBusy || attachBusy || voiceRecorderState.isRecording) && styles.sendDisabled]}
             >
-              {attachBusy ? <ActivityIndicator color={theme.color.forest} size="small" /> : <Text style={styles.attachButtonText}>＋</Text>}
+              {attachBusy ? <ActivityIndicator color={theme.color.forest} size="small" /> : <AppIcon name="plus" color={theme.color.forest} size={20} />}
             </Pressable>
           ) : null}
           <TextInput
@@ -1169,7 +1174,7 @@ export default function ConversationScreen() {
               style={[styles.voiceButton, voiceRecorderState.isRecording && styles.voiceButtonRecording, (sending || voiceBusy) && styles.sendDisabled]}
             >
               {voiceBusy ? <ActivityIndicator color={theme.color.forest} size="small" /> :
-                <Text style={[styles.voiceButtonText, voiceRecorderState.isRecording && styles.voiceButtonTextRecording]}>{voiceRecorderState.isRecording ? "■" : "●"}</Text>}
+                <AppIcon name={voiceRecorderState.isRecording ? "stop" : "mic"} color={voiceRecorderState.isRecording ? "#D94A4A" : theme.color.forest} size={20} />}
             </Pressable>
           ) : null}
           <Pressable
@@ -1180,7 +1185,7 @@ export default function ConversationScreen() {
             style={[styles.sendWrap, (editingMessage ? (!editText.trim() || actionBusy) : (!text.trim() || sending || voiceRecorderState.isRecording || voiceBusy)) && styles.sendDisabled]}
           >
             <LinearGradient colors={["#11A06F", "#07845C"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.send}>
-              {(editingMessage ? actionBusy : sending) ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.sendText}>{editingMessage ? "✓" : "↑"}</Text>}
+              {(editingMessage ? actionBusy : sending) ? <ActivityIndicator color="#FFFFFF" /> : <AppIcon name={editingMessage ? "check" : "send"} color="#FFFFFF" size={18} />}
             </LinearGradient>
           </Pressable>
         </View>
@@ -1355,8 +1360,10 @@ export default function ConversationScreen() {
           <View style={styles.actionSheet}>
             <Text style={styles.sheetTitle}>Ubah nama grup</Text>
             <TextInput value={renameText} onChangeText={setRenameText} placeholder="Nama grup" placeholderTextColor={theme.color.muted} style={styles.renameInput} maxLength={120} />
-            <Pressable disabled={actionBusy} onPress={() => void saveGroupName()} style={[styles.createGroupButton, actionBusy && styles.sendDisabled]}>
-              {actionBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.createGroupText}>Simpan</Text>}
+            <Pressable disabled={actionBusy} onPress={() => void saveGroupName()} style={[styles.createGroupButtonWrap, actionBusy && styles.sendDisabled]}>
+              <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.createGroupButton}>
+                {actionBusy ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.createGroupText}>Simpan</Text>}
+              </LinearGradient>
             </Pressable>
             <Pressable onPress={() => setRenameOpen(false)} style={styles.sheetCancel}><Text style={styles.sheetCancelText}>Batal</Text></Pressable>
           </View>
@@ -1421,7 +1428,8 @@ const styles = StyleSheet.create({
   headerAction: { width: 35, height: 38, alignItems: "center", justifyContent: "center" },
   searchBar: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: theme.color.surface, borderBottomWidth: 1, borderBottomColor: theme.color.border },
   searchInput: { flex: 1, minHeight: 42, borderRadius: 12, borderWidth: 1, borderColor: theme.color.border, backgroundColor: theme.color.canvas, paddingHorizontal: 12, color: theme.color.ink, fontSize: 12 },
-  searchBtn: { paddingHorizontal: 14, paddingVertical: 10, backgroundColor: theme.color.forest, borderRadius: 10 },
+  searchBtnWrap: { borderRadius: 10, overflow: "hidden" },
+  searchBtn: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 10 },
   searchBtnText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   searchResultsBar: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingHorizontal: 14, paddingVertical: 8, backgroundColor: theme.color.primarySoft },
   searchResultsText: { color: theme.color.forest, fontSize: 10, fontWeight: "700" },
@@ -1533,7 +1541,8 @@ const styles = StyleSheet.create({
   leaveBtn: { marginTop: 20, minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: "#E9C9C5", backgroundColor: "#FFF6F5", alignItems: "center", justifyContent: "center" },
   leaveBtnText: { color: theme.color.danger, fontSize: 12, fontWeight: "800" },
   renameInput: { minHeight: 48, borderWidth: 1, borderColor: theme.color.border, borderRadius: 12, backgroundColor: theme.color.canvas, paddingHorizontal: 13, color: theme.color.ink, marginTop: 14, marginBottom: 14 },
-  createGroupButton: { minHeight: 48, backgroundColor: theme.color.forest, borderRadius: 13, alignItems: "center", justifyContent: "center" },
+  createGroupButtonWrap: { borderRadius: 13, overflow: "hidden" },
+  createGroupButton: { minHeight: 48, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   createGroupText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
   addText: { color: theme.color.primary, fontSize: 11, fontWeight: "800" }
 });

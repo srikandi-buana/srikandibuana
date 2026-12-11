@@ -61,6 +61,7 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
+      <LinearGradient colors={["#F8FCFA", "#EEF6F2", "#F7F5EF"]} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />{/* GRADIENT_BG */}
       <StatusBar style="dark" />
       <View style={styles.top}>
         <Image source={require("../assets/wordmark-alpha.png")} style={styles.wordmark} resizeMode="contain" />
