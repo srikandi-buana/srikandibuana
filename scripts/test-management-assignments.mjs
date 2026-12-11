@@ -287,7 +287,63 @@ try {
     "audit role_assignment.sk_updated tercatat dua peristiwa",
   );
 
-  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri, ubah peran, perbarui SK)");
+  console.log("• Skenario 9: kirim ulang tautan aktivasi (rotasi token + audit + basi)…");
+  const s9 = konteks({
+    nama: "Anda Wijaya",
+    email: "anda-wijaya@example.test",
+    telepon: "081234567891",
+    roleKey: "secretary",
+    scopeKind: "organization",
+    validFrom: "2026-12-01",
+    skNomor: "06/SK-KWT/XII/2026",
+    skTanggal: "2026-12-06",
+  });
+  await query(AKSI, "appointOfficer", s9, 0);
+  const undangan9 = (await db.query(
+    "SELECT id, token_hash FROM v9.member_portal_invitations WHERE email='anda-wijaya@example.test' AND consumed_at IS NULL AND revoked_at IS NULL",
+  )).rows[0];
+  assert.ok(undangan9, "undangan pengurus baru terbuka");
+  const hasil9 = await query(
+    AKSI,
+    "kirimUlangAktivasiPengurus",
+    konteks({ invitationId: undangan9.id, tokenHash: digest("rotasi-9a") }),
+    0,
+  );
+  assert.equal(hasil9.rows.length, 1, "rotasi undangan berjalan satu baris");
+  const sesudah9 = (await db.query(
+    "SELECT token_hash, (expires_at > now()) AS hidup, smtp_accepted_at FROM v9.member_portal_invitations WHERE id=$1",
+    [undangan9.id],
+  )).rows[0];
+  assert.equal(sesudah9.token_hash, digest("rotasi-9a"), "token dirotasi ke tautan baru");
+  assert.equal(sesudah9.hidup, true, "masa berlaku 48 jam dihitung ulang");
+  assert.equal(sesudah9.smtp_accepted_at, null, "penanda terkirim dikosongkan sampai SMTP mengonfirmasi");
+  const hasil9tandai = await query(
+    AKSI,
+    "kirimUlangAktivasiPengurus",
+    konteks({ invitationId: undangan9.id, tokenHash: digest("rotasi-9a") }),
+    1,
+  );
+  assert.equal(hasil9tandai.rows.length, 1, "penanda diterima SMTP tercatat");
+  const hasil9ulang = await query(
+    AKSI,
+    "kirimUlangAktivasiPengurus",
+    konteks({ invitationId: undangan9.id, tokenHash: digest("rotasi-9a") }),
+    1,
+  );
+  assert.equal(hasil9ulang.rows.length, 0, "penanda tidak digandakan");
+  const undanganBasi = (await db.query(
+    "SELECT id FROM v9.member_portal_invitations WHERE email='budi@example.test' AND revoked_at IS NOT NULL LIMIT 1",
+  )).rows[0];
+  assert.ok(undanganBasi, "undangan tercabut tersedia sebagai sasaran basi");
+  const hasil9basi = await query(
+    AKSI,
+    "kirimUlangAktivasiPengurus",
+    konteks({ invitationId: undanganBasi.id, tokenHash: digest("rotasi-9basi") }),
+    0,
+  );
+  assert.equal(hasil9basi.rows.length, 0, "undangan tercabut ditolak (stale)");
+
+  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri, ubah peran, perbarui SK, kirim ulang)");
 } catch (error) {
   console.error("✗ test-management-assignments:", error.message);
   process.exitCode = 1;
