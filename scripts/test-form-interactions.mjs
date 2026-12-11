@@ -809,6 +809,52 @@ try {
     await page.close();
   }
 
+  // —— S. Batalkan undangan aktivasi (konfirmasi + undangan mati + hilang) ——
+  {
+    const page = await sesi('admin');
+    try {
+      // Benih: undangan terbuka untuk orang tanpa akun — muncul di daftar
+      // "Menunggu aktivasi akun". Tidak ada email yang dikirim pada kasus ini.
+      await db.db.query("INSERT INTO v9.people(full_name, email) VALUES('Dewi Pembatalan Uji', 'dewi-batal@example.test')");
+      await db.db.query("INSERT INTO v9.memberships(organization_id, person_id, unit_id, member_number, status, valid_from) SELECT $1, p.id, NULL, 'KWT-UJI-BATAL', 'active', current_date FROM v9.people p WHERE p.full_name='Dewi Pembatalan Uji'", [db.org]);
+      await db.db.query(`INSERT INTO v9.member_portal_invitations(organization_id, membership_id, email, token_hash, created_by, delivery_method, pending_assignment, smtp_accepted_at)
+        SELECT $1, m.id, 'dewi-batal@example.test', repeat('7', 64), u.id, 'email',
+          jsonb_build_object('role_key','treasurer','scope_kind','organization','scope_unit_id','','valid_from',current_date::text,'valid_until','','sk_nomor','03/SK-UJI/XII/2026','sk_tanggal','2026-12-15','catatan',''), now()
+        FROM v9.memberships m, v9.user_accounts u
+        WHERE m.member_number='KWT-UJI-BATAL' AND u.email='sekretaris@example.test'`, [db.org]);
+
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('text=Menunggu aktivasi akun', { timeout: 10000 });
+
+      // (a) Dialog konfirmasi menjaga — belum terkirim apa pun sebelum disetujui
+      await page.locator('form:has(button:text-is("Batalkan undangan")) button:text-is("Batalkan undangan")').click({ timeout: 8000 });
+      await page.waitForSelector('button:text-is("Ya, batalkan undangan")', { timeout: 5000 });
+      const sebelum = await db.db.query("SELECT (revoked_at IS NOT NULL) AS batal FROM v9.member_portal_invitations WHERE email='dewi-batal@example.test'");
+      const dialogJaga = sebelum.rows?.[0]?.batal === false;
+
+      // (b) Setuju → undangan revoked, umpan balik benar, hilang dari daftar
+      await page.locator('button:text-is("Ya, batalkan undangan")').click();
+      let urlBatal = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        urlBatal = page.url();
+        if (urlBatal.includes('invitation-revoked')) break;
+      }
+      await page.waitForTimeout(1500);
+      const sesudah = await db.db.query("SELECT (revoked_at IS NOT NULL) AS batal FROM v9.member_portal_invitations WHERE email='dewi-batal@example.test'");
+      const isi = (await page.textContent('body')) ?? '';
+      const hilang = (await page.locator('li:has-text("Dewi Pembatalan Uji")').count()) === 0;
+      const ok = dialogJaga && urlBatal.includes('invitation-revoked') && isi.includes('Undangan dibatalkan')
+        && sesudah.rows?.[0]?.batal === true && hilang;
+      catat('S', 'Penugasan Peran — batalkan undangan aktivasi', ok,
+        ok ? 'dialog konfirmasi menjaga, undangan dibatalkan, hilang dari daftar menunggu'
+          : `dialogJaga=${dialogJaga} url=${urlBatal.slice(-50)} batal=${sesudah.rows?.[0]?.batal} hilang=${hilang}`);
+    } catch (error) {
+      catat('S', 'Penugasan Peran — batalkan undangan aktivasi', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
   for (const b of browserKasus) await b.close().catch(() => {});
   await browser.close();
 

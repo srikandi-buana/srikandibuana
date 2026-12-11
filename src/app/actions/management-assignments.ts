@@ -635,3 +635,49 @@ export async function kirimUlangAktivasiPengurus(formData: FormData): Promise<vo
   revalidatePath("/app/pengurus/penugasan");
   redirect(`/app/pengurus/penugasan?result=activation-${accepted ? "sent" : "failed"}`);
 }
+
+/**
+ * Batalkan undangan aktivasi pengurus yang belum berakun.
+ *
+ * Tautan aktivasi langsung tidak berlaku dan undangan tidak lagi muncul di
+ * daftar menunggu; jabatan yang direncanakan ikut batal. Bila ternyata masih
+ * diperlukan, pengurus dapat diundang ulang melalui "Tambah pengurus".
+ */
+export async function batalkanUndanganPengurus(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const invitationId = String(formData.get("invitation_id") ?? "").trim();
+  if (!UUID.test(invitationId)) failPenugasan("invalid");
+
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH dibatalkan AS (
+        UPDATE v9.member_portal_invitations AS invitation
+        SET revoked_at = now()
+        WHERE invitation.id = ${invitationId}::uuid
+          AND invitation.organization_id = ${identity.organizationId}
+          AND invitation.consumed_at IS NULL
+          AND invitation.revoked_at IS NULL
+        RETURNING invitation.id, invitation.email
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${identity.organizationId}, ${identity.userId}, 'officer.invitation_revoked', 'member_portal_invitation',
+          dibatalkan.id::text,
+          jsonb_build_object('email', dibatalkan.email)
+        FROM dibatalkan
+        RETURNING id
+      )
+      SELECT dibatalkan.id::text AS id FROM dibatalkan JOIN audit ON true
+    `);
+    if (!rows.length) failPenugasan("stale");
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[role-assignment] invitation revoke failed", errorType);
+    failPenugasan("error");
+  }
+  revalidatePath("/app/pengurus/penugasan");
+  redirect("/app/pengurus/penugasan?result=invitation-revoked");
+}
