@@ -13,7 +13,6 @@ export default function IndexScreen() {
   const { status, refresh, error } = useAuth();
   const [onboarded, setOnboarded] = useState<boolean | null>(null);
   const [slow, setSlow] = useState(false);
-  const [logoFailed, setLogoFailed] = useState(false);
   const retryingRef = useRef(false);
 
   useEffect(() => {
@@ -51,33 +50,20 @@ export default function IndexScreen() {
   if (stillLoading && !offlineButKnown) {
     return (
       <View style={styles.splash}>
-        <StatusBar style="dark" />
-        <View style={styles.brandBlock}>
-          {!logoFailed ? (
-            <Image
-              source={require("../assets/logo-srikandi.png")}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="Logo Srikandi Buana"
-              onError={() => setLogoFailed(true)}
-            />
-          ) : (
-            <View style={styles.logoFallback}>
-              <Image
-                source={require("../assets/brand-mark.png")}
-                style={styles.logoFallbackMark}
-                resizeMode="contain"
-                accessibilityLabel="Lambang Srikandi Buana"
-              />
-              <Text style={styles.logoFallbackName}>Srikandi Buana</Text>
-            </View>
-          )}
-          <Text style={styles.tagline}>Bersama Tumbuh, Bersama Berdaya</Text>
-        </View>
-
+        <StatusBar style="light" />
+        <View style={styles.glow} />
+        <Image
+          source={require("../assets/brand-mark.png")}
+          style={styles.logo}
+          resizeMode="contain"
+          accessibilityLabel="Logo Srikandi Buana"
+        />
+        <Text style={styles.name}>Srikandi Buana</Text>
+        <Text style={styles.tagline}>EKOSISTEM ORGANISASI</Text>
         <View style={styles.footer}>
-          <ActivityIndicator color={theme.color.forest} />
+          <View style={styles.rule} />
           <Text style={styles.footerText}>Memuat ruang kerja Anda...</Text>
+          <ActivityIndicator color="#D4E6DE" style={styles.spinner} />
           {slow ? (
             <View style={styles.slowBox}>
               <Text style={styles.slowText}>
@@ -121,74 +107,73 @@ export default function IndexScreen() {
 const styles = StyleSheet.create({
   splash: {
     flex: 1,
-    backgroundColor: "#FAF8F3",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 32,
-    paddingTop: 120,
-    paddingBottom: 56
-  },
-  brandBlock: {
-    flex: 1,
+    backgroundColor: theme.color.forestDeep,
     alignItems: "center",
     justifyContent: "center",
-    width: "100%"
+    paddingHorizontal: 32
+  },
+  glow: {
+    position: "absolute",
+    top: "18%",
+    width: 260,
+    height: 260,
+    borderRadius: 130,
+    backgroundColor: "#0A6A4D",
+    opacity: 0.45
   },
   logo: {
-    width: 280,
-    height: 280,
+    width: 96,
+    height: 96,
     marginBottom: 18
   },
-  logoFallback: {
-    width: 280,
-    height: 280,
-    marginBottom: 18,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 14
-  },
-  logoFallbackMark: {
-    width: 120,
-    height: 120
-  },
-  logoFallbackName: {
-    color: theme.color.forestDeep,
+  name: {
+    color: "#FFFFFF",
     fontSize: 30,
     fontWeight: "800",
     letterSpacing: -0.5
   },
   tagline: {
-    color: theme.color.gold,
-    fontSize: 12,
-    fontWeight: "700",
-    letterSpacing: 0.6,
-    textAlign: "center"
+    color: "#E8C46B",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 2.2,
+    marginTop: 10
   },
   footer: {
+    position: "absolute",
+    bottom: 48,
     alignItems: "center",
-    gap: 12,
-    minHeight: 120,
+    paddingHorizontal: 24,
     width: "100%"
   },
+  rule: {
+    width: 36,
+    height: 3,
+    borderRadius: 3,
+    backgroundColor: theme.color.gold,
+    marginBottom: 14
+  },
   footerText: {
-    color: theme.color.inkSoft,
-    fontSize: 13,
+    color: "#D4E6DE",
+    fontSize: 12,
     fontWeight: "600"
   },
+  spinner: {
+    marginTop: 14
+  },
   slowBox: {
-    marginTop: 8,
+    marginTop: 14,
     alignItems: "center",
-    gap: 10,
-    paddingHorizontal: 8
+    gap: 10
   },
   slowText: {
-    color: theme.color.muted,
+    color: "#D4E6DE",
     fontSize: 12,
     lineHeight: 18,
     textAlign: "center"
   },
   slowError: {
-    color: theme.color.muted,
+    color: "#E8C46B",
     fontSize: 11,
     lineHeight: 16,
     textAlign: "center"
@@ -201,26 +186,26 @@ const styles = StyleSheet.create({
     justifyContent: "center"
   },
   retryBtn: {
-    backgroundColor: theme.color.forest,
+    backgroundColor: theme.color.gold,
     paddingHorizontal: 16,
     paddingVertical: 11,
     borderRadius: 12
   },
   retryBtnText: {
-    color: "#FFFFFF",
+    color: "#1A2E14",
     fontSize: 12,
     fontWeight: "800"
   },
   secondaryBtn: {
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "transparent",
     paddingHorizontal: 16,
     paddingVertical: 11,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: theme.color.border
+    borderColor: "#6FA58E"
   },
   secondaryBtnText: {
-    color: theme.color.ink,
+    color: "#FFFFFF",
     fontSize: 12,
     fontWeight: "700"
   },
