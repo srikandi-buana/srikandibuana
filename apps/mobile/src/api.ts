@@ -99,10 +99,13 @@ export async function mobileApi<T>(
     );
   }
   if (!response.ok) {
-    throw new MobileApiError(
-      payload.pesan ?? payload.error ?? "Permintaan belum dapat diproses.",
-      response.status
-    );
+    const message =
+      payload.pesan ??
+      payload.error ??
+      (response.status === 404
+        ? "Layanan ini belum tersedia di server. Pastikan server Srikandi Buana sudah diperbarui."
+        : "Permintaan belum dapat diproses.");
+    throw new MobileApiError(message, response.status);
   }
 
   return payload;

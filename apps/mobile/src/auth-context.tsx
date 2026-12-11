@@ -81,10 +81,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pesan?: string;
     };
     if (!response.ok) {
-      throw new MobileApiError(
-        payload.pesan ?? "Email atau kata sandi belum dapat diverifikasi.",
-        response.status
-      );
+      const message =
+        payload.pesan ??
+        (response.status === 404
+          ? "Layanan masuk mobile belum tersedia di server ini. Pastikan server Srikandi Buana sudah diperbarui."
+          : response.status >= 500
+            ? "Server Srikandi Buana sedang bermasalah. Coba lagi beberapa saat."
+            : "Email atau kata sandi belum dapat diverifikasi.");
+      throw new MobileApiError(message, response.status);
     }
     if (!payload.token || payload.token.length < 40) {
       throw new MobileApiError("Server tidak mengembalikan token sesi yang valid.", 502);
