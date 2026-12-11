@@ -4,7 +4,7 @@ import { Card, CardHeader, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
-import { createRoleAssignment, endRoleAssignment, appointOfficer, ubahPeranPenugasan } from "@/app/actions/management-assignments";
+import { createRoleAssignment, endRoleAssignment, appointOfficer, ubahPeranPenugasan, perbaruiIsianSK } from "@/app/actions/management-assignments";
 import { IsiDataOrang, PilihPersonel } from "@/components/penugasan-client";
 import { ASSIGNMENT_ROLE_KEYS } from "@/lib/governance";
 
@@ -76,6 +76,7 @@ const RESULT_LABEL: Record<string, string> = {
   "assignment-created": "Penugasan berhasil dicatat dan langsung aktif sesuai masa berlakunya.",
   "assignment-ended": "Penugasan diakhiri. Akses terkait otomatis tidak berlaku.",
   "role-updated": "Peran kepengurusan diperbarui — izin akses otomatis mengikuti peran baru.",
+  "sk-updated": "Isian SK diperbarui — penugasan tetap aktif, perubahan tercatat di jejak audit.",
   "officer-assigned": "Pengurus berhasil ditambahkan — penugasan langsung aktif mengikuti masa tugas SK.",
   "officer-invited": "Email aktivasi dikirim ke alamat yang dimasukkan. Setelah yang bersangkutan membuka tautan dan membuat kata sandi, jabatan aktif otomatis sesuai SK.",
   "officer-email-failed": "Gagal: SMTP tidak mengonfirmasi penerimaan email aktivasi. Undangan dinonaktifkan; ulangi penambahan setelah email siap. Tidak ada klaim email berhasil masuk.",
@@ -423,6 +424,39 @@ export default async function PenugasanPage({
             </div>
           </form>
         </Card>
+
+        {assignments.some((row) => row.is_active) ? (
+        <Card>
+          <CardHeader
+            title="Perbarui isian SK (satu berkas)"
+            subtitle="Salah ketik atau SK baru untuk pengurus yang sama — perbarui nomor & tanggal SK tanpa mengakhiri penugasan. Setiap perubahan tercatat di jejak audit."
+          />
+          <form action={perbaruiIsianSK} className="grid gap-3 px-4 pb-4 sm:grid-cols-3">
+            <label className="block text-[11px] font-semibold text-ink2">
+              Terapkan pada
+              <select name="sasaran" required className="sb-input mt-1 !h-9 text-[11px]">
+                <option value="all">Semua penugasan aktif ({assignments.filter((row) => row.is_active).length})</option>
+                {assignments.filter((row) => row.is_active).map((row) => (
+                  <option key={row.id} value={row.id}>
+                    {row.person_name} — {ROLE_LABEL[row.role_key] ?? row.role_key}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Nomor SK baru (wajib)
+              <input name="sk_nomor" required minLength={3} maxLength={100} defaultValue={skNomorSiap} className="sb-input mt-1 !h-9 text-[11px]" placeholder="mis. 02/SK-KWT/I/2027" />
+            </label>
+            <label className="block text-[11px] font-semibold text-ink2">
+              Tanggal SK baru (wajib)
+              <input type="date" name="sk_tanggal" required defaultValue={skTanggalSiap} className="sb-input mt-1 !h-9 text-[11px]" />
+            </label>
+            <div className="sm:col-span-3">
+              <button type="submit" className="sb-btn sb-btn-primary !h-9 !px-4 text-[11px]">Terapkan isian SK</button>
+            </div>
+          </form>
+        </Card>
+        ) : null}
         </>
       ) : null}
 

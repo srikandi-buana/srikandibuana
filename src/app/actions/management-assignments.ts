@@ -511,3 +511,57 @@ export async function ubahPeranPenugasan(formData: FormData): Promise<void> {
   revalidatePath("/app/pengurus/penugasan");
   redirect("/app/pengurus/penugasan?result=role-updated");
 }
+
+/**
+ * Perbarui isian SK (nomor & tanggal) untuk penugasan yang masih aktif —
+ * satu berkas surat menetapkan seluruh pengurus, sehingga penerbitan SK baru
+ * atau perbaikan salah ketik cukup diterapkan di sini tanpa mengakhiri dan
+ * mencatat ulang penugasan. Setiap perubahan tercatat pada jejak audit.
+ */
+export async function perbaruiIsianSK(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const sasaran = String(formData.get("sasaran") ?? "").trim();
+  const skNomor = String(formData.get("sk_nomor") ?? "").trim();
+  const skTanggal = String(formData.get("sk_tanggal") ?? "").trim();
+  const semua = sasaran === "all";
+  const sasaranLabel = semua ? "semua_penugasan_aktif" : "satu_penugasan";
+  if ((!semua && !UUID.test(sasaran)) || skNomor.length < 3 || skNomor.length > 100 || !DATE.test(skTanggal)) {
+    failPenugasan("invalid");
+  }
+
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH diubah AS (
+        UPDATE v9.role_assignments AS assignment
+        SET conditions = COALESCE(assignment.conditions, '{}'::jsonb)
+          || jsonb_build_object('sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text)
+        WHERE assignment.organization_id = ${identity.organizationId}
+          AND assignment.is_active = true
+          AND (${semua}::boolean OR assignment.id = NULLIF(${sasaran}, 'all')::uuid)
+          AND (assignment.conditions->>'sk_nomor' IS DISTINCT FROM ${skNomor}
+            OR assignment.conditions->>'sk_tanggal' IS DISTINCT FROM ${skTanggal})
+        RETURNING assignment.id, assignment.organization_id
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, before_state, after_state)
+        SELECT diubah.organization_id, ${identity.userId}, 'role_assignment.sk_updated', 'role_assignment',
+          diubah.id::text,
+          jsonb_build_object('sasaran', ${sasaranLabel}::text),
+          jsonb_build_object('sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text)
+        FROM diubah
+        RETURNING id
+      )
+      SELECT diubah.id::text AS id FROM diubah JOIN audit ON true
+    `);
+    if (!rows.length) failPenugasan("stale");
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[role-assignment] SK update failed", errorType);
+    failPenugasan("error");
+  }
+  revalidatePath("/app/pengurus/penugasan");
+  redirect("/app/pengurus/penugasan?result=sk-updated");
+}

@@ -700,6 +700,37 @@ try {
     await page.close();
   }
 
+  // —— R. Perbarui isian SK (satu berkas) ————————————————————————————————————
+  {
+    const page = await sesi('admin');
+    try {
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('form:has(select[name="sasaran"]) select[name="sasaran"]', { timeout: 10000 });
+      await page.fill('form:has(select[name="sasaran"]) input[name="sk_nomor"]', '02/SK-UJI/XII/2026');
+      await page.fill('form:has(select[name="sasaran"]) input[name="sk_tanggal"]', '2026-12-15');
+      await page.locator('form:has(select[name="sasaran"]) select[name="sasaran"]').selectOption('all');
+      await page.locator('form:has(select[name="sasaran"]) button[type="submit"]').click();
+      let urlSk = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        urlSk = page.url();
+        if (urlSk.includes('sk-updated')) break;
+      }
+      const isi = (await page.textContent('body')) ?? '';
+      const skBaru = await db.db.query(`SELECT ra.conditions->>'sk_nomor' AS sk FROM v9.role_assignments ra
+        INNER JOIN v9.user_accounts u ON u.id = ra.user_id
+        WHERE u.email='siti-penugasan@example.test' AND ra.is_active=true`);
+      const ok = urlSk.includes('sk-updated') && isi.includes('Isian SK diperbarui')
+        && skBaru.rows?.[0]?.sk === '02/SK-UJI/XII/2026';
+      catat('R', 'Penugasan Peran — perbarui isian SK (satu berkas)', ok,
+        ok ? 'SK baru terapkan ke semua penugasan aktif + umpan balik benar'
+          : `url=${urlSk.slice(-60)} sk=${skBaru.rows?.[0]?.sk}`);
+    } catch (error) {
+      catat('R', 'Penugasan Peran — perbarui isian SK (satu berkas)', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
   // —— P. Penugasan Peran aman di layar mobile (390px) ————————————————————
   {
     const page = await sesi('admin');
@@ -731,16 +762,20 @@ try {
       await page.setViewportSize({ width: 390, height: 844 });
       await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
       await page.waitForSelector('form:has(input[name="nama"]) input[name="nama"]', { timeout: 10000 });
-      // Gulir ke dasar pane agar footer muncul (aturan: tampil di < 8px)
-      await page.evaluate(() => {
-        const pane = document.querySelector('div.sb-main-col.overflow-y-auto');
-        if (pane) pane.scrollTo({ top: pane.scrollHeight });
-      });
-      await page.waitForTimeout(700);
+      // Gulir ke dasar pane agar footer muncul (aturan: tampil di < 8px) —
+      // ulangi sampai tampil: tinggi halaman masih berubah saat hidrasi.
       const footer = page.locator('div.sb-main-col.shrink-0').first();
       const kelas = async () => (await footer.getAttribute('class')) ?? '';
       const footerTampil = async () => (await kelas()).includes('max-h-40');
-      const tampilAwal = await footerTampil();
+      let tampilAwal = false;
+      for (let i = 0; i < 10 && !tampilAwal; i++) {
+        await page.evaluate(() => {
+          const pane = document.querySelector('div.sb-main-col.overflow-y-auto');
+          if (pane) pane.scrollTo({ top: pane.scrollHeight });
+        });
+        await page.waitForTimeout(500);
+        tampilAwal = await footerTampil();
+      }
 
       // Fokus kolom pencarian TANPA menggulir (preventScroll) → footer
       // MENYINGKIR karena benar-benar mengetik.
