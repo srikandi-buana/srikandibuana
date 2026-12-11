@@ -6,6 +6,10 @@
  *   mengetik manual (data sudah terdaftar dari komunitas);
  * - IsiDataOrang — saran nama dari data komunitas (pencarian pintar) yang
  *   mengisi email & nomor WhatsApp otomatis saat nama dipilih.
+ *
+ * Keduanya memakai daftar saran alih-alih <datalist> bawaan peramban, agar
+ * perilaku di mode mobile (keyboard, layar sentuh, pengguliran) tetap sama
+ * dan dapat dikendalikan sendiri.
  */
 import { useMemo, useState } from "react";
 
@@ -46,7 +50,7 @@ export function PilihPersonel({
               type="button"
               aria-pressed={pilih === a.id}
               onClick={() => setPilih(a.id)}
-              className={`flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11px] transition ${
+              className={`flex w-full items-center gap-2 px-3 py-2 text-left text-[11px] transition sm:py-1.5 ${
                 pilih === a.id ? "bg-[var(--sb-primary-50)] font-semibold text-primary-900" : "text-ink2 hover:bg-paper"
               }`}
             >
@@ -76,39 +80,58 @@ export function IsiDataOrang({
   const [nama, setNama] = useState(awalNama);
   const [email, setEmail] = useState(awalEmail);
   const [telepon, setTelepon] = useState(awalTelepon);
+  const [tutupSaran, setTutupSaran] = useState(true);
+
+  const q = nama.trim().toLowerCase();
+  const saran = tutupSaran || q.length < 1
+    ? []
+    : orang.filter((o) => o.nama.toLowerCase().includes(q)).slice(0, 6);
 
   function ubahNama(nilai: string) {
     setNama(nilai);
-    const cocok = orang.find((o) => o.nama.toLowerCase() === nilai.trim().toLowerCase());
-    if (cocok) {
-      setEmail(cocok.email);
-      setTelepon(cocok.telepon);
-    }
+    setTutupSaran(false);
+  }
+
+  function pilihSaran(o: { nama: string; email: string; telepon: string }) {
+    setNama(o.nama);
+    setEmail(o.email);
+    setTelepon(o.telepon);
+    setTutupSaran(true);
   }
 
   return (
     <div className="contents">
-      <label className="block text-[11px] font-semibold text-ink2">
-        Nama lengkap (wajib)
-        <input
-          name="nama"
-          required
-          minLength={3}
-          maxLength={160}
-          list="saran-nama-komunitas"
-          value={nama}
-          onChange={(e) => ubahNama(e.target.value)}
-          className="sb-input mt-1 !h-9 text-[11px]"
-          placeholder="Ketik nama — atau pilih dari data komunitas"
-        />
-      </label>
-      <datalist id="saran-nama-komunitas">
-        {orang.map((o) => (
-          <option key={`${o.nama}-${o.email}`} value={o.nama}>
-            {o.email}
-          </option>
-        ))}
-      </datalist>
+      <div>
+        <label className="block text-[11px] font-semibold text-ink2">
+          Nama lengkap (wajib)
+          <input
+            name="nama"
+            required
+            minLength={3}
+            maxLength={160}
+            autoComplete="off"
+            value={nama}
+            onChange={(e) => ubahNama(e.target.value)}
+            className="sb-input mt-1 !h-9 text-[11px]"
+            placeholder="Ketik nama — saran data komunitas muncul di bawah"
+          />
+        </label>
+        {saran.length > 0 ? (
+          <div className="mt-1 max-h-36 overflow-y-auto rounded-[11px] border border-line">
+            {saran.map((o) => (
+              <button
+                key={`${o.nama}-${o.email}`}
+                type="button"
+                onClick={() => pilihSaran(o)}
+                className="flex w-full flex-col items-start px-3 py-2 text-left text-[11px] text-ink2 transition hover:bg-paper sm:py-1.5"
+              >
+                <span className="font-semibold">{o.nama}</span>
+                <span className="text-[10px] text-muted2">{o.email}{o.telepon ? ` · ${o.telepon}` : ""}</span>
+              </button>
+            ))}
+          </div>
+        ) : null}
+      </div>
       <label className="block text-[11px] font-semibold text-ink2">
         Email (wajib)
         <input
