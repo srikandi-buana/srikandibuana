@@ -2,14 +2,14 @@
   "expo": {
     "name": "Srikandi Buana",
     "slug": "srikandi-buana",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./assets/brand-mark.png",
     "scheme": "srikandibuana",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "id.srikandibuana.mobile",
-      "versionCode": 2,
+      "versionCode": 3,
       "adaptiveIcon": {
         "foregroundImage": "./assets/brand-mark.png",
         "backgroundColor": "#044733"
@@ -51,6 +51,14 @@
         {
           "photosPermission": "Izinkan Srikandi Buana mengakses foto untuk mengirim lampiran pesan.",
           "cameraPermission": "Izinkan Srikandi Buana menggunakan kamera untuk mengambil foto lampiran."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/brand-mark.png",
+          "color": "#066145",
+          "defaultChannel": "default"
         }
       ]
     ],
