@@ -38,6 +38,9 @@ assert.match(penugasanPage, /perbaruiIsianSK/, "A: the penugasan page wires the 
 assert.match(assignments, /export async function kirimUlangAktivasiPengurus/, "A: the activation resend action exists.");
 assert.match(assignments, /officer\.activation_resent/, "A: activation resends are audited.");
 assert.match(penugasanPage, /action=\{kirimUlangAktivasiPengurus\}/, "A: the penugasan page wires the activation resend action.");
+assert.match(assignments, /export async function batalkanUndanganPengurus/, "A: the invitation revoke action exists.");
+assert.match(assignments, /officer\.invitation_revoked/, "A: invitation revokes are audited.");
+assert.match(penugasanPage, /action=\{batalkanUndanganPengurus\}/, "A: the penugasan page wires the invitation revoke action.");
 
 // ── B: approval delegations — recorded, reasoned, time-bounded ──
 assert.match(delegations, /reason-required/, "B: delegation requires a reason (Blueprint 7.4).");

@@ -4,7 +4,8 @@ import { Card, CardHeader, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { formatDateID } from "@/lib/format";
-import { createRoleAssignment, endRoleAssignment, appointOfficer, ubahPeranPenugasan, perbaruiIsianSK, kirimUlangAktivasiPengurus } from "@/app/actions/management-assignments";
+import { createRoleAssignment, endRoleAssignment, appointOfficer, ubahPeranPenugasan, perbaruiIsianSK, kirimUlangAktivasiPengurus, batalkanUndanganPengurus } from "@/app/actions/management-assignments";
+import { ConfirmButton } from "@/components/confirm-button";
 import { IsiDataOrang, PilihPersonel } from "@/components/penugasan-client";
 import { ASSIGNMENT_ROLE_KEYS } from "@/lib/governance";
 
@@ -79,6 +80,7 @@ const RESULT_LABEL: Record<string, string> = {
   "sk-updated": "Isian SK diperbarui — penugasan tetap aktif, perubahan tercatat di jejak audit.",
   "activation-sent": "Tautan aktivasi dikirim ulang — berlaku 48 jam, tautan lama tidak berlaku.",
   "activation-failed": "SMTP tidak mengonfirmasi penerimaan. Undangan tetap terbuka — ulangi 'Kirim ulang tautan' beberapa saat lagi.",
+  "invitation-revoked": "Undangan dibatalkan — tautan aktivasi tidak berlaku dan tidak lagi muncul di daftar menunggu. Pengurus dapat diundang ulang melalui Tambah pengurus.",
   "officer-assigned": "Pengurus berhasil ditambahkan — penugasan langsung aktif mengikuti masa tugas SK.",
   "officer-invited": "Email aktivasi dikirim ke alamat yang dimasukkan. Setelah yang bersangkutan membuka tautan dan membuat kata sandi, jabatan aktif otomatis sesuai SK.",
   "officer-email-failed": "Gagal: SMTP tidak mengonfirmasi penerimaan email aktivasi. Undangan dinonaktifkan; ulangi penambahan setelah email siap. Tidak ada klaim email berhasil masuk.",
@@ -360,10 +362,21 @@ export default async function PenugasanPage({
                     <span className="font-semibold text-ink">{row.person_name}</span>
                     <span className="text-muted"> — {row.email} · {ROLE_LABEL[row.role_key ?? ""] ?? row.role_key} · SK {row.sk_nomor ?? "—"}</span>
                     <div className="mt-0.5 text-[10.5px] text-muted2">Tautan s.d. {row.expires_at} WIB · {row.email_sent ? "diterima SMTP (belum terbukti masuk kotak)" : "belum ada konfirmasi SMTP"}</div>
-                    <form action={kirimUlangAktivasiPengurus} className="mt-1.5">
-                      <input type="hidden" name="invitation_id" value={row.id} />
-                      <button type="submit" className="sb-btn sb-btn-outline !h-9 sm:!h-7 !px-2 text-[11px] sm:text-[10px]">Kirim ulang tautan aktivasi</button>
-                    </form>
+                    <div className="mt-1.5 flex flex-wrap gap-1.5">
+                      <form action={kirimUlangAktivasiPengurus}>
+                        <input type="hidden" name="invitation_id" value={row.id} />
+                        <button type="submit" className="sb-btn sb-btn-outline !h-9 sm:!h-7 !px-2 text-[11px] sm:text-[10px]">Kirim ulang tautan aktivasi</button>
+                      </form>
+                      <form action={batalkanUndanganPengurus}>
+                        <input type="hidden" name="invitation_id" value={row.id} />
+                        <ConfirmButton
+                          title="Batalkan undangan aktivasi?"
+                          body={<>Undangan untuk <span className="font-semibold">{row.person_name}</span> ({row.email}) dibatalkan — tautan aktivasi langsung tidak berlaku dan jabatan yang direncanakan ikut batal. Dapat diundang ulang melalui "Tambah pengurus" bila diperlukan.</>}
+                          confirmLabel="Ya, batalkan undangan"
+                          className="sb-btn sb-btn-outline !h-9 sm:!h-7 !px-2 text-[11px] sm:text-[10px]"
+                        >Batalkan undangan</ConfirmButton>
+                      </form>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -467,7 +480,7 @@ export default async function PenugasanPage({
       ) : null}
 
       {search?.result ? (
-        <Notice tone={search.result.includes("created") || search.result.includes("ended") || search.result.includes("assigned") || search.result.includes("invited") || search.result.includes("updated") || search.result.includes("activation-sent") ? "success" : "warning"} title="Hasil penyimpanan">
+        <Notice tone={search.result.includes("created") || search.result.includes("ended") || search.result.includes("assigned") || search.result.includes("invited") || search.result.includes("updated") || search.result.includes("activation-sent") || search.result.includes("invitation-revoked") ? "success" : "warning"} title="Hasil penyimpanan">
           {RESULT_LABEL[search.result] ?? "Proses selesai."}
         </Notice>
       ) : null}

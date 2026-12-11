@@ -343,7 +343,45 @@ try {
   );
   assert.equal(hasil9basi.rows.length, 0, "undangan tercabut ditolak (stale)");
 
-  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri, ubah peran, perbarui SK, kirim ulang)");
+  console.log("• Skenario 10: batalkan undangan aktivasi (revoked + audit + basi)…");
+  const s10 = konteks({
+    nama: "Citra Lestari",
+    email: "citra-lestari@example.test",
+    telepon: "081234567892",
+    roleKey: "treasurer",
+    scopeKind: "organization",
+    validFrom: "2026-12-01",
+    skNomor: "07/SK-KWT/XII/2026",
+    skTanggal: "2026-12-07",
+  });
+  await query(AKSI, "appointOfficer", s10, 0);
+  const undangan10 = (await db.query(
+    "SELECT id FROM v9.member_portal_invitations WHERE email='citra-lestari@example.test' AND consumed_at IS NULL AND revoked_at IS NULL",
+  )).rows[0];
+  assert.ok(undangan10, "undangan pengurus baru terbuka");
+  const hasil10 = await query(AKSI, "batalkanUndanganPengurus", konteks({ invitationId: undangan10.id }), 0);
+  assert.equal(hasil10.rows.length, 1, "pembatalan undangan berjalan satu baris");
+  const sesudah10 = (await db.query(
+    "SELECT (revoked_at IS NOT NULL) AS batal FROM v9.member_portal_invitations WHERE id=$1",
+    [undangan10.id],
+  )).rows[0];
+  assert.equal(sesudah10.batal, true, "undangan ditandai revoked");
+  assert.equal(
+    (await db.query("SELECT count(*)::int AS n FROM v9.audit_events WHERE action='officer.invitation_revoked'")).rows[0].n,
+    1,
+    "audit officer.invitation_revoked tercatat",
+  );
+  const hasil10ulang = await query(AKSI, "batalkanUndanganPengurus", konteks({ invitationId: undangan10.id }), 0);
+  assert.equal(hasil10ulang.rows.length, 0, "pembatalan ulang ditolak (stale)");
+  const hasil10kirim = await query(
+    AKSI,
+    "kirimUlangAktivasiPengurus",
+    konteks({ invitationId: undangan10.id, tokenHash: digest("rotasi-10") }),
+    0,
+  );
+  assert.equal(hasil10kirim.rows.length, 0, "kirim ulang setelah dibatalkan ditolak (stale)");
+
+  console.log("✓ test-management-assignments: SEMUA BERHASIL (undangan+SK, langsung, duplikat, SK peran, email gagal, akhiri, ubah peran, perbarui SK, kirim ulang, batalkan undangan)");
 } catch (error) {
   console.error("✗ test-management-assignments:", error.message);
   process.exitCode = 1;

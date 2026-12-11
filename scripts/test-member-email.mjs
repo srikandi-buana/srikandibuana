@@ -102,6 +102,14 @@ try{
  scope.mode='accepted';
  assert.equal(await runResend(invB),'NEXT_REDIRECT;/app/pengurus/penugasan?result=activation-sent','pulih: kirim ulang setelah gagal berhasil');
  assert.equal((await db.query("SELECT count(*)::int AS n FROM v9.audit_events WHERE action='officer.activation_resent'")).rows[0].n,3,'tiga peristiwa audit (sukses, gagal, sukses ulang)');
+ const runRevoke=async id=>{try{await mgmt.batalkanUndanganPengurus(inviteForm(id));return 'tanpa-redirect';}catch(e){return e.digest;}};
+ const invC=await mkInvite();
+ assert.equal(await runRevoke(invC),'NEXT_REDIRECT;/app/pengurus/penugasan?result=invitation-revoked','batalkan undangan → invitation-revoked');
+ const recC=(await db.query('SELECT (revoked_at IS NOT NULL) AS batal FROM v9.member_portal_invitations WHERE id=$1',[invC])).rows[0];
+ assert.equal(recC.batal,true,'undangan ditandai dibatalkan');
+ assert.equal(await runRevoke(invC),'NEXT_REDIRECT;/app/pengurus/penugasan?result=stale','pembatalan ulang ditolak');
+ assert.equal(await runResend(invC),'NEXT_REDIRECT;/app/pengurus/penugasan?result=stale','kirim ulang setelah batal ditolak');
+ assert.equal((await db.query("SELECT count(*)::int AS n FROM v9.audit_events WHERE action='officer.invitation_revoked'")).rows[0].n,1,'audit pembatalan tercatat');
  const secrets=JSON.stringify((await db.query('SELECT after_state FROM v9.audit_events')).rows);assert.ok(!secrets.includes(token));assert.ok(!secrets.includes(configFixture.GMAIL_APP_PASSWORD));
  console.log('Member email PASS: actual server actions and PostgreSQL, mocked SMTP acceptance/rejection/timeout boundary, TLS config, trusted origin, no token exposure, email-link verification, one-use, pending-delivery denial, audit rollback, explicit manual fallback, activation resend (rotation, honest failure, retry). No real email sent.');
 }finally{for(const[k,v]of Object.entries(saved)){if(v===undefined)delete process.env[k];else process.env[k]=v;}delete globalThis.__memberEmailFixture;await db.close();}
