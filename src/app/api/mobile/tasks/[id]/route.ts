@@ -3,6 +3,7 @@ import { revalidatePath } from "next/cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { getIdentity } from "@/lib/session";
 import { can } from "@/lib/identity";
+import { kirimPushMobileKePengguna } from "@/lib/mobile-push";
 
 export const dynamic = "force-dynamic";
 
@@ -62,7 +63,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
   try {
     const sql = getV9Sql();
-    const rows = rowsFromResult<{ id: string; status: string; field_key: string; title: string; reference_no: string }>(await sql`
+    const rows = rowsFromResult<{ id: string; status: string; field_key: string; title: string; reference_no: string; created_by: string | null }>(await sql`
       WITH changed AS (
         UPDATE v9.field_tasks
         SET
@@ -92,7 +93,7 @@ export async function PATCH(request: Request, context: RouteContext) {
             (status = 'belum' AND ${nextStatus} = 'proses')
             OR (status = 'proses' AND ${nextStatus} = 'selesai')
           )
-        RETURNING id, organization_id, field_key, reference_no, title, status
+        RETURNING id, organization_id, field_key, reference_no, title, status, created_by
       ),
       audit AS (
         INSERT INTO v9.audit_events (
@@ -114,7 +115,7 @@ export async function PATCH(request: Request, context: RouteContext) {
         FROM changed
         RETURNING id
       )
-      SELECT changed.id::text AS id, changed.status, changed.field_key, changed.title, changed.reference_no
+      SELECT changed.id::text AS id, changed.status, changed.field_key, changed.title, changed.reference_no, changed.created_by::text AS created_by
       FROM changed
       INNER JOIN audit ON true
     `);
@@ -131,9 +132,27 @@ export async function PATCH(request: Request, context: RouteContext) {
     revalidatePath("/app/pengurus/tugas");
     revalidatePath(`/app/bidang/${rows[0].field_key}/tugas`);
 
+    const row = rows[0];
+    if (row.created_by && row.created_by !== identity.userId) {
+      void (async () => {
+        try {
+          const actor = identity.name || "Anggota";
+          const statusText = row.status === "selesai" ? "menandai selesai" : "mulai mengerjakan";
+          await kirimPushMobileKePengguna(row.created_by!, {
+            title: "Pembaruan tugas · Srikandi Buana",
+            body: `${actor} ${statusText}: ${(row.reference_no ? row.reference_no + " · " : "") + row.title}`.slice(0, 180),
+            route: `/tasks?taskId=${row.id}`,
+            channelId: "default"
+          });
+        } catch {
+          /* push tidak pernah menggagalkan aksi */
+        }
+      })();
+    }
+
     return NextResponse.json({
       ok: true,
-      task: rows[0],
+      task: row,
       pesan: nextStatus === "proses" ? "Tugas ditandai sedang dikerjakan." : "Tugas berhasil ditandai selesai."
     }, { headers: NO_STORE });
   } catch (reason) {
