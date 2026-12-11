@@ -724,6 +724,56 @@ try {
     await page.close();
   }
 
+  // —— Q. Footer menyingkir HANYA saat mengetik (mobile) ————————————————————
+  {
+    const page = await sesi('admin');
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('form:has(input[name="nama"]) input[name="nama"]', { timeout: 10000 });
+      // Gulir ke dasar pane agar footer muncul (aturan: tampil di < 8px)
+      await page.evaluate(() => {
+        const pane = document.querySelector('div.sb-main-col.overflow-y-auto');
+        if (pane) pane.scrollTo({ top: pane.scrollHeight });
+      });
+      await page.waitForTimeout(700);
+      const footer = page.locator('div.sb-main-col.shrink-0').first();
+      const kelas = async () => (await footer.getAttribute('class')) ?? '';
+      const footerTampil = async () => (await kelas()).includes('max-h-40');
+      const tampilAwal = await footerTampil();
+
+      // Fokus kolom pencarian TANPA menggulir (preventScroll) → footer
+      // MENYINGKIR karena benar-benar mengetik.
+      await page.evaluate(() => {
+        const el = document.querySelector('form input[name="nama"]');
+        el?.focus({ preventScroll: true });
+      });
+      await page.waitForTimeout(400);
+      const hilangSaatMengetik = !(await footerTampil());
+
+      // Lepaskan fokus → footer KEMBALI (masih di dasar pane)
+      await page.evaluate(() => { document.activeElement?.blur?.(); });
+      await page.waitForTimeout(400);
+      const tampilKembali = await footerTampil();
+
+      // Fokus tombol "Tetapkan" TANPA menggulir → footer TETAP tampil
+      await page.evaluate(() => {
+        const tombol = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Tetapkan');
+        tombol?.focus({ preventScroll: true });
+      });
+      await page.waitForTimeout(400);
+      const tetapSaatTombol = await footerTampil();
+
+      const ok = tampilAwal && hilangSaatMengetik && tampilKembali && tetapSaatTombol;
+      catat('Q', 'Footer menyingkir hanya saat mengetik (mobile)', ok,
+        ok ? 'tampil di dasar → sembunyi saat mengetik → kembali → tetap saat tombol difokus'
+          : `tampilAwal=${tampilAwal} hilangSaatMengetik=${hilangSaatMengetik} tampilKembali=${tampilKembali} tetapSaatTombol=${tetapSaatTombol}`);
+    } catch (error) {
+      catat('Q', 'Footer menyingkir hanya saat mengetik (mobile)', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
   for (const b of browserKasus) await b.close().catch(() => {});
   await browser.close();
 

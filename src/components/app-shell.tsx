@@ -73,17 +73,24 @@ export function AppShell({
   useEffect(() => {
     footerShownRef.current = footerShown;
   }, [footerShown]);
-  // Footer menyingkir saat pengguna mengetik (di halaman mana pun) — ruang
+  // Footer menyingkir saat pengguna MENGETIK (di halaman mana pun) — ruang
   // gerak kolom tulis lebih leluasa; kembali setelah kolom ditinggalkan.
+  // Hanya bidang tulis sungguhan (teks, area teks, konten sunting) yang
+  // memicunya — mengetuk tombol atau pilihan tidak membuat footer meloncat
+  // di layar mobile.
   useEffect(() => {
-    const fokusMasuk = () => setSedangMengetik(true);
+    const bidangMengetik = (el: EventTarget | null): boolean => {
+      if (!(el instanceof HTMLElement)) return false;
+      if (el instanceof HTMLTextAreaElement || el.isContentEditable) return true;
+      if (el instanceof HTMLInputElement) {
+        return !["button", "submit", "reset", "checkbox", "radio", "file", "image", "range", "color"].includes(el.type);
+      }
+      return false;
+    };
+    const fokusMasuk = (event: FocusEvent) => setSedangMengetik(bidangMengetik(event.target));
     const fokusKeluar = () => {
       window.setTimeout(() => {
-        const a = document.activeElement;
-        const masih =
-          a instanceof HTMLElement &&
-          (a instanceof HTMLInputElement || a instanceof HTMLTextAreaElement || a.isContentEditable);
-        setSedangMengetik(masih);
+        setSedangMengetik(bidangMengetik(document.activeElement));
       }, 0);
     };
     document.addEventListener("focusin", fokusMasuk);
