@@ -144,6 +144,7 @@ export default function MessagesScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      <LinearGradient colors={["#F8FCFA", "#EEF6F2", "#F7F5EF"]} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />{/* GRADIENT_BG */}
       <View style={styles.headerWrap}>
         <PageHeader
           eyebrow="KOMUNIKASI"
@@ -151,8 +152,10 @@ export default function MessagesScreen() {
           subtitle="Percakapan pribadi dan grup anggota."
           onBack={() => router.back()}
           action={(
-            <Pressable onPress={() => void openDirectory()} accessibilityRole="button" style={({ pressed }) => [styles.newButton, pressed && styles.pressed]}>
-              <Text style={styles.newButtonText}>Pesan baru</Text>
+            <Pressable onPress={() => void openDirectory()} accessibilityRole="button" style={({ pressed }) => [styles.newButtonWrap, pressed && styles.pressed]}>
+              <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.newButton}>
+                <Text style={styles.newButtonText}>Pesan baru</Text>
+              </LinearGradient>
             </Pressable>
           )}
         />
@@ -291,7 +294,8 @@ export default function MessagesScreen() {
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   headerWrap: { paddingHorizontal: 20, paddingTop: 14 },
-  newButton: { backgroundColor: theme.color.forest, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 },
+  newButtonWrap: { borderRadius: 12, overflow: "hidden" },
+  newButton: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 11 },
   newButtonText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
   pressed: { opacity: 0.84 },
   content: { paddingHorizontal: 20, paddingBottom: 28, flexGrow: 1 },
@@ -330,7 +334,8 @@ const styles = StyleSheet.create({
   requestName: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
   requestPreview: { color: theme.color.muted, fontSize: 10, marginTop: 4, lineHeight: 15 },
   requestActions: { flexDirection: "row", gap: 7, flexWrap: "wrap" },
-  acceptButton: { backgroundColor: theme.color.forest, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, minWidth: 70, alignItems: "center" },
+  acceptButtonWrap: { borderRadius: 10, overflow: "hidden" },
+  acceptButton: { borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, minWidth: 70, alignItems: "center" },
   acceptText: { color: "#FFFFFF", fontSize: 9, fontWeight: "800" },
   rejectButton: { backgroundColor: theme.color.surfaceSoft, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
   rejectText: { color: theme.color.inkSoft, fontSize: 9, fontWeight: "800" },

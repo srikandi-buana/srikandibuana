@@ -55,6 +55,7 @@ export default function DirectoryScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      <LinearGradient colors={["#F8FCFA", "#EEF6F2", "#F7F5EF"]} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />{/* GRADIENT_BG */}
       <View style={styles.header}>
         <PageHeader
           eyebrow="EKOSISTEM ANGGOTA"

@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { AppIcon, IconBadge } from "@/icons";
 import { BadgePill, Card, EmptyState, ErrorNotice, LoadingState, PageHeader, SectionHeader } from "@/ui";
@@ -178,6 +179,7 @@ export default function TasksScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      <LinearGradient colors={["#F8FCFA", "#EEF6F2", "#F7F5EF"]} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }} style={StyleSheet.absoluteFill} />{/* GRADIENT_BG */}
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -354,19 +356,25 @@ export default function TasksScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={selected.status === "belum" ? "Mulai kerjakan tugas" : "Tandai tugas selesai"}
                 style={({ pressed }) => [
-                  styles.primaryAction,
-                  selected.status === "selesai" && styles.primaryActionDone,
+                  styles.primaryActionWrap,
                   (pressed || savingTaskId === selected.id) && styles.pressed,
                   savingTaskId === selected.id && styles.actionDisabled
                 ]}
               >
-                {savingTaskId === selected.id ? (
-                  <Text style={styles.primaryActionText}>Menyimpan...</Text>
-                ) : (
-                  <Text style={styles.primaryActionText}>
-                    {selected.status === "belum" ? "Mulai kerjakan" : "Tandai selesai"}
-                  </Text>
-                )}
+                <LinearGradient
+                  colors={selected.status === "belum" ? ["#0B8C66", "#066145"] : ["#0E7A5A", "#044E38"]}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.primaryAction}
+                >
+                  {savingTaskId === selected.id ? (
+                    <Text style={styles.primaryActionText}>Menyimpan...</Text>
+                  ) : (
+                    <Text style={styles.primaryActionText}>
+                      {selected.status === "belum" ? "Mulai kerjakan" : "Tandai selesai"}
+                    </Text>
+                  )}
+                </LinearGradient>
               </Pressable>
             ) : null}
 
@@ -540,7 +548,8 @@ const styles = StyleSheet.create({
   detailValue: { color: theme.color.ink, fontSize: 12, lineHeight: 18, fontWeight: "700", flexShrink: 1, textAlign: "right" },
   modalNoteBox: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 16, padding: 14, backgroundColor: theme.color.infoBg, borderRadius: theme.radius.md },
   modalNote: { flex: 1, color: theme.color.inkSoft, fontSize: 12, lineHeight: 18 },
-  primaryAction: { marginTop: 18, minHeight: 50, borderRadius: 14, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+  primaryActionWrap: { marginTop: 18, borderRadius: 14, overflow: "hidden" },
+  primaryAction: { minHeight: 50, borderRadius: 14, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
   primaryActionDone: { backgroundColor: theme.color.forestDeep },
   primaryActionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
   actionDisabled: { opacity: 0.6 },

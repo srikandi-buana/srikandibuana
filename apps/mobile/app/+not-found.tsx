@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Link, Stack, router, usePathname, type Href } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 
 function mapWebPathToAppRoute(pathname: string): string | null {
@@ -44,9 +45,11 @@ export default function NotFoundScreen() {
             ? "Tautan sedang diarahkan ke tampilan mobile yang sesuai."
             : "Tautan yang Anda buka tidak tersedia di aplikasi ini."}
         </Text>
-        <Link href="/(tabs)" style={styles.link} replace>
-          <Text style={styles.linkText}>Kembali ke Beranda</Text>
-        </Link>
+        <Pressable onPress={() => router.replace("/(tabs)" as Href)} accessibilityRole="button" style={({ pressed }) => [styles.linkWrap, pressed && { opacity: 0.88 }]}>
+          <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.link}>
+            <Text style={styles.linkText}>Kembali ke Beranda</Text>
+          </LinearGradient>
+        </Pressable>
       </View>
     </>
   );
@@ -57,6 +60,7 @@ const styles = StyleSheet.create({
   code: { color: theme.color.primary, fontSize: 14, fontWeight: "800", letterSpacing: 2 },
   title: { color: theme.color.ink, fontSize: 24, fontWeight: "800", marginTop: 10, textAlign: "center" },
   body: { color: theme.color.muted, fontSize: 13, lineHeight: 20, marginTop: 10, textAlign: "center", maxWidth: 280 },
-  link: { marginTop: 22, backgroundColor: theme.color.forest, paddingHorizontal: 18, paddingVertical: 12, borderRadius: 14 },
+  linkWrap: { marginTop: 22, borderRadius: 14, overflow: "hidden" },
+  link: { paddingHorizontal: 18, paddingVertical: 12, borderRadius: 14 },
   linkText: { color: "#FFFFFF", fontSize: 13, fontWeight: "800" }
 });

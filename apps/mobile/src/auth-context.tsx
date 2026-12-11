@@ -54,7 +54,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    const token = await readMobileToken();
+    let token: string | null = null;
+    try {
+      token = await readMobileToken();
+    } catch {
+      pushRegisteredRef.current = false;
+      setIdentity(null);
+      setError("Sesi perangkat belum dapat dibaca. Silakan masuk kembali.");
+      setStatus("signed-out");
+      return;
+    }
     if (!token) {
       pushRegisteredRef.current = false;
       setIdentity(null);
@@ -153,7 +162,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [identity]);
 
   const signOut = useCallback(async () => {
-    const token = await readMobileToken();
+    let token: string | null = null;
+    try {
+      token = await readMobileToken();
+    } catch {
+      token = null;
+    }
     if (token) {
       // Best-effort: revoke this device token before the session is removed.
       try {
@@ -169,7 +183,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
     }
-    await deleteMobileToken();
+    try {
+      await deleteMobileToken();
+    } catch {
+      // If secure storage is unavailable, still clear in-memory state so the UI is not stuck signed-in.
+    }
     pushRegisteredRef.current = false;
     setIdentity(null);
     setError(null);
