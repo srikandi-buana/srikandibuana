@@ -2,17 +2,22 @@
   "expo": {
     "name": "Srikandi Buana",
     "slug": "srikandi-buana",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "orientation": "portrait",
-    "icon": "./assets/brand-mark.png",
+    "icon": "./assets/icon.png",
     "scheme": "srikandibuana",
     "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/adaptive-icon-foreground.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF8F3"
+    },
     "android": {
       "package": "id.srikandibuana.mobile",
-      "versionCode": 3,
+      "versionCode": 4,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/brand-mark.png",
+        "foregroundImage": "./assets/adaptive-icon-foreground.png",
         "backgroundColor": "#044733"
       },
       "predictiveBackGestureEnabled": true,
@@ -34,7 +39,7 @@
     "ios": {
       "bundleIdentifier": "id.srikandibuana.mobile",
       "supportsTablet": true,
-      "icon": "./assets/brand-mark.png"
+      "icon": "./assets/icon.png"
     },
     "plugins": [
       "expo-router",
@@ -57,7 +62,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/brand-mark.png",
+          "icon": "./assets/notification-icon.png",
           "color": "#066145",
           "defaultChannel": "default"
         }
