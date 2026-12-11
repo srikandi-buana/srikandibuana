@@ -1,7 +1,7 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { Redirect, router, useFocusEffect } from "expo-router";
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
@@ -13,13 +13,16 @@ type StartPayload = { ok: true; percakapanId: string };
 
 export default function DirectoryScreen() {
   const { status, refresh } = useAuth();
-  const [query, setQuery] = useState("");
+  const params = useLocalSearchParams<{ q?: string }>();
+  const initialQ = typeof params.q === "string" ? params.q : "";
+  const [query, setQuery] = useState(initialQ);
+  const queryRef = useRef(initialQ);
   const [people, setPeople] = useState<Person[]>([]);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState("");
   const [error, setError] = useState("");
 
-  const load = useCallback(async (search = query) => {
+  const load = useCallback(async (search: string) => {
     setLoading(true);
     setError("");
     try {
@@ -30,9 +33,9 @@ export default function DirectoryScreen() {
       setError(cause instanceof Error ? cause.message : "Direktori belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
     } finally { setLoading(false); }
-  }, [query, refresh]);
+  }, [refresh]);
 
-  useFocusEffect(useCallback(() => { void load(); }, [load]));
+  useFocusEffect(useCallback(() => { void load(queryRef.current); }, [load]));
   if (status === "signed-out") return <Redirect href="/login" />;
 
   async function openChat(person: Person) {
@@ -60,15 +63,15 @@ export default function DirectoryScreen() {
         />
         <TextInput
           value={query}
-          onChangeText={setQuery}
+          onChangeText={(v) => { setQuery(v); queryRef.current = v; }}
           placeholder="Cari nama anggota..."
           placeholderTextColor={theme.color.muted}
           style={styles.search}
           returnKeyType="search"
-          onSubmitEditing={() => void load()}
+          onSubmitEditing={() => void load(queryRef.current)}
           autoCapitalize="words"
         />
-        <Pressable onPress={() => void load()} accessibilityRole="button" style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}>
+        <Pressable onPress={() => void load(queryRef.current)} accessibilityRole="button" style={({ pressed }) => [styles.searchButton, pressed && styles.pressed]}>
           <Text style={styles.searchButtonText}>Cari anggota</Text>
         </Pressable>
       </View>
@@ -103,7 +106,7 @@ export default function DirectoryScreen() {
             body="Periksa ejaan nama atau gunakan kata kunci lain."
           />
         )}
-        {!!error && <ErrorNotice message={error} onRetry={() => void load()} />}
+        {!!error && <ErrorNotice message={error} onRetry={() => void load(queryRef.current)} />}
         <Text style={styles.privacy}>Direktori hanya menampilkan nama anggota aktif. Data kontak pribadi tidak ditampilkan.</Text>
       </ScrollView>
     </SafeAreaView>

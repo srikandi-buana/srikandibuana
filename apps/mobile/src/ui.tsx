@@ -2,6 +2,7 @@ import type { PropsWithChildren, ReactNode } from "react";
 import {
   ActivityIndicator,
   Pressable,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -18,12 +19,16 @@ export function Screen({
   scroll = true,
   padded = true,
   style,
-  contentStyle
+  contentStyle,
+  refreshing = false,
+  onRefresh
 }: PropsWithChildren<{
   scroll?: boolean;
   padded?: boolean;
   style?: StyleProp<ViewStyle>;
   contentStyle?: StyleProp<ViewStyle>;
+  refreshing?: boolean;
+  onRefresh?: () => void;
 }>) {
   const content = (
     <View style={[padded && styles.padded, contentStyle]}>{children}</View>
@@ -35,6 +40,11 @@ export function Screen({
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.color.forest} />
+            ) : undefined
+          }
         >
           {content}
         </ScrollView>

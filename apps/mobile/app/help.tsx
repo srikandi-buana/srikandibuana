@@ -5,10 +5,11 @@ import { theme } from "@/theme";
 import { Card, InfoBanner, PageHeader, RowLink, Screen, SectionHeader } from "@/ui";
 
 const FAQ = [
+  { q: "Bagaimana cara masuk dengan akun web?", a: "Gunakan email dan kata sandi yang sama dengan akun Srikandi Buana web. Sesi diverifikasi langsung oleh server." },
   { q: "Bagaimana cara mengubah data profil?", a: "Buka Pengaturan untuk pengelolaan akun. Perubahan data yang sudah terhubung ke server akan mengikuti aturan dan status verifikasi yang berlaku." },
   { q: "Mengapa beberapa menu tidak muncul?", a: "Menu dan modul ditampilkan berdasarkan peran, penugasan, dan izin yang divalidasi server. Ini normal untuk menjaga keamanan dan kejelasan akses." },
   { q: "Apa bedanya Komunitas dan Forum?", a: "Komunitas adalah wadah keanggotaan dan kegiatan. Forum adalah ruang percakapan/topik di dalam ekosistem komunitas." },
-  { q: "Kenapa pesan/notifikasi belum real-time penuh?", a: "Fondasi mobile sedang dikembangkan bertahap. Status fitur yang belum aktif akan ditampilkan apa adanya, tanpa data palsu." }
+  { q: "Kenapa notifikasi push belum muncul?", a: "Pembaruan pesan/tugas dapat dilihat saat aplikasi dibuka. Push notifikasi native Android (FCM) sedang disiapkan dan akan diaktifkan bertahap." }
 ];
 
 export default function HelpScreen() {

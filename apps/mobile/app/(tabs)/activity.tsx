@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router } from "expo-router";
 import { useAuth } from "@/auth-context";
@@ -61,7 +61,11 @@ export default function ActivityScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={loading && !!home} onRefresh={() => void load()} tintColor={theme.color.forest} />}
+      >
         <Text style={styles.eyebrow}>PUSAT AKTIVITAS</Text>
         <Text style={styles.title}>Aktivitas</Text>
         <Text style={styles.subtitle}>Pantau pesan, tugas, dan tindak lanjut Anda di satu tempat.</Text>
