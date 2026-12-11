@@ -84,12 +84,16 @@ export default function TasksScreen() {
     typeof params.field === "string" && params.field.trim() ? params.field.trim().toLowerCase() : null
   );
   const [selected, setSelected] = useState<Task | null>(null);
+  const [savingTaskId, setSavingTaskId] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
     try {
-      setData(await mobileApi<Payload>("/api/mobile/tasks"));
+      const next = await mobileApi<Payload>("/api/mobile/tasks");
+      setData(next);
+      setSelected((prev) => (prev ? next.tasks.find((t) => t.id === prev.id) ?? prev : prev));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Tugas belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
@@ -97,6 +101,27 @@ export default function TasksScreen() {
       setLoading(false);
     }
   }, [refresh]);
+
+  async function updateTaskStatus(task: Task, nextStatus: "proses" | "selesai") {
+    setSavingTaskId(task.id);
+    setActionMessage(null);
+    try {
+      const result = await mobileApi<{ ok: true; pesan: string }>(`/api/mobile/tasks/${task.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus })
+      });
+      setActionMessage({ kind: "ok", text: result.pesan || "Status tugas diperbarui." });
+      await load();
+    } catch (cause) {
+      setActionMessage({
+        kind: "error",
+        text: cause instanceof Error ? cause.message : "Status tugas belum dapat diperbarui."
+      });
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally {
+      setSavingTaskId(null);
+    }
+  }
 
   useEffect(() => {
     void load();
@@ -208,7 +233,7 @@ export default function TasksScreen() {
               <Pressable
                 key={task.id}
                 style={({ pressed }) => [styles.taskCard, task.isOverdue && styles.taskCardOverdue, pressed && styles.pressed]}
-                onPress={() => setSelected(task)}
+                onPress={() => { setSelected(task); setActionMessage(null); }}
                 accessibilityRole="button"
                 accessibilityLabel={`Buka detail tugas ${task.title}`}
               >
@@ -273,14 +298,14 @@ export default function TasksScreen() {
         <Card style={styles.footerCard} tone="soft">
           <Text style={styles.footerTitle}>Catatan</Text>
           <Text style={styles.footerBody}>
-            Tampilan ini bersifat baca-saja. Aksi workflow (ubah status, komentar, lampiran, persetujuan) akan ditambahkan saat endpoint mobile tersedia.
+            Anda dapat memperbarui status tugas yang ditugaskan kepada akun Anda (mulai dikerjakan / tandai selesai). Aksi lanjutan seperti komentar, lampiran, dan persetujuan workflow akan ditambahkan saat endpoint mobile tersedia.
           </Text>
         </Card>
       </ScrollView>
 
-      <Modal visible={!!selected} transparent animationType="slide" onRequestClose={() => setSelected(null)}>
+      <Modal visible={!!selected} transparent animationType="slide" onRequestClose={() => { setSelected(null); setActionMessage(null); }}>
         <View style={styles.modalBackdrop}>
-          <Pressable style={styles.modalDismiss} onPress={() => setSelected(null)} accessibilityLabel="Tutup detail" />
+          <Pressable style={styles.modalDismiss} onPress={() => { setSelected(null); setActionMessage(null); }} accessibilityLabel="Tutup detail" />
           <View style={styles.modalCard}>
             <View style={styles.modalHandle} />
             <Text style={styles.modalEyebrow}>DETAIL TUGAS</Text>
@@ -295,12 +320,45 @@ export default function TasksScreen() {
               <DetailRow label="Status" value={selected ? statusLabel[selected.status] : "-"} />
             </View>
 
+            {actionMessage ? (
+              <View style={[styles.actionMessage, actionMessage.kind === "ok" ? styles.actionMessageOk : styles.actionMessageErr]}>
+                <Text style={[styles.actionMessageText, actionMessage.kind === "ok" ? styles.actionMessageTextOk : styles.actionMessageTextErr]}>{actionMessage.text}</Text>
+              </View>
+            ) : null}
+
+            {selected && (selected.status === "belum" || selected.status === "proses") ? (
+              <Pressable
+                disabled={savingTaskId === selected.id}
+                onPress={() => void updateTaskStatus(selected, selected.status === "belum" ? "proses" : "selesai")}
+                accessibilityRole="button"
+                accessibilityLabel={selected.status === "belum" ? "Mulai kerjakan tugas" : "Tandai tugas selesai"}
+                style={({ pressed }) => [
+                  styles.primaryAction,
+                  selected.status === "selesai" && styles.primaryActionDone,
+                  (pressed || savingTaskId === selected.id) && styles.pressed,
+                  savingTaskId === selected.id && styles.actionDisabled
+                ]}
+              >
+                {savingTaskId === selected.id ? (
+                  <Text style={styles.primaryActionText}>Menyimpan...</Text>
+                ) : (
+                  <Text style={styles.primaryActionText}>
+                    {selected.status === "belum" ? "Mulai kerjakan" : "Tandai selesai"}
+                  </Text>
+                )}
+              </Pressable>
+            ) : null}
+
             <View style={styles.modalNoteBox}>
               <IconBadge name="info" size={16} badgeSize={30} background={theme.color.infoBg} color={theme.color.info} />
-              <Text style={styles.modalNote}>Aksi workflow (ubah status, komentar, lampiran, persetujuan) menyusul saat endpoint mobile tersedia.</Text>
+              <Text style={styles.modalNote}>
+                {selected && (selected.status === "belum" || selected.status === "proses")
+                  ? "Anda dapat memperbarui status tugas milik Anda. Komentar, lampiran, dan persetujuan workflow menyusul."
+                  : "Komentar, lampiran, dan persetujuan workflow menyusul saat endpoint mobile tersedia."}
+              </Text>
             </View>
 
-            <Pressable style={({ pressed }) => [styles.modalClose, pressed && styles.pressed]} onPress={() => setSelected(null)} accessibilityRole="button">
+            <Pressable style={({ pressed }) => [styles.modalClose, pressed && styles.pressed]} onPress={() => { setSelected(null); setActionMessage(null); }} accessibilityRole="button">
               <Text style={styles.modalCloseText}>Tutup</Text>
             </Pressable>
           </View>
@@ -461,6 +519,16 @@ const styles = StyleSheet.create({
   detailValue: { color: theme.color.ink, fontSize: 12, lineHeight: 18, fontWeight: "700", flexShrink: 1, textAlign: "right" },
   modalNoteBox: { flexDirection: "row", alignItems: "flex-start", gap: 10, marginTop: 16, padding: 14, backgroundColor: theme.color.infoBg, borderRadius: theme.radius.md },
   modalNote: { flex: 1, color: theme.color.inkSoft, fontSize: 12, lineHeight: 18 },
-  modalClose: { marginTop: 18, minHeight: 50, borderRadius: 14, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
+  primaryAction: { marginTop: 18, minHeight: 50, borderRadius: 14, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+  primaryActionDone: { backgroundColor: theme.color.forestDeep },
+  primaryActionText: { color: "#FFFFFF", fontSize: 14, fontWeight: "800" },
+  actionDisabled: { opacity: 0.6 },
+  actionMessage: { marginTop: 14, padding: 12, borderRadius: 12, borderWidth: 1 },
+  actionMessageOk: { backgroundColor: "#EDF8F2", borderColor: "#CFE6D8" },
+  actionMessageErr: { backgroundColor: "#FFF6F5", borderColor: "#F0D8D5" },
+  actionMessageText: { fontSize: 12, lineHeight: 18, fontWeight: "600" },
+  actionMessageTextOk: { color: theme.color.forest },
+  actionMessageTextErr: { color: theme.color.danger },
+  modalClose: { marginTop: 10, minHeight: 50, borderRadius: 14, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
   modalCloseText: { color: theme.color.forest, fontSize: 14, fontWeight: "800" }
 });
