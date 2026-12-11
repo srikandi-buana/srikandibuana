@@ -1,19 +1,41 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { router, Redirect, useFocusEffect } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
-import { IconBadge } from "@/icons";
-import { Card, EmptyState, ErrorNotice, LoadingState, PageHeader, Screen, SectionHeader } from "@/ui";
+import { AppIcon, IconBadge } from "@/icons";
+import { BadgePill, Card, EmptyState, ErrorNotice, LoadingState, PageHeader, Screen, SectionHeader } from "@/ui";
 
 type UnreadPayload = { ok: true; pesan: number; permintaan: number; total: number };
-type HomePayload = { ok: true; tasks: Array<{ id: string; status: string; isOverdue: boolean; title: string; dueDate: string | null }>; availability: { tasks?: boolean } };
+type Task = { id: string; status: string; isOverdue: boolean; title: string; dueDate: string | null; referenceNo?: string; fieldKey?: string; priority?: string };
+type HomePayload = { ok: true; tasks: Task[]; availability: { tasks?: boolean } };
+
+function isOpenTask(task: Task): boolean {
+  return task.status !== "selesai" && task.status !== "dibatalkan";
+}
+
+function dueSoon(task: Task): boolean {
+  if (!task.dueDate || task.isOverdue || !isOpenTask(task)) return false;
+  const due = new Date(task.dueDate + "T00:00:00");
+  if (Number.isNaN(due.getTime())) return false;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffDays = Math.round((due.getTime() - today.getTime()) / 86400000);
+  return diffDays >= 0 && diffDays <= 2;
+}
+
+function formatDue(value: string | null): string {
+  if (!value) return "Tanpa tenggat";
+  const d = new Date(value + "T00:00:00");
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+}
 
 export default function NotificationsScreen() {
   const { status, refresh } = useAuth();
   const [unread, setUnread] = useState<UnreadPayload | null>(null);
-  const [tasks, setTasks] = useState<HomePayload["tasks"]>([]);
+  const [tasks, setTasks] = useState<Task[]>([]);
   const [taskAvailable, setTaskAvailable] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -30,6 +52,8 @@ export default function NotificationsScreen() {
       if (h) {
         setTasks(h.tasks ?? []);
         setTaskAvailable(h.availability?.tasks !== false);
+      } else {
+        setTaskAvailable(false);
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Notifikasi belum dapat dimuat.");
@@ -42,10 +66,14 @@ export default function NotificationsScreen() {
   useFocusEffect(useCallback(() => { void load(); }, [load]));
   if (status === "signed-out") return <Redirect href="/login" />;
 
-  const hasMessageUpdates = (unread?.total ?? 0) > 0;
-  const openTasks = tasks.filter((t) => t.status !== "selesai" && t.status !== "dibatalkan");
-  const overdueTasks = openTasks.filter((t) => t.isOverdue);
-  const hasTaskUpdates = openTasks.length > 0;
+  const pendingRequests = unread?.permintaan ?? 0;
+  const unreadMessages = unread?.pesan ?? 0;
+  const openTasks = useMemo(() => tasks.filter(isOpenTask), [tasks]);
+  const overdueTasks = useMemo(() => openTasks.filter((t) => t.isOverdue), [openTasks]);
+  const soonTasks = useMemo(() => openTasks.filter((t) => dueSoon(t)), [openTasks]);
+  const otherActiveCount = Math.max(0, openTasks.length - overdueTasks.length - soonTasks.length);
+
+  const hasAnything = pendingRequests > 0 || unreadMessages > 0 || openTasks.length > 0;
 
   return (
     <Screen refreshing={loading && !!unread} onRefresh={() => void load()}>
@@ -56,33 +84,113 @@ export default function NotificationsScreen() {
         onBack={() => router.back()}
       />
 
-      <SectionHeader title="Perlu perhatian" />
+      <SectionHeader title="Perlu perhatian" subtitle="Ketuk item untuk membuka detailnya." />
       {loading && !unread ? (
         <LoadingState label="Memeriksa pembaruan..." />
-      ) : (hasMessageUpdates || hasTaskUpdates) ? (
+      ) : hasAnything ? (
         <View style={styles.list}>
-          {hasMessageUpdates ? (
-            <Pressable style={({ pressed }) => [styles.item, pressed && styles.pressed]} onPress={() => router.push("/messages")} accessibilityRole="button">
+          {pendingRequests > 0 ? (
+            <Pressable
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              onPress={() => router.push("/messages")}
+              accessibilityRole="button"
+              accessibilityLabel="Buka permintaan pesan"
+            >
+              <IconBadge name="message" background="#FFF6D8" color="#8A6500" />
+              <View style={styles.itemCopy}>
+                <Text style={styles.itemTitle}>Permintaan pesan</Text>
+                <Text style={styles.itemBody}>{pendingRequests} permintaan menunggu keputusan Anda.</Text>
+              </View>
+              <View style={[styles.count, styles.countWarn]}><Text style={styles.countText}>{pendingRequests}</Text></View>
+            </Pressable>
+          ) : null}
+
+          {unreadMessages > 0 ? (
+            <Pressable
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              onPress={() => router.push("/messages")}
+              accessibilityRole="button"
+              accessibilityLabel="Buka pesan belum dibaca"
+            >
               <IconBadge name="message" />
               <View style={styles.itemCopy}>
                 <Text style={styles.itemTitle}>Pesan belum dibaca</Text>
-                <Text style={styles.itemBody}>
-                  {unread?.pesan ?? 0} pesan belum dibaca{(unread?.permintaan ?? 0) > 0 ? ` dan ${unread?.permintaan} permintaan pesan.` : "."}
-                </Text>
+                <Text style={styles.itemBody}>{unreadMessages} pesan belum dibaca di kotak masuk Anda.</Text>
               </View>
-              <View style={styles.count}><Text style={styles.countText}>{unread?.total ?? 0}</Text></View>
+              <View style={styles.count}><Text style={styles.countText}>{unreadMessages}</Text></View>
             </Pressable>
           ) : null}
-          {hasTaskUpdates ? (
-            <Pressable style={({ pressed }) => [styles.item, pressed && styles.pressed]} onPress={() => router.push("/tasks")} accessibilityRole="button">
+
+          {overdueTasks.length > 0 ? (
+            <View style={styles.group}>
+              <View style={styles.groupHeader}>
+                <Text style={styles.groupTitle}>Tugas terlambat</Text>
+                <BadgePill label={`${overdueTasks.length}`} tone="danger" />
+              </View>
+              {overdueTasks.slice(0, 3).map((task) => (
+                <Pressable
+                  key={task.id}
+                  style={({ pressed }) => [styles.taskRow, pressed && styles.pressed]}
+                  onPress={() => router.push({ pathname: "/tasks", params: { taskId: task.id } } as never)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Buka tugas ${task.title}`}
+                >
+                  <View style={styles.taskDotDanger} />
+                  <View style={styles.itemCopy}>
+                    <Text style={styles.taskTitle} numberOfLines={2}>{task.title}</Text>
+                    <Text style={styles.taskMeta}>Tenggat {formatDue(task.dueDate)}</Text>
+                  </View>
+                  <AppIcon name="chevron" color={theme.color.muted} size={18} />
+                </Pressable>
+              ))}
+              {overdueTasks.length > 3 ? (
+                <Pressable style={({ pressed }) => [styles.moreLink, pressed && styles.pressed]} onPress={() => router.push({ pathname: "/tasks", params: { filter: "terlambat" } } as never)}>
+                  <Text style={styles.moreLinkText}>Lihat {overdueTasks.length - 3} tugas terlambat lainnya</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+
+          {soonTasks.length > 0 ? (
+            <View style={styles.group}>
+              <View style={styles.groupHeader}>
+                <Text style={styles.groupTitle}>Segera jatuh tempo</Text>
+                <BadgePill label={`${soonTasks.length}`} tone="warning" />
+              </View>
+              {soonTasks.slice(0, 2).map((task) => (
+                <Pressable
+                  key={task.id}
+                  style={({ pressed }) => [styles.taskRow, pressed && styles.pressed]}
+                  onPress={() => router.push({ pathname: "/tasks", params: { taskId: task.id } } as never)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Buka tugas ${task.title}`}
+                >
+                  <View style={styles.taskDotWarn} />
+                  <View style={styles.itemCopy}>
+                    <Text style={styles.taskTitle} numberOfLines={2}>{task.title}</Text>
+                    <Text style={styles.taskMeta}>Tenggat {formatDue(task.dueDate)}</Text>
+                  </View>
+                  <AppIcon name="chevron" color={theme.color.muted} size={18} />
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+
+          {otherActiveCount > 0 ? (
+            <Pressable
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}
+              onPress={() => router.push("/tasks")}
+              accessibilityRole="button"
+              accessibilityLabel="Buka daftar tugas aktif"
+            >
               <IconBadge name="task" />
               <View style={styles.itemCopy}>
-                <Text style={styles.itemTitle}>{overdueTasks.length > 0 ? "Tugas perlu perhatian" : "Tugas aktif"}</Text>
+                <Text style={styles.itemTitle}>Tugas aktif</Text>
                 <Text style={styles.itemBody}>
-                  {openTasks.length} tugas aktif{overdueTasks.length > 0 ? `, ${overdueTasks.length} di antaranya terlambat.` : "."}
+                  {otherActiveCount} tugas aktif{(overdueTasks.length > 0 || soonTasks.length > 0) ? " lainnya" : ""} menunggu tindak lanjut.
                 </Text>
               </View>
-              <View style={[styles.count, overdueTasks.length > 0 && styles.countDanger]}><Text style={styles.countText}>{openTasks.length}</Text></View>
+              <AppIcon name="chevron" color={theme.color.muted} size={18} />
             </Pressable>
           ) : null}
         </View>
@@ -142,8 +250,19 @@ const styles = StyleSheet.create({
   itemTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800" },
   itemBody: { color: theme.color.muted, fontSize: 11, lineHeight: 16, marginTop: 4 },
   count: { minWidth: 28, height: 28, borderRadius: 14, backgroundColor: theme.color.gold, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
+  countWarn: { backgroundColor: "#F6DDA3" },
   countDanger: { backgroundColor: "#F2C9C5" },
   countText: { color: theme.color.forestDeep, fontSize: 11, fontWeight: "900" },
+  group: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 14, gap: 2 },
+  groupHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  groupTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800" },
+  taskRow: { flexDirection: "row", alignItems: "center", paddingVertical: 10, borderTopWidth: 1, borderTopColor: theme.color.border },
+  taskDotDanger: { width: 8, height: 8, borderRadius: 4, backgroundColor: theme.color.danger, marginLeft: 2 },
+  taskDotWarn: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#D39A1E", marginLeft: 2 },
+  taskTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "700", lineHeight: 17 },
+  taskMeta: { color: theme.color.muted, fontSize: 10, marginTop: 3 },
+  moreLink: { paddingTop: 10, borderTopWidth: 1, borderTopColor: theme.color.border },
+  moreLinkText: { color: theme.color.primary, fontSize: 11, fontWeight: "800" },
   channelCard: { paddingVertical: 4, paddingHorizontal: 14 },
   channelRow: { paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: theme.color.border, flexDirection: "row", justifyContent: "space-between", gap: 12 },
   channelLast: { borderBottomWidth: 0 },

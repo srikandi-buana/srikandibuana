@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
@@ -75,11 +75,17 @@ function statusText(task: Task): string {
 
 export default function TasksScreen() {
   const { status, refresh } = useAuth();
-  const params = useLocalSearchParams<{ field?: string }>();
+  const params = useLocalSearchParams<{ field?: string; taskId?: string; filter?: string }>();
+  const deepLinkedTaskId = typeof params.taskId === "string" ? params.taskId : null;
+  const openedTaskRef = useRef<string | null>(null);
+  const initialFilter = ((): FilterKey => {
+    const raw = typeof params.filter === "string" ? params.filter : "";
+    return raw === "aktif" || raw === "terlambat" || raw === "selesai" ? raw : "semua";
+  })();
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [filter, setFilter] = useState<FilterKey>("semua");
+  const [filter, setFilter] = useState<FilterKey>(initialFilter);
   const [fieldFilter, setFieldFilter] = useState<string | null>(
     typeof params.field === "string" && params.field.trim() ? params.field.trim().toLowerCase() : null
   );
@@ -126,6 +132,21 @@ export default function TasksScreen() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  useEffect(() => {
+    if (!deepLinkedTaskId || !data || openedTaskRef.current === deepLinkedTaskId) return;
+    const match = data.tasks.find((t) => t.id === deepLinkedTaskId);
+    if (match) {
+      openedTaskRef.current = deepLinkedTaskId;
+      setFieldFilter(null);
+      setFilter("semua");
+      setSelected(match);
+      setActionMessage(null);
+    } else {
+      // Mark as attempted so we don't keep retrying; the list is still visible.
+      openedTaskRef.current = deepLinkedTaskId;
+    }
+  }, [data, deepLinkedTaskId]);
 
   const scopedTasks = useMemo(() => {
     const tasks = data?.tasks ?? [];

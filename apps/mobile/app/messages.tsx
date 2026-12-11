@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { router, Redirect, useFocusEffect } from "expo-router";
+import { router, Redirect, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
 import { theme } from "@/theme";
@@ -29,8 +29,9 @@ type StartPayload = { ok: true; percakapanId: string };
 
 export default function MessagesScreen() {
   const { status, refresh } = useAuth();
+  const params = useLocalSearchParams<{ folder?: string }>();
   const [items, setItems] = useState<Conversation[]>([]);
-  const [viewArchived, setViewArchived] = useState(false);
+  const [viewArchived, setViewArchived] = useState(params.folder === "arsip");
   const [requests, setRequests] = useState<MessageRequest[]>([]);
   const [requestBusy, setRequestBusy] = useState("");
   const [showGroup, setShowGroup] = useState(false);

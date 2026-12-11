@@ -48,13 +48,18 @@ export default function HomeScreen() {
   const [data, setData] = useState<HomePayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [unreadTotal, setUnreadTotal] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError("");
     try {
-      const result = await mobileApi<HomePayload>("/api/mobile/home");
+      const [result, unread] = await Promise.all([
+        mobileApi<HomePayload>("/api/mobile/home"),
+        mobileApi<{ ok: true; total: number }>("/api/pesan/unread").catch(() => null)
+      ]);
       setData(result);
+      setUnreadTotal(unread?.total ?? 0);
     } catch (cause) {
       setLoadError(cause instanceof Error ? cause.message : "Beranda belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
@@ -68,7 +73,9 @@ export default function HomeScreen() {
 
   const name = data?.profile.name ?? identity?.name ?? "Anggota";
   const firstName = name.split(" ").filter(Boolean)[0] ?? name;
-  const openTasks = (data?.tasks ?? []).filter((t) => t.status !== "selesai" && t.status !== "dibatalkan").length;
+  const openTaskItems = (data?.tasks ?? []).filter((t) => t.status !== "selesai" && t.status !== "dibatalkan");
+  const openTasks = openTaskItems.length;
+  const overdueTasks = openTaskItems.filter((t) => t.isOverdue).length;
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
@@ -88,6 +95,11 @@ export default function HomeScreen() {
           </Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Buka notifikasi" onPress={() => router.push("/notifications")} style={[styles.iconButton, styles.iconButtonLast]}>
             <AppIcon name="bell" color={theme.color.forest} size={18} />
+            {unreadTotal > 0 ? (
+              <View style={styles.notifBadge}>
+                <Text style={styles.notifBadgeText}>{unreadTotal > 99 ? "99+" : unreadTotal}</Text>
+              </View>
+            ) : null}
           </Pressable>
         </View>
 
@@ -114,11 +126,21 @@ export default function HomeScreen() {
         </View>
 
         {openTasks > 0 ? (
-          <Pressable style={({ pressed }) => [styles.taskBanner, pressed && styles.pressed]} onPress={() => router.push("/tasks")} accessibilityRole="button">
-            <IconBadge name="task" background="#FFF6D8" color="#8A6500" />
+          <Pressable
+            style={({ pressed }) => [styles.taskBanner, pressed && styles.pressed]}
+            onPress={() => router.push(overdueTasks > 0 ? { pathname: "/tasks", params: { filter: "terlambat" } } as never : "/tasks")}
+            accessibilityRole="button"
+          >
+            <IconBadge name="task" background={overdueTasks > 0 ? "#FBECEC" : "#FFF6D8"} color={overdueTasks > 0 ? "#A73A32" : "#8A6500"} />
             <View style={styles.taskBannerCopy}>
-              <Text style={styles.taskBannerTitle}>{openTasks} tugas perlu ditindaklanjuti</Text>
-              <Text style={styles.taskBannerBody}>Lihat daftar tugas dan tenggat Anda.</Text>
+              <Text style={styles.taskBannerTitle}>
+                {overdueTasks > 0
+                  ? `${overdueTasks} tugas terlambat perlu perhatian`
+                  : `${openTasks} tugas perlu ditindaklanjuti`}
+              </Text>
+              <Text style={styles.taskBannerBody}>
+                {overdueTasks > 0 ? "Buka daftar tugas terlambat Anda." : "Lihat daftar tugas dan tenggat Anda."}
+              </Text>
             </View>
             <AppIcon name="chevron" color={theme.color.muted} />
           </Pressable>
@@ -238,6 +260,8 @@ const styles = StyleSheet.create({
   brandTag: { color: theme.color.gold, fontSize: 8, fontWeight: "800", letterSpacing: 1.3, marginTop: 2 },
   iconButton: { height: 40, width: 40, borderRadius: 20, borderWidth: 1, borderColor: theme.color.border, backgroundColor: theme.color.surface, alignItems: "center", justifyContent: "center", marginLeft: 8 },
   iconButtonLast: { marginLeft: 8 },
+  notifBadge: { position: "absolute", top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: "#D9534F", alignItems: "center", justifyContent: "center", paddingHorizontal: 4, borderWidth: 2, borderColor: theme.color.canvas },
+  notifBadgeText: { color: "#FFFFFF", fontSize: 9, fontWeight: "900", lineHeight: 11 },
   greetingCard: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", backgroundColor: theme.color.surface, borderRadius: 18, borderWidth: 1, borderColor: theme.color.border, paddingHorizontal: 16, paddingVertical: 14, marginBottom: 18 },
   greetingCopy: { flex: 1, paddingRight: 12 },
   greetingEyebrow: { color: theme.color.muted, fontSize: 9, fontWeight: "800", letterSpacing: 1.2 },
