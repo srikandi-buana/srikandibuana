@@ -59,7 +59,7 @@ try {
   for(const width of [320,360,390,640,768,1024,1440]) {
     await page.setViewportSize({width,height:900});
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
-    const link=page.getByRole('link',{name:'Tambah dan kelola data layanan',exact:true});
+    const link=page.getByRole('link',{name:'Buat dan kelola data layanan',exact:true});
     await link.waitFor({state:'visible'});
     const rect=await link.boundingBox();
     assert.ok(rect.x>=0 && rect.x+rect.width<=width,`Create link clipped at ${width}: ${JSON.stringify(rect)}`);

@@ -289,7 +289,7 @@ export function AppShell({
         <div className="sb-bar flex h-[68px] items-center gap-1 sm:gap-2 lg:h-[80px] lg:gap-3">
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:bg-paper lg:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-ink2 transition hover:bg-paper lg:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Buka navigasi"
             aria-expanded={mobileOpen}
@@ -300,11 +300,11 @@ export function AppShell({
           {/* ONE brand, transparent, directly on the bar — the same lock-up
               the public header uses (`wordmark-alpha`), sized for the light
               topbar; the emblem keeps the organisation's own colour. */}
-          <div className="flex shrink-0 items-center gap-1 lg:w-[264px]">
+          <div className="flex min-w-0 shrink items-center gap-1 sm:shrink-0 lg:w-[264px]">
           <Link
             href="/app"
             aria-label="Srikandi Buana — beranda aplikasi"
-            className="inline-flex shrink-0 items-center rounded-md transition hover:opacity-90"
+            className="inline-flex min-w-0 items-center rounded-md transition hover:opacity-90"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -312,7 +312,7 @@ export function AppShell({
               alt="Srikandi Buana"
               width={900}
               height={329}
-              className="h-[26px] w-auto sm:h-[36px] lg:h-auto lg:w-[200px]"
+              className="h-[26px] w-auto max-w-full object-contain sm:h-[36px] lg:h-auto lg:w-[200px]"
               decoding="async"
               fetchPriority="high"
             />
