@@ -38,7 +38,12 @@ try {
   await db.exec('DROP ROLE v9_app');
   await db.exec(freshInstallSql(password));
   await assert.rejects(db.exec(freshInstallSql(password)), /DATABASE_NOT_EMPTY_V9/);
-  assert.equal((await db.query('SELECT count(*)::int AS n FROM v9.user_accounts')).rows[0].n, 0);
+  {
+    const akun = (await db.query('SELECT email, status FROM v9.user_accounts')).rows;
+    assert.equal(akun.length, 1, 'instalasi segar hanya memuat akun sistem asisten');
+    assert.equal(akun[0].email, 'asisten@srikandibuana.internal');
+    assert.equal(akun[0].status, 'disabled', 'akun sistem tidak dapat digunakan untuk masuk');
+  }
   for (const table of ['task_notification_reads','secretariat_document_endorsements','member_portal_invitations','activity_email_outbox','activity_email_settings']) {
     assert.ok((await db.query('SELECT to_regclass($1) AS name', ['v9.' + table])).rows[0].name);
   }
@@ -55,7 +60,7 @@ try {
   await db.exec("ALTER TABLE v9.audit_events ADD CONSTRAINT reject_bootstrap CHECK(action <> 'bootstrap.first_organization_admin') NOT VALID");
   await db.exec('SET ROLE v9_app');
   await assert.rejects(db.query(sql, params), /reject_bootstrap/);
-  assert.equal((await db.query('SELECT count(*)::int AS n FROM v9.user_accounts')).rows[0].n, 0);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM v9.user_accounts')).rows[0].n, 1, 'kegagalan bootstrap tidak menambah akun');
   assert.equal((await db.query('SELECT count(*)::int AS n FROM v9.bootstrap_state')).rows[0].n, 0);
   await db.exec('RESET ROLE');
   await db.exec('ALTER TABLE v9.audit_events DROP CONSTRAINT reject_bootstrap');
@@ -65,7 +70,7 @@ try {
   assert.equal((await db.query('SELECT completed_by FROM v9.bootstrap_state')).rows[0].completed_by, created.rows[0].user_id);
   assert.equal((await db.query("SELECT role_key FROM v9.role_assignments")).rows[0].role_key, 'organization_admin');
   assert.equal((await db.query(sql, params)).rows.length, 0, 'Bootstrap cannot run again');
-  assert.equal((await db.query('SELECT count(*)::int AS n FROM v9.user_accounts')).rows[0].n, 1);
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM v9.user_accounts')).rows[0].n, 2, 'asisten + admin pertama');
   await db.exec('RESET ROLE');
   const env = { ...process.env, V9_INSTALL_HOST: 'ep-fresh.ap-southeast-1.aws.neon.tech', V9_INSTALL_DATABASE: 'neondb', V9_INSTALL_ORIGIN: 'https://fresh.example.test' };
   const run = () => spawnSync(process.execPath, [resolve('scripts/prepare-fresh-install.mjs')], { cwd: temp, env, encoding: 'utf8' });
