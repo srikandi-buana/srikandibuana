@@ -29,8 +29,9 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
   const code = generated.templateCode;
   const letter = ['TPL-UND', 'TPL-KEL', 'TPL-SPR'].includes(code);
   // Brand only the matching organization snapshot, never another tenant's invitation.
-  const brandedInvitation = code === 'TPL-UND' && [organization.shortName, organization.legalName].some(name =>
+  const brandedSnapshot = [organization.shortName, organization.legalName].some(name =>
     ['srikandi buana', 'kelompok wanita tani srikandi buana'].includes((name || '').trim().replace(/\s+/g, ' ').toLowerCase()));
+  const brandedInvitation = code === 'TPL-UND' && brandedSnapshot;
   const paragraph = (text: string) => <p className="doc-prose">{text}</p>;
   const prose = (text: string) => (text ? <RichTextContent flat value={text} className="doc-prose" /> : null);
   const eventTable = (rows: Array<[string, string]>) => <dl className="doc-facts">{rows.filter(([, text]) => text).map(([label, text]) => <div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>;
@@ -67,8 +68,11 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
   return <article id="sb-generated-document-print" className="doc-sheet">
     {draft ? <p className="doc-draft">DRAF — BELUM DISAHKAN</p> : null}
     <header className={`doc-letterhead${brandedInvitation ? ' doc-letterhead-branded-accent' : ''}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="doc-logo-full" src="/brand/logo-srikandi-buana.png" width={1200} height={430} alt="Logo Srikandi Buana" />
+      {/* Brand only the matching organization snapshot, never another tenant. */}
+      {brandedSnapshot ? <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="doc-logo-full" src="/brand/logo-srikandi-buana.png" width={1200} height={430} alt="Logo Srikandi Buana" />
+      </> : null}
       <div className="doc-letterhead-identity">
         <p className="doc-kicker">Kelompok Wanita Tani</p>
         <h1>{organization.shortName || organization.legalName || 'Identitas organisasi belum tersedia'}</h1>
@@ -125,13 +129,12 @@ export function SecretariatDocumentSheet({ content: generated, number, date, ref
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={endorsement.qr} width={112} height={112} alt="QR verifikasi pengesahan surat" />
       <div className="doc-endorsement-details">
-        <p>Disusun melalui akun organisasi oleh Penyusun — Sekretaris; disahkan oleh Penanggung Jawab — Ketua.</p>
         {endorsement.chain.map(entry => <p key={entry.id}>
           <span className="doc-signer">{entry.name}</span> — {entry.roleLabel} ({entry.stageLabel}) · {stamp(entry.signedAt)} · ID: {entry.id}
         </p>)}
         <p>Verifikasi: <a href={endorsement.url}>{endorsement.url}</a></p>
         <p>SHA-256 revisi sumber: {endorsement.hash}</p>
-        <p>Dokumen ini diterbitkan sebagai tanggapan resmi Sekretariat Srikandi Buana atas pengajuan anggota: disusun oleh Sekretaris dan disahkan oleh Ketua. Pindai QR untuk memastikan keaslian dokumen ini.</p>
+        <p>Dokumen ini diterbitkan sebagai tanggapan resmi Sekretariat Srikandi Buana atas pengajuan anggota: disusun oleh Penyusun (Sekretaris) dan disahkan oleh Penanggung Jawab (Ketua) melalui akun organisasi. Pindai QR untuk memastikan keaslian dokumen ini.</p>
         <p>Bukan tanda tangan elektronik tersertifikasi atau bukti penerimaan surat.</p>
       </div>
     </div> : null}
