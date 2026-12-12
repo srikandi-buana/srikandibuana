@@ -187,8 +187,8 @@ export async function loadMemberProfileView(
   const row = personRows[0];
   if (!row) return null;
 
-  const interestRows = rowsFromResult<{ interest_key: string }>(await sql`
-    SELECT interest_key
+  const interestRows = rowsFromResult<{ interest_label: string }>(await sql`
+    SELECT COALESCE(NULLIF(interest_label, ''), interest_key) AS interest_label
     FROM v9.person_interests
     WHERE organization_id = ${organizationId}
       AND person_id = ${personId}::uuid
@@ -314,7 +314,7 @@ export async function loadMemberProfileView(
     jumlahKontribusi: sembunyiAktivitas ? 0 : Number(row.jumlah_kontribusi ?? 0),
     jumlahKomunitas: sembunyiAktivitas ? 0 : Number(row.jumlah_komunitas ?? 0),
     aktivitasTerbaru: sembunyiAktivitas ? [] : aktivitas.slice(0, 6),
-    interests: sembunyiMinat ? [] : interestRows.map((interest) => interest.interest_key),
+    interests: sembunyiMinat ? [] : interestRows.map((interest) => interest.interest_label),
     summary: sembunyiRingkasan ? "" : row.summary ?? "",
     educations: sembunyiPendidikan ? [] : educationRows.map((education) => ({
       id: education.id,
