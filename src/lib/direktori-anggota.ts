@@ -61,7 +61,8 @@ export interface FilterDirektori {
 
 export interface OpsiWilayah {
   provinsi: string[];
-  minat: string[];
+  /** Pasangan kunci–label: kunci untuk pencocokan saringan, label untuk tampilan. */
+  minat: Array<{ key: string; label: string }>;
   keterampilan: string[];
 }
 
@@ -164,7 +165,8 @@ export async function loadDirektoriAnggota(
         ORDER BY ra.created_at ASC LIMIT 1
       ) AS peran_pengurus,
       CASE WHEN COALESCE(profile.tampilkan_minat, true) THEN (
-        SELECT string_agg(pi.interest_key, ',') FROM v9.person_interests pi WHERE pi.person_id = person.id
+        SELECT string_agg(COALESCE(NULLIF(pi.interest_label, ''), pi.interest_key), ',')
+        FROM v9.person_interests pi WHERE pi.person_id = person.id
       ) END AS minat,
       CASE WHEN COALESCE(profile.tampilkan_keterampilan, true) THEN (
         SELECT string_agg(ps.skill_label, ',') FROM v9.person_skills ps WHERE ps.person_id = person.id
@@ -278,8 +280,10 @@ export async function loadOpsiWilayah(): Promise<OpsiWilayah> {
     WHERE province IS NOT NULL
     LIMIT 200
   `);
-  const minatRows = rowsFromResult<{ interest_key: string }>(await sql`
-    SELECT DISTINCT interest_key FROM v9.person_interests ORDER BY interest_key LIMIT 60
+  const minatRows = rowsFromResult<{ interest_key: string; interest_label: string }>(await sql`
+    SELECT DISTINCT ON (interest_key) interest_key,
+      COALESCE(NULLIF(interest_label, ''), interest_key) AS interest_label
+    FROM v9.person_interests ORDER BY interest_key LIMIT 60
   `);
   const keterampilanRows = rowsFromResult<{ skill_label: string }>(await sql`
     SELECT DISTINCT skill_label FROM v9.person_skills ORDER BY skill_label LIMIT 60
@@ -288,7 +292,7 @@ export async function loadOpsiWilayah(): Promise<OpsiWilayah> {
     [...new Set(values.filter((v): v is string => Boolean(v && v.trim())))].sort((a, b) => a.localeCompare(b));
   return {
     provinsi: unik(rows.map((r) => r.provinsi)),
-    minat: minatRows.map((r) => r.interest_key),
+    minat: minatRows.map((r) => ({ key: r.interest_key, label: r.interest_label })),
     keterampilan: keterampilanRows.map((r) => r.skill_label),
   };
 }

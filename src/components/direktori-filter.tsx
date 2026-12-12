@@ -26,7 +26,8 @@ export interface DirektoriFilterState {
 
 export interface DirektoriOpsi {
   provinsi: string[];
-  minat: string[];
+  /** Pasangan kunci–label: kunci dikirim ke URL, label yang tampil di opsi/chip. */
+  minat: Array<{ key: string; label: string }>;
   keterampilan: string[];
 }
 
@@ -68,9 +69,12 @@ export function DirektoriControls({
     ...nilai.minat.map((value) => ({ tipe: "minat" as const, value })),
     ...nilai.keterampilan.map((value) => ({ tipe: "keterampilan" as const, value })),
   ];
-  const opsiTipe = (tipe === "minat" ? opsi.minat : opsi.keterampilan).filter(
-    (value) => !(tipe === "minat" ? nilai.minat : nilai.keterampilan).includes(value),
-  );
+  const labelChip = (tipeChip: "minat" | "keterampilan", value: string): string =>
+    tipeChip === "minat" ? (opsi.minat.find((o) => o.key === value)?.label ?? value) : value;
+  const opsiTipe = (tipe === "minat"
+    ? opsi.minat.map((o) => ({ value: o.key, label: o.label }))
+    : opsi.keterampilan.map((v) => ({ value: v, label: v }))
+  ).filter((o) => !(tipe === "minat" ? nilai.minat : nilai.keterampilan).includes(o.value));
 
   const hapus = (tipeChip: "minat" | "keterampilan", value: string) =>
     apply(
@@ -155,11 +159,11 @@ export function DirektoriControls({
                   key={`${tipeChip}:${value}`}
                   className="inline-flex items-center gap-1 rounded-full border border-primary-200 bg-primary-50 px-2.5 py-[2px] text-[10.5px] font-semibold text-primary-800"
                 >
-                  {value}
+                  {labelChip(tipeChip, value)}
                   <button
                     type="button"
                     onClick={() => hapus(tipeChip, value)}
-                    aria-label={`Hapus ${value}`}
+                    aria-label={`Hapus ${labelChip(tipeChip, value)}`}
                     className="sb-btn sb-btn-ghost !h-4 !min-h-0 !rounded-full !px-1 text-primary-800"
                   >
                     <X size={10} aria-hidden />
@@ -182,9 +186,9 @@ export function DirektoriControls({
                   className="sb-input !h-7 !min-h-0 appearance-none !rounded-sb-sm !border-0 !bg-transparent py-0 pl-2 pr-6 text-[11px] text-muted"
                 >
                   <option value="">{tipe === "minat" ? "Tambah minat…" : "Tambah keterampilan…"}</option>
-                  {opsiTipe.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
+                  {opsiTipe.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
                     </option>
                   ))}
                 </select>
