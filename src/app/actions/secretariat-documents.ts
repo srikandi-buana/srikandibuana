@@ -846,7 +846,7 @@ export async function saveGeneratedSecretariatDocument(formData: FormData): Prom
                 'previous_status', existing_target.status,
                 'previous_title', existing_target.title,
                 'previous_number', existing_target.number
-              ))
+              )
               FROM existing_target
               WHERE existing_target.id = next_revision.id
             ) END,
@@ -860,7 +860,7 @@ export async function saveGeneratedSecretariatDocument(formData: FormData): Prom
             'status', next_revision.status,
             'source_reference', ${sourceReference}::text,
             'source_field_key', ${resolvedSourceFieldKey}::text
-          ))
+          )
         FROM next_revision
         INNER JOIN generation ON generation.document_id = next_revision.id
         RETURNING id
