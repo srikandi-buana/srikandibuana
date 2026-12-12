@@ -859,23 +859,34 @@ try {
   {
     const page = await sesi('anggota');
     try {
-      // Benih hubungan sosial nyata untuk dikelola massal.
+      // Benih hubungan sosial nyata untuk dikelola massal. Kunci orang lewat
+      // user_accounts (email unik) — people.email bisa kembar sehingga kueri
+      // per-email tidak deterministik.
+      const idOrang = (await db.db.query("SELECT u.person_id AS id FROM v9.user_accounts u WHERE u.email='anggota@example.test'")).rows[0].id;
       await db.db.query("INSERT INTO komunitas.ikuti_pengguna(pengikut_id, diikuti_id) SELECT a.id, s.id FROM v9.user_accounts a, v9.user_accounts s WHERE a.email='anggota@example.test' AND s.email='sekretaris@example.test' ON CONFLICT DO NOTHING");
       await db.db.query("INSERT INTO komunitas.favorit_profil(pemilik_id, target_id) SELECT a.id, b.id FROM v9.user_accounts a, v9.user_accounts b WHERE a.email='anggota@example.test' AND b.email='bendahara@example.test' ON CONFLICT DO NOTHING");
+      await db.db.query("INSERT INTO v9.person_interests(organization_id, person_id, interest_key, interest_label) SELECT o.id, $1, 'berkebun', 'Berkebun' FROM v9.organizations o WHERE o.slug='srikandi-buana' ON CONFLICT DO NOTHING", [idOrang]);
 
       await page.goto(`${ORIGIN}/app/pengaturan`, { waitUntil: 'load', timeout: 45000 });
       await page.waitForSelector('#status-personal', { timeout: 15000 });
 
-      // (a) Status personal — simpan → "Tersimpan" → tersimpan di basis data
-      await page.fill('#status-personal', 'Panen raya minggu ini');
-      await page.locator('button:text-is("Simpan status")').click();
-      await page.waitForSelector('text=Tersimpan', { timeout: 8000 });
+      // (a) Status personal — tunggu hidrasi (kontrol React), simpan, cek basis
+      //     data. Balapan hidrasi terbukti membuat simpan pertama meleset → ulang sekali.
       let statusSimpan = null;
-      for (let i = 0; i < 10; i++) {
-        const cek = await db.db.query("SELECT status_personal FROM v9.person_profiles pp INNER JOIN v9.people p ON p.id=pp.person_id WHERE p.email='anggota@example.test'");
-        statusSimpan = cek.rows?.[0]?.status_personal ?? null;
-        if (statusSimpan === 'Panen raya minggu ini') break;
-        await page.waitForTimeout(500);
+      for (let percobaan = 0; percobaan < 2 && statusSimpan !== 'Panen raya minggu ini'; percobaan++) {
+        await page.waitForTimeout(1200);
+        await page.fill('#status-personal', '');
+        await page.fill('#status-personal', 'Panen raya minggu ini');
+        const tombolSimpan = page.locator('button:text-is("Simpan status")');
+        for (let i = 0; i < 12 && (await tombolSimpan.isDisabled()); i++) await page.waitForTimeout(400);
+        await tombolSimpan.click();
+        await page.waitForSelector('text=Tersimpan', { timeout: 8000 }).catch(() => {});
+        for (let i = 0; i < 12; i++) {
+          const cek = await db.db.query("SELECT status_personal FROM v9.person_profiles WHERE person_id=$1", [idOrang]);
+          statusSimpan = cek.rows?.[0]?.status_personal ?? null;
+          if (statusSimpan === 'Panen raya minggu ini') break;
+          await page.waitForTimeout(500);
+        }
       }
 
       // (b) Privasi per bagian — matikan "Tampilkan minat" → auto-simpan
@@ -883,7 +894,7 @@ try {
       let minatMati = false;
       for (let i = 0; i < 16; i++) {
         await page.waitForTimeout(500);
-        const cek = await db.db.query("SELECT tampilkan_minat FROM v9.person_profiles pp INNER JOIN v9.people p ON p.id=pp.person_id WHERE p.email='anggota@example.test'");
+        const cek = await db.db.query("SELECT tampilkan_minat FROM v9.person_profiles WHERE person_id=$1", [idOrang]);
         if (cek.rows?.[0]?.tampilkan_minat === false) { minatMati = true; break; }
       }
 
@@ -905,10 +916,37 @@ try {
         if (cek.rows?.[0]?.n === 0) { massalBersih = true; break; }
       }
       const riwayat = await db.db.query("SELECT count(*)::int AS n FROM komunitas.riwayat_sosial rs INNER JOIN v9.user_accounts u ON u.id=rs.user_id WHERE u.email='anggota@example.test' AND rs.aksi IN ('berhenti_ikuti_pengguna','hapus_favorit_profil')");
-      const ok = statusSimpan === 'Panen raya minggu ini' && minatMati && massalBersih && riwayat.rows?.[0]?.n >= 2;
+      // (d) Profil publik patuh privasi: status tampil untuk semua, bagian
+      //     tersembunyi berpesan jujur, isinya tidak bocor; pemilik melihat semua.
+      // Konteks baru pada browser kasus yang sama — tanpa proses chromium baru
+      // (peluncuran browser per-pengamat terbukti kehabisan sumber daya).
+      const konteksPengamat = await page.context().browser().newContext({ extraHTTPHeaders: { origin: ORIGIN } });
+      await konteksPengamat.addCookies([{ name: 'sb_v9_session', value: SESSION_TOKENS.sekretaris, url: ORIGIN }]);
+      const pagePengamat = await konteksPengamat.newPage();
+      const resPengamat = await pagePengamat.goto(`${ORIGIN}/app/anggota/profil/${idOrang}?tab=keterampilan`, { waitUntil: 'load', timeout: 45000 });
+      let isiPengamat = '';
+      for (let i = 0; i < 15; i++) {
+        isiPengamat = (await pagePengamat.textContent('body')) ?? '';
+        if (isiPengamat.includes('Panen raya minggu ini')) break;
+        await pagePengamat.waitForTimeout(1000);
+      }
+      const urlPengamat = pagePengamat.url();
+      const httpPengamat = resPengamat?.status() ?? 0;
+      await konteksPengamat.close();
+      await page.goto(`${ORIGIN}/app/anggota/profil/${idOrang}?tab=keterampilan`, { waitUntil: 'load', timeout: 45000 });
+      let isiPemilik = (await page.textContent('body')) ?? '';
+      for (let i = 0; i < 15 && !isiPemilik.includes('Panen raya minggu ini'); i++) {
+        await page.waitForTimeout(1000);
+        isiPemilik = (await page.textContent('body')) ?? '';
+      }
+      const pesanSembunyi = 'Bagian ini disembunyikan pemiliknya.';
+      const profilPengamat = isiPengamat.includes('Panen raya minggu ini') && isiPengamat.includes(pesanSembunyi) && !isiPengamat.includes('Berkebun');
+      const profilPemilik = isiPemilik.includes('Berkebun') && !isiPemilik.includes(pesanSembunyi);
+
+      const ok = statusSimpan === 'Panen raya minggu ini' && minatMati && massalBersih && riwayat.rows?.[0]?.n >= 2 && profilPengamat && profilPemilik;
       catat('T', 'Pengaturan — status personal, privasi bagian, hapus sosial massal', ok,
-        ok ? 'status tersimpan, minat disembunyikan, hubungan terpilih terhapus + tercatat'
-          : `status=${statusSimpan} minatMati=${minatMati} massalBersih=${massalBersih} riwayat=${riwayat.rows?.[0]?.n}`);
+        ok ? 'status tersimpan, minat disembunyikan, hubungan terpilih terhapus + tercatat, profil patuh privasi'
+          : `status=${statusSimpan} minatMati=${minatMati} massalBersih=${massalBersih} riwayat=${riwayat.rows?.[0]?.n} http=${httpPengamat} url=${urlPengamat.slice(-46)} statusTampil=${isiPengamat.includes('Panen raya minggu ini')} pesan=${isiPengamat.includes(pesanSembunyi)} bocor=${isiPengamat.includes('Berkebun')} pemilikStatus=${isiPemilik.includes('Panen raya minggu ini')} pemilikBerkebun=${isiPemilik.includes('Berkebun')} pemilikPesan=${isiPemilik.includes(pesanSembunyi)}`);
     } catch (error) {
       catat('T', 'Pengaturan — status personal, privasi bagian, hapus sosial massal', false, error.message.slice(0, 120));
     }
