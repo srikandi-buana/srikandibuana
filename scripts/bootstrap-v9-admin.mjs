@@ -65,7 +65,7 @@ const sql = makeSql(connectionString);
 const rows = await sql`
   WITH claim AS (
     SELECT 1
-    WHERE NOT EXISTS (SELECT 1 FROM v9.user_accounts)
+    WHERE NOT EXISTS (SELECT 1 FROM v9.user_accounts WHERE COALESCE(email,'') NOT LIKE '%@srikandibuana.internal')
       AND NOT EXISTS (SELECT 1 FROM v9.bootstrap_state)
       AND EXISTS (
         SELECT 1 FROM v9.organizations

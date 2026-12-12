@@ -34,7 +34,9 @@ BEGIN
   GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA v9 TO v9_app;
   REVOKE ALL ON v9.schema_migrations FROM v9_app;
   REVOKE UPDATE, DELETE ON v9.audit_events FROM v9_app;
-  IF (SELECT count(*) FROM v9.user_accounts) <> 0 THEN RAISE EXCEPTION 'UNEXPECTED_ACCOUNTS'; END IF;
+  -- Akun sistem (mis. Asisten Srikandi Buana, domain .internal dari migrasi 0081)
+  -- memang hadir sejak lahir; yang wajib nol adalah akun biasa.
+  IF (SELECT count(*) FROM v9.user_accounts WHERE COALESCE(email,'') NOT LIKE '%@srikandibuana.internal') <> 0 THEN RAISE EXCEPTION 'UNEXPECTED_ACCOUNTS'; END IF;
 END $fresh_install$;
 `;
 }
