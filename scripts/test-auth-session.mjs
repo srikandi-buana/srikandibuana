@@ -56,7 +56,7 @@ try {
  fixture.cookie=null;fixture.authorization=`Bearer ${token}`;assert.equal((await session.getIdentity()).userId,account.id,'Bearer token resolves the same V9 identity');
  fixture.cookie=token;fixture.authorization='Bearer invalid-token';assert.equal(await session.getIdentity(),null,'invalid Bearer must not fall back to a valid browser cookie');
  fixture.authorization=null;fixture.mode='expired';assert.equal(await session.getIdentity(),null);fixture.mode='ok';
- await session.revokeCurrentSession();assert.equal(fixture.cookie,null);assert.equal(fixture.deleted,1);assert.match(fixture.queries.at(-1).text,/UPDATE v9.sessions/);
+ await session.revokeCurrentSession();assert.equal(fixture.cookie,null);assert.equal(fixture.deleted,2);assert.match(fixture.queries.at(-1).text,/UPDATE v9.sessions/);
  const count=fixture.queries.length;assert.equal(await session.getIdentity(),null);assert.equal(fixture.queries.length,count);
  fixture.cookie=token;fixture.queriesFail=true;await session.revokeCurrentSession();assert.equal(fixture.cookie,null,'Clear browser cookie even if DB unavailable');
  reset();fixture.queriesFail=true;assert.match((await auth.login({},form())).error,/tidak tersedia/);assert.equal(fixture.cookie,null);
