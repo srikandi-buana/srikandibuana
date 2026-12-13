@@ -77,13 +77,23 @@ assert.doesNotMatch(notifications, /ComingSoonBadge|Notifikasi operasional belum
 assert.match(notifications, /NotificationReadButton/);
 assert.match(notifications, /Notifikasi gagal dimuat/);
 
-// Relasi dokumen bidang: kini aktif — badge "Segera Hadir" dihapus dan seksi
-// dokumen memakai relasi izin eksplisit v9.field_document_links (bukan
-// derivasi teks pemilik).
-for (const marker of ["Pembuat Formulir"]) {
-  assert.ok(fieldNav.includes(marker), "Field navigation must identify " + marker);
-  assert.ok(fieldSection.includes(marker), "Field section must show " + marker);
-}
+// Pembuat Formulir (migrasi 0088): kini aktif — badge "Segera Hadir" dihapus dan
+// seksi "Formulir & Pendataan" menyediakan formulir dinamis dengan versi skema
+// (versi terbit terkunci, jawaban berlabel versi). Pembuat Formulir level Studio
+// Data tetap terkunci.
+assert.ok(!/comingSoon: "Pembuat Formulir"/.test(fieldNav), "Field navigation must no longer mark the form builder as coming soon");
+assert.ok(!/ComingSoonBadge label="Pembuat Formulir"/.test(fieldSection), "Field section must no longer mark the form builder as coming soon");
+assert.ok(!/Form Builder generik belum tersedia/.test(fieldSection), "Field section must no longer say the generic form builder is unavailable");
+assert.ok(fieldSection.includes("FieldFormsSection"), "Field section must render the real form-builder section");
+const fieldForms = read("../src/components/field-forms-section.tsx");
+const fieldFormBuilder = read("../src/components/field-form-builder.tsx");
+const fieldFormsActions = read("../src/app/actions/field-forms.ts");
+assert.ok(fieldForms.includes("v9.field_form_versions"), "Form schemas must use versioned storage");
+assert.ok(fieldForms.includes("field_form_submissions"), "Submissions must store per-version answers");
+assert.ok(fieldFormBuilder.includes("simpanSkemaFormulir"), "Schema editor must save through the versioned action");
+assert.ok(fieldFormsActions.includes("kirimJawabanFormulir"), "Submission action must validate answers server-side");
+assert.ok(fieldFormsActions.includes("field_form.created"), "Form creation must write an audit event");
+assert.ok(fieldFormsActions.includes("field_form.version.published"), "Version publishing must write an audit event");
 // Anggaran formal & realisasi: kini aktif — badge "Segera Hadir" dihapus dan
 // seksi anggaran menampilkan anggaran ditautkan + realisasi dari jurnal posted.
 assert.ok(!/comingSoon: "Anggaran formal & realisasi"/.test(fieldNav), "Field navigation must no longer mark budgets as coming soon");
