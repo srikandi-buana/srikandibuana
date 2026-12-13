@@ -321,7 +321,7 @@ export default async function AppHome() {
       ? "/app/bidang/" + fieldScope + "/tugas"
       : "/app/pengurus/tugas";
   const agendaHref = memberScope
-    ? "/app/anggota/agenda"
+    ? "/app/agenda"
     : can(identity, "secretariat:read")
       ? "/app/sekretariat/agenda"
       : fieldScope

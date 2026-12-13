@@ -142,7 +142,7 @@ export async function enrollOwnTrainingSession(sessionId: string): Promise<Enrol
     }
 
     revalidatePath("/app/anggota");
-    revalidatePath("/app/anggota/agenda");
+    revalidatePath("/app/agenda");
     return row.registration_status === "registered"
       ? { ok: true, status: "registered", message: "Pendaftaran Anda berhasil dicatat." }
       : { ok: true, status: "waitlisted", message: "Kuota utama telah penuh. Nama Anda masuk daftar tunggu." };

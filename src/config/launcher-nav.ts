@@ -3,6 +3,8 @@
  * mengikuti arsitektur informasi global V9.2:
  *   A. Jelajahi · B. Sosial & Komunitas · C. Ruang Pribadi ·
  *   D. Preferensi · E. Aplikasi (sesuai permission).
+ * Area Komunitas (hub, Forum, Agenda) mengikuti struktur tab Komunitas pada
+ * aplikasi Android — agenda terbuka untuk semua akun, tanpa syarat keanggotaan.
  * Item ber-`permission` hanya tampil bila sesi memiliki izin efektif tersebut
  * (pemeriksaan akses tetap ditegakkan server-side di setiap halaman).
  */
@@ -34,6 +36,7 @@ export const LAUNCHER_NAV: LauncherNavGroup[] = [
     items: [
       { label: "Komunitas", href: "/app/komunitas" },
       { label: "Forum", href: "/forum" },
+      { label: "Agenda", href: "/app/agenda" },
       { label: "Daftar Anggota", href: "/app/daftar-anggota" },
       { label: "Pesan", href: "/app/pesan" },
     ],
@@ -44,7 +47,6 @@ export const LAUNCHER_NAV: LauncherNavGroup[] = [
       { label: "Profil", href: "/app/profil" },
       { label: "Aktivitas", href: "/app/aktivitas" },
       { label: "Riwayat", href: "/app/riwayat" },
-      { label: "Agenda & Kehadiran", href: "/app/anggota/agenda", permission: "member:self" },
       { label: "Penugasan", href: "/app/anggota/tugas", permission: "member:self" },
       { label: "Kontribusi", href: "/app/anggota/kontribusi", permission: "member:self" },
     ],

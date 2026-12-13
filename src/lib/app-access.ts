@@ -68,6 +68,7 @@ export function canAccessAppHref(identity: AppIdentity, href: string): boolean {
     "/app/pengaturan",
     "/app/aktivitas",
     "/app/riwayat",
+    "/app/agenda",
     "/app/komunitas",
     "/app/produk",
     "/app/dokumen",

@@ -434,7 +434,7 @@ export const DASHBOARDS: DashboardSpec[] = [
     ],
     quickActions: [
       { label: "Perbarui profil", href: "/app/anggota/profil", permission: "member:self" },
-      { label: "Agenda saya", href: "/app/anggota/agenda", permission: "member:self" },
+      { label: "Agenda saya", href: "/app/agenda", permission: "member:self" },
       { label: "Kontribusi saya", href: "/app/anggota/kontribusi", permission: "member:self" },
       { label: "Forum", href: "/forum", permission: "member:self" },
     ],
