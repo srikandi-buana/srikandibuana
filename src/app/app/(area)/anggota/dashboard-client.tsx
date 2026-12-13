@@ -92,7 +92,7 @@ export function AnggotaHomeClient({
         <div><p className="sb-label">Aksi cepat</p><h2 className="mt-1 font-display text-lg font-semibold">Yang bisa langsung Anda kerjakan.</h2></div>
         <p className="mt-2 text-xs leading-relaxed text-muted">Lengkapi profil, ikuti agenda, dan pantau tindak lanjut. Status keanggotaan dan nomor induk tetap dikelola Sekretariat; portal ini bukan direktori data pribadi anggota lain.</p>
         <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {[["Profil & keamanan", "/app/pengaturan", "Perbarui kontak, desa, minat, dan kata sandi."], ["Daftar anggota", "/app/daftar-anggota", "Lihat profil publik sesama anggota."], ["Agenda & pelatihan", "/app/anggota/agenda", "Kegiatan yang dibagikan dan pendaftaran pelatihan."], ["Tugas saya", "/app/anggota/tugas", "Kerjakan dan laporkan tugas Anda."], ["Kontribusi saya", "/app/anggota/kontribusi", "Catatan kontribusi pada organisasi."], ["Forum diskusi", "/forum", "Satu forum komunitas — tanya, berbagi, dan kolaborasi."], ["Pusat notifikasi", "/app/notifikasi", "Pemberitahuan dan penugasan aktif."]].map(([title,href,description])=><Link key={href} href={href} className="group min-w-0 rounded-xl border border-line px-3.5 py-3 transition hover:border-primary-500"><h3 className="text-[12.5px] font-semibold text-ink group-hover:text-primary-700">{title} <span aria-hidden="true">↗</span></h3><p className="mt-1 text-[10.5px] leading-relaxed text-muted">{description}</p></Link>)}
+          {[["Profil & keamanan", "/app/pengaturan", "Perbarui kontak, desa, minat, dan kata sandi."], ["Daftar anggota", "/app/daftar-anggota", "Lihat profil publik sesama anggota."], ["Agenda & pelatihan", "/app/agenda", "Kegiatan yang dibagikan dan pendaftaran pelatihan."], ["Tugas saya", "/app/anggota/tugas", "Kerjakan dan laporkan tugas Anda."], ["Kontribusi saya", "/app/anggota/kontribusi", "Catatan kontribusi pada organisasi."], ["Forum diskusi", "/forum", "Satu forum komunitas — tanya, berbagi, dan kolaborasi."], ["Pusat notifikasi", "/app/notifikasi", "Pemberitahuan dan penugasan aktif."]].map(([title,href,description])=><Link key={href} href={href} className="group min-w-0 rounded-xl border border-line px-3.5 py-3 transition hover:border-primary-500"><h3 className="text-[12.5px] font-semibold text-ink group-hover:text-primary-700">{title} <span aria-hidden="true">↗</span></h3><p className="mt-1 text-[10.5px] leading-relaxed text-muted">{description}</p></Link>)}
         </div>
       </section>
 
@@ -102,7 +102,7 @@ export function AnggotaHomeClient({
             <CardHeader
               title="Agenda terdekat"
               subtitle="Kegiatan dan rapat yang memang dibagikan kepada anggota"
-              action={<Link href="/app/anggota/agenda" className="text-[11.5px] font-semibold text-primary-700">Semua agenda</Link>}
+              action={<Link href="/app/agenda" className="text-[11.5px] font-semibold text-primary-700">Semua agenda</Link>}
             />
             {data.events.length ? (
               <div className="divide-y divide-line">
@@ -134,7 +134,7 @@ export function AnggotaHomeClient({
             <CardHeader
               title="Pelatihan & pengembangan"
               subtitle="Jadwal pelatihan dari Bidang Pemberdayaan & Pelatihan"
-              action={<Link href="/app/anggota/agenda" className="text-[11.5px] font-semibold text-primary-700">Lihat agenda</Link>}
+              action={<Link href="/app/agenda" className="text-[11.5px] font-semibold text-primary-700">Lihat agenda</Link>}
             />
             {data.trainings.length ? (
               <div className="divide-y divide-line">

@@ -240,7 +240,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Profil Saya", href: "/app/profil" },
     { label: "Aktivitas", href: "/app/aktivitas" },
     { label: "Riwayat", href: "/app/riwayat" },
-    { label: "Agenda & Kehadiran", href: "/app/anggota/agenda" },
+    { label: "Agenda", href: "/app/agenda" },
     { label: "Penugasan", href: "/app/anggota/tugas" },
     { label: "Kontribusi", href: "/app/anggota/kontribusi" },
   ],

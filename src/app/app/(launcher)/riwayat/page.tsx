@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck, ScrollText, CalendarCheck2, ClipboardList, HandCoins, IdCard, Users } from "lucide-react";
+import { ShieldCheck, ScrollText, CalendarCheck2, ClipboardList, HandCoins, IdCard, Users, Newspaper, MessageSquare, MessagesSquare, Heart } from "lucide-react";
 import { requireIdentity } from "@/lib/session";
 import { loadMemberAreaData } from "@/lib/member-area";
 import { loadRiwayatSaya } from "@/lib/member-riwayat";
+import { loadAktivitasSaya, loadHubunganSosial, type HubunganSosialItem } from "@/lib/member-aktivitas";
 import { Badge, Card, CardHeader, PageHeader, EmptyInline } from "@/components/ui";
 import { formatDateID } from "@/lib/format";
 
@@ -51,8 +52,40 @@ const KATEGORI = [
   { id: "penugasan", label: "Penugasan" },
   { id: "kontribusi", label: "Kontribusi" },
   { id: "sosial", label: "Sosial" },
+  { id: "linimasa", label: "Linimasa sosial" },
   { id: "akun", label: "Akun" },
 ] as const;
+
+function DaftarSosial({ items, label }: { items: HubunganSosialItem[]; label: string }) {
+  return (
+    <div>
+      <p className="mb-1 px-4 pt-3 text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
+      {items.length ? (
+        <ul className="divide-y divide-line">
+          {items.map((item) => (
+            <li key={item.userId}>
+              {item.personId ? (
+                <Link href={`/app/anggota/profil/${item.personId}`} className="block px-4 py-2.5 hover:bg-paper">
+                  <p className="text-[12.5px] font-semibold text-ink">{item.nama}</p>
+                  <p className="mt-0.5 text-[11px] text-muted">{formatDateID(item.waktu)}</p>
+                </Link>
+              ) : (
+                <div className="px-4 py-2.5">
+                  <p className="text-[12.5px] font-semibold text-ink">{item.nama}</p>
+                  <p className="mt-0.5 text-[11px] text-muted">{formatDateID(item.waktu)}</p>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="px-4 py-3">
+          <EmptyInline>Belum ada catatan.</EmptyInline>
+        </div>
+      )}
+    </div>
+  );
+}
 
 /**
  * Ruang Riwayat — arsip kronologis rekam jejak pengguna. Seluruh data berasal
@@ -80,6 +113,30 @@ export default async function RiwayatPage() {
         : "UnknownError";
     console.warn("[member-riwayat] Archive unavailable", errorType);
   }
+  let aktivitas: Awaited<ReturnType<typeof loadAktivitasSaya>> | null = null;
+  try {
+    aktivitas = await loadAktivitasSaya(identity.userId);
+  } catch (reason) {
+    const errorType =
+      reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
+        ? reason.name
+        : "UnknownError";
+    console.warn("[member-riwayat] Linimasa unavailable", errorType);
+  }
+  let sosial: Awaited<ReturnType<typeof loadHubunganSosial>> | null = null;
+  try {
+    sosial = await loadHubunganSosial(identity.userId);
+  } catch (reason) {
+    const errorType =
+      reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
+        ? reason.name
+        : "UnknownError";
+    console.warn("[member-riwayat] Hubungan sosial unavailable", errorType);
+  }
+  const topikLinimasa = aktivitas?.topik ?? [];
+  const kabar = topikLinimasa.filter((item) => item.jenis === "status");
+  const forumTopik = topikLinimasa.filter((item) => item.jenis !== "status");
+  const balasanLinimasa = aktivitas?.balasan ?? [];
 
   const tasks = [...(area?.tasks ?? [])].sort((a, b) => (b.dueDate ?? "").localeCompare(a.dueDate ?? ""));
   const trainings = (area?.trainings ?? []).filter((item) => item.attendanceStatus && item.attendanceStatus !== "not_marked");
@@ -172,7 +229,7 @@ export default async function RiwayatPage() {
           <div className="border-t border-line px-4 py-2.5 text-[10.5px] leading-relaxed text-muted2">
             Data kehadiran berasal dari transaksi organisasi dan tidak dapat diubah dari halaman ini.
             Rincian agenda tersedia di{" "}
-            <Link href="/app/anggota/agenda" className="font-semibold text-primary-700 underline">Agenda &amp; Kehadiran</Link>.
+            <Link href="/app/agenda" className="font-semibold text-primary-700 underline">Agenda</Link>.
           </div>
         </Card>
       </section>
@@ -275,6 +332,122 @@ export default async function RiwayatPage() {
         </Card>
       </section>
 
+      <section id="linimasa" className="mb-5 scroll-mt-24">
+        <div className="space-y-4">
+          <Card>
+            <CardHeader
+              title="Kabar saya"
+              subtitle="Status/kabar yang Anda bagikan"
+              action={<Newspaper size={14} className="text-muted2" />}
+            />
+            {kabar.length ? (
+              <ul className="divide-y divide-line">
+                {kabar.map((item) => (
+                  <li key={item.id}>
+                    <Link href={`/forum/${item.slug}`} className="block px-4 py-3 hover:bg-paper">
+                      <p className="min-w-0 truncate text-[13px] font-semibold text-ink">{item.judul}</p>
+                      <p className="mt-1 text-[11px] text-muted">
+                        {formatDateID(item.waktu)} · {item.jumlahSuka} apresiasi
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="px-4 py-4">
+                <EmptyInline>Belum ada kabar. Bagikan kabar dari halaman Beranda.</EmptyInline>
+              </div>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Topik forum saya"
+              subtitle="Diskusi yang Anda tulis di forum komunitas"
+              action={<MessageSquare size={14} className="text-muted2" />}
+            />
+            {forumTopik.length ? (
+              <ul className="divide-y divide-line">
+                {forumTopik.map((item) => (
+                  <li key={item.id}>
+                    <Link href={`/forum/${item.slug}`} className="block px-4 py-3 hover:bg-paper">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="min-w-0 truncate text-[13px] font-semibold text-ink">{item.judul}</p>
+                        <Badge tone="neutral">{item.kategori}</Badge>
+                      </div>
+                      <p className="mt-1 text-[11px] text-muted">
+                        {formatDateID(item.waktu)} · {item.jumlahBalasan} balasan · {item.jumlahSuka} apresiasi
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="px-4 py-4">
+                <EmptyInline>Belum ada topik. Mulai diskusi di halaman Forum.</EmptyInline>
+              </div>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Komentar saya"
+              subtitle="Balasan terakhir yang Anda tulis"
+              action={<MessagesSquare size={14} className="text-muted2" />}
+            />
+            {balasanLinimasa.length ? (
+              <ul className="divide-y divide-line">
+                {balasanLinimasa.map((item) => (
+                  <li key={item.id}>
+                    <Link href={`/forum/${item.topikSlug}`} className="block px-4 py-3 hover:bg-paper">
+                      <p className="text-[11px] text-muted">
+                        pada <span className="font-semibold text-ink2">{item.topikJudul}</span> · {formatDateID(item.waktu)}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-ink2">{item.cuplikan}</p>
+                      <p className="mt-1 text-[11px] text-muted">{item.jumlahSuka} apresiasi</p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className="px-4 py-4">
+                <EmptyInline>Belum ada balasan yang tercatat.</EmptyInline>
+              </div>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Apresiasi"
+              subtitle="Pengakuan dari dan untuk sesama anggota"
+              action={<Heart size={14} className="text-muted2" />}
+            />
+            <div className="flex items-center justify-between gap-3 px-4 py-4">
+              <div>
+                <p className="text-[13px] font-semibold text-ink">
+                  {aktivitas?.sukaDiterima ?? 0} apresiasi diterima
+                </p>
+                <p className="mt-0.5 text-[11.5px] text-muted">
+                  {aktivitas?.sukaDiberi ?? 0} apresiasi Anda berikan kepada sesama
+                </p>
+              </div>
+              <Link href="/forum" className="sb-btn sb-btn-outline min-h-9 text-[12px]">Buka Forum</Link>
+            </div>
+          </Card>
+
+          <Card>
+            <CardHeader
+              title="Hubungan sosial"
+              subtitle="Pengikut baru dan akun yang Anda ikuti — data follow yang sebenarnya"
+              action={<Users size={14} className="text-muted2" />}
+            />
+            <DaftarSosial items={sosial?.pengikutBaru ?? []} label="Pengikut baru" />
+            <div className="border-t border-line" />
+            <DaftarSosial items={sosial?.mengikutiBaru ?? []} label="Mengikuti" />
+          </Card>
+        </div>
+      </section>
+
       <section id="akun" className="mb-5 scroll-mt-24">
         <Card>
           <CardHeader
@@ -308,7 +481,8 @@ export default async function RiwayatPage() {
         <p>
           Riwayat administratif tidak dapat dihapus atau dimanipulasi seperti postingan. Data
           kehadiran, persetujuan, penugasan, dan pengesahan bersumber dari transaksi organisasi
-          yang sah. Riwayat sosial tersedia pada bagian Sosial di atas; kabar terkini tetap di{" "}
+          yang sah. Riwayat sosial tersedia pada bagian Sosial di atas, kabar dan interaksi
+          terkini pada bagian Linimasa sosial; pantauan pesan dan tugas ada di{" "}
           <Link href="/app/aktivitas" className="font-semibold underline">Aktivitas</Link>.
         </p>
       </div>

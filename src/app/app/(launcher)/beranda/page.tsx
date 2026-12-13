@@ -101,7 +101,7 @@ export default async function BerandaKomunitasPage() {
           <section className="rounded-2xl border border-line bg-white p-4">
             <h2 className="mb-2.5 flex items-center gap-1.5 text-[13px] font-bold text-ink">
               <CalendarDays size={15} className="text-primary-700" aria-hidden /> Agenda mendatang
-              <Link href="/app/anggota/agenda" className="ml-auto text-[11px] font-semibold text-primary-700 hover:underline">
+              <Link href="/app/agenda" className="ml-auto text-[11px] font-semibold text-primary-700 hover:underline">
                 Lihat semua →
               </Link>
             </h2>

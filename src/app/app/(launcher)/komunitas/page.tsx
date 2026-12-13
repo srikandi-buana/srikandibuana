@@ -1,20 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Users, Sparkles, ArrowRight } from "lucide-react";
+import { MessagesSquare, CalendarDays, Users } from "lucide-react";
 import { requireIdentity } from "@/lib/session";
 import { WorkspaceHero, HeroStat } from "@/components/workspace-hero";
 import {
   loadKomunitasDirectory, loadStatistikKomunitas, loadTopikPopuler,
 } from "@/lib/komunitas-feed";
-import {
-  KomunitasDirectory, KomunitasRail, StatistikRail, TopikPopulerRail,
-} from "@/components/komunitas-cards";
+import { KomunitasDirectory, TopikPopulerRail } from "@/components/komunitas-cards";
 
 export const metadata: Metadata = { title: "Komunitas" };
 
 /**
- * Direktori komunitas (mockup 2026-12-09): temukan, ikuti, dan ikuti perkembangan
- * komunitas (kategori diskusi) dengan statistik nyata — tanpa angka dekoratif.
+ * Hub komunitas — mengikuti struktur tab Komunitas pada aplikasi Android:
+ * statistik nyata (Komunitas · Partisipan · Topik), pintasan Forum dan Agenda,
+ * daftar komunitas yang dapat diikuti, serta diskusi populer.
  */
 export default async function KomunitasPage() {
   const identity = await requireIdentity();
@@ -26,7 +25,7 @@ export default async function KomunitasPage() {
     [items, statistik, populer] = await Promise.all([
       loadKomunitasDirectory(identity.userId),
       loadStatistikKomunitas(),
-      loadTopikPopuler(identity.userId, 3),
+      loadTopikPopuler(identity.userId, 5),
     ]);
   } catch (reason) {
     const errorType =
@@ -36,21 +35,18 @@ export default async function KomunitasPage() {
     console.warn("[komunitas-directory] Source unavailable", errorType);
   }
 
-  const terpopuler = [...items].sort((a, b) => b.jumlahTopik - a.jumlahTopik).slice(0, 3);
-
   return (
     <div className="pb-10">
-      {/* Hero — widget WorkspaceHero (mockup "Komunitas Srikandi Buana") */}
       <WorkspaceHero
         image="/images/komunitas.jpg"
-        eyebrow="Srikandi Buana"
+        eyebrow="Ruang Partisipasi"
         title="Komunitas Srikandi Buana"
-        description="Bergabung, berbagi, dan tumbuh bersama dalam satu ekosistem pemberdayaan."
+        description="Temukan ruang belajar, kegiatan, dan kolaborasi. Untuk percakapan topik, gunakan Forum."
         chips={(statistik
           ? [
-              { label: "Anggota", value: statistik.totalAnggota },
               { label: "Komunitas", value: statistik.totalKomunitas },
-              { label: "Topik diskusi", value: statistik.totalTopik },
+              { label: "Partisipan", value: statistik.totalAnggota },
+              { label: "Topik", value: statistik.totalTopik },
             ]
           : []
         ).map((chip) => (
@@ -58,39 +54,46 @@ export default async function KomunitasPage() {
         ))}
       />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <KomunitasDirectory items={items} />
-
-        <div className="space-y-4">
-          {statistik ? <StatistikRail statistik={statistik} /> : null}
-          {terpopuler.length ? (
-            <KomunitasRail items={terpopuler} title="Komunitas Terpopuler" href="/app/komunitas" />
-          ) : null}
-
-          <section className="overflow-hidden rounded-2xl border border-line bg-[var(--sb-primary-900)] text-white">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/forum/gabung.jpg" alt="" className="h-28 w-full object-cover opacity-60" />
-            <div className="p-4">
-              <h2 className="flex items-center gap-1.5 text-[13px] font-bold">
-                <Sparkles size={15} className="text-[var(--sb-accent-300)]" aria-hidden />
-                Aktif di Komunitas Lebih Bermakna
-              </h2>
-              <p className="mt-1.5 text-[11px] leading-relaxed text-white/80">
-                &ldquo;Bersama Srikandi Buana, kita lebih kuat.&rdquo; — bagikan pengalaman,
-                ikuti diskusi, dan tumbuh bersama.
-              </p>
-              <Link
-                href="/forum"
-                className="sb-btn sb-btn-accent mt-3 min-h-9"
-              >
-                Gabung Sekarang <ArrowRight size={13} aria-hidden />
-              </Link>
-            </div>
-          </section>
-
-          {populer.length ? <TopikPopulerRail items={populer} /> : null}
-        </div>
+      <div className="mt-5 grid grid-cols-2 gap-3">
+        <Link
+          href="/forum"
+          className="flex min-h-[84px] items-start gap-3 rounded-2xl border border-line bg-white p-4 transition hover:border-primary-300 hover:bg-paper"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700">
+            <MessagesSquare size={17} aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13px] font-bold text-ink">Buka Forum</span>
+            <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">Diskusi dan berbagi pengetahuan.</span>
+          </span>
+        </Link>
+        <Link
+          href="/app/agenda"
+          className="flex min-h-[84px] items-start gap-3 rounded-2xl border border-line bg-white p-4 transition hover:border-primary-300 hover:bg-paper"
+        >
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700">
+            <CalendarDays size={17} aria-hidden />
+          </span>
+          <span className="min-w-0">
+            <span className="block text-[13px] font-bold text-ink">Agenda</span>
+            <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">Kegiatan dan pelatihan.</span>
+          </span>
+        </Link>
       </div>
+
+      <section className="mt-6">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="text-[15px] font-bold text-ink">Semua komunitas</h2>
+          <span className="text-[11px] font-bold text-primary-700">{items.length}</span>
+        </div>
+        <KomunitasDirectory items={items} />
+      </section>
+
+      {populer.length ? (
+        <section className="mt-6">
+          <TopikPopulerRail items={populer} title="Diskusi populer" linkLabel="Lihat forum" linkHref="/forum?tab=populer" />
+        </section>
+      ) : null}
     </div>
   );
 }

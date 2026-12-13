@@ -40,7 +40,8 @@ assert.match(beranda, /Bersama Tumbuh, Bersama Berdaya/, "hero mengikuti rujukan
 // --- 5. Halaman Komunitas (direktori) ----------------------------------------
 const komunitasPage = read("../src/app/app/(launcher)/komunitas/page.tsx");
 assert.match(komunitasPage, /KomunitasDirectory/, "halaman komunitas memuat direktori");
-assert.match(komunitasPage, /StatistikRail/, "halaman komunitas memuat statistik");
+assert.match(komunitasPage, /HeroStat/, "halaman komunitas memuat statistik (chip hero, mengikuti tab Komunitas Android)");
+assert.match(komunitasPage, /loadStatistikKomunitas/, "statistik halaman komunitas berasal dari agregasi nyata");
 assert.match(komunitasPage, /Komunitas Srikandi Buana/, "hero direktori mengikuti rujukan mockup");
 
 const cards = read("../src/components/komunitas-cards.tsx");
