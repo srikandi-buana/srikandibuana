@@ -166,7 +166,9 @@ export default function SettingsScreen() {
 
       <SectionHeader title="Privasi & kebijakan" />
       <RowLink icon="doc" title="Syarat & Ketentuan" body="Ketentuan penggunaan layanan." onPress={() => void open("/syarat")} />
-      <RowLink icon="shield" title="Kebijakan Privasi" body="Pengelolaan data dan privasi." onPress={() => void open("/privasi")} />
+      <RowLink icon="shield" title="Kebijakan Privasi" body="Pengelolaan data dan privasi." onPress={() => void open("/kebijakan/privasi")} />
+      <RowLink icon="doc" title="Hak data & penutupan akun" body="Tinjau cara mengajukan akses, koreksi, atau penghapusan data." onPress={() => void open("/kebijakan/hak-data-pribadi")} />
+      <RowLink icon="message" title="Ajukan permintaan hak data / hapus akun" body="Buka kanal resmi organisasi untuk mengajukan permintaan data pribadi atau penutupan akun." onPress={() => void open("/kontak?tujuan=privasi")} />
 
       <SectionHeader title="Ruang kerja" />
       <RowLink icon="workspace" title="Penugasan & ruang kerja" body="Pilih konteks peran aktif yang diberikan server." onPress={() => router.push("/workspace")} />

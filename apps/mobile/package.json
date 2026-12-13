@@ -9,7 +9,8 @@
     "ios": "expo run:ios",
     "typecheck": "tsc --noEmit",
     "doctor": "expo-doctor",
-    "export:android": "expo export --platform android --output-dir .expo-export-check"
+    "export:android": "expo export --platform android --output-dir .expo-export-check",
+    "release:preflight": "node scripts/check-android-release.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.1.1",

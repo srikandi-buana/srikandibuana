@@ -38,7 +38,9 @@ export default function HelpScreen() {
 
       <SectionHeader title="Informasi resmi" />
       <RowLink icon="doc" title="Syarat & Ketentuan" body="Buka dokumen resmi di web." onPress={() => void open("/syarat")} />
-      <RowLink icon="shield" title="Kebijakan Privasi" body="Buka kebijakan privasi resmi." onPress={() => void open("/privasi")} />
+      <RowLink icon="shield" title="Kebijakan Privasi" body="Buka kebijakan privasi organisasi." onPress={() => void open("/kebijakan/privasi")} />
+      <RowLink icon="doc" title="Hak data & penutupan akun" body="Lihat prosedur permintaan akses, koreksi, atau penghapusan data." onPress={() => void open("/kebijakan/hak-data-pribadi")} />
+      <RowLink icon="message" title="Ajukan permintaan hak data / hapus akun" body="Buka kanal resmi organisasi untuk mengajukan permintaan data pribadi atau penutupan akun." onPress={() => void open("/kontak?tujuan=privasi")} />
       <RowLink icon="message" title="Kontak organisasi" body="Lihat informasi kontak resmi Srikandi Buana." onPress={() => void open("/kontak")} />
 
       <View style={styles.note}>

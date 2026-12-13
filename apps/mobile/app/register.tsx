@@ -36,7 +36,8 @@ export default function RegisterScreen() {
   const [result, setResult] = useState<RegistrationResponse | null>(null);
 
   async function openPolicy(path: "syarat" | "privasi") {
-    try { await Linking.openURL(API_ORIGIN + "/" + path); }
+    const urlPath = path === "privasi" ? "/kebijakan/privasi" : "/syarat";
+    try { await Linking.openURL(API_ORIGIN + urlPath); }
     catch { setError("Halaman kebijakan belum dapat dibuka. Coba akses melalui browser."); }
   }
 

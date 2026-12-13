@@ -19,12 +19,12 @@ Native mobile foundation for Srikandi Buana, connected to the existing V9 web/AP
 - **Workspace**: active context + server-validated context switch + permission-aware module map.
 - **Role-aware UI**: menu visibility follows server identity/permissions (server remains the authorization source).
 
-### Not production-ready yet
+### Public release readiness
+The first public release is scoped to a focused Android MVP, not full parity with every web workflow. Before public distribution, the app still needs signed production EAS builds, physical-device and live-account QA, verified production privacy/data-deletion routes and account-deletion handling, Play Console declarations/listing, and production API smoke tests. EAS CLI currently reports that this workspace is not logged in. See [`ANDROID-PUBLIC-RELEASE.md`](./ANDROID-PUBLIC-RELEASE.md) for the release gates and recorded decisions.
+
 - Migration `0085_field_task_discussion.sql` is applied to the connected Srikandi Buana Supabase project; table/index presence and `v9_app` read/insert-only grants were verified. Request-time smoke tests with real accounts and an Android device remain.
-- Push opt-in/token registration exists in Settings; end-to-end native delivery still needs Expo/FCM/APNs credentials, migration deployment, and physical-device verification (Web Push is not a substitute).
-- Real-device / EAS dev-build QA (camera/gallery/mic/audio/SSE/attachments/permissions/deep links).
-- Approval inbox/decisions are limited to journals, membership applications, and field workplans; other organization workflows and operational modules (Sekretariat/Keuangan/Bidang/POS) are not yet mobile-equivalent.
-- Full dark mode, deeper deep-link handling, and release hardening (EAS owner/signing/Firebase/privacy).
+- Push opt-in/token registration exists in Settings; end-to-end native delivery still needs organization-controlled Expo/FCM credentials and physical-device verification (Web Push is not a substitute). Push is not promised as an MVP capability.
+- Approval inbox/decisions are limited to journals, membership applications, and field workplans; other organization workflows and operational modules (Sekretariat/Keuangan/Bidang/POS) are outside the first-release scope.
 
 ## Local setup
 
@@ -60,4 +60,4 @@ Setelah build selesai, EAS akan menampilkan **tautan unduh APK** di halaman buil
 - `preview`: internal Android APK.
 - `production`: Android App Bundle for Play Store distribution.
 
-The Android package ID `id.srikandibuana.mobile` is provisional and must be confirmed before release. A final signed release requires EAS ownership, Android signing, Firebase/FCM credentials, privacy declarations, and physical-device QA. The ignored `google-services.json` is included by `app.config.js` only when supplied to the build; Android bundle export still works without it, but native push will not.
+The Android package ID `id.srikandibuana.mobile` has been confirmed for the first release by the product owner. `npm run release:preflight` checks static app/EAS configuration and mobile privacy-link presence; it does not replace a signed AAB, Play Console review, or physical-device QA. The ignored `google-services.json` is included by `app.config.js` only when supplied to the build; Android bundle export works without it, but native push delivery is not cleared without FCM configuration and device verification.
