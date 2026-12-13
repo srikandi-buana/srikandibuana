@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FieldBudgetSection } from "@/components/field-budget-section";
 import { FieldDocumentsSection } from "@/components/field-documents-section";
 import { FieldSettingsForm } from "@/components/field-settings-form";
 import { ArrowRight, Settings2, Users } from "lucide-react";
@@ -45,15 +46,6 @@ interface ProgramReportRow {
   indicator_count: number;
   measurable_indicators: number;
   achieved_indicators: number;
-}
-interface BudgetRequestRow {
-  id: string;
-  reference_no: string;
-  title: string;
-  status: ProgramReportRow["status"];
-  budget_request: string;
-  period_start: string | null;
-  period_end: string | null;
 }
 interface MemberRegisterRow {
   id: string;
@@ -198,27 +190,6 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
     }
   }
 
-  let budgetRequests: BudgetRequestRow[] = [];
-  let budgetUnavailable = false;
-  if (section === "anggaran" && !applicationUnavailable) {
-    try {
-      const result = await sql`
-        SELECT id::text AS id, reference_no, title, status,
-          budget_request::text AS budget_request,
-          period_start::text AS period_start, period_end::text AS period_end
-        FROM v9.field_programs
-        WHERE organization_id = ${identity.organizationId}
-          AND field_key = ${field.slug}
-          AND budget_request IS NOT NULL
-        ORDER BY created_at DESC
-        LIMIT 100
-      `;
-      budgetRequests = rowsFromResult<BudgetRequestRow>(result);
-    } catch (reason) {
-      budgetUnavailable = true;
-      console.warn("[field-section] Budget request data unavailable", safeErrorType(reason));
-    }
-  }
 
   let memberRows: MemberRegisterRow[] = [];
   let memberRegisterUnavailable = false;
@@ -290,14 +261,13 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
               : section === "dokumen"
                 ? "Dokumen dan bukti kerja bidang: dokumen dari program dan kegiatan tercatat otomatis, dan SK, perjanjian, serta sertifikat ditautkan melalui relasi izin yang eksplisit."
                 : section === "anggaran"
-                  ? "Daftar nilai usulan program dari modul bidang. Ini belum menjadi anggaran disahkan atau realisasi pada buku besar."
+                  ? "Anggaran formal bidang: nilai usulan program, anggaran yang ditautkan, serta rencana, realisasi, dan sisa dari jurnal Keuangan yang sudah diposting."
                   : section === "laporan"
                     ? "Ringkasan capaian dari rencana kerja, program, indikator, kegiatan, dan tugas yang tersimpan."
                     : "Informasi status aplikasi bidang. Pengaturan struktural dan akses dikelola melalui proses organisasi."
         }
         actions={
           section === "formulir" ? <ComingSoonBadge label="Pembuat Formulir" /> :
-          section === "anggaran" ? <ComingSoonBadge label="Anggaran formal & realisasi" /> :
           section === "pengaturan" ? <Badge tone="success">Editor profil bidang</Badge> :
           undefined
         }
@@ -429,53 +399,7 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
       ) : null}
 
       {section === "anggaran" ? (
-        <>
-          {budgetUnavailable ? (
-            <Notice tone="danger" title="Data usulan belum dapat dimuat">Sumber program bidang tidak tersedia. Nilai usulan disembunyikan sampai koneksi pulih.</Notice>
-          ) : (
-            <>
-              <div id="usulan-program">
-              <Card className="mt-4">
-                <CardHeader title="Nilai usulan pada program" subtitle="Nilai permintaan yang dicatat saat program dibuat" />
-                {budgetRequests.length ? (
-                  <div className="sb-scroll">
-                    <table className="sb-table min-w-[760px]">
-                      <thead><tr><th>Referensi</th><th>Program</th><th>Periode</th><th>Status program</th><th className="num">Nilai usulan</th></tr></thead>
-                      <tbody>
-                        {budgetRequests.map((row) => (
-                          <tr key={row.id}>
-                            <td className="font-mono text-[10px] text-muted2">{row.reference_no}</td>
-                            <td className="font-medium text-ink">{row.title}</td>
-                            <td className="text-muted">{periodLabel(row.period_start, row.period_end)}</td>
-                            <td><StatusBadge status={PROGRAM_STATUS_LABEL[row.status]} /></td>
-                            <td className="num whitespace-nowrap font-semibold tabular-nums">{formatIDR(Number(row.budget_request))}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="p-4"><EmptyState title="Belum ada nilai usulan program" body="Program tanpa nilai usulan tidak ditafsirkan sebagai anggaran nol atau dana yang telah disetujui." /></div>
-                )}
-              </Card>
-              </div>
-            </>
-          )}
-          <div className="mt-4">
-            <Notice tone="warning" title="Belum merupakan anggaran organisasi">
-              Skema alokasi yang disahkan, sumber dana, komitmen belanja, bukti realisasi, dan pemetaan transaksi ke program belum tersedia. Total usulan tidak boleh dipakai sebagai plafon atau sisa anggaran.
-            </Notice>
-          </div>
-          <SummaryStrip
-            title="Ringkasan usulan anggaran"
-            subtitle="Angka ringkas dengan arah tindak lanjut — rincian per program ada pada daftar di atas."
-            items={[
-              { label: "Program dengan nilai usulan", value: budgetRequests.length, note: "Program dengan budget_request", href: "#usulan-program", action: "Buka daftar usulan" },
-              { label: "Total nilai usulan tercatat", value: formatIDR(budgetRequests.reduce((sum, row) => sum + Number(row.budget_request), 0)), note: "Bukan anggaran disetujui atau saldo dana", href: "#usulan-program", action: "Periksa nilai usulan" },
-              { label: "Anggaran disahkan", value: "Belum tersedia", note: "Belum ada modul persetujuan alokasi", href: "#usulan-program", action: "Lihat keterangan" },
-            ]}
-          />
-        </>
+        <FieldBudgetSection field={field} result={result} />
       ) : null}
 
       {section === "laporan" ? (
