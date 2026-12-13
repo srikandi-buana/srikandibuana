@@ -80,10 +80,28 @@ assert.match(notifications, /Notifikasi gagal dimuat/);
 // Relasi dokumen bidang: kini aktif — badge "Segera Hadir" dihapus dan seksi
 // dokumen memakai relasi izin eksplisit v9.field_document_links (bukan
 // derivasi teks pemilik).
-for (const marker of ["Pembuat Formulir", "Anggaran formal & realisasi"]) {
+for (const marker of ["Pembuat Formulir"]) {
   assert.ok(fieldNav.includes(marker), "Field navigation must identify " + marker);
   assert.ok(fieldSection.includes(marker), "Field section must show " + marker);
 }
+// Anggaran formal & realisasi: kini aktif — badge "Segera Hadir" dihapus dan
+// seksi anggaran menampilkan anggaran ditautkan + realisasi dari jurnal posted.
+assert.ok(!/comingSoon: "Anggaran formal & realisasi"/.test(fieldNav), "Field navigation must no longer mark budgets as coming soon");
+assert.ok(!/ComingSoonBadge label="Anggaran formal & realisasi"/.test(fieldSection), "Field section must no longer mark budgets as coming soon");
+assert.ok(!/Belum merupakan anggaran organisasi/.test(fieldSection), "Field section must no longer deny that formal budgets exist");
+assert.ok(fieldSection.includes("FieldBudgetSection"), "Field section must render the real budget section");
+const fieldBudgets = read("../src/components/field-budget-section.tsx");
+const fieldBudgetActions = read("../src/app/actions/field-budgets.ts");
+assert.ok(fieldBudgets.includes("v9.field_budget_links"), "Budget relations must use the explicit link table");
+assert.ok(fieldBudgets.includes("v9.field_budget_line_programs"), "Budget lines must map to field programs structurally");
+assert.ok(fieldBudgets.includes("status = 'posted'"), "Realization must derive from posted journals only");
+assert.match(fieldBudgetActions, /tautkanAnggaranBidang/);
+assert.match(fieldBudgetActions, /lepasTautanAnggaranBidang/);
+assert.match(fieldBudgetActions, /simpanPetaanBarisProgram/);
+assert.ok(fieldBudgetActions.includes("field_budget_link.created"), "Budget linking must write an audit event");
+assert.ok(fieldBudgetActions.includes("field_budget_link.removed"), "Budget unlinking must write an audit event");
+assert.ok(fieldBudgetActions.includes("field_budget_line_program.mapped"), "Line mapping must write an audit event");
+assert.ok(fieldBudgetActions.includes("field_budget_line_program.unmapped"), "Line unmapping must write an audit event");
 assert.ok(!/comingSoon: "Relasi dokumen bidang"/.test(fieldNav), "Field navigation must no longer mark document relations as coming soon");
 assert.ok(!/ComingSoonBadge label="Relasi dokumen bidang"/.test(fieldSection), "Field section must no longer mark document relations as coming soon");
 assert.ok(!/Relasi dokumen bidang belum tersedia/.test(fieldSection), "Field section must no longer show the empty document-relations state");
