@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { Redirect, router } from "expo-router";
 import Constants from "expo-constants";
 import { useAuth } from "@/auth-context";
 import { API_ORIGIN } from "@/api";
 import { registerPushToken, unregisterPushToken } from "@/push";
+import { readSplashSoundEnabled, writeSplashSoundEnabled } from "@/preferences";
 import { theme } from "@/theme";
 import { BadgePill, Card, InfoBanner, PageHeader, RowLink, Screen, SectionHeader } from "@/ui";
 
@@ -16,8 +17,26 @@ export default function SettingsScreen() {
   const [pushBusy, setPushBusy] = useState(false);
   const [pushRegistered, setPushRegistered] = useState(false);
   const [pushMessage, setPushMessage] = useState("");
+  const [splashSoundEnabled, setSplashSoundEnabled] = useState(true);
+  const [splashSoundMessage, setSplashSoundMessage] = useState("");
+
+  useEffect(() => {
+    void readSplashSoundEnabled().then(setSplashSoundEnabled);
+  }, []);
 
   if (status === "signed-out") return <Redirect href="/login" />;
+
+  async function updateSplashSound(enabled: boolean) {
+    const previous = splashSoundEnabled;
+    setSplashSoundEnabled(enabled);
+    setSplashSoundMessage("");
+    try {
+      await writeSplashSoundEnabled(enabled);
+    } catch {
+      setSplashSoundEnabled(previous);
+      setSplashSoundMessage("Preferensi suara belum dapat disimpan di perangkat ini.");
+    }
+  }
 
   async function checkSession() {
     setChecking(true);
@@ -133,6 +152,20 @@ export default function SettingsScreen() {
       />
 
       <SectionHeader title="Preferensi" />
+      <View style={styles.soundPreference}>
+        <View style={styles.itemCopy}>
+          <Text style={styles.itemTitle}>Suara pembuka</Text>
+          <Text style={styles.itemBody}>Nada singkat saat logo aplikasi tampil. Mengikuti mode senyap perangkat.</Text>
+          {!!splashSoundMessage && <Text style={styles.soundPreferenceMessage}>{splashSoundMessage}</Text>}
+        </View>
+        <Switch
+          value={splashSoundEnabled}
+          onValueChange={(value) => void updateSplashSound(value)}
+          accessibilityLabel="Suara pembuka aplikasi"
+          trackColor={{ false: "#C8D2CD", true: "#78B6A0" }}
+          thumbColor={splashSoundEnabled ? theme.color.forest : "#F8FAF9"}
+        />
+      </View>
       <SettingItem
         title="Preferensi notifikasi & privasi"
         body="Atur notifikasi pesan, pratinjau, status online, tanda baca, dan siapa yang dapat menghubungi."
@@ -246,6 +279,20 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     gap: 10
   },
+  soundPreference: {
+    minHeight: 78,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: theme.color.surface,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 10,
+    gap: 10
+  },
+  soundPreferenceMessage: { color: theme.color.danger, fontSize: 10, lineHeight: 15, marginTop: 5 },
   pushCard: { padding: 15, marginBottom: 12 },
   pushTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
   pushBody: { color: theme.color.muted, fontSize: 10, lineHeight: 15, marginTop: 5 },

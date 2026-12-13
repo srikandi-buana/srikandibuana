@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Dimensions, FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { Animated, Dimensions, Easing, FlatList, Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
@@ -14,20 +14,17 @@ const slides = [
   {
     eyebrow: "SELAMAT DATANG",
     title: "Satu aplikasi untuk ekosistem Srikandi Buana.",
-    body: "Akses komunitas, informasi organisasi, dan layanan anggota dalam satu ruang mobile yang rapi dan mudah digunakan.",
-    mark: "◉"
+    body: "Akses komunitas, informasi organisasi, dan layanan anggota dalam satu ruang mobile yang rapi dan mudah digunakan."
   },
   {
     eyebrow: "TERHUBUNG",
     title: "Ikut komunitas, ngobrol, dan tetap update.",
-    body: "Ikuti diskusi forum, kirim pesan, lihat agenda, dan pantau aktivitas penting tanpa pindah-pindah aplikasi.",
-    mark: "✉"
+    body: "Ikuti diskusi forum, kirim pesan, lihat agenda, dan pantau aktivitas penting tanpa pindah-pindah aplikasi."
   },
   {
     eyebrow: "SESUAI PERAN",
     title: "Ruang kerja muncul sesuai kewenangan Anda.",
-    body: "Anggota, pengurus, dan tim operasional melihat menu yang relevan. Akses tetap divalidasi oleh server.",
-    mark: "▣"
+    body: "Anggota, pengurus, dan tim operasional melihat menu yang relevan. Akses tetap divalidasi oleh server."
   }
 ];
 
@@ -43,6 +40,23 @@ export async function markOnboardingSeen(): Promise<void> {
 export default function OnboardingScreen() {
   const [index, setIndex] = useState(0);
   const listRef = useRef<FlatList<(typeof slides)[number]>>(null);
+  const emblemScale = useRef(new Animated.Value(0.97)).current;
+  const emblemOpacity = useRef(new Animated.Value(0.76)).current;
+
+  useEffect(() => {
+    const pulse = Animated.loop(Animated.sequence([
+      Animated.parallel([
+        Animated.timing(emblemScale, { toValue: 1.035, duration: 1250, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(emblemOpacity, { toValue: 1, duration: 1250, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+      Animated.parallel([
+        Animated.timing(emblemScale, { toValue: 0.97, duration: 1250, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+        Animated.timing(emblemOpacity, { toValue: 0.76, duration: 1250, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      ]),
+    ]));
+    pulse.start();
+    return () => pulse.stop();
+  }, [emblemOpacity, emblemScale]);
 
   async function finish() {
     await markOnboardingSeen();
@@ -85,7 +99,13 @@ export default function OnboardingScreen() {
           <View style={[styles.slide, { width }]}>
             <View style={styles.visual}>
               <View style={styles.visualCircle}>
-                <Text style={styles.visualMark}>{item.mark}</Text>
+                <Animated.View style={[styles.visualHalo, { opacity: emblemOpacity, transform: [{ scale: emblemScale }] }]} />
+                <Animated.Image
+                  source={require("../assets/brand-mark.png")}
+                  style={[styles.visualLogo, { opacity: emblemOpacity, transform: [{ scale: emblemScale }] }]}
+                  resizeMode="contain"
+                  accessibilityLabel="Lambang Srikandi Buana"
+                />
               </View>
             </View>
             <Text style={styles.eyebrow}>{item.eyebrow}</Text>
@@ -119,8 +139,9 @@ const styles = StyleSheet.create({
   skip: { color: theme.color.muted, fontSize: 13, fontWeight: "700" },
   slide: { paddingHorizontal: 28, paddingTop: 20, justifyContent: "center" },
   visual: { alignItems: "center", marginBottom: 34 },
-  visualCircle: { width: 160, height: 160, borderRadius: 80, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#D3E7DE" },
-  visualMark: { fontSize: 64, color: theme.color.forest, fontWeight: "700" },
+  visualCircle: { width: 184, height: 184, borderRadius: 92, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#D3E7DE", overflow: "hidden" },
+  visualHalo: { position: "absolute", width: 154, height: 154, borderRadius: 77, borderWidth: 1, borderColor: "#E5BE58", backgroundColor: "rgba(255,255,255,0.34)" },
+  visualLogo: { width: 92, height: 126 },
   eyebrow: { color: theme.color.primary, fontSize: 10, fontWeight: "800", letterSpacing: 2, marginBottom: 10 },
   title: { color: theme.color.ink, fontSize: 30, lineHeight: 37, fontWeight: "800", letterSpacing: -0.8 },
   body: { color: theme.color.inkSoft, fontSize: 15, lineHeight: 24, marginTop: 14, maxWidth: 320 },
