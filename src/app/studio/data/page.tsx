@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Database, FileText } from "lucide-react";
-import { Card, CardHeader, EmptyState, Notice, PageHeader, ComingSoonBadge } from "@/components/ui";
+import { Badge, Card, CardHeader, PageHeader } from "@/components/ui";
+import { StudioFormRegistry } from "@/components/studio-form-registry";
 
 import { requireRoles } from "@/lib/session";
 
@@ -24,8 +25,8 @@ export default async function DataStudio() {
       <PageHeader
         eyebrow="Data & Form Builder"
         title="Struktur data & formulir"
-        description="Modul pendataan per domain tetap dapat digunakan. Pembuat formulir generik belum aktif karena daftar formulir, versi skema, validasi, dan penyimpanan jawabannya belum tersedia."
-        actions={<ComingSoonBadge label="Pembuat Formulir" />}
+        description="Kelola formulir pendataan seluruh bidang: daftar formulir, versi skema, aturan validasi konfiguratif, dan ekspor jawaban tersimpan per organisasi. Modul pendataan per domain tetap dapat digunakan."
+        actions={<Badge tone="success">Form Builder aktif</Badge>}
       />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(280px,0.8fr)]">
@@ -49,9 +50,6 @@ export default async function DataStudio() {
         </Card>
 
         <div className="space-y-4">
-          <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Pembuat Formulir" /> Form Builder generik belum diaktifkan</span>}>
-            Belum ada daftar formulir, versi formulir, skema jawaban, aturan validasi konfiguratif, atau ekspor dinamis yang tersimpan per organisasi. Data operasional yang tersedia tetap menggunakan form domain dengan validasi server.
-          </Notice>
           <Card className="p-4">
             <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
               <FileText size={15} className="text-muted2" />
@@ -67,10 +65,7 @@ export default async function DataStudio() {
       </div>
 
       <div className="mt-4">
-        <EmptyState
-          title="Belum ada definisi formulir dinamis"
-          body="Tidak ada jumlah formulir, contoh field, atau view yang ditampilkan sebagai aktif karena definisi tersebut belum terdaftar pada penyimpanan organisasi."
-        />
+        <StudioFormRegistry />
       </div>
     </div>
   );

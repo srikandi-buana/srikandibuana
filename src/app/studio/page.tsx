@@ -29,9 +29,9 @@ const BUILDERS = [
   {
     name: "Data & Form Builder",
     href: "/studio/data",
-    description: "Modul domain operasional tersedia. Pembuatan formulir generik dan versi skema masih disiapkan.",
-    status: "Modul bidang aktif",
-    comingSoon: "Pembuat Formulir",
+    description: "Modul domain operasional tersedia. Pembuat Formulir menyediakan daftar formulir, versi skema, aturan validasi, dan ekspor jawaban per organisasi.",
+    status: "Form Builder aktif",
+    comingSoon: "",
     icon: <Database size={16} />,
   },
   {

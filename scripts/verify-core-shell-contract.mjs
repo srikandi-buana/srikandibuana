@@ -925,7 +925,7 @@ assert.ok(
   "The cashier/POS surface must use product wording and keep its data-source status explicit.",
 );
 assert.ok(
-  studioHome.includes('status: "Modul bidang aktif"') &&
+  studioHome.includes('status: "Form Builder aktif"') &&
   studioHome.includes('status: "Dashboard aktif"') &&
   studioApplications.includes("Daftar rute aplikasi inti") &&
   !/Katalog route|daftar demo/i.test(studioApplications) &&
