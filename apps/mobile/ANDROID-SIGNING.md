@@ -1,69 +1,80 @@
-# Android signing for GitHub Actions and Google Play
+# Android signing for a public APK now and Google Play later
 
-## Chosen signing model
+## Chosen distribution plan
 
-- Use **Play App Signing** and let Google generate and protect the app-signing key.
-- Keep a separate organization-owned **upload key**. GitHub Actions uses this key to sign the AAB that is uploaded to Play.
-- For a public APK that can update the Play-installed app, distribute the **universal APK signed by Google Play** from the app bundle. Do not publish a CI APK signed with the upload key: Play re-signs delivered APKs with the app-signing key, so the certificates would differ.
-- A preview before the first Play-signed build can use Play internal testing. Do not label a separately signed APK as interchangeable with the Play version.
+The organization chose to publish a direct-download APK before opening a Play Console account, and accepted that the later Play install will use a different signing certificate.
 
-Google recommends keeping the upload key and app-signing key separate. Play App Signing can also provide a Google-signed universal APK for distribution outside Play. See [Use Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en).
+- **Public APK now:** sign with an organization-owned APK release key, stored in GitHub Actions environment `android-public-apk-signing`.
+- **Google Play later:** use Play App Signing with a Google-generated app-signing key and a separate organization-owned upload key. The AAB workflow uses the upload key in environment `android-release-signing`.
+- **Upgrade limitation:** Android will not install the Play-signed app over the earlier APK when their signing certificates differ. Users will need to uninstall the public APK before installing the Play version; this may remove local app data. Server-side account data is unaffected.
+- Do not reuse or upload the APK release key as the Play upload key. Keep the two environments and keys separate.
 
-## Generate the upload key locally
+Google Play App Signing keeps the app-signing key on Google's infrastructure and uses an upload key to authenticate AAB uploads. See [Use Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en).
 
-Run these commands in a trusted local Bash terminal (for example, the VS Code terminal). The key is created outside the repository. `keytool` prompts for passwords; do not add passwords as command-line flags.
+## Generate the public-APK key locally
+
+Run these commands one at a time in a trusted local Bash terminal (for example, the VS Code terminal). This key is created outside the repository. `keytool` prompts for passwords; do not add passwords as command-line flags.
 
 ```bash
-SIGNING_DIR="$HOME/.android/srikandi-buana-signing"
-mkdir -p "$SIGNING_DIR"
-chmod 700 "$SIGNING_DIR"
+mkdir -p "$HOME/.android/srikandi-buana-signing"
+chmod 700 "$HOME/.android/srikandi-buana-signing"
 umask 077
+```
 
+```bash
 keytool -genkeypair -v \
-  -keystore "$SIGNING_DIR/upload-key.jks" \
-  -alias srikandi-upload \
+  -keystore "$HOME/.android/srikandi-buana-signing/public-apk-key.jks" \
+  -alias srikandi-public-apk \
   -keyalg RSA \
   -keysize 2048 \
   -validity 10000
-
-keytool -exportcert -rfc \
-  -keystore "$SIGNING_DIR/upload-key.jks" \
-  -alias srikandi-upload \
-  -file "$SIGNING_DIR/upload-certificate.pem"
 ```
 
-`upload-certificate.pem` is the public certificate. Register it as the upload key in Play Console when configuring Play App Signing. Never upload `upload-key.jks` to the repository or share it in chat.
-
-## Back up and protect the private key
-
-- Store the `.jks` in the organization's approved encrypted password manager or encrypted secrets vault, with at least one protected backup.
-- Store the keystore and key passwords in the same approved vault, with access restricted to the release owners. Keep a recovery copy under organization control.
-- Do not put the keystore, passwords, or their Base64 encoding in Git, an issue, a pull request, or a chat.
-- Google can reset a compromised upload key; the Google-managed app-signing key is a different key and must remain managed by Play.
-
-## Configure GitHub Actions secrets
-
-Create a GitHub Actions environment named `android-release-signing`. Protect it with a required reviewer (the organization's release owner), and add these environment secrets/values:
-
-- `ANDROID_KEYSTORE_BASE64` — Base64 encoding of `upload-key.jks`.
-- `ANDROID_KEYSTORE_PASSWORD` — keystore password.
-- `ANDROID_KEY_ALIAS` — `srikandi-upload`.
-- `ANDROID_KEY_PASSWORD` — private-key password.
-
-From the repository root, the GitHub CLI can send only the Base64 value to the secret store without printing it in the terminal:
+Export the public certificate for inventory and future verification:
 
 ```bash
-SIGNING_DIR="$HOME/.android/srikandi-buana-signing"
-base64 < "$SIGNING_DIR/upload-key.jks" | tr -d '\r\n' | gh secret set ANDROID_KEYSTORE_BASE64 --env android-release-signing
+keytool -exportcert -rfc \
+  -keystore "$HOME/.android/srikandi-buana-signing/public-apk-key.jks" \
+  -alias srikandi-public-apk \
+  -file "$HOME/.android/srikandi-buana-signing/public-apk-certificate.pem"
 ```
 
-Set the password secrets using GitHub's **Settings → Environments → android-release-signing → Environment secrets** page; do not include their values in shell history. `gh secret set` requires GitHub CLI authorization and access to this repository; if unavailable, use the GitHub settings page instead.
+## Protect the APK release key
 
-The workflow at `.github/workflows/android-signed-bundle.yml` runs manually, gates signing secrets behind that environment, creates an AAB, and uploads the AAB plus a SHA-256 checksum as a temporary Actions artifact. Once the AAB is uploaded to Play and Google has generated the app-signed APKs, download the universal APK from Play Console for the public direct-download channel.
+- Store the `.jks` and its passwords in the organization's approved encrypted password manager or secrets vault, with a second protected backup.
+- Limit access to the release owners and use unique strong passwords. Keep a record of the SHA-256 certificate fingerprint.
+- Do not commit the keystore, passwords, or their Base64 encoding; do not send them in chat or issues.
+- The APK release key is distinct from the future Play upload key and Play app-signing key. Losing it means already-distributed APKs cannot be updated with the same certificate; users would have to uninstall before installing a differently signed build.
 
-## Before running a release build
+## Configure the GitHub Actions environment
 
-- Confirm the Play Console app/package ID is `id.srikandibuana.mobile` and choose Play App Signing with a Google-generated app-signing key.
-- Register the upload certificate in Play Console.
-- Add the four environment values above, then run **Android signed app bundle** from the repository's GitHub Actions tab. The workflow uses the committed `android.versionCode`; increase it in `apps/mobile/app.json` and commit that change before each subsequent Play upload.
-- Review the build log and checksum. Never share the `.jks` or any password to troubleshoot a failed run.
+Create a GitHub Actions environment named `android-public-apk-signing`. Add a required reviewer (the organization's release owner), and add these environment secrets/values:
+
+- `ANDROID_KEYSTORE_BASE64` — Base64 encoding of `public-apk-key.jks`.
+- `ANDROID_KEYSTORE_PASSWORD` — keystore password.
+- `ANDROID_KEY_ALIAS` — `srikandi-public-apk`.
+- `ANDROID_KEY_PASSWORD` — private-key password.
+
+From the repository root, the GitHub CLI can send the Base64 value to the environment secret store without printing it:
+
+```bash
+base64 < "$HOME/.android/srikandi-buana-signing/public-apk-key.jks" | tr -d '\r\n' | gh secret set ANDROID_KEYSTORE_BASE64 --env android-public-apk-signing
+```
+
+Set password secrets through **Settings → Environments → android-public-apk-signing → Environment secrets**; do not place their values in shell history. `gh secret set` requires GitHub CLI authorization and repository access. GitHub supports environment-scoped secrets, and the reviewer gate helps prevent unreviewed runs from accessing them.
+
+The workflow `.github/workflows/android-public-apk.yml` builds an APK candidate and a SHA-256 checksum. It stores them as a temporary Actions artifact for 30 days; it does not publish the APK publicly. First review and test the APK, then choose the organization's public download location. Do not call a build artifact a release until device, security, and policy checks are complete.
+
+## Google Play setup later
+
+When the organization opens Play Console:
+
+1. Create the app with package ID `id.srikandibuana.mobile` and opt into Play App Signing with a Google-generated app-signing key.
+2. Generate a **new** upload key and certificate for AAB uploads. Do not reuse the public APK release key.
+3. Create the protected GitHub Actions environment `android-release-signing` and configure its own `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` values for that upload key.
+4. Increase `android.versionCode` in `apps/mobile/app.json`, then run the manual **Android signed app bundle** workflow. It creates an AAB signed by the Play upload key.
+5. Plan the APK-to-Play migration: because the signatures differ by design, direct users will need to uninstall the earlier APK and install the Play build. Warn them before the switch; server-side member/account data remains online, but local-only settings and sessions may be cleared.
+
+## Direct distribution and Android verification
+
+A public APK can be built without a Play Console account, but building is not the same as being cleared for broad distribution. Android's developer-verification rollout started in Indonesia on September 30, 2026 for participating stores. For direct distribution beyond those stores, Android's guidance recommends registering the developer and package in Android Developer Console ahead of the wider rollout. Check the current requirements before public release: [Android developer verification](https://developer.android.com/developer-verification/guides).

@@ -36,11 +36,11 @@ Do not advertise or represent these as available in the first release: finance, 
 
 ### 2. Build / signing / distribution
 
-- The selected build path is GitHub Actions on standard Linux runners for this public repository; see `apps/mobile/ANDROID-SIGNING.md` and `.github/workflows/android-signed-bundle.yml`. The workflow is manual and requires the organization to configure protected signing secrets first. No signed CI build has been run yet.
-- Use Google Play App Signing with a Google-generated app-signing key and a separate organization-owned upload key. The upload key and its passwords must be backed up securely and must never be committed or shared in chat.
-- The workflow creates a signed AAB using the upload key. To keep APK installs compatible with Play installs, distribute the universal APK signed by Google Play from the app bundle; do not publish a separate APK signed with the upload key.
-- For pre-release device acceptance, use a Play internal-testing track so the installed APK is signed by Play. The current repo has no `google-services.json`; native push delivery is therefore not cleared for release.
-- Configure Play listing, screenshots, icon/feature graphic, support URL, privacy URL, content rating, and release notes. No Play Console submission or public APK upload has been performed.
+- The organization chose to build a direct APK before creating a Play Console account. The selected build path is GitHub Actions on standard Linux runners for this public repository; see `apps/mobile/ANDROID-SIGNING.md` and `.github/workflows/android-public-apk.yml`.
+- The public APK candidate uses an organization-owned signing key in the protected `android-public-apk-signing` environment. No signed APK has been built yet; the key and GitHub environment secrets still need owner setup.
+- The future Play release will use a separate Google-generated app-signing key and a new upload key in the `android-release-signing` environment. Because these signatures differ by design, users must uninstall the public APK before installing the Play version; warn about possible loss of local-only data/session.
+- The GitHub workflow uploads a temporary APK artifact and checksum only; it does not publish a public download or constitute release approval. Complete device/security acceptance and Android developer-verification/package registration checks before broad distribution. Android verification rollout began in Indonesia on September 30, 2026; see `apps/mobile/ANDROID-SIGNING.md`.
+- The current repo has no `google-services.json`; native push delivery is therefore not cleared for release. Configure Play listing, screenshots, icon/feature graphic, support URL, privacy URL, content rating, and release notes before a Play submission.
 
 ### 3. Runtime and device acceptance
 
@@ -67,7 +67,7 @@ npm run export:android
 npx expo-doctor
 ```
 
-The signed Play upload bundle is built manually from GitHub Actions workflow **Android signed app bundle** after the organization configures the protected `android-release-signing` environment secrets and increments `android.versionCode` for each new Play upload. See `ANDROID-SIGNING.md` for key creation and handling.
+The signed public APK candidate is built manually from GitHub Actions workflow **Android public APK candidate** after the organization configures the protected `android-public-apk-signing` environment. The later Play AAB is built from **Android signed app bundle** with a separate upload key after Play Console setup. See `ANDROID-SIGNING.md` for key creation, environment secrets, and the required APK-to-Play migration plan.
 
 From repository root:
 
