@@ -30,3 +30,12 @@ google-services.json
 **/google-services.json
 *-firebase-adminsdk-*.json
 *service-account*.json
+
+# Expo-generated mobile artifacts and private Android signing files
+apps/mobile/.expo/
+apps/mobile/.expo-export-check/
+apps/mobile/android/
+apps/mobile/credentials/
+apps/mobile/credentials.json
+**/*.jks
+**/*.keystore

@@ -7,6 +7,8 @@ const here = dirname(fileURLToPath(import.meta.url));
 const mobileRoot = resolve(here, "..");
 const app = JSON.parse(readFileSync(resolve(mobileRoot, "app.json"), "utf8")).expo;
 const eas = JSON.parse(readFileSync(resolve(mobileRoot, "eas.json"), "utf8"));
+const easIgnorePath = resolve(mobileRoot, ".easignore");
+const easIgnore = existsSync(easIgnorePath) ? readFileSync(easIgnorePath, "utf8") : "";
 const errors = [];
 const warnings = [];
 const requireRelease = (condition, message) => {
@@ -23,6 +25,11 @@ requireRelease(eas.cli?.appVersionSource === "local", "Sumber versi EAS harus me
 requireRelease(eas.build?.production?.android?.buildType === "app-bundle", "Profil production harus menghasilkan Android App Bundle.");
 requireRelease(eas.build?.production?.autoIncrement === true, "Profil production harus menaikkan versionCode secara otomatis.");
 requireRelease(app.scheme === "srikandibuana", "Deep-link scheme tidak sesuai kontrak aplikasi.");
+requireRelease(existsSync(easIgnorePath), "apps/mobile/.easignore wajib ada agar arsip EAS tidak mengirim kredensial lokal.");
+for (const pattern of ["node_modules/", ".expo/", "android/", "credentials/", "credentials.json", "*.jks", "*.keystore", "*-firebase-adminsdk-*.json", "*service-account*.json"]) {
+  requireRelease(easIgnore.includes(pattern), `.easignore wajib mengecualikan pola ${pattern}.`);
+}
+requireRelease(!existsSync(resolve(mobileRoot, "android")), "Folder android/ hasil prebuild lokal terdeteksi. Gunakan proyek Expo managed yang bersih agar app.json dan plugin diterapkan.");
 
 for (const asset of [
   app.icon,
@@ -59,6 +66,7 @@ if (errors.length) {
   console.log(`- ${app.name} ${app.version} (${app.android.package}), versionCode ${app.android.versionCode}`);
   console.log(`- Production profile: Android ${eas.build.production.android.buildType}, autoIncrement enabled`);
   console.log("- Privacy and data-rights links are present in Help and Settings.");
+  console.log("- EAS archive excludes generated native folders and local signing/admin credentials.");
   for (const warning of warnings) console.warn(`WARN: ${warning}`);
   console.warn("This is a static config check only; it does not replace a signed EAS build, Play policy review, account-deletion verification, or physical-device QA.");
 }
