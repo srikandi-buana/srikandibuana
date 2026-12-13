@@ -46,6 +46,7 @@
     "test:document-endorsements": "node scripts/test-document-endorsements.mjs",
     "test:document-endorsement-layout": "node scripts/test-document-endorsement-layout.mjs",
     "test:document-generator": "node scripts/test-document-generator.mjs",
+    "test:field-documents": "node scripts/test-field-documents.mjs",
     "test:document-layout": "node scripts/test-document-layout.mjs",
     "test:activity-email": "node scripts/test-activity-email.mjs",
     "test:email-studio-responsive": "node scripts/test-email-studio-responsive.mjs",

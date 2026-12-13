@@ -446,5 +446,6 @@ export default async function BidangSection({
     );
   }
 
-  return <FieldSectionView field={field} section={section} />;
+  const search = await searchParams;
+  return <FieldSectionView field={field} section={section} result={search?.result} />;
 }

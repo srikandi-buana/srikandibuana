@@ -77,10 +77,26 @@ assert.doesNotMatch(notifications, /ComingSoonBadge|Notifikasi operasional belum
 assert.match(notifications, /NotificationReadButton/);
 assert.match(notifications, /Notifikasi gagal dimuat/);
 
-for (const marker of ["Pembuat Formulir", "Relasi dokumen bidang", "Anggaran formal & realisasi"]) {
+// Relasi dokumen bidang: kini aktif — badge "Segera Hadir" dihapus dan seksi
+// dokumen memakai relasi izin eksplisit v9.field_document_links (bukan
+// derivasi teks pemilik).
+for (const marker of ["Pembuat Formulir", "Anggaran formal & realisasi"]) {
   assert.ok(fieldNav.includes(marker), "Field navigation must identify " + marker);
   assert.ok(fieldSection.includes(marker), "Field section must show " + marker);
 }
+assert.ok(!/comingSoon: "Relasi dokumen bidang"/.test(fieldNav), "Field navigation must no longer mark document relations as coming soon");
+assert.ok(!/ComingSoonBadge label="Relasi dokumen bidang"/.test(fieldSection), "Field section must no longer mark document relations as coming soon");
+assert.ok(!/Relasi dokumen bidang belum tersedia/.test(fieldSection), "Field section must no longer show the empty document-relations state");
+assert.ok(fieldSection.includes("FieldDocumentsSection"), "Field section must render the real document-relations section");
+const fieldDocuments = read("../src/components/field-documents-section.tsx");
+const fieldDocumentActions = read("../src/app/actions/field-documents.ts");
+assert.ok(fieldDocuments.includes("v9.field_document_links"), "Document relations must use the explicit link table");
+assert.ok(fieldDocuments.includes("Dokumen yang ditautkan"), "Document section must list explicitly linked documents");
+assert.ok(fieldDocuments.includes("Dokumen dari kegiatan bidang ini"), "Document section must list documents sourced from field work");
+assert.match(fieldDocumentActions, /tautkanDokumenBidang/);
+assert.match(fieldDocumentActions, /lepasTautanDokumenBidang/);
+assert.ok(fieldDocumentActions.includes("field_document_link.created"), "Linking must write an audit event");
+assert.ok(fieldDocumentActions.includes("field_document_link.removed"), "Unlinking must write an audit event");
 assert.match(shell, /Buka pusat notifikasi untuk memuat penugasan aktif/);
 
 assert.match(cashBank, /ComingSoonBadge/);

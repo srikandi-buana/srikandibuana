@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { FieldDocumentsSection } from "@/components/field-documents-section";
 import { FieldSettingsForm } from "@/components/field-settings-form";
-import { ArrowRight, FileText, Settings2, Users } from "lucide-react";
+import { ArrowRight, Settings2, Users } from "lucide-react";
 import {
   Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, StatusBadge, ComingSoonBadge,
 } from "@/components/ui";
@@ -88,9 +89,8 @@ function attainedLabel(row: ProgramReportRow): string {
   return row.achieved_indicators + " dari " + row.measurable_indicators + " indikator mencapai target";
 }
 
-export async function FieldSectionView({ field, section }: { field: FieldDef; section: string }) {
+export async function FieldSectionView({ field, section, result }: { field: FieldDef; section: string; result?: string }) {
   const identity = await requireIdentity("field:" + field.slug + ":read");
-  const canReadSecretariat = can(identity, "secretariat:read");
   const sql = getV9Sql();
 
   let application: FieldApplicationRow | null = null;
@@ -288,7 +288,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
               : section === "formulir"
               ? "Akses pendataan melalui modul operasional yang sudah terhubung ke penyimpanan organisasi. Form Builder generik belum tersedia."
               : section === "dokumen"
-                ? "Dokumen organisasi dikelola pada arsip Sekretariat; relasi dokumen ke masing-masing bidang belum tersedia."
+                ? "Dokumen dan bukti kerja bidang: dokumen dari program dan kegiatan tercatat otomatis, dan SK, perjanjian, serta sertifikat ditautkan melalui relasi izin yang eksplisit."
                 : section === "anggaran"
                   ? "Daftar nilai usulan program dari modul bidang. Ini belum menjadi anggaran disahkan atau realisasi pada buku besar."
                   : section === "laporan"
@@ -297,7 +297,6 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
         }
         actions={
           section === "formulir" ? <ComingSoonBadge label="Pembuat Formulir" /> :
-          section === "dokumen" ? <ComingSoonBadge label="Relasi dokumen bidang" /> :
           section === "anggaran" ? <ComingSoonBadge label="Anggaran formal & realisasi" /> :
           section === "pengaturan" ? <Badge tone="success">Editor profil bidang</Badge> :
           undefined
@@ -426,22 +425,7 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
       ) : null}
 
       {section === "dokumen" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader title="Arsip dokumen organisasi" action={<FileText size={16} className="text-muted2" />} />
-            <div className="px-4 py-6">
-              <EmptyState title="Relasi dokumen bidang belum tersedia" body="Arsip Sekretariat menyimpan dokumen organisasi, tetapi tabel dokumen belum memiliki kunci bidang yang terstruktur. Daftar dokumen tidak disalin atau disaring berdasarkan teks pemilik." />
-            </div>
-            {canReadSecretariat ? (
-              <div className="border-t border-line px-4 py-3">
-                <Link href="/app/sekretariat/dokumen" className="flex items-center justify-between text-[11.5px] font-semibold text-primary-700">Buka arsip Sekretariat <ArrowRight size={13} /></Link>
-              </div>
-            ) : null}
-          </Card>
-          <Notice tone="info" title="Pemisahan akses">
-            Dokumen terbatas hanya boleh dibagikan melalui relasi izin yang eksplisit. Sampai relasi bidang dan hak akses dokumen tersedia, modul tidak menampilkan daftar dokumen global kepada pengguna bidang.
-          </Notice>
-        </div>
+        <FieldDocumentsSection field={field} result={result} />
       ) : null}
 
       {section === "anggaran" ? (
