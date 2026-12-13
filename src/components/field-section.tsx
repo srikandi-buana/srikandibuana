@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { FieldBudgetSection } from "@/components/field-budget-section";
 import { FieldDocumentsSection } from "@/components/field-documents-section";
+import { FieldFormsSection } from "@/components/field-forms-section";
 import { FieldSettingsForm } from "@/components/field-settings-form";
 import { FieldStructureForm } from "@/components/field-structure-form";
 import { ArrowRight, Settings2, Users } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, StatusBadge, ComingSoonBadge,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, StatusBadge,
 } from "@/components/ui";
 import type { FieldDef } from "@/config/fields";
 import { formatDateID, formatIDR } from "@/lib/format";
@@ -268,7 +269,7 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
             : section === "data"
               ? "Daftar keanggotaan aktif dan pengajuan yang menunggu verifikasi dari database organisasi."
               : section === "formulir"
-              ? "Akses pendataan melalui modul operasional yang sudah terhubung ke penyimpanan organisasi. Form Builder generik belum tersedia."
+              ? "Pengumpulan data lapangan dengan formulir dinamis: buat formulir, susun skema ber-Versi, terbitkan, dan kumpulkan jawaban responden."
               : section === "dokumen"
                 ? "Dokumen dan bukti kerja bidang: dokumen dari program dan kegiatan tercatat otomatis, dan SK, perjanjian, serta sertifikat ditautkan melalui relasi izin yang eksplisit."
                 : section === "anggaran"
@@ -278,7 +279,7 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
                     : "Informasi status aplikasi bidang. Pengaturan struktural dan akses dikelola melalui proses organisasi."
         }
         actions={
-          section === "formulir" ? <ComingSoonBadge label="Pembuat Formulir" /> :
+          section === "formulir" ? <Badge tone="success">Editor skema ber-Versi</Badge> :
           section === "pengaturan" ? <Badge tone="success">Editor profil & struktur bidang</Badge> :
           undefined
         }
@@ -395,7 +396,8 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
       ) : null}
 
       {section === "formulir" ? (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+        <div className="space-y-4">
+          <FieldFormsSection field={field} result={result} />
           <Card>
             <CardHeader title="Pendataan operasional tersedia" subtitle="Formulir disimpan melalui modul domain" />
             {dataDestinations.length ? (
@@ -410,9 +412,6 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
               <div className="px-4 py-8"><EmptyState title="Akses pendataan terbatas" body="Akun ini tidak memiliki hak peninjauan pengajuan keanggotaan. Hubungi pengurus bidang yang berwenang." /></div>
             )}
           </Card>
-          <Notice tone="warning" title="Form Builder dinamis belum diaktifkan">
-            Daftar formulir, versi formulir, aturan validasi, dan ekspor jawaban belum terhubung ke penyimpanan organisasi. Halaman ini hanya menautkan formulir yang tersedia di modul operasional.
-          </Notice>
         </div>
       ) : null}
 
