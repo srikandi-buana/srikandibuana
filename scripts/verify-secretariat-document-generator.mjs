@@ -84,7 +84,9 @@ assert.ok(
 );
 
 assert.ok(
-  printPage.includes('requireIdentity("secretariat:read")') &&
+  printPage.includes("requireIdentity()") &&
+  printPage.includes('can(identity, "secretariat:read")') &&
+  printPage.includes("v9.field_document_links") &&
   printPage.includes("identity.organizationId") &&
   printPage.includes('document.status <> \'arsip\'') &&
   sheet.includes("generated.groups.map") &&
@@ -92,7 +94,7 @@ assert.ok(
   sheet.includes("DRAF — BELUM DISAHKAN") &&
   printPage.includes("endorseSecretariatDocument") &&
   printPage.includes("document.visibility !== \"publik\""),
-  "The print view must enforce organization access, show generated content, and only provide revision controls for supported visibility.",
+  "The print view must enforce organization access or an explicit field document relation, show generated content, and only provide revision controls for supported visibility.",
 );
 
 assert.ok(

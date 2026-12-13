@@ -46,7 +46,7 @@ export default async function SecretariatGeneratedDocumentPage({
   params: Promise<{ id: string }>;
   searchParams?: Promise<{ result?: string }>;
 }) {
-  const identity = await requireIdentity("secretariat:read");
+  const identity = await requireIdentity();
   const { id } = await params;
   const search = await searchParams;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
@@ -91,7 +91,39 @@ export default async function SecretariatGeneratedDocumentPage({
   const document = rowsFromResult<GeneratedDocumentRow>(result)[0];
   if (!document) notFound();
 
+  // Hak akses: pemegang secretariat:read seperti biasa; selain itu, anggota
+  // bidang yang memiliki relasi izin eksplisit dengan dokumen ini (tautan
+  // v9.field_document_links atau sumber source_field_* yang terstruktur).
+  const bolehSecretariat = can(identity, "secretariat:read");
+  let bolehRelasiBidang = false;
+  if (!bolehSecretariat && identity.field) {
+    const akses = await sql`
+      SELECT EXISTS (
+        SELECT 1 FROM v9.secretariat_documents AS dokumen
+        LEFT JOIN v9.field_activities AS kegiatan
+          ON kegiatan.id = dokumen.source_field_activity_id
+        LEFT JOIN v9.field_programs AS program
+          ON program.id = dokumen.source_field_program_id
+        WHERE dokumen.id = ${id}::uuid
+          AND (
+            dokumen.source_field_key = ${identity.field}
+            OR kegiatan.field_key = ${identity.field}
+            OR program.field_key = ${identity.field}
+            OR EXISTS (
+              SELECT 1 FROM v9.field_document_links AS taut
+              WHERE taut.document_id = dokumen.id
+                AND taut.field_key = ${identity.field}
+                AND taut.organization_id = ${identity.organizationId}
+            )
+          )
+      ) AS ok
+    `;
+    bolehRelasiBidang = Boolean(rowsFromResult<{ ok: boolean }>(akses)[0]?.ok);
+  }
+  if (!bolehSecretariat && !bolehRelasiBidang) notFound();
+
   if (document.visibility === "terbatas" &&
+      !bolehRelasiBidang &&
       !["super_admin", "platform_admin", "organization_admin", "chair", "secretary"].includes(identity.roleKey)) {
     notFound();
   }

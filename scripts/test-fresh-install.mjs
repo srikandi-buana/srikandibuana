@@ -81,5 +81,5 @@ try {
   assert.ok(readFileSync(join(temp, '.install/neon-fresh.sql'), 'utf8').includes(secret));
   assert.equal(run().status, 1, 'Never overwrite credentials');
   assert.equal(readFileSync(join(temp, '.env.local'), 'utf8'), local);
-  console.log('Fresh install PASS: all 51 migrations from empty DB, atomic rollback incl. role, existing DB refusal, runtime grants, actual first-admin SQL and repeat refusal, offline env generator/no overwrite. PGlite only, not remote Neon/Vercel UAT.');
+  console.log('Fresh install PASS: all 88 migration files from empty DB, atomic rollback incl. role, existing DB refusal, runtime grants, actual first-admin SQL and repeat refusal, offline env generator/no overwrite. PGlite only, not remote Neon/Vercel UAT.');
 } finally { await db.close(); rmSync(temp, { recursive: true, force: true }); }
