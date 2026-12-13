@@ -99,7 +99,7 @@ function renderNodes(nodes: Node[], keyPath = "0"): ReactNode[] {
 
 /** Safe native rendering of stored forum rich-text HTML; unsupported media is represented by its alt text. */
 export function RichText({ value, style, numberOfLines }: { value: string | null | undefined; style?: TextStyle; numberOfLines?: number }) {
-  if (!value) return null;
+  if (typeof value !== "string" || !value) return null;
   const tree = parseMarkup(value);
   return <Text style={style} numberOfLines={numberOfLines}>{renderNodes(tree.children)}</Text>;
 }

@@ -20,13 +20,28 @@ type Community = {
   diikuti: boolean;
 };
 type CommunityPayload = {
-  ok: true;
   communities: Community[];
   stats: { totalKomunitas: number; totalAnggota: number; totalTopik: number; diskusiHariIni: number };
   popular: Array<{ slug: string; judul: string; kategori: string; dilihat: number; balasan: number }>;
   announcements: Array<{ id: string; judul: string; isi: string; waktu: string }>;
   communityAgenda: Array<{ id: string; judul: string; deskripsi: string | null; lokasi: string | null; mulai: string; selesai: string | null; mendatang: boolean }>;
 };
+
+const EMPTY_STATS = { totalKomunitas: 0, totalAnggota: 0, totalTopik: 0, diskusiHariIni: 0 };
+
+/** API deployment may temporarily lag behind the installed mobile bundle. */
+function normalizeCommunityPayload(value: unknown): CommunityPayload {
+  const raw = value && typeof value === "object" && !Array.isArray(value)
+    ? value as Partial<CommunityPayload>
+    : {};
+  return {
+    communities: Array.isArray(raw.communities) ? raw.communities : [],
+    stats: raw.stats && typeof raw.stats === "object" ? { ...EMPTY_STATS, ...raw.stats } : EMPTY_STATS,
+    popular: Array.isArray(raw.popular) ? raw.popular : [],
+    announcements: Array.isArray(raw.announcements) ? raw.announcements : [],
+    communityAgenda: Array.isArray(raw.communityAgenda) ? raw.communityAgenda : [],
+  };
+}
 
 export default function CommunityScreen() {
   const { status, refresh } = useAuth();
@@ -41,7 +56,8 @@ export default function CommunityScreen() {
     setLoading(true);
     setError("");
     try {
-      setData(await mobileApi<CommunityPayload>("/api/mobile/community"));
+      const payload = await mobileApi<unknown>("/api/mobile/community");
+      setData(normalizeCommunityPayload(payload));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Komunitas belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
