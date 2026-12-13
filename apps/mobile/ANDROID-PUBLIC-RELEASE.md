@@ -34,12 +34,12 @@ Do not advertise or represent these as available in the first release: finance, 
 - Test that an account holder can submit a deletion request without signing in to the account being deleted, and that the organization has an operational process for handling the request and legally retained records. Requests use the public email path; the mobile app does not directly erase accounts or implement a server-side request-tracking workflow.
 - Complete Play Console Data safety, account deletion, target audience/content rating, and app-access declarations with the organization. Do not infer or fabricate these answers from code.
 
-### 2. EAS / signing / distribution
+### 2. Build / signing / distribution
 
-- Log in to the Expo account that owns EAS project `07e866aa-9a11-4255-83d3-f1afceb207e1`; `eas whoami` currently reports `Not logged in` in this workspace.
-- Confirm production Android signing credentials are controlled by the organization and backed up. Do not generate/reuse signing credentials until owner access is confirmed.
-- Build a signed production AAB using the production profile; install the same release candidate as APK/internal distribution for acceptance testing. The current repo has no `google-services.json`; native push delivery is therefore not cleared for release.
-- For the additional publicly downloadable APK, settle signing before building: if users are expected to move between APK and Play installs or receive updates across channels, both must have compatible signing certificates. Google Play App Signing may re-sign Play installs with a key different from the EAS upload key; the organization must choose and verify a signing strategy before publishing APK downloads. No public APK profile/artifact is configured yet.
+- The selected build path is GitHub Actions on standard Linux runners for this public repository; see `apps/mobile/ANDROID-SIGNING.md` and `.github/workflows/android-signed-bundle.yml`. The workflow is manual and requires the organization to configure protected signing secrets first. No signed CI build has been run yet.
+- Use Google Play App Signing with a Google-generated app-signing key and a separate organization-owned upload key. The upload key and its passwords must be backed up securely and must never be committed or shared in chat.
+- The workflow creates a signed AAB using the upload key. To keep APK installs compatible with Play installs, distribute the universal APK signed by Google Play from the app bundle; do not publish a separate APK signed with the upload key.
+- For pre-release device acceptance, use a Play internal-testing track so the installed APK is signed by Play. The current repo has no `google-services.json`; native push delivery is therefore not cleared for release.
 - Configure Play listing, screenshots, icon/feature graphic, support URL, privacy URL, content rating, and release notes. No Play Console submission or public APK upload has been performed.
 
 ### 3. Runtime and device acceptance
@@ -60,12 +60,14 @@ Do not advertise or represent these as available in the first release: finance, 
 From `apps/mobile`:
 
 ```bash
+npm ci
 npm run typecheck
 npm run release:preflight
 npm run export:android
 npx expo-doctor
-npx eas build --platform android --profile production
 ```
+
+The signed Play upload bundle is built manually from GitHub Actions workflow **Android signed app bundle** after the organization configures the protected `android-release-signing` environment secrets and increments `android.versionCode` for each new Play upload. See `ANDROID-SIGNING.md` for key creation and handling.
 
 From repository root:
 
