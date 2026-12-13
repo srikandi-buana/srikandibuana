@@ -2,6 +2,7 @@ import Link from "next/link";
 import { FieldBudgetSection } from "@/components/field-budget-section";
 import { FieldDocumentsSection } from "@/components/field-documents-section";
 import { FieldSettingsForm } from "@/components/field-settings-form";
+import { FieldStructureForm } from "@/components/field-structure-form";
 import { ArrowRight, Settings2, Users } from "lucide-react";
 import {
   Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, StatusBadge, ComingSoonBadge,
@@ -20,6 +21,13 @@ interface FieldApplicationRow {
   is_enabled: boolean;
   unit_name: string | null;
   version: string;
+  decision_number: string | null;
+  decision_date: string | null;
+  decision_note: string | null;
+  coordinator_name: string | null;
+  coordinator_note: string | null;
+  period_start: string | null;
+  period_end: string | null;
 }
 interface ReportSummary {
   workplan_count: number;
@@ -91,6 +99,9 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
     const result = await sql`
       SELECT application.field_key, application.name, application.short_name,
         application.route, application.mandate, application.is_enabled, application.updated_at::text AS version,
+        application.decision_number, application.decision_date::text AS decision_date, application.decision_note,
+        application.coordinator_name, application.coordinator_note,
+        application.period_start::text AS period_start, application.period_end::text AS period_end,
         unit.name AS unit_name
       FROM v9.field_applications AS application
       LEFT JOIN v9.organization_units AS unit
@@ -268,7 +279,7 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
         }
         actions={
           section === "formulir" ? <ComingSoonBadge label="Pembuat Formulir" /> :
-          section === "pengaturan" ? <Badge tone="success">Editor profil bidang</Badge> :
+          section === "pengaturan" ? <Badge tone="success">Editor profil & struktur bidang</Badge> :
           undefined
         }
       />
@@ -301,9 +312,20 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
             </dl>
           </Card>
           <div className="space-y-3">
-            <Notice tone="info" title="Batas data legal">
-              Nomor dan tanggal SK, masa berlaku penugasan, serta nama koordinator definitif belum menjadi kolom pada data aplikasi. Sistem tidak menampilkan nilai konfigurasi sebagai keputusan resmi.
-            </Notice>
+            <Card>
+              <CardHeader title="Struktur & masa jabatan" subtitle="Keputusan resmi yang tercatat pada data organisasi" />
+              <dl className="divide-y divide-line">
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Nomor keputusan</dt><dd className="text-[12px] text-ink2">{application.decision_number || "Belum tercatat"}</dd></div>
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Tanggal keputusan</dt><dd className="text-[12px] text-ink2">{application.decision_date ? formatDateID(application.decision_date) : "Belum tercatat"}</dd></div>
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Catatan keputusan</dt><dd className="text-[12px] text-ink2">{application.decision_note || "Belum tercatat"}</dd></div>
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Koordinator</dt><dd className="text-[12px] text-ink2">{application.coordinator_name || "Belum tercatat"}{application.coordinator_note ? <span className="block text-[10.5px] text-muted">{application.coordinator_note}</span> : null}</dd></div>
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Masa jabatan</dt><dd className="text-[12px] text-ink2">{application.period_start || application.period_end ? `${application.period_start ? formatDateID(application.period_start) : "—"} – ${application.period_end ? formatDateID(application.period_end) : "—"}` : "Belum tercatat"}</dd></div>
+              </dl>
+              <div className="border-t border-line px-4 py-2.5 text-[10.5px] leading-relaxed text-muted2">
+                Pengisian dan perubahan dilakukan melalui Editor struktur & masa jabatan pada Pengaturan Bidang.
+                Nilai yang belum dicatat tetap tampil apa adanya dan tidak pernah diganti dengan angka karangan.
+              </div>
+            </Card>
             <Card className="p-4">
               <h2 className="text-[12.5px] font-semibold text-ink">Siklus kerja bidang</h2>
               <ol className="mt-3 space-y-2 text-[11.5px] text-muted">
@@ -468,12 +490,21 @@ export async function FieldSectionView({ field, section, result }: { field: Fiel
             )}
           </Card>
           {application && ["super_admin", "platform_admin", "organization_admin", "chair"].includes(identity.roleKey) ? (
-            <Card><CardHeader title="Editor pengaturan bidang" subtitle="Nama dan mandat; perubahan diaudit serta dilindungi dari penimpaan versi lama" />
-              <FieldSettingsForm key={application.version} field={field.slug} name={application.name} shortName={application.short_name}
-                mandate={application.mandate ?? ""} version={application.version} />
-            </Card>
+            <>
+              <Card><CardHeader title="Editor pengaturan bidang" subtitle="Nama dan mandat; perubahan diaudit serta dilindungi dari penimpaan versi lama" />
+                <FieldSettingsForm key={application.version} field={field.slug} name={application.name} shortName={application.short_name}
+                  mandate={application.mandate ?? ""} version={application.version} />
+              </Card>
+              <Card className="lg:col-span-2"><CardHeader title="Editor struktur & masa jabatan" subtitle="Dasar keputusan (SK), koordinator definitif, dan masa jabatan; diaudit serta dilindungi dari penimpaan versi lama" />
+                <FieldStructureForm key={application.version} field={field.slug} version={application.version}
+                  decisionNumber={application.decision_number ?? ""} decisionDate={application.decision_date ?? ""}
+                  decisionNote={application.decision_note ?? ""} coordinatorName={application.coordinator_name ?? ""}
+                  coordinatorNote={application.coordinator_note ?? ""} periodStart={application.period_start ?? ""}
+                  periodEnd={application.period_end ?? ""} />
+              </Card>
+            </>
           ) : <Notice tone="info" title="Data dikelola pengurus organisasi">
-            Nama dan mandat dapat diubah oleh administrator atau ketua. Unit, koordinator, role, dan status aktif tetap mengikuti proses penetapan organisasi.
+            Nama, mandat, serta struktur dan masa jabatan dapat diubah oleh administrator atau ketua. Unit, role, dan status aktif tetap mengikuti proses penetapan organisasi.
           </Notice>}
         </div>
       ) : null}
