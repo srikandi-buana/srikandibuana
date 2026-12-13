@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { Building2 } from "lucide-react";
-import { Card, CardHeader, EmptyState, Notice, Badge, ComingSoonBadge } from "@/components/ui";
+import { Card, CardHeader, Notice, Badge } from "@/components/ui";
+import { PortalGrantAdmin, PortalSharedData } from "@/components/portal-sharing";
 import { APP_IDENTITY } from "@/config/app-identity";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireRoles } from "@/lib/session";
@@ -17,7 +18,8 @@ interface OrganizationLabel {
   short_name: string;
 }
 
-export default async function PortalEksternal() {
+export default async function PortalEksternal({ searchParams }: { searchParams: Promise<{ result?: string }> }) {
+  const params = await searchParams;
   const identity = await requireRoles([
     "platform_admin",
     "organization_admin",
@@ -28,6 +30,18 @@ export default async function PortalEksternal() {
   ]);
   const siteSettings = await getPublicSiteSettings();
   if (!siteSettings.features.externalPortal) notFound();
+  const RESULT_NOTICE: Record<string, string> = {
+    created: "Izin berbagi dataset tercatat. Penerima kini dapat melihat data sesuai masa berlakunya.",
+    revoked: "Izin berbagi dicabut. Penerima tidak lagi melihat dataset tersebut.",
+    stale: "Data sudah berubah atau tidak ditemukan. Muat ulang halaman.",
+    invalid: "Data tidak valid. Periksa kembali formulir.",
+    forbidden: "Anda tidak memiliki kewenangan mengelola berbagi data eksternal.",
+  };
+  const KHALAYAK_PENONTON = ["government_viewer", "ngo_viewer", "partner_viewer"];
+  const penonton = KHALAYAK_PENONTON.includes(identity.roleKey) ? identity.roleKey : null;
+  const pengelola = identity.roleKey === "super_admin"
+    || ["organization_admin", "chair"].includes(identity.roleKey)
+    || identity.permissions.includes("*");
   const audience = identity.roleKey === "government_viewer"
     ? { label: "Pemerintah & Dinas", title: "Ruang koordinasi pemerintahan", description: "Akses terbatas untuk pemantauan kelembagaan, data program, dan pelaporan yang telah mendapat persetujuan." }
     : identity.roleKey === "ngo_viewer"
@@ -61,7 +75,7 @@ export default async function PortalEksternal() {
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-white/12 px-3 py-1 text-[9.5px] font-bold uppercase tracking-[.16em] text-[var(--sb-primary-100)] ring-1 ring-inset ring-white/15">{audience.label}</span>
               <Badge tone="neutral">Akses terbatas</Badge>
-              <ComingSoonBadge label="Data sharing" />
+              <Badge tone="success">Berbagi berbasis izin</Badge>
             </div>
             <h1 className="mt-4 font-display text-[28px] font-extrabold leading-tight tracking-[-.03em] text-white sm:text-[36px]">{audience.title}</h1>
             <p className="mt-3 max-w-[62ch] text-[12.5px] leading-relaxed text-[var(--sb-primary-100)] sm:text-[13.5px]">{audience.description}</p>
@@ -79,25 +93,36 @@ export default async function PortalEksternal() {
         </div>
       </section>
 
+      {params?.result && RESULT_NOTICE[params.result] ? (
+        <div role="status" className="mt-5 rounded-[10px] border border-line bg-paper px-4 py-3 text-[12.5px] text-ink2">
+          {RESULT_NOTICE[params.result]}
+        </div>
+      ) : null}
+
       {organizationUnavailable ? (
         <Notice tone="danger" title="Data organisasi belum dapat dimuat">
           Identitas organisasi tidak dapat diverifikasi. Tidak ada dataset yang ditampilkan.
         </Notice>
       ) : (
         <div className="mt-5 grid gap-4 lg:grid-cols-[1.25fr_1fr]">
-          <Card>
-            <CardHeader
-              title="Data yang dibagikan"
-              subtitle="Hanya data dengan izin yang masih berlaku untuk penerimanya"
-              action={<ComingSoonBadge label="Berbagi Data" />}
-            />
-            <div className="p-5">
-              <EmptyState
-                title="Berbagi data eksternal belum dibuka"
-                body="Aturan berbagi data, persetujuan, tujuan penggunaan, data yang boleh dibagikan, serta masa berlaku dan pencabutan belum tersedia. Tidak ada data program, capaian, anggota, atau dokumen yang dibagikan sebelum kontrol tersebut aktif."
+          {penonton ? (
+            <PortalSharedData organizationId={identity.organizationId} audience={penonton} />
+          ) : pengelola ? (
+            <PortalGrantAdmin organizationId={identity.organizationId} />
+          ) : (
+            <Card>
+              <CardHeader
+                title="Data yang dibagikan"
+                subtitle="Hanya data dengan izin yang masih berlaku untuk penerimanya"
               />
-            </div>
-          </Card>
+              <div className="p-5">
+                <Notice tone="info" title="Pengelolaan berbagi data">
+                  Pengelolaan grant dataset Portal Eksternal dilakukan oleh Administrator Organisasi
+                  atau Ketua. Akun platform tidak membuka data bisnis organisasi.
+                </Notice>
+              </div>
+            </Card>
+          )}
 
           <div className="space-y-4">
             <Card>

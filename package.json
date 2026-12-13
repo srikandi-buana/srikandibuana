@@ -51,6 +51,7 @@
     "test:field-structure": "node scripts/test-field-structure.mjs",
     "test:field-forms": "node scripts/test-field-forms.mjs",
     "test:field-form-export": "node scripts/test-field-form-export.mjs",
+    "test:portal-grants": "node scripts/test-portal-grants.mjs",
     "test:document-layout": "node scripts/test-document-layout.mjs",
     "test:activity-email": "node scripts/test-activity-email.mjs",
     "test:email-studio-responsive": "node scripts/test-email-studio-responsive.mjs",
