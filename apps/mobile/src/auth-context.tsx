@@ -19,6 +19,7 @@ import {
   storeMobileToken,
   type MobileIdentity
 } from "@/api";
+import { unregisterPushToken } from "@/push";
 
 type AuthStatus = "loading" | "signed-in" | "signed-out" | "offline";
 
@@ -38,9 +39,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>("loading");
   const [identity, setIdentity] = useState<MobileIdentity | null>(null);
   const [error, setError] = useState<string | null>(null);
-
   const refresh = useCallback(async () => {
-    const token = await readMobileToken();
+    let token: string | null = null;
+    try {
+      token = await readMobileToken();
+    } catch {
+      setIdentity(null);
+      setError("Sesi perangkat belum dapat dibaca. Silakan masuk kembali.");
+      setStatus("signed-out");
+      return;
+    }
     if (!token) {
       setIdentity(null);
       setError(null);
@@ -81,10 +89,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       pesan?: string;
     };
     if (!response.ok) {
-      throw new MobileApiError(
-        payload.pesan ?? "Email atau kata sandi belum dapat diverifikasi.",
-        response.status
-      );
+      const message =
+        payload.pesan ??
+        (response.status === 404
+          ? "Layanan masuk mobile belum tersedia di server ini. Pastikan server Srikandi Buana sudah diperbarui."
+          : response.status >= 500
+            ? "Server Srikandi Buana sedang bermasalah. Coba lagi beberapa saat."
+            : "Email atau kata sandi belum dapat diverifikasi.");
+      throw new MobileApiError(message, response.status);
     }
     if (!payload.token || payload.token.length < 40) {
       throw new MobileApiError("Server tidak mengembalikan token sesi yang valid.", 502);
@@ -131,8 +143,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [identity]);
 
   const signOut = useCallback(async () => {
-    const token = await readMobileToken();
+    let token: string | null = null;
+    try {
+      token = await readMobileToken();
+    } catch {
+      token = null;
+    }
     if (token) {
+      // Best-effort: revoke this device token before the session is removed.
+      try {
+        await unregisterPushToken();
+      } catch {
+        // ignore
+      }
       try {
         await mobileApi<{ ok: true }>("/api/mobile/session", { method: "DELETE" });
       } catch (cause) {
@@ -141,7 +164,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       }
     }
-    await deleteMobileToken();
+    try {
+      await deleteMobileToken();
+    } catch {
+      // If secure storage is unavailable, still clear in-memory state so the UI is not stuck signed-in.
+    }
     setIdentity(null);
     setError(null);
     setStatus("signed-out");

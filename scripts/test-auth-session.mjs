@@ -25,9 +25,10 @@ const db=moduleUrl(`export const rowsFromResult=x=>x;export const withConnectRet
 };`);
 const headers=moduleUrl(`export const headers=async()=>new Headers({'x-forwarded-for':'192.0.2.1','user-agent':'test',...(globalThis.__authFixture.authorization?{authorization:globalThis.__authFixture.authorization}:{})});export const cookies=async()=>({get:()=>globalThis.__authFixture.cookie?{value:globalThis.__authFixture.cookie}:undefined,set:(name,value,options)=>{const f=globalThis.__authFixture;f.cookie=value;f.options=options;},delete:()=>{globalThis.__authFixture.cookie=null;globalThis.__authFixture.deleted++;}});`);
 const navigation=moduleUrl(`export function redirect(url){throw Object.assign(new Error('test-redirect'),{url});}`);
+const react=moduleUrl(`export const cache=fn=>fn;`);
 const password=moduleUrl(`export async function verifyPasswordOrDummy(password,hash){return password==='fixture-password'&&!!hash;}export function isLegacyPasswordHash(){return false;}export async function hashPassword(){throw Error('Unexpected legacy upgrade');}`);
 const identity=moduleUrl(read('../src/lib/identity.ts'));
-function prepare(source){return source.replace('import "server-only";','').replaceAll('"@/lib/db"',JSON.stringify(db)).replaceAll('"next/headers"',JSON.stringify(headers)).replaceAll('"next/navigation"',JSON.stringify(navigation)).replaceAll('"@/lib/identity"',JSON.stringify(identity));}
+function prepare(source){return source.replace('import "server-only";','').replaceAll('"react"',JSON.stringify(react)).replaceAll('"@/lib/db"',JSON.stringify(db)).replaceAll('"next/headers"',JSON.stringify(headers)).replaceAll('"next/navigation"',JSON.stringify(navigation)).replaceAll('"@/lib/identity"',JSON.stringify(identity));}
 const sessionUrl=moduleUrl(prepare(read('../src/lib/session.ts')));
 const session=await import(sessionUrl);
 const authServiceUrl=moduleUrl(prepare(read('../src/lib/auth-service.ts')).replace('"@/lib/password"',JSON.stringify(password)));
@@ -56,7 +57,7 @@ try {
  fixture.cookie=null;fixture.authorization=`Bearer ${token}`;assert.equal((await session.getIdentity()).userId,account.id,'Bearer token resolves the same V9 identity');
  fixture.cookie=token;fixture.authorization='Bearer invalid-token';assert.equal(await session.getIdentity(),null,'invalid Bearer must not fall back to a valid browser cookie');
  fixture.authorization=null;fixture.mode='expired';assert.equal(await session.getIdentity(),null);fixture.mode='ok';
- await session.revokeCurrentSession();assert.equal(fixture.cookie,null);assert.equal(fixture.deleted,1);assert.match(fixture.queries.at(-1).text,/UPDATE v9.sessions/);
+ await session.revokeCurrentSession();assert.equal(fixture.cookie,null);assert.equal(fixture.deleted,2,'Clear both session and context cookies');assert.match(fixture.queries.at(-1).text,/UPDATE v9.sessions/);
  const count=fixture.queries.length;assert.equal(await session.getIdentity(),null);assert.equal(fixture.queries.length,count);
  fixture.cookie=token;fixture.queriesFail=true;await session.revokeCurrentSession();assert.equal(fixture.cookie,null,'Clear browser cookie even if DB unavailable');
  reset();fixture.queriesFail=true;assert.match((await auth.login({},form())).error,/tidak tersedia/);assert.equal(fixture.cookie,null);

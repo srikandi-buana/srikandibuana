@@ -84,7 +84,7 @@ export async function createRoleAssignment(formData: FormData): Promise<void> {
             'sk_nomor', ${skNomor}::text,
             'sk_tanggal', ${skTanggal}::text,
             'catatan', NULLIF(${note}, '')
-          )),
+          ),
           true, ${validFrom}::date, NULLIF(${validUntil}, '')::date
         FROM target
         RETURNING id
@@ -98,7 +98,7 @@ export async function createRoleAssignment(formData: FormData): Promise<void> {
             'scope_unit_id', NULLIF(${scopeUnitId}, ''),
             'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
             'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${note}, '')
-          ))
+          )
         FROM inserted
         RETURNING id
       )
@@ -106,6 +106,7 @@ export async function createRoleAssignment(formData: FormData): Promise<void> {
     `);
     if (!rows.length) fail("stale");
   } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
     const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
     console.warn("[role-assignment] create failed", errorType);
     fail("error");
@@ -129,7 +130,7 @@ export async function endRoleAssignment(formData: FormData): Promise<void> {
         UPDATE v9.role_assignments AS assignment
         SET is_active = false,
             valid_until = LEAST(COALESCE(assignment.valid_until, current_date), current_date),
-            conditions = assignment.conditions || jsonb_build_object('alasan_berakhir', ${reason}::text))
+            conditions = assignment.conditions || jsonb_build_object('alasan_berakhir', ${reason}::text)
         WHERE assignment.id = ${assignmentId}::uuid
           AND assignment.organization_id = ${identity.organizationId}
           AND assignment.is_active = true
@@ -139,7 +140,7 @@ export async function endRoleAssignment(formData: FormData): Promise<void> {
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT ${identity.organizationId}, ${identity.userId}, 'role_assignment.ended',
           'role_assignment', ended.id::text,
-          jsonb_build_object('alasan_berakhir', ${reason}::text))
+          jsonb_build_object('alasan_berakhir', ${reason}::text)
         FROM ended
         RETURNING id
       )
@@ -147,6 +148,7 @@ export async function endRoleAssignment(formData: FormData): Promise<void> {
     `);
     if (!rows.length) fail("stale");
   } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
     const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
     console.warn("[role-assignment] end failed", errorType);
     fail("error");
@@ -287,7 +289,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
           jsonb_build_object(
             'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text,
             'catatan', NULLIF(${catatan}, ''), 'appointed_via', 'officer_direct'
-          )),
+          ),
           true, ${validFrom}::date, NULLIF(${validUntil}, '')::date
         FROM membership CROSS JOIN existing_account
         WHERE NOT EXISTS (
@@ -312,7 +314,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
             'scope_unit_id', NULLIF(${scopeUnitId}, ''),
             'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
             'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, '')
-          ))
+          )
         FROM membership
         WHERE NOT EXISTS (SELECT 1 FROM existing_account)
           AND (SELECT count(*) FROM revoked) >= 0
@@ -328,7 +330,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
             'valid_until', NULLIF(${validUntil}, ''), 'sk_nomor', ${skNomor}::text,
             'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, ''),
             'appointed_via', 'officer_direct'
-          ))
+          )
         FROM direct_assignment
         CROSS JOIN membership CROSS JOIN existing_account
         RETURNING id
@@ -342,7 +344,7 @@ export async function appointOfficer(formData: FormData): Promise<void> {
             'valid_from', ${validFrom}::text, 'valid_until', NULLIF(${validUntil}, ''),
             'sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text, 'catatan', NULLIF(${catatan}, ''),
             'appointed_via', 'officer_invitation'
-          ))
+          )
         FROM invitation CROSS JOIN membership
         RETURNING id
       )
@@ -371,11 +373,11 @@ export async function appointOfficer(formData: FormData): Promise<void> {
         WITH revoked AS (
           UPDATE v9.member_portal_invitations SET revoked_at = now()
           WHERE token_hash = ${tokenHash} AND organization_id = ${identity.organizationId}
-            AND consumed_at IS NULL AND revoked_at IS NULL RETURNING id
+            AND consumed_at IS NULL AND revoked_at IS NULL RETURNING id, organization_id
         ), audit AS (
           INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
           SELECT organization_id,${identity.userId},'member.portal.email_failed','member_invitation',id::text,
-            jsonb_build_object('smtp_accepted',false)) FROM revoked RETURNING id
+            jsonb_build_object('smtp_accepted',false) FROM revoked RETURNING id
         ) SELECT id FROM audit
       `;
       failPenugasan("officer-email-failed");
@@ -385,11 +387,11 @@ export async function appointOfficer(formData: FormData): Promise<void> {
         UPDATE v9.member_portal_invitations SET smtp_accepted_at = now()
         WHERE token_hash = ${tokenHash} AND organization_id = ${identity.organizationId}
           AND delivery_method = 'email' AND revoked_at IS NULL AND consumed_at IS NULL AND expires_at > now()
-        RETURNING id
+        RETURNING id, organization_id
       ), audit AS (
         INSERT INTO v9.audit_events(organization_id,actor_user_id,action,entity_type,entity_id,after_state)
         SELECT organization_id,${identity.userId},'member.portal.email_accepted','member_invitation',id::text,
-          jsonb_build_object('smtp_accepted',true)) FROM delivered RETURNING id
+          jsonb_build_object('smtp_accepted',true) FROM delivered RETURNING id
       ) SELECT id FROM audit
     `;
     if (!rowsFromResult(recorded).length) failPenugasan("officer-email-failed");
@@ -452,4 +454,230 @@ export async function setOfficerPositionPublic(formData: FormData): Promise<void
     console.warn("[officer-publication] update failed", errorType);
     fail("error");
   }
+}
+
+/**
+ * Ubah peran kepengurusan dalam satu klik.
+ *
+ * Satu berkas SK biasanya memuat seluruh pengurus (nomor & tanggal SK sama),
+ * sehingga saat peran seseorang cukup diganti, isian SK tidak perlu diinput
+ * ulang: hanya role_key penugasan aktif yang diperbarui, lengkap dengan jejak
+ * audit sebelum–sesudah. Izin akses otomatis mengikuti peran baru.
+ */
+export async function ubahPeranPenugasan(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const assignmentId = String(formData.get("assignment_id") ?? "").trim();
+  const roleKey = String(formData.get("role_key") ?? "").trim();
+  if (!UUID.test(assignmentId) || !(ASSIGNMENT_ROLE_KEYS as readonly string[]).includes(roleKey)) failPenugasan("invalid");
+
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH diubah AS (
+        UPDATE v9.role_assignments AS assignment
+        SET role_key = ${roleKey}
+        WHERE assignment.id = ${assignmentId}::uuid
+          AND assignment.organization_id = ${identity.organizationId}
+          AND assignment.is_active = true
+          AND assignment.role_key <> ${roleKey}
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.role_assignments AS existing
+            WHERE existing.user_id = assignment.user_id
+              AND existing.organization_id = assignment.organization_id
+              AND existing.role_key = ${roleKey}
+              AND existing.is_active = true
+              AND existing.scope_kind = assignment.scope_kind
+              AND existing.scope_unit_id IS NOT DISTINCT FROM assignment.scope_unit_id
+          )
+        RETURNING assignment.id
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${identity.organizationId}, ${identity.userId}, 'role_assignment.updated', 'role_assignment',
+          diubah.id::text, jsonb_build_object('role_key', ${roleKey}::text, 'diubah_via', 'perubahan_cepat')
+        FROM diubah
+        RETURNING id
+      )
+      SELECT diubah.id::text AS id FROM diubah JOIN audit ON true
+    `);
+    if (!rows.length) failPenugasan("stale");
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[role-assignment] update failed", errorType);
+    failPenugasan("error");
+  }
+  revalidatePath("/app/pengurus/penugasan");
+  redirect("/app/pengurus/penugasan?result=role-updated");
+}
+
+/**
+ * Perbarui isian SK (nomor & tanggal) untuk penugasan yang masih aktif —
+ * satu berkas surat menetapkan seluruh pengurus, sehingga penerbitan SK baru
+ * atau perbaikan salah ketik cukup diterapkan di sini tanpa mengakhiri dan
+ * mencatat ulang penugasan. Setiap perubahan tercatat pada jejak audit.
+ */
+export async function perbaruiIsianSK(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const sasaran = String(formData.get("sasaran") ?? "").trim();
+  const skNomor = String(formData.get("sk_nomor") ?? "").trim();
+  const skTanggal = String(formData.get("sk_tanggal") ?? "").trim();
+  const semua = sasaran === "all";
+  const sasaranLabel = semua ? "semua_penugasan_aktif" : "satu_penugasan";
+  if ((!semua && !UUID.test(sasaran)) || skNomor.length < 3 || skNomor.length > 100 || !DATE.test(skTanggal)) {
+    failPenugasan("invalid");
+  }
+
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH diubah AS (
+        UPDATE v9.role_assignments AS assignment
+        SET conditions = COALESCE(assignment.conditions, '{}'::jsonb)
+          || jsonb_build_object('sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text)
+        WHERE assignment.organization_id = ${identity.organizationId}
+          AND assignment.is_active = true
+          AND (${semua}::boolean OR assignment.id = NULLIF(${sasaran}, 'all')::uuid)
+          AND (assignment.conditions->>'sk_nomor' IS DISTINCT FROM ${skNomor}
+            OR assignment.conditions->>'sk_tanggal' IS DISTINCT FROM ${skTanggal})
+        RETURNING assignment.id, assignment.organization_id
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, before_state, after_state)
+        SELECT diubah.organization_id, ${identity.userId}, 'role_assignment.sk_updated', 'role_assignment',
+          diubah.id::text,
+          jsonb_build_object('sasaran', ${sasaranLabel}::text),
+          jsonb_build_object('sk_nomor', ${skNomor}::text, 'sk_tanggal', ${skTanggal}::text)
+        FROM diubah
+        RETURNING id
+      )
+      SELECT diubah.id::text AS id FROM diubah JOIN audit ON true
+    `);
+    if (!rows.length) failPenugasan("stale");
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[role-assignment] SK update failed", errorType);
+    failPenugasan("error");
+  }
+  revalidatePath("/app/pengurus/penugasan");
+  redirect("/app/pengurus/penugasan?result=sk-updated");
+}
+
+/**
+ * Kirim ulang tautan aktivasi untuk pengurus yang belum berakun.
+ *
+ * Tautan lama otomatis tidak berlaku (token dirotasi, masa berlaku 48 jam
+ * dihitung ulang) — aman bila email pertama tertahan atau hilang. Bila SMTP
+ * tidak mengonfirmasi penerimaan, undangan tetap terbuka dan dapat dicoba
+ * ulang; tidak ada klaim email berhasil masuk.
+ */
+export async function kirimUlangAktivasiPengurus(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const invitationId = String(formData.get("invitation_id") ?? "").trim();
+  if (!UUID.test(invitationId)) failPenugasan("invalid");
+
+  const token = randomBytes(32).toString("hex");
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  let email = "";
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ id: string; email: string }>(await sql`
+      WITH dirotasi AS (
+        UPDATE v9.member_portal_invitations AS invitation
+        SET token_hash = ${tokenHash},
+            expires_at = now() + interval '48 hours',
+            smtp_accepted_at = NULL
+        WHERE invitation.id = ${invitationId}::uuid
+          AND invitation.organization_id = ${identity.organizationId}
+          AND invitation.consumed_at IS NULL
+          AND invitation.revoked_at IS NULL
+        RETURNING invitation.id, invitation.email
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${identity.organizationId}, ${identity.userId}, 'officer.activation_resent', 'member_portal_invitation',
+          dirotasi.id::text,
+          jsonb_build_object('email', dirotasi.email, 'berlaku_jam', 48)
+        FROM dirotasi
+        RETURNING id
+      )
+      SELECT dirotasi.id::text AS id, dirotasi.email AS email FROM dirotasi JOIN audit ON true
+    `);
+    if (!rows.length) failPenugasan("stale");
+    email = rows[0].email;
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[role-assignment] activation resend failed", errorType);
+    failPenugasan("error");
+  }
+
+  let accepted = false;
+  try {
+    accepted = await sendMemberActivationEmail(email, token);
+    if (accepted) {
+      const sql = getV9Sql();
+      await sql`
+        UPDATE v9.member_portal_invitations AS invitation
+        SET smtp_accepted_at = now()
+        WHERE invitation.id = ${invitationId}::uuid
+          AND invitation.smtp_accepted_at IS NULL
+        RETURNING invitation.id
+      `;
+    }
+  } catch {
+    accepted = false;
+  }
+  revalidatePath("/app/pengurus/penugasan");
+  redirect(`/app/pengurus/penugasan?result=activation-${accepted ? "sent" : "failed"}`);
+}
+
+/**
+ * Batalkan undangan aktivasi pengurus yang belum berakun.
+ *
+ * Tautan aktivasi langsung tidak berlaku dan undangan tidak lagi muncul di
+ * daftar menunggu; jabatan yang direncanakan ikut batal. Bila ternyata masih
+ * diperlukan, pengurus dapat diundang ulang melalui "Tambah pengurus".
+ */
+export async function batalkanUndanganPengurus(formData: FormData): Promise<void> {
+  const identity = await requireIdentity();
+  if (!can(identity, "organization:tasks:write")) redirect("/app");
+
+  const invitationId = String(formData.get("invitation_id") ?? "").trim();
+  if (!UUID.test(invitationId)) failPenugasan("invalid");
+
+  try {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ id: string }>(await sql`
+      WITH dibatalkan AS (
+        UPDATE v9.member_portal_invitations AS invitation
+        SET revoked_at = now()
+        WHERE invitation.id = ${invitationId}::uuid
+          AND invitation.organization_id = ${identity.organizationId}
+          AND invitation.consumed_at IS NULL
+          AND invitation.revoked_at IS NULL
+        RETURNING invitation.id, invitation.email
+      ), audit AS (
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        SELECT ${identity.organizationId}, ${identity.userId}, 'officer.invitation_revoked', 'member_portal_invitation',
+          dibatalkan.id::text,
+          jsonb_build_object('email', dibatalkan.email)
+        FROM dibatalkan
+        RETURNING id
+      )
+      SELECT dibatalkan.id::text AS id FROM dibatalkan JOIN audit ON true
+    `);
+    if (!rows.length) failPenugasan("stale");
+  } catch (reason) {
+    if (reason && typeof reason === "object" && "digest" in reason) throw reason;
+    const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name) ? reason.name : "UnknownError";
+    console.warn("[role-assignment] invitation revoke failed", errorType);
+    failPenugasan("error");
+  }
+  revalidatePath("/app/pengurus/penugasan");
+  redirect("/app/pengurus/penugasan?result=invitation-revoked");
 }

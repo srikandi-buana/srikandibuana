@@ -44,6 +44,7 @@ export interface MemberTaskItem {
   id: string;
   referenceNo: string;
   title: string;
+  description: string | null;
   fieldKey: string;
   dueDate: string | null;
   priority: "tinggi" | "sedang" | "rendah";
@@ -248,6 +249,7 @@ export async function loadMemberAreaData(identity: AppIdentity): Promise<MemberA
         id: string;
         reference_no: string;
         title: string;
+        description: string | null;
         field_key: string;
         due_date: string | null;
         priority: "tinggi" | "sedang" | "rendah";
@@ -258,6 +260,7 @@ export async function loadMemberAreaData(identity: AppIdentity): Promise<MemberA
           task.id::text AS id,
           task.reference_no,
           task.title,
+          task.description,
           task.field_key,
           to_char(task.due_date, 'YYYY-MM-DD') AS due_date,
           task.priority,
@@ -279,6 +282,7 @@ export async function loadMemberAreaData(identity: AppIdentity): Promise<MemberA
         id: row.id,
         referenceNo: row.reference_no,
         title: row.title,
+        description: row.description,
         fieldKey: row.field_key,
         dueDate: row.due_date,
         priority: row.priority,

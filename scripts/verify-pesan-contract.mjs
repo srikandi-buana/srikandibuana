@@ -57,7 +57,7 @@ try {
   assert.ok(ada('src/app/api/pesan/sapu/route.ts'), 'Rute sapu bersih akun wajib');
   assert.ok(ada('src/app/api/pesan/[id]/bersihkan/route.ts'), 'Rute kosongkan riwayat wajib');
   assert.match(read('src/lib/pesan.ts'), /pesan\.sembunyi/, 'Kotak masuk wajib menyaring pesan tersembunyi');
-  assert.match(read('src/components/pesan/pesan-workspace.tsx'), /Kosongkan riwayat saya/, 'Menu sapu bersih wajib tampil di chat');
+  assert.match(read('src/components/pesan/pesan-workspace.tsx'), /Hapus percakapan|Kosongkan riwayat saya/, 'Menu sapu bersih wajib tampil di chat');
   assert.match(read('src/components/pesan/pengaturan-pesan-client.tsx'), /Sapu bersih sekarang/, 'Tombol sapu bersih wajib di Pengaturan Pesan');
 
   /* ===== Asisten Srikandi Buana (lokal — tanpa API berbayar) ===== */

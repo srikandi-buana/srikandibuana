@@ -125,7 +125,7 @@ export function RekamSuara({ onKirim, onBatal, disabled }: Props) {
               void onKirim(file);
             }}
             aria-label="Kirim pesan suara"
-            className="grid h-9 w-9 place-items-center rounded-full bg-[var(--sb-primary)] text-white"
+            className="grid h-9 w-9 place-items-center rounded-full bg-primary-700 text-white"
           >
             <Send size={16} />
           </button>

@@ -1,117 +1,268 @@
 import { useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from "react-native";
 import { Redirect, router } from "expo-router";
 import Constants from "expo-constants";
 import { useAuth } from "@/auth-context";
 import { API_ORIGIN } from "@/api";
+import { registerPushToken, unregisterPushToken } from "@/push";
 import { theme } from "@/theme";
+import { BadgePill, Card, InfoBanner, PageHeader, RowLink, Screen, SectionHeader } from "@/ui";
 
 export default function SettingsScreen() {
   const { identity, status, error, refresh, signOut } = useAuth();
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushRegistered, setPushRegistered] = useState(false);
+  const [pushMessage, setPushMessage] = useState("");
+
   if (status === "signed-out") return <Redirect href="/login" />;
 
   async function checkSession() {
-    setChecking(true); setMessage("");
-    try { await refresh(); setMessage("Pemeriksaan sesi selesai. Status terbaru dimuat dari server."); }
-    catch { setMessage("Sesi belum dapat diperiksa. Periksa koneksi perangkat."); }
-    finally { setChecking(false); }
+    setChecking(true);
+    setMessage("");
+    try {
+      await refresh();
+      setMessage("Sesi berhasil diperiksa. Status akun diperbarui dari server.");
+    } catch {
+      setMessage("Sesi belum dapat diperiksa. Periksa koneksi perangkat.");
+    } finally {
+      setChecking(false);
+    }
   }
+
   async function open(path: string) {
     try { await Linking.openURL(API_ORIGIN + path); }
-    catch { setMessage("Halaman resmi belum dapat dibuka. Coba akses melalui browser."); }
+    catch { setMessage("Halaman belum dapat dibuka. Coba akses melalui browser."); }
   }
+
+  async function enablePush() {
+    if (pushBusy) return;
+    setPushBusy(true); setPushMessage("");
+    try {
+      const result = await registerPushToken();
+      if (result.ok) {
+        setPushRegistered(true);
+        setPushMessage(result.delivery === "not_configured"
+          ? "Token perangkat tersimpan. Pengiriman push belum dikonfigurasi/terverifikasi pada proyek FCM/APNs."
+          : "Token perangkat berhasil didaftarkan.");
+      } else {
+        setPushRegistered(false);
+        setPushMessage(result.message);
+      }
+    } finally { setPushBusy(false); }
+  }
+
+  async function disablePush() {
+    if (pushBusy) return;
+    setPushBusy(true); setPushMessage("");
+    try {
+      const revoked = await unregisterPushToken();
+      if (revoked) {
+        setPushRegistered(false);
+        setPushMessage("Pendaftaran push pada perangkat ini berhasil dicabut.");
+      } else {
+        setPushMessage("Server belum mengonfirmasi pencabutan token. Periksa koneksi, lalu coba kembali.");
+      }
+    } finally { setPushBusy(false); }
+  }
+
   async function exit() {
     setBusy(true);
-    try { await signOut(); router.replace("/login"); }
-    catch (cause) { setMessage(cause instanceof Error ? cause.message : "Sesi belum dapat ditutup."); }
-    finally { setBusy(false); }
+    setMessage("");
+    try {
+      await signOut();
+      router.replace("/login");
+    } catch (cause) {
+      setMessage(cause instanceof Error ? cause.message : "Sesi belum dapat ditutup.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top"]}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.eyebrow}>KEAMANAN DAN PREFERENSI</Text>
-        <Text style={styles.title}>Pengaturan akun</Text>
-        <Text style={styles.subtitle}>Kelola sesi perangkat dan akses kebijakan akun Anda.</Text>
+    <Screen>
+      <PageHeader
+        eyebrow="PENGATURAN"
+        title="Pengaturan akun"
+        subtitle="Pusat pengelolaan akun, keamanan, privasi, dan sesi perangkat."
+        onBack={() => router.back()}
+      />
 
-        <View style={styles.statusCard}>
-          <View style={styles.statusRow}>
-            <View style={[styles.dot, status === "signed-in" ? styles.online : styles.offline]} />
-            <Text style={styles.statusTitle}>{status === "signed-in" ? "Sesi terverifikasi" : status === "offline" ? "Mode koneksi terbatas" : "Memuat sesi"}</Text>
-          </View>
-          <Text style={styles.name}>{identity?.name ?? "Pengguna Srikandi Buana"}</Text>
-          <Text style={styles.role}>{identity?.role ?? "Identitas belum tersedia"}</Text>
-          <Text style={styles.scope}>{identity?.scope ?? "Lingkup akses belum dimuat"}</Text>
-          <Pressable disabled={checking} onPress={() => void checkSession()} style={styles.checkButton}>
-            {checking ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.checkText}>Periksa sesi sekarang</Text>}
+      <SectionHeader title="Sesi & perangkat" />
+      <Card tone="forest" style={styles.sessionCard}>
+        <View style={styles.statusRow}>
+          <View style={[styles.dot, status === "signed-in" ? styles.online : styles.offline]} />
+          <Text style={styles.statusTitle}>{status === "signed-in" ? "Sesi terverifikasi" : status === "offline" ? "Mode koneksi terbatas" : "Memuat sesi"}</Text>
+        </View>
+        <Text style={styles.name}>{identity?.name ?? "Pengguna Srikandi Buana"}</Text>
+        <Text style={styles.role}>{identity?.role ?? "Identitas belum tersedia"}</Text>
+        <Text style={styles.scope}>{identity?.scope ?? "Lingkup akses belum dimuat"}</Text>
+        <Pressable disabled={checking} onPress={() => void checkSession()} style={({ pressed }) => [styles.checkButton, pressed && styles.pressed]} accessibilityRole="button">
+          {checking ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.checkText}>Periksa sesi sekarang</Text>}
+        </Pressable>
+        {!!message && <Text style={styles.message}>{message}</Text>}
+        {!!error && <Text style={styles.error}>{error}</Text>}
+      </Card>
+
+      <SectionHeader title="Data pribadi" subtitle="Kelola data profil yang dapat Anda perbarui sendiri." />
+      <SettingItem
+        title="Edit profil"
+        body="Ubah nama, foto, dan informasi profil yang diizinkan."
+        status="Aktif"
+        onPress={() => router.push("/profile/edit")}
+      />
+      <SettingItem
+        title="Tentang & CV"
+        body="Kelola ringkasan diri, pendidikan, pengalaman, dan keterampilan."
+        status="Aktif"
+        onPress={() => router.push("/profile/cv")}
+      />
+      <SettingItem
+        title="Informasi kontak & alamat"
+        body="Perbarui nomor telepon, alamat, wilayah, dan kode pos pada profil Anda."
+        status="Aktif"
+        onPress={() => router.push("/profile/edit")}
+      />
+      <SettingItem
+        title="Keamanan & kata sandi"
+        body="Ubah kata sandi dengan verifikasi saat ini dan pencabutan sesi perangkat lain."
+        status="Aktif"
+        onPress={() => router.push("/settings-security" as never)}
+      />
+
+      <SectionHeader title="Preferensi" />
+      <SettingItem
+        title="Preferensi notifikasi & privasi"
+        body="Atur notifikasi pesan, pratinjau, status online, tanda baca, dan siapa yang dapat menghubungi."
+        status="Aktif"
+        onPress={() => router.push("/settings-notifications" as never)}
+      />
+      <SettingItem
+        title="Kotak masuk notifikasi"
+        body="Tinjau tugas aktif, pesan belum dibaca, dan permintaan pesan."
+        status="Aktif"
+        onPress={() => router.push("/notifications")}
+      />
+      <SectionHeader title="Push perangkat" subtitle="Izin push opsional—tidak diminta otomatis saat masuk." />
+      <Card style={styles.pushCard}>
+        <Text style={styles.pushTitle}>{pushRegistered ? "Token perangkat terdaftar" : "Pemberitahuan di perangkat ini"}</Text>
+        <Text style={styles.pushBody}>Jika diaktifkan, token perangkat didaftarkan pada akun Anda. Pengiriman tetap bergantung pada kredensial FCM/APNs dan konfigurasi server; kotak masuk dalam aplikasi tetap tersedia.</Text>
+        <View style={styles.pushButtons}>
+          <Pressable disabled={pushBusy} onPress={() => void enablePush()} style={({ pressed }) => [styles.pushButton, styles.pushButtonPrimary, pressed && styles.pressed, pushBusy && styles.disabled]} accessibilityRole="button">
+            {pushBusy ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.pushButtonPrimaryText}>{pushRegistered ? "Daftarkan ulang" : "Aktifkan push"}</Text>}
           </Pressable>
-          {!!message && <Text style={styles.message}>{message}</Text>}
-          {!!error && <Text style={styles.error}>{error}</Text>}
+          {pushRegistered ? <Pressable disabled={pushBusy} onPress={() => void disablePush()} style={({ pressed }) => [styles.pushButton, styles.pushButtonSecondary, pressed && styles.pressed, pushBusy && styles.disabled]} accessibilityRole="button"><Text style={styles.pushButtonSecondaryText}>Matikan di perangkat ini</Text></Pressable> : null}
         </View>
+        {!!pushMessage ? <Text accessibilityRole="status" style={styles.pushMessage}>{pushMessage}</Text> : null}
+      </Card>
+      <SettingItem
+        title="Tampilan"
+        body="Mode terang/gelap mengikuti sistem (dukungan penuh menyusul)."
+        status="Fondasi"
+        onPress={() => setMessage("Dukungan tema gelap penuh akan diaktifkan pada tahap fondasi UI berikutnya.")}
+      />
 
-        <Text style={styles.section}>Ruang kerja dan identitas</Text>
-        <Pressable onPress={() => router.push("/workspace")} style={styles.item}>
-          <View style={styles.itemCopy}><Text style={styles.itemTitle}>Penugasan dan ruang kerja</Text><Text style={styles.itemBody}>Pilih role aktif yang diberikan server.</Text></View><Text style={styles.arrow}>›</Text>
-        </Pressable>
-        <Pressable onPress={() => router.push("/profile")} style={styles.item}>
-          <View style={styles.itemCopy}><Text style={styles.itemTitle}>Profil dan keanggotaan</Text><Text style={styles.itemBody}>Lihat data profil yang tercatat di V9.</Text></View><Text style={styles.arrow}>›</Text>
-        </Pressable>
+      <SectionHeader title="Privasi & kebijakan" />
+      <RowLink icon="doc" title="Syarat & Ketentuan" body="Ketentuan penggunaan layanan." onPress={() => void open("/syarat")} />
+      <RowLink icon="shield" title="Kebijakan Privasi" body="Pengelolaan data dan privasi." onPress={() => void open("/privasi")} />
 
-        <Text style={styles.section}>Privasi dan kebijakan</Text>
-        <Pressable onPress={() => void open("/syarat")} style={styles.item}>
-          <View style={styles.itemCopy}><Text style={styles.itemTitle}>Syarat & Ketentuan</Text><Text style={styles.itemBody}>Ketentuan penggunaan layanan.</Text></View><Text style={styles.arrow}>↗</Text>
-        </Pressable>
-        <Pressable onPress={() => void open("/privasi")} style={styles.item}>
-          <View style={styles.itemCopy}><Text style={styles.itemTitle}>Kebijakan Privasi</Text><Text style={styles.itemBody}>Pengelolaan data dan privasi anggota.</Text></View><Text style={styles.arrow}>↗</Text>
-        </Pressable>
+      <SectionHeader title="Ruang kerja" />
+      <RowLink icon="workspace" title="Penugasan & ruang kerja" body="Pilih konteks peran aktif yang diberikan server." onPress={() => router.push("/workspace")} />
+      <RowLink icon="profile" title="Lihat profil" body="Lihat data profil yang tercatat." onPress={() => router.push("/profile")} />
 
-        <View style={styles.securityNote}>
-          <Text style={styles.noteTitle}>Keamanan sesi</Text>
-          <Text style={styles.noteBody}>Token perangkat disimpan di penyimpanan aman sistem operasi. Server tetap memvalidasi sesi, role, dan permission pada setiap permintaan. Token tidak ditampilkan di layar.</Text>
-        </View>
-        <View style={styles.buildInfo}>
-          <Text style={styles.buildTitle}>Srikandi Buana Mobile</Text>
-          <Text style={styles.buildText}>Versi {Constants.expoConfig?.version ?? "1.0.0"}</Text>
-          <Text style={styles.buildText}>Notifikasi push native belum diaktifkan pada build ini.</Text>
-        </View>
-        <Pressable disabled={busy} onPress={() => void exit()} style={[styles.signOut, busy && styles.disabled]}>
-          {busy ? <ActivityIndicator color={theme.color.danger} /> : <Text style={styles.signOutText}>Keluar dari perangkat ini</Text>}
-        </Pressable>
-      </ScrollView>
-    </SafeAreaView>
+      <View style={styles.noteWrap}>
+        <InfoBanner
+          tone="neutral"
+          title="Keamanan sesi"
+          body="Token perangkat disimpan di penyimpanan aman sistem operasi. Server memvalidasi sesi, peran, dan izin pada setiap permintaan. Token tidak ditampilkan di layar."
+        />
+      </View>
+
+      <Card style={styles.buildInfo}>
+        <Text style={styles.buildTitle}>Srikandi Buana Mobile</Text>
+        <Text style={styles.buildText}>Versi {Constants.expoConfig?.version ?? "1.0.0"}</Text>
+        <Text style={styles.buildText}>Paket: {Constants.expoConfig?.android?.package ?? "id.srikandibuana.mobile"}</Text>
+        <Text style={styles.buildText}>Push native: pendaftaran token manual; delivery perlu konfigurasi FCM/APNs</Text>
+      </Card>
+
+      <Pressable disabled={busy} onPress={() => void exit()} style={({ pressed }) => [styles.signOut, pressed && styles.pressed, busy && styles.disabled]} accessibilityRole="button">
+        {busy ? <ActivityIndicator color={theme.color.danger} /> : <Text style={styles.signOutText}>Keluar dari perangkat ini</Text>}
+      </Pressable>
+    </Screen>
   );
 }
+
+function SettingItem({
+  title,
+  body,
+  status,
+  onPress
+}: {
+  title: string;
+  body: string;
+  status: "Aktif" | "Menyusul" | "Web" | "Fondasi";
+  onPress: () => void;
+}) {
+  const tone = status === "Aktif" ? "success" : status === "Web" ? "info" : "warning";
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.item, pressed && styles.pressed]} accessibilityRole="button">
+      <View style={styles.itemCopy}>
+        <Text style={styles.itemTitle}>{title}</Text>
+        <Text style={styles.itemBody}>{body}</Text>
+      </View>
+      <BadgePill label={status} tone={tone} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: theme.color.canvas },
-  content: { padding: 22, paddingTop: 18, paddingBottom: 32 },
-  eyebrow: { color: theme.color.primary, fontSize: 9, fontWeight: "900", letterSpacing: 1.8 },
-  title: { color: theme.color.ink, fontSize: 27, fontWeight: "900", marginTop: 8 },
-  subtitle: { color: theme.color.inkSoft, fontSize: 12, lineHeight: 19, marginTop: 7 },
-  statusCard: { backgroundColor: theme.color.forestDeep, borderRadius: 18, padding: 17, marginTop: 21 },
-  statusRow: { flexDirection: "row", alignItems: "center", gap: 7 },
-  dot: { width: 8, height: 8, borderRadius: 4 }, online: { backgroundColor: "#61C79A" }, offline: { backgroundColor: theme.color.gold },
-  statusTitle: { color: "#DDEDE5", fontSize: 9, fontWeight: "800" },
-  name: { color: "#FFFFFF", fontSize: 16, fontWeight: "900", marginTop: 13 },
-  role: { color: "#E8C46B", fontSize: 11, fontWeight: "800", marginTop: 5 },
-  scope: { color: "#D8E9E2", fontSize: 9, marginTop: 4 },
-  checkButton: { minHeight: 41, backgroundColor: "#FFFFFF22", borderRadius: 11, alignItems: "center", justifyContent: "center", marginTop: 15 },
-  checkText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
-  message: { color: "#E8C46B", fontSize: 9, lineHeight: 14, marginTop: 10 },
-  error: { color: "#FFD9D5", fontSize: 9, lineHeight: 14, marginTop: 8 },
-  section: { color: theme.color.ink, fontSize: 13, fontWeight: "900", marginTop: 24, marginBottom: 10 },
-  item: { minHeight: 65, flexDirection: "row", alignItems: "center", backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 8 },
-  itemCopy: { flex: 1 }, itemTitle: { color: theme.color.ink, fontSize: 11, fontWeight: "800" },
-  itemBody: { color: theme.color.muted, fontSize: 9, lineHeight: 14, marginTop: 4 },
-  arrow: { color: theme.color.primary, fontSize: 18, paddingHorizontal: 4 },
-  securityNote: { padding: 15, backgroundColor: theme.color.primarySoft, borderRadius: 14, marginTop: 10 },
-  noteTitle: { color: theme.color.forest, fontSize: 11, fontWeight: "900" },
-  noteBody: { color: theme.color.inkSoft, fontSize: 9, lineHeight: 15, marginTop: 6 },
-  buildInfo: { paddingVertical: 15, alignItems: "center" },
-  buildTitle: { color: theme.color.ink, fontSize: 10, fontWeight: "800" }, buildText: { color: theme.color.muted, fontSize: 9, marginTop: 4 },
-  signOut: { minHeight: 47, borderWidth: 1, borderColor: "#E9C9C5", backgroundColor: "#FFF6F5", borderRadius: 13, alignItems: "center", justifyContent: "center", marginTop: 4 },
-  signOutText: { color: theme.color.danger, fontSize: 11, fontWeight: "900" }, disabled: { opacity: 0.5 }
+  sessionCard: { padding: 18 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  online: { backgroundColor: "#61C79A" },
+  offline: { backgroundColor: theme.color.gold },
+  statusTitle: { color: "#DDEDE5", fontSize: 10, fontWeight: "800" },
+  name: { color: "#FFFFFF", fontSize: 18, fontWeight: "800", marginTop: 14 },
+  role: { color: "#E8C46B", fontSize: 12, fontWeight: "700", marginTop: 5 },
+  scope: { color: "#D8E9E2", fontSize: 10, marginTop: 5, lineHeight: 15 },
+  checkButton: { minHeight: 44, backgroundColor: "#FFFFFF22", borderRadius: 12, alignItems: "center", justifyContent: "center", marginTop: 16 },
+  checkText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  message: { color: "#E8C46B", fontSize: 10, lineHeight: 15, marginTop: 10 },
+  error: { color: "#FFD9D5", fontSize: 10, lineHeight: 15, marginTop: 8 },
+  item: {
+    minHeight: 74,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: theme.color.surface,
+    borderWidth: 1,
+    borderColor: theme.color.border,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    marginBottom: 10,
+    gap: 10
+  },
+  pushCard: { padding: 15, marginBottom: 12 },
+  pushTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
+  pushBody: { color: theme.color.muted, fontSize: 10, lineHeight: 15, marginTop: 5 },
+  pushButtons: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  pushButton: { minHeight: 38, paddingHorizontal: 12, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  pushButtonPrimary: { backgroundColor: theme.color.forest, minWidth: 120 },
+  pushButtonPrimaryText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  pushButtonSecondary: { backgroundColor: theme.color.surfaceSoft },
+  pushButtonSecondaryText: { color: theme.color.danger, fontSize: 10, fontWeight: "800" },
+  pushMessage: { color: theme.color.inkSoft, fontSize: 10, lineHeight: 15, marginTop: 10 },
+  itemCopy: { flex: 1 },
+  itemTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800" },
+  itemBody: { color: theme.color.muted, fontSize: 11, lineHeight: 16, marginTop: 4 },
+  noteWrap: { marginTop: 8 },
+  buildInfo: { padding: 16, alignItems: "center", marginTop: 16 },
+  buildTitle: { color: theme.color.ink, fontSize: 12, fontWeight: "800" },
+  buildText: { color: theme.color.muted, fontSize: 10, marginTop: 5 },
+  signOut: { minHeight: 50, borderWidth: 1, borderColor: "#E9C9C5", backgroundColor: "#FFF6F5", borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 16 },
+  signOutText: { color: theme.color.danger, fontSize: 13, fontWeight: "800" },
+  pressed: { opacity: 0.84 },
+  disabled: { opacity: 0.55 }
 });

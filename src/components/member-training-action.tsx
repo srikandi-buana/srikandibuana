@@ -3,15 +3,17 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, Clock3, Loader2, UserPlus } from "lucide-react";
-import { enrollOwnTrainingSession } from "@/app/actions/member-training";
+import { cancelOwnTrainingSession, enrollOwnTrainingSession } from "@/app/actions/member-training";
 
 export function MemberTrainingAction({
   sessionId,
   registrationStatus,
+  attendanceStatus,
   canEnroll,
 }: {
   sessionId: string;
   registrationStatus: "registered" | "confirmed" | "waitlisted" | "cancelled" | null;
+  attendanceStatus: "not_marked" | "hadir" | "izin" | "sakit" | "alpa" | null;
   canEnroll: boolean;
 }) {
   const router = useRouter();
@@ -35,12 +37,27 @@ export function MemberTrainingAction({
     });
   }
 
+  function cancel() {
+    if (pending || !canEnroll || !alreadyRegistered || attendanceStatus !== "not_marked") return;
+    if (!window.confirm("Batalkan pendaftaran pelatihan ini? Kuota dapat diberikan kepada peserta daftar tunggu. Untuk mendaftar kembali, hubungi Bidang Pelatihan.")) return;
+    setMessage(null);
+    startTransition(async () => {
+      const result = await cancelOwnTrainingSession(sessionId);
+      setMessage(result.message);
+      setKind(result.ok ? "success" : "error");
+      if (result.ok) router.refresh();
+    });
+  }
+
   return (
     <div className="mt-3">
       {alreadyRegistered ? (
-        <div className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 text-[11px] font-semibold text-ink2">
-          {registrationStatus === "waitlisted" ? <Clock3 size={13} /> : <CheckCircle2 size={13} />}
-          {registrationStatus === "waitlisted" ? "Daftar tunggu" : registrationStatus === "confirmed" ? "Terkonfirmasi" : "Terdaftar"}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <div className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-line bg-paper px-2.5 text-[11px] font-semibold text-ink2">
+            {registrationStatus === "waitlisted" ? <Clock3 size={13} /> : <CheckCircle2 size={13} />}
+            {registrationStatus === "waitlisted" ? "Daftar tunggu" : registrationStatus === "confirmed" ? "Terkonfirmasi" : "Terdaftar"}
+          </div>
+          {attendanceStatus === "not_marked" ? <button type="button" onClick={cancel} disabled={pending} className="min-h-[32px] px-2 text-[11px] font-semibold text-[var(--sb-danger)] disabled:opacity-60">{pending ? "Memproses…" : "Batalkan pendaftaran"}</button> : null}
         </div>
       ) : registrationStatus === "cancelled" ? (
         <span className="text-[11px] text-muted2">Pendaftaran dibatalkan; hubungi Bidang Pelatihan untuk mendaftar kembali.</span>

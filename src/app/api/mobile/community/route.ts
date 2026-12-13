@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getIdentity } from "@/lib/session";
+import { getKomunitasWadahData } from "@/lib/community-forum";
 import {
   loadKomunitasDirectory,
   loadStatistikKomunitas,
@@ -19,11 +20,16 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: false, pesan: "Sesi perangkat tidak valid." }, { status: 401, headers: NO_STORE });
   }
 
-  const [communities, stats, popular] = await Promise.all([
+  const [communities, stats, popular, wadah] = await Promise.all([
     loadKomunitasDirectory(identity.userId),
     loadStatistikKomunitas(),
-    loadTopikPopuler(identity.userId, 5)
+    loadTopikPopuler(identity.userId, 5),
+    getKomunitasWadahData(),
   ]);
 
-  return NextResponse.json({ ok: true, communities, stats, popular }, { headers: NO_STORE });
+  return NextResponse.json({
+    ok: true, communities, stats, popular,
+    announcements: wadah.pengumuman,
+    communityAgenda: wadah.agenda,
+  }, { headers: NO_STORE });
 }

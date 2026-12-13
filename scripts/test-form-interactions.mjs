@@ -628,6 +628,233 @@ try {
     await page.close().catch(() => {});
   }
 
+  // —— O. Penugasan Peran (SK): saran nama + SK otomatis + ubah peran 1 klik ——
+  {
+    const page = await sesi('admin');
+    try {
+      // Benih: (1) sumber "satu berkas SK" terakhir untuk prefill; (2) orang
+      // komunitas berakun untuk pencarian pintar + penugasan langsung.
+      await db.db.query(`INSERT INTO v9.role_assignments(organization_id, user_id, role_key, scope_kind, conditions, valid_from)
+        SELECT $1, u.id, 'field_staff', 'organization', jsonb_build_object('sk_nomor','01/SK-UJI/XII/2026','sk_tanggal','2026-12-01'), current_date
+        FROM v9.user_accounts u WHERE u.email='sekretaris@example.test'`, [db.org]);
+      await db.db.query("INSERT INTO v9.people(full_name, phone, email) VALUES('Siti Penugasan Uji', '081200000001', 'siti-penugasan@example.test')");
+      await db.db.query("INSERT INTO v9.user_accounts(person_id, email, password_hash, status, must_change_password, email_verified_at) SELECT id, 'siti-penugasan@example.test', 'x', 'active', false, now() FROM v9.people WHERE full_name='Siti Penugasan Uji' LIMIT 1");
+      await db.db.query("INSERT INTO v9.memberships(organization_id, person_id, unit_id, member_number, status, valid_from) SELECT $1, p.id, NULL, 'KWT-UJI-PENUGASAN-O', 'active', current_date FROM v9.people p WHERE p.full_name='Siti Penugasan Uji'", [db.org]);
+
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('form:has(input[name="nama"]) input[name="sk_nomor"]', { timeout: 10000 });
+      // (a) Nomor & tanggal SK terisi otomatis dari berkas SK terakhir; masa tugas mulai hari ini
+      const skNomor = await page.locator('form:has(input[name="nama"]) input[name="sk_nomor"]').inputValue();
+      const skTanggal = await page.locator('form:has(input[name="nama"]) input[name="sk_tanggal"]').inputValue();
+      const validFrom = await page.locator('form:has(input[name="nama"]) input[name="valid_from"]').inputValue();
+      const skOtomatis = skNomor === '01/SK-UJI/XII/2026' && skTanggal === '2026-12-01' && /^\d{4}-\d{2}-\d{2}$/.test(validFrom);
+
+      // (c) Pencarian pintar nama → pilih saran → email & WhatsApp terisi otomatis
+      await page.fill('form:has(input[name="nama"]) input[name="nama"]', 'Siti Penugasan');
+      await page.locator('form:has(input[name="nama"]) button:has-text("siti-penugasan@example.test")').first().click({ timeout: 8000 });
+      const emailTerisi = await page.locator('form:has(input[name="nama"]) input[name="email"]').inputValue();
+      const teleponTerisi = await page.locator('form:has(input[name="nama"]) input[name="telepon"]').inputValue();
+      const autofill = emailTerisi === 'siti-penugasan@example.test' && teleponTerisi === '081200000001';
+
+      // Tambah pengurus → penugasan langsung aktif + isian SK tersimpan
+      await page.locator('form:has(input[name="nama"]) select[name="role_key"]').selectOption('secretary');
+      await page.locator('form:has(input[name="nama"]) button[type="submit"]').click();
+      let urlSimpan = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        urlSimpan = page.url();
+        if (urlSimpan.includes('result=')) break;
+      }
+      await page.waitForTimeout(1500);
+      const skTersimpan = await db.db.query(`SELECT ra.conditions->>'sk_nomor' AS sk FROM v9.role_assignments ra
+        INNER JOIN v9.user_accounts u ON u.id = ra.user_id
+        WHERE u.email='siti-penugasan@example.test' AND ra.role_key='secretary' AND ra.is_active=true`);
+      const simpanOk = urlSimpan.includes('result=') && skTersimpan.rows?.[0]?.sk === '01/SK-UJI/XII/2026';
+
+      // (b) Ubah peran 1 klik — isian SK tidak tersentuh, jejak audit tercatat
+      const baris = page.locator('tr', { hasText: 'Siti Penugasan Uji' });
+      await baris.locator('form:has(button:text-is("Tetapkan")) select[name="role_key"]').selectOption('treasurer');
+      await baris.locator('button:text-is("Tetapkan")').click();
+      let urlUbah = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        urlUbah = page.url();
+        if (urlUbah.includes('role-updated')) break;
+      }
+      const isiAkhir = (await page.textContent('body')) ?? '';
+      const setelahUbah = await db.db.query(`SELECT ra.role_key, ra.conditions->>'sk_nomor' AS sk,
+        (SELECT count(*)::int FROM v9.audit_events ae WHERE ae.action='role_assignment.updated') AS audit
+        FROM v9.role_assignments ra INNER JOIN v9.user_accounts u ON u.id = ra.user_id
+        WHERE u.email='siti-penugasan@example.test' AND ra.is_active=true`);
+      const ubahOk = urlUbah.includes('role-updated') && isiAkhir.includes('Peran kepengurusan diperbarui')
+        && setelahUbah.rows?.[0]?.role_key === 'treasurer' && setelahUbah.rows?.[0]?.sk === '01/SK-UJI/XII/2026'
+        && Number(setelahUbah.rows?.[0]?.audit) >= 1;
+
+      const ok = skOtomatis && autofill && simpanOk && ubahOk;
+      catat('O', 'Penugasan Peran (SK) — saran nama + SK otomatis + ubah peran', ok,
+        ok ? 'SK terisi otomatis, saran mengisi data, ubah peran 1 klik tersimpan'
+          : `skOtomatis=${skOtomatis} autofill=${autofill} simpan=${simpanOk} ubah=${ubahOk}`);
+    } catch (error) {
+      catat('O', 'Penugasan Peran (SK) — saran nama + SK otomatis + ubah peran', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— R. Perbarui isian SK (satu berkas) ————————————————————————————————————
+  {
+    const page = await sesi('admin');
+    try {
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('form:has(select[name="sasaran"]) select[name="sasaran"]', { timeout: 10000 });
+      await page.fill('form:has(select[name="sasaran"]) input[name="sk_nomor"]', '02/SK-UJI/XII/2026');
+      await page.fill('form:has(select[name="sasaran"]) input[name="sk_tanggal"]', '2026-12-15');
+      await page.locator('form:has(select[name="sasaran"]) select[name="sasaran"]').selectOption('all');
+      await page.locator('form:has(select[name="sasaran"]) button[type="submit"]').click();
+      let urlSk = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        urlSk = page.url();
+        if (urlSk.includes('sk-updated')) break;
+      }
+      const isi = (await page.textContent('body')) ?? '';
+      const skBaru = await db.db.query(`SELECT ra.conditions->>'sk_nomor' AS sk FROM v9.role_assignments ra
+        INNER JOIN v9.user_accounts u ON u.id = ra.user_id
+        WHERE u.email='siti-penugasan@example.test' AND ra.is_active=true`);
+      const ok = urlSk.includes('sk-updated') && isi.includes('Isian SK diperbarui')
+        && skBaru.rows?.[0]?.sk === '02/SK-UJI/XII/2026';
+      catat('R', 'Penugasan Peran — perbarui isian SK (satu berkas)', ok,
+        ok ? 'SK baru terapkan ke semua penugasan aktif + umpan balik benar'
+          : `url=${urlSk.slice(-60)} sk=${skBaru.rows?.[0]?.sk}`);
+    } catch (error) {
+      catat('R', 'Penugasan Peran — perbarui isian SK (satu berkas)', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— P. Penugasan Peran aman di layar mobile (390px) ————————————————————
+  {
+    const page = await sesi('admin');
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('form:has(input[name="nama"]) input[name="nama"]', { timeout: 10000 });
+      const ukuran = await page.evaluate(() => ({
+        lebarDokumen: document.documentElement.scrollWidth,
+        lebarLayar: window.innerWidth,
+      }));
+      const adaBaris = await page.locator('form:has(button:text-is("Tetapkan"))').count();
+      const kotak = adaBaris ? await page.locator('form:has(button:text-is("Tetapkan")) select').first().boundingBox() : { width: 0 };
+      const skTerlihat = await page.locator('form:has(input[name="nama"]) input[name="sk_nomor"]').isVisible();
+      const ok = ukuran.lebarDokumen <= ukuran.lebarLayar + 2 && (kotak?.width ?? 999) <= 390 && skTerlihat;
+      catat('P', 'Penugasan Peran — aman di layar mobile 390px', ok,
+        ok ? 'tanpa luapan horizontal + kendali baris muat'
+          : `lebarDokumen=${ukuran.lebarDokumen} lebarLayar=${ukuran.lebarLayar} lebarKendali=${kotak?.width} baris=${adaBaris}`);
+    } catch (error) {
+      catat('P', 'Penugasan Peran — aman di layar mobile 390px', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— Q. Footer menyingkir HANYA saat mengetik (mobile) ————————————————————
+  {
+    const page = await sesi('admin');
+    try {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('form:has(input[name="nama"]) input[name="nama"]', { timeout: 10000 });
+      // Gulir ke dasar pane agar footer muncul (aturan: tampil di < 8px) —
+      // ulangi sampai tampil: tinggi halaman masih berubah saat hidrasi.
+      const footer = page.locator('div.sb-main-col.shrink-0').first();
+      const kelas = async () => (await footer.getAttribute('class')) ?? '';
+      const footerTampil = async () => (await kelas()).includes('max-h-40');
+      let tampilAwal = false;
+      for (let i = 0; i < 10 && !tampilAwal; i++) {
+        await page.evaluate(() => {
+          const pane = document.querySelector('div.sb-main-col.overflow-y-auto');
+          if (pane) pane.scrollTo({ top: pane.scrollHeight });
+        });
+        await page.waitForTimeout(500);
+        tampilAwal = await footerTampil();
+      }
+
+      // Fokus kolom pencarian TANPA menggulir (preventScroll) → footer
+      // MENYINGKIR karena benar-benar mengetik.
+      await page.evaluate(() => {
+        const el = document.querySelector('form input[name="nama"]');
+        el?.focus({ preventScroll: true });
+      });
+      await page.waitForTimeout(400);
+      const hilangSaatMengetik = !(await footerTampil());
+
+      // Lepaskan fokus → footer KEMBALI (masih di dasar pane)
+      await page.evaluate(() => { document.activeElement?.blur?.(); });
+      await page.waitForTimeout(400);
+      const tampilKembali = await footerTampil();
+
+      // Fokus tombol "Tetapkan" TANPA menggulir → footer TETAP tampil
+      await page.evaluate(() => {
+        const tombol = Array.from(document.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Tetapkan');
+        tombol?.focus({ preventScroll: true });
+      });
+      await page.waitForTimeout(400);
+      const tetapSaatTombol = await footerTampil();
+
+      const ok = tampilAwal && hilangSaatMengetik && tampilKembali && tetapSaatTombol;
+      catat('Q', 'Footer menyingkir hanya saat mengetik (mobile)', ok,
+        ok ? 'tampil di dasar → sembunyi saat mengetik → kembali → tetap saat tombol difokus'
+          : `tampilAwal=${tampilAwal} hilangSaatMengetik=${hilangSaatMengetik} tampilKembali=${tampilKembali} tetapSaatTombol=${tetapSaatTombol}`);
+    } catch (error) {
+      catat('Q', 'Footer menyingkir hanya saat mengetik (mobile)', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
+  // —— S. Batalkan undangan aktivasi (konfirmasi + undangan mati + hilang) ——
+  {
+    const page = await sesi('admin');
+    try {
+      // Benih: undangan terbuka untuk orang tanpa akun — muncul di daftar
+      // "Menunggu aktivasi akun". Tidak ada email yang dikirim pada kasus ini.
+      await db.db.query("INSERT INTO v9.people(full_name, email) VALUES('Dewi Pembatalan Uji', 'dewi-batal@example.test')");
+      await db.db.query("INSERT INTO v9.memberships(organization_id, person_id, unit_id, member_number, status, valid_from) SELECT $1, p.id, NULL, 'KWT-UJI-BATAL', 'active', current_date FROM v9.people p WHERE p.full_name='Dewi Pembatalan Uji'", [db.org]);
+      await db.db.query(`INSERT INTO v9.member_portal_invitations(organization_id, membership_id, email, token_hash, created_by, delivery_method, pending_assignment, smtp_accepted_at)
+        SELECT $1, m.id, 'dewi-batal@example.test', repeat('7', 64), u.id, 'email',
+          jsonb_build_object('role_key','treasurer','scope_kind','organization','scope_unit_id','','valid_from',current_date::text,'valid_until','','sk_nomor','03/SK-UJI/XII/2026','sk_tanggal','2026-12-15','catatan',''), now()
+        FROM v9.memberships m, v9.user_accounts u
+        WHERE m.member_number='KWT-UJI-BATAL' AND u.email='sekretaris@example.test'`, [db.org]);
+
+      await page.goto(`${ORIGIN}/app/pengurus/penugasan`, { waitUntil: 'load', timeout: 45000 });
+      await page.waitForSelector('text=Menunggu aktivasi akun', { timeout: 10000 });
+
+      // (a) Dialog konfirmasi menjaga — belum terkirim apa pun sebelum disetujui
+      await page.locator('form:has(button:text-is("Batalkan undangan")) button:text-is("Batalkan undangan")').click({ timeout: 8000 });
+      await page.waitForSelector('button:text-is("Ya, batalkan undangan")', { timeout: 5000 });
+      const sebelum = await db.db.query("SELECT (revoked_at IS NOT NULL) AS batal FROM v9.member_portal_invitations WHERE email='dewi-batal@example.test'");
+      const dialogJaga = sebelum.rows?.[0]?.batal === false;
+
+      // (b) Setuju → undangan revoked, umpan balik benar, hilang dari daftar
+      await page.locator('button:text-is("Ya, batalkan undangan")').click();
+      let urlBatal = '';
+      for (let i = 0; i < 15; i++) {
+        await page.waitForTimeout(1000);
+        urlBatal = page.url();
+        if (urlBatal.includes('invitation-revoked')) break;
+      }
+      await page.waitForTimeout(1500);
+      const sesudah = await db.db.query("SELECT (revoked_at IS NOT NULL) AS batal FROM v9.member_portal_invitations WHERE email='dewi-batal@example.test'");
+      const isi = (await page.textContent('body')) ?? '';
+      const hilang = (await page.locator('li:has-text("Dewi Pembatalan Uji")').count()) === 0;
+      const ok = dialogJaga && urlBatal.includes('invitation-revoked') && isi.includes('Undangan dibatalkan')
+        && sesudah.rows?.[0]?.batal === true && hilang;
+      catat('S', 'Penugasan Peran — batalkan undangan aktivasi', ok,
+        ok ? 'dialog konfirmasi menjaga, undangan dibatalkan, hilang dari daftar menunggu'
+          : `dialogJaga=${dialogJaga} url=${urlBatal.slice(-50)} batal=${sesudah.rows?.[0]?.batal} hilang=${hilang}`);
+    } catch (error) {
+      catat('S', 'Penugasan Peran — batalkan undangan aktivasi', false, error.message.slice(0, 120));
+    }
+    await page.close();
+  }
+
   for (const b of browserKasus) await b.close().catch(() => {});
   await browser.close();
 

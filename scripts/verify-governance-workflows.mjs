@@ -29,6 +29,18 @@ assert.match(assignments, /role_assignment\.ended/, "A: ending an assignment is 
 assert.match(assignments, /valid_from/, "A: validity start is mandatory.");
 assert.match(penugasanPage, /createRoleAssignment/, "A: the penugasan page wires the create action.");
 assert.match(penugasanPage, /endRoleAssignment/, "A: the penugasan page wires the end action.");
+assert.match(assignments, /role_assignment\.updated/, "A: changing an assignment role is audited.");
+assert.match(assignments, /ubahPeranPenugasan/, "A: the quick role-change action exists.");
+assert.match(penugasanPage, /ubahPeranPenugasan/, "A: the penugasan page wires the role-change action.");
+assert.match(assignments, /export async function perbaruiIsianSK/, "A: the SK update action exists.");
+assert.match(assignments, /role_assignment\.sk_updated/, "A: SK field updates are audited.");
+assert.match(penugasanPage, /perbaruiIsianSK/, "A: the penugasan page wires the SK update action.");
+assert.match(assignments, /export async function kirimUlangAktivasiPengurus/, "A: the activation resend action exists.");
+assert.match(assignments, /officer\.activation_resent/, "A: activation resends are audited.");
+assert.match(penugasanPage, /action=\{kirimUlangAktivasiPengurus\}/, "A: the penugasan page wires the activation resend action.");
+assert.match(assignments, /export async function batalkanUndanganPengurus/, "A: the invitation revoke action exists.");
+assert.match(assignments, /officer\.invitation_revoked/, "A: invitation revokes are audited.");
+assert.match(penugasanPage, /action=\{batalkanUndanganPengurus\}/, "A: the penugasan page wires the invitation revoke action.");
 
 // ── B: approval delegations — recorded, reasoned, time-bounded ──
 assert.match(delegations, /reason-required/, "B: delegation requires a reason (Blueprint 7.4).");
