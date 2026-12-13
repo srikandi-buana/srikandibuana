@@ -1,11 +1,6 @@
 name: Android public APK candidate
 
 on:
-  push:
-    branches:
-      - arena/d12112e1-srikandibuana
-    paths:
-      - .github/workflows/android-public-apk.yml
   workflow_dispatch:
 
 permissions:
