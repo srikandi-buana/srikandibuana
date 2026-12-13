@@ -114,7 +114,8 @@ export default async function AppHome() {
                 task.due_date < (now() AT TIME ZONE 'Asia/Jakarta')::date
                 AND task.status NOT IN ('selesai', 'dibatalkan'),
                 false
-              ) AS is_overdue
+              )
+            ) AS is_overdue
           FROM v9.field_tasks AS task
           WHERE task.organization_id = ${identity.organizationId}
             AND task.status NOT IN ('selesai', 'dibatalkan')
