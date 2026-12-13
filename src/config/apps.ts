@@ -165,10 +165,9 @@ export const APPS: AppDef[] = [
     short: "Portal Eksternal",
     href: "/portal",
     audience: "Pemerintah, NGO, mitra",
-    description: "Ruang kerja sama dengan mitra luar. Fitur berbagi data belum dibuka.",
+    description: "Ruang kerja sama dengan mitra luar berbasis grant dataset dengan masa berlaku.",
     icon: "globe",
     group: "pendukung",
-    comingSoon: true,
   },
 ];
 

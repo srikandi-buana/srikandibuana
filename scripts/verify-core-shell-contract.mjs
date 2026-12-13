@@ -288,13 +288,14 @@ const notificationClient = read("src/app/app/(launcher)/notifikasi/notifikasi-cl
 assert.ok(
   externalPortal.includes("requireRoles") &&
   externalPortal.includes("await requireRoles") &&
-  externalPortal.includes("Berbagi data eksternal belum dibuka") &&
-  externalPortal.includes("Aturan berbagi data") &&
+  !externalPortal.includes("Berbagi data eksternal belum dibuka") &&
+  externalPortal.includes("PortalSharedData") &&
+  externalPortal.includes("PortalGrantAdmin") &&
   !externalPortal.includes("@/data/operations") &&
   !externalPortal.includes("@/data/organization") &&
   !externalPortal.includes("Grant data-sharing") &&
   !externalPortal.includes("PROGRAMS"),
-  "External portal must not expose seeded grants, programs or documents without a real sharing registry.",
+  "External portal must not expose seeded grants or documents; sharing runs through the real grant registry.",
 );
 assert.ok(
   notificationPage.includes("can(identity") &&

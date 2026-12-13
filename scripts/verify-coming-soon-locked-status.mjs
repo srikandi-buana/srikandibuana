@@ -31,7 +31,8 @@ assert.match(ui, /Segera Hadir/);
 assert.match(ui, /fitur masih terkunci/);
 
 assert.match(apps, /comingSoon\?: boolean/);
-assert.match(apps, /key: "portal"[\s\S]*?comingSoon: true/);
+assert.doesNotMatch(apps, /key: "portal"[\s\S]*?comingSoon: true/);
+assert.match(apps, /key: "portal"[\s\S]*?berbasis grant dataset dengan masa berlaku/);
 assert.match(shell, /a\.comingSoon \?/);
 assert.match(shell, /<LockKeyhole/);
 assert.match(shell, /item\.comingSoon/);
@@ -86,10 +87,22 @@ assert.doesNotMatch(theme, /ComingSoonBadge/);
 assert.doesNotMatch(studio, /comingSoon: "Density per aplikasi"/);
 assert.doesNotMatch(studio, /Editor preset dan penyimpanan tema belum aktif/);
 
-assert.match(portal, /ComingSoonBadge/);
-assert.match(portal, /Berbagi data eksternal belum dibuka/);
+// Portal Eksternal (migrasi 0089): kini aktif — registry grant dataset dengan
+// tujuan, masa berlaku, dan pencabutan; penerima hanya melihat dataset yang
+// di-grant untuk khalayaknya dan masih berlaku (dibuktikan test:portal-grants).
+assert.doesNotMatch(portal, /ComingSoonBadge/);
+assert.doesNotMatch(portal, /Berbagi data eksternal belum dibuka/);
 assert.match(portal, /if \(!siteSettings\.features\.externalPortal\) notFound\(\)/);
-assert.match(portal, /Aturan berbagi data/);
+assert.ok(portal.includes("PortalSharedData") && portal.includes("PortalGrantAdmin"), "Portal must render the real sharing registry and shared datasets");
+const portalSharing = read("../src/components/portal-sharing.tsx");
+assert.ok(portalSharing.includes("Aturan berbagi data"), "Sharing rules must stay visible in the grant registry");
+const portalGrants = read("../src/app/actions/portal-grants.ts");
+const portalDatasets = read("../src/lib/portal-datasets.ts");
+assert.ok(portalDatasets.includes("v9.portal_dataset_grants"), "Grant registry must use the real table");
+assert.ok(portalDatasets.includes("daftarGrantAktifPortal"), "Recipient access must filter by audience, validity and status");
+assert.ok(portalGrants.includes("portal_grant.created"), "Grant creation must write an audit event");
+assert.ok(portalGrants.includes("portal_grant.revoked"), "Revocation must write an audit event");
+assert.ok(portalSharing.includes("cabutGrantPortal"), "Registry must allow revocation");
 
 assert.doesNotMatch(notifications, /ComingSoonBadge|Notifikasi operasional belum diaktifkan/);
 assert.match(notifications, /NotificationReadButton/);
