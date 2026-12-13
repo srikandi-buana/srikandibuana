@@ -42,7 +42,6 @@ assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
   ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
-  ["Data Studio", data, "Pembuat Formulir"],
   ["Module Studio", modules, "Pengatur Fitur Bidang"],
   ["Application Studio", applications, "Template & Duplikasi"],
   ["Organization Studio", organization, "Editor tata kelola"],
@@ -53,6 +52,25 @@ for (const [name, source, marker] of [
   assert.match(source, /ComingSoonBadge/, name + " must show a coming-soon marker");
   assert.ok(source.includes(marker), name + " must identify the unfinished capability");
 }
+// Data Studio "Pembuat Formulir" (migrasi 0088 + rilis studio): kini aktif —
+// registry formulir per organisasi (daftar, versi skema, aturan validasi) dan
+// ekspor dinamis jawaban CSV tersedia; pembuatan/pengelolaan skema memakai mesin
+// 0088 yang sama dengan seksi "Formulir & Pendataan" tiap bidang.
+assert.ok(!/ComingSoonBadge label="Pembuat Formulir"/.test(data), "Data Studio must no longer mark the form builder as coming soon");
+assert.ok(!/comingSoon: "Pembuat Formulir"/.test(studio), "Studio registry must no longer list the form builder as coming soon");
+assert.ok(data.includes("StudioFormRegistry"), "Data Studio must render the organization form registry");
+assert.ok(!/Belum ada definisi formulir dinamis/.test(data), "Data Studio must no longer deny that dynamic form definitions exist");
+const studioFormRegistry = read("../src/components/studio-form-registry.tsx");
+const formExportLib = read("../src/lib/field-form-export.ts");
+const formExportRoute = read("../src/app/studio/data/ekspor/[formId]/route.ts");
+assert.ok(studioFormRegistry.includes("v9.field_forms"), "Registry must read the real form tables");
+assert.ok(studioFormRegistry.includes("v9.field_form_versions"), "Registry must show schema versions");
+assert.ok(studioFormRegistry.includes("buildFormExportCsv") === false, "Registry must not duplicate the CSV builder");
+assert.ok(formExportLib.includes("buildFormExportCsv"), "Dynamic export must build CSV from versioned answers");
+assert.ok(formExportLib.includes("versi_skema"), "Export rows must carry their schema version label");
+assert.ok(formExportRoute.includes("text/csv"), "Export route must serve CSV downloads");
+assert.ok(formExportRoute.includes("field:"), "Export must enforce field permissions");
+
 // Website Studio: halaman website kini aktif — badge "Segera Hadir" dihapus.
 assert.ok(!/ComingSoonBadge label="Halaman Website"/.test(website), "Website Studio must no longer mark pages as coming soon");
 assert.ok(website.includes("Halaman Website"), "Website Studio must keep the pages & history section");
