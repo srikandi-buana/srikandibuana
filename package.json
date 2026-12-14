@@ -53,6 +53,7 @@
     "test:field-form-export": "node scripts/test-field-form-export.mjs",
     "test:portal-grants": "node scripts/test-portal-grants.mjs",
     "test:field-modules": "node scripts/test-field-modules.mjs",
+    "test:studio-units": "node scripts/test-studio-units.mjs",
     "test:document-layout": "node scripts/test-document-layout.mjs",
     "test:activity-email": "node scripts/test-activity-email.mjs",
     "test:email-studio-responsive": "node scripts/test-email-studio-responsive.mjs",

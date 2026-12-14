@@ -1,9 +1,10 @@
 import { excerptFromRichHtml } from "@/lib/rich-text";
+import { UnitEditorPanel } from "@/components/studio/unit-editor-form";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Building2, Network, ShieldCheck, Users } from "lucide-react";
 import {
-  Avatar, Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, ComingSoonBadge,
+  Avatar, Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip,
 } from "@/components/ui";
 import { urlFotoProfil } from "@/lib/foto-orang";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -25,6 +26,8 @@ interface UnitRow {
   name: string;
   unit_type: "executive" | "secretariat" | "finance" | "field" | "support";
   mandate: string | null;
+  unit_mandate: string | null;
+  parent_id: string | null;
   is_active: boolean;
   is_enabled: boolean | null;
   route: string | null;
@@ -117,6 +120,8 @@ export default async function OrganisasiStudio() {
           unit.name,
           unit.unit_type,
           COALESCE(application.mandate, unit.mandate) AS mandate,
+          unit.mandate AS unit_mandate,
+          unit.parent_id::text AS parent_id,
           unit.is_active,
           application.is_enabled,
           application.route,
@@ -224,8 +229,8 @@ export default async function OrganisasiStudio() {
       <PageHeader
         eyebrow="Organization Studio"
         title="Unit & struktur organisasi"
-        description="Sumber data organisasi, unit resmi, keanggotaan aktif, dan penugasan bidang yang telah dicatat. Halaman ini bersifat baca-saja; keputusan pengangkatan tetap mengikuti dokumen organisasi."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Data aktif</Badge><ComingSoonBadge label="Editor tata kelola" /></div>}
+        description="Sumber data organisasi, unit resmi, keanggotaan aktif, dan penugasan bidang yang telah dicatat. Struktur unit dapat disunting lewat editor dengan alasan dan audit; jabatan, periode, dan penugasan tetap mengikuti dokumen organisasi."
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Data aktif</Badge><Badge tone="success">Editor unit aktif</Badge></div>}
       />
 
       {unavailable ? (
@@ -261,6 +266,7 @@ export default async function OrganisasiStudio() {
           </Card>
 
           <div id="data-organisasi" className="mt-5 grid items-start gap-4 xl:grid-cols-[1fr_1.2fr]">
+            <div className="space-y-4">
             <Card>
               <CardHeader title="Unit organisasi" subtitle={units.length + " unit tersimpan pada data organisasi"} />
               {units.length ? (
@@ -296,6 +302,20 @@ export default async function OrganisasiStudio() {
                 <div className="p-4"><EmptyState title="Belum ada unit tercatat" body="Unit akan tampil setelah dicatat pada data organisasi." /></div>
               )}
             </Card>
+
+            <Card>
+              <CardHeader title="Editor struktur unit" subtitle="Tambah, ubah, dan nonaktifkan unit — setiap perubahan beralasan dan diaudit" />
+              <div className="px-4 pb-4">
+                <UnitEditorPanel
+                  units={units.map((unit) => ({
+                    id: unit.id, unit_key: unit.unit_key, name: unit.name, unit_type: unit.unit_type,
+                    mandate: unit.unit_mandate, parent_id: unit.parent_id,
+                    sort_order: unit.sort_order, is_active: unit.is_active,
+                  }))}
+                />
+              </div>
+            </Card>
+            </div>
 
             <div className="space-y-4">
               <Card>
@@ -350,8 +370,10 @@ export default async function OrganisasiStudio() {
             <Notice tone="warning" title="Status organisasi berbeda dari status aplikasi">
               Unit organisasi yang aktif adalah bagian dari data kelembagaan. Mengaktifkan atau menonaktifkan aplikasi bidang tidak mengesahkan, membubarkan, atau mengubah status unit secara hukum.
             </Notice>
-            <Notice tone="info" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Editor tata kelola" /> Batas kewenangan Studio</span>}>
-              Halaman ini tidak mengedit unit, jabatan, periode, atau penugasan. Pengangkatan dan perubahan susunan membutuhkan keputusan resmi, persetujuan berwenang, pencatatan audit, serta pengujian alur sebelum tombol perubahan diaktifkan.
+            <Notice tone="info" title="Batas kewenangan Studio">
+              Editor menyunting struktur unit dengan alasan dan pencatatan audit. Jabatan, periode,
+              dan penugasan tetap tidak diedit di sini — pengangkatan dan perubahan susunan mengikuti
+              keputusan resmi pada dokumen organisasi.
             </Notice>
           </div>
         </>
