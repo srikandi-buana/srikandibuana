@@ -53,9 +53,9 @@ const BUILDERS = [
   {
     name: "Organization Studio",
     href: "/studio/organisasi",
-    description: "Data unit, anggota aktif, dan penugasan dapat dibaca. Editor perubahan struktur dan masa jabatan masih disiapkan.",
-    status: "Data aktif",
-    comingSoon: "Editor tata kelola",
+    description: "Data unit, anggota aktif, dan penugasan dapat dibaca. Struktur unit dapat disunting dengan alasan dan audit; masa jabatan mengikuti dokumen organisasi.",
+    status: "Editor unit aktif",
+    comingSoon: "",
     icon: <Building2 size={16} />,
   },
   {

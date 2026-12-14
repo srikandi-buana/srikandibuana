@@ -44,7 +44,6 @@ assert.match(launcher, /<ComingSoonBadge/);
 for (const [name, source, marker] of [
   ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
   ["Application Studio", applications, "Template & Duplikasi"],
-  ["Organization Studio", organization, "Editor tata kelola"],
   ["Workflow Studio", workflow, "Pembuat Alur Kerja"],
   ["Release Studio", release, "Persetujuan & Pengembalian Perubahan"],
 
@@ -86,6 +85,17 @@ const fieldShellChrome = read("../src/components/field-shell-chrome.tsx");
 assert.ok(fieldModulesLib.includes("v9.field_module_toggles"), "Toggle state must use the real table");
 assert.ok(studioModulesActions.includes("studio.module_toggle.changed"), "Toggle changes must write an audit event");
 assert.ok(fieldShellChrome.includes("disabledSections"), "Field navigation must hide disabled submodules");
+
+// Organization Studio "Editor tata kelola" (bagian struktural): kini aktif —
+// editor struktur unit (tambah/ubah/nonaktifkan) dengan alasan dan audit;
+// jabatan, periode, dan penugasan tetap mengikuti dokumen organisasi.
+assert.ok(!/ComingSoonBadge label="Editor tata kelola"/.test(organization), "Organization Studio must no longer mark the unit editor as coming soon");
+assert.ok(!/bersifat baca-saja/.test(organization), "Organization Studio must no longer claim read-only");
+assert.ok(!/comingSoon: "Editor tata kelola"/.test(studio), "Studio registry must no longer list the unit editor as coming soon");
+assert.ok(organization.includes("UnitEditorPanel"), "Organization Studio must render the real unit editor");
+const studioUnitsActions = read("../src/app/actions/studio-units.ts");
+assert.ok(studioUnitsActions.includes("studio.unit.created"), "Unit creation must write an audit event");
+assert.ok(studioUnitsActions.includes("studio.unit.status_changed"), "Unit status changes must write an audit event");
 
 // Website Studio: halaman website kini aktif — badge "Segera Hadir" dihapus.
 assert.ok(!/ComingSoonBadge label="Halaman Website"/.test(website), "Website Studio must no longer mark pages as coming soon");
