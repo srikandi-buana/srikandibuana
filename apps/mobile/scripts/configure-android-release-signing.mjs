@@ -30,7 +30,7 @@ if (/\brelease\s*\{/.test(signingConfigs[1])) {
 
 gradle = gradle.replace(
   signingConfigs[0],
-  `    signingConfigs {\n${signingConfigs[1]}\n        release {\n            storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))\n            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }\n    buildTypes {`,
+  `    signingConfigs {\n${signingConfigs[1]}\n        release {\n            storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))\n            storeType "PKCS12"\n            storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("ANDROID_KEY_ALIAS")\n            keyPassword System.getenv("ANDROID_KEY_PASSWORD")\n        }\n    }\n    buildTypes {`,
 );
 
 const buildTypesStart = gradle.indexOf("    buildTypes {");
