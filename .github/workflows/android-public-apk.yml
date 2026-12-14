@@ -124,6 +124,16 @@ jobs:
             exit 1
           fi
           node scripts/configure-android-release-signing.mjs
+          TOOLCHAIN_SETTINGS="node_modules/@react-native/gradle-plugin/settings.gradle.kts"
+          if [[ ! -f "$TOOLCHAIN_SETTINGS" ]]; then
+            echo "React Native Gradle plugin settings file was not found."
+            exit 1
+          fi
+          sed -i '/id("org.gradle.toolchains.foojay-resolver-convention").version("1.0.0")/d' "$TOOLCHAIN_SETTINGS"
+          if grep -q 'foojay-resolver-convention' "$TOOLCHAIN_SETTINGS"; then
+            echo "Could not disable the redundant Foojay toolchain resolver in CI."
+            exit 1
+          fi
           cd android
           ./gradlew --no-daemon --console=plain app:assembleRelease
 
