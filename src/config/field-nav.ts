@@ -26,17 +26,24 @@ const SECTIONS: { key: string; label: string; group: string; comingSoon?: string
 
 export const FIELD_SECTION_KEYS = SECTIONS.map((s) => s.key).filter(Boolean);
 
-/** Standard set of grouped sidebar items for one bidang app (Blueprint §8.4). */
-export function fieldNav(field: FieldDef): FieldNavGroup[] {
-  const base = field.appHref;
-  const groups = new Map<string, { label: string; href: string; comingSoon?: string }[]>();
-  const visibleSections = SECTIONS.filter((section) => {
+/** Daftar seksi navigasi bidang — sumber tunggal untuk navigasi dan toggle submodul. */
+export const FIELD_NAV_SECTIONS = SECTIONS;
+
+/** Seksi yang berlaku untuk satu bidang (seksi khusus hanya untuk bidang pemiliknya). */
+export function fieldVisibleSections(field: FieldDef): { key: string; label: string; group: string; comingSoon?: string }[] {
+  return SECTIONS.filter((section) => {
     if (section.key === "pengajuan") return field.slug === "organisasi";
     if (section.key === "katalog" || section.key === "persediaan" || section.key === "pesanan") return field.slug === "usaha";
     return true;
   });
+}
 
-  for (const s of visibleSections) {
+/** Standard set of grouped sidebar items for one bidang app (Blueprint §8.4). */
+export function fieldNav(field: FieldDef): FieldNavGroup[] {
+  const base = field.appHref;
+  const groups = new Map<string, { label: string; href: string; comingSoon?: string }[]>();
+
+  for (const s of fieldVisibleSections(field)) {
     const arr = groups.get(s.group) ?? [];
     arr.push({ label: s.label, href: s.key ? `${base}/${s.key}` : base, ...(s.comingSoon ? { comingSoon: s.comingSoon } : {}) });
     groups.set(s.group, arr);
