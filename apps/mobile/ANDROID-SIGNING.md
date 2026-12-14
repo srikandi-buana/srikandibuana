@@ -24,6 +24,7 @@ umask 077
 ```bash
 keytool -genkeypair -v \
   -keystore "$HOME/.android/srikandi-buana-signing/public-apk-key.jks" \
+  -storetype PKCS12 \
   -alias srikandi-public-apk \
   -keyalg RSA \
   -keysize 2048 \
@@ -42,7 +43,7 @@ keytool -exportcert -rfc \
 ## Protect the APK release key
 
 - Store the `.jks` and its passwords in the organization's approved encrypted password manager or secrets vault, with a second protected backup.
-- Limit access to the release owners and use unique strong passwords. Keep a record of the SHA-256 certificate fingerprint.
+- Limit access to the release owners and use a strong password. This workflow uses a PKCS12 keystore; set `ANDROID_KEY_PASSWORD` to the same value as `ANDROID_KEYSTORE_PASSWORD`. Keep the password in the approved vault and record the SHA-256 certificate fingerprint.
 - Do not commit the keystore, passwords, or their Base64 encoding; do not send them in chat or issues.
 - The APK release key is distinct from the future Play upload key and Play app-signing key. Losing it means already-distributed APKs cannot be updated with the same certificate; users would have to uninstall before installing a differently signed build.
 
