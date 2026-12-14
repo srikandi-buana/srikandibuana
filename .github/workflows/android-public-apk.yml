@@ -90,6 +90,27 @@ jobs:
           test -s "$KEYSTORE_PATH"
           echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
+      - name: Verify protected PKCS12 credentials without printing secrets
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if ! keytool -list -storetype PKCS12 -keystore "$ANDROID_KEYSTORE_PATH" -storepass:env ANDROID_KEYSTORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error title=Keystore validation failed::The PKCS12 file could not be opened with the configured store password and alias. Recheck those environment secrets against the local key."
+            exit 1
+          fi
+          CSR_PATH="$RUNNER_TEMP/srikandi-signing-key-check.csr"
+          if ! keytool -certreq -alias "$ANDROID_KEY_ALIAS" -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD -file "$CSR_PATH" >/dev/null 2>&1; then
+            rm -f "$CSR_PATH"
+            echo "::error title=Private key validation failed::The keystore opens, but the configured key password cannot unlock its alias. For PKCS12, set ANDROID_KEY_PASSWORD equal to ANDROID_KEYSTORE_PASSWORD."
+            exit 1
+          fi
+          rm -f "$CSR_PATH"
+          echo "PKCS12 keystore, alias, and private-key password validated without printing secrets."
+
       - name: Configure signing and build release APK
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
