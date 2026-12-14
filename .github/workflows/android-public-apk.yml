@@ -62,7 +62,7 @@ jobs:
           BUILD_TOOLS="$(sed -n 's/^buildTools = "\([^"]*\)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)"
           NDK_VERSION="$(sed -n 's/^ndkVersion = "\([^"]*\)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)"
           test -n "$COMPILE_SDK" && test -n "$BUILD_TOOLS" && test -n "$NDK_VERSION"
-          sdkmanager --channel=3 "platforms;android-${COMPILE_SDK}" "build-tools;${BUILD_TOOLS}" "ndk;${NDK_VERSION}"
+          android sdk install --channel=3 "platforms;android-${COMPILE_SDK}" "build-tools;${BUILD_TOOLS}" "ndk;${NDK_VERSION}"
 
       - name: Generate native Android project from Expo config
         run: npx expo prebuild --platform android --no-install --clean
