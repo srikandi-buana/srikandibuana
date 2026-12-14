@@ -68,9 +68,9 @@ const BUILDERS = [
   {
     name: "Module Manager",
     href: "/studio/modul",
-    description: "Status aplikasi dan unit bidang dibaca dari data organisasi. Sakelar modul turunan belum memiliki penyimpanan.",
-    status: "Data aktif",
-    comingSoon: "Pengatur Fitur Bidang",
+    description: "Status aplikasi dan unit bidang, beserta sakelar submodul per bidang yang tersimpan dan diaudit.",
+    status: "Toggle submodul aktif",
+    comingSoon: "",
     icon: <Blocks size={16} />,
   },
   {

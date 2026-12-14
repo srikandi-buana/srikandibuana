@@ -43,7 +43,6 @@ assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
   ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
-  ["Module Studio", modules, "Pengatur Fitur Bidang"],
   ["Application Studio", applications, "Template & Duplikasi"],
   ["Organization Studio", organization, "Editor tata kelola"],
   ["Workflow Studio", workflow, "Pembuat Alur Kerja"],
@@ -71,6 +70,22 @@ assert.ok(formExportLib.includes("buildFormExportCsv"), "Dynamic export must bui
 assert.ok(formExportLib.includes("versi_skema"), "Export rows must carry their schema version label");
 assert.ok(formExportRoute.includes("text/csv"), "Export route must serve CSV downloads");
 assert.ok(formExportRoute.includes("field:"), "Export must enforce field permissions");
+
+// Module Studio "Pengatur Fitur Bidang" (migrasi 0090): kini aktif — sakelar
+// submodul per bidang (Dashboard, Rencana, Program, Tugas, Dokumen, Anggaran,
+// turunan) tersimpan + diaudit; modul nonaktif hilang dari navigasi dan
+// rutenya tidak tersedia.
+assert.ok(!/ComingSoonBadge label="Pengatur Fitur Bidang"/.test(modules), "Module Studio must no longer mark submodule toggles as coming soon");
+assert.ok(!/Toggle submodul belum tersedia/.test(modules), "Module Studio must no longer deny submodule toggles");
+assert.ok(!/Tidak ada penyimpanan untuk sakelar/.test(modules), "Module Studio must no longer deny toggle storage");
+assert.ok(!/comingSoon: "Pengatur Fitur Bidang"/.test(studio), "Studio registry must no longer list submodule toggles as coming soon");
+assert.ok(modules.includes("ModuleToggleForm"), "Module Studio must render the real toggle controls");
+const fieldModulesLib = read("../src/lib/field-modules.ts");
+const studioModulesActions = read("../src/app/actions/studio-modules.ts");
+const fieldShellChrome = read("../src/components/field-shell-chrome.tsx");
+assert.ok(fieldModulesLib.includes("v9.field_module_toggles"), "Toggle state must use the real table");
+assert.ok(studioModulesActions.includes("studio.module_toggle.changed"), "Toggle changes must write an audit event");
+assert.ok(fieldShellChrome.includes("disabledSections"), "Field navigation must hide disabled submodules");
 
 // Website Studio: halaman website kini aktif — badge "Segera Hadir" dihapus.
 assert.ok(!/ComingSoonBadge label="Halaman Website"/.test(website), "Website Studio must no longer mark pages as coming soon");
