@@ -62,7 +62,14 @@ jobs:
           BUILD_TOOLS="$(sed -n 's/^buildTools = "\([^"]*\)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)"
           NDK_VERSION="$(sed -n 's/^ndkVersion = "\([^"]*\)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)"
           test -n "$COMPILE_SDK" && test -n "$BUILD_TOOLS" && test -n "$NDK_VERSION"
-          android sdk install --channel=3 "platforms;android-${COMPILE_SDK}" "build-tools;${BUILD_TOOLS}" "ndk;${NDK_VERSION}"
+          SDK_LOG="$RUNNER_TEMP/android-sdk-install.log"
+          if ! android sdk install --channel=3 "platforms;android-${COMPILE_SDK}" "build-tools;${BUILD_TOOLS}" "ndk;${NDK_VERSION}" >"$SDK_LOG" 2>&1; then
+            cat "$SDK_LOG"
+            DETAILS="$(tail -n 12 "$SDK_LOG" | tr '\n' ' ' | cut -c1-900)"
+            echo "::error title=Android SDK install failed::${DETAILS}"
+            exit 1
+          fi
+          cat "$SDK_LOG"
 
       - name: Generate native Android project from Expo config
         run: npx expo prebuild --platform android --no-install --clean
