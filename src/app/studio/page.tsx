@@ -21,9 +21,9 @@ const BUILDERS = [
   {
     name: "Application Studio",
     href: "/studio/aplikasi",
-    description: "Aktif/nonaktif aplikasi bidang dengan konfirmasi, alasan, dan audit tersimpan. Pengelolaan template, cloning, dan menu instance belum tersedia.",
-    status: "Data aktif",
-    comingSoon: "Template & Duplikasi",
+    description: "Aktif/nonaktif aplikasi bidang dengan konfirmasi, alasan, dan audit. Template aplikasi, penggandaan, pembuatan instance dari rute rilis kode, dan susunan menu per instance tersimpan dengan audit.",
+    status: "Template & menu aktif",
+    comingSoon: "",
     icon: <Building2 size={16} />,
   },
   {

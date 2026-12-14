@@ -38,12 +38,31 @@ export function fieldVisibleSections(field: FieldDef): { key: string; label: str
   });
 }
 
+/**
+ * Urutkan kunci seksi mengikuti susunan menu tersimpan (Template & Duplikasi).
+ * Kunci yang tidak ada pada susunan tersimpan tetap tampil di belakang dengan
+ * urutan kode; susunan asing diabaikan (fail-open ke urutan kode).
+ */
+export function orderSectionKeys(keys: string[], stored: readonly string[] | null | undefined): string[] {
+  if (!stored || stored.length === 0) return [...keys];
+  const rank = new Map<string, number>();
+  stored.forEach((key, index) => {
+    if (!rank.has(key)) rank.set(key, index);
+  });
+  const unknownBase = rank.size;
+  return [...keys].sort((a, b) => (rank.get(a) ?? unknownBase + keys.indexOf(a)) - (rank.get(b) ?? unknownBase + keys.indexOf(b)));
+}
+
 /** Standard set of grouped sidebar items for one bidang app (Blueprint §8.4). */
-export function fieldNav(field: FieldDef): FieldNavGroup[] {
+export function fieldNav(field: FieldDef, menuOrder?: string[]): FieldNavGroup[] {
   const base = field.appHref;
   const groups = new Map<string, { label: string; href: string; comingSoon?: string }[]>();
+  const visible = fieldVisibleSections(field);
+  const byKey = new Map(visible.map((section) => [section.key, section]));
 
-  for (const s of fieldVisibleSections(field)) {
+  for (const key of orderSectionKeys(visible.map((s) => s.key), menuOrder)) {
+    const s = byKey.get(key);
+    if (!s) continue;
     const arr = groups.get(s.group) ?? [];
     arr.push({ label: s.label, href: s.key ? `${base}/${s.key}` : base, ...(s.comingSoon ? { comingSoon: s.comingSoon } : {}) });
     groups.set(s.group, arr);

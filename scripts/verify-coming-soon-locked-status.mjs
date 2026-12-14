@@ -43,7 +43,6 @@ assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
   ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
-  ["Application Studio", applications, "Template & Duplikasi"],
   ["Workflow Studio", workflow, "Pembuat Alur Kerja"],
   ["Release Studio", release, "Persetujuan & Pengembalian Perubahan"],
 
@@ -96,6 +95,32 @@ assert.ok(organization.includes("UnitEditorPanel"), "Organization Studio must re
 const studioUnitsActions = read("../src/app/actions/studio-units.ts");
 assert.ok(studioUnitsActions.includes("studio.unit.created"), "Unit creation must write an audit event");
 assert.ok(studioUnitsActions.includes("studio.unit.status_changed"), "Unit status changes must write an audit event");
+
+// Application Studio "Template & Duplikasi" (migrasi 0091): kini aktif —
+// template aplikasi tersimpan (salinan konfigurasi instance: nama, mandat,
+// susunan menu, status modul turunan) dengan penggandaan, pembuatan instance
+// dari rute rilis kode, dan susunan menu per instance; semuanya diaudit dan
+// mengubah navigasi bidang sungguhan.
+assert.ok(!/ComingSoonBadge label="Template & Duplikasi"/.test(applications), "Application Studio must no longer mark templates as coming soon");
+assert.ok(!/belum tersedia sebagai operasi tersimpan/.test(applications), "Application Studio must no longer deny persisted template operations");
+assert.ok(!/belum dapat diubah/.test(applications), "Application Studio must no longer deny template/instance editing");
+assert.ok(!/comingSoon: "Template & Duplikasi"/.test(studio), "Studio registry must no longer list templates as coming soon");
+assert.ok(applications.includes("ApplicationTemplatePanel"), "Application Studio must render the real template panel");
+assert.ok(applications.includes("InstanceCreateForm"), "Application Studio must render real instance creation");
+assert.ok(applications.includes("MenuLayoutEditor"), "Application Studio must render the real menu layout editor");
+assert.ok(applications.includes("Daftar rute aplikasi inti"), "Application Studio must keep the core-route boundary statement");
+const studioTemplatesActions = read("../src/app/actions/studio-application-templates.ts");
+const applicationMenusLib = read("../src/lib/application-menus.ts");
+assert.ok(studioTemplatesActions.includes("v9.application_templates"), "Templates must use the real table");
+assert.ok(studioTemplatesActions.includes("studio.application.template_created"), "Template creation must write an audit event");
+assert.ok(studioTemplatesActions.includes("studio.application.template_duplicated"), "Template duplication must write an audit event");
+assert.ok(studioTemplatesActions.includes("studio.application.instance_created"), "Instance creation must write an audit event");
+assert.ok(studioTemplatesActions.includes("studio.application.template_applied"), "Template application must write an audit event");
+assert.ok(studioTemplatesActions.includes("studio.application.menu_layout_changed"), "Menu layout changes must write an audit event");
+assert.ok(applicationMenusLib.includes("v9.application_menu_layouts"), "Menu layout must use the real table");
+assert.ok(fieldNav.includes("menuOrder"), "Field navigation must accept the stored menu order");
+assert.ok(shell.includes("menuOrder") === false, "Generic app shell must stay free of per-field menu state");
+assert.ok(fieldShellChrome.includes("menuOrder"), "Field chrome must apply the stored menu order");
 
 // Website Studio: halaman website kini aktif — badge "Segera Hadir" dihapus.
 assert.ok(!/ComingSoonBadge label="Halaman Website"/.test(website), "Website Studio must no longer mark pages as coming soon");

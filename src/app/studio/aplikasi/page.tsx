@@ -1,14 +1,19 @@
 import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Network } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, ComingSoonBadge,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireRoles } from "@/lib/session";
+import { FIELDS } from "@/config/fields";
+import { fieldVisibleSections, orderSectionKeys } from "@/config/field-nav";
 
 import { ApplicationStatusForm } from "@/components/studio/application-status-form";
+import { ApplicationTemplatePanel, type TemplateRow } from "@/components/studio/application-template-panel";
+import { InstanceCreateForm } from "@/components/studio/instance-create-form";
+import { MenuLayoutEditor } from "@/components/studio/menu-layout-editor";
 
 export const metadata: Metadata = { title: "Application Studio" };
 
@@ -24,10 +29,48 @@ interface FieldApplicationRow {
   version: string;
 }
 
+const LABEL_AKSI: Record<string, string> = {
+  "studio.application.status_changed": "Status aplikasi",
+  "studio.application.template_created": "Template dibuat",
+  "studio.application.template_duplicated": "Template digandakan",
+  "studio.application.instance_created": "Instance dibuat",
+  "studio.application.template_applied": "Template diterapkan",
+  "studio.application.menu_layout_changed": "Susunan menu diubah",
+};
+
 function safeErrorType(reason: unknown): string {
   return reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
     ? reason.name
     : "UnknownError";
+}
+
+function configTeks(raw: unknown): { app_name: string; short_name: string; mandate: string } {
+  let value: unknown = raw;
+  if (typeof raw === "string") {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      value = null;
+    }
+  }
+  const obj = (value && typeof value === "object" ? value : {}) as Record<string, unknown>;
+  return {
+    app_name: typeof obj.app_name === "string" ? obj.app_name : "",
+    short_name: typeof obj.short_name === "string" ? obj.short_name : "",
+    mandate: typeof obj.mandate === "string" ? obj.mandate : "",
+  };
+}
+
+function urutanTersimpan(raw: unknown): string[] {
+  let value: unknown = raw;
+  if (typeof raw === "string") {
+    try {
+      value = JSON.parse(raw);
+    } catch {
+      value = null;
+    }
+  }
+  return Array.isArray(value) ? value.filter((key): key is string => typeof key === "string") : [];
 }
 
 export default async function AplikasiStudio() {
@@ -60,36 +103,96 @@ export default async function AplikasiStudio() {
     console.warn("[application-studio] Registry unavailable", safeErrorType(reason));
   }
 
-  let history: { id: string; entity_id: string; occurred_at: string; after_state: { is_enabled?: boolean; reason?: string } }[] = [];
+  let history: { id: string; entity_id: string; action: string; occurred_at: string; after_state: { is_enabled?: boolean; reason?: string } }[] = [];
   let historyUnavailable = false;
   try {
     const sql = getV9Sql();
     history = rowsFromResult(await sql`
-      SELECT id::text, entity_id, occurred_at::text, after_state
+      SELECT id::text, entity_id, action, occurred_at::text, after_state
       FROM v9.audit_events
       WHERE organization_id = ${identity.organizationId}
-        AND action = 'studio.application.status_changed'
-        AND entity_type = 'field_application'
+        AND action LIKE 'studio.application.%'
       ORDER BY occurred_at DESC, id DESC LIMIT 20
     `);
   } catch {
     historyUnavailable = true;
   }
 
+  let templates: TemplateRow[] = [];
+  let templateConfigs: Record<string, { app_name: string; short_name: string; mandate: string }> = {};
+  let unitsKosong: { id: string; name: string }[] = [];
+  let layoutsTersimpan: Record<string, string[]> = {};
+  let editorUnavailable = false;
+  try {
+    const sql = getV9Sql();
+    const templateRows = rowsFromResult<{ template_key: string; name: string; description: string; source_field_key: string; config: unknown; updated_at: string }>(await sql`
+      SELECT template_key, name, description, source_field_key, config, updated_at::text AS updated_at
+      FROM v9.application_templates
+      WHERE organization_id = ${identity.organizationId}
+      ORDER BY name
+    `);
+    templates = templateRows.map((row) => ({
+      template_key: row.template_key,
+      name: row.name,
+      description: row.description,
+      source_field_key: row.source_field_key,
+      updated_at: row.updated_at,
+    }));
+    templateConfigs = Object.fromEntries(templateRows.map((row) => [row.template_key, configTeks(row.config)]));
+    unitsKosong = rowsFromResult(await sql`
+      SELECT unit.id::text AS id, unit.name
+      FROM v9.organization_units AS unit
+      LEFT JOIN v9.field_applications AS application
+        ON application.organization_id = unit.organization_id AND application.unit_id = unit.id
+      WHERE unit.organization_id = ${identity.organizationId} AND unit.is_active = true AND application.field_key IS NULL
+      ORDER BY unit.sort_order, unit.name
+    `);
+    const layoutRows = rowsFromResult<{ field_key: string; section_keys: unknown }>(await sql`
+      SELECT field_key, section_keys
+      FROM v9.application_menu_layouts
+      WHERE organization_id = ${identity.organizationId}
+    `);
+    layoutsTersimpan = Object.fromEntries(layoutRows.map((row) => [row.field_key, urutanTersimpan(row.section_keys)]));
+  } catch (reason) {
+    editorUnavailable = true;
+    console.warn("[application-studio] Template registry unavailable", safeErrorType(reason));
+  }
+
   const enabled = fields.filter((field) => field.is_enabled).length;
+  const terdaftar = new Set(fields.map((field) => field.field_key));
+  const codeFields = FIELDS.map((field) => ({ slug: field.slug, name: field.name, registered: terdaftar.has(field.slug) }));
+  const sectionsPerField = Object.fromEntries(FIELDS.map((field) => [
+    field.slug,
+    fieldVisibleSections(field).map((section) => ({ key: section.key, label: section.label, group: section.group })),
+  ]));
+  const layouts = Object.fromEntries(FIELDS.map((field) => {
+    const visible = fieldVisibleSections(field).map((section) => section.key);
+    return [field.slug, orderSectionKeys(visible, layoutsTersimpan[field.slug])];
+  }));
+  const instances = fields.map((field) => ({ field_key: field.field_key, name: field.name }));
+  const templatesUntukBuat = templates.map((template) => ({
+    template_key: template.template_key,
+    name: template.name,
+    ...templateConfigs[template.template_key],
+  }));
 
   return (
     <div className="pb-10">
       <PageHeader
         eyebrow="Application Studio"
         title="Aplikasi bidang"
-        description="Status aplikasi bidang dapat diaktifkan atau dinonaktifkan oleh administrator dengan alasan dan riwayat perubahan. Daftar rute aplikasi inti dikelola melalui rilis kode; pembuatan instance, penggandaan template, dan perubahan menu belum tersedia sebagai operasi tersimpan."
-        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Template & Duplikasi" /><Link href="/studio/organisasi" className="sb-btn sb-btn-outline">Organization Studio <ArrowRight size={13} /></Link></div>}
+        description="Status aplikasi bidang dapat diaktifkan atau dinonaktifkan oleh administrator dengan alasan dan riwayat perubahan. Daftar rute aplikasi inti dikelola melalui rilis kode; template aplikasi, penggandaan, pembuatan instance, dan susunan menu per instance tersimpan sebagai operasi nyata dengan audit."
+        actions={<div className="flex flex-wrap items-center gap-2"><Link href="/studio/organisasi" className="sb-btn sb-btn-outline">Organization Studio <ArrowRight size={13} /></Link></div>}
       />
 
       {unavailable ? (
         <Notice tone="danger" title="Data aplikasi belum dapat dimuat">
           Data aplikasi hanya ditampilkan dari data organisasi yang tersimpan.
+        </Notice>
+      ) : null}
+      {editorUnavailable ? (
+        <Notice tone="warning" title="Editor template dan menu belum dapat dimuat">
+          Penyimpanan konfigurasi belum dapat dibaca. Muat ulang untuk mencoba kembali; jangan menganggap perubahan tersimpan.
         </Notice>
       ) : null}
 
@@ -119,21 +222,42 @@ export default async function AplikasiStudio() {
         ) : null}
       </Card>
 
+      <div className="mt-4 grid gap-4 lg:grid-cols-3">
+        <Card>
+          <CardHeader title="Pembuatan instance" subtitle="Rute dari rilis kode · unit penerima · diaudit" />
+          <div className="p-4">
+            <InstanceCreateForm codeFields={codeFields} units={unitsKosong} templates={templatesUntukBuat} />
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title="Template aplikasi" subtitle="Salinan konfigurasi instance · penggandaan · penerapan" />
+          <div className="p-4">
+            <ApplicationTemplatePanel templates={templates} instances={instances} />
+          </div>
+        </Card>
+        <Card>
+          <CardHeader title="Susunan menu per instance" subtitle="Urutan seksi navigasi bidang · tersimpan dan diaudit" />
+          <div className="p-4">
+            <MenuLayoutEditor instances={instances} sections={sectionsPerField} layouts={layouts} />
+          </div>
+        </Card>
+      </div>
+
       <Card className="mt-4">
-        <CardHeader title="Riwayat perubahan status" subtitle="20 perubahan terbaru dari organisasi aktif · waktu ditampilkan dalam WIB" />
+        <CardHeader title="Riwayat perubahan Studio" subtitle="20 perubahan terbaru dari organisasi aktif · waktu ditampilkan dalam WIB" />
         {historyUnavailable ? <div className="p-4"><Notice tone="warning" title="Riwayat belum dapat dimuat">Status aplikasi bukan bukti bahwa pembacaan riwayat berhasil. Muat ulang untuk mencoba kembali.</Notice></div> : history.length ? <ol className="divide-y divide-line">
           {history.map(event => <li key={event.id} className="min-w-0 break-words p-4 text-xs">
-            <div className="flex flex-wrap gap-2 font-semibold"><span>{event.entity_id}</span><span>{event.after_state?.is_enabled ? "Diaktifkan" : "Dinonaktifkan"}</span><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</time></div>
+            <div className="flex flex-wrap gap-2 font-semibold"><span>{event.entity_id}</span><span>{LABEL_AKSI[event.action] ?? event.action}</span><time dateTime={event.occurred_at}>{new Date(event.occurred_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</time></div>
             <p className="mt-1 text-muted">{event.after_state?.reason ?? "Alasan tidak tercatat"}</p>
           </li>)}
-        </ol> : <p className="p-4 text-xs text-muted">Belum ada perubahan status melalui Studio yang tercatat.</p>}
+        </ol> : <p className="p-4 text-xs text-muted">Belum ada perubahan melalui Studio yang tercatat.</p>}
       </Card>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card className="p-4">
           <h2 className="text-[12.5px] font-semibold text-ink">Aplikasi inti</h2>
           <p className="mt-1 text-[11px] leading-relaxed text-muted">
-            Pengurus, Sekretariat, Keuangan, Portal Anggota, dan POS memiliki halaman operasional. Portal Eksternal tetap terkunci sampai izin berbagi data dan persetujuannya tersedia.
+            Pengurus, Sekretariat, Keuangan, Portal Anggota, dan POS memiliki halaman operasional. Portal Eksternal tersedia berbasis grant dataset dengan masa berlaku.
           </p>
           <div className="mt-3 flex flex-wrap gap-1.5">
             {[
@@ -143,17 +267,13 @@ export default async function AplikasiStudio() {
               ["Anggota", "/app/anggota"],
               ["POS", "/app/pos"],
               ["Portal", "/portal"],
-            ].map(([name, href]) => name === "Portal" ? (
-              <span key={href} className="inline-flex flex-wrap items-center gap-1 rounded-full border border-line bg-[var(--sb-surface-2)] px-2.5 py-1 text-[10.5px] font-semibold text-muted">
-                {name}<ComingSoonBadge label="Data sharing" />
-              </span>
-            ) : (
+            ].map(([name, href]) => (
               <Link key={href} href={href} className="rounded-full border border-line bg-white px-2.5 py-1 text-[10.5px] font-semibold text-ink2 hover:border-primary-300">{name}</Link>
             ))}
           </div>
         </Card>
-        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Template & Duplikasi" /> Template dan pengaturan instance belum dapat diubah</span>}>
-          Template aplikasi, cloning aplikasi, susunan menu per instance, serta status modul turunan belum memiliki penyimpanan konfigurasi dan riwayat perubahan pada platform. Studio tidak menampilkan tombol seolah-olah perubahan tersebut sudah tersimpan.
+        <Notice tone="info" title="Batas rute aplikasi inti">
+          Daftar rute aplikasi inti dikelola melalui rilis kode. Pembuatan instance hanya untuk rute yang sudah tersedia pada rilis kode; nama dan mandat instance diubah lewat Pengaturan Bidang. Template menyimpan salinan konfigurasi (susunan menu dan status modul turunan), dapat digandakan, dan penerapannya tercatat pada riwayat.
         </Notice>
       </div>
 
@@ -163,7 +283,7 @@ export default async function AplikasiStudio() {
         items={[
           { label: "Aplikasi bidang terdaftar", value: unavailable ? "—" : fields.length, note: "Sumber field_applications", href: "#daftar-aplikasi", action: "Buka instance aplikasi" },
           { label: "Diaktifkan", value: unavailable ? "—" : enabled, note: "Status aplikasi pada data organisasi", href: "#daftar-aplikasi", action: "Tinjau aplikasi aktif" },
-          { label: "Nonaktif", value: unavailable ? "—" : fields.length - enabled, note: "Tidak dihitung aktif secara teknis", href: "#daftar-aplikasi", action: "Periksa aplikasi nonaktif" },
+          { label: "Template tersimpan", value: editorUnavailable ? "—" : templates.length, note: "Sumber application_templates", href: "#daftar-aplikasi", action: "Kelola template dan menu" },
         ]}
       />
     </div>
