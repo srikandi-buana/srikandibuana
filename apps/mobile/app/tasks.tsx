@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
@@ -506,10 +506,10 @@ export default function TasksScreen() {
       </ScrollView>
 
       <Modal visible={!!selected} transparent animationType="slide" onRequestClose={() => { setSelected(null); setActionMessage(null); }}>
-        <View style={styles.modalBackdrop}>
+        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <Pressable style={styles.modalDismiss} onPress={() => { setSelected(null); setActionMessage(null); }} accessibilityLabel="Tutup detail" />
           <View style={styles.modalCard}>
-            <ScrollView style={styles.modalScroll} contentContainerStyle={styles.modalScrollContent} keyboardShouldPersistTaps="handled">
+            <ScrollView style={styles.modalScroll} contentContainerStyle={styles.modalScrollContent} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
             <View style={styles.modalHandle} />
             <Text style={styles.modalEyebrow}>DETAIL TUGAS</Text>
             <Text style={styles.modalTitle}>{selected?.title ?? ""}</Text>
@@ -636,7 +636,7 @@ export default function TasksScreen() {
             </Pressable>
             </ScrollView>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </SafeAreaView>
   );

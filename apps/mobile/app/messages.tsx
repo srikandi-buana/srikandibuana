@@ -278,7 +278,7 @@ export default function MessagesScreen() {
           <Text style={[styles.folderTabText, viewArchived && styles.folderTabTextActive]}>Arsip</Text>
         </Pressable>
       </View>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets keyboardDismissMode={Platform.OS === "ios" ? "interactive" : "on-drag"}>
         {!viewArchived && requests.some((item) => item.status === "menunggu") ? (
           <View style={styles.requestSection}>
@@ -365,7 +365,7 @@ export default function MessagesScreen() {
 
       <Modal visible={showGroup} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowGroup(false)}>
         <SafeAreaView style={styles.modalSafe}>
-          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <View style={styles.modalHeader}>
             <View><Text style={styles.modalTitle}>Buat grup</Text><Text style={styles.muted}>Pilih anggota dan nama grup.</Text></View>
             <Pressable onPress={() => setShowGroup(false)}><Text style={styles.close}>Tutup</Text></Pressable>

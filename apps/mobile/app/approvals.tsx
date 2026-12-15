@@ -282,7 +282,7 @@ export default function ApprovalsScreen() {
         </>
       ) : null}
       <Modal visible={!!pendingDecision} transparent animationType="fade" onRequestClose={() => { if (!saving) setPendingDecision(null); }}>
-        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <KeyboardAvoidingView style={styles.modalOverlay} behavior={Platform.OS === "ios" ? "padding" : "height"}>
           <View style={styles.modalCard}>
             <Text style={styles.modalEyebrow}>KONFIRMASI KEPUTUSAN</Text>
             <Text style={styles.modalTitle}>

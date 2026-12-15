@@ -44,7 +44,7 @@ export function Screen({
         end={{ x: 0.3, y: 1 }}
         style={StyleSheet.absoluteFill}
       />
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         {scroll ? (
           <ScrollView
             contentContainerStyle={styles.scrollContent}
