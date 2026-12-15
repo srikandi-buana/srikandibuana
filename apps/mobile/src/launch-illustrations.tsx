@@ -3,7 +3,7 @@ import { Image, StyleSheet, Text, View } from "react-native";
 export type OnboardingArtworkKind = "welcome" | "community" | "workspace";
 
 const artwork = {
-  welcome: require("../assets/onboarding-welcome-art.png"),
+  welcome: require("../assets/brand-mark.png"),
   community: require("../assets/onboarding-community-art.png"),
   workspace: require("../assets/onboarding-workspace-art.png")
 } as const;
@@ -15,7 +15,7 @@ const captions: Record<OnboardingArtworkKind, string> = {
 };
 
 const descriptions: Record<OnboardingArtworkKind, string> = {
-  welcome: "Ilustrasi lambang Srikandi Buana yang dikelilingi daun dan aksen emas",
+  welcome: "Lambang Srikandi Buana tanpa bingkai melingkar",
   community: "Ilustrasi anggota perempuan yang saling terhubung dan berkolaborasi",
   workspace: "Ilustrasi evaluasi, grafik, daftar kerja, dan capaian mutu"
 };

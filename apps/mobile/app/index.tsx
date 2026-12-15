@@ -159,7 +159,7 @@ export default function IndexScreen() {
           </View>
 
           <Animated.View style={[styles.wordmarkClip, { width: wordmarkWidth }]} accessibilityLabel="Srikandi Buana">
-            <Image source={require("../assets/wordmark-alpha.png")} style={styles.wordmarkImage} resizeMode="stretch" />
+            <Image source={require("../assets/wordmark-alpha.png")} style={styles.wordmarkImage} resizeMode="contain" />
           </Animated.View>
           <Text style={styles.tagline}>BERSAMA TUMBUH · BERSAMA BERDAYA</Text>
         </View>
@@ -206,12 +206,12 @@ export default function IndexScreen() {
 const styles = StyleSheet.create({
   splash: { flex: 1, alignItems: "center", justifyContent: "space-between", paddingHorizontal: 28, paddingTop: 72, paddingBottom: 40, backgroundColor: "#FFFFFF" },
   brandBlock: { flex: 1, alignItems: "center", justifyContent: "center", width: "100%", paddingBottom: 20 },
-  emblemStage: { width: 260, height: 214, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  emblemStage: { width: 260, height: 214, alignItems: "center", justifyContent: "center" },
   emblem: { width: 154, height: 184 },
   sweepClip: { position: "absolute", top: 16, left: 106, width: 46, height: 180, overflow: "hidden", borderRadius: 24 },
   dust: { position: "absolute", borderRadius: 4, backgroundColor: "#E3AD36" },
-  wordmarkClip: { height: 96, overflow: "hidden", alignItems: "center", alignSelf: "center", position: "relative" },
-  wordmarkImage: { position: "absolute", left: -75, top: -4, width: 330, height: 110 },
+  wordmarkClip: { height: 96, overflow: "hidden", alignItems: "flex-start", alignSelf: "center", position: "relative" },
+  wordmarkImage: { position: "absolute", left: 0, top: 0, width: 250, height: 96 },
   tagline: { marginTop: 12, color: "#4A695D", fontSize: 9, fontWeight: "800", letterSpacing: 1.4, textAlign: "center" },
   footer: { alignItems: "center", gap: 14, minHeight: 120, width: "100%" },
   loadingRow: { flexDirection: "row", alignItems: "center", gap: 10 },

@@ -50,6 +50,15 @@
           "imageWidth": 250,
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF",
+          "android": {
+            "image": "./assets/adaptive-icon-foreground.png",
+            "imageWidth": 190,
+            "backgroundColor": "#FFFFFF",
+            "dark": {
+              "image": "./assets/adaptive-icon-foreground.png",
+              "backgroundColor": "#FFFFFF"
+            }
+          },
           "dark": { "image": "./assets/splash-logo.png", "backgroundColor": "#FFFFFF" }
         }
       ],
