@@ -26,8 +26,8 @@ requireRelease(eas.build?.production?.android?.buildType === "app-bundle", "Prof
 requireRelease(eas.build?.production?.autoIncrement === true, "Profil production harus menaikkan versionCode secara otomatis.");
 requireRelease(app.scheme === "srikandibuana", "Deep-link scheme tidak sesuai kontrak aplikasi.");
 const splashPlugin = (app.plugins ?? []).find((plugin) => Array.isArray(plugin) && plugin[0] === "expo-splash-screen");
-requireRelease(app.splash?.image === "./assets/wordmark-alpha.png", "Splash statis harus memakai wordmark resmi.");
-requireRelease(splashPlugin?.[1]?.image === "./assets/wordmark-alpha.png", "Splash native harus memakai wordmark resmi.");
+requireRelease(app.splash?.image === "./assets/splash-logo.png", "Splash statis harus memakai lockup logo vertikal resmi.");
+requireRelease(splashPlugin?.[1]?.image === "./assets/splash-logo.png", "Splash native harus memakai lockup logo vertikal resmi.");
 requireRelease(existsSync(resolve(mobileRoot, "assets/splash-chime.wav")), "Nada pembuka tidak ditemukan.");
 requireRelease(existsSync(easIgnorePath), "apps/mobile/.easignore wajib ada agar arsip EAS tidak mengirim kredensial lokal.");
 for (const pattern of ["node_modules/", ".expo/", "android/", "credentials/", "credentials.json", "*.jks", "*.keystore", "*-firebase-adminsdk-*.json", "*service-account*.json"]) {

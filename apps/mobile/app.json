@@ -8,9 +8,9 @@
     "scheme": "srikandibuana",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./assets/wordmark-alpha.png",
+      "image": "./assets/splash-logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F7F8F5"
+      "backgroundColor": "#FFFFFF"
     },
     "android": {
       "package": "id.srikandibuana.mobile",
@@ -46,11 +46,11 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/wordmark-alpha.png",
+          "image": "./assets/splash-logo.png",
           "imageWidth": 250,
           "resizeMode": "contain",
-          "backgroundColor": "#F7F8F5",
-          "dark": { "image": "./assets/wordmark-alpha.png", "backgroundColor": "#F7F8F5" }
+          "backgroundColor": "#FFFFFF",
+          "dark": { "image": "./assets/splash-logo.png", "backgroundColor": "#FFFFFF" }
         }
       ],
       "expo-secure-store",
