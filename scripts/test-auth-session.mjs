@@ -28,7 +28,7 @@ const navigation=moduleUrl(`export function redirect(url){throw Object.assign(ne
 const react=moduleUrl(`export const cache=fn=>fn;`);
 const password=moduleUrl(`export async function verifyPasswordOrDummy(password,hash){return password==='fixture-password'&&!!hash;}export function isLegacyPasswordHash(){return false;}export async function hashPassword(){throw Error('Unexpected legacy upgrade');}`);
 const identity=moduleUrl(read('../src/lib/identity.ts'));
-function prepare(source){return source.replace('import "server-only";','').replaceAll('"react"',JSON.stringify(react)).replaceAll('"@/lib/db"',JSON.stringify(db)).replaceAll('"next/headers"',JSON.stringify(headers)).replaceAll('"next/navigation"',JSON.stringify(navigation)).replaceAll('"@/lib/identity"',JSON.stringify(identity));}
+function prepare(source){return source.replace('import "server-only";','').replaceAll('"react"',JSON.stringify(react)).replaceAll('"@/lib/db"',JSON.stringify(db)).replaceAll('"next/headers"',JSON.stringify(headers)).replaceAll('"next/navigation"',JSON.stringify(navigation)).replaceAll('"@/lib/identity"',JSON.stringify(identity)).replaceAll('"@/lib/password"',JSON.stringify(password));}
 const sessionUrl=moduleUrl(prepare(read('../src/lib/session.ts')));
 const session=await import(sessionUrl);
 const authServiceUrl=moduleUrl(prepare(read('../src/lib/auth-service.ts')).replace('"@/lib/password"',JSON.stringify(password)));

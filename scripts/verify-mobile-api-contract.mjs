@@ -83,10 +83,9 @@ assert.match(mobileUi, /Platform\.OS === "ios" \? "padding" : "height"/, "shared
 assert.match(mobileChat, /Platform\.OS === "ios" \? "padding" : "height"/);
 assert.match(mobileTasks, /KeyboardAvoidingView style=\{styles\.modalBackdrop\}/);
 assert.match(mobileTasks, /automaticallyAdjustKeyboardInsets/);
-assert.match(messageStream, /muatPreferensi/);
-assert.match(messageStream, /preferensi\.tampilkanStatusOnline/);
-assert.match(messageStream, /preferensi\.tampilkanTerakhirDilihat/);
-assert.match(messageStream, /preferensi\.indikatorMengetik/);
+assert.doesNotMatch(messageStream, /muatPreferensi|terakhirDilihat/, "presence stream must not expose last-seen metadata");
+assert.match(messageStream, /online:/);
+assert.match(messageStream, /mengetik:/);
 assert.match(mobileChat, /Authorization: "Bearer " \+ token/);
 assert.equal(JSON.parse(mobilePackage).dependencies["expo-audio"], "~58.0.12");
 assert.equal(JSON.parse(mobilePackage).dependencies["expo-asset"], "~58.0.21");

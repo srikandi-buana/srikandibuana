@@ -6,7 +6,7 @@ const route = read("../src/app/api/mobile/trainings/cancel/route.ts");
 const action = read("../src/app/actions/member-training.ts");
 const nativeAgenda = read("../apps/mobile/app/agenda.tsx");
 const webAction = read("../src/components/member-training-action.tsx");
-const webAgenda = read("../src/app/app/(area)/anggota/agenda/page.tsx");
+const webAgenda = read("../src/app/app/(launcher)/agenda/page.tsx");
 
 assert.ok(route.includes('request.headers.get("authorization")'));
 assert.ok(route.includes("Bearer\\s+"));
