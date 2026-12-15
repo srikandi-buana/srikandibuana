@@ -7,11 +7,6 @@
     "icon": "./assets/icon.png",
     "scheme": "srikandibuana",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash-logo.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#FFFFFF"
-    },
     "android": {
       "package": "id.srikandibuana.mobile",
       "versionCode": 4,
