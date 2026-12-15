@@ -84,34 +84,10 @@ jobs:
           EXPO_OFFLINE: "1"
         run: npx expo install --check
       - name: Expo Doctor
-        shell: bash
-        run: |
-          set +e
-          npx expo-doctor
-          status=$?
-          set -e
-          if [ "$status" -eq 0 ]; then
-            exit 0
-          fi
-          echo "Expo Doctor failed; retrying local checks while treating Expo API/Directory network failures as warnings."
-          set +e
-          output="$(EXPO_DOCTOR_WARN_ON_NETWORK_ERRORS=1 EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK=0 npx expo-doctor --verbose 2>&1)"
-          status=$?
-          set -e
-          printf '%s\n' "$output"
-          if [ "$status" -eq 0 ]; then
-            exit 0
-          fi
-          clean_output="$(printf '%s\n' "$output" | sed -E $'s/\\x1B\\[[0-9;]*[[:alpha:]]//g')"
-          failed_checks="$(printf '%s\n' "$clean_output" | grep '^✖' || true)"
-          unexpected_checks="$(printf '%s\n' "$failed_checks" | grep -Ev '^✖ Check Expo config \(app.json/ app.config.js\) schema$|^✖ Validate packages against React Native Directory package metadata$' || true)"
-          network_hints="$(printf '%s\n' "$clean_output" | grep -Ei 'requires a connection to the Expo API|fetch|network|socket|timed? ?out|ETIMEDOUT|ECONN|ENOTFOUND|ENETUNREACH|EHOSTUNREACH|EAI_AGAIN|UND_ERR|TLS|certificate|Directory check failed|Could not fetch bundled native modules' | tail -n 5 | tr '\n' ' ')"
-          if [ -n "$failed_checks" ] && [ -z "$unexpected_checks" ] && [ -n "$network_hints" ]; then
-            echo "Expo Doctor's remote Expo API/React Native Directory checks were unreachable; all local Doctor checks passed."
-            exit 0
-          fi
-          echo "::error title=Expo Doctor fallback failed::failed checks: ${failed_checks:-not reported}; network details: ${network_hints:-not detected}"
-          exit "$status"
+        env:
+          EXPO_DOCTOR_WARN_ON_NETWORK_ERRORS: "1"
+          EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK: "0"
+        run: npx expo-doctor --verbose
       - name: TypeScript
         run: npm run typecheck
       - name: Export Android JavaScript bundle
