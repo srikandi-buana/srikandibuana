@@ -105,7 +105,7 @@ jobs:
           clean_output="$(printf '%s\n' "$output" | sed -E $'s/\\x1B\\[[0-9;]*[[:alpha:]]//g')"
           failed_checks="$(printf '%s\n' "$clean_output" | grep '^✖' || true)"
           unexpected_checks="$(printf '%s\n' "$failed_checks" | grep -Ev '^✖ Check Expo config \(app.json/ app.config.js\) schema$|^✖ Validate packages against React Native Directory package metadata$' || true)"
-          network_hints="$(printf '%s\n' "$clean_output" | grep -Ei 'requires a connection to the Expo API|fetch failed|network socket|ENOTFOUND|ECONNRESET|ETIMEDOUT|Directory check failed|Could not fetch bundled native modules' | tail -n 3 | tr '\n' ' ')"
+          network_hints="$(printf '%s\n' "$clean_output" | grep -Ei 'requires a connection to the Expo API|fetch|network|socket|timed? ?out|ETIMEDOUT|ECONN|ENOTFOUND|ENETUNREACH|EHOSTUNREACH|EAI_AGAIN|UND_ERR|TLS|certificate|Directory check failed|Could not fetch bundled native modules' | tail -n 5 | tr '\n' ' ')"
           if [ -n "$failed_checks" ] && [ -z "$unexpected_checks" ] && [ -n "$network_hints" ]; then
             echo "Expo Doctor's remote Expo API/React Native Directory checks were unreachable; all local Doctor checks passed."
             exit 0
