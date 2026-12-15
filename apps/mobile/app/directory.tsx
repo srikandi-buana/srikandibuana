@@ -8,9 +8,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { EmptyState, ErrorNotice, LoadingState, PageHeader } from "@/ui";
 
-type Person = { userId: string; nama: string; avatarUrl: string | null };
+type Person = { userId: string; nama: string; avatarUrl: string | null; diikuti: boolean };
 type Payload = { ok: true; anggota: Person[] };
 type StartPayload = { ok: true; percakapanId: string };
+type FollowPayload = { ok: true; userId: string; diikuti: boolean; pesan: string };
 
 export default function DirectoryScreen() {
   const { status, refresh } = useAuth();
@@ -21,6 +22,9 @@ export default function DirectoryScreen() {
   const [people, setPeople] = useState<Person[]>([]);
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState("");
+  const [savingFollow, setSavingFollow] = useState("");
+  const [followMessage, setFollowMessage] = useState("");
+  const [followError, setFollowError] = useState(false);
   const [error, setError] = useState("");
 
   const load = useCallback(async (search: string) => {
@@ -51,6 +55,27 @@ export default function DirectoryScreen() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Percakapan belum dapat dibuat.");
     } finally { setStarting(""); }
+  }
+
+  async function toggleFollow(person: Person) {
+    if (savingFollow) return;
+    setSavingFollow(person.userId);
+    setFollowMessage("");
+    try {
+      const result = await mobileApi<FollowPayload>("/api/mobile/member/follow", {
+        method: "POST",
+        body: JSON.stringify({ userId: person.userId, follow: !person.diikuti }),
+      });
+      setPeople((current) => current.map((item) => item.userId === person.userId
+        ? { ...item, diikuti: result.diikuti }
+        : item));
+      setFollowMessage(result.pesan);
+      setFollowError(false);
+    } catch (cause) {
+      setFollowMessage(cause instanceof Error ? cause.message : "Status ikuti belum dapat disimpan.");
+      setFollowError(true);
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally { setSavingFollow(""); }
   }
 
   return (
@@ -87,21 +112,36 @@ export default function DirectoryScreen() {
         ) : people.length ? (
           <View style={styles.list}>
             {people.map((person) => (
-              <Pressable
-                key={person.userId}
-                disabled={!!starting}
-                onPress={() => void openChat(person)}
-                style={({ pressed }) => [styles.person, pressed && styles.pressed]}
-                accessibilityRole="button"
-                accessibilityLabel={"Mulai pesan dengan " + person.nama}
-              >
-                <View style={styles.avatar}><Text style={styles.avatarText}>{person.nama.trim().slice(0,1).toUpperCase()}</Text></View>
-                <View style={styles.personCopy}>
-                  <Text style={styles.name}>{person.nama}</Text>
-                  <Text style={styles.caption}>Anggota aktif</Text>
+              <View key={person.userId} style={styles.person}>
+                <View style={styles.personMain}>
+                  <View style={styles.avatar}><Text style={styles.avatarText}>{person.nama.trim().slice(0,1).toUpperCase()}</Text></View>
+                  <View style={styles.personCopy}>
+                    <Text style={styles.name}>{person.nama}</Text>
+                    <Text style={styles.caption}>Anggota aktif</Text>
+                  </View>
                 </View>
-                {starting === person.userId ? <ActivityIndicator color={theme.color.forest} /> : <Text style={styles.action}>Pesan ›</Text>}
-              </Pressable>
+                <View style={styles.personActions}>
+                  <Pressable
+                    disabled={!!starting || !!savingFollow}
+                    onPress={() => void openChat(person)}
+                    style={({ pressed }) => [styles.personAction, pressed && styles.pressed]}
+                    accessibilityRole="button"
+                    accessibilityLabel={"Mulai pesan dengan " + person.nama}
+                  >
+                    {starting === person.userId ? <ActivityIndicator size="small" color={theme.color.forest} /> : <Text style={styles.action}>Pesan</Text>}
+                  </Pressable>
+                  <Pressable
+                    disabled={!!savingFollow || !!starting}
+                    onPress={() => void toggleFollow(person)}
+                    style={({ pressed }) => [styles.personAction, person.diikuti && styles.personActionFollowing, (savingFollow === person.userId || starting) && styles.disabledAction, pressed && styles.pressed]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: person.diikuti, disabled: !!savingFollow || !!starting }}
+                    accessibilityLabel={person.diikuti ? `Berhenti mengikuti ${person.nama}` : `Ikuti ${person.nama}`}
+                  >
+                    {savingFollow === person.userId ? <ActivityIndicator size="small" color={theme.color.forest} /> : <Text style={[styles.action, person.diikuti && styles.followingText]}>{person.diikuti ? "Diikuti" : "Ikuti"}</Text>}
+                  </Pressable>
+                </View>
+              </View>
             ))}
           </View>
         ) : (
@@ -111,6 +151,7 @@ export default function DirectoryScreen() {
             body="Periksa ejaan nama atau gunakan kata kunci lain."
           />
         )}
+        {!!followMessage && <Text accessibilityRole={followError ? "alert" : "text"} style={[styles.followMessage, followError && styles.followError]}>{followMessage}</Text>}
         {!!error && <ErrorNotice message={error} onRetry={() => void load(queryRef.current)} />}
         <Text style={styles.privacy}>Direktori hanya menampilkan nama anggota aktif. Data kontak pribadi tidak ditampilkan.</Text>
       </ScrollView>
@@ -129,7 +170,13 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingBottom: 28 },
   count: { color: theme.color.muted, fontSize: 11, marginBottom: 12 },
   list: { gap: 8 },
-  person: { minHeight: 72, flexDirection: "row", alignItems: "center", paddingHorizontal: 14, paddingVertical: 12, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16 },
+  person: { minHeight: 78, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, paddingVertical: 10, backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16 },
+  personMain: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center" },
+  personActions: { alignItems: "flex-end", gap: 6 },
+  personAction: { minWidth: 58, minHeight: 30, borderRadius: 9, borderWidth: 1, borderColor: theme.color.border, backgroundColor: theme.color.surface, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  personActionFollowing: { borderColor: theme.color.primary, backgroundColor: theme.color.primarySoft },
+  disabledAction: { opacity: 0.55 },
+  followingText: { color: theme.color.forest },
   pressed: { opacity: 0.84 },
   avatar: { width: 44, height: 44, borderRadius: 15, backgroundColor: theme.color.primarySoft, alignItems: "center", justifyContent: "center" },
   avatarText: { color: theme.color.forest, fontSize: 17, fontWeight: "900" },
@@ -141,5 +188,7 @@ const styles = StyleSheet.create({
   empty: { backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 16, padding: 22, alignItems: "center" },
   emptyTitle: { color: theme.color.ink, fontSize: 13, fontWeight: "800", marginBottom: 6 },
   emptyText: { color: theme.color.muted, fontSize: 12, textAlign: "center", lineHeight: 18 },
+  followMessage: { color: theme.color.forest, fontSize: 11, lineHeight: 16, textAlign: "center", marginTop: 10 },
+  followError: { color: theme.color.danger },
   privacy: { color: theme.color.muted, fontSize: 11, lineHeight: 17, textAlign: "center", marginTop: 18 }
 });

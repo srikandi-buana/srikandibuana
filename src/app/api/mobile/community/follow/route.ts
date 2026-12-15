@@ -50,10 +50,13 @@ export async function POST(request: Request) {
             RETURNING 1
           )
           SELECT target.slug,
-            EXISTS (
-              SELECT 1 FROM komunitas.ikuti_kategori AS followed
-              WHERE followed.user_id = ${identity.userId}
-                AND followed.kategori_id = target.id
+            (
+              EXISTS (SELECT 1 FROM changed)
+              OR EXISTS (
+                SELECT 1 FROM komunitas.ikuti_kategori AS followed
+                WHERE followed.user_id = ${identity.userId}
+                  AND followed.kategori_id = target.id
+              )
             ) AS diikuti
           FROM target
         `)
@@ -69,10 +72,12 @@ export async function POST(request: Request) {
             RETURNING 1
           )
           SELECT target.slug,
-            EXISTS (
-              SELECT 1 FROM komunitas.ikuti_kategori AS followed
-              WHERE followed.user_id = ${identity.userId}
-                AND followed.kategori_id = target.id
+            (
+              EXISTS (
+                SELECT 1 FROM komunitas.ikuti_kategori AS followed
+                WHERE followed.user_id = ${identity.userId}
+                  AND followed.kategori_id = target.id
+              ) AND NOT EXISTS (SELECT 1 FROM changed)
             ) AS diikuti
           FROM target
         `);

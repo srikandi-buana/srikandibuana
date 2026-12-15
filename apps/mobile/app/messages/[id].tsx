@@ -258,6 +258,16 @@ export default function ConversationScreen() {
     let disposed = false;
     let source: EventSource<"pesan" | "hadir" | "sambung" | "heartbeat" | "done"> | null = null;
     let appStateSubscription: ReturnType<typeof AppState.addEventListener> | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let reconnectDelay = 1_000;
+    const scheduleReconnect = () => {
+      if (disposed || reconnectTimer || AppState.currentState !== "active") return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (!disposed && AppState.currentState === "active") source?.open();
+      }, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 2, 30_000);
+    };
 
     const connect = async () => {
       const token = await readMobileToken();
@@ -280,10 +290,16 @@ export default function ConversationScreen() {
       streamRef.current = source;
 
       source.addEventListener("open", () => {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+        reconnectDelay = 1_000;
         if (!disposed) setStreamConnected(true);
       });
       source.addEventListener("sambung", () => {
-        if (!disposed) setStreamConnected(true);
+        if (!disposed) {
+          setStreamConnected(true);
+          void load(true);
+        }
       });
       source.addEventListener("pesan", (event) => {
         if (disposed || !event.data) return;
@@ -307,17 +323,22 @@ export default function ConversationScreen() {
           // A malformed presence delta does not interrupt the stream.
         }
       });
-      source.addEventListener("error", () => {
+      source.addEventListener("error", (event) => {
         if (!disposed) setStreamConnected(false);
+        // react-native-sse retries HTTP responses, but not XHR network errors.
+        if (event.type === "exception" || (event.type === "error" && event.xhrStatus === 0)) scheduleReconnect();
       });
       source.addEventListener("done", () => {
         if (!disposed) setStreamConnected(false);
+        scheduleReconnect();
       });
     };
 
     void connect();
     appStateSubscription = AppState.addEventListener("change", (nextState) => {
       if (nextState === "active") {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = null;
         if (source) source.open();
         else void connect();
       } else {
@@ -329,6 +350,7 @@ export default function ConversationScreen() {
     return () => {
       disposed = true;
       appStateSubscription?.remove();
+      if (reconnectTimer) clearTimeout(reconnectTimer);
       source?.removeAllEventListeners();
       source?.close();
       if (streamRef.current === source) streamRef.current = null;
@@ -1189,7 +1211,7 @@ export default function ConversationScreen() {
             </LinearGradient>
           </Pressable>
         </View>
-        <Text style={styles.transportNote}>Teks, suara, dan lampiran foto/dokumen aktif. Push native & sinkronisasi lanjutan menyusul.</Text>
+        <Text style={styles.transportNote}>{streamConnected ? "Percakapan tersambung langsung; polling menjadi cadangan." : "Percakapan memperbarui otomatis dan mencoba menyambung kembali."} Push native memerlukan konfigurasi FCM/APNs serta uji perangkat.</Text>
       </KeyboardAvoidingView>
 
       <Modal visible={messageMenuOpen} transparent animationType="fade" onRequestClose={() => setMessageMenuOpen(false)}>

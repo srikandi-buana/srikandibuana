@@ -1,9 +1,10 @@
-import { useCallback, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { useCallback, useRef, useState } from "react";
+import { ActivityIndicator, AppState, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, Redirect, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/auth-context";
-import { mobileApi, MobileApiError } from "@/api";
+import { API_ORIGIN, mobileApi, MobileApiError, readMobileContext, readMobileToken } from "@/api";
+import EventSource from "react-native-sse";
 import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { AppIcon, IconBadge } from "@/icons";
@@ -44,23 +45,131 @@ export default function MessagesScreen() {
   const [directory, setDirectory] = useState<DirectoryPerson[]>([]);
   const [directoryLoading, setDirectoryLoading] = useState(false);
   const [starting, setStarting] = useState("");
+  const [streamConnected, setStreamConnected] = useState(false);
+  const streamConnectedRef = useRef(false);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError("");
+  const load = useCallback(async (quiet = false) => {
+    if (!quiet) {
+      setLoading(true);
+      setError("");
+    }
     try {
       const result = await mobileApi<InboxPayload>("/api/pesan?tab=semua" + (viewArchived ? "&arsip=1" : ""));
       setItems(result.percakapan);
       setRequests(result.permintaan ?? []);
+      setError("");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Kotak pesan belum dapat dimuat.");
+      if (!quiet) setError(cause instanceof Error ? cause.message : "Kotak pesan belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }, [refresh, viewArchived]);
 
   useFocusEffect(useCallback(() => { void load(); }, [load]));
+
+  // Keep the inbox live while this screen is focused; polling is only a fallback
+  // if the authenticated SSE stream is unavailable or the device reconnects.
+  useFocusEffect(useCallback(() => {
+    let disposed = false;
+    let source: EventSource<"pesan" | "sambung" | "heartbeat" | "done"> | null = null;
+    let appStateSubscription: ReturnType<typeof AppState.addEventListener> | null = null;
+    let fallbackTimer: ReturnType<typeof setInterval> | null = null;
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let reconnectDelay = 1_000;
+    const updateConnection = (connected: boolean) => {
+      streamConnectedRef.current = connected;
+      if (!disposed) setStreamConnected(connected);
+    };
+    const scheduleInboxRefresh = () => {
+      if (refreshTimer) clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(() => { if (!disposed) void load(true); }, 250);
+    };
+    const scheduleReconnect = () => {
+      if (disposed || reconnectTimer || AppState.currentState !== "active") return;
+      reconnectTimer = setTimeout(() => {
+        reconnectTimer = null;
+        if (!disposed && AppState.currentState === "active") source?.open();
+      }, reconnectDelay);
+      reconnectDelay = Math.min(reconnectDelay * 2, 30_000);
+    };
+    let connecting = false;
+    const connect = async () => {
+      if (connecting || source) return;
+      connecting = true;
+      try {
+        const token = await readMobileToken();
+        const context = await readMobileContext();
+        if (disposed || !token || AppState.currentState !== "active") return;
+        source = new EventSource<"pesan" | "sambung" | "heartbeat" | "done">(
+          API_ORIGIN + "/api/pesan/stream",
+          {
+            headers: {
+              Authorization: "Bearer " + token,
+              ...(context ? { "X-SB-Context": context } : {})
+            },
+            timeout: 0,
+            timeoutBeforeConnection: 500,
+            pollingInterval: 5000
+          }
+        );
+        source.addEventListener("open", () => {
+          if (reconnectTimer) clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+          reconnectDelay = 1_000;
+          updateConnection(true);
+        });
+        source.addEventListener("sambung", () => {
+          updateConnection(true);
+          scheduleInboxRefresh();
+        });
+        source.addEventListener("pesan", () => scheduleInboxRefresh());
+        source.addEventListener("error", (event) => {
+          updateConnection(false);
+          // react-native-sse retries HTTP responses, but not XHR network errors.
+          if (event.type === "exception" || (event.type === "error" && event.xhrStatus === 0)) scheduleReconnect();
+        });
+        source.addEventListener("done", () => {
+          updateConnection(false);
+          scheduleReconnect();
+        });
+      } catch {
+        updateConnection(false);
+      } finally {
+        connecting = false;
+      }
+    };
+
+    void connect();
+    fallbackTimer = setInterval(() => {
+      if (!streamConnectedRef.current && AppState.currentState === "active") void load(true);
+    }, 10_000);
+    appStateSubscription = AppState.addEventListener("change", (nextState) => {
+      if (nextState === "active") {
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+        if (source) source.open();
+        else void connect();
+        scheduleInboxRefresh();
+      } else {
+        source?.close();
+        updateConnection(false);
+      }
+    });
+
+    return () => {
+      disposed = true;
+      appStateSubscription?.remove();
+      if (fallbackTimer) clearInterval(fallbackTimer);
+      if (refreshTimer) clearTimeout(refreshTimer);
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      source?.removeAllEventListeners();
+      source?.close();
+      streamConnectedRef.current = false;
+      setStreamConnected(false);
+    };
+  }, [load]));
 
   const openDirectory = async () => {
     setShowDirectory(true);
@@ -228,7 +337,7 @@ export default function MessagesScreen() {
           />
         )}
         {!!error && <ErrorNotice message={error} onRetry={() => void load()} />}
-        <Text style={styles.footerNote}>Pesan, permintaan, arsip, dan grup sudah aktif. Pembaruan langsung penuh & push native menyusul.</Text>
+        <Text style={styles.footerNote}>{streamConnected ? "Kotak masuk tersambung langsung." : "Kotak masuk menyinkron otomatis saat koneksi langsung terputus."} Push native memerlukan konfigurasi FCM/APNs dan verifikasi perangkat.</Text>
       </ScrollView>
       </KeyboardAvoidingView>
 

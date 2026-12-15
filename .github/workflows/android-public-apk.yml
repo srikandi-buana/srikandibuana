@@ -35,7 +35,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: "17"
 
       - name: Set up Android SDK tools
         uses: android-actions/setup-android@v4
@@ -44,6 +44,29 @@ jobs:
 
       - name: Install JavaScript dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Restore protected Firebase Android configuration when provided
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GOOGLE_SERVICES_JSON_BASE64" ]]; then
+            echo "Firebase Android config is not configured; native push cannot be enabled in this APK."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > google-services.json
+          chmod 600 google-services.json
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const config = JSON.parse(fs.readFileSync('google-services.json', 'utf8'));
+          const packageNames = (config.client ?? []).flatMap((client) => client.client_info?.android_client_info?.package_name ?? []);
+          if (!packageNames.includes('id.srikandibuana.mobile')) {
+            throw new Error('Firebase config does not include id.srikandibuana.mobile');
+          }
+          if (!config.project_info?.project_id) throw new Error('Firebase config has no project_id');
+          console.log('Firebase Android config validated for the approved app ID.');
+          NODE
 
       - name: Check release configuration
         run: npm run release:preflight
@@ -155,7 +178,7 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Remove signing material from runner
+      - name: Remove temporary Firebase configuration and signing material
         if: always()
         shell: bash
-        run: rm -f "$RUNNER_TEMP/srikandi-public-apk-key.jks"
+        run: rm -f "$RUNNER_TEMP/srikandi-public-apk-key.jks" google-services.json

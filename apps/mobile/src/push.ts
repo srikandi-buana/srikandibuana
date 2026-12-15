@@ -82,7 +82,7 @@ export async function registerPushToken(): Promise<PushRegistrationStatus> {
       ok: true,
       state: "registered",
       token,
-      delivery: result.delivery ?? "not_configured"
+      delivery: result.delivery ?? "unverified"
     };
   } catch (cause) {
     const message = cause instanceof Error ? cause.message : "Registrasi push belum berhasil.";

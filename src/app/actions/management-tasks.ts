@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
 import { FIELDS_BY_SLUG } from "@/config/fields";
@@ -177,7 +178,7 @@ export async function createManagementTask(input: CreateTaskInput): Promise<Muta
     refreshTaskRoutes(fieldKey);
     const row = rows[0];
     if (row.assigned_to_user_id && row.assigned_to_user_id !== identity.userId) {
-      void (async () => {
+      after(async () => {
         try {
           const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
           await kirimPushMobileKePengguna(row.assigned_to_user_id!, {
@@ -187,7 +188,7 @@ export async function createManagementTask(input: CreateTaskInput): Promise<Muta
             channelId: "default"
           });
         } catch { /* push tidak pernah menggagalkan aksi */ }
-      })();
+      });
     }
     return { ok: true, message: "Tugas berhasil disimpan." };
   } catch (reason) {
@@ -264,7 +265,7 @@ export async function updateManagementTaskStatus(
     refreshTaskRoutes(rows[0].field_key);
     const row = rows[0];
     if (row.assigned_to_user_id && row.assigned_to_user_id !== identity.userId) {
-      void (async () => {
+      after(async () => {
         try {
           const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
           const statusText = row.status === "selesai" ? "selesai" : row.status === "dibatalkan" ? "dibatalkan" : row.status === "proses" ? "sedang diproses" : "diperbarui";
@@ -275,7 +276,7 @@ export async function updateManagementTaskStatus(
             channelId: "default"
           });
         } catch { /* push tidak pernah menggagalkan aksi */ }
-      })();
+      });
     }
     return { ok: true, message: "Status tugas berhasil diperbarui." };
   } catch (reason) {
@@ -397,7 +398,7 @@ export async function reassignManagementTask(
     refreshTaskRoutes(rows[0].field_key);
     const row = rows[0];
     if (row.assigned_to_user_id && row.assigned_to_user_id !== identity.userId) {
-      void (async () => {
+      after(async () => {
         try {
           const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
           await kirimPushMobileKePengguna(row.assigned_to_user_id!, {
@@ -407,7 +408,7 @@ export async function reassignManagementTask(
             channelId: "default"
           });
         } catch { /* push tidak pernah menggagalkan aksi */ }
-      })();
+      });
     }
     return { ok: true, message: "Delegasi dan tenggat berhasil diperbarui." };
   } catch (reason) {

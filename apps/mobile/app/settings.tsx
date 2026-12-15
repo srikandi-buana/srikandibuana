@@ -63,8 +63,8 @@ export default function SettingsScreen() {
       const result = await registerPushToken();
       if (result.ok) {
         setPushRegistered(true);
-        setPushMessage(result.delivery === "not_configured"
-          ? "Token perangkat tersimpan. Pengiriman push belum dikonfigurasi/terverifikasi pada proyek FCM/APNs."
+        setPushMessage(result.delivery === "unverified"
+          ? "Token perangkat tersimpan. Pengiriman push belum terverifikasi pada perangkat ini; lakukan uji notifikasi setelah konfigurasi FCM/APNs."
           : "Token perangkat berhasil didaftarkan.");
       } else {
         setPushRegistered(false);

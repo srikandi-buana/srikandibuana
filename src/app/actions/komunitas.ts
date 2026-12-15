@@ -185,34 +185,49 @@ export async function buatKabar(_prev: KomunitasActionState, formData: FormData)
   }
 }
 
-/** Ikuti / berhenti mengikuti komunitas (kategori). */
-export async function toggleIkutiKategori(formData: FormData): Promise<void> {
+/** Ikuti / berhenti mengikuti komunitas (kategori), dengan status hasil yang terlihat. */
+export async function toggleIkutiKategori(
+  previous: KomunitasActionState,
+  formData: FormData,
+): Promise<KomunitasActionState> {
   const user = await getCurrentForumUser();
   if (!user) redirect("/masuk");
   const kategoriSlug = bersih(formData.get("kategori"), 2, 80);
-  if (!kategoriSlug) return;
+  const inginMengikuti = formData.get("ikuti") === "true";
+  if (!kategoriSlug) return { ok: false, message: "Komunitas tidak valid.", diikuti: previous.diikuti };
 
-  const sql = getV9Sql();
   try {
-    await sql`
-      WITH target AS (
-        SELECT id FROM komunitas.kategori WHERE slug = ${kategoriSlug} LIMIT 1
-      ), removed AS (
+    const sql = getV9Sql();
+    const kategori = rowsFromResult<{ id: string }>(await sql`
+      SELECT id FROM komunitas.kategori WHERE slug = ${kategoriSlug} LIMIT 1
+    `)[0];
+    if (!kategori) return { ok: false, message: "Komunitas tidak ditemukan.", diikuti: previous.diikuti };
+
+    if (inginMengikuti) {
+      await sql`
+        INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
+        VALUES (${user.userId}, ${kategori.id})
+        ON CONFLICT (user_id, kategori_id) DO NOTHING
+      `;
+    } else {
+      await sql`
         DELETE FROM komunitas.ikuti_kategori
-        WHERE user_id = ${user.userId}
-          AND kategori_id = (SELECT id FROM target)
-          AND EXISTS (SELECT 1 FROM target)
-        RETURNING 1
-      )
-      INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
-      SELECT ${user.userId}, (SELECT id FROM target)
-      WHERE EXISTS (SELECT 1 FROM target) AND NOT EXISTS (SELECT 1 FROM removed)
-    `;
+        WHERE user_id = ${user.userId} AND kategori_id = ${kategori.id}
+      `;
+    }
+    const status = rowsFromResult<{ diikuti: boolean }>(await sql`
+      SELECT EXISTS (
+        SELECT 1 FROM komunitas.ikuti_kategori
+        WHERE user_id = ${user.userId} AND kategori_id = ${kategori.id}
+      ) AS diikuti
+    `)[0];
+    const diikuti = Boolean(status?.diikuti);
     revalidatePath("/app/komunitas");
     revalidatePath("/app/beranda");
     revalidatePath("/forum");
+    return { ok: true, diikuti, message: diikuti ? "Komunitas ditambahkan ke daftar ikuti." : "Komunitas dihapus dari daftar ikuti." };
   } catch {
-    /* kegagalan mengikuti tidak merusak halaman — pengguna dapat mencoba lagi */
+    return { ok: false, diikuti: previous.diikuti, message: "Status ikuti belum tersimpan. Coba lagi." };
   }
 }
 
@@ -289,42 +304,52 @@ export async function hapusKabar(_prev: KomunitasActionState, formData: FormData
   }
 }
 
-/** Ikuti / berhenti mengikuti pengguna lain (relasi sosial Daftar Anggota).
- *  Terpisah dari keanggotaan ("Bergabung") dan dari ikut komunitas. */
-export async function toggleIkutiPengguna(formData: FormData): Promise<void> {
+/** Ikuti / berhenti mengikuti pengguna lain, terpisah dari keanggotaan. */
+export async function toggleIkutiPengguna(
+  previous: KomunitasActionState,
+  formData: FormData,
+): Promise<KomunitasActionState> {
   const user = await getCurrentForumUser();
-  if (!user) {
-    redirect("/masuk");
-  }
+  if (!user) redirect("/masuk");
   const diikutiId = bersih(formData.get("diikuti_id"), 4, 40);
-  if (!diikutiId || diikutiId === user.userId) return;
-  const sql = getV9Sql();
+  const inginMengikuti = formData.get("ikuti") === "true";
+  if (!diikutiId || !/^[0-9a-f-]{36}$/i.test(diikutiId) || diikutiId === user.userId) {
+    return { ok: false, diikuti: previous.diikuti, message: "Akun yang dipilih tidak valid." };
+  }
+
   try {
-    const existing = rowsFromResult<{ pengikut_id: string }>(await sql`
-      SELECT pengikut_id FROM komunitas.ikuti_pengguna
-      WHERE pengikut_id = ${user.userId} AND diikuti_id = ${diikutiId}::uuid
-    `);
-    if (existing[0]) {
+    const sql = getV9Sql();
+    if (inginMengikuti) {
+      // Preferensi "Siapa yang dapat mengikuti saya" tetap dihormati.
+      const { muatPreferensi } = await import("@/lib/pesan");
+      const prefPemilik = await muatPreferensi(diikutiId);
+      if (prefPemilik.izinPengikut === "tidak_ada") {
+        return { ok: false, diikuti: previous.diikuti, message: "Pengguna ini tidak menerima pengikut baru." };
+      }
+      await sql`
+        INSERT INTO komunitas.ikuti_pengguna (pengikut_id, diikuti_id)
+        VALUES (${user.userId}, ${diikutiId}::uuid)
+        ON CONFLICT (pengikut_id, diikuti_id) DO NOTHING
+      `;
+    } else {
       await sql`
         DELETE FROM komunitas.ikuti_pengguna
         WHERE pengikut_id = ${user.userId} AND diikuti_id = ${diikutiId}::uuid
       `;
-    } else {
-      // Preferensi "Siapa yang dapat mengikuti saya" (pesan.preferensi) —
-      // 'tidak_ada' berarti pengguna menolak pengikut baru (efek nyata).
-      const { muatPreferensi } = await import("@/lib/pesan");
-      const prefPemilik = await muatPreferensi(diikutiId);
-      if (prefPemilik.izinPengikut === "tidak_ada") return;
-      await sql`
-        INSERT INTO komunitas.ikuti_pengguna (pengikut_id, diikuti_id)
-        VALUES (${user.userId}, ${diikutiId}::uuid)
-        ON CONFLICT DO NOTHING
-      `;
     }
+    const status = rowsFromResult<{ diikuti: boolean }>(await sql`
+      SELECT EXISTS (
+        SELECT 1 FROM komunitas.ikuti_pengguna
+        WHERE pengikut_id = ${user.userId} AND diikuti_id = ${diikutiId}::uuid
+      ) AS diikuti
+    `)[0];
+    const diikuti = Boolean(status?.diikuti);
     revalidatePath("/app/daftar-anggota");
-    /* kegagalan relasi tidak merusak halaman — pengguna dapat mencoba lagi */
+    revalidatePath("/app/aktivitas");
+    revalidatePath("/app/profil");
+    return { ok: true, diikuti, message: diikuti ? "Anda mulai mengikuti pengguna ini." : "Anda berhenti mengikuti pengguna ini." };
   } catch {
-    /* diam — halaman tetap tampil */
+    return { ok: false, diikuti: previous.diikuti, message: "Status ikuti belum tersimpan. Coba lagi." };
   }
 }
 /** Favorit profil — penanda pribadi pada profil pengguna lain; terpisah dari

@@ -114,8 +114,8 @@ export async function POST(request: Request) {
       ok: true,
       registered: true,
       tokenId: rows[0]?.id ?? null,
-      delivery: "not_configured",
-      pesan: "Token perangkat disimpan. Pengiriman push native akan aktif setelah kredensial server dikonfigurasi."
+      delivery: "unverified",
+      pesan: "Token perangkat disimpan. Pengiriman push native belum terverifikasi pada perangkat ini."
     }, { headers: NO_STORE });
   } catch (reason) {
     const name = safeErrorName(reason);

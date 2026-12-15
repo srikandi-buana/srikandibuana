@@ -48,6 +48,7 @@ async function loadActiveTokens(userId: string): Promise<TokenRow[]> {
     WHERE user_id = ${userId}
       AND revoked_at IS NULL
       AND provider = 'expo'
+      AND COALESCE((SELECT notifikasi_push FROM pesan.preferensi WHERE user_id = ${userId}), true)
     ORDER BY last_seen_at DESC
     LIMIT 20
   `);
@@ -111,11 +112,18 @@ export async function kirimPushMobileKePengguna(
         "Accept-Encoding": "gzip, deflate",
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(messages)
+      body: JSON.stringify(messages),
+      signal: AbortSignal.timeout(8_000)
     });
     const json = (await response.json().catch(() => null)) as { data?: ExpoTicket[] } | null;
+    if (!response.ok) {
+      await Promise.allSettled(eligible.map((token) => markFailure(token.id)));
+      console.warn("[mobile-push] expo push request rejected", response.status);
+      return 0;
+    }
     tickets = Array.isArray(json?.data) ? json!.data : [];
   } catch (reason) {
+    await Promise.allSettled(eligible.map((token) => markFailure(token.id)));
     console.warn("[mobile-push] expo push request failed", safeErrorName(reason));
     return 0;
   }
@@ -124,7 +132,10 @@ export async function kirimPushMobileKePengguna(
   for (let i = 0; i < eligible.length; i++) {
     const token = eligible[i];
     const ticket = tickets[i];
-    if (!ticket) continue;
+    if (!ticket) {
+      await markFailure(token.id).catch(() => undefined);
+      continue;
+    }
     if (ticket.status === "ok") {
       sent += 1;
       continue;

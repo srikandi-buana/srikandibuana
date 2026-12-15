@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import { Check, Leaf, MapPin, MoreHorizontal, Star, UserCheck, UserPlus, Wrench } from "lucide-react";
 import { Avatar, Badge } from "@/components/ui";
 import { urlFotoProfil } from "@/lib/foto-orang";
-import { toggleIkutiPengguna, toggleFavoritProfil } from "@/app/actions/komunitas";
+import { toggleIkutiPengguna, toggleFavoritProfil, type KomunitasActionState } from "@/app/actions/komunitas";
 import type { DirektoriItem } from "@/lib/direktori-anggota";
 
 /** Status aktivitas sosial publik (kabar/topik/balasan/apresiasi) — kasar demi
@@ -40,16 +40,29 @@ export function FavoritProfilButton({ item, compact }: { item: DirektoriItem; co
 /** Ikuti / berhenti mengikuti pengguna — TERPISAH dari keanggotaan ("Bergabung")
  *  dan dari ikut komunitas (keputusan pengguna 2026-12-09). */
 export function IkutiPenggunaButton({ item }: { item: DirektoriItem }) {
+  const [state, action, pending] = useActionState<KomunitasActionState, FormData>(
+    toggleIkutiPengguna,
+    { ok: true, message: "", diikuti: item.diikutiSaya },
+  );
+  const sedangDiikuti = state.diikuti ?? item.diikutiSaya;
   return (
-    <form action={toggleIkutiPengguna} className="inline-flex">
+    <form action={action} className="inline-flex flex-col items-start gap-1" aria-busy={pending}>
       <input type="hidden" name="diikuti_id" value={item.userId} />
+      <input type="hidden" name="ikuti" value={sedangDiikuti ? "false" : "true"} />
       <button
         type="submit"
-        className={`sb-btn ${item.diikutiSaya ? "sb-btn-outline" : "sb-btn-primary"} !h-8 px-3 text-[11px]`}
-        aria-label={item.diikutiSaya ? `Berhenti mengikuti ${item.nama}` : `Ikuti ${item.nama}`}
+        disabled={pending}
+        aria-pressed={sedangDiikuti}
+        aria-label={sedangDiikuti ? `Berhenti mengikuti ${item.nama}` : `Ikuti ${item.nama}`}
+        className={`sb-btn ${sedangDiikuti ? "sb-btn-outline" : "sb-btn-primary"} !h-8 px-3 text-[11px] disabled:cursor-wait disabled:opacity-60`}
       >
-        {item.diikutiSaya ? <><Check size={12} aria-hidden /> Mengikuti</> : <><UserPlus size={12} aria-hidden /> Ikuti</>}
+        {pending ? "Menyimpan…" : sedangDiikuti ? <><Check size={12} aria-hidden /> Mengikuti</> : <><UserPlus size={12} aria-hidden /> Ikuti</>}
       </button>
+      {state.message ? (
+        <span role="status" className={state.ok ? "sr-only" : "max-w-48 text-[10px] leading-snug text-[var(--sb-danger)]"}>
+          {state.message}
+        </span>
+      ) : null}
     </form>
   );
 }

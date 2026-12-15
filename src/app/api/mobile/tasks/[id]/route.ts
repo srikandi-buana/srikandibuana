@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { getIdentity } from "@/lib/session";
@@ -180,7 +180,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     revalidatePath(`/app/bidang/${rows[0].field_key}/tugas`);
     const row = rows[0];
     if (row.created_by && row.created_by !== identity.userId) {
-      void (async () => {
+      after(async () => {
         try {
           const statusText = row.status === "selesai" ? "menandai selesai" : "mulai mengerjakan";
           await kirimPushMobileKePengguna(row.created_by!, {
@@ -189,7 +189,7 @@ export async function PATCH(request: Request, context: RouteContext) {
             route: `/tasks?taskId=${row.id}`, channelId: "default",
           });
         } catch { /* push tidak pernah menggagalkan aksi */ }
-      })();
+      });
     }
     return NextResponse.json({ ok: true, task: row, pesan: nextStatus === "proses" ? "Tugas ditandai sedang dikerjakan." : "Tugas berhasil ditandai selesai." }, { headers: NO_STORE });
   } catch (reason) {

@@ -4,6 +4,7 @@
  * input klien. Kebijakan: docs/CHAT-PRIBADI-V9.2-2026-12-10.md §4–6.
  */
 import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { jawabAsisten, NAMA_ASISTEN } from "@/lib/asisten-srikandi";
 import {
@@ -328,9 +329,9 @@ export async function kirimPesan(input: {
     }
   }
 
-  // Push fire-and-forget (web + native mobile) — jangan tunda pengiriman; kegagalan push diam.
+  // Jadwalkan push setelah respons tanpa membuat client menunggu, tetapi biarkan platform menuntaskan pekerjaan.
   if (status === "aktif" && !adlAsisten) {
-    void (async () => {
+    after(async () => {
       try {
         const { kirimPushKePengguna } = await import("@/lib/pesan-push");
         const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
@@ -374,7 +375,7 @@ export async function kirimPesan(input: {
           ]);
         }
       } catch { /* push tidak pernah menggagalkan pengiriman */ }
-    })();
+    });
   }
   return { ok: true, pesanId, status };
 }

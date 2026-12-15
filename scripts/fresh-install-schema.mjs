@@ -34,7 +34,17 @@ BEGIN
   GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA v9 TO v9_app;
   REVOKE ALL ON v9.schema_migrations FROM v9_app;
   REVOKE UPDATE, DELETE ON v9.audit_events FROM v9_app;
-  IF (SELECT count(*) FROM v9.user_accounts) <> 0 THEN RAISE EXCEPTION 'UNEXPECTED_ACCOUNTS'; END IF;
+  IF (SELECT count(*) FROM v9.user_accounts) <> 1
+    OR NOT EXISTS (
+      SELECT 1 FROM v9.user_accounts
+      WHERE id='9e8b7a6c-5d4e-4f3a-9b1c-8d7e6f5a4b3c'
+        AND person_id='7f6d3c2a-9c8e-4b1d-8f0a-2e4b6c8d0a12'
+        AND email='asisten@srikandibuana.internal'
+        AND status='disabled'
+        AND password_hash='!akun-sistem-tidak-dapat-masuk'
+    )
+    OR EXISTS (SELECT 1 FROM v9.role_assignments WHERE user_id='9e8b7a6c-5d4e-4f3a-9b1c-8d7e6f5a4b3c')
+  THEN RAISE EXCEPTION 'UNEXPECTED_ACCOUNTS'; END IF;
 END $fresh_install$;
 `;
 }

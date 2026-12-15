@@ -71,13 +71,18 @@ export default function CommunityScreen() {
     setSavingSlug(item.slug);
     setActionMessage("");
     try {
-      const result = await mobileApi<{ ok: true; pesan: string }>("/api/mobile/community/follow", {
+      const result = await mobileApi<{ ok: true; slug: string; diikuti: boolean; pesan: string }>("/api/mobile/community/follow", {
         method: "POST",
         body: JSON.stringify({ slug: item.slug, follow: !item.diikuti }),
       });
+      setData((current) => current ? {
+        ...current,
+        communities: current.communities.map((community) => community.slug === result.slug
+          ? { ...community, diikuti: result.diikuti }
+          : community),
+      } : current);
       setActionKind("success");
       setActionMessage(result.pesan);
-      await load();
     } catch (cause) {
       setActionKind("error");
       setActionMessage(cause instanceof Error ? cause.message : "Status komunitas belum dapat diperbarui.");

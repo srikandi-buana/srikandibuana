@@ -183,14 +183,28 @@ export function KabarComposer({ nama, fotoSrc }: { nama: string; fotoSrc?: strin
 /* ── Tombol ikuti komunitas ────────────────────────────────────────── */
 
 export function IkutiButton({ slug, diikuti, compact = false }: { slug: string; diikuti: boolean; compact?: boolean }) {
+  const [state, action, pending] = useActionState<KomunitasActionState, FormData>(
+    toggleIkutiKategori,
+    { ok: true, message: "", diikuti },
+  );
+  const sedangDiikuti = state.diikuti ?? diikuti;
   return (
-    <form action={toggleIkutiKategori} className="inline-flex">
+    <form action={action} className="inline-flex flex-col items-start gap-1" aria-busy={pending}>
       <input type="hidden" name="kategori" value={slug} />
+      <input type="hidden" name="ikuti" value={sedangDiikuti ? "false" : "true"} />
       <button
-        className={`sb-btn ${diikuti ? "sb-btn-outline" : "sb-btn-primary"} ${compact ? "min-h-8 px-3 text-[11px]" : "min-h-9 px-4 text-[12px]"}`}
+        type="submit"
+        disabled={pending}
+        aria-pressed={sedangDiikuti}
+        className={`sb-btn ${sedangDiikuti ? "sb-btn-outline" : "sb-btn-primary"} ${compact ? "min-h-8 px-3 text-[11px]" : "min-h-9 px-4 text-[12px]"} disabled:cursor-wait disabled:opacity-60`}
       >
-        {diikuti ? <><Check size={13} aria-hidden /> Mengikuti</> : <><UserPlus size={13} aria-hidden /> Ikuti</>}
+        {pending ? "Menyimpan…" : sedangDiikuti ? <><Check size={13} aria-hidden /> Mengikuti</> : <><UserPlus size={13} aria-hidden /> Ikuti</>}
       </button>
+      {state.message ? (
+        <span role="status" className={state.ok ? "sr-only" : "max-w-44 text-[10px] leading-snug text-[var(--sb-danger)]"}>
+          {state.message}
+        </span>
+      ) : null}
     </form>
   );
 }
