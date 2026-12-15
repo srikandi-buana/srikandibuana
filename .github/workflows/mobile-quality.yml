@@ -94,7 +94,21 @@ jobs:
             exit 0
           fi
           echo "Expo Doctor failed; retrying local checks while treating Expo API/Directory network failures as warnings."
-          EXPO_DOCTOR_WARN_ON_NETWORK_ERRORS=1 EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK=0 npx expo-doctor
+          set +e
+          output="$(EXPO_DOCTOR_WARN_ON_NETWORK_ERRORS=1 EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK=0 npx expo-doctor --verbose 2>&1)"
+          status=$?
+          set -e
+          printf '%s\n' "$output"
+          if [ "$status" -eq 0 ]; then
+            exit 0
+          fi
+          failed_checks="$(printf '%s\n' "$output" | grep '^✖ Check' || true)"
+          if [ "$failed_checks" = "✖ Check Expo config (app.json/ app.config.js) schema" ] \
+            && printf '%s\n' "$output" | grep -Eiq 'requires a connection to the Expo API|fetch failed|network socket|ENOTFOUND|ECONNRESET|ETIMEDOUT'; then
+            echo "Expo config schema endpoint was unreachable; all remaining local Doctor checks passed."
+            exit 0
+          fi
+          exit "$status"
       - name: TypeScript
         run: npm run typecheck
       - name: Export Android JavaScript bundle
