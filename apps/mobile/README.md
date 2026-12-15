@@ -28,7 +28,7 @@ The first public release is scoped to a focused Android MVP, not full parity wit
 
 ## Local setup
 
-Requirements: Node.js 22.13.x or newer, Android Studio + Android SDK for local Android builds, Expo account for EAS builds.
+Requirements: Node.js 24.3 or newer (the mobile CI/release workflows use Node.js 24), JDK 25 for the repository's Android release workflows, Android Studio + Android SDK for local Android builds, and an Expo account for EAS builds.
 
 Run from `apps/mobile`:
 
