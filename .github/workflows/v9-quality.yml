@@ -50,6 +50,9 @@ jobs:
       - name: Core workspace shell contract checks
         run: npm run test:core-shell-contract
 
+      - name: Mobile community follow API integration
+        run: npm run test:mobile-community
+
       - name: Activity email queue, reminders and templates
         run: npm run test:activity-email
 
