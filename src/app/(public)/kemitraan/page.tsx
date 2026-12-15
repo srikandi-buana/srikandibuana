@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { ArrowRight, Handshake, ShieldCheck } from "lucide-react";
 import { Card, CardHeader, EmptyState, Notice, PageHeader } from "@/components/ui";
+import { PartnershipInquiryForm } from "@/components/partnership-inquiry-form";
 
 export const metadata: Metadata = {
   title: "Kemitraan",
@@ -71,8 +72,18 @@ export default async function KemitraanPage() {
         />
       </Card>
 
+      <div id="ajukan" className="mt-5 scroll-mt-24">
+        <Card className="p-5">
+          <CardHeader title="Ajukan penjajakan kerja sama" subtitle="Isi formulir berikut — kami mengirim tautan verifikasi ke email kontak Anda (48 jam, sekali pakai)." />
+          <div className="mt-2">
+            <PartnershipInquiryForm />
+          </div>
+        </Card>
+      </div>
+
       <div className="mt-5 flex flex-wrap gap-3">
-        <Link href="/kontak?tujuan=kemitraan" className="sb-btn sb-btn-primary">Ajukan pembicaraan kemitraan <ArrowRight size={13} /></Link>
+        <Link href="#ajukan" className="sb-btn sb-btn-primary">Ajukan pembicaraan kemitraan <ArrowRight size={13} /></Link>
+        <Link href="/kontak?tujuan=kemitraan" className="sb-btn sb-btn-outline">Hubungi lewat kanal kontak</Link>
         <Link href="/dokumen" className="sb-btn sb-btn-outline">Lihat dokumen publik</Link>
       </div>
     </div>

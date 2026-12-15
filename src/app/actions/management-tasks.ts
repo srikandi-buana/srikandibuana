@@ -75,7 +75,7 @@ export async function createManagementTask(input: CreateTaskInput): Promise<Muta
 
   try {
     const sql = getV9Sql();
-    const rows = rowsFromResult<{ id: string; assigned_to_user_id: string | null; title: string; reference_no: string }>(await sql`
+    const rows = rowsFromResult<{ id: string }>(await sql`
       WITH target_assignee AS (
         SELECT
           account.id AS user_id,
@@ -157,10 +157,7 @@ export async function createManagementTask(input: CreateTaskInput): Promise<Muta
         FROM inserted
         RETURNING id
       )
-      SELECT inserted.id::text AS id,
-             inserted.assigned_to_user_id::text AS assigned_to_user_id,
-             inserted.title,
-             inserted.reference_no
+      SELECT inserted.id::text AS id
       FROM inserted
       INNER JOIN audit ON true
     `);
@@ -175,20 +172,6 @@ export async function createManagementTask(input: CreateTaskInput): Promise<Muta
     }
 
     refreshTaskRoutes(fieldKey);
-    const row = rows[0];
-    if (row.assigned_to_user_id && row.assigned_to_user_id !== identity.userId) {
-      void (async () => {
-        try {
-          const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
-          await kirimPushMobileKePengguna(row.assigned_to_user_id!, {
-            title: "Tugas baru · Srikandi Buana",
-            body: (row.reference_no ? row.reference_no + " · " : "") + row.title,
-            route: "/tasks?taskId=" + row.id,
-            channelId: "default"
-          });
-        } catch { /* push tidak pernah menggagalkan aksi */ }
-      })();
-    }
     return { ok: true, message: "Tugas berhasil disimpan." };
   } catch (reason) {
     return failed("management-task-create", reason);
@@ -212,7 +195,7 @@ export async function updateManagementTaskStatus(
 
   try {
     const sql = getV9Sql();
-    const rows = rowsFromResult<{ id: string; field_key: string; assigned_to_user_id: string | null; title: string; reference_no: string; status: string }>(await sql`
+    const rows = rowsFromResult<{ id: string; field_key: string }>(await sql`
       WITH changed AS (
         UPDATE v9.field_tasks
         SET
@@ -226,7 +209,7 @@ export async function updateManagementTaskStatus(
             (status = 'belum' AND ${nextStatus} IN ('proses', 'dibatalkan'))
             OR (status = 'proses' AND ${nextStatus} IN ('belum', 'selesai', 'dibatalkan'))
           )
-        RETURNING id, organization_id, field_key, reference_no, title, status, assigned_to_user_id
+        RETURNING id, organization_id, field_key, reference_no, title, status
       ),
       audit AS (
         INSERT INTO v9.audit_events (
@@ -247,12 +230,7 @@ export async function updateManagementTaskStatus(
         FROM changed
         RETURNING id
       )
-      SELECT changed.id::text AS id,
-             changed.field_key,
-             changed.assigned_to_user_id::text AS assigned_to_user_id,
-             changed.title,
-             changed.reference_no,
-             changed.status
+      SELECT changed.id::text AS id, changed.field_key
       FROM changed
       INNER JOIN audit ON true
     `);
@@ -262,21 +240,6 @@ export async function updateManagementTaskStatus(
     }
 
     refreshTaskRoutes(rows[0].field_key);
-    const row = rows[0];
-    if (row.assigned_to_user_id && row.assigned_to_user_id !== identity.userId) {
-      void (async () => {
-        try {
-          const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
-          const statusText = row.status === "selesai" ? "selesai" : row.status === "dibatalkan" ? "dibatalkan" : row.status === "proses" ? "sedang diproses" : "diperbarui";
-          await kirimPushMobileKePengguna(row.assigned_to_user_id!, {
-            title: "Pembaruan tugas · Srikandi Buana",
-            body: (row.reference_no ? row.reference_no + " · " : "") + row.title + " — " + statusText + ".",
-            route: "/tasks?taskId=" + row.id,
-            channelId: "default"
-          });
-        } catch { /* push tidak pernah menggagalkan aksi */ }
-      })();
-    }
     return { ok: true, message: "Status tugas berhasil diperbarui." };
   } catch (reason) {
     return failed("management-task-status", reason);
@@ -309,7 +272,7 @@ export async function reassignManagementTask(
 
   try {
     const sql = getV9Sql();
-    const rows = rowsFromResult<{ id: string; field_key: string; assigned_to_user_id: string | null; title: string; reference_no: string }>(await sql`
+    const rows = rowsFromResult<{ id: string; field_key: string }>(await sql`
       WITH target_assignee AS (
         SELECT
           account.id AS user_id,
@@ -376,11 +339,7 @@ export async function reassignManagementTask(
         FROM changed
         RETURNING id
       )
-      SELECT changed.id::text AS id,
-             changed.field_key,
-             changed.assigned_to_user_id::text AS assigned_to_user_id,
-             changed.title,
-             changed.reference_no
+      SELECT changed.id::text AS id, changed.field_key
       FROM changed
       INNER JOIN audit ON true
     `);
@@ -395,20 +354,6 @@ export async function reassignManagementTask(
     }
 
     refreshTaskRoutes(rows[0].field_key);
-    const row = rows[0];
-    if (row.assigned_to_user_id && row.assigned_to_user_id !== identity.userId) {
-      void (async () => {
-        try {
-          const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
-          await kirimPushMobileKePengguna(row.assigned_to_user_id!, {
-            title: "Tugas ditugaskan ke Anda · Srikandi Buana",
-            body: (row.reference_no ? row.reference_no + " · " : "") + row.title,
-            route: "/tasks?taskId=" + row.id,
-            channelId: "default"
-          });
-        } catch { /* push tidak pernah menggagalkan aksi */ }
-      })();
-    }
     return { ok: true, message: "Delegasi dan tenggat berhasil diperbarui." };
   } catch (reason) {
     return failed("management-task-reassign", reason);
