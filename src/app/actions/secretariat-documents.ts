@@ -165,7 +165,7 @@ export async function registerSecretariatDocument(formData: FormData): Promise<v
             'status', inserted_document.status,
             'visibility', inserted_document.visibility,
             'file_attached', ${Boolean(uploadedAsset)}
-          ))
+          )
         FROM inserted_document
         LEFT JOIN inserted_file ON true
         RETURNING id
@@ -242,7 +242,7 @@ export async function updateSecretariatDocument(formData: FormData): Promise<voi
         SELECT organization_id, ${identity.userId}, 'secretariat_document.metadata_updated',
           'secretariat_document', id::text,
           jsonb_build_object('reference_no', reference_no, 'title', title, 'number', number,
-            'category', category, 'visibility', visibility))
+            'category', category, 'visibility', visibility)
         FROM changed
         RETURNING id
       )
@@ -337,7 +337,7 @@ export async function uploadSecretariatDocumentRevision(formData: FormData): Pro
             'status_after_upload', reset_final.status,
             'revision_no', inserted_file.revision_no,
             'file_name', ${uploadedAsset.file_name}::text,
-            'sha256', ${uploadedAsset.sha256}::text))
+            'sha256', ${uploadedAsset.sha256}::text)
         FROM reset_final
         INNER JOIN inserted_file ON inserted_file.document_id = reset_final.id
         RETURNING id
@@ -415,7 +415,7 @@ export async function finalizeSecretariatDocument(formData: FormData): Promise<v
               SELECT 1 FROM v9.secretariat_document_generations AS generation
               WHERE generation.document_id = target.id
             )
-          ))
+          )
         FROM target
         RETURNING id
       )
@@ -461,7 +461,7 @@ export async function archiveSecretariatDocument(formData: FormData): Promise<vo
         )
         SELECT ${identity.organizationId}, ${identity.userId}, 'secretariat_document.archived',
           'secretariat_document', id::text,
-          jsonb_build_object('reference_no', reference_no, 'title', title, 'visibility', visibility))
+          jsonb_build_object('reference_no', reference_no, 'title', title, 'visibility', visibility)
         FROM changed
         RETURNING id
       )
@@ -846,7 +846,7 @@ export async function saveGeneratedSecretariatDocument(formData: FormData): Prom
                 'previous_status', existing_target.status,
                 'previous_title', existing_target.title,
                 'previous_number', existing_target.number
-              ))
+              )
               FROM existing_target
               WHERE existing_target.id = next_revision.id
             ) END,
@@ -860,7 +860,7 @@ export async function saveGeneratedSecretariatDocument(formData: FormData): Prom
             'status', next_revision.status,
             'source_reference', ${sourceReference}::text,
             'source_field_key', ${resolvedSourceFieldKey}::text
-          ))
+          )
         FROM next_revision
         INNER JOIN generation ON generation.document_id = next_revision.id
         RETURNING id

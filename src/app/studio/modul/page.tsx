@@ -2,10 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Network } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, ComingSoonBadge,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireRoles } from "@/lib/session";
+import { FIELDS_BY_SLUG } from "@/config/fields";
+import { fieldVisibleSections } from "@/config/field-nav";
+import { daftarToggleModul } from "@/lib/field-modules";
+import { ModuleToggleForm } from "@/components/studio/module-toggle-form";
 
 export const metadata: Metadata = { title: "Modul & Ekstensi" };
 
@@ -54,13 +58,30 @@ export default async function ModulStudio() {
   const enabled = fields.filter((field) => field.is_enabled).length;
   const inactiveUnits = fields.filter((field) => field.unit_active === false).length;
 
+  const togglePerField = new Map<string, { section_key: string; enabled: boolean }[]>();
+  try {
+    const sql = getV9Sql();
+    const toggleRows = rowsFromResult<{ field_key: string; section_key: string; enabled: boolean }>(await sql`
+      SELECT field_key, section_key, enabled
+      FROM v9.field_module_toggles
+      WHERE organization_id = ${identity.organizationId}
+    `);
+    for (const row of toggleRows) {
+      const daftar = togglePerField.get(row.field_key) ?? [];
+      daftar.push({ section_key: row.section_key, enabled: row.enabled });
+      togglePerField.set(row.field_key, daftar);
+    }
+  } catch (reason) {
+    console.warn("[module-studio] Toggle registry unavailable", safeErrorType(reason));
+  }
+
   return (
     <div className="pb-10">
       <PageHeader
         eyebrow="Module & Extension Manager"
         title="Status aplikasi bidang"
-        description="Status yang tersedia saat ini adalah status aplikasi bidang dan unit organisasi. Pengaturan on/off untuk modul anak tidak disimpan atau dikelola dari halaman ini."
-        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Pengatur Fitur Bidang" /><Link href="/studio/aplikasi" className="sb-btn sb-btn-outline">Application Studio <ArrowRight size={13} /></Link></div>}
+        description="Status aplikasi bidang dan unit organisasi, beserta sakelar submodul per bidang yang tersimpan dan diaudit."
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Toggle submodul aktif</Badge><Link href="/studio/aplikasi" className="sb-btn sb-btn-outline">Application Studio <ArrowRight size={13} /></Link></div>}
       />
 
       {unavailable ? (
@@ -97,9 +118,40 @@ export default async function ModulStudio() {
         <Notice tone="info" title="Nonaktifkan aplikasi tidak menghapus data">
           Status unit organisasi dan status aplikasi teknis adalah dua hal berbeda. Catatan historis tetap disimpan pada modul domain sesuai kebijakan retensi.
         </Notice>
-        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Pengatur Fitur Bidang" /> Toggle submodul belum tersedia</span>}>
-          Tidak ada penyimpanan untuk sakelar Dashboard, Rencana, Program, Tugas, Dokumen, Anggaran, dan modul turunan. Tidak ada tombol aktif/nonaktif yang akan mengubah tampilan semu tanpa penyimpanan dan audit.
+        <Notice tone="info" title="Sakelar submodul tersimpan">
+          Dashboard, Rencana, Program, Tugas, Dokumen, Anggaran, dan modul turunan dapat diaktifkan
+          atau dinonaktifkan per bidang. Perubahan tersimpan, diaudit, dan langsung memengaruhi
+          navigasi serta ketersediaan rute submodul.
         </Notice>
+      </div>
+
+      <div id="toggle-submodul" className="mt-4 space-y-4">
+        {fields.map((application) => {
+          const def = FIELDS_BY_SLUG[application.field_key];
+          const toggleRows = togglePerField.get(application.field_key) ?? [];
+          const stateBySection = new Map(toggleRows.map((row) => [row.section_key, row.enabled]));
+          if (!def) return null;
+          return (
+            <Card key={application.field_key}>
+              <CardHeader
+                title={application.name}
+                subtitle={`Sakelar submodul ${application.short_name} · tanpa baris = modul aktif`}
+                action={<Badge tone={application.is_enabled ? "success" : "neutral"}>{application.is_enabled ? "Aplikasi aktif" : "Aplikasi nonaktif"}</Badge>}
+              />
+              <div className="divide-y divide-line">
+                {fieldVisibleSections(def).map((section) => (
+                  <ModuleToggleForm
+                    key={section.key}
+                    field={application.field_key}
+                    section={section.key}
+                    label={section.label}
+                    enabled={stateBySection.get(section.key) ?? true}
+                  />
+                ))}
+              </div>
+            </Card>
+          );
+        })}
       </div>
 
       <SummaryStrip

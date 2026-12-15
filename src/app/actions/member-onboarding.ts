@@ -227,7 +227,7 @@ export async function activateMemberPortal(_previous: MemberInvitationState, for
       ) SELECT account.id FROM account JOIN audit ON true
     `;
     if (!rowsFromResult(result).length) return { ok: false, message: 'Aktivasi tidak dapat dilanjutkan. Undangan/status anggota mungkin berubah atau akun sudah tersedia. Hubungi Sekretariat.' };
-    revalidatePath('/app/sekretariat/anggota');
+    revalidatePath('/app/sekretariat/keanggotaan');
     return { ok: true, message: 'Akun berhasil diaktifkan. Masuk menggunakan email undangan dan kata sandi yang baru Anda buat.' };
   } catch {
     console.warn('[member-onboarding] Activation not persisted');

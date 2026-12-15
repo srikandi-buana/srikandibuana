@@ -21,17 +21,17 @@ const BUILDERS = [
   {
     name: "Application Studio",
     href: "/studio/aplikasi",
-    description: "Aktif/nonaktif aplikasi bidang dengan konfirmasi, alasan, dan audit tersimpan. Pengelolaan template, cloning, dan menu instance belum tersedia.",
-    status: "Data aktif",
-    comingSoon: "Template & Duplikasi",
+    description: "Aktif/nonaktif aplikasi bidang dengan konfirmasi, alasan, dan audit. Template aplikasi, penggandaan, pembuatan instance dari rute rilis kode, dan susunan menu per instance tersimpan dengan audit.",
+    status: "Template & menu aktif",
+    comingSoon: "",
     icon: <Building2 size={16} />,
   },
   {
     name: "Data & Form Builder",
     href: "/studio/data",
-    description: "Modul domain operasional tersedia. Pembuatan formulir generik dan versi skema masih disiapkan.",
-    status: "Modul bidang aktif",
-    comingSoon: "Pembuat Formulir",
+    description: "Modul domain operasional tersedia. Pembuat Formulir menyediakan daftar formulir, versi skema, aturan validasi, dan ekspor jawaban per organisasi.",
+    status: "Form Builder aktif",
+    comingSoon: "",
     icon: <Database size={16} />,
   },
   {
@@ -53,9 +53,9 @@ const BUILDERS = [
   {
     name: "Organization Studio",
     href: "/studio/organisasi",
-    description: "Data unit, anggota aktif, dan penugasan dapat dibaca. Editor perubahan struktur dan masa jabatan masih disiapkan.",
-    status: "Data aktif",
-    comingSoon: "Editor tata kelola",
+    description: "Data unit, anggota aktif, dan penugasan dapat dibaca. Struktur unit dapat disunting dengan alasan dan audit; masa jabatan mengikuti dokumen organisasi.",
+    status: "Editor unit aktif",
+    comingSoon: "",
     icon: <Building2 size={16} />,
   },
   {
@@ -68,9 +68,9 @@ const BUILDERS = [
   {
     name: "Module Manager",
     href: "/studio/modul",
-    description: "Status aplikasi dan unit bidang dibaca dari data organisasi. Sakelar modul turunan belum memiliki penyimpanan.",
-    status: "Data aktif",
-    comingSoon: "Pengatur Fitur Bidang",
+    description: "Status aplikasi dan unit bidang, beserta sakelar submodul per bidang yang tersimpan dan diaudit.",
+    status: "Toggle submodul aktif",
+    comingSoon: "",
     icon: <Blocks size={16} />,
   },
   {

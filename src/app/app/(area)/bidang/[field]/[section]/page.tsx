@@ -7,6 +7,7 @@ import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
 import { FIELDS_BY_SLUG } from "@/config/fields";
 import { FIELD_SECTION_KEYS } from "@/config/field-nav";
+import { disabledSectionsSet } from "@/lib/field-modules";
 import { FieldSectionView } from "@/components/field-section";
 import { decideMembershipInterest } from "@/app/actions/membership";
 import { FieldOperationsSection } from "@/components/field-operations-section";
@@ -383,6 +384,11 @@ export default async function BidangSection({
   const { field: slug, section } = await params;
   const field = FIELDS_BY_SLUG[slug];
   if (!field || !FIELD_SECTION_KEYS.includes(section)) notFound();
+  {
+    const identityGuard = await requireIdentity();
+    const mati = await disabledSectionsSet(identityGuard.organizationId, field.slug);
+    if (mati.has(section)) notFound();
+  }
 
   if (section === "pengajuan") {
     if (slug !== "organisasi") notFound();
@@ -446,5 +452,6 @@ export default async function BidangSection({
     );
   }
 
-  return <FieldSectionView field={field} section={section} />;
+  const search = await searchParams;
+  return <FieldSectionView field={field} section={section} result={search?.result} />;
 }

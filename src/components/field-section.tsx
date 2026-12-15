@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { FieldBudgetSection } from "@/components/field-budget-section";
+import { FieldDocumentsSection } from "@/components/field-documents-section";
+import { FieldFormsSection } from "@/components/field-forms-section";
 import { FieldSettingsForm } from "@/components/field-settings-form";
-import { ArrowRight, FileText, Settings2, Users } from "lucide-react";
+import { FieldStructureForm } from "@/components/field-structure-form";
+import { ArrowRight, Settings2, Users } from "lucide-react";
 import {
-  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, StatusBadge, ComingSoonBadge,
+  Badge, Card, CardHeader, EmptyState, Notice, PageHeader, SummaryStrip, StatusBadge,
 } from "@/components/ui";
 import type { FieldDef } from "@/config/fields";
 import { formatDateID, formatIDR } from "@/lib/format";
@@ -18,6 +22,13 @@ interface FieldApplicationRow {
   is_enabled: boolean;
   unit_name: string | null;
   version: string;
+  decision_number: string | null;
+  decision_date: string | null;
+  decision_note: string | null;
+  coordinator_name: string | null;
+  coordinator_note: string | null;
+  period_start: string | null;
+  period_end: string | null;
 }
 interface ReportSummary {
   workplan_count: number;
@@ -44,15 +55,6 @@ interface ProgramReportRow {
   indicator_count: number;
   measurable_indicators: number;
   achieved_indicators: number;
-}
-interface BudgetRequestRow {
-  id: string;
-  reference_no: string;
-  title: string;
-  status: ProgramReportRow["status"];
-  budget_request: string;
-  period_start: string | null;
-  period_end: string | null;
 }
 interface MemberRegisterRow {
   id: string;
@@ -88,9 +90,8 @@ function attainedLabel(row: ProgramReportRow): string {
   return row.achieved_indicators + " dari " + row.measurable_indicators + " indikator mencapai target";
 }
 
-export async function FieldSectionView({ field, section }: { field: FieldDef; section: string }) {
+export async function FieldSectionView({ field, section, result }: { field: FieldDef; section: string; result?: string }) {
   const identity = await requireIdentity("field:" + field.slug + ":read");
-  const canReadSecretariat = can(identity, "secretariat:read");
   const sql = getV9Sql();
 
   let application: FieldApplicationRow | null = null;
@@ -99,6 +100,9 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
     const result = await sql`
       SELECT application.field_key, application.name, application.short_name,
         application.route, application.mandate, application.is_enabled, application.updated_at::text AS version,
+        application.decision_number, application.decision_date::text AS decision_date, application.decision_note,
+        application.coordinator_name, application.coordinator_note,
+        application.period_start::text AS period_start, application.period_end::text AS period_end,
         unit.name AS unit_name
       FROM v9.field_applications AS application
       LEFT JOIN v9.organization_units AS unit
@@ -198,27 +202,6 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
     }
   }
 
-  let budgetRequests: BudgetRequestRow[] = [];
-  let budgetUnavailable = false;
-  if (section === "anggaran" && !applicationUnavailable) {
-    try {
-      const result = await sql`
-        SELECT id::text AS id, reference_no, title, status,
-          budget_request::text AS budget_request,
-          period_start::text AS period_start, period_end::text AS period_end
-        FROM v9.field_programs
-        WHERE organization_id = ${identity.organizationId}
-          AND field_key = ${field.slug}
-          AND budget_request IS NOT NULL
-        ORDER BY created_at DESC
-        LIMIT 100
-      `;
-      budgetRequests = rowsFromResult<BudgetRequestRow>(result);
-    } catch (reason) {
-      budgetUnavailable = true;
-      console.warn("[field-section] Budget request data unavailable", safeErrorType(reason));
-    }
-  }
 
   let memberRows: MemberRegisterRow[] = [];
   let memberRegisterUnavailable = false;
@@ -286,20 +269,18 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
             : section === "data"
               ? "Daftar keanggotaan aktif dan pengajuan yang menunggu verifikasi dari database organisasi."
               : section === "formulir"
-              ? "Akses pendataan melalui modul operasional yang sudah terhubung ke penyimpanan organisasi. Form Builder generik belum tersedia."
+              ? "Pengumpulan data lapangan dengan formulir dinamis: buat formulir, susun skema ber-Versi, terbitkan, dan kumpulkan jawaban responden."
               : section === "dokumen"
-                ? "Dokumen organisasi dikelola pada arsip Sekretariat; relasi dokumen ke masing-masing bidang belum tersedia."
+                ? "Dokumen dan bukti kerja bidang: dokumen dari program dan kegiatan tercatat otomatis, dan SK, perjanjian, serta sertifikat ditautkan melalui relasi izin yang eksplisit."
                 : section === "anggaran"
-                  ? "Daftar nilai usulan program dari modul bidang. Ini belum menjadi anggaran disahkan atau realisasi pada buku besar."
+                  ? "Anggaran formal bidang: nilai usulan program, anggaran yang ditautkan, serta rencana, realisasi, dan sisa dari jurnal Keuangan yang sudah diposting."
                   : section === "laporan"
                     ? "Ringkasan capaian dari rencana kerja, program, indikator, kegiatan, dan tugas yang tersimpan."
                     : "Informasi status aplikasi bidang. Pengaturan struktural dan akses dikelola melalui proses organisasi."
         }
         actions={
-          section === "formulir" ? <ComingSoonBadge label="Pembuat Formulir" /> :
-          section === "dokumen" ? <ComingSoonBadge label="Relasi dokumen bidang" /> :
-          section === "anggaran" ? <ComingSoonBadge label="Anggaran formal & realisasi" /> :
-          section === "pengaturan" ? <Badge tone="success">Editor profil bidang</Badge> :
+          section === "formulir" ? <Badge tone="success">Editor skema ber-Versi</Badge> :
+          section === "pengaturan" ? <Badge tone="success">Editor profil & struktur bidang</Badge> :
           undefined
         }
       />
@@ -332,9 +313,20 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
             </dl>
           </Card>
           <div className="space-y-3">
-            <Notice tone="info" title="Batas data legal">
-              Nomor dan tanggal SK, masa berlaku penugasan, serta nama koordinator definitif belum menjadi kolom pada data aplikasi. Sistem tidak menampilkan nilai konfigurasi sebagai keputusan resmi.
-            </Notice>
+            <Card>
+              <CardHeader title="Struktur & masa jabatan" subtitle="Keputusan resmi yang tercatat pada data organisasi" />
+              <dl className="divide-y divide-line">
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Nomor keputusan</dt><dd className="text-[12px] text-ink2">{application.decision_number || "Belum tercatat"}</dd></div>
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Tanggal keputusan</dt><dd className="text-[12px] text-ink2">{application.decision_date ? formatDateID(application.decision_date) : "Belum tercatat"}</dd></div>
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Catatan keputusan</dt><dd className="text-[12px] text-ink2">{application.decision_note || "Belum tercatat"}</dd></div>
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Koordinator</dt><dd className="text-[12px] text-ink2">{application.coordinator_name || "Belum tercatat"}{application.coordinator_note ? <span className="block text-[10.5px] text-muted">{application.coordinator_note}</span> : null}</dd></div>
+                <div className="grid gap-1 px-4 py-3 sm:grid-cols-[160px_1fr]"><dt className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Masa jabatan</dt><dd className="text-[12px] text-ink2">{application.period_start || application.period_end ? `${application.period_start ? formatDateID(application.period_start) : "—"} – ${application.period_end ? formatDateID(application.period_end) : "—"}` : "Belum tercatat"}</dd></div>
+              </dl>
+              <div className="border-t border-line px-4 py-2.5 text-[10.5px] leading-relaxed text-muted2">
+                Pengisian dan perubahan dilakukan melalui Editor struktur & masa jabatan pada Pengaturan Bidang.
+                Nilai yang belum dicatat tetap tampil apa adanya dan tidak pernah diganti dengan angka karangan.
+              </div>
+            </Card>
             <Card className="p-4">
               <h2 className="text-[12.5px] font-semibold text-ink">Siklus kerja bidang</h2>
               <ol className="mt-3 space-y-2 text-[11.5px] text-muted">
@@ -404,7 +396,8 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
       ) : null}
 
       {section === "formulir" ? (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,0.85fr)]">
+        <div className="space-y-4">
+          <FieldFormsSection field={field} result={result} />
           <Card>
             <CardHeader title="Pendataan operasional tersedia" subtitle="Formulir disimpan melalui modul domain" />
             {dataDestinations.length ? (
@@ -419,79 +412,15 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
               <div className="px-4 py-8"><EmptyState title="Akses pendataan terbatas" body="Akun ini tidak memiliki hak peninjauan pengajuan keanggotaan. Hubungi pengurus bidang yang berwenang." /></div>
             )}
           </Card>
-          <Notice tone="warning" title="Form Builder dinamis belum diaktifkan">
-            Daftar formulir, versi formulir, aturan validasi, dan ekspor jawaban belum terhubung ke penyimpanan organisasi. Halaman ini hanya menautkan formulir yang tersedia di modul operasional.
-          </Notice>
         </div>
       ) : null}
 
       {section === "dokumen" ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card>
-            <CardHeader title="Arsip dokumen organisasi" action={<FileText size={16} className="text-muted2" />} />
-            <div className="px-4 py-6">
-              <EmptyState title="Relasi dokumen bidang belum tersedia" body="Arsip Sekretariat menyimpan dokumen organisasi, tetapi tabel dokumen belum memiliki kunci bidang yang terstruktur. Daftar dokumen tidak disalin atau disaring berdasarkan teks pemilik." />
-            </div>
-            {canReadSecretariat ? (
-              <div className="border-t border-line px-4 py-3">
-                <Link href="/app/sekretariat/dokumen" className="flex items-center justify-between text-[11.5px] font-semibold text-primary-700">Buka arsip Sekretariat <ArrowRight size={13} /></Link>
-              </div>
-            ) : null}
-          </Card>
-          <Notice tone="info" title="Pemisahan akses">
-            Dokumen terbatas hanya boleh dibagikan melalui relasi izin yang eksplisit. Sampai relasi bidang dan hak akses dokumen tersedia, modul tidak menampilkan daftar dokumen global kepada pengguna bidang.
-          </Notice>
-        </div>
+        <FieldDocumentsSection field={field} result={result} />
       ) : null}
 
       {section === "anggaran" ? (
-        <>
-          {budgetUnavailable ? (
-            <Notice tone="danger" title="Data usulan belum dapat dimuat">Sumber program bidang tidak tersedia. Nilai usulan disembunyikan sampai koneksi pulih.</Notice>
-          ) : (
-            <>
-              <div id="usulan-program">
-              <Card className="mt-4">
-                <CardHeader title="Nilai usulan pada program" subtitle="Nilai permintaan yang dicatat saat program dibuat" />
-                {budgetRequests.length ? (
-                  <div className="sb-scroll">
-                    <table className="sb-table min-w-[760px]">
-                      <thead><tr><th>Referensi</th><th>Program</th><th>Periode</th><th>Status program</th><th className="num">Nilai usulan</th></tr></thead>
-                      <tbody>
-                        {budgetRequests.map((row) => (
-                          <tr key={row.id}>
-                            <td className="font-mono text-[10px] text-muted2">{row.reference_no}</td>
-                            <td className="font-medium text-ink">{row.title}</td>
-                            <td className="text-muted">{periodLabel(row.period_start, row.period_end)}</td>
-                            <td><StatusBadge status={PROGRAM_STATUS_LABEL[row.status]} /></td>
-                            <td className="num whitespace-nowrap font-semibold tabular-nums">{formatIDR(Number(row.budget_request))}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <div className="p-4"><EmptyState title="Belum ada nilai usulan program" body="Program tanpa nilai usulan tidak ditafsirkan sebagai anggaran nol atau dana yang telah disetujui." /></div>
-                )}
-              </Card>
-              </div>
-            </>
-          )}
-          <div className="mt-4">
-            <Notice tone="warning" title="Belum merupakan anggaran organisasi">
-              Skema alokasi yang disahkan, sumber dana, komitmen belanja, bukti realisasi, dan pemetaan transaksi ke program belum tersedia. Total usulan tidak boleh dipakai sebagai plafon atau sisa anggaran.
-            </Notice>
-          </div>
-          <SummaryStrip
-            title="Ringkasan usulan anggaran"
-            subtitle="Angka ringkas dengan arah tindak lanjut — rincian per program ada pada daftar di atas."
-            items={[
-              { label: "Program dengan nilai usulan", value: budgetRequests.length, note: "Program dengan budget_request", href: "#usulan-program", action: "Buka daftar usulan" },
-              { label: "Total nilai usulan tercatat", value: formatIDR(budgetRequests.reduce((sum, row) => sum + Number(row.budget_request), 0)), note: "Bukan anggaran disetujui atau saldo dana", href: "#usulan-program", action: "Periksa nilai usulan" },
-              { label: "Anggaran disahkan", value: "Belum tersedia", note: "Belum ada modul persetujuan alokasi", href: "#usulan-program", action: "Lihat keterangan" },
-            ]}
-          />
-        </>
+        <FieldBudgetSection field={field} result={result} />
       ) : null}
 
       {section === "laporan" ? (
@@ -560,12 +489,21 @@ export async function FieldSectionView({ field, section }: { field: FieldDef; se
             )}
           </Card>
           {application && ["super_admin", "platform_admin", "organization_admin", "chair"].includes(identity.roleKey) ? (
-            <Card><CardHeader title="Editor pengaturan bidang" subtitle="Nama dan mandat; perubahan diaudit serta dilindungi dari penimpaan versi lama" />
-              <FieldSettingsForm key={application.version} field={field.slug} name={application.name} shortName={application.short_name}
-                mandate={application.mandate ?? ""} version={application.version} />
-            </Card>
+            <>
+              <Card><CardHeader title="Editor pengaturan bidang" subtitle="Nama dan mandat; perubahan diaudit serta dilindungi dari penimpaan versi lama" />
+                <FieldSettingsForm key={application.version} field={field.slug} name={application.name} shortName={application.short_name}
+                  mandate={application.mandate ?? ""} version={application.version} />
+              </Card>
+              <Card className="lg:col-span-2"><CardHeader title="Editor struktur & masa jabatan" subtitle="Dasar keputusan (SK), koordinator definitif, dan masa jabatan; diaudit serta dilindungi dari penimpaan versi lama" />
+                <FieldStructureForm key={application.version} field={field.slug} version={application.version}
+                  decisionNumber={application.decision_number ?? ""} decisionDate={application.decision_date ?? ""}
+                  decisionNote={application.decision_note ?? ""} coordinatorName={application.coordinator_name ?? ""}
+                  coordinatorNote={application.coordinator_note ?? ""} periodStart={application.period_start ?? ""}
+                  periodEnd={application.period_end ?? ""} />
+              </Card>
+            </>
           ) : <Notice tone="info" title="Data dikelola pengurus organisasi">
-            Nama dan mandat dapat diubah oleh administrator atau ketua. Unit, koordinator, role, dan status aktif tetap mengikuti proses penetapan organisasi.
+            Nama, mandat, serta struktur dan masa jabatan dapat diubah oleh administrator atau ketua. Unit, role, dan status aktif tetap mengikuti proses penetapan organisasi.
           </Notice>}
         </div>
       ) : null}

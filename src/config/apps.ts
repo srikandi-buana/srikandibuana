@@ -165,10 +165,9 @@ export const APPS: AppDef[] = [
     short: "Portal Eksternal",
     href: "/portal",
     audience: "Pemerintah, NGO, mitra",
-    description: "Ruang kerja sama dengan mitra luar. Fitur berbagi data belum dibuka.",
+    description: "Ruang kerja sama dengan mitra luar berbasis grant dataset dengan masa berlaku.",
     icon: "globe",
     group: "pendukung",
-    comingSoon: true,
   },
 ];
 
@@ -208,7 +207,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
   // Menu mengikuti Blueprint §9.3 (14 menu).
   sekretariat: [
     { label: "Dashboard Sekretariat", href: "/app/sekretariat" },
-    { label: "Buku Induk Anggota", href: "/app/sekretariat/anggota" },
+    { label: "Buku Induk Anggota", href: "/app/sekretariat/keanggotaan" },
     { label: "Pendaftaran & Verifikasi", href: "/app/sekretariat/verifikasi" },
     { label: "Struktur & SK", href: "/app/sekretariat/sk" },
     { label: "Surat Masuk & Keluar", href: "/app/sekretariat/surat" },
@@ -240,7 +239,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Profil Saya", href: "/app/profil" },
     { label: "Aktivitas", href: "/app/aktivitas" },
     { label: "Riwayat", href: "/app/riwayat" },
-    { label: "Agenda & Kehadiran", href: "/app/anggota/agenda" },
+    { label: "Agenda", href: "/app/agenda" },
     { label: "Penugasan", href: "/app/anggota/tugas" },
     { label: "Kontribusi", href: "/app/anggota/kontribusi" },
   ],

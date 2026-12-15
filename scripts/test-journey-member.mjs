@@ -54,8 +54,11 @@ const forumUrl = moduleUrl('export async function ensureAnggotaKomunitas(){}');
 
 const pathwaysUrl = moduleUrl(read('../src/app/actions/registration-pathways.ts')
   .replace(quote('@/lib/db'), JSON.stringify(dbUrl)).replace(quote('@/lib/community-registration-email'), JSON.stringify(communityMailUrl)).replace(quote('@/lib/session'), JSON.stringify(sessionUrl)));
+const publicRegistrationUrl = moduleUrl(stripServerOnly(read('../src/lib/public-registration.ts'))
+  .replace(quote('@/lib/db'), JSON.stringify(dbUrl)).replace(quote('@/lib/password'), JSON.stringify(passwordUrl)));
 const registerUrl = moduleUrl(read('../src/app/actions/register-account.ts')
-  .replace(quote('@/lib/db'), JSON.stringify(dbUrl)).replace(quote('@/lib/password'), JSON.stringify(passwordUrl)).replace(quote('@/app/actions/auth'), JSON.stringify(authUrl)));
+  .replace(quote('@/lib/db'), JSON.stringify(dbUrl)).replace(quote('@/lib/password'), JSON.stringify(passwordUrl)).replace(quote('@/app/actions/auth'), JSON.stringify(authUrl))
+  .replace(quote('@/lib/public-registration'), JSON.stringify(publicRegistrationUrl)));
 const formsUrl = moduleUrl(read('../src/app/actions/forms.ts')
   .replace(quote('@/lib/db'), JSON.stringify(dbUrl)).replace(quote('@/lib/member-registration-email'), JSON.stringify(registrationMailUrl)));
 const membershipUrl = moduleUrl(read('../src/app/actions/membership.ts')

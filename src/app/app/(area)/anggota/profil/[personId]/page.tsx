@@ -164,7 +164,7 @@ export default async function ProfilAnggotaViewPage({
   let favoritSaya = false;
   let kontak: KontakProfil | null = null;
   try {
-    view = await loadMemberProfileView(identity.organizationId, personId);
+    view = await loadMemberProfileView(identity.organizationId, personId, identity.userId);
     if (view?.accountUserId) {
       [komunitasDiikuti, favoritSaya] = await Promise.all([
         loadKomunitasDiikuti(view.accountUserId),
@@ -185,6 +185,7 @@ export default async function ProfilAnggotaViewPage({
 
   const nama = view ? view.preferredName || view.legalName : "";
   const isSelf = Boolean(view && view.accountUserId === identity.userId);
+  const sembunyi = (kunci: string): boolean => Boolean(view && !isSelf && view.tersembunyi.includes(kunci));
   const lamaHari = view?.joinedOn
     ? Math.max(0, Math.round((Date.now() - Date.parse(view.joinedOn)) / 86_400_000))
     : null;
@@ -219,7 +220,7 @@ export default async function ProfilAnggotaViewPage({
         image={view ? (urlHeroOrang(view.bannerAssetId) ?? "/images/komunitas.jpg") : "/images/komunitas.jpg"}
         eyebrow="Total Detail Anggota"
         title={view ? nama : "Detail Anggota"}
-        description="Informasi lengkap profil, keanggotaan, dan aktivitas anggota."
+        description={view?.statusPersonal ? view.statusPersonal : "Informasi lengkap profil, keanggotaan, dan aktivitas anggota."}
         leading={
           view ? (
             <div className="relative">
@@ -355,7 +356,10 @@ export default async function ProfilAnggotaViewPage({
 
                     <h3 className="mt-5 text-[12px] font-bold text-ink">Tentang</h3>
                     <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-                      {view.summary || "Anggota ini belum mengisi ringkasan diri."}
+                      {view.summary ||
+                        (sembunyi("ringkasan")
+                          ? "Bagian ini disembunyikan pemiliknya."
+                          : "Anggota ini belum mengisi ringkasan diri.")}
                     </p>
                   </section>
 
@@ -468,6 +472,8 @@ export default async function ProfilAnggotaViewPage({
                         <PendidikanLine key={item.id} item={item} />
                       ))}
                     </ul>
+                  ) : sembunyi("pendidikan") ? (
+                    <p className="mt-3 text-[12px] text-muted">Bagian ini disembunyikan pemiliknya.</p>
                   ) : (
                     <p className="mt-3 text-[12px] text-muted">Belum ada data pendidikan.</p>
                   )}
@@ -485,6 +491,8 @@ export default async function ProfilAnggotaViewPage({
                         <PengalamanLine key={item.id} item={item} />
                       ))}
                     </ul>
+                  ) : sembunyi("pengalaman") ? (
+                    <p className="mt-3 text-[12px] text-muted">Bagian ini disembunyikan pemiliknya.</p>
                   ) : (
                     <p className="mt-3 text-[12px] text-muted">Belum ada data pengalaman.</p>
                   )}
@@ -503,6 +511,8 @@ export default async function ProfilAnggotaViewPage({
                         <li key={item} className="rounded-full border border-line px-3 py-1 text-[11px] text-ink">{item}</li>
                       ))}
                     </ul>
+                  ) : sembunyi("minat") ? (
+                    <p className="mt-2 text-[12px] text-muted">Bagian ini disembunyikan pemiliknya.</p>
                   ) : (
                     <p className="mt-2 text-[12px] text-muted">Belum ada data minat.</p>
                   )}
@@ -513,6 +523,8 @@ export default async function ProfilAnggotaViewPage({
                         <li key={item} className="rounded-full border border-line px-3 py-1 text-[11px] text-ink">{item}</li>
                       ))}
                     </ul>
+                  ) : sembunyi("keterampilan") ? (
+                    <p className="mt-2 text-[12px] text-muted">Bagian ini disembunyikan pemiliknya.</p>
                   ) : (
                     <p className="mt-2 text-[12px] text-muted">Belum ada data keterampilan.</p>
                   )}
@@ -544,7 +556,11 @@ export default async function ProfilAnggotaViewPage({
                   <p className="mt-1 text-[11px] text-muted">
                     Peristiwa nyata yang tercatat — keanggotaan, komunitas, dan kontribusi publik.
                   </p>
-                  <LiniMasaAktivitas items={view.aktivitasTerbaru} />
+                  {sembunyi("aktivitas") ? (
+                    <p className="mt-3 text-[12px] text-muted">Bagian ini disembunyikan pemiliknya.</p>
+                  ) : (
+                    <LiniMasaAktivitas items={view.aktivitasTerbaru} />
+                  )}
                 </section>
               ) : null}
             </div>
@@ -563,6 +579,9 @@ export default async function ProfilAnggotaViewPage({
                 <h2 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
                   <Users size={14} className="text-primary-700" aria-hidden /> Statistik Anggota
                 </h2>
+                {sembunyi("aktivitas") ? (
+                  <p className="mt-2 text-[11px] text-muted">Disembunyikan pemiliknya.</p>
+                ) : (
                 <div className="mt-3 grid grid-cols-3 gap-2">
                   {[
                     { icon: <Newspaper size={14} />, value: view.jumlahPostingan, label: "Postingan" },
@@ -578,6 +597,7 @@ export default async function ProfilAnggotaViewPage({
                     </div>
                   ))}
                 </div>
+                )}
               </section>
 
               <section className="rounded-2xl border border-line bg-white p-4">
@@ -587,7 +607,11 @@ export default async function ProfilAnggotaViewPage({
                     Lihat Semua →
                   </Link>
                 </h2>
-                <LiniMasaAktivitas items={view.aktivitasTerbaru.slice(0, 4)} />
+                {sembunyi("aktivitas") ? (
+                  <p className="mt-2 text-[11px] text-muted">Disembunyikan pemiliknya.</p>
+                ) : (
+                  <LiniMasaAktivitas items={view.aktivitasTerbaru.slice(0, 4)} />
+                )}
               </section>
             </aside>
           </div>

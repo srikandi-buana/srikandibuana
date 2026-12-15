@@ -68,7 +68,7 @@ export async function createApprovalDelegation(formData: FormData): Promise<void
             'delegator_user_id', ${delegatorUserId}::text, 'delegate_user_id', ${delegateUserId}::text,
             'powers', to_jsonb(${powers}::text[]), 'reason', ${reason}::text,
             'valid_from', ${validFrom}::text, 'valid_until', ${validUntil}::text
-          ))
+          )
         FROM inserted
         RETURNING id
       )
@@ -107,7 +107,7 @@ export async function revokeApprovalDelegation(formData: FormData): Promise<void
         INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
         SELECT ${identity.organizationId}, ${identity.userId}, 'approval_delegation.revoked',
           'approval_delegation', revoked.id::text,
-          jsonb_build_object('alasan', ${reason}::text))
+          jsonb_build_object('alasan', ${reason}::text)
         FROM revoked
         RETURNING id
       )

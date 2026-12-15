@@ -31,7 +31,8 @@ assert.match(ui, /Segera Hadir/);
 assert.match(ui, /fitur masih terkunci/);
 
 assert.match(apps, /comingSoon\?: boolean/);
-assert.match(apps, /key: "portal"[\s\S]*?comingSoon: true/);
+assert.doesNotMatch(apps, /key: "portal"[\s\S]*?comingSoon: true/);
+assert.match(apps, /key: "portal"[\s\S]*?berbasis grant dataset dengan masa berlaku/);
 assert.match(shell, /a\.comingSoon \?/);
 assert.match(shell, /<LockKeyhole/);
 assert.match(shell, /item\.comingSoon/);
@@ -42,10 +43,6 @@ assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
   ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
-  ["Data Studio", data, "Pembuat Formulir"],
-  ["Module Studio", modules, "Pengatur Fitur Bidang"],
-  ["Application Studio", applications, "Template & Duplikasi"],
-  ["Organization Studio", organization, "Editor tata kelola"],
   ["Workflow Studio", workflow, "Pembuat Alur Kerja"],
   ["Release Studio", release, "Persetujuan & Pengembalian Perubahan"],
 
@@ -53,6 +50,78 @@ for (const [name, source, marker] of [
   assert.match(source, /ComingSoonBadge/, name + " must show a coming-soon marker");
   assert.ok(source.includes(marker), name + " must identify the unfinished capability");
 }
+// Data Studio "Pembuat Formulir" (migrasi 0088 + rilis studio): kini aktif —
+// registry formulir per organisasi (daftar, versi skema, aturan validasi) dan
+// ekspor dinamis jawaban CSV tersedia; pembuatan/pengelolaan skema memakai mesin
+// 0088 yang sama dengan seksi "Formulir & Pendataan" tiap bidang.
+assert.ok(!/ComingSoonBadge label="Pembuat Formulir"/.test(data), "Data Studio must no longer mark the form builder as coming soon");
+assert.ok(!/comingSoon: "Pembuat Formulir"/.test(studio), "Studio registry must no longer list the form builder as coming soon");
+assert.ok(data.includes("StudioFormRegistry"), "Data Studio must render the organization form registry");
+assert.ok(!/Belum ada definisi formulir dinamis/.test(data), "Data Studio must no longer deny that dynamic form definitions exist");
+const studioFormRegistry = read("../src/components/studio-form-registry.tsx");
+const formExportLib = read("../src/lib/field-form-export.ts");
+const formExportRoute = read("../src/app/studio/data/ekspor/[formId]/route.ts");
+assert.ok(studioFormRegistry.includes("v9.field_forms"), "Registry must read the real form tables");
+assert.ok(studioFormRegistry.includes("v9.field_form_versions"), "Registry must show schema versions");
+assert.ok(studioFormRegistry.includes("buildFormExportCsv") === false, "Registry must not duplicate the CSV builder");
+assert.ok(formExportLib.includes("buildFormExportCsv"), "Dynamic export must build CSV from versioned answers");
+assert.ok(formExportLib.includes("versi_skema"), "Export rows must carry their schema version label");
+assert.ok(formExportRoute.includes("text/csv"), "Export route must serve CSV downloads");
+assert.ok(formExportRoute.includes("field:"), "Export must enforce field permissions");
+
+// Module Studio "Pengatur Fitur Bidang" (migrasi 0090): kini aktif — sakelar
+// submodul per bidang (Dashboard, Rencana, Program, Tugas, Dokumen, Anggaran,
+// turunan) tersimpan + diaudit; modul nonaktif hilang dari navigasi dan
+// rutenya tidak tersedia.
+assert.ok(!/ComingSoonBadge label="Pengatur Fitur Bidang"/.test(modules), "Module Studio must no longer mark submodule toggles as coming soon");
+assert.ok(!/Toggle submodul belum tersedia/.test(modules), "Module Studio must no longer deny submodule toggles");
+assert.ok(!/Tidak ada penyimpanan untuk sakelar/.test(modules), "Module Studio must no longer deny toggle storage");
+assert.ok(!/comingSoon: "Pengatur Fitur Bidang"/.test(studio), "Studio registry must no longer list submodule toggles as coming soon");
+assert.ok(modules.includes("ModuleToggleForm"), "Module Studio must render the real toggle controls");
+const fieldModulesLib = read("../src/lib/field-modules.ts");
+const studioModulesActions = read("../src/app/actions/studio-modules.ts");
+const fieldShellChrome = read("../src/components/field-shell-chrome.tsx");
+assert.ok(fieldModulesLib.includes("v9.field_module_toggles"), "Toggle state must use the real table");
+assert.ok(studioModulesActions.includes("studio.module_toggle.changed"), "Toggle changes must write an audit event");
+assert.ok(fieldShellChrome.includes("disabledSections"), "Field navigation must hide disabled submodules");
+
+// Organization Studio "Editor tata kelola" (bagian struktural): kini aktif —
+// editor struktur unit (tambah/ubah/nonaktifkan) dengan alasan dan audit;
+// jabatan, periode, dan penugasan tetap mengikuti dokumen organisasi.
+assert.ok(!/ComingSoonBadge label="Editor tata kelola"/.test(organization), "Organization Studio must no longer mark the unit editor as coming soon");
+assert.ok(!/bersifat baca-saja/.test(organization), "Organization Studio must no longer claim read-only");
+assert.ok(!/comingSoon: "Editor tata kelola"/.test(studio), "Studio registry must no longer list the unit editor as coming soon");
+assert.ok(organization.includes("UnitEditorPanel"), "Organization Studio must render the real unit editor");
+const studioUnitsActions = read("../src/app/actions/studio-units.ts");
+assert.ok(studioUnitsActions.includes("studio.unit.created"), "Unit creation must write an audit event");
+assert.ok(studioUnitsActions.includes("studio.unit.status_changed"), "Unit status changes must write an audit event");
+
+// Application Studio "Template & Duplikasi" (migrasi 0091): kini aktif —
+// template aplikasi tersimpan (salinan konfigurasi instance: nama, mandat,
+// susunan menu, status modul turunan) dengan penggandaan, pembuatan instance
+// dari rute rilis kode, dan susunan menu per instance; semuanya diaudit dan
+// mengubah navigasi bidang sungguhan.
+assert.ok(!/ComingSoonBadge label="Template & Duplikasi"/.test(applications), "Application Studio must no longer mark templates as coming soon");
+assert.ok(!/belum tersedia sebagai operasi tersimpan/.test(applications), "Application Studio must no longer deny persisted template operations");
+assert.ok(!/belum dapat diubah/.test(applications), "Application Studio must no longer deny template/instance editing");
+assert.ok(!/comingSoon: "Template & Duplikasi"/.test(studio), "Studio registry must no longer list templates as coming soon");
+assert.ok(applications.includes("ApplicationTemplatePanel"), "Application Studio must render the real template panel");
+assert.ok(applications.includes("InstanceCreateForm"), "Application Studio must render real instance creation");
+assert.ok(applications.includes("MenuLayoutEditor"), "Application Studio must render the real menu layout editor");
+assert.ok(applications.includes("Daftar rute aplikasi inti"), "Application Studio must keep the core-route boundary statement");
+const studioTemplatesActions = read("../src/app/actions/studio-application-templates.ts");
+const applicationMenusLib = read("../src/lib/application-menus.ts");
+assert.ok(studioTemplatesActions.includes("v9.application_templates"), "Templates must use the real table");
+assert.ok(studioTemplatesActions.includes("studio.application.template_created"), "Template creation must write an audit event");
+assert.ok(studioTemplatesActions.includes("studio.application.template_duplicated"), "Template duplication must write an audit event");
+assert.ok(studioTemplatesActions.includes("studio.application.instance_created"), "Instance creation must write an audit event");
+assert.ok(studioTemplatesActions.includes("studio.application.template_applied"), "Template application must write an audit event");
+assert.ok(studioTemplatesActions.includes("studio.application.menu_layout_changed"), "Menu layout changes must write an audit event");
+assert.ok(applicationMenusLib.includes("v9.application_menu_layouts"), "Menu layout must use the real table");
+assert.ok(fieldNav.includes("menuOrder"), "Field navigation must accept the stored menu order");
+assert.ok(shell.includes("menuOrder") === false, "Generic app shell must stay free of per-field menu state");
+assert.ok(fieldShellChrome.includes("menuOrder"), "Field chrome must apply the stored menu order");
+
 // Website Studio: halaman website kini aktif — badge "Segera Hadir" dihapus.
 assert.ok(!/ComingSoonBadge label="Halaman Website"/.test(website), "Website Studio must no longer mark pages as coming soon");
 assert.ok(website.includes("Halaman Website"), "Website Studio must keep the pages & history section");
@@ -68,19 +137,75 @@ assert.doesNotMatch(theme, /ComingSoonBadge/);
 assert.doesNotMatch(studio, /comingSoon: "Density per aplikasi"/);
 assert.doesNotMatch(studio, /Editor preset dan penyimpanan tema belum aktif/);
 
-assert.match(portal, /ComingSoonBadge/);
-assert.match(portal, /Berbagi data eksternal belum dibuka/);
+// Portal Eksternal (migrasi 0089): kini aktif — registry grant dataset dengan
+// tujuan, masa berlaku, dan pencabutan; penerima hanya melihat dataset yang
+// di-grant untuk khalayaknya dan masih berlaku (dibuktikan test:portal-grants).
+assert.doesNotMatch(portal, /ComingSoonBadge/);
+assert.doesNotMatch(portal, /Berbagi data eksternal belum dibuka/);
 assert.match(portal, /if \(!siteSettings\.features\.externalPortal\) notFound\(\)/);
-assert.match(portal, /Aturan berbagi data/);
+assert.ok(portal.includes("PortalSharedData") && portal.includes("PortalGrantAdmin"), "Portal must render the real sharing registry and shared datasets");
+const portalSharing = read("../src/components/portal-sharing.tsx");
+assert.ok(portalSharing.includes("Aturan berbagi data"), "Sharing rules must stay visible in the grant registry");
+const portalGrants = read("../src/app/actions/portal-grants.ts");
+const portalDatasets = read("../src/lib/portal-datasets.ts");
+assert.ok(portalDatasets.includes("v9.portal_dataset_grants"), "Grant registry must use the real table");
+assert.ok(portalDatasets.includes("daftarGrantAktifPortal"), "Recipient access must filter by audience, validity and status");
+assert.ok(portalGrants.includes("portal_grant.created"), "Grant creation must write an audit event");
+assert.ok(portalGrants.includes("portal_grant.revoked"), "Revocation must write an audit event");
+assert.ok(portalSharing.includes("cabutGrantPortal"), "Registry must allow revocation");
 
 assert.doesNotMatch(notifications, /ComingSoonBadge|Notifikasi operasional belum diaktifkan/);
 assert.match(notifications, /NotificationReadButton/);
 assert.match(notifications, /Notifikasi gagal dimuat/);
 
-for (const marker of ["Pembuat Formulir", "Relasi dokumen bidang", "Anggaran formal & realisasi"]) {
-  assert.ok(fieldNav.includes(marker), "Field navigation must identify " + marker);
-  assert.ok(fieldSection.includes(marker), "Field section must show " + marker);
-}
+// Pembuat Formulir (migrasi 0088): kini aktif — badge "Segera Hadir" dihapus dan
+// seksi "Formulir & Pendataan" menyediakan formulir dinamis dengan versi skema
+// (versi terbit terkunci, jawaban berlabel versi). Pembuat Formulir level Studio
+// Data tetap terkunci.
+assert.ok(!/comingSoon: "Pembuat Formulir"/.test(fieldNav), "Field navigation must no longer mark the form builder as coming soon");
+assert.ok(!/ComingSoonBadge label="Pembuat Formulir"/.test(fieldSection), "Field section must no longer mark the form builder as coming soon");
+assert.ok(!/Form Builder generik belum tersedia/.test(fieldSection), "Field section must no longer say the generic form builder is unavailable");
+assert.ok(fieldSection.includes("FieldFormsSection"), "Field section must render the real form-builder section");
+const fieldForms = read("../src/components/field-forms-section.tsx");
+const fieldFormBuilder = read("../src/components/field-form-builder.tsx");
+const fieldFormsActions = read("../src/app/actions/field-forms.ts");
+assert.ok(fieldForms.includes("v9.field_form_versions"), "Form schemas must use versioned storage");
+assert.ok(fieldForms.includes("field_form_submissions"), "Submissions must store per-version answers");
+assert.ok(fieldFormBuilder.includes("simpanSkemaFormulir"), "Schema editor must save through the versioned action");
+assert.ok(fieldFormsActions.includes("kirimJawabanFormulir"), "Submission action must validate answers server-side");
+assert.ok(fieldFormsActions.includes("field_form.created"), "Form creation must write an audit event");
+assert.ok(fieldFormsActions.includes("field_form.version.published"), "Version publishing must write an audit event");
+// Anggaran formal & realisasi: kini aktif — badge "Segera Hadir" dihapus dan
+// seksi anggaran menampilkan anggaran ditautkan + realisasi dari jurnal posted.
+assert.ok(!/comingSoon: "Anggaran formal & realisasi"/.test(fieldNav), "Field navigation must no longer mark budgets as coming soon");
+assert.ok(!/ComingSoonBadge label="Anggaran formal & realisasi"/.test(fieldSection), "Field section must no longer mark budgets as coming soon");
+assert.ok(!/Belum merupakan anggaran organisasi/.test(fieldSection), "Field section must no longer deny that formal budgets exist");
+assert.ok(fieldSection.includes("FieldBudgetSection"), "Field section must render the real budget section");
+const fieldBudgets = read("../src/components/field-budget-section.tsx");
+const fieldBudgetActions = read("../src/app/actions/field-budgets.ts");
+assert.ok(fieldBudgets.includes("v9.field_budget_links"), "Budget relations must use the explicit link table");
+assert.ok(fieldBudgets.includes("v9.field_budget_line_programs"), "Budget lines must map to field programs structurally");
+assert.ok(fieldBudgets.includes("status = 'posted'"), "Realization must derive from posted journals only");
+assert.match(fieldBudgetActions, /tautkanAnggaranBidang/);
+assert.match(fieldBudgetActions, /lepasTautanAnggaranBidang/);
+assert.match(fieldBudgetActions, /simpanPetaanBarisProgram/);
+assert.ok(fieldBudgetActions.includes("field_budget_link.created"), "Budget linking must write an audit event");
+assert.ok(fieldBudgetActions.includes("field_budget_link.removed"), "Budget unlinking must write an audit event");
+assert.ok(fieldBudgetActions.includes("field_budget_line_program.mapped"), "Line mapping must write an audit event");
+assert.ok(fieldBudgetActions.includes("field_budget_line_program.unmapped"), "Line unmapping must write an audit event");
+assert.ok(!/comingSoon: "Relasi dokumen bidang"/.test(fieldNav), "Field navigation must no longer mark document relations as coming soon");
+assert.ok(!/ComingSoonBadge label="Relasi dokumen bidang"/.test(fieldSection), "Field section must no longer mark document relations as coming soon");
+assert.ok(!/Relasi dokumen bidang belum tersedia/.test(fieldSection), "Field section must no longer show the empty document-relations state");
+assert.ok(fieldSection.includes("FieldDocumentsSection"), "Field section must render the real document-relations section");
+const fieldDocuments = read("../src/components/field-documents-section.tsx");
+const fieldDocumentActions = read("../src/app/actions/field-documents.ts");
+assert.ok(fieldDocuments.includes("v9.field_document_links"), "Document relations must use the explicit link table");
+assert.ok(fieldDocuments.includes("Dokumen yang ditautkan"), "Document section must list explicitly linked documents");
+assert.ok(fieldDocuments.includes("Dokumen dari kegiatan bidang ini"), "Document section must list documents sourced from field work");
+assert.match(fieldDocumentActions, /tautkanDokumenBidang/);
+assert.match(fieldDocumentActions, /lepasTautanDokumenBidang/);
+assert.ok(fieldDocumentActions.includes("field_document_link.created"), "Linking must write an audit event");
+assert.ok(fieldDocumentActions.includes("field_document_link.removed"), "Unlinking must write an audit event");
 assert.match(shell, /Buka pusat notifikasi untuk memuat penugasan aktif/);
 
 assert.match(cashBank, /ComingSoonBadge/);

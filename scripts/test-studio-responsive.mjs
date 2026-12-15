@@ -31,8 +31,8 @@ const bundle = await build({
     createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-4xl p-4"><h1>Aplikasi bidang</h1><ApplicationStatusForm field="usaha" enabled={true} version="2026-11-29T12:00:00Z" unitActive={true}/></main>);`, resolveDir:root, loader:'tsx' },
   bundle:true, write:false, jsx:'automatic', platform:'browser', alias:{'@':root+'/src'}, define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'studio-boundaries', setup(plugin) {
-    plugin.onResolve({filter:/^(next\/navigation|@\/app\/actions\/studio-applications)$/}, args=>({path:args.path,namespace:'mock'}));
-    plugin.onLoad({filter:/.*/,namespace:'mock'}, args=>({contents:args.path==='next/navigation' ? 'export const useRouter=()=>({refresh(){}});' : 'export async function changeStudioApplicationStatus(){return {ok:false,message:"Kontrol pengujian; tidak ada penulisan database."};}', loader:'js'}));
+    plugin.onResolve({filter:/^(next\/link|next\/navigation|@\/app\/actions\/studio-applications|@\/app\/actions\/editor-media)$/}, args=>({path:args.path,namespace:'mock'}));
+    plugin.onLoad({filter:/.*/,namespace:'mock'}, args=>({contents:args.path==='next/link' ? "import React from 'react'; export default function Link(props){return React.createElement('a',props);}" : args.path==='next/navigation' ? 'export const useRouter=()=>({refresh(){}});' : args.path==='@/app/actions/editor-media' ? 'export async function listEditorMedia(){return [];}' : 'export async function changeStudioApplicationStatus(){return {ok:false,message:"Kontrol pengujian; tidak ada penulisan database."};}', loader:'js',resolveDir:root}));
   }}],
 });
 const css = readdirSync(root+'/.next/static/chunks').filter(file=>file.endsWith('.css')).map(file=>readFileSync(root+'/.next/static/chunks/'+file,'utf8')).join('\n');
@@ -48,7 +48,7 @@ try {
     await page.setViewportSize({width,height:900});
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.getByRole('button',{name:'Nonaktifkan aplikasi',exact:true}).click();
-    await page.getByLabel('Alasan perubahan').fill('Peninjauan layanan operasional');
+    await page.locator('[contenteditable="true"]').fill('Peninjauan layanan operasional');
     await page.getByLabel('Ketik usaha untuk konfirmasi').fill('usaha');
     assert.equal(await page.locator('form').evaluate(form=>form.checkValidity()),true);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow at ${width}`);

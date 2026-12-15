@@ -86,4 +86,44 @@ assert.ok(direktoriCards.includes("/app/anggota/profil/"), "kartu direktori mena
 assert.ok(dashboard.includes("/app/daftar-anggota"), "portal anggota menautkan ke direktori kanonik");
 assert.ok(!/account\.email|person\.phone/.test(canonicalDirectory), "direktori kanonik tidak menyentuh kontak pribadi");
 
+// --- 3c. Status personal, privasi per bagian, & hubungan sosial (2026-12-11) -
+const migrasiStatus = read("../db/migrations/0083_profil_status_dan_privasi.sql");
+const migrasiRiwayatSosial = read("../db/migrations/0084_riwayat_sosial.sql");
+const pengaturan = read("../src/app/app/(launcher)/pengaturan/page.tsx");
+const riwayatPage = read("../src/app/app/(launcher)/riwayat/page.tsx");
+const direktoriLib = read("../src/lib/direktori-anggota.ts");
+const riwayatLib = read("../src/lib/member-riwayat.ts");
+const komunitasAction = read("../src/app/actions/komunitas.ts");
+const kelolaMassal = read("../src/components/kelola-sosial-massal.tsx");
+const statusForm = read("../src/components/status-personal-form.tsx");
+const privasiClient = read("../src/components/privasi-profil-client.tsx");
+const selfProfile = read("../src/lib/self-profile.ts");
+
+assert.match(migrasiStatus, /char_length\(status_personal\) <= 160/, "status personal dibatasi 160 karakter di basis data");
+assert.match(migrasiStatus, /tampilkan_minat boolean NOT NULL DEFAULT true/, "saklar privasi bagian profil lahir dengan baku terbuka");
+assert.match(migrasiRiwayatSosial, /riwayat_sosial/, "tabel riwayat sosial wajib ada");
+assert.match(migrasiRiwayatSosial, /CHECK \(aksi IN \(\x27ikuti_pengguna\x27/, "aksi riwayat sosial terikat daftar resmi");
+assert.match(profileCv, /simpanStatusPersonal/, "aksi simpan status personal wajib ada");
+assert.match(profileCv, /simpanPrivasiProfil/, "aksi simpan privasi profil wajib ada");
+assert.match(selfProfile, /muatPreferensiProfilSaya/, "pemuat preferensi profil (pengaturan) wajib ada");
+assert.match(statusForm, /simpanStatusPersonal/, "form status memakai aksi simpan");
+assert.match(privasiClient, /simpanPrivasiProfil/, "klien privasi memakai aksi simpan");
+assert.ok(pengaturan.includes("StatusPersonalForm"), "Pengaturan 01 memuat form status personal");
+assert.ok(pengaturan.includes("PrivasiProfilClient"), "Pengaturan 07 memuat kendali privasi nyata");
+assert.ok(pengaturan.includes("KelolaSosialMassal"), "Pengaturan 08 memuat kelola hubungan sosial massal");
+assert.ok(viewPage.includes("statusPersonal"), "status personal tampil pada profil");
+assert.ok(viewPage.includes("Disembunyikan pemiliknya"), "bagian tersembunyi menjelaskan alasannya");
+assert.ok(viewLoader.includes("viewerUserId"), "loader profil menerima pemirsa untuk menyaring privasi");
+assert.ok(viewLoader.includes("tersembunyi"), "loader melaporkan bagian yang tersembunyi");
+assert.ok(viewLoader.includes("statusPersonal"), "loader memuat status personal");
+assert.ok(direktoriLib.includes("muatHubunganSosialSaya"), "pemuat hubungan sosial pribadi wajib ada");
+assert.ok(direktoriLib.includes("tampilkan_minat"), "saringan direktori menghormati privasi minat");
+assert.ok(direktoriLib.includes("tampilkan_aktivitas"), "penanda aktivitas direktori menghormati privasi");
+assert.ok(riwayatPage.includes("Riwayat sosial"), "halaman riwayat punya seksi riwayat sosial");
+assert.ok(!riwayatPage.includes("menyusul"), "klaim menyusul sudah dihapus dari riwayat");
+assert.match(riwayatLib, /riwayat_sosial/, "arsip sosial membaca tabel riwayat sosial");
+assert.match(komunitasAction, /hapusHubunganSosialMassal/, "aksi hapus hubungan sosial massal wajib ada");
+assert.match(komunitasAction, /INSERT INTO komunitas\.riwayat_sosial/, "aksi sosial menulis riwayat");
+assert.match(kelolaMassal, /Pilih semua/, "kelola massal punya tombol pilih semua");
+
 console.log("✓ kontrak visibilitas profil anggota & fallback foto profil terpenuhi");

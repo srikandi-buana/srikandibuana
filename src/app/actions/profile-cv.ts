@@ -309,3 +309,82 @@ export async function saveProfileMedia(formData: FormData): Promise<ProfileCvRes
     };
   }
 }
+
+/**
+ * Menyimpan status personal — baris singkat di bawah nama pada profil
+ * (maks 160 karakter), seperti "Tentang" pada aplikasi pesan. Milik sendiri.
+ */
+export async function simpanStatusPersonal(input: { statusPersonal?: unknown }): Promise<ProfileCvResult> {
+  const identity = await requireIdentity("member:self");
+  const statusPersonal = cleanText(input?.statusPersonal, 160);
+  try {
+    const sql = getV9Sql();
+    await sql`
+      INSERT INTO v9.person_profiles (person_id, organization_id, status_personal, updated_at)
+      SELECT account.person_id, ${identity.organizationId}, ${statusPersonal}, now()
+      FROM v9.user_accounts AS account
+      WHERE account.id = ${identity.userId}::uuid
+      ON CONFLICT (person_id) DO UPDATE
+        SET status_personal = EXCLUDED.status_personal, updated_at = now()
+    `;
+    return { ok: true, message: "Status personal tersimpan." };
+  } catch (reason) {
+    const name = reason instanceof Error ? reason.name : "UnknownError";
+    console.warn("[profile-cv] status save failed", name);
+    return { ok: false, message: "Status personal belum dapat disimpan. Periksa koneksi lalu coba kembali." };
+  }
+}
+
+/** Kendali privasi profil: visibilitas tiap bagian + status aktivitas di direktori. */
+export interface PrivasiProfilInput {
+  tampilkanAktivitas?: unknown;
+  tampilkanRingkasan?: unknown;
+  tampilkanMinat?: unknown;
+  tampilkanPendidikan?: unknown;
+  tampilkanPengalaman?: unknown;
+  tampilkanKeterampilan?: unknown;
+}
+
+/**
+ * Menyimpan kendali privasi profil milik sendiri. Nonaktif berarti bagian
+ * tersebut tidak ditampilkan kepada orang lain (direktori & profil anggota);
+ * pemilik selalu melihat datanya sendiri.
+ */
+export async function simpanPrivasiProfil(input: PrivasiProfilInput): Promise<ProfileCvResult> {
+  const identity = await requireIdentity("member:self");
+  const aktif = (nilai: unknown): boolean => nilai === true;
+  const tampilkanAktivitas = aktif(input?.tampilkanAktivitas);
+  const tampilkanRingkasan = aktif(input?.tampilkanRingkasan);
+  const tampilkanMinat = aktif(input?.tampilkanMinat);
+  const tampilkanPendidikan = aktif(input?.tampilkanPendidikan);
+  const tampilkanPengalaman = aktif(input?.tampilkanPengalaman);
+  const tampilkanKeterampilan = aktif(input?.tampilkanKeterampilan);
+  try {
+    const sql = getV9Sql();
+    await sql`
+      INSERT INTO v9.person_profiles (
+        person_id, organization_id,
+        tampilkan_aktivitas, tampilkan_ringkasan, tampilkan_minat,
+        tampilkan_pendidikan, tampilkan_pengalaman, tampilkan_keterampilan, updated_at
+      )
+      SELECT account.person_id, ${identity.organizationId},
+        ${tampilkanAktivitas}, ${tampilkanRingkasan}, ${tampilkanMinat},
+        ${tampilkanPendidikan}, ${tampilkanPengalaman}, ${tampilkanKeterampilan}, now()
+      FROM v9.user_accounts AS account
+      WHERE account.id = ${identity.userId}::uuid
+      ON CONFLICT (person_id) DO UPDATE
+        SET tampilkan_aktivitas = EXCLUDED.tampilkan_aktivitas,
+            tampilkan_ringkasan = EXCLUDED.tampilkan_ringkasan,
+            tampilkan_minat = EXCLUDED.tampilkan_minat,
+            tampilkan_pendidikan = EXCLUDED.tampilkan_pendidikan,
+            tampilkan_pengalaman = EXCLUDED.tampilkan_pengalaman,
+            tampilkan_keterampilan = EXCLUDED.tampilkan_keterampilan,
+            updated_at = now()
+    `;
+    return { ok: true, message: "Kendali privasi tersimpan." };
+  } catch (reason) {
+    const name = reason instanceof Error ? reason.name : "UnknownError";
+    console.warn("[profile-cv] privacy save failed", name);
+    return { ok: false, message: "Kendali privasi belum dapat disimpan. Periksa koneksi lalu coba kembali." };
+  }
+}

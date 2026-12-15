@@ -53,6 +53,16 @@ interface RecentTask {
   status: "belum" | "proses" | "selesai" | "dibatalkan";
 }
 
+interface StrukturBidang {
+  decision_number: string | null;
+  decision_date: string | null;
+  decision_note: string | null;
+  coordinator_name: string | null;
+  coordinator_note: string | null;
+  period_start: string | null;
+  period_end: string | null;
+}
+
 const programStatus: Record<RecentProgram["status"], string> = {
   draft: "Draf",
   planned: "Direncanakan",
@@ -90,7 +100,7 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
   const identity = await requireIdentity(`field:${field.slug}:read`);
   const sql = getV9Sql();
 
-  const [statsResult, programsResult, activitiesResult, tasksResult] = await Promise.all([
+  const [statsResult, programsResult, activitiesResult, tasksResult, structureResult] = await Promise.all([
     sql`
       SELECT
         (
@@ -201,6 +211,19 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
       ORDER BY task.due_date NULLS LAST, task.created_at DESC
       LIMIT 5
     `,
+    sql`
+      SELECT
+        application.decision_number,
+        application.decision_date::text AS decision_date,
+        application.decision_note,
+        application.coordinator_name,
+        application.coordinator_note,
+        application.period_start::text AS period_start,
+        application.period_end::text AS period_end
+      FROM v9.field_applications AS application
+      WHERE application.organization_id = ${identity.organizationId}
+        AND application.field_key = ${field.slug}
+    `,
   ]);
 
   const stats = rowsFromResult<FieldStats>(statsResult)[0] ?? {
@@ -215,6 +238,13 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
   const programs = rowsFromResult<RecentProgram>(programsResult);
   const activities = rowsFromResult<UpcomingActivity>(activitiesResult);
   const tasks = rowsFromResult<RecentTask>(tasksResult);
+  const structure = rowsFromResult<StrukturBidang>(structureResult)[0] ?? null;
+  const masaJabatan = structure && (structure.period_start || structure.period_end)
+    ? [structure.period_start ? dateLabel(structure.period_start) : "—", structure.period_end ? dateLabel(structure.period_end) : "—"].join(" – ")
+    : "Belum tercatat";
+  const masaJabatanCatatan = structure && (structure.period_start || structure.period_end)
+    ? (structure.period_end ? "Periode tercatat pada data organisasi." : "Tanggal berakhir belum ditetapkan.")
+    : "Masa jabatan belum dicatat.";
 
   return (
     <div className="pb-10">
@@ -238,16 +268,21 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
       />
 
       <Card className="mb-4">
-        <div className="grid gap-3 p-4 sm:grid-cols-3">
+        <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-4">
           <div>
             <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Dasar keputusan</div>
-            <div className="mt-1 text-[12px] font-medium text-ink2">{field.decision.number}</div>
-            <div className="mt-0.5 text-[10.5px] text-muted">{field.decision.date}</div>
+            <div className="mt-1 text-[12px] font-medium text-ink2">{structure?.decision_number || "Belum tercatat"}</div>
+            <div className="mt-0.5 text-[10.5px] text-muted">{structure?.decision_date ? dateLabel(structure.decision_date) : "Belum tercatat"}</div>
           </div>
           <div>
             <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Koordinator</div>
-            <div className="mt-1 text-[12px] font-medium text-ink2">{field.coordinator}</div>
-            <div className="mt-0.5 text-[10.5px] text-muted">{field.coordinatorNote}</div>
+            <div className="mt-1 text-[12px] font-medium text-ink2">{structure?.coordinator_name || "Belum tercatat"}</div>
+            <div className="mt-0.5 text-[10.5px] text-muted">{structure?.coordinator_note || "Koordinator definitif belum dicatat."}</div>
+          </div>
+          <div>
+            <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Masa jabatan</div>
+            <div className="mt-1 text-[12px] font-medium text-ink2">{masaJabatan}</div>
+            <div className="mt-0.5 text-[10.5px] text-muted">{masaJabatanCatatan}</div>
           </div>
           <div>
             <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Status aplikasi</div>

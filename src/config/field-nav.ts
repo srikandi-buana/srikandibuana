@@ -16,27 +16,53 @@ const SECTIONS: { key: string; label: string; group: string; comingSoon?: string
   { key: "katalog", label: "Produk", group: "Produk & Persediaan" },
   { key: "persediaan", label: "Gudang & Persediaan", group: "Produk & Persediaan" },
   { key: "pesanan", label: "Pelanggan & Pesanan", group: "Penjualan" },
-  { key: "formulir", label: "Formulir & Pendataan", group: "Formulir", comingSoon: "Pembuat Formulir" },
+  { key: "formulir", label: "Formulir & Pendataan", group: "Formulir" },
   { key: "pengajuan", label: "Pengajuan Keanggotaan", group: "Formulir" },
-  { key: "dokumen", label: "Dokumen & Bukti", group: "Dokumen", comingSoon: "Relasi dokumen bidang" },
-  { key: "anggaran", label: "Anggaran & Realisasi", group: "Anggaran", comingSoon: "Anggaran formal & realisasi" },
+  { key: "dokumen", label: "Dokumen & Bukti", group: "Dokumen" },
+  { key: "anggaran", label: "Anggaran & Realisasi", group: "Anggaran" },
   { key: "laporan", label: "Laporan & Evaluasi", group: "Laporan" },
   { key: "pengaturan", label: "Pengaturan Bidang", group: "Pengaturan" },
 ];
 
 export const FIELD_SECTION_KEYS = SECTIONS.map((s) => s.key).filter(Boolean);
 
-/** Standard set of grouped sidebar items for one bidang app (Blueprint §8.4). */
-export function fieldNav(field: FieldDef): FieldNavGroup[] {
-  const base = field.appHref;
-  const groups = new Map<string, { label: string; href: string; comingSoon?: string }[]>();
-  const visibleSections = SECTIONS.filter((section) => {
+/** Daftar seksi navigasi bidang — sumber tunggal untuk navigasi dan toggle submodul. */
+export const FIELD_NAV_SECTIONS = SECTIONS;
+
+/** Seksi yang berlaku untuk satu bidang (seksi khusus hanya untuk bidang pemiliknya). */
+export function fieldVisibleSections(field: FieldDef): { key: string; label: string; group: string; comingSoon?: string }[] {
+  return SECTIONS.filter((section) => {
     if (section.key === "pengajuan") return field.slug === "organisasi";
     if (section.key === "katalog" || section.key === "persediaan" || section.key === "pesanan") return field.slug === "usaha";
     return true;
   });
+}
 
-  for (const s of visibleSections) {
+/**
+ * Urutkan kunci seksi mengikuti susunan menu tersimpan (Template & Duplikasi).
+ * Kunci yang tidak ada pada susunan tersimpan tetap tampil di belakang dengan
+ * urutan kode; susunan asing diabaikan (fail-open ke urutan kode).
+ */
+export function orderSectionKeys(keys: string[], stored: readonly string[] | null | undefined): string[] {
+  if (!stored || stored.length === 0) return [...keys];
+  const rank = new Map<string, number>();
+  stored.forEach((key, index) => {
+    if (!rank.has(key)) rank.set(key, index);
+  });
+  const unknownBase = rank.size;
+  return [...keys].sort((a, b) => (rank.get(a) ?? unknownBase + keys.indexOf(a)) - (rank.get(b) ?? unknownBase + keys.indexOf(b)));
+}
+
+/** Standard set of grouped sidebar items for one bidang app (Blueprint §8.4). */
+export function fieldNav(field: FieldDef, menuOrder?: string[]): FieldNavGroup[] {
+  const base = field.appHref;
+  const groups = new Map<string, { label: string; href: string; comingSoon?: string }[]>();
+  const visible = fieldVisibleSections(field);
+  const byKey = new Map(visible.map((section) => [section.key, section]));
+
+  for (const key of orderSectionKeys(visible.map((s) => s.key), menuOrder)) {
+    const s = byKey.get(key);
+    if (!s) continue;
     const arr = groups.get(s.group) ?? [];
     arr.push({ label: s.label, href: s.key ? `${base}/${s.key}` : base, ...(s.comingSoon ? { comingSoon: s.comingSoon } : {}) });
     groups.set(s.group, arr);

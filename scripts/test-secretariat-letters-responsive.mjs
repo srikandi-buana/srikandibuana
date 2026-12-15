@@ -32,8 +32,8 @@ const bundle = await build({
     createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-6xl p-4"><SuratClient initialRows={rows} actorName="Sekretaris" canWrite={!location.search.includes('readonly')} canGenerateDocuments={true}/></main>);`, resolveDir:root, loader:'tsx' },
   bundle:true, write:false, jsx:'automatic', platform:'browser', alias:{'@':root+'/src'}, define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'letter-boundaries', setup(plugin) {
-    plugin.onResolve({filter:/^(next\/link|@\/app\/actions\/secretariat-letters|@\/app\/actions\/secretariat-letter-corrections)$/}, args=>({path:args.path,namespace:'mock'}));
-    plugin.onLoad({filter:/.*/,namespace:'mock'}, args=>({contents:args.path==='next/link' ? "import React from 'react'; export default function Link(props){return React.createElement('a',props);}" : "export async function registerSecretariatLetter(){}; export async function advanceSecretariatLetter(){}; export async function correctSecretariatLetter(){};",loader:'js',resolveDir:root}));
+    plugin.onResolve({filter:/^(next\/link|@\/app\/actions\/secretariat-letters|@\/app\/actions\/secretariat-letter-corrections|@\/app\/actions\/editor-media)$/}, args=>({path:args.path,namespace:'mock'}));
+    plugin.onLoad({filter:/.*/,namespace:'mock'}, args=>({contents:args.path==='next/link' ? "import React from 'react'; export default function Link(props){return React.createElement('a',props);}" : "export async function registerSecretariatLetter(){}; export async function advanceSecretariatLetter(){}; export async function correctSecretariatLetter(){}; export async function listEditorMedia(){return [];};",loader:'js',resolveDir:root}));
   }}],
 });
 const css = readdirSync(root+'/.next/static/chunks').filter(file=>file.endsWith('.css')).map(file=>readFileSync(root+'/.next/static/chunks/'+file,'utf8')).join('\n');
@@ -51,11 +51,12 @@ try {
     await page.getByRole('button',{name:'Koreksi data',exact:true}).click();
     const dialog=page.getByRole('dialog',{name:'Koreksi register surat',exact:true});
     await dialog.getByLabel('Nomor surat resmi').fill('001/SB/XI/2026');
-    await dialog.getByLabel('Alasan koreksi').fill('Melengkapi nomor sesuai surat asli');
+    const alasan=dialog.locator('[contenteditable="true"]');
+    await alasan.fill('Melengkapi nomor sesuai surat asli');
     // Regression: the shared modal must not steal focus after typing has begun.
     await page.evaluate(()=>new Promise(resolve=>setTimeout(resolve,60)));
-    assert.equal(await dialog.getByLabel('Alasan koreksi').inputValue(),'Melengkapi nomor sesuai surat asli');
-    assert.equal(await dialog.getByLabel('Alasan koreksi').evaluate(input=>document.activeElement===input),true);
+    assert.equal(await alasan.textContent(),'Melengkapi nomor sesuai surat asli');
+    assert.equal(await alasan.evaluate(el=>document.activeElement===el),true);
     assert.deepEqual(await dialog.locator('form').evaluate(form=>Array.from(form.elements).filter(input=>input.willValidate && !input.validity.valid).map(input=>({name:input.name,value:input.value,message:input.validationMessage}))),[]);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Overflow at ${width}`);
     await page.getByRole('button',{name:'Tutup dialog'}).click();

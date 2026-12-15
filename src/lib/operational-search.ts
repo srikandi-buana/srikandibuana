@@ -50,7 +50,7 @@ export async function searchOperationalRecords(
     can(identity, "field:organisasi:read");
   if (canReadMembers) {
     const href = can(identity, "membership:activate")
-      ? "/app/sekretariat/anggota"
+      ? "/app/sekretariat/keanggotaan"
       : can(identity, "field:organisasi:read")
         ? "/app/bidang/organisasi/data"
         : "/app/pengurus/anggota";

@@ -1060,7 +1060,7 @@ function applyAction(state: State, action: Action): { state: State; result: Exec
             date: DEMO_DAY,
             audience: "Bidang Pelatihan",
             read: false,
-            href: "/app/anggota/agenda",
+            href: "/app/agenda",
             tone: "success",
           },
           ...state.notices,
@@ -1071,7 +1071,7 @@ function applyAction(state: State, action: Action): { state: State; result: Exec
           action: "Mendaftar pelatihan",
           detail: `${t.title} — kursi ${t.registered + 1}/${t.seats}`,
           app: "anggota",
-          href: "/app/anggota/agenda",
+          href: "/app/agenda",
         }),
       };
       return ok(next, `Terdaftar di ${t.title}. Kursi ${t.registered + 1}/${t.seats}.`);

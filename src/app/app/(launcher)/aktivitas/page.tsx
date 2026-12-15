@@ -1,279 +1,227 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MessageSquare, Heart, MessagesSquare, Sparkles, Users, Newspaper } from "lucide-react";
+import { Inbox, ListChecks, MessageSquare } from "lucide-react";
 import { requireIdentity } from "@/lib/session";
-import { loadAktivitasSaya, loadHubunganSosial, type HubunganSosialItem } from "@/lib/member-aktivitas";
-import { Badge, Card, CardHeader, PageHeader, EmptyInline } from "@/components/ui";
+import { loadMemberAreaData } from "@/lib/member-area";
+import { hitungBelumBaca } from "@/lib/pesan";
+import { Badge, Card, CardHeader, PageHeader, EmptyInline, Notice } from "@/components/ui";
 import { formatDateID } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Aktivitas" };
 
 const FILTERS = [
   ["semua", "Semua"],
-  ["kabar", "Postingan"],
-  ["diskusi", "Diskusi"],
-  ["komentar", "Komentar"],
-  ["apresiasi", "Apresiasi"],
-  ["sosial", "Hubungan sosial"],
+  ["aktif", "Aktif"],
+  ["terlambat", "Terlambat"],
+  ["selesai", "Selesai"],
 ] as const;
 
-function DaftarSosial({ items, label }: { items: HubunganSosialItem[]; label: string }) {
-  return (
-    <div>
-      <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</p>
-      {items.length ? (
-        <ul className="divide-y divide-line">
-          {items.map((item) => (
-            <li key={item.userId}>
-              {item.personId ? (
-                <Link href={`/app/anggota/profil/${item.personId}`} className="block px-4 py-2.5 hover:bg-paper">
-                  <p className="text-[12.5px] font-semibold text-ink">{item.nama}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">{formatDateID(item.waktu)}</p>
-                </Link>
-              ) : (
-                <div className="px-4 py-2.5">
-                  <p className="text-[12.5px] font-semibold text-ink">{item.nama}</p>
-                  <p className="mt-0.5 text-[11px] text-muted">{formatDateID(item.waktu)}</p>
-                </div>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div className="px-4 py-3">
-          <EmptyInline>Belum ada catatan.</EmptyInline>
-        </div>
-      )}
-    </div>
-  );
-}
+const STATUS_TASK: Record<string, string> = {
+  belum: "Belum dimulai",
+  proses: "Sedang dikerjakan",
+  selesai: "Selesai",
+  dibatalkan: "Dibatalkan",
+};
 
 /**
- * Ruang Aktivitas — pusat interaksi sosial pengguna dengan kategori
- * terstruktur (kabar, diskusi forum, komentar, apresiasi, hubungan sosial),
- * semuanya dari transaksi komunitas yang sebenarnya. Filter bekerja lewat
- * parameter URL (dapat dibagikan). Aktivitas login bukan aktivitas sosial —
- * status personal dan pesan pribadi menyusul pada tahap arsitektur berikutnya.
+ * Pusat Aktivitas — mengikuti tab Aktivitas pada aplikasi Android: pantau
+ * pesan, tugas, dan tindak lanjut di satu tempat. Catatan interaksi sosial
+ * (kabar, diskusi, komentar, apresiasi, hubungan sosial) berada di Riwayat.
  */
 export default async function AktivitasPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string }>;
+  searchParams: Promise<{ tugas?: string }>;
 }) {
-  const { filter: filterRaw } = await searchParams;
-  const filter = FILTERS.some(([key]) => key === filterRaw) ? filterRaw! : "semua";
-  const tampil = (key: string) => filter === "semua" || filter === key;
+  const { tugas: tugasRaw } = await searchParams;
+  const tugas = FILTERS.some(([key]) => key === tugasRaw) ? tugasRaw! : "semua";
 
   const identity = await requireIdentity();
-  let data: Awaited<ReturnType<typeof loadAktivitasSaya>> | null = null;
-  let unavailable = false;
+
+  let area: Awaited<ReturnType<typeof loadMemberAreaData>> | null = null;
+  let unread: Awaited<ReturnType<typeof hitungBelumBaca>> | null = null;
+  let gagal = false;
   try {
-    data = await loadAktivitasSaya(identity.userId);
+    area = await loadMemberAreaData(identity);
   } catch (reason) {
-    unavailable = true;
+    gagal = true;
     const errorType =
       reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
         ? reason.name
         : "UnknownError";
-    console.warn("[member-aktivitas] Source unavailable", errorType);
+    console.warn("[pusat-aktivitas] Member area unavailable", errorType);
   }
-  let sosial: Awaited<ReturnType<typeof loadHubunganSosial>> | null = null;
   try {
-    sosial = await loadHubunganSosial(identity.userId);
-  } catch {
-    sosial = null;
+    unread = await hitungBelumBaca(identity.userId);
+  } catch (reason) {
+    gagal = true;
+    const errorType =
+      reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
+        ? reason.name
+        : "UnknownError";
+    console.warn("[pusat-aktivitas] Pesan unread unavailable", errorType);
   }
 
-  const topik = data?.topik ?? [];
-  const kabar = topik.filter((item) => item.jenis === "status");
-  const forumTopik = topik.filter((item) => item.jenis !== "status");
-  const balasan = data?.balasan ?? [];
-  const totalInteraksi = topik.length + balasan.length;
+  const semuaTugas = area?.tasks ?? [];
+  const tugasAktif = semuaTugas.filter((item) => item.status !== "selesai" && item.status !== "dibatalkan");
+  const daftarTugas = semuaTugas.filter((item) => {
+    if (tugas === "aktif") return item.status !== "selesai" && item.status !== "dibatalkan";
+    if (tugas === "terlambat") return item.isOverdue;
+    if (tugas === "selesai") return item.status === "selesai";
+    return true;
+  });
+  const pelatihan = area?.trainings ?? [];
+  const totalBelumBaca = unread ? unread.pesan + unread.permintaan : 0;
 
   return (
     <div className="pb-10">
       <PageHeader
-        eyebrow="Ruang pribadi"
+        eyebrow="Pusat aktivitas"
         title="Aktivitas"
-        description="Pusat interaksi Anda — kabar, diskusi forum, komentar, apresiasi, dan hubungan sosial, semuanya dari catatan transaksi yang sebenarnya."
+        description="Pantau pesan, tugas, dan tindak lanjut Anda di satu tempat."
       />
 
-      <div className="mb-4 flex flex-wrap gap-1.5" role="navigation" aria-label="Saring aktivitas">
-        {FILTERS.map(([key, label]) => (
-          <Link
-            key={key}
-            href={key === "semua" ? "/app/aktivitas" : `/app/aktivitas?filter=${key}`}
-            aria-current={filter === key}
-            className={`min-h-[34px] rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition ${
-              filter === key
-                ? "border-primary-600 bg-primary-600 text-white"
-                : "border-line bg-white text-ink2 hover:border-primary-300"
-            }`}
-          >
-            {label}
-          </Link>
-        ))}
-      </div>
-
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        {[
-          ["Kabar saya", kabar.length],
-          ["Topik forum", forumTopik.length],
-          ["Komentar saya", balasan.length],
-          ["Apresiasi diterima", data?.sukaDiterima ?? 0],
-          ["Pengikut", sosial?.jumlahPengikut ?? 0],
-        ].map(([label, value]) => (
-          <div key={String(label)} className="rounded-2xl border border-line bg-white px-4 py-3">
-            <p className="text-[11px] text-muted">{label}</p>
-            <p className="mt-0.5 font-display text-xl font-semibold text-ink">{value}</p>
-          </div>
-        ))}
-      </div>
-
-      {unavailable ? (
-        <Card className="mt-4">
-          <p role="alert" className="px-4 py-4 text-[12px] text-muted">
-            Data aktivitas belum dapat dimuat. Muat ulang halaman setelah koneksi pulih.
-          </p>
-        </Card>
+      {gagal ? (
+        <div className="mb-4">
+          <Notice tone="warning" title="Sebagian data belum dapat dimuat">
+            Muat ulang halaman setelah layanan pulih. Halaman tidak menampilkan catatan contoh.
+          </Notice>
+        </div>
       ) : null}
 
-      <div className="mt-4 grid items-start gap-4 lg:grid-cols-2">
-        <div className="space-y-4">
-          {tampil("kabar") ? (
-            <Card>
-              <CardHeader
-                title="Kabar saya"
-                subtitle="Status/kabar yang Anda bagikan"
-                action={<Newspaper size={14} className="text-muted2" />}
-              />
-              {kabar.length ? (
-                <ul className="divide-y divide-line">
-                  {kabar.map((item) => (
-                    <li key={item.id}>
-                      <Link href={`/forum/${item.slug}`} className="block px-4 py-3 hover:bg-paper">
-                        <p className="min-w-0 truncate text-[13px] font-semibold text-ink">{item.judul}</p>
-                        <p className="mt-1 text-[11px] text-muted">
-                          {formatDateID(item.waktu)} · {item.jumlahSuka} apresiasi
-                        </p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="px-4 py-4">
-                  <EmptyInline>Belum ada kabar. Bagikan kabar dari halaman Beranda.</EmptyInline>
-                </div>
-              )}
-            </Card>
-          ) : null}
-
-          {tampil("diskusi") ? (
-            <Card>
-              <CardHeader
-                title="Topik forum saya"
-                subtitle="Diskusi yang Anda tulis di forum komunitas"
-                action={<MessageSquare size={14} className="text-muted2" />}
-              />
-              {forumTopik.length ? (
-                <ul className="divide-y divide-line">
-                  {forumTopik.map((item) => (
-                    <li key={item.id}>
-                      <Link href={`/forum/${item.slug}`} className="block px-4 py-3 hover:bg-paper">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <p className="min-w-0 truncate text-[13px] font-semibold text-ink">{item.judul}</p>
-                          <Badge tone="neutral">{item.kategori}</Badge>
-                        </div>
-                        <p className="mt-1 text-[11px] text-muted">
-                          {formatDateID(item.waktu)} · {item.jumlahBalasan} balasan · {item.jumlahSuka} apresiasi
-                        </p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="px-4 py-4">
-                  <EmptyInline>Belum ada topik. Mulai diskusi di halaman Forum.</EmptyInline>
-                </div>
-              )}
-            </Card>
-          ) : null}
-        </div>
-
-        <div className="space-y-4">
-          {tampil("komentar") ? (
-            <Card>
-              <CardHeader
-                title="Komentar saya"
-                subtitle="Balasan terakhir yang Anda tulis"
-                action={<MessagesSquare size={14} className="text-muted2" />}
-              />
-              {balasan.length ? (
-                <ul className="divide-y divide-line">
-                  {balasan.map((item) => (
-                    <li key={item.id}>
-                      <Link href={`/forum/${item.topikSlug}`} className="block px-4 py-3 hover:bg-paper">
-                        <p className="text-[11px] text-muted">
-                          pada <span className="font-semibold text-ink2">{item.topikJudul}</span> · {formatDateID(item.waktu)}
-                        </p>
-                        <p className="mt-1 line-clamp-2 text-[12px] leading-relaxed text-ink2">{item.cuplikan}</p>
-                        <p className="mt-1 text-[11px] text-muted">{item.jumlahSuka} apresiasi</p>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="px-4 py-4">
-                  <EmptyInline>Belum ada balasan yang tercatat.</EmptyInline>
-                </div>
-              )}
-            </Card>
-          ) : null}
-
-          {tampil("apresiasi") ? (
-            <Card>
-              <CardHeader
-                title="Apresiasi"
-                subtitle="Pengakuan dari dan untuk sesama anggota"
-                action={<Heart size={14} className="text-muted2" />}
-              />
-              <div className="flex items-center justify-between gap-3 px-4 py-4">
-                <div>
-                  <p className="text-[13px] font-semibold text-ink">
-                    {data?.sukaDiterima ?? 0} apresiasi diterima
-                  </p>
-                  <p className="mt-0.5 text-[11.5px] text-muted">
-                    {data?.sukaDiberi ?? 0} apresiasi Anda berikan kepada sesama
-                  </p>
-                </div>
-                <Link href="/forum" className="sb-btn sb-btn-outline min-h-9 text-[12px]">Buka Forum</Link>
-              </div>
-            </Card>
-          ) : null}
-
-          {tampil("sosial") ? (
-            <Card>
-              <CardHeader
-                title="Hubungan sosial"
-                subtitle="Pengikut baru dan akun yang Anda ikuti — data follow yang sebenarnya"
-                action={<Users size={14} className="text-muted2" />}
-              />
-              <DaftarSosial items={sosial?.pengikutBaru ?? []} label="Pengikut baru" />
-              <div className="border-t border-line" />
-              <DaftarSosial items={sosial?.mengikutiBaru ?? []} label="Mengikuti" />
-            </Card>
-          ) : null}
-
-          <div className="rounded-sb-sm border border-[var(--sb-info)]/25 bg-[var(--sb-info-bg)] px-3.5 py-3 text-[11.5px] leading-relaxed text-[var(--sb-info)]">
-            <div className="mb-0.5 flex items-center gap-1.5 font-semibold">
-              <Sparkles size={13} /> Bertahap sesuai arsitektur
-            </div>
-            {totalInteraksi > 0 ? "Interaksi Anda di atas tercatat langsung dari transaksi komunitas. " : ""}
-            Status personal dan pesan pribadi (direct message) menyusul pada tahap berikutnya —
-            lihat dokumen Arsitektur Pengalaman Pengguna.
-          </div>
-        </div>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <Link href="/app/pesan" className="rounded-2xl border border-line bg-white px-3 py-3 transition hover:border-primary-300 sm:px-4">
+          <p className="text-[10.5px] text-muted">Pesan baru</p>
+          <p className="mt-0.5 font-display text-xl font-semibold text-ink">{unread ? unread.pesan : "—"}</p>
+        </Link>
+        <Link href="/app/pesan" className="rounded-2xl border border-line bg-white px-3 py-3 transition hover:border-primary-300 sm:px-4">
+          <p className="text-[10.5px] text-muted">Permintaan</p>
+          <p className="mt-0.5 font-display text-xl font-semibold text-ink">{unread ? unread.permintaan : "—"}</p>
+        </Link>
+        <Link href="/app/anggota/tugas" className="rounded-2xl border border-line bg-white px-3 py-3 transition hover:border-primary-300 sm:px-4">
+          <p className="text-[10.5px] text-muted">Tugas aktif</p>
+          <p className="mt-0.5 font-display text-xl font-semibold text-ink">{tugasAktif.length}</p>
+        </Link>
       </div>
+
+      <Link
+        href="/app/pesan"
+        className="mt-3 flex items-center gap-3 rounded-2xl border border-line bg-white p-4 transition hover:border-primary-300 hover:bg-paper"
+      >
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-50 text-primary-700">
+          <Inbox size={17} aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[13px] font-bold text-ink">Kotak pesan</span>
+          <span className="mt-0.5 block text-[11px] leading-relaxed text-muted">
+            {totalBelumBaca > 0 ? `${totalBelumBaca} pembaruan belum dibaca` : "Buka percakapan dan permintaan pesan"}
+          </span>
+        </span>
+        <MessageSquare size={15} className="shrink-0 text-muted2" aria-hidden />
+      </Link>
+
+      <section className="mt-5">
+        <Card>
+          <CardHeader
+            title="Tugas saya"
+            subtitle="Tindak lanjut yang ditugaskan kepada Anda."
+            action={<Link href="/app/anggota/tugas" className="text-[11px] font-semibold text-primary-700 hover:underline">Semua tugas</Link>}
+          />
+          <div className="flex flex-wrap gap-1.5 px-4 pt-3" role="navigation" aria-label="Saring tugas">
+            {FILTERS.map(([key, label]) => (
+              <Link
+                key={key}
+                href={key === "semua" ? "/app/aktivitas" : `/app/aktivitas?tugas=${key}`}
+                aria-current={tugas === key}
+                className={`min-h-[34px] rounded-full border px-3.5 py-1.5 text-[11.5px] font-semibold transition ${
+                  tugas === key
+                    ? "border-primary-600 bg-primary-600 text-white"
+                    : "border-line bg-white text-ink2 hover:border-primary-300"
+                }`}
+              >
+                {label}
+              </Link>
+            ))}
+          </div>
+          {daftarTugas.length ? (
+            <ul className="divide-y divide-line">
+              {daftarTugas.map((task) => (
+                <li key={task.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-semibold text-ink">{task.title}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      {task.referenceNo}
+                      {task.dueDate ? ` · tenggat ${formatDateID(task.dueDate)}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {task.isOverdue && task.status !== "selesai" && task.status !== "dibatalkan" ? (
+                      <Badge tone="danger">Terlambat</Badge>
+                    ) : null}
+                    <Badge tone={task.status === "selesai" ? "success" : task.status === "dibatalkan" ? "neutral" : "warning"}>
+                      {STATUS_TASK[task.status] ?? task.status}
+                    </Badge>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="px-4 py-4">
+              <EmptyInline>
+                {tugas === "semua"
+                  ? "Belum ada tugas yang tercatat untuk Anda."
+                  : "Tidak ada tugas untuk saringan ini."}
+              </EmptyInline>
+            </div>
+          )}
+        </Card>
+      </section>
+
+      <section className="mt-5">
+        <Card>
+          <CardHeader
+            title="Pelatihan mendatang"
+            subtitle="Program yang relevan untuk Anda."
+            action={<Link href="/app/agenda" className="text-[11px] font-semibold text-primary-700 hover:underline">Lihat agenda</Link>}
+          />
+          {pelatihan.length ? (
+            <ul className="divide-y divide-line">
+              {pelatihan.map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-semibold text-ink">{item.title}</p>
+                    <p className="mt-0.5 text-[11px] text-muted">
+                      {formatDateID(item.date, "short")}
+                      {item.startTime ? ` · ${item.startTime} WIB` : ""}
+                      {item.location ? ` · ${item.location}` : ""}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Badge tone={item.status === "registration_open" ? "success" : "neutral"}>
+                      {item.status === "registration_open" ? "Dibuka" : "Terjadwal"}
+                    </Badge>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div className="px-4 py-4">
+              <EmptyInline>Belum ada pelatihan mendatang yang tersedia.</EmptyInline>
+            </div>
+          )}
+          <div className="border-t border-line px-4 py-2.5 text-[10.5px] leading-relaxed text-muted2">
+            Pendaftaran pelatihan dan rekap presensi tersedia di{" "}
+            <Link href="/app/agenda" className="font-semibold text-primary-700 underline">Agenda</Link>.
+            Catatan interaksi sosial (kabar, diskusi, komentar, apresiasi) berada di{" "}
+            <Link href="/app/riwayat" className="font-semibold text-primary-700 underline">Riwayat</Link>.
+          </div>
+        </Card>
+      </section>
+
+      <p className="mt-4 flex items-center gap-1.5 text-[11px] text-muted">
+        <ListChecks size={13} aria-hidden />
+        Tugas dan pelatihan di atas berasal dari transaksi organisasi yang sah.
+      </p>
     </div>
   );
 }

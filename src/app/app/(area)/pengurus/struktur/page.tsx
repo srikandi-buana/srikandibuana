@@ -385,7 +385,7 @@ export default async function StrukturPage() {
           { label: "Unit organisasi aktif", value: units.length, note: "Unit dalam data organisasi", href: "#susunan-unit", action: "Buka unit organisasi" },
           { label: "Bidang resmi", value: fieldUnits.length, note: "Unit bertipe bidang", href: "#susunan-unit", action: "Tinjau bidang resmi" },
           { label: "Personel inti tercatat", value: rosterSummary.core_count, note: "Jabatan inti yang tercatat tepat", href: "#susunan-unit", action: "Buka Pengurus inti" },
-          { label: "Anggota aktif", value: rosterSummary.active_count, note: "Keanggotaan valid per hari ini", href: "/app/sekretariat/anggota", action: "Buka Buku Induk" },
+          { label: "Anggota aktif", value: rosterSummary.active_count, note: "Keanggotaan valid per hari ini", href: "/app/sekretariat/keanggotaan", action: "Buka Buku Induk" },
         ]}
       />
     </div>

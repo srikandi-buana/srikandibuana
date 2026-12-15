@@ -595,15 +595,21 @@ export function KomunitasDirectory({ items }: { items: KomunitasItem[] }) {
 
 export function TopikPopulerRail({
   items,
+  title = "Topik Populer",
+  linkLabel = "Lihat Semua →",
+  linkHref = "/forum?tab=populer",
 }: {
   items: { slug: string; judul: string; kategori: string; dilihat: number; balasan: number }[];
+  title?: string;
+  linkLabel?: string;
+  linkHref?: string;
 }) {
   return (
     <section className="rounded-2xl border border-line bg-white p-4">
       <h2 className="mb-2.5 flex items-center gap-1.5 text-[13px] font-bold text-ink">
-        <Flame size={15} className="text-amber-500" aria-hidden /> Topik Populer
-        <Link href="/forum?tab=terpopuler" className="ml-auto text-[11px] font-semibold text-primary-700 hover:underline">
-          Lihat Semua →
+        <Flame size={15} className="text-amber-500" aria-hidden /> {title}
+        <Link href={linkHref} className="ml-auto text-[11px] font-semibold text-primary-700 hover:underline">
+          {linkLabel}
         </Link>
       </h2>
       <ol className="space-y-2.5">

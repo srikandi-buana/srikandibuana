@@ -2,8 +2,9 @@
  * APPROVED FIELD REGISTRY — Blueprint V9.1 §1.3 / §8.3
  *
  * Blueprint rule: the four bidang below are treated as ratified organisational
- * units ("bidang resmi"). Technical attributes that the blueprint does not
- * record are marked "Belum tercatat" (see §28) — never invented.
+ * units ("bidang resmi"). Dasar keputusan (SK), koordinator, dan masa jabatan
+ * kini dicatat lewat Editor struktur & masa jabatan pada data organisasi
+ * (v9.field_applications) — nilai yang belum dicatat tidak pernah dikarang.
  *
  * Config status is deliberately separated from organisational status (§42.1).
  */
@@ -16,10 +17,6 @@ export interface FieldDef {
   name: string;
   shortName: string;
   mandate: string;
-  decision: { kind: string; number: string; date: string; note: string };
-  period: { start: string; end: string };
-  coordinator: string;
-  coordinatorNote: string;
   appStatus: FieldAppStatus;
   appHref: string;
   icon: "users" | "sprout" | "graduation" | "store";
@@ -38,15 +35,6 @@ export const FIELDS: FieldDef[] = [
     shortName: "Organisasi & Keanggotaan",
     mandate:
       "Mengelola partisipasi, komunikasi, penguatan organisasi, kaderisasi, kebutuhan anggota, dan koordinasi internal.",
-    decision: {
-      kind: "Struktur kerja organisasi (dasar keputusan resmi)",
-      number: "Belum tercatat",
-      date: "Belum tercatat",
-      note: "Nomor & tanggal SK pengesahan belum tercatat pada dokumen yang tersedia.",
-    },
-    period: { start: "Belum tercatat", end: "Belum tercatat" },
-    coordinator: "Belum tercatat",
-    coordinatorNote: "Koordinator definitif menunggu keputusan organisasi.",
     appStatus: "disiapkan",
     appHref: "/app/bidang/organisasi",
     icon: "users",
@@ -70,15 +58,6 @@ export const FIELDS: FieldDef[] = [
     shortName: "Pertanian & Produksi",
     mandate:
       "Mengelola kegiatan teknis pertanian dan pencatatan produksi: lahan/petak, komoditas, kalender tanam, budidaya, input, kunjungan lapangan, pertumbuhan, panen, pascapanen, kualitas, dan sarana pertanian.",
-    decision: {
-      kind: "Struktur kerja organisasi (dasar keputusan resmi)",
-      number: "Belum tercatat",
-      date: "Belum tercatat",
-      note: "Nomor & tanggal SK pengesahan belum tercatat pada dokumen yang tersedia.",
-    },
-    period: { start: "Belum tercatat", end: "Belum tercatat" },
-    coordinator: "Belum tercatat",
-    coordinatorNote: "Koordinator definitif menunggu keputusan organisasi.",
     appStatus: "disiapkan",
     appHref: "/app/bidang/pertanian",
     icon: "sprout",
@@ -105,15 +84,6 @@ export const FIELDS: FieldDef[] = [
     shortName: "Pemberdayaan & Pelatihan",
     mandate:
       "Merencanakan dan mengukur peningkatan pengetahuan, keterampilan, dan kapasitas anggota: analisis kebutuhan, rencana pelatihan, kelas, narasumber, materi, peserta, kehadiran, asesmen, evaluasi, sertifikat, dan tindak lanjut.",
-    decision: {
-      kind: "Struktur kerja organisasi (dasar keputusan resmi)",
-      number: "Belum tercatat",
-      date: "Belum tercatat",
-      note: "Nomor & tanggal SK pengesahan belum tercatat pada dokumen yang tersedia.",
-    },
-    period: { start: "Belum tercatat", end: "Belum tercatat" },
-    coordinator: "Belum tercatat",
-    coordinatorNote: "Koordinator definitif menunggu keputusan organisasi.",
     appStatus: "disiapkan",
     appHref: "/app/bidang/pelatihan",
     icon: "graduation",
@@ -140,15 +110,6 @@ export const FIELDS: FieldDef[] = [
     shortName: "Usaha & Kemitraan",
     mandate:
       "Mengembangkan kegiatan ekonomi dan mengelola hubungan usaha/mitra: pemetaan produk, produsen, HPP, harga, daftar produk, stok, pesanan, pelanggan, penjualan, promosi, peluang pasar, database mitra, komunikasi, proposal, perjanjian, dan milestone kerja sama.",
-    decision: {
-      kind: "Struktur kerja organisasi (dasar keputusan resmi)",
-      number: "Belum tercatat",
-      date: "Belum tercatat",
-      note: "Nomor & tanggal SK pengesahan belum tercatat pada dokumen yang tersedia.",
-    },
-    period: { start: "Belum tercatat", end: "Belum tercatat" },
-    coordinator: "Belum tercatat",
-    coordinatorNote: "Koordinator definitif menunggu keputusan organisasi.",
     appStatus: "disiapkan",
     appHref: "/app/bidang/usaha",
     icon: "store",

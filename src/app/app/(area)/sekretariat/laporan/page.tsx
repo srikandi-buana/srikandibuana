@@ -350,7 +350,7 @@ export default async function LaporanSekretariatPage({
                 ))}
               </ul>
               <div className="border-t border-line px-4 py-3">
-                <Link href="/app/sekretariat/anggota" className="text-[11px] font-semibold text-primary-700">Buka Buku Induk <ArrowRight size={12} className="inline" /></Link>
+                <Link href="/app/sekretariat/keanggotaan" className="text-[11px] font-semibold text-primary-700">Buka Buku Induk <ArrowRight size={12} className="inline" /></Link>
               </div>
             </Card>
           </div>

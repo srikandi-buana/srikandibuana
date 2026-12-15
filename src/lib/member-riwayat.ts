@@ -27,11 +27,20 @@ export interface RiwayatAkun {
   ringkasan: string;
 }
 
+export interface RiwayatSosial {
+  id: string;
+  waktu: string | null;
+  jenis: string;
+  judul: string;
+  sub: string;
+}
+
 export interface RiwayatSaya {
   keanggotaan: RiwayatKeanggotaan[];
   kontribusi: RiwayatKontribusi[];
   kontribusiTotal: string;
   akun: RiwayatAkun[];
+  sosial: RiwayatSosial[];
   unavailable: boolean;
 }
 
@@ -47,6 +56,7 @@ export async function loadRiwayatSaya(userId: string, organizationId: string): P
     kontribusi: [],
     kontribusiTotal: "0",
     akun: [],
+    sosial: [],
     unavailable: false,
   };
 
@@ -138,11 +148,11 @@ export async function loadRiwayatSaya(userId: string, organizationId: string): P
         event.id::text,
         event.action,
         event.entity_type,
-        to_char(event.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+        to_char(event.occurred_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
         LEFT(COALESCE(event.after_state #>> '{preferred_name}', event.entity_type), 120) AS ringkasan
       FROM v9.audit_events AS event
       WHERE event.actor_user_id = ${userId} AND event.organization_id = ${organizationId}
-      ORDER BY event.created_at DESC
+      ORDER BY event.occurred_at DESC
       LIMIT 20
     `);
     result.akun = rows.map((row) => ({
@@ -151,6 +161,79 @@ export async function loadRiwayatSaya(userId: string, organizationId: string): P
       entitas: row.entity_type,
       waktu: row.waktu,
       ringkasan: row.ringkasan,
+    }));
+  } catch {
+    result.unavailable = true;
+  }
+
+  // Riwayat sosial — kronologi postingan, interaksi, dan perubahan hubungan
+  // sosial (ikuti/favorit/lapor). Perubahan hubungan tercatat sejak fitur ini
+  // tersedia; peristiwa lebih dahulu tidak dapat direkonstruksi.
+  try {
+    const rows = rowsFromResult<{
+      id: string;
+      waktu: string | null;
+      jenis: string;
+      judul: string;
+      sub: string;
+    }>(await sql`
+      (
+        SELECT
+          topik.id::text AS id,
+          to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+          'postingan' AS jenis,
+          LEFT(topik.judul, 120) AS judul,
+          COALESCE(kategori.nama, '') AS sub
+        FROM komunitas.topik AS topik
+        LEFT JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+        WHERE topik.penulis_id = ${userId}
+      )
+      UNION ALL
+      (
+        SELECT
+          balasan.id::text AS id,
+          to_char(balasan.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+          'balasan' AS jenis,
+          LEFT(topik2.judul, 120) AS judul,
+          LEFT(balasan.isi, 120) AS sub
+        FROM komunitas.balasan AS balasan
+        INNER JOIN komunitas.topik AS topik2 ON topik2.id = balasan.topik_id
+        WHERE balasan.penulis_id = ${userId}
+      )
+      UNION ALL
+      (
+        SELECT
+          suka.id::text AS id,
+          to_char(suka.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+          'apresiasi' AS jenis,
+          LEFT(COALESCE(topik3.judul, topik4.judul), 120) AS judul,
+          CASE WHEN suka.topik_id IS NOT NULL THEN 'pada topik' ELSE 'pada balasan' END AS sub
+        FROM komunitas.suka AS suka
+        LEFT JOIN komunitas.topik AS topik3 ON topik3.id = suka.topik_id
+        LEFT JOIN komunitas.balasan AS balasan2 ON balasan2.id = suka.balasan_id
+        LEFT JOIN komunitas.topik AS topik4 ON topik4.id = balasan2.topik_id
+        WHERE suka.pengguna_id = ${userId}
+      )
+      UNION ALL
+      (
+        SELECT
+          riwayat.id::text AS id,
+          to_char(riwayat.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+          riwayat.aksi AS jenis,
+          riwayat.target_label AS judul,
+          riwayat.target_jenis AS sub
+        FROM komunitas.riwayat_sosial AS riwayat
+        WHERE riwayat.user_id = ${userId}
+      )
+      ORDER BY waktu DESC NULLS LAST
+      LIMIT 100
+    `);
+    result.sosial = rows.map((row) => ({
+      id: row.id,
+      waktu: row.waktu,
+      jenis: row.jenis,
+      judul: row.judul,
+      sub: row.sub,
     }));
   } catch {
     result.unavailable = true;
