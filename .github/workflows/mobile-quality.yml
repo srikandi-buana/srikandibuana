@@ -87,7 +87,17 @@ jobs:
         env:
           EXPO_DOCTOR_WARN_ON_NETWORK_ERRORS: "1"
           EXPO_DOCTOR_ENABLE_DIRECTORY_CHECK: "0"
-        run: npx expo-doctor --verbose
+        shell: bash
+        run: |
+          set +e
+          npx expo-doctor --verbose 2>&1 | tee /tmp/expo-doctor.log
+          status=${PIPESTATUS[0]}
+          set -e
+          if [ "$status" -ne 0 ]; then
+            details="$(tail -n 18 /tmp/expo-doctor.log | tr '\n' ';' | cut -c1-1800)"
+            echo "::error title=Expo Doctor diagnostics::exit=$status; output=$details"
+          fi
+          exit "$status"
       - name: TypeScript
         run: npm run typecheck
       - name: Export Android JavaScript bundle
