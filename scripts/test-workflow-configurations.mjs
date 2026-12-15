@@ -110,6 +110,9 @@ hasil = await simpan({
 assert.equal(hasil.ok, true, "konfigurasi diperbarui: " + hasil.message);
 assert.equal(await hitungKonfigurasi(), 1, "upsert — tetap satu baris");
 assert.equal(await hitungAudit("workflow.configuration_saved"), 2, "perubahan kedua diaudit");
+const auditSimpan = (await db.query("SELECT before_state, after_state FROM v9.audit_events WHERE action='workflow.configuration_saved' ORDER BY occurred_at, id")).rows;
+assert.equal(auditSimpan[0].before_state, null, "simpan pertama tanpa keadaan sebelumnya");
+assert.equal(auditSimpan[1].before_state.approver_role, "organization_admin", "keadaan sebelum perubahan ikut tersimpan untuk rollback");
 baris = (await db.query("SELECT * FROM v9.workflow_configurations WHERE workflow_kind='jurnal-keuangan'")).rows[0];
 assert.equal(baris.approver_role, "treasurer");
 assert.equal(baris.delegate_role, null);
@@ -139,9 +142,10 @@ hasil = await reset({ workflow_kind: "jurnal-keuangan", reason: "Kembali ke kebi
 assert.equal(hasil.ok, true, "konfigurasi dihapus: " + hasil.message);
 assert.equal(await hitungKonfigurasi(), 0);
 assert.equal(await hitungAudit("workflow.configuration_reset"), 1);
-const auditReset = (await db.query("SELECT after_state FROM v9.audit_events WHERE action='workflow.configuration_reset'")).rows[0];
+const auditReset = (await db.query("SELECT before_state, after_state FROM v9.audit_events WHERE action='workflow.configuration_reset'")).rows[0];
 assert.ok(auditReset.after_state.reason.includes("Kembali ke kebijakan bawaan"), "alasan tercatat pada audit");
-assert.equal(auditReset.after_state.approver_role, "treasurer", "isi sebelumnya tercatat");
+assert.equal(auditReset.before_state.approver_role, "treasurer", "isi sebelum penghapusan tersimpan untuk rollback");
+assert.equal(auditReset.before_state.workflow_kind, "jurnal-keuangan", "jenis alur terbawa pada snapshot");
 hasil = await reset({ workflow_kind: "jurnal-keuangan", reason: "Menghapus lagi untuk pengujian." });
 assert.equal(hasil.ok, false, "reset tanpa konfigurasi ditolak");
 console.log("ok · reset teraudit + sebelumnya tercatat");

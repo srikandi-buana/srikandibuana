@@ -43,12 +43,37 @@ assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
   ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
-  ["Release Studio", release, "Persetujuan & Pengembalian Perubahan"],
 
 ]) {
   assert.match(source, /ComingSoonBadge/, name + " must show a coming-soon marker");
   assert.ok(source.includes(marker), name + " must identify the unfinished capability");
 }
+
+// Release Studio "Persetujuan & Pengembalian Perubahan" (migrasi 0094): kini
+// aktif — register persetujuan rilis (daftar periksa gerbang, keputusan oleh
+// pihak lain selain pengaju, pembatalan oleh pengaju) dan rollback konfigurasi
+// (mengembalikan keadaan system_settings/workflow_configurations ke snapshot
+// sebelum perubahan sebagai versi baru yang diaudit). Bukan migrasi data —
+// batas "riwayat commit/deployment di GitHub & Vercel" tetap dinyatakan.
+assert.ok(!/ComingSoonBadge label="Persetujuan & Pengembalian Perubahan"/.test(release), "Release Studio must no longer mark approval & rollback as coming soon");
+assert.ok(!/Approval dan rollback belum dikelola Studio/.test(release), "Release Studio must no longer deny managed approval and rollback");
+assert.ok(!/comingSoon: "Persetujuan & Pengembalian Perubahan"/.test(studio), "Studio registry must no longer list approval & rollback as coming soon");
+assert.ok(release.includes("Persetujuan rilis"), "Release Studio must keep the release approval section");
+assert.ok(release.includes("ReleaseApprovalPanel"), "Release Studio must render the real approval register");
+assert.ok(release.includes("Rollback berbeda dari migrasi data"), "Release Studio must keep the rollback vs data-migration boundary");
+assert.ok(release.includes("Riwayat commit dan deployment tetap diperiksa pada GitHub dan Vercel"), "Release Studio must keep the external release-truth boundary");
+const studioReleasesActions = read("../src/app/actions/studio-releases.ts");
+const configRollbackButton = read("../src/components/studio/config-rollback-button.tsx");
+assert.ok(studioReleasesActions.includes("v9.release_approvals"), "Release approvals must use the real table");
+assert.ok(studioReleasesActions.includes("release_approval.requested"), "Approval requests must write an audit event");
+assert.ok(studioReleasesActions.includes("release_approval.decided"), "Approval decisions must write an audit event");
+assert.ok(studioReleasesActions.includes("release_approval.cancelled"), "Approval cancellations must write an audit event");
+assert.ok(studioReleasesActions.includes("studio.config.rollback_applied"), "Config rollback must write an audit event");
+assert.ok(studioReleasesActions.includes("requested_by IS DISTINCT FROM"), "Decisions must enforce the requester-is-not-approver rule");
+assert.ok(studioReleasesActions.includes("v9.system_settings"), "Rollback must restore the real settings table");
+assert.ok(studioReleasesActions.includes("v9.workflow_configurations"), "Rollback must restore workflow configurations");
+assert.ok(configRollbackButton.includes("rollbackKonfigurasiStudio"), "History rows must trigger the real rollback action");
+assert.ok(configRollbackButton.includes("bukan migrasi data"), "Rollback UI must state it is not data migration");
 
 // Workflow Studio "Pembuat Alur Kerja" (migrasi 0093): kini aktif — konfigurasi
 // workflow generik tersimpan per alur (role penyetuju & cadangan, urutan

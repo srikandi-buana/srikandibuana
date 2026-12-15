@@ -17,7 +17,7 @@ async function readConfigHistory(organizationId:string,filter:HistoryFilter,limi
     to_char(audit.occurred_at AT TIME ZONE 'Asia/Jakarta','DD Mon YYYY, HH24:MI:SS') AS display_time
    FROM v9.audit_events AS audit
    WHERE audit.organization_id=${organizationId}
-    AND audit.entity_type='system_setting'
+    AND audit.entity_type IN ('system_setting','workflow_configuration')
     AND (audit.action,audit.entity_id) IN (SELECT entry->>'action',entry->>'entity' FROM jsonb_array_elements(${JSON.stringify(allowed)}::jsonb) AS entry)
     AND (${filter.from||null}::date IS NULL OR audit.occurred_at>=(${filter.from||null}::date::timestamp AT TIME ZONE 'Asia/Jakarta'))
     AND (${filter.to||null}::date IS NULL OR audit.occurred_at<((${filter.to||null}::date+1)::timestamp AT TIME ZONE 'Asia/Jakarta'))

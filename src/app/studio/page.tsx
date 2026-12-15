@@ -76,9 +76,9 @@ const BUILDERS = [
   {
     name: "Release Manager",
     href: "/studio/rilis",
-    description: "Gerbang rilis dan sumber CI/CD aktif. Approval konfigurasi dan metadata rollback belum disimpan di Studio.",
-    status: "CI/CD aktif",
-    comingSoon: "Persetujuan & Pengembalian Perubahan",
+    description: "Gerbang rilis dan sumber CI/CD aktif. Persetujuan rilis (pengaju ≠ penyetuju) dan pengembalian perubahan konfigurasi dikelola Studio dengan audit.",
+    status: "Persetujuan & rollback aktif",
+    comingSoon: "",
     icon: <GitBranch size={16} />,
   },
 ];

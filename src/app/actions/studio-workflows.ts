@@ -69,7 +69,11 @@ export async function saveWorkflowConfiguration(_prev: Hasil, form: FormData): P
   try {
     const sql = getV9Sql();
     const rows = rowsFromResult<{ workflow_kind: string }>(await sql`
-      WITH saved AS (
+      WITH existing AS MATERIALIZED (
+        SELECT row_to_json(w)::jsonb AS prev FROM v9.workflow_configurations AS w
+        WHERE organization_id = ${identity.organizationId} AND workflow_kind = ${kind}
+      ),
+      saved AS (
         INSERT INTO v9.workflow_configurations (
           organization_id, workflow_kind, approver_role, delegate_role, stages,
           sla_hours, value_threshold, notifications_enabled, updated_by
@@ -90,9 +94,10 @@ export async function saveWorkflowConfiguration(_prev: Hasil, form: FormData): P
         RETURNING id, organization_id, workflow_kind
       ),
       audited AS (
-        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, before_state, after_state)
         SELECT saved.organization_id, ${identity.userId}, 'workflow.configuration_saved', 'workflow_configuration',
-          saved.id::text,
+          'workflow_configuration',
+          (SELECT prev FROM existing),
           jsonb_build_object(
             'workflow_kind', ${kind}::text,
             'approver_role', ${approverRole}::text,
@@ -135,20 +140,16 @@ export async function resetWorkflowConfiguration(_prev: Hasil, form: FormData): 
       WITH removed AS (
         DELETE FROM v9.workflow_configurations
         WHERE organization_id = ${identity.organizationId} AND workflow_kind = ${kind}
-        RETURNING id, organization_id, approver_role, delegate_role, stages, sla_hours, value_threshold, notifications_enabled
+        RETURNING id, organization_id, workflow_kind, approver_role, delegate_role, stages, sla_hours, value_threshold, notifications_enabled
       ),
       audited AS (
-        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state)
+        INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, before_state, after_state)
         SELECT removed.organization_id, ${identity.userId}, 'workflow.configuration_reset', 'workflow_configuration',
-          removed.id::text,
+          'workflow_configuration',
+          to_jsonb(removed),
           jsonb_build_object(
             'workflow_kind', ${kind}::text,
-            'approver_role', removed.approver_role,
-            'delegate_role', removed.delegate_role,
-            'stages', removed.stages,
-            'sla_hours', removed.sla_hours,
-            'value_threshold', removed.value_threshold,
-            'notifications_enabled', removed.notifications_enabled,
+            'removed', true,
             'reason', ${reason}::text
           )
         FROM removed
