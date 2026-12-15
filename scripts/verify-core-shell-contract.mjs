@@ -927,7 +927,7 @@ assert.ok(
 );
 assert.ok(
   studioHome.includes('status: "Form Builder aktif"') &&
-  studioHome.includes('status: "Dashboard aktif"') &&
+  studioHome.includes('status: "Tata letak & widget bebas aktif"') &&
   studioApplications.includes("Daftar rute aplikasi inti") &&
   !/Katalog route|daftar demo/i.test(studioApplications) &&
   fieldNavigation.includes('label: "Produk"') &&

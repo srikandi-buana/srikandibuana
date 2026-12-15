@@ -12,7 +12,8 @@ import { CONFIG_HISTORY_KINDS } from "@/lib/studio-history-schema";
  * (1) register persetujuan rilis: pengajuan dengan daftar periksa gerbang rilis,
  * keputusan oleh pihak lain selain pengaju (pengaju ≠ penyetuju), pembatalan
  * oleh pengaju; (2) rollback konfigurasi: mengembalikan keadaan sebuah perubahan
- * konfigurasi tersimpan (system_settings / workflow_configurations) ke snapshot
+ * konfigurasi tersimpan (system_settings / workflow_configurations /
+ * dashboard_layouts) ke snapshot
  * sebelum perubahan, sebagai versi baru yang diaudit. Rollback konfigurasi BUKAN
  * migrasi data — data operasional tidak disentuh. Riwayat commit dan deployment
  * tetap diperiksa pada GitHub dan Vercel.
@@ -223,7 +224,8 @@ interface AuditSnapshot {
  * Rollback konfigurasi: kembalikan keadaan sebelum sebuah perubahan konfigurasi
  * tersimpan — sebagai versi baru yang diaudit. Berlaku untuk entri riwayat
  * konfigurasi (system_settings: situs, profil, kebijakan, halaman login, tema,
- * kepadatan, layout Beranda) dan konfigurasi workflow. Bukan migrasi data.
+ * kepadatan, layout Beranda), tata letak dashboard (dashboard_layouts), dan
+ * konfigurasi workflow. Bukan migrasi data.
  */
 export async function rollbackKonfigurasiStudio(_prev: Hasil, form: FormData): Promise<Hasil> {
   const identity = await requireIdentity();
@@ -255,7 +257,70 @@ export async function rollbackKonfigurasiStudio(_prev: Hasil, form: FormData): P
     }
 
     let changed = 0;
-    if (event.entity_type === "system_setting") {
+    if (event.entity_type === "system_setting" && event.entity_id === "dashboard_layout") {
+      const before = (event.before_state ?? null) as Record<string, unknown> | null;
+      const after = (event.after_state ?? null) as Record<string, unknown> | null;
+      const domain = String(before?.dashboard_key ?? after?.dashboard_key ?? "");
+      const role = String(before?.role_key ?? after?.role_key ?? "");
+      if (!/^[a-z0-9][a-z0-9-]{0,39}$/.test(domain) || !/^[a-z0-9_-]{0,40}$/.test(role)) {
+        return { ok: false, message: "Isi snapshot tata letak tidak dikenal — pengembalian tidak dilakukan." };
+      }
+      const valid = !before || (
+        typeof before.dashboard_key === "string"
+        && typeof before.role_key === "string"
+        && (before.columns === 1 || before.columns === 2)
+        && Array.isArray(before.widget_order)
+      );
+      if (!valid) {
+        return { ok: false, message: "Isi snapshot tata letak tidak lengkap — pengembalian tidak dilakukan." };
+      }
+      const beforeJson = before === null ? null : JSON.stringify(before);
+      const currentRows = rowsFromResult<{ v: Record<string, unknown> | null }>(await sql`
+        SELECT row_to_json(l)::jsonb AS v FROM v9.dashboard_layouts AS l
+        WHERE organization_id = ${identity.organizationId} AND dashboard_key = ${domain} AND role_key = ${role}
+      `);
+      const current = currentRows[0]?.v ?? null;
+      const currentJson = current ? JSON.stringify(current) : null;
+      const deletedRows = rowsFromResult<{ id: string }>(await sql`
+        DELETE FROM v9.dashboard_layouts
+        WHERE organization_id = ${identity.organizationId} AND dashboard_key = ${domain} AND role_key = ${role}
+        RETURNING id
+      `);
+      let changedNow = deletedRows.length;
+      if (beforeJson !== null) {
+        const restoredRevision = Math.max(Number(current?.revision ?? 0), Number(before?.revision ?? 0)) + 1;
+        const insertedRows = rowsFromResult<{ id: string }>(await sql`
+          INSERT INTO v9.dashboard_layouts (organization_id, dashboard_key, role_key, columns, widget_order, custom_widgets, revision, updated_by, updated_at)
+          SELECT ${identity.organizationId}, ${domain}, ${role},
+            ${Number(before?.columns ?? 1)}::smallint,
+            ${JSON.stringify(before?.widget_order ?? [])}::jsonb,
+            ${JSON.stringify(before?.custom_widgets ?? [])}::jsonb,
+            ${restoredRevision}::int,
+            ${identity.userId},
+            now()
+          WHERE ${beforeJson}::jsonb IS NOT NULL
+          RETURNING id
+        `);
+        changedNow += insertedRows.length;
+      }
+      if (changedNow) {
+        await sql`
+          INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, before_state, after_state)
+          VALUES (
+            ${identity.organizationId}, ${identity.userId}, 'studio.config.rollback_applied', 'system_setting', 'dashboard_layout',
+            ${currentJson}::jsonb,
+            jsonb_build_object(
+              'restored', ${beforeJson}::jsonb,
+              'dashboard_key', ${domain}::text,
+              'role_key', ${role}::text,
+              'restored_from', ${auditId}::text,
+              'reason', ${reason}::text
+            )
+          )
+        `;
+      }
+      changed = changedNow;
+    } else if (event.entity_type === "system_setting") {
       const settingKey = event.entity_id;
       const before = event.before_state === null || event.before_state === undefined ? null : event.before_state;
       const beforeJson = before === null ? null : JSON.stringify(before);

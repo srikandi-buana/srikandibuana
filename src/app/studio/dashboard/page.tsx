@@ -1,9 +1,12 @@
 import Link from "next/link";
 import {getLauncherLayout} from "@/lib/launcher-layout";
+import {getDashboardLayouts} from "@/lib/dashboard-layouts";
+import {dashboardLayoutDomains,DASHBOARD_ROLE_OPTIONS} from "@/lib/dashboard-layout-schema";
 import {LauncherLayoutEditor} from "@/components/studio/launcher-layout-editor";
+import {DashboardLayoutEditor} from "@/components/studio/dashboard-layout-editor";
 import type { Metadata } from "next";
 import { ArrowRight, ChartNoAxesCombined, LayoutDashboard } from "lucide-react";
-import { Card, CardHeader, Notice, ComingSoonBadge } from "@/components/ui";
+import { Badge, Card, CardHeader, Notice } from "@/components/ui";
 import { AppBanner } from "@/components/dash-kit";
 import { APP_IDENTITY } from "@/config/app-identity";
 
@@ -23,30 +26,52 @@ const dashboards = [
 
 export default async function DashboardStudio() {
   const identity = await requireRoles(["platform_admin", "organization_admin"]);
-  const layout = await getLauncherLayout(identity.organizationId);
+  const [layout, dashboardsLayout] = await Promise.all([
+    getLauncherLayout(identity.organizationId),
+    getDashboardLayouts(identity.organizationId),
+  ]);
+  const storedLayouts: Record<string, { revision: number; columns: 1 | 2; order: string[]; customWidgets: { id: string; label: string; description: string; href: string }[] }> = {};
+  for (const [key, settings] of dashboardsLayout.rows) {
+    storedLayouts[key] = { revision: settings.revision, columns: settings.columns, order: settings.order, customWidgets: settings.customWidgets };
+  }
   return (
     <div className="pb-10">
       <AppBanner
         {...APP_IDENTITY.studio}
         eyebrow="Studio Pengelola · Dashboard Builder"
         title="Dashboard organisasi"
-        lead="Atur urutan widget dan kolom Beranda Aplikasi organisasi. Dashboard domain lain tetap mengikuti kode dan kewenangan masing-masing; konfigurasi per peran belum tersedia."
+        lead="Susun tata letak Beranda Aplikasi per dashboard domain dan per peran, lengkap dengan widget bebas (kartu tautan). Tata letak hanya mengatur tampilan; kueri data dan kewenangan tiap widget tetap diperiksa di server."
         facts={[
-          `${dashboards.length} dashboard terdaftar`,
-          "Akses mengikuti kewenangan akun",
-          "Composer Beranda organization-scoped",
+          `${dashboards.length} dashboard operasional terdaftar`,
+          `${dashboardsLayout.rows.size} tata letak tersimpan`,
+          "Widget bebas & penimpaan per peran aktif",
         ]}
         actions={[
           { href: "/app", label: "Buka Beranda Aplikasi", primary: true },
         ]}
       />
 
+      <DashboardLayoutEditor
+        domains={dashboardLayoutDomains()}
+        roles={DASHBOARD_ROLE_OPTIONS}
+        layouts={storedLayouts}
+        legacy={{ columns: layout.settings.columns, order: [...layout.settings.order] }}
+        available={dashboardsLayout.available && layout.available}
+      />
+
+      <div className="mt-5 rounded-xl border border-line bg-white p-4 sm:p-5">
+        <h2 className="font-semibold">Susunan dasar Beranda organisasi</h2>
+        <p className="mt-2 text-sm text-muted">
+          Lapis bawaan berikut dipakai bila sebuah pasangan dashboard domain dan peran belum memiliki tata letak tersimpan di atas. Perubahan di sini berlaku sebagai warisan, bukan penimpaan.
+        </p>
+      </div>
       <LauncherLayoutEditor key={layout.settings.revision} settings={layout.settings} available={layout.available} />
+
       <Card>
         <CardHeader
           title="Dashboard yang tersedia"
           subtitle="Tautan ke halaman aktif, bukan daftar widget contoh"
-          action={<div className="flex items-center gap-2"><ComingSoonBadge label="Tata Letak Beranda" /><ChartNoAxesCombined size={16} className="text-muted2" /></div>}
+          action={<div className="flex items-center gap-2"><Badge tone="success">Tata letak aktif</Badge><ChartNoAxesCombined size={16} className="text-muted2" /></div>}
         />
         <div className="divide-y divide-line">
           {dashboards.map((dashboard) => (
@@ -62,8 +87,8 @@ export default async function DashboardStudio() {
       </Card>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Notice tone="warning" title={<span className="inline-flex flex-wrap items-center gap-2"><ComingSoonBadge label="Dashboard Builder" /> Widget bebas & layout per peran belum tersedia</span>}>
-          Composer Beranda hanya mengatur urutan enam widget terpasang dan jumlah kolom, memakai system_settings dan audit. Tidak menyediakan widget/query bebas, filter data baru, audience per widget, atau layout dashboard domain lain. Query dan pembatasan akses tetap ditetapkan pada server.
+        <Notice tone="info" title={<span className="inline-flex flex-wrap items-center gap-2"><Badge tone="accent">Widget bebas</Badge> Kartu tautan kustom per tata letak</span>}>
+          Widget bebas adalah kartu tautan yang Anda susun sendiri (label, deskripsi, tujuan /app atau https), tersimpan per pasangan dashboard domain dan peran beserta urutan, visibilitas, dan jumlah kolom. Kandungan penuh halaman kerja tiap dashboard domain tetap mengikuti kode modulnya masing-masing; kanvas widget Beranda yang disusun di sini.
         </Notice>
         <Card className="p-4">
           <div className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">

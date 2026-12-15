@@ -37,9 +37,9 @@ const BUILDERS = [
   {
     name: "Dashboard Studio",
     href: "/studio/dashboard",
-    description: "Urutan widget dan kolom Beranda dapat disimpan untuk organisasi. Widget bebas dan layout per peran/dashboard domain masih belum tersedia.",
-    status: "Dashboard aktif",
-    comingSoon: "Tata Letak Beranda",
+    description: "Dashboard Builder aktif: tata letak widget Beranda per dashboard domain dan per peran, plus widget bebas (kartu tautan), tersimpan dengan audit. Susunan dasar organisasi tetap tersedia sebagai lapis warisan.",
+    status: "Tata letak & widget bebas aktif",
+    comingSoon: "",
     icon: <Blocks size={16} />,
   },
   {

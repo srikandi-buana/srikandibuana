@@ -1,5 +1,8 @@
 import Link from "next/link";
 import {getLauncherLayout} from "@/lib/launcher-layout";
+import {getDashboardLayouts} from "@/lib/dashboard-layouts";
+import {LAUNCHER_WIDGET_IDS, resolveDashboardLayout} from "@/lib/dashboard-layout-schema";
+import {CustomWidgetCard} from "@/components/custom-widget-card";
 import {LauncherWidgetGrid} from "@/components/launcher-widget-grid";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -13,7 +16,7 @@ import { AppBanner } from "@/components/dash-kit";
 import { APP_IDENTITY } from "@/config/app-identity";
 import { Badge, Card, CardHeader, StatusBadge, Notice, ComingSoonBadge, EmptyState } from "@/components/ui";
 import { DashboardAudience } from "@/components/dashboard-audience";
-import { dashboardFor } from "@/lib/dashboard-spec";
+import { dashboardFor, type WidgetSpec } from "@/lib/dashboard-spec";
 import { fetchAudienceWidgets } from "@/lib/dashboard-data";
 import { formatDateID } from "@/lib/format";
 
@@ -286,13 +289,14 @@ export default async function AppHome() {
 
   // All section queries depend only on identity and the scope values above,
   // so they run together: one wait instead of one database round trip each.
-  const [tasksResult, fieldsResult, programsResult, agendaResult, approvalsResult, launcherLayout] = await Promise.all([
+  const [tasksResult, fieldsResult, programsResult, agendaResult, approvalsResult, launcherLayout, dashboardsLayout] = await Promise.all([
     tasksPromise,
     fieldsPromise,
     programsPromise,
     agendaPromise,
     approvalsPromise,
     getLauncherLayout(identity.organizationId),
+    getDashboardLayouts(identity.organizationId),
   ]);
   const tasks = tasksResult.rows;
   const tasksUnavailable = tasksResult.unavailable;
@@ -334,7 +338,22 @@ export default async function AppHome() {
   // Dashboard 9.12: angka ringkas TANPA metadata dekoratif dihapus; ringkasan
   // angka kini tampil pada DashboardAudience dengan sumber/definisi/izin.
   const dashSpec = dashboardFor(identity.roleKey);
-  const audienceWidgets = await fetchAudienceWidgets(identity, dashSpec);
+  // Tata letak per dashboard domain & per peran (Dashboard Builder): urutan dan
+  // visibilitas widget mengikuti baris tersimpan (per peran → bawaan domain →
+  // susunan dasar organisasi → bawaan sistem). Layout hanya mengatur tampilan.
+  const canvas = resolveDashboardLayout(dashboardsLayout.rows, dashSpec.audience, identity.roleKey, launcherLayout.settings);
+  const widgetSpecs = new Map<string, WidgetSpec>(dashSpec.widgets.map((widget) => [widget.key, widget] as [string, WidgetSpec]));
+  const orderedWidgets = canvas.settings.order
+    .map((key) => widgetSpecs.get(key))
+    .filter((widget): widget is WidgetSpec => Boolean(widget));
+  const audienceWidgets = await fetchAudienceWidgets(identity, { ...dashSpec, widgets: orderedWidgets });
+  const customById = new Map<string, (typeof canvas.settings.customWidgets)[number]>(canvas.settings.customWidgets.map((widget) => [widget.id, widget] as [string, (typeof canvas.settings.customWidgets)[number]]));
+  const berandaOrder = canvas.settings.order.filter((key) => LAUNCHER_WIDGET_IDS.includes(key) || customById.has(key));
+  const customWidgetNodes = Object.fromEntries(
+    canvas.settings.customWidgets
+      .filter((widget) => berandaOrder.includes(widget.id))
+      .map((widget) => [widget.id, <CustomWidgetCard key={widget.id} widget={widget} />]),
+  );
   const facts = [
     (accessibleAppCount + accessibleFields.length) + " aplikasi dapat diakses",
   ];
@@ -358,11 +377,11 @@ export default async function AppHome() {
         ]}
       />
 
-      {!launcherLayout.available ? <div className="mb-4"><Notice tone="warning" title="Susunan bawaan dipakai sementara">Pengaturan layout belum dapat dimuat. Ini tidak mengubah hak akses; sumber data tiap widget tetap diperiksa secara terpisah.</Notice></div> : null}
+      {!launcherLayout.available || !dashboardsLayout.available ? <div className="mb-4"><Notice tone="warning" title="Susunan bawaan dipakai sementara">Pengaturan tata letak belum dapat dimuat. Ini tidak mengubah hak akses; sumber data tiap widget tetap diperiksa secara terpisah.</Notice></div> : null}
 
-      <DashboardAudience spec={dashSpec} widgets={audienceWidgets} scopeNote={dashSpec.scopeNote} />
+      <DashboardAudience spec={{ ...dashSpec, widgets: orderedWidgets }} widgets={audienceWidgets} scopeNote={dashSpec.scopeNote} />
 
-      <LauncherWidgetGrid settings={launcherLayout.settings} widgets={{
+      <LauncherWidgetGrid settings={{ columns: canvas.settings.columns, order: berandaOrder }} widgets={{
         directory: (<Card>
             <CardHeader
               title="Pilih aplikasi"
@@ -530,6 +549,7 @@ export default async function AppHome() {
         notifications: (<Notice tone="info" title="Notifikasi tugas">
             <Link href="/app/notifikasi" className="font-semibold underline">Buka pusat notifikasi</Link> untuk melihat penugasan aktif kepada Anda dan menyimpan status baca di server.
           </Notice>),
+        ...customWidgetNodes,
       }} />
     </div>
   );

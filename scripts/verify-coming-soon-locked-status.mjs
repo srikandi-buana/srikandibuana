@@ -41,13 +41,38 @@ assert.match(launcher, /accessibleAppCount = accessibleApps\.filter\(\(app\) => 
 assert.match(launcher, /app\.comingSoon \?/);
 assert.match(launcher, /<ComingSoonBadge/);
 
-for (const [name, source, marker] of [
-  ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
-
-]) {
-  assert.match(source, /ComingSoonBadge/, name + " must show a coming-soon marker");
-  assert.ok(source.includes(marker), name + " must identify the unfinished capability");
-}
+// Dashboard Studio "Tata Letak Beranda" + "Dashboard Builder" (migrasi 0095):
+// kini aktif — tata letak kanvas widget Beranda tersimpan per dashboard domain
+// (audience) dan per peran di v9.dashboard_layouts, dengan widget bebas (kartu
+// tautan kustom), pengaturan urutan/visibilitas/kolom yang diterapkan pada
+// render Beranda, serta penghapusan tata letak yang kembali mewarisi susunan
+// dasar. Layout hanya mengatur tampilan — kueri data dan pembatasan akses tetap
+// diperiksa server per widget; widget bebas adalah kartu tautan, bukan kueri
+// bebas.
+assert.ok(!/ComingSoonBadge label="Tata Letak Beranda"/.test(dashboard), "Dashboard Studio must no longer mark the home layout as coming soon");
+assert.ok(!/ComingSoonBadge label="Dashboard Builder"/.test(dashboard), "Dashboard Studio must no longer mark the builder as coming soon");
+assert.ok(!/Widget bebas & layout per peran belum tersedia/.test(dashboard), "Dashboard Studio must no longer deny free widgets and per-role layout");
+assert.ok(!/Widget bebas dan layout per peran\/dashboard domain masih belum tersedia/.test(studio), "Studio registry must no longer deny widget and layout availability");
+assert.ok(!/comingSoon: "Tata Letak Beranda"/.test(studio), "Studio registry must no longer list the home layout as coming soon");
+assert.ok(dashboard.includes("DashboardLayoutEditor"), "Dashboard Studio must render the real builder editor");
+assert.ok(dashboard.includes("Widget bebas"), "Dashboard Studio must expose free widgets");
+assert.ok(dashboard.includes("per peran"), "Dashboard Studio must expose per-role layout");
+const dashboardLayoutsActions = read("../src/app/actions/dashboard-layouts.ts");
+const dashboardLayoutSchema = read("../src/lib/dashboard-layout-schema.ts");
+const dashboardLayoutsLib = read("../src/lib/dashboard-layouts.ts");
+const configRollbackSource = read("../src/app/actions/studio-releases.ts");
+const configHistorySchemaSource = read("../src/lib/studio-history-schema.ts");
+assert.ok(dashboardLayoutsActions.includes("v9.dashboard_layouts"), "Layout saves must use the real table");
+assert.ok(dashboardLayoutsActions.includes("dashboard_layout.settings.updated"), "Layout saves must write an audit event");
+assert.ok(dashboardLayoutsActions.includes("dashboard_layout.settings.removed"), "Layout removals must write an audit event");
+assert.ok(dashboardLayoutSchema.includes("resolveDashboardLayout"), "Layout resolution must fall back per role and domain");
+assert.ok(dashboardLayoutSchema.includes("customWidgets"), "Layout schema must carry free widgets");
+assert.ok(dashboardLayoutsLib.includes("v9.dashboard_layouts"), "Layout loader must read the real table");
+assert.ok(launcher.includes("resolveDashboardLayout"), "Beranda must apply the saved layout");
+assert.ok(launcher.includes("CustomWidgetCard"), "Beranda must render free widgets");
+assert.ok(configRollbackSource.includes('"dashboard_layout"'), "Config rollback must restore dashboard layouts");
+assert.ok(configHistorySchemaSource.includes("dashboard_layout.settings.updated"), "Config history must list layout changes");
+assert.ok(configHistorySchemaSource.includes("dashboard_layout.settings.removed"), "Config history must list layout removals");
 
 // Release Studio "Persetujuan & Pengembalian Perubahan" (migrasi 0094): kini
 // aktif — register persetujuan rilis (daftar periksa gerbang, keputusan oleh
@@ -176,7 +201,7 @@ assert.ok(website.includes("Halaman Website"), "Website Studio must keep the pag
 assert.ok(website.includes('id="cms"'), "Website Studio must expose the pages section anchor");
 assert.ok(!/comingSoon: "CMS halaman & revisi"/.test(studio), "Studio registry must no longer list pages as coming soon");
 assert.ok(studio.includes("Halaman website dan riwayat perubahannya sudah tersedia"), "Studio registry must report pages as available");
-assert.match(studio, /comingSoon: "Tata Letak Beranda"/);
+assert.doesNotMatch(studio, /comingSoon: "Tata Letak Beranda"/);
 assert.doesNotMatch(studio, /comingSoon: "Pengatur Alur Kerja"/);
 assert.match(studio, /status: "Tema aktif"/);
 assert.match(theme, /WorkspaceDensityEditor/);
