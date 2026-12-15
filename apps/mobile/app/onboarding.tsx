@@ -20,14 +20,14 @@ const slides: { eyebrow: string; title: string; body: string; artwork: Onboardin
   },
   {
     eyebrow: "KOMUNITAS",
-    title: "Terhubung dan bertumbuh bersama.",
-    body: "Ikuti diskusi, berbagi kabar, dan pantau agenda dengan komunitas Srikandi Buana.",
+    title: "Bangun jejaring dan kolaborasi bersama.",
+    body: "Terhubung dengan sesama anggota, berbagi inspirasi, berdiskusi, dan berpartisipasi dalam kegiatan pemberdayaan.",
     artwork: "community"
   },
   {
     eyebrow: "RUANG KERJA",
-    title: "Layanan kerja sesuai peran Anda.",
-    body: "Lihat rencana, tugas, evaluasi, dan hasil kerja yang relevan dengan kewenangan akun Anda.",
+    title: "Kelola aktivitas, evaluasi, dan capaian.",
+    body: "Pantau alur penilaian, grafik capaian, dan progres kegiatan secara rapi, transparan, dan terstruktur.",
     artwork: "workspace"
   }
 ];
@@ -62,8 +62,6 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.backgroundGlowTop} />
-      <View style={styles.backgroundGlowBottom} />
       <StatusBar style="dark" />
       <View style={styles.top}>
         <Image source={require("../assets/wordmark-alpha.png")} style={styles.wordmark} resizeMode="contain" accessibilityLabel="Logo Srikandi Buana" />
@@ -106,7 +104,7 @@ export default function OnboardingScreen() {
         </View>
         <Pressable style={({ pressed }) => [styles.buttonWrap, pressed && styles.pressed]} onPress={next} accessibilityRole="button">
           <LinearGradient colors={["#0B8C66", "#066145"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.button}>
-            <Text style={styles.buttonText}>{index === slides.length - 1 ? "Mulai" : "Lanjut"}</Text>
+            <Text style={styles.buttonText}>{index === slides.length - 1 ? "Mulai Sekarang" : "Lanjut"}</Text>
           </LinearGradient>
         </Pressable>
         <Text style={styles.footerNote}>Srikandi Buana · Bersama Tumbuh, Bersama Berdaya</Text>
@@ -117,8 +115,6 @@ export default function OnboardingScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#FFFFFF", overflow: "hidden" },
-  backgroundGlowTop: { position: "absolute", top: 110, right: -110, width: 260, height: 260, borderRadius: 130, backgroundColor: "#FDF7E9", opacity: 0.75 },
-  backgroundGlowBottom: { position: "absolute", bottom: 140, left: -130, width: 260, height: 260, borderRadius: 130, backgroundColor: "#F1F8F4", opacity: 0.8 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 24, paddingTop: 10, paddingBottom: 4 },
   wordmark: { width: 160, height: 54 },
   skip: { color: theme.color.muted, fontSize: 13, fontWeight: "700" },
