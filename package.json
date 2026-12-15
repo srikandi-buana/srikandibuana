@@ -56,6 +56,7 @@
     "test:studio-units": "node scripts/test-studio-units.mjs",
     "test:studio-templates": "node scripts/test-studio-templates.mjs",
     "test:partnership-inquiries": "node scripts/test-partnership-inquiries.mjs",
+    "test:workflow-configurations": "node scripts/test-workflow-configurations.mjs",
     "test:document-layout": "node scripts/test-document-layout.mjs",
     "test:activity-email": "node scripts/test-activity-email.mjs",
     "test:email-studio-responsive": "node scripts/test-email-studio-responsive.mjs",
