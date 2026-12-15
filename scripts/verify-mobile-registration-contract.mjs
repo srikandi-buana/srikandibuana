@@ -15,7 +15,10 @@ assert.match(accountService, /'member', 'self'/);
 assert.match(accountService, /email_verified_at/);
 assert.doesNotMatch(accountService, /INSERT INTO v9\.memberships/i);
 
-assert.match(browserAction, /createPublicAccount\(/);
+assert.match(browserAction, /INSERT INTO v9\.role_assignments/);
+assert.match(browserAction, /email_verified_at/);
+assert.match(browserAction, /login\(/);
+assert.doesNotMatch(browserAction, /INSERT INTO v9\.memberships/i);
 assert.match(nativeRoute, /submitCommunityInterest\(/);
 assert.match(nativeRoute, /createPublicAccount\(/);
 assert.match(nativeRoute, /authenticateCredentials\(/);
@@ -23,9 +26,8 @@ assert.match(nativeRoute, /ensureAnggotaKomunitas\(/);
 assert.match(nativeRoute, /participationRef/);
 assert.doesNotMatch(nativeRoute, /INSERT INTO v9\.memberships/i);
 assert.doesNotMatch(nativeRoute, /issueAutoMembership/i);
-assert.match(communityForum, /import \{ cariAtauBuatKomunitas \} from "@\/lib\/pesan-kirim"/);
-assert.match(communityForum, /cariAtauBuatKomunitas\(userByEmailOrId\.userId\)/);
-assert.match(communityForum, /cariAtauBuatKomunitas\(accounts\[0\]\.user_id\)/);
+assert.match(communityForum, /export async function ensureAnggotaKomunitas/);
+assert.doesNotMatch(communityForum, /cariAtauBuatKomunitas/, "forum membership must not create a private messaging conversation");
 assert.ok(
   nativeRoute.indexOf("await submitCommunityInterest(") < nativeRoute.indexOf("await createPublicAccount("),
   "The participation interest and verification email must be recorded before account creation."
