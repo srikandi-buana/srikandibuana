@@ -28,14 +28,18 @@ if (process.platform === 'linux') {
 const bundle = await build({
   stdin:{contents:`import React from 'react';import {createRoot} from 'react-dom/client';
    import {LauncherLayoutEditor} from './src/components/studio/launcher-layout-editor';
+   import {DashboardLayoutEditor} from './src/components/studio/dashboard-layout-editor';
    import {LauncherWidgetGrid} from './src/components/launcher-widget-grid';
    import {normalizeLauncherLayout} from './src/lib/launcher-layout-schema';
+   import {dashboardLayoutDomains,DASHBOARD_ROLE_OPTIONS} from './src/lib/dashboard-layout-schema';
    const settings=normalizeLauncherLayout(null);
-   createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-6xl p-4"><LauncherLayoutEditor settings={settings} available={!location.search.includes('unavailable')}/><div aria-label="Grid widget nyata"><LauncherWidgetGrid settings={{...settings,order:[...settings.order].reverse()}} widgets={{directory:<a href="#apps">Aplikasi</a>,tasks:<a href="#tasks">Tugas</a>,fields:null,agenda:<a href="#agenda">Agenda</a>,approvals:null,notifications:<a href="#notifications">Notifikasi</a>}}/></div></main>);`,resolveDir:root,loader:'tsx'},
+   const stored={'pengurus|':{revision:2,columns:2,order:['tasks','pengajuan-menunggu','kustom-abc'],customWidgets:[{id:'kustom-abc',label:'Buku Panduan',description:'Panduan operasional',href:'/app/berkas'}]}};
+   createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-6xl p-4"><DashboardLayoutEditor domains={dashboardLayoutDomains()} roles={DASHBOARD_ROLE_OPTIONS} layouts={stored} legacy={{columns:settings.columns,order:[...settings.order]}} available={!location.search.includes('unavailable')}/><LauncherLayoutEditor settings={settings} available={!location.search.includes('unavailable')}/><div aria-label="Grid widget nyata"><LauncherWidgetGrid settings={{...settings,order:[...settings.order].reverse()}} widgets={{directory:<a href="#apps">Aplikasi</a>,tasks:<a href="#tasks">Tugas</a>,fields:null,agenda:<a href="#agenda">Agenda</a>,approvals:null,notifications:<a href="#notifications">Notifikasi</a>}}/></div></main>);`,resolveDir:root,loader:'tsx'},
   bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'launcher-boundaries',setup(plugin){
-   plugin.onResolve({filter:/^(next\/navigation|@\/app\/actions\/launcher-layout)$/},args=>({path:args.path,namespace:'mock'}));
-   plugin.onLoad({filter:/.*/,namespace:'mock'},args=>({contents:args.path==='next/navigation'?`const router={refresh(){}};export const useRouter=()=>router;`:`export async function saveLauncherLayout(previous,form){window.__launcherSaved=Object.fromEntries(form);return {ok:true,message:'Layout tersimpan.',revision:Number(form.get('revision'))+1};}`,loader:'js'}));
+   plugin.onResolve({filter:/^(next\/navigation|@\/app\/actions\/launcher-layout|@\/app\/actions\/dashboard-layouts)$/},args=>({path:args.path,namespace:'stub'}));
+   plugin.onLoad({filter:/.*/,namespace:'stub'},args=>({contents:args.path==='next/navigation'?`const router={refresh(){}};export const useRouter=()=>router;`:args.path==='@/app/actions/launcher-layout'?`export async function saveLauncherLayout(previous,form){window.__launcherSaved=Object.fromEntries(form);return {ok:true,message:'Layout tersimpan.',revision:Number(form.get('revision'))+1};}`:`export async function saveDashboardLayout(previous,form){window.__dashSaved=Object.fromEntries(form);return {ok:true,message:'Tata letak tersimpan.',revision:Number(form.get('revision'))+1};}
+export async function hapusLayoutDashboard(){return {ok:true,message:'Tata letak terhapus.',revision:0};}`,loader:'js'}));
   }}],
 });
 const css = readdirSync(root+'/.next/static/chunks').filter(file=>file.endsWith('.css')).map(file=>readFileSync(root+'/.next/static/chunks/'+file,'utf8')).join('\n');
@@ -55,16 +59,24 @@ try {
    await list.getByRole('button',{name:'Naikkan Tugas',exact:true}).click();
    assert.match(await list.getByRole('listitem').first().innerText(),/Tugas/);
    await page.getByLabel('Kolom desktop',{exact:true}).selectOption('1');
-   let layout=JSON.parse(await page.locator('[name="layout_json"]').inputValue());assert.equal(layout.order[0],'tasks');assert.equal(layout.columns,1);
-   await page.getByRole('button',{name:'Atur layout bawaan'}).click();layout=JSON.parse(await page.locator('[name="layout_json"]').inputValue());assert.equal(layout.order[0],'approvals');assert.equal(layout.columns,2);
+   let layout=JSON.parse(await page.locator('[aria-labelledby="launcher-editor-heading"] [name="layout_json"]').inputValue());assert.equal(layout.order[0],'tasks');assert.equal(layout.columns,1);
+   await page.getByRole('button',{name:'Atur layout bawaan'}).click();layout=JSON.parse(await page.locator('[aria-labelledby="launcher-editor-heading"] [name="layout_json"]').inputValue());assert.equal(layout.order[0],'approvals');assert.equal(layout.columns,2);
    assert.equal(await page.evaluate(()=>window.__launcherSaved),undefined,'Reset never silently saves');
    await page.getByRole('button',{name:'Simpan layout Beranda',exact:true}).click();await page.getByRole('status').waitFor();assert.equal(JSON.parse(await page.evaluate(()=>window.__launcherSaved.layout_json)).columns,2);
    const keys=await page.locator('[data-launcher-widget]').evaluateAll(nodes=>nodes.map(node=>node.dataset.launcherWidget));assert.deepEqual(keys,['notifications','directory','agenda','tasks'],'Only allowed rendered slots, actual DOM order (not visual CSS order)');
    const columns=await page.locator('[data-launcher-columns]').evaluate(node=>getComputedStyle(node).gridTemplateColumns.split(' ').length);assert.equal(columns,width>=1024?2:1);
+   const builderList=page.getByRole('list',{name:'Urutan widget Beranda dan widget bebas',exact:true});
+   await page.getByRole('heading',{name:'Dashboard Builder — tata letak per domain dan per peran',exact:true}).waitFor();
+   assert.ok(await builderList.isVisible(),'Builder widget list renders at '+width);
+   assert.ok(await builderList.getByText('Buku Panduan',{exact:true}).isVisible(),'Widget bebas row visible at '+width);
+   const turun=builderList.getByRole('button',{name:'Turunkan Tugas',exact:true});
+   assert.equal(await turun.isDisabled(),false);
+   await turun.click();
+   assert.match(await builderList.getByRole('listitem').first().innerText(),/Buku Panduan/,'Builder moves widgets in real DOM order at '+width);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width);
    console.log(width+'px: accessible move/reset/save, fixed preview, real DOM order and filtered grid PASS');
   }
-  await page.goto(`http://127.0.0.1:${server.address().port}/studio/dashboard?unavailable`);await page.getByRole('alert').waitFor();assert.equal(await page.getByRole('button',{name:'Simpan layout Beranda',exact:true}).isDisabled(),true);
+  await page.goto(`http://127.0.0.1:${server.address().port}/studio/dashboard?unavailable`);await page.getByRole('alert').first().waitFor();assert.equal(await page.getByRole('button',{name:'Simpan tata letak',exact:true}).isDisabled(),true);assert.equal(await page.getByRole('button',{name:'Simpan layout Beranda',exact:true}).isDisabled(),true);
   assert.deepEqual(errors,[]);
 
 } finally {if(browser) await browser.close(); await new Promise(resolve=>server.close(resolve));}
