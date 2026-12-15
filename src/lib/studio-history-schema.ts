@@ -6,6 +6,8 @@ export const CONFIG_HISTORY_KINDS=[
  {key:'theme',label:'Tema & warna',action:'design_theme.settings.updated',entity:'design_theme'},
  {key:'density',label:'Kepadatan tampilan',action:'workspace_density.settings.updated',entity:'workspace_density'},
  {key:'launcher',label:'Layout Beranda',action:'launcher_layout.settings.updated',entity:'launcher_layout'},
+ {key:'workflow',label:'Konfigurasi alur kerja',action:'workflow.configuration_saved',entity:'workflow_configuration'},
+ {key:'workflow-reset',label:'Penghapusan konfigurasi alur kerja',action:'workflow.configuration_reset',entity:'workflow_configuration'},
 ] as const;
 export interface HistoryFilter {kind:string;from:string;to:string;cursorTime:string|null;cursorId:string|null}
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

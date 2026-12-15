@@ -43,13 +43,36 @@ assert.match(launcher, /<ComingSoonBadge/);
 
 for (const [name, source, marker] of [
   ["Dashboard Studio", dashboard, "Tata Letak Beranda"],
-  ["Workflow Studio", workflow, "Pembuat Alur Kerja"],
   ["Release Studio", release, "Persetujuan & Pengembalian Perubahan"],
 
 ]) {
   assert.match(source, /ComingSoonBadge/, name + " must show a coming-soon marker");
   assert.ok(source.includes(marker), name + " must identify the unfinished capability");
 }
+
+// Workflow Studio "Pembuat Alur Kerja" (migrasi 0093): kini aktif — konfigurasi
+// workflow generik tersimpan per alur (role penyetuju & cadangan, urutan
+// tahapan, SLA, ambang nilai, sakelar pengingat), dipakai untuk urutan chip dan
+// hitungan lewat SLA/di atas ambang pada antrean, dengan pengingat SLA
+// beremail dan audit penuh. Transisi status tetap milik server action domain.
+assert.ok(!/ComingSoonBadge label="Pembuat Alur Kerja"/.test(workflow), "Workflow Studio must no longer mark the builder as coming soon");
+assert.ok(!/ComingSoonBadge label="Pengatur Alur Kerja"/.test(workflow), "Workflow Studio must no longer carry the setter badge");
+assert.ok(!/konfigurasi workflow generik belum tersimpan/i.test(workflow), "Workflow Studio must no longer deny stored workflow configuration");
+assert.ok(!/Konfigurasi workflow generik belum tersedia/.test(workflow), "Workflow Studio must no longer deny generic workflow configuration");
+assert.ok(!/comingSoon: "Pengatur Alur Kerja"/.test(studio), "Studio registry must no longer list the workflow builder as coming soon");
+assert.ok(workflow.includes("Pembuat Alur Kerja"), "Workflow Studio must keep its section name");
+assert.ok(workflow.includes("WorkflowConfigurationPanel"), "Workflow Studio must render the real configuration panel");
+const workflowConfigLib = read("../src/lib/workflow-config.ts");
+const studioWorkflowsActions = read("../src/app/actions/studio-workflows.ts");
+const workflowEmailLib = read("../src/lib/workflow-email.ts");
+assert.ok(studioWorkflowsActions.includes("v9.workflow_configurations"), "Workflow configuration must use the real table");
+assert.ok(studioWorkflowsActions.includes("workflow.configuration_saved"), "Configuration saves must write an audit event");
+assert.ok(studioWorkflowsActions.includes("workflow.configuration_reset"), "Configuration resets must write an audit event");
+assert.ok(studioWorkflowsActions.includes("workflow.sla_reminder_sent"), "SLA reminders must write an audit event");
+assert.ok(workflowConfigLib.includes("orderedStages"), "Queue chips must follow the configured stage order");
+assert.ok(workflowConfigLib.includes("stagesSah"), "Stage sets must be validated against each workflow");
+assert.ok(workflowEmailLib.includes("sendWorkflowSlaReminderEmail"), "Reminder path must send real emails through the mailer");
+assert.ok(studioWorkflowsActions.includes("notifications_enabled"), "Reminder sending must be gated by the notification switch");
 // Data Studio "Pembuat Formulir" (migrasi 0088 + rilis studio): kini aktif —
 // registry formulir per organisasi (daftar, versi skema, aturan validasi) dan
 // ekspor dinamis jawaban CSV tersedia; pembuatan/pengelolaan skema memakai mesin
@@ -129,7 +152,7 @@ assert.ok(website.includes('id="cms"'), "Website Studio must expose the pages se
 assert.ok(!/comingSoon: "CMS halaman & revisi"/.test(studio), "Studio registry must no longer list pages as coming soon");
 assert.ok(studio.includes("Halaman website dan riwayat perubahannya sudah tersedia"), "Studio registry must report pages as available");
 assert.match(studio, /comingSoon: "Tata Letak Beranda"/);
-assert.match(studio, /comingSoon: "Pengatur Alur Kerja"/);
+assert.doesNotMatch(studio, /comingSoon: "Pengatur Alur Kerja"/);
 assert.match(studio, /status: "Tema aktif"/);
 assert.match(theme, /WorkspaceDensityEditor/);
 assert.match(theme, /getWorkspaceDensity\(identity.organizationId\)/);

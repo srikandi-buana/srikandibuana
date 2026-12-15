@@ -45,9 +45,9 @@ const BUILDERS = [
   {
     name: "Workflow Studio",
     href: "/studio/workflow",
-    description: "Pemantauan antrean domain aktif. Definisi tahapan, approver, SLA, dan delegasi generik belum tersedia.",
-    status: "Antrean aktif",
-    comingSoon: "Pengatur Alur Kerja",
+    description: "Konfigurasi alur kerja tersimpan dan dipakai: role penyetuju & cadangan, urutan tahapan, SLA, ambang nilai, dan pengingat per alur; transisi status tetap di modul domain.",
+    status: "Konfigurasi aktif",
+    comingSoon: "",
     icon: <Workflow size={16} />,
   },
   {
