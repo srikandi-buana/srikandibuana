@@ -102,12 +102,14 @@ jobs:
           if [ "$status" -eq 0 ]; then
             exit 0
           fi
-          failed_checks="$(printf '%s\n' "$output" | grep '^✖ Check' || true)"
-          if [ "$failed_checks" = "✖ Check Expo config (app.json/ app.config.js) schema" ] \
-            && printf '%s\n' "$output" | grep -Eiq 'requires a connection to the Expo API|fetch failed|network socket|ENOTFOUND|ECONNRESET|ETIMEDOUT'; then
+          clean_output="$(printf '%s\n' "$output" | sed -E $'s/\\x1B\\[[0-9;]*[[:alpha:]]//g')"
+          failed_checks="$(printf '%s\n' "$clean_output" | grep '^✖ Check' || true)"
+          network_hints="$(printf '%s\n' "$clean_output" | grep -Ei 'requires a connection to the Expo API|fetch failed|network socket|ENOTFOUND|ECONNRESET|ETIMEDOUT' | tail -n 3 | tr '\n' ' ')"
+          if [ "$failed_checks" = "✖ Check Expo config (app.json/ app.config.js) schema" ] && [ -n "$network_hints" ]; then
             echo "Expo config schema endpoint was unreachable; all remaining local Doctor checks passed."
             exit 0
           fi
+          echo "::error title=Expo Doctor fallback failed::failed checks: ${failed_checks:-not reported}; network details: ${network_hints:-not detected}"
           exit "$status"
       - name: TypeScript
         run: npm run typecheck
