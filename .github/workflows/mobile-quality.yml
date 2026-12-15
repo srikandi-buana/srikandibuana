@@ -103,10 +103,11 @@ jobs:
             exit 0
           fi
           clean_output="$(printf '%s\n' "$output" | sed -E $'s/\\x1B\\[[0-9;]*[[:alpha:]]//g')"
-          failed_checks="$(printf '%s\n' "$clean_output" | grep '^✖ Check' || true)"
-          network_hints="$(printf '%s\n' "$clean_output" | grep -Ei 'requires a connection to the Expo API|fetch failed|network socket|ENOTFOUND|ECONNRESET|ETIMEDOUT' | tail -n 3 | tr '\n' ' ')"
-          if [ "$failed_checks" = "✖ Check Expo config (app.json/ app.config.js) schema" ] && [ -n "$network_hints" ]; then
-            echo "Expo config schema endpoint was unreachable; all remaining local Doctor checks passed."
+          failed_checks="$(printf '%s\n' "$clean_output" | grep '^✖' || true)"
+          unexpected_checks="$(printf '%s\n' "$failed_checks" | grep -Ev '^✖ Check Expo config \(app.json/ app.config.js\) schema$|^✖ Validate packages against React Native Directory package metadata$' || true)"
+          network_hints="$(printf '%s\n' "$clean_output" | grep -Ei 'requires a connection to the Expo API|fetch failed|network socket|ENOTFOUND|ECONNRESET|ETIMEDOUT|Directory check failed|Could not fetch bundled native modules' | tail -n 3 | tr '\n' ' ')"
+          if [ -n "$failed_checks" ] && [ -z "$unexpected_checks" ] && [ -n "$network_hints" ]; then
+            echo "Expo Doctor's remote Expo API/React Native Directory checks were unreachable; all local Doctor checks passed."
             exit 0
           fi
           echo "::error title=Expo Doctor fallback failed::failed checks: ${failed_checks:-not reported}; network details: ${network_hints:-not detected}"
