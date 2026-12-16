@@ -23,6 +23,8 @@ type DocumentRow = {
   visibility: "publik" | "internal" | "terbatas";
   status: "draft" | "final" | "arsip";
   description: string | null;
+  has_generated_content: boolean;
+  file_revision: number | null;
   file_name: string | null;
   mime_type: string | null;
   size_bytes: number | null;
@@ -64,11 +66,12 @@ export async function GET(request: Request) {
         SELECT document.id::text AS id, document.reference_no, document.number,
           document.title, document.category, document.document_date::text AS document_date,
           document.owner_label, document.visibility, document.status, document.description,
-          latest_file.file_name, latest_file.mime_type, latest_file.size_bytes
+          EXISTS (SELECT 1 FROM v9.secretariat_document_generations AS generation WHERE generation.document_id = document.id) AS has_generated_content,
+          latest_file.revision_no AS file_revision, latest_file.file_name, latest_file.mime_type, latest_file.size_bytes
         FROM v9.secretariat_documents AS document
         CROSS JOIN request_context
         LEFT JOIN LATERAL (
-          SELECT file.file_name, file.mime_type, file.size_bytes
+          SELECT file.revision_no, file.file_name, file.mime_type, file.size_bytes
           FROM v9.secretariat_document_files AS file
           WHERE file.document_id = document.id
           ORDER BY file.revision_no DESC
@@ -98,8 +101,10 @@ export async function GET(request: Request) {
       visibility: row.visibility,
       status: row.status,
       description: row.description,
+      hasGeneratedContent: row.has_generated_content,
       file: row.file_name && row.mime_type ? {
         name: row.file_name,
+        revisionNo: Number(row.file_revision) || 1,
         mimeType: row.mime_type,
         sizeBytes: Number(row.size_bytes) || 0,
         downloadPath: `/api/secretariat/documents/${row.id}/file?disposition=inline`,

@@ -27,7 +27,11 @@ assert.match(actionRoute, /secretariat:documents:write/);
 assert.match(actionRoute, /metadata_updated/);
 assert.match(actionRoute, /secretariat_document\.finalized/);
 assert.match(actionRoute, /secretariat_document\.archived/);
+assert.match(actionRoute, /file_revision_uploaded/);
 assert.match(actionRoute, /status = 'draft'/);
+assert.match(screen, /action: "revision"/);
+assert.match(screen, /hasGeneratedContent/);
+assert.match(screen, /Revisi \{document\.file\.revisionNo\}/);
 assert.match(fileRoute, /identity\.organizationId !== metadata\.organization_id/);
 assert.match(fileRoute, /can\(identity, "secretariat:read"\)/);
 assert.match(fileRoute, /metadata\.visibility === "terbatas"/);
@@ -66,7 +70,7 @@ await fixture.db.exec(`
     finalized_by uuid, finalized_at timestamptz, archived_by uuid, archived_at timestamptz
   );
   CREATE TABLE v9.secretariat_document_files (
-    document_id uuid NOT NULL, revision_no integer NOT NULL, file_name text NOT NULL,
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(), document_id uuid NOT NULL, revision_no integer NOT NULL, file_name text NOT NULL,
     mime_type text NOT NULL, size_bytes integer NOT NULL, sha256 char(64), file_data bytea,
     asset_id uuid, uploaded_by uuid
   );
@@ -212,9 +216,43 @@ assert.equal(response.status, 200, "draft metadata can be updated by an authoriz
 assert.equal((await fixture.db.query("SELECT title FROM v9.secretariat_documents WHERE id = $1", [createdDraft.document.id])).rows[0].title, "SOP Mobile Diperbarui");
 response = await PATCH(actionRequest(createdDraft.document.id, { action: "finalize" }), contextFor(createdDraft.document.id));
 assert.equal(response.status, 409, "draft cannot be finalized without a live file revision");
+await fixture.db.query("INSERT INTO v9.secretariat_document_generations(document_id) VALUES ($1)", [attachedDraft.document.id]);
+response = await PATCH(actionRequest(attachedDraft.document.id, { action: "finalize" }), contextFor(attachedDraft.document.id));
+assert.equal(response.status, 409, "generated documents must use the dedicated endorsement workflow");
+response = await GET(request("?status=draft&limit=50"));
+assert.equal((await response.json()).documents.find((item) => item.id === attachedDraft.document.id).hasGeneratedContent, true, "register identifies generated documents for appropriate workflow handling");
+await fixture.db.query("DELETE FROM v9.secretariat_document_generations WHERE document_id = $1", [attachedDraft.document.id]);
 response = await PATCH(actionRequest(attachedDraft.document.id, { action: "finalize" }), contextFor(attachedDraft.document.id));
 assert.equal(response.status, 200, "draft with a current active file can be finalized");
 assert.equal((await fixture.db.query("SELECT status, finalized_by FROM v9.secretariat_documents WHERE id = $1", [attachedDraft.document.id])).rows[0].status, "final");
+const revisionAssetId = "40000000-0000-4000-8000-000000000003";
+const failedRevisionAssetId = "40000000-0000-4000-8000-000000000004";
+await fixture.db.query(`INSERT INTO v9.file_assets(id, organization_id, uploaded_by, category, scope_kind, file_name, mime_type, size_bytes, sha256, status)
+  VALUES ($1, $2, $3, 'document', 'organization', 'sop-revisi.pdf', 'application/pdf', 768, repeat('c', 64), 'active'),
+         ($4, $2, $3, 'document', 'organization', 'sop-revisi-gagal.pdf', 'application/pdf', 768, repeat('d', 64), 'active')`, [revisionAssetId, organizationId, fixture.identity.userId, failedRevisionAssetId]);
+await fixture.db.exec("ALTER TABLE v9.audit_events ADD CONSTRAINT reject_mobile_revision_audit CHECK (action <> 'secretariat_document.file_revision_uploaded') NOT VALID");
+response = await PATCH(actionRequest(attachedDraft.document.id, { action: "revision", assetId: failedRevisionAssetId }), contextFor(attachedDraft.document.id));
+assert.equal(response.status, 500, "revision audit failure is surfaced instead of claiming success");
+assert.equal((await fixture.db.query("SELECT status FROM v9.secretariat_documents WHERE id = $1", [attachedDraft.document.id])).rows[0].status, "final", "audit failure rolls back the final-to-draft transition");
+assert.equal(Number((await fixture.db.query("SELECT count(*)::int AS n FROM v9.secretariat_document_files WHERE document_id = $1", [attachedDraft.document.id])).rows[0].n), 1, "audit failure does not persist the revision file");
+await fixture.db.exec("ALTER TABLE v9.audit_events DROP CONSTRAINT reject_mobile_revision_audit");
+response = await PATCH(actionRequest(attachedDraft.document.id, { action: "revision", assetId: revisionAssetId }), contextFor(attachedDraft.document.id));
+assert.equal(response.status, 200, "authorized uploader can add an owned active file revision");
+assert.equal((await response.json()).revisionNo, 2);
+const afterRevision = (await fixture.db.query("SELECT status, finalized_by, finalized_at FROM v9.secretariat_documents WHERE id = $1", [attachedDraft.document.id])).rows[0];
+assert.equal(afterRevision.status, "draft", "a file revision returns finalized documents to draft");
+assert.equal(afterRevision.finalized_by, null);
+assert.equal(Number((await fixture.db.query("SELECT count(*)::int AS n FROM v9.secretariat_document_files WHERE document_id = $1", [attachedDraft.document.id])).rows[0].n), 2);
+response = await GET(request("?status=draft&limit=50"));
+assert.equal(response.status, 200);
+const revisedRegister = await response.json();
+const revisedItem = revisedRegister.documents.find((item) => item.id === attachedDraft.document.id);
+assert.equal(revisedItem.file.revisionNo, 2, "register exposes the latest file revision after the upload completes");
+response = await PATCH(actionRequest(attachedDraft.document.id, { action: "revision", assetId: revisionAssetId }), contextFor(attachedDraft.document.id));
+assert.equal(response.status, 409, "a linked upload cannot be reused as a second revision");
+assert.equal(Number((await fixture.db.query("SELECT count(*)::int AS n FROM v9.secretariat_document_files WHERE document_id = $1", [attachedDraft.document.id])).rows[0].n), 2);
+response = await PATCH(actionRequest(attachedDraft.document.id, { action: "finalize" }), contextFor(attachedDraft.document.id));
+assert.equal(response.status, 200, "reviewed current revision can be finalized again");
 response = await PATCH(actionRequest(attachedDraft.document.id, { action: "update", ...draftInput }), contextFor(attachedDraft.document.id));
 assert.equal(response.status, 409, "final metadata is locked unless a revision is submitted");
 response = await PATCH(actionRequest(createdDraft.document.id, { action: "archive" }), contextFor(createdDraft.document.id));

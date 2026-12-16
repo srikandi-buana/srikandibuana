@@ -20,7 +20,8 @@ type RegisterDocument = {
   visibility: "publik" | "internal" | "terbatas";
   status: "draft" | "final" | "arsip";
   description: string | null;
-  file: { name: string; mimeType: string; sizeBytes: number; downloadPath: string } | null;
+  hasGeneratedContent: boolean;
+  file: { name: string; revisionNo: number; mimeType: string; sizeBytes: number; downloadPath: string } | null;
 };
 type StatusFilter = "semua" | "draft" | "final" | "arsip";
 type DocumentCategory = "SK" | "Laporan" | "SOP" | "Surat" | "Notulen" | "Publikasi";
@@ -71,6 +72,7 @@ export default function SecretariatScreen() {
   const [actionError, setActionError] = useState("");
   const [actionSuccess, setActionSuccess] = useState("");
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
+  const [pendingRevision, setPendingRevision] = useState<{ documentId: string; assetId: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError(""); setPageError(""); setData(null);
@@ -147,6 +149,40 @@ export default function SecretariatScreen() {
       setRegisterError(cause instanceof Error ? cause.message : "Draf dokumen belum dapat diregistrasi.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
     } finally { setRegistering(false); }
+  }
+
+  async function uploadRevision(document: RegisterDocument) {
+    if (actionBusyId) return;
+    setActionBusyId(document.id); setActionError(""); setActionSuccess("");
+    try {
+      let assetId = pendingRevision?.documentId === document.id ? pendingRevision.assetId : null;
+      if (!assetId) {
+        const picked = await DocumentPicker.getDocumentAsync({
+          copyToCacheDirectory: true,
+          multiple: false,
+          type: ["application/pdf", "image/jpeg", "image/png", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+        });
+        if (picked.canceled || !picked.assets[0]) return;
+        const file = picked.assets[0];
+        if (file.size !== undefined && (file.size < 1 || file.size > 3 * 1024 * 1024)) throw new Error("Ukuran revisi maksimal 3 MiB.");
+        const form = new FormData();
+        form.append("file", { uri: file.uri, name: file.name, type: file.mimeType || "application/octet-stream" } as unknown as Blob);
+        form.append("scope_kind", "organization");
+        form.append("category", "document");
+        const uploaded = await mobileApi<{ id: string }>("/api/files", { method: "POST", body: form });
+        assetId = uploaded.id;
+        setPendingRevision({ documentId: document.id, assetId });
+      }
+      const result = await mobileApi<{ ok: true; revisionNo: number; pesan: string }>(`/api/mobile/secretariat/documents/${document.id}`, {
+        method: "PATCH", body: JSON.stringify({ action: "revision", assetId }),
+      });
+      setPendingRevision(null);
+      setActionSuccess(`${result.pesan} Revisi ${result.revisionNo}.`);
+      await load();
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : "Revisi belum dapat ditautkan.");
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally { setActionBusyId(null); }
   }
 
   async function performDocumentAction(document: RegisterDocument, action: "finalize" | "archive") {
@@ -250,19 +286,21 @@ export default function SecretariatScreen() {
             <Text style={styles.meta}>{document.category} · {dateLabel(document.documentDate)} · {visibilityLabel[document.visibility]}</Text>
             <Text style={styles.meta}>Penanggung jawab: {document.ownerLabel}</Text>
             {document.description ? <Text style={styles.description} numberOfLines={3}>{document.description}</Text> : null}
-            {document.file ? (
+            {document.file && document.status !== "arsip" ? (
               <Pressable accessibilityRole="button" accessibilityLabel={`Buka dokumen ${document.file.name}`} disabled={openingId !== null} onPress={() => void openDocument(document)} style={({ pressed }) => [styles.fileButton, pressed && styles.pressed, openingId === document.id && styles.busy]}>
                 {openingId === document.id ? <ActivityIndicator size="small" color={theme.color.forest} /> : <AppIcon name="doc" color={theme.color.forest} size={17} />}
-                <View style={styles.fileCopy}><Text style={styles.fileName} numberOfLines={1}>{document.file.name}</Text><Text style={styles.fileMeta}>{sizeLabel(document.file.sizeBytes)} · Ketuk untuk melihat atau menyimpan</Text></View>
+                <View style={styles.fileCopy}><Text style={styles.fileName} numberOfLines={1}>{document.file.name}</Text><Text style={styles.fileMeta}>Revisi {document.file.revisionNo} · {sizeLabel(document.file.sizeBytes)} · Ketuk untuk melihat atau menyimpan</Text></View>
                 <AppIcon name="chevron" color={theme.color.muted} size={16} />
               </Pressable>
-            ) : <Text style={styles.noFile}>Belum ada berkas terlampir.</Text>}
+            ) : document.file ? <Text style={styles.noFile}>Unduhan berkas ditutup setelah dokumen masuk arsip.</Text> : <Text style={styles.noFile}>Belum ada berkas terlampir.</Text>}
             {hasPermission(identity, "secretariat:documents:write") && document.status !== "arsip" ? (
               <View style={styles.documentActions}>
-                {document.status === "draft" && document.file && (document.visibility !== "publik" || hasPermission(identity, "documents:publish")) ? <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => confirmDocumentAction(document, "finalize")} style={[styles.documentAction, styles.finalizeAction, actionBusyId === document.id && styles.busy]}><Text style={styles.finalizeText}>{actionBusyId === document.id ? "Menyimpan…" : "Finalkan"}</Text></Pressable> : null}
+                <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => void uploadRevision(document)} style={[styles.documentAction, styles.revisionAction, actionBusyId === document.id && styles.busy]}><Text style={styles.revisionText}>{actionBusyId === document.id ? "Menyimpan…" : pendingRevision?.documentId === document.id ? "Coba tautkan revisi lagi" : "Unggah revisi"}</Text></Pressable>
+                {document.status === "draft" && document.file && !document.hasGeneratedContent && (document.visibility !== "publik" || hasPermission(identity, "documents:publish")) ? <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => confirmDocumentAction(document, "finalize")} style={[styles.documentAction, styles.finalizeAction, actionBusyId === document.id && styles.busy]}><Text style={styles.finalizeText}>{actionBusyId === document.id ? "Menyimpan…" : "Finalkan"}</Text></Pressable> : null}
                 <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => confirmDocumentAction(document, "archive")} style={[styles.documentAction, styles.archiveAction, actionBusyId === document.id && styles.busy]}><Text style={styles.archiveText}>{actionBusyId === document.id ? "Menyimpan…" : "Arsipkan"}</Text></Pressable>
               </View>
             ) : null}
+            {document.status === "draft" && document.hasGeneratedContent ? <Text style={styles.workflowHint}>Dokumen generator memakai alur pengesahan Sekretariat khusus.</Text> : null}
           </Card>
         ))}
         {data ? <Text style={styles.count}>Menampilkan {data.documents.length} dari {data.total} dokumen yang dapat diakses.</Text> : null}
@@ -309,7 +347,10 @@ const styles = StyleSheet.create({
   fileName: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },
   fileMeta: { color: theme.color.inkSoft, fontSize: 9, marginTop: 3 },
   noFile: { color: theme.color.muted, fontSize: 10, marginTop: 12, fontStyle: "italic" },
-  documentActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 12 },
+  documentActions: { flexDirection: "row", justifyContent: "flex-end", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  revisionAction: { backgroundColor: "#FFFFFF", borderColor: theme.color.border },
+  revisionText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800" },
+  workflowHint: { color: theme.color.muted, fontSize: 9, lineHeight: 14, marginTop: 8, textAlign: "right" },
   documentAction: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, borderWidth: 1 },
   finalizeAction: { backgroundColor: theme.color.primarySoft, borderColor: theme.color.forest },
   finalizeText: { color: theme.color.forest, fontSize: 10, fontWeight: "800" },
