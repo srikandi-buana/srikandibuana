@@ -23,7 +23,7 @@ const MODULES: ModuleItem[] = [
     key: "secretariat",
     icon: "doc",
     title: "Sekretariat",
-    body: "Register dokumen dan surat masuk/keluar, daftarkan dan edit draf, unggah revisi, susun draf template surat keluar, serta catat tindak lanjut surat dasar sesuai izin. Pengesahan/pengiriman otomatis dan alur rapat belum tersedia di mobile.",
+    body: "Register surat dan dokumen, susun draf template surat keluar, rapat, daftar hadir, notulen berversi, keputusan rapat, serta finalisasi dan tindak lanjut surat sesuai izin. Tidak ada tanda tangan atau undangan rapat otomatis.",
     permission: ["secretariat:read", "secretariat:*"],
     status: "Fondasi",
     href: "/secretariat",

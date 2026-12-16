@@ -389,7 +389,10 @@ export default function SecretariatScreen() {
   return (
     <Screen refreshing={loading} onRefresh={() => void load()}>
       <PageHeader eyebrow="WORKSPACE · SEKRETARIAT" title="Register dokumen" subtitle="Daftar dokumen organisasi sesuai konteks dan izin aktif." onBack={() => router.back()} />
-      {allowed ? <Pressable accessibilityRole="button" onPress={() => router.push("/secretariat-letters" as never)} style={({ pressed }) => [styles.lettersLink, pressed && styles.pressed]}><AppIcon name="agenda" color={theme.color.forest} size={17} /><Text style={styles.lettersLinkText}>Buka register surat masuk & keluar</Text><AppIcon name="chevron" color={theme.color.muted} size={16} /></Pressable> : null}
+      {allowed ? <>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/secretariat-letters" as never)} style={({ pressed }) => [styles.lettersLink, pressed && styles.pressed]}><AppIcon name="agenda" color={theme.color.forest} size={17} /><Text style={styles.lettersLinkText}>Buka register surat masuk & keluar</Text><AppIcon name="chevron" color={theme.color.muted} size={16} /></Pressable>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/secretariat-meetings" as never)} style={({ pressed }) => [styles.lettersLink, pressed && styles.pressed]}><AppIcon name="agenda" color={theme.color.forest} size={17} /><Text style={styles.lettersLinkText}>Buka rapat, notulen & daftar hadir</Text><AppIcon name="chevron" color={theme.color.muted} size={16} /></Pressable>
+      </> : null}
       {!allowed ? (
         <Card tone="soft"><Text style={styles.emptyTitle}>Akses Sekretariat tidak tersedia</Text><Text style={styles.muted}>Pilih konteks organisasi yang memiliki izin baca Sekretariat.</Text></Card>
       ) : <>
