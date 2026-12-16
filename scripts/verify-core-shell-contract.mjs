@@ -400,8 +400,8 @@ assert.ok(
   cashBankPage.includes("v9.finance_cash_accounts") &&
   cashBankPage.includes("journal.status = 'posted'") &&
   cashBankPage.includes("account_number_last4") &&
-  cashBankPage.includes("Rekonsiliasi bank belum tersedia"),
-  "Cash/bank UI must read the register, derive balances only from posted journals, mask account numbers, and clearly distinguish register from reconciliation.",
+  cashBankPage.includes("Rekonsiliasi bank aktif"),
+  "Cash/bank UI must read the register, derive balances only from posted journals, mask account numbers, and keep the honest boundary that reconciliation only links records (now active per register).",
 );
 assert.ok(
   financeDashboard.includes("register Kas/Bank sudah tersedia") &&

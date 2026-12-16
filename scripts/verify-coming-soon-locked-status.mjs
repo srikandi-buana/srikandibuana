@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+const matches = (source, pattern) => pattern.test(source);
 const ui = read("../src/components/ui.tsx");
 const apps = read("../src/config/apps.ts");
 const shell = read("../src/components/app-shell.tsx");
@@ -23,6 +24,8 @@ const fieldSection = read("../src/components/field-section.tsx");
 const cashBank = read("../src/app/app/(area)/keuangan/kas-bank/page.tsx");
 const receivables = read("../src/app/app/(area)/keuangan/piutang-utang/page.tsx");
 const accountingSettings = read("../src/app/app/(area)/keuangan/pengaturan/page.tsx");
+const bankReconciliation = read("../src/app/app/(area)/keuangan/kas-bank/[cashAccountId]/rekonsiliasi/page.tsx");
+const bankPanel = read("../src/components/keuangan/bank-reconciliation-panel.tsx");
 const pos = read("../src/app/app/(area)/pos/page.tsx");
 
 assert.match(ui, /export function ComingSoonBadge/);
@@ -281,15 +284,19 @@ assert.ok(fieldDocumentActions.includes("field_document_link.created"), "Linking
 assert.ok(fieldDocumentActions.includes("field_document_link.removed"), "Unlinking must write an audit event");
 assert.match(shell, /Buka pusat notifikasi untuk memuat penugasan aktif/);
 
-assert.match(cashBank, /ComingSoonBadge/);
-assert.match(cashBank, /Rekonsiliasi bank/);
-assert.match(cashBank, /belum mencocokkan mutasi rekening koran/);
+assert.doesNotMatch(cashBank, /ComingSoonBadge/);
+assert.match(cashBank, /Rekonsiliasi bank aktif/);
+assert.doesNotMatch(cashBank, /belum mencocokkan mutasi rekening koran/);
+assert.match(bankReconciliation, /Impor mutasi rekening koran/);
+assert.match(bankReconciliation, /cariKandidat/);
+assert.match(bankPanel, /importMutasiBank/);
+assert.match(bankPanel, /Pencocokan hanya menautkan catatan/);
 assert.match(receivables, /ComingSoonBadge/);
 assert.match(receivables, /Rincian Faktur/);
 assert.match(receivables, /belum mencatat faktur/);
 assert.match(accountingSettings, /ComingSoonBadge/);
+assert.doesNotMatch(accountingSettings, /Import mutasi bank, pencocokan rekening koran, dan status rekonsiliasi/);
 for (const feature of [
-  "Import mutasi bank",
   "Rincian Faktur",
   "Pengembalian dana",
   "Posting jurnal penjualan POS",
