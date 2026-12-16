@@ -16,7 +16,7 @@
 
 **Sisi produksi.**
 - **V9.1 selesai penuh** — 331 proses, 213 fitur, 130 area kerja; 741 laporan QA berisi 1.017 temuan → 1.002 selesai, 15 PR/merge, GPT-5.5-PRO memverifikasi 40/40 layar.
-- **V9.2 live di produksi** — Supabase `oscfapuuaeddqslahfme` s/d migrasi **0100 (103 berkas ledger, 104 tabel v9 — tanpa tabel baru di 0100)**; Vercel auto-deploy tiap merge `main` (terakhir `dpl_23zs8sBd7…` READY+PROMOTED, commit `4c59cd39`).
+- **V9.2 live di produksi** — Supabase `oscfapuuaeddqslahfme` s/d migrasi **0100 (103/103 berkas tercatat di ledger = 104 entri, 104 tabel v9)**; Vercel auto-deploy tiap merge `main` (terakhir `dpl_sjCLLDQh…` READY+PROMOTED, commit `2dbe7e58`).
 - Rantai rilis selesai: **#224** workflow & approval, **#225** rilis & rollback, **#226** dashboard layout, **#227** impor mutasi bank + rekonsiliasi bank, **#228** Rincian Faktur (sub-ledger piutang/utang), **#230** pengembalian dana / pembalikan penerimaan / sengketa POS, **#231** posting jurnal penjualan POS otomatis, **#232** jurnal penutup tahunan + pengesahan laporan formal.
 - Repo `srikandi-buana/srikandibuana` publik; branch kerja `arena/e48c5443-srikandibuana`; kualitas dijaga `tsc --noEmit` 0 + `npm run build` 0 + `test:core-shell-contract` (18 skrip verify) + uji domain per fitur + `test-fresh-install` (103 berkas migrasi).
 
@@ -29,6 +29,11 @@
 - Jurnal penutup `TUTUP-YYYY` (tanggal 31-Des, satu per tahun buku) menutup pendapatan (Dr) & beban (Cr) ke ekuitas **3-1100 Saldo Dana Operasional**; lahir sebagai draf → disetujui penyetuju berbeda dari pembuat → diposting = pengesahan laporan keuangan tahunan (terpisah dari penguncian periode). Koreksi hanya via jurnal pembalik (guard 0100 + indeks unik per tahun).
 - **Perbaikan bug pra-ada ikut dirilis**: rantai CTE "insert jurnal → update totals dalam satu statement" tidak pernah bekerja (snapshot Postgres; CTE modifikasi data tidak saling melihat) — `createFinanceJournalDraft` & `createFinanceReversalJournal` berakhir bertotal 0 tanpa audit. Diperbaiki via trigger `finance_journal_lines_totals_sync` (0100) yang memelihara total_debit/total_credit induk, plus baca ulang CTE yang terlihat. Regresi tercakup `test:finance-year-end-closing`.
 - Uji `test:finance-year-end-closing` 4 bagian: lib murni, skema 0100, aksi nyata (draf lengkap 5 baris, setahun sekali, ditolak: jurnal-pending/kosong/ekuitas-hilang/periode-terkunci), guard + audit + ledger.
+
+**Capaian rilis #233 — paritas migrasi produksi (2026-12-30).**
+- Backfill ledger produksi: 9 migrasi era 0057–0070 dibukukan (`0057–0059`, `0065–0070`) setelah audit objek per objek — 0058/0065/0066/0067/0068/0069 ternyata sudah diterapkan (tapi tak tercatat), 0059 efeknya termaktub oleh 0069 (unifikasi forum menjatuhkan `v9.member_community_*`), 0057 sudah berlaku, dan **0070 benar-benar dijalankan** (fungsi `v9.richtext_from_plain` + konversi konten ke HTML). 10 nama era CLI dinormalkan dengan akhiran `.sql`.
+- **Perbaikan bug laten `0070_wysiwyg_richtext.sql`**: `to_jsonb(NULL)` strict → `jsonb_set` strict → `setting_value` NULL (menabrak NOT NULL) saat kunci `profileContent`/`hero` tidak ada pada baris `public_site` produksi. Dibungkus `COALESCE(..., 'null'::jsonb)` — semantik identik (kunci absen tetap tak disentuh).
+- Status paritas: **103/103 berkas migrasi = tercatat di ledger produksi (104 entri)**; satu-satunya sisa = entri yatim piatu `0082_mobile_push_tokens` (berkasnya hilang dari repo sejak era fixture; tabel `v9.mobile_push_tokens` masih ada di produksi, tak dirujuk kode aplikasi mana pun — dibiarkan, didokumentasikan).
 
 **Marker tersisa (belum terbuka).**
 - pendingControls **Kontrol akuntansi** (2): anggaran yang disahkan + komitmen belanja + dimensi program/sumber dana; alur lampiran bukti transaksi + persetujuan laporan formal.
