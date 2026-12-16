@@ -545,6 +545,9 @@ export default async function LaporanPage({
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/app/keuangan/laporan-bulanan" className="sb-btn sb-btn-primary !h-9">
+              Laporan bulanan (Neraca, Laba Rugi, Arus Kas) <ArrowRight size={13} />
+            </Link>
             <Link href="/app/keuangan/neraca-saldo" className="sb-btn sb-btn-outline !h-9">
               Neraca saldo <ArrowRight size={13} />
             </Link>
