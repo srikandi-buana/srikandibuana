@@ -151,7 +151,7 @@ jobs:
           else
             result=$?
             cat "$LOG_FILE"
-            details="$(tail -n 12 "$LOG_FILE" | tr '\n' ' ' | cut -c1-1200)"
+            details="$( { head -n 12 "$LOG_FILE"; tail -n 8 "$LOG_FILE"; } | tr '\n' ' ' | cut -c1-1800)"
             echo "::error title=Studio history regression details::${details}"
             exit "$result"
           fi
