@@ -121,15 +121,32 @@ jobs:
       - name: Install isolated browser test dependencies
         run: npm install --prefix .cache/responsive-test --no-package-lock --ignore-scripts esbuild@0.28.2 playwright-core@1.65.1 @sparticuz/chromium@158.0.0
 
-      - name: Browser regressions and document layout verification
-        run: |
-          npm run test:secretariat-letters-responsive
-          npm run test:member-experience-responsive
-          npm run test:email-studio-responsive
-          npm run test:studio-responsive
-          npm run test:workspace-responsive
-          npm run test:workspace-density-responsive
-          npm run test:launcher-layout-responsive
-          npm run test:studio-history-responsive
-          npm run test:document-endorsement-layout
-          npm run test:document-layout
+      - name: Secretariat letters responsive regression
+        run: npm run test:secretariat-letters-responsive
+
+      - name: Member experience responsive regression
+        run: npm run test:member-experience-responsive
+
+      - name: Email studio responsive regression
+        run: npm run test:email-studio-responsive
+
+      - name: Studio responsive regression
+        run: npm run test:studio-responsive
+
+      - name: Workspace responsive regression
+        run: npm run test:workspace-responsive
+
+      - name: Workspace density responsive regression
+        run: npm run test:workspace-density-responsive
+
+      - name: Launcher layout responsive regression
+        run: npm run test:launcher-layout-responsive
+
+      - name: Studio history responsive regression
+        run: npm run test:studio-history-responsive
+
+      - name: Document endorsement layout regression
+        run: npm run test:document-endorsement-layout
+
+      - name: Document layout regression
+        run: npm run test:document-layout
