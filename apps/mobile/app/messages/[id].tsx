@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   AppState,
+  Keyboard,
   KeyboardAvoidingView,
   Linking,
   Modal,
@@ -10,6 +11,7 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -204,6 +206,26 @@ export default function ConversationScreen() {
   const voiceRecorderState = useAudioRecorderState(voiceRecorder, 250);
   const cursorRef = useRef<string | null>(null);
   const streamRef = useRef<EventSource<"pesan" | "hadir" | "sambung" | "heartbeat" | "done"> | null>(null);
+  const messagesScrollRef = useRef<ScrollViewInstance | null>(null);
+
+  const scrollToLatestMessage = useCallback((animated = false) => {
+    requestAnimationFrame(() => {
+      messagesScrollRef.current?.scrollToEnd({ animated });
+      // Re-run after the native layout pass so keyboard/composer height changes
+      // cannot leave the last bubble tucked behind the input area.
+      requestAnimationFrame(() => messagesScrollRef.current?.scrollToEnd({ animated: false }));
+    });
+  }, []);
+
+  useEffect(() => {
+    const keyboardEvents = Platform.OS === "ios"
+      ? ["keyboardWillShow", "keyboardDidShow"] as const
+      : ["keyboardDidShow"] as const;
+    const subscriptions = keyboardEvents.map((eventName) =>
+      Keyboard.addListener(eventName, () => scrollToLatestMessage())
+    );
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, [scrollToLatestMessage]);
 
   const load = useCallback(async (quiet = false) => {
     if (!id) return;
@@ -1037,9 +1059,12 @@ export default function ConversationScreen() {
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView
+          ref={messagesScrollRef}
           contentContainerStyle={styles.messages}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={theme.color.forest} />}
-          keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          onContentSizeChange={() => scrollToLatestMessage()}
         >
           {loading && !data ? (
             <View style={styles.loading}>
@@ -1164,7 +1189,7 @@ export default function ConversationScreen() {
             </Pressable>
           </View>
         ) : null}
-        <View style={styles.composer}>
+        <View style={styles.composer} onLayout={() => scrollToLatestMessage()}>
           {!editingMessage ? (
             <Pressable
               onPress={() => setAttachOpen(true)}

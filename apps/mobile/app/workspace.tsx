@@ -73,11 +73,11 @@ const MODULES: ModuleItem[] = [
     key: "approvals",
     icon: "task",
     title: "Antrean persetujuan",
-    body: "Lihat antrean jurnal, keanggotaan, dan rencana bidang sesuai kewenangan. Keputusan masih dilakukan di web.",
+    body: "Tinjau dan putuskan jurnal, pengajuan keanggotaan, dan rencana bidang sesuai izin akun.",
     permission: ["approval:read", "finance:journal:approve", "field:organisasi:review", "organization:team:approve"],
-    status: "Fondasi",
+    status: "Tersedia",
     href: "/approvals",
-    actionLabel: "Lihat antrean"
+    actionLabel: "Tinjau antrean"
   },
   {
     key: "system",
