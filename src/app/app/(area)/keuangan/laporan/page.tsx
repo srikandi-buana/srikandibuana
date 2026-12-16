@@ -437,6 +437,21 @@ export default async function LaporanPage({
         <div className="mt-2 text-[10.5px] text-muted2">
           Periode {dateLabel(start)} sampai {dateLabel(end)} · Waktu Asia/Jakarta
         </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Ekspor spreadsheet</span>
+          <a href={`/app/keuangan/laporan/ekspor?format=xlsx&start=${start}&end=${end}`} className="sb-btn sb-btn-outline !h-8 text-[10.5px]">
+            XLSX (Pendapatan, Beban, Ringkasan)
+          </a>
+          <a href={`/app/keuangan/laporan/ekspor?format=csv&bagian=pendapatan&start=${start}&end=${end}`} className="sb-btn sb-btn-ghost !h-8 text-[10.5px]">
+            CSV Pendapatan
+          </a>
+          <a href={`/app/keuangan/laporan/ekspor?format=csv&bagian=beban&start=${start}&end=${end}`} className="sb-btn sb-btn-ghost !h-8 text-[10.5px]">
+            CSV Beban
+          </a>
+          <a href={`/app/keuangan/laporan/ekspor?format=csv&bagian=ringkasan&start=${start}&end=${end}`} className="sb-btn sb-btn-ghost !h-8 text-[10.5px]">
+            CSV Ringkasan
+          </a>
+        </div>
       </Card>
 
       {!dateRangeValid ? (

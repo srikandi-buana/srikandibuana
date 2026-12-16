@@ -107,6 +107,12 @@ export async function FinanceTrialBalanceSection({ asOf }: { asOf?: string }) {
         <span className="text-[10px] text-muted2">Jurnal draf/menunggu/ditolak tidak dihitung.</span>
       </form>
 
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Ekspor spreadsheet</span>
+        <a href={`/app/keuangan/neraca-saldo/ekspor?format=xlsx&as_of=${reportDate}`} className="sb-btn sb-btn-outline !h-8 text-[10.5px]">XLSX</a>
+        <a href={`/app/keuangan/neraca-saldo/ekspor?format=csv&as_of=${reportDate}`} className="sb-btn sb-btn-ghost !h-8 text-[10.5px]">CSV</a>
+      </div>
+
       <div id="rincian-neraca">
       <Card className="mt-5">
         <CardHeader title="Neraca saldo per akun" subtitle={`Posisi per ${new Intl.DateTimeFormat("id-ID",{dateStyle:"long",timeZone:"UTC"}).format(new Date(`${reportDate}T00:00:00Z`))} · ${rows.length} akun aktif`} action={<Scale size={16} className="text-muted" />} />

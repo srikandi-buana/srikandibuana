@@ -256,6 +256,22 @@ export async function FinanceGeneralLedgerSection({
         </form>
       </Card>
 
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Ekspor spreadsheet</span>
+        <a
+          href={`/app/keuangan/buku-besar/ekspor?format=xlsx&account_id=${selected.id}&start=${start ?? ""}&end=${end ?? ""}`}
+          className="sb-btn sb-btn-outline !h-8 text-[10.5px]"
+        >
+          XLSX
+        </a>
+        <a
+          href={`/app/keuangan/buku-besar/ekspor?format=csv&account_id=${selected.id}&start=${start ?? ""}&end=${end ?? ""}`}
+          className="sb-btn sb-btn-ghost !h-8 text-[10.5px]"
+        >
+          CSV
+        </a>
+      </div>
+
       <div id="rincian-buku-besar">
       <Card>
         <CardHeader
