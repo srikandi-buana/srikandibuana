@@ -131,6 +131,55 @@ try {
   const itemPesan = riwayatPenerima.data.pesan.find((p) => p.id === pesanId);
   assert.equal(itemPesan.reaksi.length, 0, "Reaksi kosong di awal");
 
+  console.log("• lampiran PDF dari unggah sampai unduh bearer penerima…");
+  const lampiranForm = new FormData();
+  lampiranForm.append("isi", "Dokumen uji untuk penerima");
+  lampiranForm.append("lampiran", new File([Buffer.from("%PDF-1.4\nfixture\n%%EOF")], "dokumen-uji.pdf", { type: "application/pdf" }));
+  const kirimLampiran = await api(tokAdmin, `/api/pesan/${dmId}/kirim`, { method: "POST", body: lampiranForm });
+  assert.equal(kirimLampiran.status, 200, "Pesan dengan lampiran tersimpan 200");
+  const riwayatLampiran = await api(tokAnggota, `/api/pesan/${dmId}`);
+  const pesanLampiran = riwayatLampiran.data.pesan.find((item) => item.id === kirimLampiran.data.pesanId);
+  assert.equal(pesanLampiran.lampiran.length, 1, "Lampiran tampil untuk penerima");
+  const assetState = await rig.db.query("SELECT status, category, organization_id FROM v9.file_assets WHERE id = $1", [pesanLampiran.lampiran[0].id]);
+  assert.equal(assetState.rows[0]?.status, "active", "File asset tersimpan aktif di layanan berkas");
+  assert.equal(assetState.rows[0]?.category, "chat", "Asset dicatat sebagai lampiran chat");
+  const linkState = await rig.db.query("SELECT count(*)::int AS n FROM pesan.lampiran WHERE asset_id = $1", [pesanLampiran.lampiran[0].id]);
+  assert.equal(linkState.rows[0]?.n, 1, "Asset terhubung ke pesan");
+  const nativeSession = await fetch(`${BASE}/api/mobile/session`, {
+    headers: { authorization: `Bearer ${tokAnggota}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(nativeSession.status, 200, `Bearer session resolves for recipient: ${await nativeSession.text()}`);
+  const unduhDenganCookie = await fetch(`${BASE}${pesanLampiran.lampiran[0].url}`, {
+    headers: { ...cookie(tokAnggota) },
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(unduhDenganCookie.status, 200, `Penerima dapat mengunduh dengan sesi web: ${await unduhDenganCookie.text()}`);
+  const unduhLampiran = await fetch(`${BASE}${pesanLampiran.lampiran[0].url}`, {
+    headers: { authorization: `Bearer ${tokAnggota}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  const hasilUnduh = await unduhLampiran.text();
+  assert.equal(unduhLampiran.status, 200, `Penerima dapat mengunduh berkas dengan bearer token mobile: ${hasilUnduh}`);
+  assert.match(hasilUnduh, /^%PDF-1\.4/, "Isi berkas terunduh utuh");
+
+  console.log("• kegagalan penyimpanan file tidak mengirim pesan palsu…");
+  const gagalForm = new FormData();
+  gagalForm.append("isi", "Isi ini tidak boleh terkirim tanpa berkas");
+  gagalForm.append("lampiran", new File([Buffer.from("%PDF-1.4\nfixture\n%%EOF")], "kegagalan-uji.pdf", { type: "application/pdf" }));
+  await rig.db.query("ALTER TABLE v9.file_blobs RENAME TO file_blobs_unavailable_test");
+  try {
+    const gagalLampiran = await api(tokAdmin, `/api/pesan/${dmId}/kirim`, { method: "POST", body: gagalForm });
+    assert.equal(gagalLampiran.status, 503, "Penyimpanan file gagal dikembalikan sebagai 503");
+    assert.equal(gagalLampiran.data.kode, "lampiran", "Kegagalan memiliki kode lampiran yang dapat ditangani UI");
+    const riwayatGagal = await api(tokAnggota, `/api/pesan/${dmId}`);
+    assert.ok(!riwayatGagal.data.pesan.some((item) => item.isi === "Isi ini tidak boleh terkirim tanpa berkas"), "Pesan tanpa lampiran yang gagal tidak terlihat oleh penerima");
+    const fileGagal = await rig.db.query("SELECT status FROM v9.file_assets WHERE file_name = 'kegagalan-uji.pdf' ORDER BY created_at DESC LIMIT 1");
+    assert.equal(fileGagal.rows[0]?.status, "revoked", "Aset parsial dicabut saat storage gagal");
+  } finally {
+    await rig.db.query("ALTER TABLE v9.file_blobs_unavailable_test RENAME TO file_blobs");
+  }
+
   console.log("• reaksi, sematan, teruskan…");
   const reaksi = await api(tokAnggota, `/api/pesan/${dmId}/pesan/${pesanId}/reaksi`, {
     method: "POST",
@@ -339,7 +388,7 @@ try {
   assert.equal(sapu2.status, 200, "Sapu bersih ulang (idempoten) 200");
   assert.equal(sapu2.data.tersembunyi, 0, "Tidak ada yang tersembunyi dua kali");
 
-  console.log("✓ test-pesan-e2e: SEMUA BERHASIL (DM, reaksi, pin, teruskan, arsip, suara, komunitas, push, SSE, asisten, sapu bersih)");
+  console.log("✓ test-pesan-e2e: SEMUA BERHASIL (DM, lampiran unggah/unduh, reaksi, pin, teruskan, arsip, suara, komunitas, push, SSE, asisten, sapu bersih)");
 } catch (error) {
   gagal = () => {};
   console.error("✗ test-pesan-e2e:", error.message);

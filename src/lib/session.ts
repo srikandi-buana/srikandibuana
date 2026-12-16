@@ -141,12 +141,14 @@ function homeFor(roleKey: string, fieldKey: string | null): string {
 }
 
 /** Resolve the current account from a hash of the opaque session cookie. */
-async function resolveIdentity(): Promise<AppIdentity | null> {
+async function resolveIdentity(tokenOverride?: string, contextOverride?: string): Promise<AppIdentity | null> {
   const jar = await cookies();
   const requestHeaders = await headers();
   const authorization = requestHeaders.get("authorization");
   let token: string | undefined;
-  if (authorization !== null) {
+  if (tokenOverride !== undefined) {
+    token = tokenOverride;
+  } else if (authorization !== null) {
     const match = /^Bearer\s+([A-Za-z0-9_-]{40,})$/i.exec(authorization);
     if (!match) return null;
     token = match[1];
@@ -156,9 +158,11 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
   if (!token) return null;
 
   const tokenHash = createHash("sha256").update(token).digest("hex");
-  const requestedContext = authorization !== null
-    ? requestHeaders.get("x-sb-context") ?? undefined
-    : jar.get(CONTEXT_COOKIE)?.value;
+  const requestedContext = tokenOverride !== undefined
+    ? contextOverride || undefined
+    : authorization !== null
+      ? requestHeaders.get("x-sb-context") ?? undefined
+      : jar.get(CONTEXT_COOKIE)?.value;
   const sql = getV9Sql();
   const result = await withConnectRetry(() => sql`
     WITH request_context AS MATERIALIZED (
@@ -299,7 +303,13 @@ async function resolveIdentity(): Promise<AppIdentity | null> {
  * `requireIdentity`/`getIdentity` in one render; this resolves the session
  * query once per request instead of once per call.
  */
-export const getIdentity = cache(resolveIdentity);
+export const getIdentity = cache(() => resolveIdentity());
+
+/** Resolve identity from an explicitly supplied bearer token for native file/API routes. */
+export async function getIdentityFromBearer(token: string, contextId?: string): Promise<AppIdentity | null> {
+  if (!/^[A-Za-z0-9_-]{40,}$/.test(token)) return null;
+  return resolveIdentity(token, contextId);
+}
 
 /** Require a signed-in account and, when supplied, an effective permission. */
 export async function requireIdentity(permission?: string): Promise<AppIdentity> {

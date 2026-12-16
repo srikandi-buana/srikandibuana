@@ -55,6 +55,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     organizationId: identity.organizationId,
   });
 
-  if (!hasil.ok) return jsonGagal(429, hasil.pesan, hasil.kode);
+  if (!hasil.ok) {
+    const status = hasil.kode === "rate_limit" || hasil.kode === "spam"
+      ? 429
+      : hasil.kode === "lampiran"
+        ? 503
+        : hasil.kode === "bukan_peserta" || hasil.kode === "diblokir" || hasil.kode === "ditolak"
+          ? 403
+          : hasil.kode === "tidak_ditemukan"
+            ? 404
+            : 400;
+    return jsonGagal(status, hasil.pesan, hasil.kode);
+  }
   return jsonSukses({ pesanId: hasil.pesanId, status: hasil.status });
 }

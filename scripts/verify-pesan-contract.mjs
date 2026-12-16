@@ -91,6 +91,9 @@ try {
   assert.match(kirim, /sanitizeKonten/, 'Sanitasi konten wajib');
   assert.match(kirim, /u0000/, 'Sanitasi wajib menahan karakter kontrol');
   assert.match(kirim, /MAX_FILE_BYTES/, 'Batas ukuran lampiran wajib');
+  assert.match(kirim, /status = 'revoked'/, 'Lampiran parsial wajib dicabut saat penyimpanan gagal');
+  assert.match(kirim, /Lampiran gagal disimpan/, 'Kegagalan file wajib ditampilkan sebagai kegagalan kirim');
+  assert.doesNotMatch(kirim, /lampiran gagal dilewati/, 'Unggahan gagal tidak boleh dilaporkan sukses sebagai pesan tanpa file');
   assert.match(read('src/lib/cloudinary-files.ts'), /MAX_FILE_BYTES = 3 \* 1024 \* 1024/, 'Batas lampiran 3 MB mengikuti standar');
 
   const routePesan = read('src/app/api/pesan/[id]/pesan/[pesanId]/route.ts');
@@ -143,6 +146,7 @@ try {
   assert.match(kartu, /\/app\/pesan\?kepada=/, 'Aksi Kirim Pesan di direktori wajib');
   const filesRoute = read('src/app/api/files/[id]/route.ts');
   assert.match(filesRoute, /chat_foto_grup/, 'Otorisasi lampiran chat wajib di unduhan');
+  assert.match(filesRoute, /getIdentityFromBearer\(bearer/, 'Penerima mobile harus dapat mengunduh berkas dengan sesi bearer');
   const pengaturan = read('src/app/app/(launcher)/pengaturan/page.tsx');
   assert.match(pengaturan, /PengaturanPesan/, 'Pengaturan chat nyata wajib di /app/pengaturan');
   assert.ok(ada('src/components/pesan/pengaturan-pesan-client.tsx'), 'Komponen preferensi chat wajib');

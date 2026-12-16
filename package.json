@@ -24,6 +24,7 @@
     "test:mobile-contributions": "node scripts/verify-mobile-contributions.mjs",
     "test:mobile-push-opt-in": "node scripts/verify-mobile-push-opt-in.mjs",
     "test:mobile-chat-autoscroll": "node scripts/verify-mobile-chat-autoscroll.mjs",
+    "test:mobile-chat-attachments": "node scripts/verify-mobile-chat-attachments.mjs",
     "test:mobile-search": "node scripts/verify-mobile-search.mjs",
     "test:mobile-security": "node scripts/verify-mobile-security.mjs",
     "test:mobile-tasks": "node scripts/verify-mobile-tasks.mjs && node scripts/test-mobile-task-comments.mjs && node scripts/test-mobile-task-attachments.mjs && node scripts/test-mobile-task-db-integration.mjs",
