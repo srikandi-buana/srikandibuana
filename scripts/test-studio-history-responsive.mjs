@@ -47,7 +47,8 @@ const bundle = await build({
    // resolves the aliased type-only imports before erasing them.
    plugin.onResolve({filter:/studio-history(?:\.ts)?$/},()=>({path:'studio-history-types',namespace:'mock'}));
    plugin.onResolve({filter:/(^|\/)session(?:\.ts)?$/},()=>({path:'session-types',namespace:'mock'}));
-   plugin.onLoad({filter:/^(studio-history|session)-types$/,namespace:'mock'},()=>({contents:'export {};',loader:'js'}));
+   plugin.onResolve({filter:/(^|\/)db(?:\.ts)?$/},()=>({path:'db-types',namespace:'mock'}));
+   plugin.onLoad({filter:/^(studio-history|session|db)-types$/,namespace:'mock'},()=>({contents:'export {};',loader:'js'}));
    plugin.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:"import React from 'react';export default function Link(props){return React.createElement('a',props);}",loader:'js',resolveDir:root}));
   }}],
 });
