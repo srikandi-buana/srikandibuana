@@ -389,6 +389,7 @@ export default function SecretariatScreen() {
   return (
     <Screen refreshing={loading} onRefresh={() => void load()}>
       <PageHeader eyebrow="WORKSPACE · SEKRETARIAT" title="Register dokumen" subtitle="Daftar dokumen organisasi sesuai konteks dan izin aktif." onBack={() => router.back()} />
+      {allowed ? <Pressable accessibilityRole="button" onPress={() => router.push("/secretariat-letters" as never)} style={({ pressed }) => [styles.lettersLink, pressed && styles.pressed]}><AppIcon name="agenda" color={theme.color.forest} size={17} /><Text style={styles.lettersLinkText}>Buka register surat masuk & keluar</Text><AppIcon name="chevron" color={theme.color.muted} size={16} /></Pressable> : null}
       {!allowed ? (
         <Card tone="soft"><Text style={styles.emptyTitle}>Akses Sekretariat tidak tersedia</Text><Text style={styles.muted}>Pilih konteks organisasi yang memiliki izin baca Sekretariat.</Text></Card>
       ) : <>
@@ -527,6 +528,8 @@ export default function SecretariatScreen() {
 }
 
 const styles = StyleSheet.create({
+  lettersLink: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 11, borderWidth: 1, borderColor: theme.color.border, backgroundColor: "#FFFFFF", paddingHorizontal: 12, marginBottom: 12 },
+  lettersLinkText: { color: theme.color.forest, fontSize: 10, fontWeight: "800", flex: 1 },
   registerToggle: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 11, borderWidth: 1, borderColor: theme.color.border, backgroundColor: "#FFFFFF", paddingHorizontal: 13, marginBottom: 10 },
   registerToggleText: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },
   searchRow: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 12 },
