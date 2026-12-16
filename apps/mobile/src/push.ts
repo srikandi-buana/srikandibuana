@@ -28,6 +28,10 @@ function getProjectId(): string | undefined {
   );
 }
 
+function isAndroidPushEnabled(): boolean {
+  return Constants.expoConfig?.extra?.androidPushEnabled === true;
+}
+
 export async function registerPushToken(): Promise<PushRegistrationStatus> {
   try {
     if (!Device.isDevice) {
@@ -35,6 +39,9 @@ export async function registerPushToken(): Promise<PushRegistrationStatus> {
     }
     if (Platform.OS !== "android" && Platform.OS !== "ios") {
       return { ok: false, state: "unsupported", message: "Platform ini belum mendukung push native." };
+    }
+    if (Platform.OS === "android" && !isAndroidPushEnabled()) {
+      return { ok: false, state: "unavailable", message: "Push belum diaktifkan untuk build ini. Kotak masuk dalam aplikasi tetap tersedia." };
     }
 
     const existing = await Notifications.getPermissionsAsync();
@@ -92,6 +99,7 @@ export async function registerPushToken(): Promise<PushRegistrationStatus> {
 
 export async function unregisterPushToken(): Promise<boolean> {
   try {
+    if (Platform.OS === "android" && !isAndroidPushEnabled()) return false;
     const projectId = getProjectId();
     const tokenResult = await Notifications.getExpoPushTokenAsync(projectId ? { projectId } : undefined);
     const token = tokenResult.data;
