@@ -37,7 +37,7 @@ const bundle = await build({
   bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'history-boundaries',setup(plugin){
    // Never pull Next's server-side package internals into this standalone browser page.
-   plugin.onResolve({filter:/^next\//},args=>({path:args.path,namespace:'mock'}));
+   plugin.onResolve({filter:/^next\/link$/},args=>({path:args.path,namespace:'mock'}));
    // Next.js treats this marker package as a build-time boundary, but it is not
    // installed in the isolated browser harness; no server modules execute here.
    plugin.onResolve({filter:/^server-only$/},()=>({path:'server-only',namespace:'mock'}));
@@ -48,7 +48,7 @@ const bundle = await build({
    plugin.onResolve({filter:/studio-history(?:\.ts)?$/},()=>({path:'studio-history-types',namespace:'mock'}));
    plugin.onResolve({filter:/(^|\/)session(?:\.ts)?$/},()=>({path:'session-types',namespace:'mock'}));
    plugin.onResolve({filter:/(^|\/)db(?:\.ts)?$/},()=>({path:'db-types',namespace:'mock'}));
-   plugin.onLoad({filter:/^(studio-history|session|db)-types$/,namespace:'mock'},()=>({contents:'export {};',loader:'js'}));
+   plugin.onLoad({filter:/^(studio-history|session|db)-types$/,namespace:'mock'},()=>({contents:'export const requireIdentity=async()=>({});export const requireRoles=async()=>({});export const getIdentity=async()=>({});export const getV9Sql=()=>{};export const rowsFromResult=()=>[];',loader:'js'}));
    plugin.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:"import React from 'react';export default function Link(props){return React.createElement('a',props);}",loader:'js',resolveDir:root}));
   }}],
 });
