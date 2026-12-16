@@ -22,6 +22,12 @@ import {
   type FinanceBudgetDraft,
   type FinanceBudgetDraftLine,
 } from "@/components/finance-budget-composer";
+import {
+  FinanceBudgetCommitments,
+  type CommitmentLineOption,
+  type CommitmentJournalOption,
+  type CommitmentRow as CommitmentPanelRow,
+} from "@/components/finance-budget-commitments";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 
@@ -46,6 +52,8 @@ interface BudgetRow {
   approved_by_name: string | null;
   planned_total: string;
   actual_total: string;
+  open_commitment_total: string;
+  available_total: string;
   line_count: number;
   pending_journal_count: number;
 }
@@ -56,6 +64,36 @@ interface BudgetLineRow extends FinanceBudgetDraftLine {
   account_code: string;
   account_name: string;
   actual_total: string;
+  open_commitment: string;
+  available: string;
+}
+
+interface CommitmentRow {
+  id: string;
+  budget_id: string;
+  reference_no: string;
+  description: string;
+  amount: string;
+  status: "open" | "settled" | "released";
+  release_note: string | null;
+  settled_journal_id: string | null;
+  created_by_name: string;
+  created_at: string;
+}
+
+interface PostedJournalRow {
+  id: string;
+  budget_id: string;
+  reference_no: string;
+  journal_date: string;
+  description: string;
+}
+
+interface RevisionRow {
+  budget_id: string;
+  revision_no: number;
+  change_kind: string;
+  created_at: string;
 }
 
 const statusLabel: Record<BudgetStatus, string> = {
@@ -63,6 +101,16 @@ const statusLabel: Record<BudgetStatus, string> = {
   submitted: "Menunggu persetujuan",
   approved: "Disetujui",
   rejected: "Perlu perbaikan",
+  closed: "Ditutup",
+};
+
+const revisionLabel: Record<string, string> = {
+  created: "Anggaran dibuat",
+  updated: "Anggaran diperbarui",
+  lines_changed: "Rincian plafon diubah",
+  submitted: "Diajukan untuk persetujuan",
+  approved: "Disetujui",
+  rejected: "Ditolak",
   closed: "Ditutup",
 };
 
@@ -97,6 +145,18 @@ const resultMessages: Record<string, { tone: "success" | "warning" | "danger"; t
   "reopen-not-eligible": { tone: "warning", text: "Hanya pembuat anggaran yang ditolak yang dapat membukanya kembali." },
   "close-error": { tone: "danger", text: "Anggaran belum dapat ditutup." },
   "close-blocked": { tone: "warning", text: "Anggaran belum dapat ditutup karena masih ada jurnal draf, menunggu pemeriksaan, disetujui, atau ditolak yang masih tertaut." },
+  "commitment-created": { tone: "success", text: "Komitmen belanja berhasil diikat pada baris anggaran." },
+  "commitment-settled": { tone: "success", text: "Komitmen diselesaikan dengan jurnal terposting yang dipilih." },
+  "commitment-released": { tone: "success", text: "Komitmen dibebaskan; nilai tersedia kembali pada baris anggaran." },
+  "commitment-invalid": { tone: "warning", text: "Periksa kembali baris anggaran, uraian, dan nilai komitmen." },
+  "commitment-exceeds": { tone: "warning", text: "Komitmen melebihi nilai tersedia baris anggaran (plafon − realisasi − komitmen terbuka)." },
+  "commitment-budget-not-approved": { tone: "warning", text: "Komitmen hanya dapat dibuat pada anggaran yang sudah disahkan." },
+  "commitment-line-mismatch": { tone: "warning", text: "Baris komitmen harus merupakan rincian anggaran yang sama dengan akun yang dipilih." },
+  "commitment-not-eligible": { tone: "warning", text: "Komitmen sudah berubah status atau bukan milik organisasi ini." },
+  "commitment-journal-mismatch": { tone: "warning", text: "Jurnal penyelesaian harus menautkan anggaran yang sama." },
+  "commitment-journal-not-posted": { tone: "warning", text: "Hanya jurnal terposting yang dapat menyelesaikan komitmen." },
+  "commitment-release-invalid": { tone: "warning", text: "Pembebasan komitmen memerlukan alasan yang tercatat." },
+  "commitment-blocked": { tone: "danger", text: "Komitmen belanja belum dapat diproses. Periksa koneksi atau log aplikasi." },
 };
 
 function rupiah(value: string | number): string {
@@ -135,11 +195,14 @@ export default async function AnggaranPage({
   let accounts: FinanceBudgetAccountOption[] = [];
   let budgets: BudgetRow[] = [];
   let budgetLines: BudgetLineRow[] = [];
+  let commitments: CommitmentRow[] = [];
+  let postedJournals: PostedJournalRow[] = [];
+  let revisions: RevisionRow[] = [];
   let unavailable = false;
 
   try {
     const sql = getV9Sql();
-    const [accountResult, budgetResult, lineResult] = await Promise.all([
+    const [accountResult, budgetResult, lineResult, commitmentResult, postedJournalResult, revisionResult] = await Promise.all([
       sql`
         SELECT account.id::text AS id, account.account_code, account.account_name
         FROM v9.finance_accounts AS account
@@ -169,6 +232,8 @@ export default async function AnggaranPage({
           COALESCE(approved_person.full_name, approved_account.email) AS approved_by_name,
           COALESCE(planned.planned_total, 0)::text AS planned_total,
           COALESCE(actual.actual_total, 0)::text AS actual_total,
+          COALESCE(committed.committed_total, 0)::text AS open_commitment_total,
+          (COALESCE(planned.planned_total, 0) - COALESCE(actual.actual_total, 0) - COALESCE(committed.committed_total, 0))::numeric(18,2)::text AS available_total,
           COALESCE(planned.line_count, 0)::int AS line_count,
           COALESCE(pending.pending_journal_count, 0)::int AS pending_journal_count
         FROM v9.finance_budgets AS budget
@@ -199,6 +264,13 @@ export default async function AnggaranPage({
             AND journal.status = 'posted'
         ) AS actual ON true
         LEFT JOIN LATERAL (
+          SELECT sum(commitment.amount)::numeric(18,2) AS committed_total
+          FROM v9.finance_budget_commitments AS commitment
+          WHERE commitment.organization_id = budget.organization_id
+            AND commitment.budget_id = budget.id
+            AND commitment.status = 'open'
+        ) AS committed ON true
+        LEFT JOIN LATERAL (
           SELECT count(*)::int AS pending_journal_count
           FROM v9.finance_journals AS journal
           WHERE journal.organization_id = budget.organization_id
@@ -228,7 +300,9 @@ export default async function AnggaranPage({
           line.description,
           line.planned_amount::text AS planned_amount,
           line.note,
-          COALESCE(actual.actual_total, 0)::text AS actual_total
+          COALESCE(actual.actual_total, 0)::text AS actual_total,
+          COALESCE(committed.committed_total, 0)::text AS open_commitment,
+          (line.planned_amount - COALESCE(actual.actual_total, 0) - COALESCE(committed.committed_total, 0))::numeric(18,2)::text AS available
         FROM v9.finance_budget_lines AS line
         INNER JOIN v9.finance_accounts AS account
           ON account.id = line.account_id
@@ -244,13 +318,68 @@ export default async function AnggaranPage({
             AND journal.status = 'posted'
             AND journal_line.account_id = line.account_id
         ) AS actual ON true
+        LEFT JOIN LATERAL (
+          SELECT sum(commitment.amount)::numeric(18,2) AS committed_total
+          FROM v9.finance_budget_commitments AS commitment
+          WHERE commitment.organization_id = line.organization_id
+            AND commitment.budget_line_id = line.id
+            AND commitment.status = 'open'
+        ) AS committed ON true
         WHERE line.organization_id = ${identity.organizationId}
         ORDER BY line.budget_id, line.line_number
+      `,
+      sql`
+        SELECT
+          commitment.id::text AS id,
+          commitment.budget_id::text AS budget_id,
+          commitment.reference_no,
+          commitment.description,
+          commitment.amount::text AS amount,
+          commitment.status,
+          commitment.release_note,
+          commitment.settled_journal_id::text AS settled_journal_id,
+          COALESCE(created_person.full_name, created_account.email) AS created_by_name,
+          commitment.created_at::text AS created_at
+        FROM v9.finance_budget_commitments AS commitment
+        LEFT JOIN v9.user_accounts AS created_account ON created_account.id = commitment.created_by
+        LEFT JOIN v9.people AS created_person ON created_person.id = created_account.person_id
+        WHERE commitment.organization_id = ${identity.organizationId}
+        ORDER BY CASE commitment.status WHEN 'open' THEN 0 ELSE 1 END,
+          commitment.created_at DESC
+        LIMIT 200
+      `,
+      sql`
+        SELECT
+          journal.id::text AS id,
+          journal.budget_id::text AS budget_id,
+          journal.reference_no,
+          journal.journal_date::text AS journal_date,
+          journal.description
+        FROM v9.finance_journals AS journal
+        WHERE journal.organization_id = ${identity.organizationId}
+          AND journal.budget_id IS NOT NULL
+          AND journal.status = 'posted'
+        ORDER BY journal.journal_date DESC
+        LIMIT 200
+      `,
+      sql`
+        SELECT
+          revision.budget_id::text AS budget_id,
+          revision.revision_no,
+          revision.change_kind,
+          revision.created_at::text AS created_at
+        FROM v9.finance_budget_revisions AS revision
+        WHERE revision.organization_id = ${identity.organizationId}
+        ORDER BY revision.budget_id, revision.revision_no DESC
+        LIMIT 500
       `,
     ]);
     accounts = rowsFromResult<FinanceBudgetAccountOption>(accountResult);
     budgets = rowsFromResult<BudgetRow>(budgetResult);
     budgetLines = rowsFromResult<BudgetLineRow>(lineResult);
+    commitments = rowsFromResult<CommitmentRow>(commitmentResult);
+    postedJournals = rowsFromResult<PostedJournalRow>(postedJournalResult);
+    revisions = rowsFromResult<RevisionRow>(revisionResult);
   } catch (reason) {
     unavailable = true;
     const errorType = reason instanceof Error && /^[A-Za-z][A-Za-z0-9]{0,63}$/.test(reason.name)
@@ -264,6 +393,25 @@ export default async function AnggaranPage({
     const existing = linesByBudget.get(line.budget_id) ?? [];
     existing.push(line);
     linesByBudget.set(line.budget_id, existing);
+  }
+  const commitmentsByBudget = new Map<string, CommitmentRow[]>();
+  for (const commitment of commitments) {
+    const existing = commitmentsByBudget.get(commitment.budget_id) ?? [];
+    existing.push(commitment);
+    commitmentsByBudget.set(commitment.budget_id, existing);
+  }
+  const journalsByBudget = new Map<string, PostedJournalRow[]>();
+  for (const journal of postedJournals) {
+    if (!journal.budget_id) continue;
+    const existing = journalsByBudget.get(journal.budget_id) ?? [];
+    existing.push(journal);
+    journalsByBudget.set(journal.budget_id, existing);
+  }
+  const revisionsByBudget = new Map<string, RevisionRow[]>();
+  for (const revision of revisions) {
+    const existing = revisionsByBudget.get(revision.budget_id) ?? [];
+    if (existing.length < 8) existing.push(revision);
+    revisionsByBudget.set(revision.budget_id, existing);
   }
 
   const approvedBudgets = budgets.filter((budget) => budget.status === "approved");
@@ -323,8 +471,12 @@ export default async function AnggaranPage({
           const lines = linesByBudget.get(budget.id) ?? [];
           const planned = Number(budget.planned_total);
           const actual = Number(budget.actual_total);
-          const remaining = planned - actual;
+          const committedOpen = Number(budget.open_commitment_total);
+          const remaining = planned - actual - committedOpen;
           const percent = planned > 0 ? (actual / planned) * 100 : 0;
+          const budgetCommitments = commitmentsByBudget.get(budget.id) ?? [];
+          const budgetJournals = journalsByBudget.get(budget.id) ?? [];
+          const budgetRevisions = revisionsByBudget.get(budget.id) ?? [];
           const canEditOwnDraft = canWrite && budget.status === "draft" && budget.created_by === identity.userId;
           const canReopenOwn = canWrite && budget.status === "rejected" && budget.created_by === identity.userId;
           const draft: FinanceBudgetDraft = {
@@ -370,7 +522,10 @@ export default async function AnggaranPage({
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
                       <div className="h-full rounded-full bg-primary-600" style={{ width: `${Math.max(0, Math.min(percent, 100))}%` }} />
                     </div>
-                    <div className="mt-1 text-[9.5px] text-muted">{percent.toFixed(1)}% terpakai · sisa {rupiah(remaining)}</div>
+                    <div className="mt-1 text-[9.5px] text-muted">{percent.toFixed(1)}% terpakai · tersedia {rupiah(remaining)}</div>
+                    {committedOpen > 0 ? (
+                      <div className="mt-1 text-[9.5px] font-semibold text-warning">Komitmen terbuka {rupiah(committedOpen)}</div>
+                    ) : null}
                   </div>
                 ) : null}
               </div>
@@ -390,13 +545,16 @@ export default async function AnggaranPage({
                         <th>Uraian rencana</th>
                         <th className="num">Plafon</th>
                         <th className="num">Realisasi</th>
-                        <th className="num">Sisa</th>
+                        <th className="num">Komitmen</th>
+                        <th className="num">Tersedia</th>
                       </tr>
                     </thead>
                     <tbody>
                       {lines.map((line) => {
                         const plannedLine = Number(line.planned_amount);
                         const actualLine = Number(line.actual_total);
+                        const committedLine = Number(line.open_commitment);
+                        const availableLine = plannedLine - actualLine - committedLine;
                         return (
                           <tr key={line.id}>
                             <td>
@@ -409,8 +567,9 @@ export default async function AnggaranPage({
                             </td>
                             <td className="num whitespace-nowrap text-[11px] tabular-nums">{rupiah(plannedLine)}</td>
                             <td className="num whitespace-nowrap text-[11px] tabular-nums">{rupiah(actualLine)}</td>
-                            <td className={`num whitespace-nowrap text-[11px] font-semibold tabular-nums ${plannedLine - actualLine < 0 ? "text-danger" : "text-ink2"}`}>
-                              {rupiah(plannedLine - actualLine)}
+                            <td className={`num whitespace-nowrap text-[11px] tabular-nums ${committedLine > 0 ? "font-semibold text-warning" : "text-ink2"}`}>{rupiah(committedLine)}</td>
+                            <td className={`num whitespace-nowrap text-[11px] font-semibold tabular-nums ${availableLine < 0 ? "text-danger" : "text-ink2"}`}>
+                              {rupiah(availableLine)}
                             </td>
                           </tr>
                         );
@@ -421,6 +580,60 @@ export default async function AnggaranPage({
               ) : (
                 <div className="px-4 py-5"><EmptyState title="Belum ada rincian biaya" body="Tambahkan akun beban dan plafon sebelum anggaran diajukan." /></div>
               )}
+
+              {!unavailable && (budget.status === "approved" || budgetCommitments.length > 0) ? (
+                <FinanceBudgetCommitments
+                  budgetId={budget.id}
+                  canWrite={budget.status === "approved" && can(identity, "finance:budget:write")}
+                  lines={lines.map((line): CommitmentLineOption => ({
+                    id: line.id,
+                    account_id: line.account_id,
+                    account_code: line.account_code,
+                    account_name: line.account_name,
+                    planned_amount: line.planned_amount,
+                    actual_total: line.actual_total,
+                    open_commitment: line.open_commitment,
+                    available: line.available,
+                  }))}
+                  commitments={budgetCommitments.map((commitment): CommitmentPanelRow => ({
+                    id: commitment.id,
+                    reference_no: commitment.reference_no,
+                    description: commitment.description,
+                    amount: commitment.amount,
+                    status: commitment.status,
+                    release_note: commitment.release_note,
+                    settled_journal_id: commitment.settled_journal_id,
+                    created_by_name: commitment.created_by_name,
+                    created_at: commitment.created_at,
+                  }))}
+                  journals={budgetJournals.map((journal): CommitmentJournalOption => ({
+                    id: journal.id,
+                    reference_no: journal.reference_no,
+                    journal_date: journal.journal_date,
+                    description: journal.description,
+                  }))}
+                />
+              ) : null}
+
+              {!unavailable && budgetRevisions.length ? (
+                <details className="border-t border-line">
+                  <summary className="cursor-pointer px-4 py-3 text-[11px] font-semibold text-primary-800">
+                    Riwayat perubahan
+                    <span className="ml-2 text-[10px] font-normal text-muted2">{budgetRevisions.length} revisi tercatat</span>
+                  </summary>
+                  <div className="border-t border-line px-4 py-3">
+                    <ul className="space-y-1.5">
+                      {budgetRevisions.map((revision) => (
+                        <li key={`${revision.budget_id}-${revision.revision_no}`} className="flex flex-wrap items-center gap-2 text-[10.5px] text-ink2">
+                          <span className="font-mono text-[10px] text-muted2">#{revision.revision_no}</span>
+                          <span className="font-medium">{revisionLabel[revision.change_kind] ?? revision.change_kind}</span>
+                          <span className="text-muted2">{revision.created_at}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </details>
+              ) : null}
 
               {canEditOwnDraft ? (
                 <div className="border-t border-line">

@@ -599,6 +599,10 @@ export async function createFinanceJournalDraft(formData: FormData): Promise<voi
   const sourceType = String(formData.get("source_type") ?? "manual").trim();
   const budgetId = String(formData.get("budget_id") ?? "").trim();
   if (budgetId && !validUuid(budgetId)) redirect(financePath("invalid-budget"));
+  const programId = String(formData.get("program_id") ?? "").trim();
+  if (programId && !validUuid(programId)) redirect(financePath("invalid"));
+  const fundingSource = normalize(String(formData.get("funding_source") ?? ""));
+  if (fundingSource.length > 160) redirect(financePath("invalid"));
   const sourceReference = normalize(String(formData.get("source_reference") ?? ""));
   const linesText = String(formData.get("lines_json") ?? "[]");
   let lines: { line_number: number; account_id: string; debit: number; credit: number; memo?: string }[];
@@ -689,7 +693,8 @@ export async function createFinanceJournalDraft(formData: FormData): Promise<voi
       inserted AS (
         INSERT INTO v9.finance_journals (
           organization_id, journal_date, description, source_type,
-          source_reference, budget_id, idempotency_key, status, created_by
+          source_reference, budget_id, program_id, funding_source,
+          idempotency_key, status, created_by
         )
         SELECT
           ${identity.organizationId},
@@ -698,6 +703,8 @@ export async function createFinanceJournalDraft(formData: FormData): Promise<voi
           ${sourceType},
           NULLIF(${sourceReference}, ''),
           NULLIF(${budgetId}, '')::uuid,
+          NULLIF(${programId}, '')::uuid,
+          NULLIF(${fundingSource}, ''),
           ${idempotencyKey},
           'draft',
           ${identity.userId}
@@ -1027,6 +1034,10 @@ export async function updateDraftFinanceJournal(formData: FormData): Promise<voi
   const sourceReference = normalize(String(formData.get("source_reference") ?? ""));
   const budgetId = String(formData.get("budget_id") ?? "").trim();
   if (budgetId && !validUuid(budgetId)) redirect(financePath("invalid-budget", journalId));
+  const programId = String(formData.get("program_id") ?? "").trim();
+  if (programId && !validUuid(programId)) redirect(financePath("invalid", journalId));
+  const fundingSource = normalize(String(formData.get("funding_source") ?? ""));
+  if (fundingSource.length > 160) redirect(financePath("invalid", journalId));
   const linesText = String(formData.get("lines_json") ?? "[]");
   let lines: { line_number: number; account_id: string; debit: number; credit: number; memo?: string }[];
 
@@ -1165,6 +1176,8 @@ export async function updateDraftFinanceJournal(formData: FormData): Promise<voi
           source_type = ${sourceType},
           source_reference = NULLIF(${sourceReference}, ''),
           budget_id = NULLIF(${budgetId}, '')::uuid,
+          program_id = NULLIF(${programId}, '')::uuid,
+          funding_source = NULLIF(${fundingSource}, ''),
           total_debit = totals.debit_total,
           total_credit = totals.credit_total,
           updated_at = now()
@@ -1264,7 +1277,8 @@ export async function createFinanceReversalJournal(formData: FormData): Promise<
       inserted AS (
         INSERT INTO v9.finance_journals (
           organization_id, journal_date, description, source_type,
-          source_reference, budget_id, idempotency_key, status, reversal_of_id, created_by
+          source_reference, budget_id, program_id, funding_source,
+          idempotency_key, status, reversal_of_id, created_by
         )
         SELECT
           original.organization_id,
@@ -1273,6 +1287,8 @@ export async function createFinanceReversalJournal(formData: FormData): Promise<
           'reversal',
           original.reference_no,
           original.budget_id,
+          original.program_id,
+          original.funding_source,
           ${randomUUID()},
           'draft',
           original.id,

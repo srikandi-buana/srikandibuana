@@ -29,9 +29,17 @@ export interface FinanceBudgetOption {
   status: string;
 }
 
+export interface FinanceProgramOption {
+  id: string;
+  reference_no: string;
+  title: string;
+}
+
 export interface FinanceJournalDraft {
   id: string;
   budget_id: string | null;
+  program_id: string | null;
+  funding_source: string | null;
   journal_date: string;
   description: string;
   source_type: string;
@@ -64,10 +72,12 @@ function currency(value: number): string {
 export function FinanceJournalComposer({
   accounts,
   budgets,
+  programs,
   initialJournal,
 }: {
   accounts: FinanceAccountOption[];
   budgets: FinanceBudgetOption[];
+  programs: FinanceProgramOption[];
   initialJournal?: FinanceJournalDraft;
 }) {
   const [lines, setLines] = useState<DraftLine[]>(() =>
@@ -83,6 +93,8 @@ export function FinanceJournalComposer({
   const [sourceType, setSourceType] = useState(initialJournal?.source_type ?? "manual");
   const [sourceReference, setSourceReference] = useState(initialJournal?.source_reference ?? "");
   const [budgetId, setBudgetId] = useState(initialJournal?.budget_id ?? "");
+  const [programId, setProgramId] = useState(initialJournal?.program_id ?? "");
+  const [fundingSource, setFundingSource] = useState(initialJournal?.funding_source ?? "");
   const editing = Boolean(initialJournal);
   const formAction = editing ? updateDraftFinanceJournal : createFinanceJournalDraft;
 
@@ -186,6 +198,37 @@ export function FinanceJournalComposer({
           ))}
         </select>
         <p className="mt-1 text-[10px] text-muted2">Hanya anggaran berstatus disetujui yang dapat menerima jurnal yang diajukan atau diposting.</p>
+      </div>
+      <div>
+        <label htmlFor="journal-program" className="mb-1 block text-[11px] font-semibold text-ink2">Dimensi program (opsional)</label>
+        <select
+          id="journal-program"
+          name="program_id"
+          value={programId}
+          onChange={(event) => setProgramId(event.target.value)}
+          className="sb-input"
+        >
+          <option value="">Tanpa program</option>
+          {programs.map((program) => (
+            <option key={program.id} value={program.id}>
+              {program.reference_no} · {program.title}
+            </option>
+          ))}
+        </select>
+        <p className="mt-1 text-[10px] text-muted2">Tagging program untuk laporan per program.</p>
+      </div>
+      <div>
+        <label htmlFor="journal-funding" className="mb-1 block text-[11px] font-semibold text-ink2">Sumber dana (opsional)</label>
+        <input
+          id="journal-funding"
+          name="funding_source"
+          maxLength={160}
+          value={fundingSource}
+          onChange={(event) => setFundingSource(event.target.value)}
+          className="sb-input"
+          placeholder="Contoh: Iuran anggota, hibah, kas operasional"
+        />
+        <p className="mt-1 text-[10px] text-muted2">Tagging sumber dana untuk laporan per sumber.</p>
       </div>
       <div>
         <label htmlFor="journal-description" className="mb-1 block text-[11px] font-semibold text-ink2">Uraian transaksi</label>

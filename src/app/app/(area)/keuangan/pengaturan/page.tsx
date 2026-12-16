@@ -51,7 +51,6 @@ const implementedControls = [
 ];
 
 const pendingControls = [
-  "Anggaran yang disahkan, komitmen belanja, serta dimensi program/sumber dana pada jurnal.",
   "Alur lampiran bukti transaksi dan persetujuan laporan keuangan formal.",
 ];
 

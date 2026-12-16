@@ -23,6 +23,7 @@ import {
   type FinanceAccountOption,
   type FinanceBudgetOption,
   type FinanceJournalDraft,
+  type FinanceProgramOption,
 } from "@/components/finance-journal-composer";
 
 interface JournalLineRow {
@@ -45,6 +46,8 @@ interface JournalRow {
   budget_id: string | null;
   budget_code: string | null;
   budget_title: string | null;
+  program_id: string | null;
+  funding_source: string | null;
   status: "draft" | "submitted" | "approved" | "posted" | "rejected";
   total_debit: string;
   total_credit: string;
@@ -142,7 +145,7 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
   const canPost = can(identity, "finance:journal:post");
   const sql = getV9Sql();
 
-  const [summaryResult, accountResult, budgetResult, journalResult] = await Promise.all([
+  const [summaryResult, accountResult, budgetResult, programResult, journalResult] = await Promise.all([
     sql`
       SELECT
         count(*) FILTER (WHERE status = 'draft')::int AS draft_count,
@@ -193,6 +196,14 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
       LIMIT 100
     `,
     sql`
+      SELECT program.id::text AS id, program.reference_no, program.title
+      FROM v9.field_programs AS program
+      WHERE program.organization_id = ${identity.organizationId}
+        AND program.status <> 'cancelled'
+      ORDER BY program.reference_no
+      LIMIT 200
+    `,
+    sql`
       SELECT
         journal.id::text AS id,
         journal.reference_no,
@@ -201,6 +212,8 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
         journal.source_type,
         journal.source_reference,
         journal.budget_id::text AS budget_id,
+        journal.program_id::text AS program_id,
+        journal.funding_source,
         budget.budget_code AS budget_code,
         budget.title AS budget_title,
         journal.status,
@@ -263,6 +276,7 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
   };
   const accounts = rowsFromResult<FinanceAccountOption>(accountResult);
   const budgets = rowsFromResult<FinanceBudgetOption>(budgetResult);
+  const programs = rowsFromResult<FinanceProgramOption>(programResult);
   const journals = rowsFromResult<JournalRow>(journalResult);
   const notice = result ? resultMessages[result] : undefined;
 
@@ -278,7 +292,7 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
       {canWrite ? (
         <Card className="mt-5">
           <CardHeader title="Buat jurnal umum" subtitle="Draf baru tidak mengubah saldo buku besar sampai jurnal disetujui dan diposting." action={<BookOpenCheck size={16} className="text-muted" />} />
-          <FinanceJournalComposer accounts={accounts} budgets={budgets} />
+          <FinanceJournalComposer accounts={accounts} budgets={budgets} programs={programs} />
         </Card>
       ) : null}
 
@@ -342,9 +356,12 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
                           <FinanceJournalComposer
                             accounts={accounts}
                             budgets={budgets}
+                            programs={programs}
                             initialJournal={{
                               id: journal.id,
                               budget_id: journal.budget_id,
+                              program_id: journal.program_id,
+                              funding_source: journal.funding_source,
                               journal_date: journal.journal_date,
                               description: journal.description,
                               source_type: journal.source_type,

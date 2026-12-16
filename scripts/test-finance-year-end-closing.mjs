@@ -83,12 +83,14 @@ const libUrl = moduleUrl(read("../src/lib/finance-closing.ts"));
 await db.exec("CREATE ROLE v9_app");
 for (const file of [
   "0001_v9_identity_and_membership.sql",
+  "0009_field_applications_operational_core.sql",
   "0017_native_finance_journal_core.sql",
   "0018_native_finance_integrity_hardening.sql",
   "0019_finance_cash_bank_register.sql",
   "0025_finance_budget_planning_and_journal_link.sql",
   "0034_finance_period_locking.sql",
   "0100_finance_year_end_closing.sql",
+  "0101_finance_budget_commitments_dimensions.sql",
 ]) {
   await db.exec(read(`../db/migrations/${file}`));
 }
@@ -296,12 +298,14 @@ assert.equal((await db.query(`SELECT count(*)::int AS n FROM v9.finance_journals
 const ledger = (await db.query(`SELECT name FROM v9.schema_migrations ORDER BY name`)).rows.map((row) => row.name);
 assert.deepEqual(ledger, [
   "0001_v9_identity_and_membership.sql",
+  "0009_field_applications_operational_core.sql",
   "0017_native_finance_journal_core.sql",
   "0018_native_finance_integrity_hardening.sql",
   "0019_finance_cash_bank_register.sql",
   "0025_finance_budget_planning_and_journal_link.sql",
   "0034_finance_period_locking.sql",
   "0100_finance_year_end_closing.sql",
+  "0101_finance_budget_commitments_dimensions.sql",
 ], "ledger migrasi utuh");
 console.log("PASS 4/4 guard & audit: unik per tahun, konvensi TUTUP-YYYY + 31 Des, audit laba-rugi, periode-terkunci, ledger utuh");
 console.log("test-finance-year-end-closing: ALL PASS");
