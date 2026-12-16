@@ -313,7 +313,9 @@ BEGIN
     v_actor := COALESCE(NEW.approved_by, NEW.rejected_by, NEW.closed_by, NEW.submitted_by, NEW.created_by);
     IF TG_OP = 'INSERT' THEN
       v_kind := 'created';
-    ELSIF NEW.status IS DISTINCT FROM OLD.status THEN
+    ELSIF NEW.status IS DISTINCT FROM OLD.status
+      AND NEW.status IN ('submitted','approved','rejected','closed')
+    THEN
       v_kind := NEW.status;
     ELSE
       v_kind := 'updated';
