@@ -143,7 +143,18 @@ jobs:
         run: npm run test:launcher-layout-responsive
 
       - name: Studio history responsive regression
-        run: npm run test:studio-history-responsive
+        shell: bash
+        run: |
+          LOG_FILE="$RUNNER_TEMP/studio-history-responsive.log"
+          if npm run test:studio-history-responsive >"$LOG_FILE" 2>&1; then
+            cat "$LOG_FILE"
+          else
+            result=$?
+            cat "$LOG_FILE"
+            details="$(tail -n 12 "$LOG_FILE" | tr '\n' ' ' | cut -c1-1200)"
+            echo "::error title=Studio history regression details::${details}"
+            exit "$result"
+          fi
 
       - name: Document endorsement layout regression
         run: npm run test:document-endorsement-layout
