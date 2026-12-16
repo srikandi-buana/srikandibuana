@@ -37,6 +37,10 @@ const bundle = await build({
   bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'history-boundaries',setup(plugin){
    plugin.onResolve({filter:/^next\/link$/},args=>({path:args.path,namespace:'mock'}));
+   // The component consumes only types from this server module. Keep the
+   // responsive client bundle isolated from its database/server-only imports.
+   plugin.onResolve({filter:/^@\/lib\/studio-history$/},()=>({path:'studio-history-types',namespace:'mock'}));
+   plugin.onLoad({filter:/^studio-history-types$/,namespace:'mock'},()=>({contents:'export {};',loader:'js'}));
    plugin.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:"import React from 'react';export default function Link(props){return React.createElement('a',props);}",loader:'js',resolveDir:root}));
   }}],
 });
