@@ -34,7 +34,11 @@ const bundle = await build({
    const events=Array.from({length:25},(_,i)=>({id:'30000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),action:'design_theme.settings.updated',actor_ref:i?'00000001':null,occurred_at:'2026-11-29T10:00:00.123456Z',display_time:'29 Nov 2026, 17:00:00'}));
    const result={filter,events:params.empty||params.unavailable||parsed.error?[]:events,error:parsed.error,unavailable:!!params.unavailable,nextCursor:params.empty||params.unavailable||parsed.error?null:'2026-11-29T10:00:00.123456Z|30000000-0000-4000-8000-000000000025'};
    const appRoot=createRoot(document.getElementById('root'));window.__unmountHistory=()=>appRoot.unmount();appRoot.render(<main className="mx-auto max-w-6xl p-4"><ConfigHistory result={result}/></main>);`,resolveDir:root,loader:'tsx'},
-  bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},
+  bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},
+  // The standalone page exercises client interactions only; keep optional
+  // Next server tracing and Node-only transports out of this browser bundle.
+  external:['node:*','os','crypto','stream','@opentelemetry/*','postgres','@neondatabase/*'],
+  define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'history-boundaries',setup(plugin){
    // Never pull Next's server-side package internals into this standalone browser page.
    plugin.onResolve({filter:/^next\/link$/},args=>({path:args.path,namespace:'mock'}));
