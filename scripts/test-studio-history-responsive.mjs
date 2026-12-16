@@ -36,7 +36,8 @@ const bundle = await build({
    const appRoot=createRoot(document.getElementById('root'));window.__unmountHistory=()=>appRoot.unmount();appRoot.render(<main className="mx-auto max-w-6xl p-4"><ConfigHistory result={result}/></main>);`,resolveDir:root,loader:'tsx'},
   bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'history-boundaries',setup(plugin){
-   plugin.onResolve({filter:/^next\/link$/},args=>({path:args.path,namespace:'mock'}));
+   // Never pull Next's server-side package internals into this standalone browser page.
+   plugin.onResolve({filter:/^next\//},args=>({path:args.path,namespace:'mock'}));
    // Next.js treats this marker package as a build-time boundary, but it is not
    // installed in the isolated browser harness; no server modules execute here.
    plugin.onResolve({filter:/^server-only$/},()=>({path:'server-only',namespace:'mock'}));
