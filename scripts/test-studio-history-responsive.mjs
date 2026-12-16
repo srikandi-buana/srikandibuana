@@ -72,6 +72,7 @@ try {
    await page.setViewportSize({width,height:900});
    await page.goto(`http://127.0.0.1:${server.address().port}/studio/rilis`);
    await page.getByRole('heading',{name:'Riwayat perubahan konfigurasi'}).waitFor();
+   await page.waitForFunction(() => document.querySelectorAll('#riwayat-konfigurasi li').length === 25);
    assert.equal(await page.getByRole('listitem').count(),25);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width);
    assert.ok(await page.getByText('Akun tidak tercatat / sudah dihapus',{exact:false}).count());
