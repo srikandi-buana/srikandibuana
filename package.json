@@ -44,6 +44,7 @@
     "test:design-theme-save": "node scripts/test-design-theme-save.mjs",
     "test:launcher-layout": "node scripts/test-launcher-layout.mjs",
     "test:dashboard-layouts": "node scripts/test-dashboard-layouts.mjs",
+    "test:bank-reconciliation": "node scripts/test-bank-reconciliation.mjs",
     "test:launcher-layout-responsive": "node scripts/test-launcher-layout-responsive.mjs",
     "test:workspace-density": "node scripts/test-workspace-density.mjs",
     "test:workspace-density-responsive": "node scripts/test-workspace-density-responsive.mjs",

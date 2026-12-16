@@ -9,7 +9,6 @@ import {
   Notice,
   PageHeader,
   SummaryStrip,
-  ComingSoonBadge,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
@@ -186,7 +185,7 @@ export default async function KasBankPage({
         eyebrow="Keuangan"
         title="Kas & bank"
         description="Kelola pemetaan rekening kas, bank, dan dompet digital ke akun buku besar. Saldo hanya dihitung dari jurnal yang sudah terposting."
-        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Terhubung ke buku besar</Badge><ComingSoonBadge label="Rekonsiliasi bank" /></div>}
+        actions={<div className="flex flex-wrap items-center gap-2"><Badge tone="success">Terhubung ke buku besar</Badge><Badge tone="info">Rekonsiliasi bank aktif</Badge></div>}
       />
 
       {notice ? (
@@ -329,8 +328,8 @@ export default async function KasBankPage({
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <Notice tone="info" title="Rekonsiliasi bank belum tersedia">
-          Register ini menghubungkan rekening dengan akun buku besar, tetapi belum mencocokkan mutasi rekening koran. Jangan menganggap saldo telah direkonsiliasi.
+        <Notice tone="info" title="Rekonsiliasi bank aktif">
+          Impor mutasi rekening koran (CSV lokal) dan pencocokan ke jurnal terposting tersedia melalui tautan rekonsiliasi di tiap register. Pencocokan hanya menautkan catatan — saldo tetap dihitung dari jurnal terposting.
         </Notice>
         <Notice tone="warning" title="Saldo pembukaan">
           Saldo awal harus dicatat sebagai jurnal pembukaan yang disahkan dan terposting. Register ini tidak membuat saldo awal otomatis.
