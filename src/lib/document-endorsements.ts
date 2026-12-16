@@ -113,17 +113,28 @@ export async function getDocumentEndorsement(token: string): Promise<DocumentEnd
 export async function getDocumentEndorsementChain(documentId: string): Promise<ChainResult> {
   const sql = getV9Sql();
   const result = await sql`
+    WITH latest_file AS MATERIALIZED (
+      SELECT file.document_id, file.sha256
+      FROM v9.secretariat_document_files AS file
+      LEFT JOIN v9.file_assets AS asset ON asset.id = file.asset_id
+      WHERE file.document_id = ${documentId}
+        AND (file.asset_id IS NULL OR asset.status = 'active')
+        AND file.revision_no = (SELECT max(latest.revision_no) FROM v9.secretariat_document_files AS latest WHERE latest.document_id = file.document_id)
+    )
     SELECT endorsement.id::text, endorsement.generation_id::text, endorsement.revision_no,
       endorsement.signer_user_id::text, endorsement.signer_name, endorsement.signer_role,
       endorsement.signed_at::text, endorsement.content_sha256, endorsement.letter_kind,
       generation.content_sha256 AS generation_content_sha256,
-      (endorsement.document_snapshot = jsonb_build_object('number', document.number, 'title', document.title,
+      ((endorsement.document_snapshot - 'file_sha256') = jsonb_build_object('number', document.number, 'title', document.title,
         'document_date', document.document_date, 'visibility', document.visibility,
-        'reference_no', document.reference_no)) AS snapshot_matches,
+        'reference_no', document.reference_no)
+        AND (NOT (endorsement.document_snapshot ? 'file_sha256') OR
+          (latest_file.sha256 IS NOT NULL AND endorsement.document_snapshot->>'file_sha256' = btrim(latest_file.sha256)))) AS snapshot_matches,
       document.finalized_by::text AS finalized_by, document.finalized_at::text AS finalized_at
     FROM v9.secretariat_document_endorsements AS endorsement
     INNER JOIN v9.secretariat_document_generations AS generation ON generation.id = endorsement.generation_id
     INNER JOIN v9.secretariat_documents AS document ON document.id = endorsement.document_id
+    LEFT JOIN latest_file ON latest_file.document_id = document.id
     WHERE endorsement.document_id = ${documentId}
     ORDER BY endorsement.signed_at ASC
   `;

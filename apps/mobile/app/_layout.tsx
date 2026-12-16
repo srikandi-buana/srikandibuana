@@ -38,6 +38,7 @@ export default function RootLayout() {
           <Stack.Screen name="secretariat" />
           <Stack.Screen name="secretariat-letters" />
           <Stack.Screen name="secretariat-letter-draft" />
+          <Stack.Screen name="secretariat-document-finalization" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="contributions" />
           <Stack.Screen name="settings" />
