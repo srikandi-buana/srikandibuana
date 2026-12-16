@@ -118,6 +118,7 @@ export async function FinanceDashboardSection() {
         ]}
         actions={[
           { href: "/app/keuangan/jurnal", label: "Buat jurnal", primary: true },
+          { href: "/app/keuangan/laporan-bulanan", label: "Laporan bulanan" },
           { href: "/app/keuangan/buku-besar", label: "Buku besar" },
         ]}
       />

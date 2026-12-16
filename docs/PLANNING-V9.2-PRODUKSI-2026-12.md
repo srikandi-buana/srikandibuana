@@ -229,7 +229,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 28. ✓ **Persetujuan laporan keuangan formal** — tanda tangan pengesahan laporan; kursi penandatangan dikonfigurasi pengurus (maks 3), angka laporan dibekukan (snapshot LPJ-YYYY-NNNNNN), Sah setelah seluruh kursi menandatangani, dapat dibatalkan beralasan (lihat Bab 28) (0102, rilis #236).
 
 ### Gelombang G — Pelaporan & transparansi
-29. ⬜ Laporan Bulanan otomatis (Neraca, Laba Rugi, Arus Kas) dari jurnal posted.
+29. ✓ Laporan Bulanan otomatis (Neraca, Laba Rugi, Arus Kas) dari jurnal posted — halaman `/app/keuangan/laporan-bulanan` (pilih bulan + navigasi bulan), perhitungan di `src/lib/finance-monthly-reports.ts` (Neraca seimbang dengan baris "saldo laba belum ditutup", Arus Kas metode langsung atas register kas/bank/e-wallet) (rilis #239).
 30. ⬜ Ekspor spreadsheet (XLSX/CSV) untuk semua tabel laporan.
 31. ⬜ Laporan transparansi publik (Government Viewer) yang aman.
 32. ⬜ Ringkasan anggaran vs realisasi per program.
