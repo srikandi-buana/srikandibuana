@@ -1,0 +1,281 @@
+import { useCallback, useState } from "react";
+import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Redirect, router, useFocusEffect } from "expo-router";
+import * as DocumentPicker from "expo-document-picker";
+import { File as ExpoFile, Paths } from "expo-file-system";
+import { useAuth } from "@/auth-context";
+import { API_ORIGIN, hasPermission, mobileApi, MobileApiError, readMobileContext, readMobileToken } from "@/api";
+import { theme } from "@/theme";
+import { AppIcon } from "@/icons";
+import { BadgePill, Card, EmptyState, ErrorNotice, LoadingState, PageHeader, Screen, SectionHeader } from "@/ui";
+
+type RegisterDocument = {
+  id: string;
+  referenceNo: string;
+  number: string | null;
+  title: string;
+  category: string;
+  documentDate: string;
+  ownerLabel: string;
+  visibility: "publik" | "internal" | "terbatas";
+  status: "draft" | "final" | "arsip";
+  description: string | null;
+  file: { name: string; mimeType: string; sizeBytes: number; downloadPath: string } | null;
+};
+type StatusFilter = "semua" | "draft" | "final" | "arsip";
+type DocumentCategory = "SK" | "Laporan" | "SOP" | "Surat" | "Notulen" | "Publikasi";
+type DraftFields = { number: string; title: string; category: DocumentCategory; documentDate: string; ownerLabel: string; visibility: "internal" | "terbatas" | "publik"; description: string };
+type RegisterPayload = {
+  ok: true;
+  documents: RegisterDocument[];
+  total: number;
+  page: { offset: number; limit: number; hasMore: boolean };
+  filter: { status: StatusFilter; query: string; limit: number };
+  capabilities: { read: boolean; register: boolean; edit: boolean; finalize: boolean; archive: boolean };
+};
+
+const CATEGORIES: DocumentCategory[] = ["SK", "Laporan", "SOP", "Surat", "Notulen", "Publikasi"];
+const FILTERS: Array<{ key: StatusFilter; label: string }> = [
+  { key: "semua", label: "Semua" }, { key: "draft", label: "Draf" },
+  { key: "final", label: "Final" }, { key: "arsip", label: "Arsip" },
+];
+const statusLabel: Record<RegisterDocument["status"], string> = { draft: "Draf", final: "Final", arsip: "Arsip" };
+const visibilityLabel: Record<RegisterDocument["visibility"], string> = { publik: "Publik", internal: "Internal", terbatas: "Terbatas" };
+
+function dateLabel(value: string) {
+  const date = new Date(`${value}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
+function sizeLabel(bytes: number) {
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export default function SecretariatScreen() {
+  const { status, identity, refresh } = useAuth();
+  const [filter, setFilter] = useState<StatusFilter>("semua");
+  const [data, setData] = useState<RegisterPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [pageError, setPageError] = useState("");
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [openingId, setOpeningId] = useState<string | null>(null);
+  const [draftFields, setDraftFields] = useState<DraftFields>({
+    number: "", title: "", category: "Surat", documentDate: new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10),
+    ownerLabel: identity?.name ?? "Sekretariat", visibility: "internal", description: "",
+  });
+  const [draftFile, setDraftFile] = useState<DocumentPicker.DocumentPickerAsset | null>(null);
+  const [pendingAssetId, setPendingAssetId] = useState<string | null>(null);
+  const [registering, setRegistering] = useState(false);
+  const [registerError, setRegisterError] = useState("");
+  const [registerSuccess, setRegisterSuccess] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true); setError(""); setPageError(""); setData(null);
+    try {
+      const next = await mobileApi<RegisterPayload>(`/api/mobile/secretariat/documents?status=${filter}&limit=100`);
+      setData(next);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Register dokumen belum dapat dimuat.");
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally { setLoading(false); }
+  }, [filter, refresh]);
+
+  useFocusEffect(useCallback(() => {
+    if (status !== "signed-in" || !hasPermission(identity, "secretariat:read")) return;
+    void load();
+  }, [identity, load, status]));
+
+  async function loadMore() {
+    if (!data?.page.hasMore || loadingMore) return;
+    setLoadingMore(true); setPageError("");
+    const query = new URLSearchParams({ status: filter, limit: String(data.page.limit), offset: String(data.documents.length) });
+    try {
+      const next = await mobileApi<RegisterPayload>(`/api/mobile/secretariat/documents?${query.toString()}`);
+      setData((current) => current ? {
+        ...next,
+        documents: [...current.documents, ...next.documents.filter((item) => !current.documents.some((existing) => existing.id === item.id))],
+      } : next);
+    } catch (cause) {
+      setPageError(cause instanceof Error ? cause.message : "Dokumen berikutnya belum dapat dimuat.");
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally { setLoadingMore(false); }
+  }
+
+  async function pickDraftFile() {
+    setRegisterError(""); setRegisterSuccess("");
+    try {
+      const picked = await DocumentPicker.getDocumentAsync({
+        copyToCacheDirectory: true,
+        multiple: false,
+        type: ["application/pdf", "image/jpeg", "image/png", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+      });
+      if (picked.canceled || !picked.assets[0]) return;
+      const file = picked.assets[0];
+      if (file.size !== undefined && (file.size < 1 || file.size > 3 * 1024 * 1024)) throw new Error("Ukuran berkas maksimal 3 MiB.");
+      setDraftFile(file); setPendingAssetId(null);
+    } catch (cause) {
+      setRegisterError(cause instanceof Error ? cause.message : "Berkas belum dapat dipilih.");
+    }
+  }
+
+  async function registerDraft() {
+    if (registering) return;
+    setRegistering(true); setRegisterError(""); setRegisterSuccess("");
+    try {
+      let assetId = pendingAssetId;
+      if (draftFile && !assetId) {
+        const form = new FormData();
+        form.append("file", { uri: draftFile.uri, name: draftFile.name, type: draftFile.mimeType || "application/octet-stream" } as unknown as Blob);
+        form.append("scope_kind", "organization");
+        form.append("category", "document");
+        const uploaded = await mobileApi<{ id: string }>("/api/files", { method: "POST", body: form });
+        assetId = uploaded.id;
+        setPendingAssetId(uploaded.id);
+      }
+      const result = await mobileApi<{ ok: true; document: { id: string; reference_no: string }; pesan: string }>("/api/mobile/secretariat/documents", {
+        method: "POST",
+        body: JSON.stringify({ ...draftFields, assetId }),
+      });
+      setRegisterSuccess(`${result.pesan} Nomor referensi ${result.document.reference_no}.`);
+      setDraftFields({ number: "", title: "", category: "Surat", documentDate: new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10), ownerLabel: identity?.name ?? "Sekretariat", visibility: "internal", description: "" });
+      setDraftFile(null); setPendingAssetId(null);
+      await load();
+    } catch (cause) {
+      setRegisterError(cause instanceof Error ? cause.message : "Draf dokumen belum dapat diregistrasi.");
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally { setRegistering(false); }
+  }
+
+  async function openDocument(document: RegisterDocument) {
+    if (!document.file || openingId) return;
+    setOpeningId(document.id); setError("");
+    try {
+      const token = await readMobileToken();
+      if (!token) throw new MobileApiError("Sesi perangkat tidak tersedia.", 401);
+      const context = await readMobileContext();
+      const safeName = document.file.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 100) || "dokumen";
+      const localFile = await ExpoFile.downloadFileAsync(
+        API_ORIGIN + document.file.downloadPath,
+        new ExpoFile(Paths.cache, `${document.id}-${safeName}`),
+        { headers: { Authorization: `Bearer ${token}`, ...(context ? { "X-SB-Context": context } : {}) }, idempotent: true },
+      );
+      await localFile.preview();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Dokumen belum dapat diunduh.");
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally { setOpeningId(null); }
+  }
+
+  if (status === "signed-out") return <Redirect href="/login" />;
+  const allowed = hasPermission(identity, "secretariat:read");
+
+  return (
+    <Screen refreshing={loading} onRefresh={() => void load()}>
+      <PageHeader eyebrow="WORKSPACE · SEKRETARIAT" title="Register dokumen" subtitle="Daftar dokumen organisasi sesuai konteks dan izin aktif." onBack={() => router.back()} />
+      {!allowed ? (
+        <Card tone="soft"><Text style={styles.emptyTitle}>Akses Sekretariat tidak tersedia</Text><Text style={styles.muted}>Pilih konteks organisasi yang memiliki izin baca Sekretariat.</Text></Card>
+      ) : <>
+        <SectionHeader title="Dokumen organisasi" subtitle="Tinjau register dan buka berkas sesuai izin aktif." actionLabel="Tugas" onAction={() => router.push("/tasks?field=sekretariat")} />
+        {hasPermission(identity, "secretariat:documents:write") ? (
+          <Card style={styles.registerCard}>
+            <Text style={styles.formTitle}>Daftarkan dokumen sebagai draf</Text>
+            <Text style={styles.formHint}>Pendaftaran tidak langsung memfinalkan atau memublikasikan dokumen.</Text>
+            <Text style={styles.fieldLabel}>Judul dokumen *</Text>
+            <TextInput value={draftFields.title} onChangeText={(title) => setDraftFields((current) => ({ ...current, title }))} placeholder="Contoh: Notulen rapat koordinasi" maxLength={300} style={styles.input} />
+            <Text style={styles.fieldLabel}>Kategori</Text>
+            <View style={styles.choiceWrap}>{CATEGORIES.map((category) => <Pressable key={category} onPress={() => setDraftFields((current) => ({ ...current, category }))} style={[styles.choice, draftFields.category === category && styles.choiceActive]}><Text style={[styles.choiceText, draftFields.category === category && styles.choiceTextActive]}>{category}</Text></Pressable>)}</View>
+            <View style={styles.formRow}>
+              <View style={styles.formColumn}><Text style={styles.fieldLabel}>Tanggal *</Text><TextInput value={draftFields.documentDate} onChangeText={(documentDate) => setDraftFields((current) => ({ ...current, documentDate }))} placeholder="YYYY-MM-DD" maxLength={10} autoCapitalize="none" style={styles.input} /></View>
+              <View style={styles.formColumn}><Text style={styles.fieldLabel}>Nomor (opsional)</Text><TextInput value={draftFields.number} onChangeText={(number) => setDraftFields((current) => ({ ...current, number }))} placeholder="Nomor dokumen" maxLength={100} style={styles.input} /></View>
+            </View>
+            <Text style={styles.fieldLabel}>Penanggung jawab *</Text>
+            <TextInput value={draftFields.ownerLabel} onChangeText={(ownerLabel) => setDraftFields((current) => ({ ...current, ownerLabel }))} placeholder="Nama unit atau petugas" maxLength={160} style={styles.input} />
+            <Text style={styles.fieldLabel}>Klasifikasi</Text>
+            <View style={styles.choiceWrap}>{(["internal", "terbatas", ...(hasPermission(identity, "documents:publish") ? ["publik"] : [])] as DraftFields["visibility"][]).map((visibility) => <Pressable key={visibility} onPress={() => setDraftFields((current) => ({ ...current, visibility }))} style={[styles.choice, draftFields.visibility === visibility && styles.choiceActive]}><Text style={[styles.choiceText, draftFields.visibility === visibility && styles.choiceTextActive]}>{visibilityLabel[visibility]}</Text></Pressable>)}</View>
+            <Text style={styles.fieldLabel}>Keterangan</Text>
+            <TextInput value={draftFields.description} onChangeText={(description) => setDraftFields((current) => ({ ...current, description }))} placeholder="Ringkasan singkat (opsional)" maxLength={4000} multiline style={[styles.input, styles.multiline]} />
+            <Pressable accessibilityRole="button" onPress={() => void pickDraftFile()} disabled={registering} style={({ pressed }) => [styles.filePicker, pressed && styles.pressed]}><AppIcon name="doc" color={theme.color.forest} size={16} /><Text style={styles.filePickerText}>{draftFile ? draftFile.name : "Lampirkan PDF, gambar, atau berkas Office (opsional)"}</Text></Pressable>
+            {!!registerError && <ErrorNotice message={registerError} />}
+            {!!registerSuccess && <Text style={styles.successText}>{registerSuccess}</Text>}
+            <Pressable accessibilityRole="button" disabled={registering} onPress={() => void registerDraft()} style={({ pressed }) => [styles.submitButton, pressed && styles.pressed, registering && styles.busy]}>{registering ? <ActivityIndicator color="#FFFFFF" size="small" /> : null}<Text style={styles.submitText}>{registering ? "Menyimpan draf…" : pendingAssetId ? "Coba simpan draf lagi" : "Daftarkan draf"}</Text></Pressable>
+          </Card>
+        ) : null}
+        <View style={styles.filters}>
+          {FILTERS.map((item) => <Pressable key={item.key} onPress={() => setFilter(item.key)} accessibilityRole="button" accessibilityState={{ selected: filter === item.key }} style={[styles.filter, filter === item.key && styles.filterActive]}><Text style={[styles.filterText, filter === item.key && styles.filterTextActive]}>{item.label}</Text></Pressable>)}
+        </View>
+        {!!error && <ErrorNotice message={error} />}
+        {loading && !data ? <LoadingState label="Memuat register dokumen…" /> : null}
+        {!loading && !error && data?.documents.length === 0 ? <EmptyState title="Belum ada dokumen" body="Dokumen yang terlihat pada konteks ini akan muncul di register." /> : null}
+        {data?.documents.map((document) => (
+          <Card key={document.id} style={styles.documentCard}>
+            <View style={styles.titleRow}>
+              <View style={styles.titleCopy}>
+                <Text style={styles.reference}>{document.referenceNo}{document.number ? ` · ${document.number}` : ""}</Text>
+                <Text style={styles.title}>{document.title}</Text>
+              </View>
+              <BadgePill label={statusLabel[document.status]} tone={document.status === "final" ? "success" : document.status === "arsip" ? "neutral" : "warning"} />
+            </View>
+            <Text style={styles.meta}>{document.category} · {dateLabel(document.documentDate)} · {visibilityLabel[document.visibility]}</Text>
+            <Text style={styles.meta}>Penanggung jawab: {document.ownerLabel}</Text>
+            {document.description ? <Text style={styles.description} numberOfLines={3}>{document.description}</Text> : null}
+            {document.file ? (
+              <Pressable accessibilityRole="button" accessibilityLabel={`Buka dokumen ${document.file.name}`} disabled={openingId !== null} onPress={() => void openDocument(document)} style={({ pressed }) => [styles.fileButton, pressed && styles.pressed, openingId === document.id && styles.busy]}>
+                {openingId === document.id ? <ActivityIndicator size="small" color={theme.color.forest} /> : <AppIcon name="doc" color={theme.color.forest} size={17} />}
+                <View style={styles.fileCopy}><Text style={styles.fileName} numberOfLines={1}>{document.file.name}</Text><Text style={styles.fileMeta}>{sizeLabel(document.file.sizeBytes)} · Ketuk untuk melihat atau menyimpan</Text></View>
+                <AppIcon name="chevron" color={theme.color.muted} size={16} />
+              </Pressable>
+            ) : <Text style={styles.noFile}>Belum ada berkas terlampir.</Text>}
+          </Card>
+        ))}
+        {data ? <Text style={styles.count}>Menampilkan {data.documents.length} dari {data.total} dokumen yang dapat diakses.</Text> : null}
+        {!!pageError && <ErrorNotice message={pageError} />}
+        {data?.page.hasMore ? <Pressable accessibilityRole="button" disabled={loadingMore} onPress={() => void loadMore()} style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}>{loadingMore ? <ActivityIndicator size="small" color={theme.color.forest} /> : null}<Text style={styles.moreText}>{loadingMore ? "Memuat…" : "Muat dokumen berikutnya"}</Text></Pressable> : null}
+      </>}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  registerCard: { padding: 15, marginBottom: 16 },
+  formTitle: { color: theme.color.ink, fontSize: 14, fontWeight: "800" },
+  formHint: { color: theme.color.muted, fontSize: 10, lineHeight: 15, marginTop: 4, marginBottom: 9 },
+  fieldLabel: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800", marginTop: 10, marginBottom: 5 },
+  input: { minHeight: 40, borderWidth: 1, borderColor: theme.color.border, borderRadius: 10, backgroundColor: "#FFFFFF", color: theme.color.ink, paddingHorizontal: 10, paddingVertical: 8, fontSize: 11 },
+  multiline: { minHeight: 68, textAlignVertical: "top" },
+  formRow: { flexDirection: "row", gap: 10 },
+  formColumn: { flex: 1 },
+  choiceWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  choice: { borderWidth: 1, borderColor: theme.color.border, borderRadius: 999, backgroundColor: "#FFFFFF", paddingHorizontal: 10, paddingVertical: 7 },
+  choiceActive: { backgroundColor: theme.color.primarySoft, borderColor: theme.color.forest },
+  choiceText: { color: theme.color.inkSoft, fontSize: 9, fontWeight: "700" },
+  choiceTextActive: { color: theme.color.forest },
+  filePicker: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 10, borderWidth: 1, borderStyle: "dashed", borderColor: theme.color.forest, paddingHorizontal: 10, marginTop: 12 },
+  filePickerText: { color: theme.color.forest, fontSize: 10, fontWeight: "700", flex: 1 },
+  submitButton: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 11, backgroundColor: theme.color.forest, paddingHorizontal: 14, marginTop: 12 },
+  submitText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  successText: { color: theme.color.forest, fontSize: 10, lineHeight: 15, marginTop: 8, fontWeight: "700" },
+  filters: { flexDirection: "row", gap: 8, marginBottom: 14 },
+  filter: { borderRadius: 999, backgroundColor: "#FFFFFF", borderColor: theme.color.border, borderWidth: 1, paddingVertical: 8, paddingHorizontal: 13 },
+  filterActive: { backgroundColor: theme.color.forest, borderColor: theme.color.forest },
+  filterText: { color: theme.color.inkSoft, fontSize: 11, fontWeight: "700" },
+  filterTextActive: { color: "#FFFFFF" },
+  documentCard: { padding: 15, marginBottom: 10 },
+  titleRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  titleCopy: { flex: 1 },
+  reference: { color: theme.color.primary, fontSize: 10, fontWeight: "800", letterSpacing: 0.25 },
+  title: { color: theme.color.ink, fontSize: 14, fontWeight: "800", lineHeight: 20, marginTop: 5 },
+  meta: { color: theme.color.muted, fontSize: 10, lineHeight: 15, marginTop: 7 },
+  description: { color: theme.color.inkSoft, fontSize: 11, lineHeight: 17, marginTop: 9 },
+  fileButton: { flexDirection: "row", alignItems: "center", gap: 9, borderRadius: 12, backgroundColor: theme.color.primarySoft, padding: 11, marginTop: 13 },
+  fileCopy: { flex: 1 },
+  fileName: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },
+  fileMeta: { color: theme.color.inkSoft, fontSize: 9, marginTop: 3 },
+  noFile: { color: theme.color.muted, fontSize: 10, marginTop: 12, fontStyle: "italic" },
+  count: { color: theme.color.muted, textAlign: "center", fontSize: 10, marginVertical: 8 },
+  moreButton: { minHeight: 42, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: theme.color.border, backgroundColor: "#FFFFFF", marginTop: 4 },
+  moreText: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },
+  emptyTitle: { color: theme.color.ink, fontWeight: "800", fontSize: 13, marginBottom: 5 },
+  muted: { color: theme.color.muted, fontSize: 11, lineHeight: 17 },
+  busy: { opacity: 0.7 },
+  pressed: { opacity: 0.8 },
+});

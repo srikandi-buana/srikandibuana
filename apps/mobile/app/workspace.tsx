@@ -23,11 +23,11 @@ const MODULES: ModuleItem[] = [
     key: "secretariat",
     icon: "doc",
     title: "Sekretariat",
-    body: "Surat, dokumen, rapat, dan administrasi. Tugas sekretariat yang ditugaskan ke akun Anda tersedia di mobile.",
-    permission: ["secretariat:read", "secretariat:*", "documents:read"],
+    body: "Tinjau dokumen, buka berkas, dan daftarkan draf baru sesuai izin. Alur surat, rapat, revisi, finalisasi, dan arsip belum tersedia di mobile.",
+    permission: ["secretariat:read", "secretariat:*"],
     status: "Fondasi",
-    href: "/tasks?field=sekretariat",
-    actionLabel: "Lihat tugas"
+    href: "/secretariat",
+    actionLabel: "Buka register"
   },
   {
     key: "finance",
@@ -198,7 +198,7 @@ export default function WorkspaceScreen() {
         <InfoBanner
           tone="neutral"
           title="Catatan fase ini"
-          body="Setiap modul di atas membuka data nyata yang sudah tersedia di mobile (tugas, direktori, katalog, atau pengaturan). Aksi workflow lanjutan (persetujuan, dokumen operasional, transaksi POS) akan ditambahkan saat endpoint mobile tervalidasi tersedia."
+          body="Ruang kerja menampilkan modul sesuai izin. Sekretariat kini mendukung pembacaan register dan pendaftaran draf dengan unggah berkas terautentikasi; revisi, finalisasi, dan arsip belum tersedia. Modul lain tetap dibatasi pada alur yang benar-benar terhubung ke server."
         />
       </View>
     </Screen>

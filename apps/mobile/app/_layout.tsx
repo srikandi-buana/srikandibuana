@@ -35,6 +35,7 @@ export default function RootLayout() {
           <Stack.Screen name="forum" />
           <Stack.Screen name="agenda" />
           <Stack.Screen name="workspace" />
+          <Stack.Screen name="secretariat" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="contributions" />
           <Stack.Screen name="settings" />

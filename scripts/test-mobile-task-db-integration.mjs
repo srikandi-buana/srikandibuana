@@ -30,6 +30,7 @@ const dbModule = moduleUrl(`
 const sessionModule = moduleUrl(`
   export const SESSION_COOKIE = "sb_v9_session";
   export const getIdentity = async () => globalThis.__mobileTaskDbTest.identity;
+  export const getIdentityFromBearer = async (token) => token === "x".repeat(48) ? globalThis.__mobileTaskDbTest.identity : null;
   export const can = (identity, permission) => identity.permissions.includes("*") || identity.permissions.some((grant) =>
     grant === permission || (grant.endsWith(":*") && permission.startsWith(grant.slice(0, -1))) ||
     (grant.endsWith("*") && permission.startsWith(grant.slice(0, -1))) ||
@@ -48,6 +49,7 @@ const replaceImports = (source) => source
   .replace('import { getV9Sql, rowsFromResult } from "@/lib/db";', `import { getV9Sql, rowsFromResult } from ${JSON.stringify(dbModule)};`)
   .replace('import { can, getIdentity } from "@/lib/session";', `import { can, getIdentity } from ${JSON.stringify(sessionModule)};`)
   .replace('import { getIdentity, can, SESSION_COOKIE } from "@/lib/session";', `import { getIdentity, can, SESSION_COOKIE } from ${JSON.stringify(sessionModule)};`)
+  .replace('import { getIdentity, getIdentityFromBearer, can, SESSION_COOKIE } from "@/lib/session";', `import { getIdentity, getIdentityFromBearer, can, SESSION_COOKIE } from ${JSON.stringify(sessionModule)};`)
   .replace('import { FIELDS_BY_SLUG } from "@/config/fields";', `import { FIELDS_BY_SLUG } from ${JSON.stringify(fieldsModule)};`)
   .replace('import {\n  attachmentDisposition, fetchStoredAsset, type StoredAssetRow,\n} from "@/lib/cloudinary-files";', `import { attachmentDisposition, fetchStoredAsset } from ${JSON.stringify(cloudinaryModule)};`);
 const commentsModule = moduleUrl(replaceImports(read("../src/app/api/mobile/tasks/[id]/comments/route.ts")));
