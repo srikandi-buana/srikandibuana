@@ -730,17 +730,11 @@ export async function createFinanceJournalDraft(formData: FormData): Promise<voi
         GROUP BY journal_id
       ),
       updated AS (
-        UPDATE v9.finance_journals AS journal
-        SET
-          total_debit = totals.debit_total,
-          total_credit = totals.credit_total,
-          updated_at = now()
-        FROM totals
-        WHERE journal.id = totals.journal_id
-          AND journal.organization_id = ${identity.organizationId}
-        RETURNING journal.id, journal.organization_id, journal.reference_no,
+        SELECT journal.id, journal.organization_id, journal.reference_no,
           journal.journal_date, journal.description, journal.status,
-          journal.total_debit, journal.total_credit
+          totals.debit_total AS total_debit, totals.credit_total AS total_credit
+        FROM inserted AS journal
+        INNER JOIN totals ON totals.journal_id = journal.id
       ),
       audit AS (
         INSERT INTO v9.audit_events (
@@ -1314,19 +1308,13 @@ export async function createFinanceReversalJournal(formData: FormData): Promise<
         GROUP BY journal_id
       ),
       updated AS (
-        UPDATE v9.finance_journals AS journal
-        SET
-          total_debit = totals.debit_total,
-          total_credit = totals.credit_total,
-          updated_at = now()
-        FROM inserted
-        INNER JOIN totals ON totals.journal_id = inserted.id
-        WHERE journal.id = inserted.id
-          AND journal.organization_id = inserted.organization_id
-          AND totals.line_count = (SELECT count(*) FROM original_lines)
-        RETURNING journal.id, journal.organization_id, journal.reference_no,
+        SELECT journal.id, journal.organization_id, journal.reference_no,
           journal.journal_date, journal.description, journal.status,
-          journal.total_debit, journal.total_credit, journal.reversal_of_id
+          totals.debit_total AS total_debit, totals.credit_total AS total_credit,
+          journal.reversal_of_id
+        FROM inserted AS journal
+        INNER JOIN totals ON totals.journal_id = journal.id
+        WHERE totals.line_count = (SELECT count(*) FROM original_lines)
       ),
       audit AS (
         INSERT INTO v9.audit_events (

@@ -10,6 +10,7 @@ import {
   ComingSoonBadge,
 } from "@/components/ui";
 import { FinancePeriodControls } from "@/components/finance-period-controls";
+import { FinanceYearEndClosing } from "@/components/finance-year-end-closing";
 import { requireIdentity } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Kontrol Akuntansi" };
@@ -32,6 +33,10 @@ const implementedControls = [
     detail: "Jurnal posted dan barisnya dilindungi. Koreksi dilakukan melalui jurnal pembalik, bukan mengedit atau menghapus histori.",
   },
   {
+    title: "Jurnal penutup tahunan",
+    detail: "Saldo pendapatan & beban ditutup ke Saldo Dana Operasional (3-1100) lewat satu jurnal TUTUP-YYYY per tahun, tepat satu per tahun, mengikuti alur persetujuan yang sama (penyetuju ≠ pembuat). Terpisah dari penguncian periode.",
+  },
+  {
     title: "Idempotensi dan presisi nominal",
     detail: "Idempotency key unik per organisasi disimpan di database. Kolom nominal memakai numeric(18,2), bukan floating-point.",
   },
@@ -46,7 +51,6 @@ const implementedControls = [
 ];
 
 const pendingControls = [
-  "Jurnal penutup tahunan dan pengesahan laporan formal (terpisah dari penguncian periode).",
   "Anggaran yang disahkan, komitmen belanja, serta dimensi program/sumber dana pada jurnal.",
   "Alur lampiran bukti transaksi dan persetujuan laporan keuangan formal.",
 ];
@@ -67,6 +71,8 @@ export default async function KeuanganPengaturanPage({ searchParams }: {
       />
 
       <FinancePeriodControls identity={identity} result={search?.result} />
+
+      <FinanceYearEndClosing identity={identity} result={search?.result} />
 
       <div className="grid items-start gap-4 xl:grid-cols-[1.35fr_0.9fr]">
         <Card>
