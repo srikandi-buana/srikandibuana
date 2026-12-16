@@ -11,10 +11,27 @@ import {
   SummaryStrip,
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
-import { requireIdentity } from "@/lib/session";
+import { can, requireIdentity } from "@/lib/session";
 import { formatIDR } from "@/lib/format";
+import {
+  FinanceReportRatification,
+  type ReportRatificationRow,
+  type ReportSignerSeat,
+} from "@/components/finance-report-ratification";
 
 export const metadata: Metadata = { title: "Laporan Keuangan" };
+
+const resultMessages: Record<string, { tone: "success" | "warning" | "danger"; text: string }> = {
+  "report-submitted": { tone: "success", text: "Laporan diajukan untuk pengesahan formal. Angka laporan telah dibekukan sebagai snapshot." },
+  "report-signed": { tone: "success", text: "Tanda tangan terekam. Menunggu penandatangan lainnya." },
+  "report-ratified": { tone: "success", text: "Seluruh tanda tangan terkumpul — laporan kini berstatus sah." },
+  "report-cancelled": { tone: "success", text: "Pengajuan laporan dibatalkan." },
+  "report-invalid": { tone: "warning", text: "Judul, rentang tanggal, atau data pengesahan belum valid." },
+  "report-no-signers": { tone: "warning", text: "Konfigurasi penandatangan belum ditetapkan (Bab 28). Pengurus mengisinya pada halaman Kontrol Akuntansi." },
+  "report-not-signer": { tone: "warning", text: "Anda bukan penandatangan yang dikonfigurasi untuk kursi tersebut." },
+  "report-not-eligible": { tone: "warning", text: "Pengesahan sudah berubah status atau tanda tangan sudah pernah direkam." },
+  "report-blocked": { tone: "danger", text: "Proses pengesahan laporan belum dapat dijalankan. Periksa koneksi atau log aplikasi." },
+};
 
 interface ReportSummary {
   account_count: number;
@@ -76,10 +93,11 @@ function dateLabel(value: string): string {
 export default async function LaporanPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ start?: string; end?: string }>;
+  searchParams?: Promise<{ start?: string; end?: string; result?: string }>;
 }) {
   const identity = await requireIdentity("finance:read");
   const params = await searchParams;
+  const result = params?.result ? resultMessages[params.result] : undefined;
   const today = jakartaToday();
   const defaultStart = today.slice(0, 7) + "-01";
   const startParam = params?.start;
@@ -218,6 +236,91 @@ export default async function LaporanPage({
   const expenseTotal = summary ? Number(summary.expense_total) : 0;
   const surplus = revenueTotal - expenseTotal;
 
+  let signerSeats: ReportSignerSeat[] = [];
+  let ratifications: ReportRatificationRow[] = [];
+  try {
+    const sql = getV9Sql();
+    const [signerResult, ratificationResult, signatureResult] = await Promise.all([
+      sql`
+        SELECT
+          signer.position,
+          signer.role_label,
+          signer.signer_user_id::text AS signer_user_id,
+          COALESCE(person.full_name, account.email) AS signer_name
+        FROM v9.finance_report_signers AS signer
+        INNER JOIN v9.user_accounts AS account ON account.id = signer.signer_user_id
+        LEFT JOIN v9.people AS person ON person.id = account.person_id
+        WHERE signer.organization_id = ${identity.organizationId}
+        ORDER BY signer.position
+      `,
+      sql`
+        SELECT
+          ratification.id::text AS id,
+          ratification.reference_no,
+          ratification.title,
+          ratification.date_start::text AS date_start,
+          ratification.date_end::text AS date_end,
+          ratification.status,
+          ratification.snapshot,
+          COALESCE(created_person.full_name, created_account.email) AS created_by_name,
+          to_char(ratification.created_at, 'YYYY-MM-DD HH24:MI') AS created_at,
+          to_char(ratification.ratified_at, 'YYYY-MM-DD HH24:MI') AS ratified_at,
+          ratification.cancel_note
+        FROM v9.finance_report_ratifications AS ratification
+        LEFT JOIN v9.user_accounts AS created_account ON created_account.id = ratification.created_by
+        LEFT JOIN v9.people AS created_person ON created_person.id = created_account.person_id
+        WHERE ratification.organization_id = ${identity.organizationId}
+        ORDER BY ratification.created_at DESC
+        LIMIT 50
+      `,
+      sql`
+        SELECT
+          signature.ratification_id::text AS ratification_id,
+          signature.position,
+          signature.role_label,
+          COALESCE(person.full_name, account.email) AS signer_name,
+          to_char(signature.signed_at, 'YYYY-MM-DD HH24:MI') AS signed_at
+        FROM v9.finance_report_signatures AS signature
+        INNER JOIN v9.user_accounts AS account ON account.id = signature.signer_user_id
+        LEFT JOIN v9.people AS person ON person.id = account.person_id
+        WHERE signature.organization_id = ${identity.organizationId}
+        ORDER BY signature.position
+      `,
+    ]);
+    signerSeats = rowsFromResult<ReportSignerSeat>(signerResult);
+    const signatureRows = rowsFromResult<{
+      ratification_id: string;
+      position: number;
+      role_label: string;
+      signer_name: string;
+      signed_at: string;
+    }>(signatureResult);
+    ratifications = rowsFromResult<ReportRatificationRow & { snapshot: {
+      summary: ReportRatificationRow["snapshot_summary"];
+      revenues: { account_code: string; account_name: string; balance: string }[];
+      expenses: { account_code: string; account_name: string; balance: string }[];
+    } }>(ratificationResult).map((row) => ({
+      id: row.id,
+      reference_no: row.reference_no,
+      title: row.title,
+      date_start: row.date_start,
+      date_end: row.date_end,
+      status: row.status,
+      created_by_name: row.created_by_name,
+      created_at: row.created_at,
+      ratified_at: row.ratified_at,
+      cancel_note: row.cancel_note,
+      snapshot_summary: row.snapshot.summary,
+      snapshot_revenues: row.snapshot.revenues ?? [],
+      snapshot_expenses: row.snapshot.expenses ?? [],
+      signatures: signatureRows
+        .filter((signature) => signature.ratification_id === row.id)
+        .map(({ position, role_label, signer_name, signed_at }) => ({ position, role_label, signer_name, signed_at })),
+    }));
+  } catch (reason) {
+    console.warn("[finance-reports] Ratification data unavailable", safeErrorType(reason));
+  }
+
   return (
     <div className="pb-10">
       <PageHeader
@@ -226,6 +329,8 @@ export default async function LaporanPage({
         description="Ringkasan pendapatan, beban, dan posisi saldo dari jurnal yang sudah terposting. Angka dihitung ulang berdasarkan periode yang dipilih."
         actions={<Badge tone="warning">Draf · perlu pengesahan</Badge>}
       />
+
+      {result ? <div className="mb-4"><Notice tone={result.tone} title="Pengesahan laporan">{result.text}</Notice></div> : null}
 
       <div className="mb-4">
         <Notice tone="info" title="Dasar laporan">
@@ -352,8 +457,9 @@ export default async function LaporanPage({
           <div className="mt-4">
             <Notice tone="warning" title="Batas laporan ini">
               Saldo aset, kewajiban, dan ekuitas di atas adalah posisi akun buku besar. Kebijakan tutup buku,
-              saldo laba, klasifikasi dana terbatas, serta lampiran laporan formal belum diaktifkan sebagai
-              proses pelaporan yang disahkan. Gunakan Neraca Saldo sebagai kontrol debit-kredit.
+              saldo laba, serta klasifikasi dana terbatas mengikuti keputusan organisasi (Bab 28).
+              Pengesahan formal laporan tersedia pada bagian di bawah; gunakan Neraca Saldo sebagai
+              kontrol debit-kredit.
             </Notice>
           </div>
 
@@ -381,6 +487,20 @@ export default async function LaporanPage({
           />
         </>
       ) : null}
+
+      <div className="mt-6">
+        <h2 className="text-[13px] font-semibold text-ink">Pengesahan formal</h2>
+        <p className="mt-0.5 text-[11px] text-muted">
+          Ajukan laporan untuk ditandatangani penandatangan resmi organisasi — tersedia setelah
+          pengurus menetapkan konfigurasi penandatangan (keputusan kebijakan Bab 28).
+        </p>
+        <FinanceReportRatification
+          canPrepare={can(identity, "finance:period:close")}
+          currentUserId={identity.userId}
+          signers={signerSeats}
+          ratifications={ratifications}
+        />
+      </div>
     </div>
   );
 }

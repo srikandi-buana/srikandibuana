@@ -25,6 +25,10 @@ import {
   type FinanceJournalDraft,
   type FinanceProgramOption,
 } from "@/components/finance-journal-composer";
+import {
+  FinanceJournalEvidence,
+  type JournalEvidenceRow,
+} from "@/components/finance-journal-evidence";
 
 interface JournalLineRow {
   line_number: number;
@@ -59,6 +63,7 @@ interface JournalRow {
   is_reversed: boolean;
   line_count: number;
   lines: JournalLineRow[];
+  evidence: JournalEvidenceRow[];
 }
 
 interface JournalSummary {
@@ -119,6 +124,13 @@ const resultMessages: Record<string, { tone: "success" | "warning" | "danger"; t
   "invalid-lines": { tone: "warning", text: "Tanggal, akun, atau nilai pada baris jurnal tidak valid." },
   "account-unavailable": { tone: "warning", text: "Salah satu akun tidak aktif atau tidak tersedia untuk organisasi ini." },
   "posting-blocked": { tone: "danger", text: "Posting ditolak oleh kontrol jurnal. Periksa persetujuan, keseimbangan, status akun, dan aktivasi register kas/bank." },
+  "evidence-attached": { tone: "success", text: "Bukti transaksi berhasil dilampirkan pada jurnal." },
+  "evidence-removed": { tone: "success", text: "Bukti transaksi dilepas dari jurnal." },
+  "evidence-invalid": { tone: "warning", text: "Keterangan bukti, berkas, atau tautan belum valid. Periksa kembali isian lampiran." },
+  "evidence-journal-posted": { tone: "warning", text: "Bukti tidak dapat diubah pada jurnal yang sudah terposting." },
+  "evidence-too-many": { tone: "warning", text: "Satu jurnal paling banyak memuat 30 bukti lampiran." },
+  "evidence-not-eligible": { tone: "warning", text: "Bukti tidak ditemukan atau bukan milik jurnal organisasi ini." },
+  "evidence-blocked": { tone: "danger", text: "Lampiran bukti belum dapat disimpan. Periksa koneksi atau log aplikasi." },
   error: { tone: "danger", text: "Sistem tidak dapat menyimpan jurnal. Periksa koneksi atau log aplikasi." },
 };
 
@@ -253,7 +265,29 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
             AND account.organization_id = line.organization_id
           WHERE line.journal_id = journal.id
             AND line.organization_id = journal.organization_id
-        ), '[]'::jsonb) AS lines
+        ), '[]'::jsonb) AS lines,
+        COALESCE((
+          SELECT jsonb_agg(
+            jsonb_build_object(
+              'id', evidence.id::text,
+              'label', evidence.label,
+              'file_asset_id', evidence.file_asset_id::text,
+              'file_name', asset.file_name,
+              'mime_type', asset.mime_type,
+              'external_url', evidence.external_url,
+              'created_by_name', COALESCE(ev_person.full_name, ev_account.email),
+              'created_at', to_char(evidence.created_at, 'YYYY-MM-DD HH24:MI')
+            ) ORDER BY evidence.created_at
+          )
+          FROM v9.finance_journal_evidence AS evidence
+          LEFT JOIN v9.file_assets AS asset
+            ON asset.id = evidence.file_asset_id
+            AND asset.organization_id = evidence.organization_id
+          LEFT JOIN v9.user_accounts AS ev_account ON ev_account.id = evidence.created_by
+          LEFT JOIN v9.people AS ev_person ON ev_person.id = ev_account.person_id
+          WHERE evidence.journal_id = journal.id
+            AND evidence.organization_id = journal.organization_id
+        ), '[]'::jsonb) AS evidence
       FROM v9.finance_journals AS journal
       LEFT JOIN v9.finance_budgets AS budget
         ON budget.id = journal.budget_id
@@ -377,6 +411,14 @@ export async function FinanceJournalSection({ result }: { result?: string }) {
                         </div>
                       </details>
                     ) : null}
+                    <FinanceJournalEvidence
+                      journalId={journal.id}
+                      canWrite={canWrite && journal.status !== "posted"}
+                      evidence={(journal.evidence ?? []).map((item) => ({
+                        ...item,
+                        kind: item.file_asset_id ? "file" : "link",
+                      }))}
+                    />
                     <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                       {journal.status === "draft" && canWrite ? (
                         balanced ? (

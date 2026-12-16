@@ -299,7 +299,7 @@ assert.match(receivables, /umur tagihan/i);
 const invoiceActions = read("../src/app/actions/finance-invoices.ts");
 assert.ok(invoiceActions.includes("v9.finance_invoices"), "sub-ledger faktur wajib memakai tabel nyata");
 assert.ok(invoiceActions.includes("invoice.created") && invoiceActions.includes("invoice_term.paid") && invoiceActions.includes("invoice.cancelled"), "aksi faktur wajib menulis audit");
-assert.match(accountingSettings, /ComingSoonBadge/);
+assert.doesNotMatch(accountingSettings, /ComingSoonBadge/, "seluruh marker Kontrol akuntansi kini terbuka — badge tidak lagi tersisa");
 assert.doesNotMatch(accountingSettings, /Import mutasi bank, pencocokan rekening koran, dan status rekonsiliasi/);
 assert.doesNotMatch(accountingSettings, /Rincian Faktur/);
 // Pengembalian dana, pembalikan penerimaan, dan sengketa POS: kini aktif —
@@ -354,6 +354,22 @@ const commitmentMigration = read("../db/migrations/0101_finance_budget_commitmen
 assert.ok(commitmentMigration.includes("v9.finance_budget_revisions"), "migrasi 0101 wajib menyediakan riwayat revisi anggaran");
 assert.ok(commitmentMigration.includes("validate_finance_journal_budget_link"), "guard budget ter-approve wajib ada");
 assert.ok(commitmentMigration.includes("funding_source"), "dimensi sumber dana pada jurnal wajib ada");
+
+// Lampiran bukti transaksi & pengesahan laporan formal: kini aktif — bukti
+// berkas/tautan melekat pada jurnal (0102, beku setelah posting), laporan
+// disahkan dengan snapshot angka + tanda tangan penandatangan yang dikonfigurasi
+// pengurus (Bab 28 — aplikasi tidak mengarang kebijakan).
+assert.doesNotMatch(accountingSettings, /Alur lampiran bukti transaksi/, "marker bukti & pengesahan laporan tidak lagi tercantum");
+const evidenceAction = read("../src/app/actions/finance-evidence.ts");
+assert.ok(evidenceAction.includes("v9.finance_journal_evidence"), "aksi bukti wajib memakai tabel nyata");
+assert.ok(evidenceAction.includes("finance_journal_evidence.attached"), "pelampiran bukti wajib menulis audit");
+const ratificationAction = read("../src/app/actions/finance-report-ratification.ts");
+assert.ok(ratificationAction.includes("v9.finance_report_ratifications"), "aksi pengesahan laporan wajib memakai tabel nyata");
+assert.ok(ratificationAction.includes("finance_report_signature.signed"), "tanda tangan laporan wajib menulis audit");
+const evidenceMigration = read("../db/migrations/0102_finance_evidence_and_report_ratification.sql");
+assert.ok(evidenceMigration.includes("v9.finance_report_signers"), "konfigurasi penandatangan (Bab 28) wajib ada");
+assert.ok(evidenceMigration.includes("protect_finance_journal_evidence"), "guard bukti transaksi wajib ada");
+assert.match(accountingSettings, /FinanceReportSigners/);
 assert.match(accountingSettings, /FinanceYearEndClosing/);
 
 console.log("Coming Soon / locked feature indicators: PASS");
