@@ -34,9 +34,25 @@ const bundle = await build({
    const events=Array.from({length:25},(_,i)=>({id:'30000000-0000-4000-8000-'+String(i+1).padStart(12,'0'),action:'design_theme.settings.updated',actor_ref:i?'00000001':null,occurred_at:'2026-11-29T10:00:00.123456Z',display_time:'29 Nov 2026, 17:00:00'}));
    const result={filter,events:params.empty||params.unavailable||parsed.error?[]:events,error:parsed.error,unavailable:!!params.unavailable,nextCursor:params.empty||params.unavailable||parsed.error?null:'2026-11-29T10:00:00.123456Z|30000000-0000-4000-8000-000000000025'};
    const appRoot=createRoot(document.getElementById('root'));window.__unmountHistory=()=>appRoot.unmount();appRoot.render(<main className="mx-auto max-w-6xl p-4"><ConfigHistory result={result}/></main>);`,resolveDir:root,loader:'tsx'},
-  bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},
+  bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},
+  // The standalone page exercises client interactions only; keep optional
+  // Next server tracing and Node-only transports out of this browser bundle.
+  external:['node:*','os','crypto','stream','@opentelemetry/*','postgres','@neondatabase/*'],
+  define:{'process.env.NODE_ENV':'"production"'},banner:{js:'var process={env:{NODE_ENV:"production"}};var __dirname="/";'},
   plugins:[{name:'history-boundaries',setup(plugin){
+   // Never pull Next's server-side package internals into this standalone browser page.
    plugin.onResolve({filter:/^next\/link$/},args=>({path:args.path,namespace:'mock'}));
+   // Next.js treats this marker package as a build-time boundary, but it is not
+   // installed in the isolated browser harness; no server modules execute here.
+   plugin.onResolve({filter:/^server-only$/},()=>({path:'server-only',namespace:'mock'}));
+   plugin.onLoad({filter:/^server-only$/,namespace:'mock'},()=>({contents:'',loader:'js'}));
+   // Client UI consumes only type shapes from these server modules. Keep their
+   // database/auth imports outside this isolated browser bundle even if esbuild
+   // resolves the aliased type-only imports before erasing them.
+   plugin.onResolve({filter:/studio-history(?:\.ts)?$/},()=>({path:'studio-history-types',namespace:'mock'}));
+   plugin.onResolve({filter:/(^|\/)session(?:\.ts)?$/},()=>({path:'session-types',namespace:'mock'}));
+   plugin.onResolve({filter:/(^|\/)db(?:\.ts)?$/},()=>({path:'db-types',namespace:'mock'}));
+   plugin.onLoad({filter:/^(studio-history|session|db)-types$/,namespace:'mock'},()=>({contents:'export const requireIdentity=async()=>({});export const requireRoles=async()=>({});export const getIdentity=async()=>({});export const getV9Sql=()=>{};export const rowsFromResult=()=>[];',loader:'js'}));
    plugin.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:"import React from 'react';export default function Link(props){return React.createElement('a',props);}",loader:'js',resolveDir:root}));
   }}],
 });
@@ -47,8 +63,10 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try {
   browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
-  const page=await browser.newPage(); const errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  const page=await browser.newPage(); const errors=[],browserDiagnostics=[];
+  page.on('pageerror',error=>{errors.push(error.message);browserDiagnostics.push('pageerror: '+error.message);});
+  page.on('console',message=>{if(message.type()==='error')browserDiagnostics.push('console: '+message.text());});
+  page.on('requestfailed',request=>browserDiagnostics.push('request failed: '+request.url()+' '+request.failure()?.errorText));
   await page.addInitScript(()=>{
    window.__csvCreated=0;window.__csvRevoked=0;
    const create=URL.createObjectURL.bind(URL),revoke=URL.revokeObjectURL.bind(URL);
@@ -71,7 +89,9 @@ try {
   for(const width of [320,390,768,1200]){
    await page.setViewportSize({width,height:900});
    await page.goto(`http://127.0.0.1:${server.address().port}/studio/rilis`);
-   await page.getByRole('heading',{name:'Riwayat perubahan konfigurasi'}).waitFor();
+   try{await page.getByRole('heading',{name:'Riwayat perubahan konfigurasi'}).waitFor({timeout:10000});}
+   catch(error){console.error('Studio history browser diagnostics:',JSON.stringify({url:page.url(),errors,browserDiagnostics,body:(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200)}));throw error;}
+   await page.waitForFunction(() => document.querySelectorAll('#riwayat-konfigurasi li').length === 25);
    assert.equal(await page.getByRole('listitem').count(),25);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width);
    assert.ok(await page.getByText('Akun tidak tercatat / sudah dihapus',{exact:false}).count());

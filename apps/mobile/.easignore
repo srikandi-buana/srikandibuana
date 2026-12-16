@@ -1,0 +1,21 @@
+# EAS uses this file instead of .gitignore when creating the uploaded build archive.
+# Keep generated native projects and local credentials out; Expo prebuilds native code from app.json.
+node_modules/
+.expo/
+.expo-export-check/
+android/
+ios/
+web-build/
+dist/
+build/
+coverage/
+*.log
+.DS_Store
+.env
+.env.*
+credentials/
+credentials.json
+*.jks
+*.keystore
+*-firebase-adminsdk-*.json
+*service-account*.json

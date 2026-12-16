@@ -113,6 +113,7 @@ export default async function AgendaPage() {
                       <MemberTrainingAction
                         sessionId={training.id}
                         registrationStatus={training.registrationStatus}
+                        attendanceStatus={training.attendanceStatus}
                         canEnroll={memberActive}
                       />
                     ) : null}

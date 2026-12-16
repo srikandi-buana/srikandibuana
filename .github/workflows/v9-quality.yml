@@ -38,7 +38,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -49,6 +49,9 @@ jobs:
 
       - name: Core workspace shell contract checks
         run: npm run test:core-shell-contract
+
+      - name: Mobile community follow API integration
+        run: npm run test:mobile-community
 
       - name: Activity email queue, reminders and templates
         run: npm run test:activity-email
@@ -118,15 +121,43 @@ jobs:
       - name: Install isolated browser test dependencies
         run: npm install --prefix .cache/responsive-test --no-package-lock --ignore-scripts esbuild@0.28.2 playwright-core@1.65.1 @sparticuz/chromium@158.0.0
 
-      - name: Browser regressions and document layout verification
+      - name: Secretariat letters responsive regression
+        run: npm run test:secretariat-letters-responsive
+
+      - name: Member experience responsive regression
+        run: npm run test:member-experience-responsive
+
+      - name: Email studio responsive regression
+        run: npm run test:email-studio-responsive
+
+      - name: Studio responsive regression
+        run: npm run test:studio-responsive
+
+      - name: Workspace responsive regression
+        run: npm run test:workspace-responsive
+
+      - name: Workspace density responsive regression
+        run: npm run test:workspace-density-responsive
+
+      - name: Launcher layout responsive regression
+        run: npm run test:launcher-layout-responsive
+
+      - name: Studio history responsive regression
+        shell: bash
         run: |
-          npm run test:secretariat-letters-responsive
-          npm run test:member-experience-responsive
-          npm run test:email-studio-responsive
-          npm run test:studio-responsive
-          npm run test:workspace-responsive
-          npm run test:workspace-density-responsive
-          npm run test:launcher-layout-responsive
-          npm run test:studio-history-responsive
-          npm run test:document-endorsement-layout
-          npm run test:document-layout
+          LOG_FILE="$RUNNER_TEMP/studio-history-responsive.log"
+          if npm run test:studio-history-responsive >"$LOG_FILE" 2>&1; then
+            cat "$LOG_FILE"
+          else
+            result=$?
+            cat "$LOG_FILE"
+            details="$( { head -n 12 "$LOG_FILE"; tail -n 8 "$LOG_FILE"; } | tr '\n' ' ' | cut -c1-1800)"
+            echo "::error title=Studio history regression details::${details}"
+            exit "$result"
+          fi
+
+      - name: Document endorsement layout regression
+        run: npm run test:document-endorsement-layout
+
+      - name: Document layout regression
+        run: npm run test:document-layout

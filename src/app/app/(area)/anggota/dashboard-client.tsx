@@ -163,6 +163,7 @@ export function AnggotaHomeClient({
                         <MemberTrainingAction
                           sessionId={training.id}
                           registrationStatus={training.registrationStatus}
+                          attendanceStatus={training.attendanceStatus}
                           canEnroll={memberActive}
                         />
                       ) : (

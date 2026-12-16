@@ -65,7 +65,19 @@ const sql = makeSql(connectionString);
 const rows = await sql`
   WITH claim AS (
     SELECT 1
-    WHERE NOT EXISTS (SELECT 1 FROM v9.user_accounts WHERE COALESCE(email,'') NOT LIKE '%@srikandibuana.internal')
+    WHERE NOT EXISTS (
+        SELECT 1 FROM v9.user_accounts
+        WHERE id <> '9e8b7a6c-5d4e-4f3a-9b1c-8d7e6f5a4b3c'
+      )
+      AND EXISTS (
+        SELECT 1 FROM v9.user_accounts
+        WHERE id='9e8b7a6c-5d4e-4f3a-9b1c-8d7e6f5a4b3c'
+          AND person_id='7f6d3c2a-9c8e-4b1d-8f0a-2e4b6c8d0a12'
+          AND email='asisten@srikandibuana.internal'
+          AND status='disabled'
+          AND password_hash='!akun-sistem-tidak-dapat-masuk'
+      )
+      AND NOT EXISTS (SELECT 1 FROM v9.role_assignments WHERE user_id='9e8b7a6c-5d4e-4f3a-9b1c-8d7e6f5a4b3c')
       AND NOT EXISTS (SELECT 1 FROM v9.bootstrap_state)
       AND EXISTS (
         SELECT 1 FROM v9.organizations

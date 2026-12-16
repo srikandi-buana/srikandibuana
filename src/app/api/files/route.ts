@@ -44,7 +44,8 @@ export async function GET() {
 export async function POST(request: Request) {
   const identity = await getIdentity();
   if (!identity || !can(identity, "files:upload")) return fail("Akses unggah tidak diizinkan.", 403);
-  if (!isSameOrigin(request.headers.get("origin"), [request.headers.get("host"), request.headers.get("x-forwarded-host")])) {
+  const bearerAuthenticated = /^Bearer\s+[A-Za-z0-9_-]{40,}$/i.test(request.headers.get("authorization") ?? "");
+  if (!bearerAuthenticated && !isSameOrigin(request.headers.get("origin"), [request.headers.get("host"), request.headers.get("x-forwarded-host")])) {
     return fail("Permintaan lintas situs ditolak.", 403);
   }
 

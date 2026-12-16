@@ -30,6 +30,7 @@ export default async function KontakPage({
     tujuan === "kemitraan" ? "pembicaraan kemitraan" :
     tujuan === "pelatihan" ? "informasi pelatihan" :
     tujuan === "informasi" ? "permintaan informasi" :
+    tujuan === "privasi" ? "permintaan hak data pribadi atau penutupan akun" :
     "pertanyaan umum";
 
   const loaded = await loadPublicData(
@@ -58,6 +59,14 @@ export default async function KontakPage({
   }
 
   const organization = loaded.data;
+  const privacyRequestText = "Saya ingin mengajukan permintaan hak data pribadi atau penutupan akun Srikandi Buana. Email akun terkait: ";
+  const privacyRequestHref = siteSettings.contact.email
+    ? `mailto:${siteSettings.contact.email}?subject=${encodeURIComponent("Permintaan hak data pribadi / penutupan akun")}&body=${encodeURIComponent(`${privacyRequestText}\n\nJangan cantumkan kata sandi atau kode OTP. Silakan kirim permintaan ini dari email yang terkait dengan akun agar dapat diverifikasi.`)}`
+    : siteSettings.contact.whatsapp
+      ? `https://wa.me/${siteSettings.contact.whatsapp.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(privacyRequestText)}`
+      : siteSettings.contact.phone
+        ? `tel:${siteSettings.contact.phone.replace(/[^+0-9]/g, "")}`
+        : null;
 
   return (
     <div className="sb-shell py-12">
@@ -66,6 +75,22 @@ export default async function KontakPage({
         title="Informasi sekretariat"
         description="Informasi kontak yang ditampilkan telah dimasukkan dan disetujui melalui pengaturan situs organisasi."
       />
+
+      {tujuan === "privasi" ? (
+        <Card className="mt-5">
+          <CardHeader title="Permintaan hak data pribadi atau penutupan akun" />
+          <div className="space-y-3 px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
+            <p>Anda dapat meminta akses, koreksi, pembatasan, atau penghapusan data termasuk penutupan akun. Sampaikan email yang terkait dengan akun agar organisasi dapat memverifikasi permintaan. Jangan kirim kata sandi, kode OTP, atau token sesi. Penghapusan dapat dibatasi bila data perlu disimpan untuk kewajiban administrasi atau hukum; hasilnya akan dikonfirmasi oleh pengelola.</p>
+            {privacyRequestHref ? (
+              <a className="sb-btn sb-btn-outline" href={privacyRequestHref}>
+                Kirim permintaan melalui kanal resmi
+              </a>
+            ) : (
+              <EmptyState title="Kanal permintaan belum tersedia" body="Kanal kontak resmi belum dipublikasikan. Silakan coba kembali setelah kanal organisasi diperbarui." />
+            )}
+          </div>
+        </Card>
+      ) : null}
 
       {organization ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2">

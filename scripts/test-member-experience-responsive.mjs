@@ -30,7 +30,7 @@ const mocks={
  'next/navigation': "export const useRouter=()=>({refresh(){}});",
  '@/app/actions/member-profile': "export async function updateMemberProfile(){return {ok:true,message:'Profil fixture tersimpan'};}",
  '@/app/actions/account-settings': "export async function changeOwnPassword(){return {ok:false,message:'Batas pengujian keamanan'};}",
- '@/app/actions/member-training': "export async function enrollOwnTrainingSession(){return {ok:false,message:'Fixture'};}",
+ '@/app/actions/member-training': "export async function enrollOwnTrainingSession(){return {ok:false,message:'Fixture'};} export async function cancelOwnTrainingSession(){return {ok:false,message:'Fixture'};} ",
  '@/app/actions/member-onboarding': "export async function inviteMemberPortal(_prev,form){return form.get('delivery')==='manual'?{ok:true,message:'Undangan fixture',path:'/aktivasi-anggota/'+'0'.repeat(64)}:{ok:true,message:'Undangan fixture diterima SMTP'};} export async function resendMemberEmailVerification(){return {ok:true,message:'Verifikasi ulang fixture'};} export async function activateMemberPortal(){return {ok:true,message:'Aktivasi fixture selesai'};}",
  '@/app/actions/forms': "export async function submitJoinInterest(){return {ok:true,name:'Pendaftar',ref:'MGB-FIXTURE',message:'Pengajuan fixture tersimpan'};}",
  '@/app/actions/profile-cv': "export async function saveProfileMedia(){return {ok:false,message:'Fixture unggah'};} export async function saveProfileCv(){return {ok:true,message:'Fixture CV tersimpan'};}",
