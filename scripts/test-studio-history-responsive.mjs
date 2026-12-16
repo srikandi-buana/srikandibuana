@@ -37,10 +37,12 @@ const bundle = await build({
   bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'history-boundaries',setup(plugin){
    plugin.onResolve({filter:/^next\/link$/},args=>({path:args.path,namespace:'mock'}));
-   // The component consumes only types from this server module. Keep the
-   // responsive client bundle isolated from its database/server-only imports.
-   plugin.onResolve({filter:/^@\/lib\/studio-history$/},()=>({path:'studio-history-types',namespace:'mock'}));
-   plugin.onLoad({filter:/^studio-history-types$/,namespace:'mock'},()=>({contents:'export {};',loader:'js'}));
+   // Client UI consumes only type shapes from these server modules. Keep their
+   // database/auth imports outside this isolated browser bundle even if esbuild
+   // resolves the aliased type-only imports before erasing them.
+   plugin.onResolve({filter:/studio-history(?:\.ts)?$/},()=>({path:'studio-history-types',namespace:'mock'}));
+   plugin.onResolve({filter:/session\.ts$/},()=>({path:'session-types',namespace:'mock'}));
+   plugin.onLoad({filter:/^(studio-history|session)-types$/,namespace:'mock'},()=>({contents:'export {};',loader:'js'}));
    plugin.onLoad({filter:/.*/,namespace:'mock'},()=>({contents:"import React from 'react';export default function Link(props){return React.createElement('a',props);}",loader:'js',resolveDir:root}));
   }}],
 });
