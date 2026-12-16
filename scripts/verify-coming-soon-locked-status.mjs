@@ -327,6 +327,18 @@ assert.ok(postingMigration.includes("Approval requires a second reviewer"), "pem
 assert.match(pos, /Posting otomatis ke buku besar/);
 assert.match(pos, /Kuitansi pembayaran terpisah dari jurnal penjualan/);
 assert.doesNotMatch(pos, /ComingSoonBadge/);
+// Jurnal penutup tahunan & pengesahan laporan: kini aktif — jurnal TUTUP-YYYY
+// menutup saldo pendapatan/beban ke Saldo Dana Operasional (migrasi 0100),
+// terpisah dari penguncian periode; persetujuan jurnal = pengesahan laporan.
+assert.ok(!/ComingSoonBadge label="Jurnal penutup/.test(accountingSettings), "fitur jurnal penutup tahunan tidak lagi berstatus Coming Soon");
+const yearEndAction = read("../src/app/actions/finance-closing.ts");
+assert.ok(yearEndAction.includes("v9.finance_journals"), "penutupan tahunan wajib memakai jurnal nyata");
+assert.ok(yearEndAction.includes("TUTUP-"), "penutupan tahunan wajib memakai konvensi referensi TUTUP-YYYY");
+assert.ok(yearEndAction.includes("finance_journal.draft_created"), "penutupan tahunan wajib menulis audit");
+const yearEndMigration = read("../db/migrations/0100_finance_year_end_closing.sql");
+assert.ok(yearEndMigration.includes("finance_journals_org_closing_ref_idx"), "migrasi 0100 wajib menjaga satu penutupan per tahun");
+assert.ok(yearEndMigration.includes("TUTUP-YYYY"), "guard konvensi TUTUP-YYYY wajib ada");
+assert.match(accountingSettings, /FinanceYearEndClosing/);
 assert.match(accountingSettings, /FinancePeriodControls/);
 assert.match(fieldSection, /FieldSettingsForm/);
 
