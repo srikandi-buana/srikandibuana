@@ -8,6 +8,7 @@ const NO_STORE = { "Cache-Control": "no-store" } as const;
 const fail = (status: number, pesan: string) => NextResponse.json({ ok: false, pesan }, { status, headers: NO_STORE });
 const STATUSES = new Set(["semua", "draft", "final", "arsip"]);
 const CATEGORIES = new Set(["SK", "Laporan", "SOP", "Surat", "Notulen", "Publikasi"]);
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 const VISIBILITIES = new Set(["publik", "internal", "terbatas"]);
 const RESTRICTED_DOCUMENT_ROLES = new Set(["super_admin", "organization_admin", "chair", "secretary"]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -36,6 +37,12 @@ function authenticate(request: Request) {
   return bearer?.[1] ?? null;
 }
 
+function validDateOnly(value: string) {
+  if (!DATE_ONLY.test(value) || value.startsWith("0000")) return false;
+  const parsed = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+}
+
 /** Mobile Secretariat register: tenant-scoped reads and auditable draft registration. */
 export async function GET(request: Request) {
   const token = authenticate(request);
@@ -48,11 +55,17 @@ export async function GET(request: Request) {
   const params = new URL(request.url).searchParams;
   const rawStatus = params.get("status") ?? "semua";
   const query = (params.get("q") ?? "").trim().slice(0, 100);
+  const rawCategory = params.get("category") ?? "semua";
+  const dateFrom = params.get("dateFrom") ?? "";
+  const dateTo = params.get("dateTo") ?? "";
   const rawLimit = params.get("limit") ?? "50";
   const rawOffset = params.get("offset") ?? "0";
   const limit = Number(rawLimit);
   const offset = Number(rawOffset);
-  if (!STATUSES.has(rawStatus) || !/^\d{1,3}$/.test(rawLimit) || !Number.isInteger(limit) || limit < 1 || limit > 100 ||
+  if (!STATUSES.has(rawStatus) || (rawCategory !== "semua" && !CATEGORIES.has(rawCategory)) ||
+      (dateFrom !== "" && !validDateOnly(dateFrom)) || (dateTo !== "" && !validDateOnly(dateTo)) ||
+      (dateFrom !== "" && dateTo !== "" && dateFrom > dateTo) ||
+      !/^\d{1,3}$/.test(rawLimit) || !Number.isInteger(limit) || limit < 1 || limit > 100 ||
       !/^\d{1,6}$/.test(rawOffset) || !Number.isSafeInteger(offset) || offset < 0 || offset > 100_000) {
     return fail(400, "Filter dokumen tidak valid.");
   }
@@ -79,6 +92,9 @@ export async function GET(request: Request) {
         ) AS latest_file ON true
         WHERE document.organization_id = ${identity.organizationId}
           AND (${rawStatus} = 'semua' OR document.status = ${rawStatus})
+          AND (${rawCategory} = 'semua' OR document.category = ${rawCategory})
+          AND (${dateFrom} = '' OR document.document_date >= NULLIF(${dateFrom}, '')::date)
+          AND (${dateTo} = '' OR document.document_date <= NULLIF(${dateTo}, '')::date)
           AND (${query} = '' OR document.title ILIKE ${`%${query}%`}
             OR document.reference_no ILIKE ${`%${query}%`}
             OR COALESCE(document.number, '') ILIKE ${`%${query}%`}
@@ -116,7 +132,7 @@ export async function GET(request: Request) {
       documents,
       total,
       page: { offset, limit, hasMore: offset + documents.length < total },
-      filter: { status: rawStatus, query, limit },
+      filter: { status: rawStatus, query, category: rawCategory, dateFrom, dateTo, limit },
       capabilities: {
         read: true,
         register: can(identity, "secretariat:documents:write"),

@@ -25,17 +25,19 @@ type RegisterDocument = {
 };
 type StatusFilter = "semua" | "draft" | "final" | "arsip";
 type DocumentCategory = "SK" | "Laporan" | "SOP" | "Surat" | "Notulen" | "Publikasi";
+type CategoryFilter = "semua" | DocumentCategory;
 type DraftFields = { number: string; title: string; category: DocumentCategory; documentDate: string; ownerLabel: string; visibility: "internal" | "terbatas" | "publik"; description: string };
 type RegisterPayload = {
   ok: true;
   documents: RegisterDocument[];
   total: number;
   page: { offset: number; limit: number; hasMore: boolean };
-  filter: { status: StatusFilter; query: string; limit: number };
+  filter: { status: StatusFilter; query: string; category: CategoryFilter; dateFrom: string; dateTo: string; limit: number };
   capabilities: { read: boolean; register: boolean; edit: boolean; finalize: boolean; archive: boolean };
 };
 
 const CATEGORIES: DocumentCategory[] = ["SK", "Laporan", "SOP", "Surat", "Notulen", "Publikasi"];
+const CATEGORY_FILTERS: CategoryFilter[] = ["semua", ...CATEGORIES];
 const FILTERS: Array<{ key: StatusFilter; label: string }> = [
   { key: "semua", label: "Semua" }, { key: "draft", label: "Draf" },
   { key: "final", label: "Final" }, { key: "arsip", label: "Arsip" },
@@ -50,6 +52,11 @@ function dateLabel(value: string) {
 function sizeLabel(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
+function isDateOnly(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith("0000")) return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
 
 export default function SecretariatScreen() {
   const { status, identity, refresh } = useAuth();
@@ -57,6 +64,12 @@ export default function SecretariatScreen() {
   const [showRegisterForm, setShowRegisterForm] = useState(false);
   const [queryDraft, setQueryDraft] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>("semua");
+  const [dateFromInput, setDateFromInput] = useState("");
+  const [dateToInput, setDateToInput] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const [filterError, setFilterError] = useState("");
   const [data, setData] = useState<RegisterPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -84,15 +97,17 @@ export default function SecretariatScreen() {
   const load = useCallback(async () => {
     setLoading(true); setError(""); setPageError(""); setData(null);
     try {
-      const query = new URLSearchParams({ status: filter, limit: "100" });
+      const query = new URLSearchParams({ status: filter, limit: "100", category: categoryFilter });
       if (searchQuery) query.set("q", searchQuery);
+      if (dateFrom) query.set("dateFrom", dateFrom);
+      if (dateTo) query.set("dateTo", dateTo);
       const next = await mobileApi<RegisterPayload>(`/api/mobile/secretariat/documents?${query.toString()}`);
       setData(next);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Register dokumen belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
     } finally { setLoading(false); }
-  }, [filter, refresh, searchQuery]);
+  }, [categoryFilter, dateFrom, dateTo, filter, refresh, searchQuery]);
 
   useFocusEffect(useCallback(() => {
     if (status !== "signed-in" || !hasPermission(identity, "secretariat:read")) return;
@@ -102,8 +117,10 @@ export default function SecretariatScreen() {
   async function loadMore() {
     if (!data?.page.hasMore || loadingMore) return;
     setLoadingMore(true); setPageError("");
-    const query = new URLSearchParams({ status: filter, limit: String(data.page.limit), offset: String(data.documents.length) });
+    const query = new URLSearchParams({ status: filter, limit: String(data.page.limit), offset: String(data.documents.length), category: categoryFilter });
     if (searchQuery) query.set("q", searchQuery);
+    if (dateFrom) query.set("dateFrom", dateFrom);
+    if (dateTo) query.set("dateTo", dateTo);
     try {
       const next = await mobileApi<RegisterPayload>(`/api/mobile/secretariat/documents?${query.toString()}`);
       setData((current) => current ? {
@@ -114,6 +131,31 @@ export default function SecretariatScreen() {
       setPageError(cause instanceof Error ? cause.message : "Dokumen berikutnya belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
     } finally { setLoadingMore(false); }
+  }
+
+  function applyDateFilters() {
+    const from = dateFromInput.trim();
+    const to = dateToInput.trim();
+    if ((from && !isDateOnly(from)) || (to && !isDateOnly(to))) {
+      setFilterError("Gunakan tanggal yang valid dengan format YYYY-MM-DD.");
+      return;
+    }
+    if (from && to && from > to) {
+      setFilterError("Tanggal awal harus sebelum atau sama dengan tanggal akhir.");
+      return;
+    }
+    setFilterError("");
+    setDateFrom(from);
+    setDateTo(to);
+  }
+
+  function clearAdvancedFilters() {
+    setCategoryFilter("semua");
+    setDateFromInput("");
+    setDateToInput("");
+    setDateFrom("");
+    setDateTo("");
+    setFilterError("");
   }
 
   async function pickDraftFile() {
@@ -269,6 +311,7 @@ export default function SecretariatScreen() {
 
   if (status === "signed-out") return <Redirect href="/login" />;
   const allowed = hasPermission(identity, "secretariat:read");
+  const advancedFiltersActive = categoryFilter !== "semua" || Boolean(dateFrom || dateTo);
 
   return (
     <Screen refreshing={loading} onRefresh={() => void load()}>
@@ -310,9 +353,23 @@ export default function SecretariatScreen() {
         <View style={styles.filters}>
           {FILTERS.map((item) => <Pressable key={item.key} onPress={() => setFilter(item.key)} accessibilityRole="button" accessibilityState={{ selected: filter === item.key }} style={[styles.filter, filter === item.key && styles.filterActive]}><Text style={[styles.filterText, filter === item.key && styles.filterTextActive]}>{item.label}</Text></Pressable>)}
         </View>
+        <Text style={styles.filterSectionLabel}>Kategori</Text>
+        <View style={styles.categoryFilters}>
+          {CATEGORY_FILTERS.map((item) => <Pressable key={item} onPress={() => { setCategoryFilter(item); setFilterError(""); }} accessibilityRole="button" accessibilityState={{ selected: categoryFilter === item }} style={[styles.filter, categoryFilter === item && styles.filterActive]}><Text style={[styles.filterText, categoryFilter === item && styles.filterTextActive]}>{item === "semua" ? "Semua kategori" : item}</Text></Pressable>)}
+        </View>
+        <Text style={styles.filterSectionLabel}>Rentang tanggal dokumen</Text>
+        <View style={styles.dateInputs}>
+          <View style={styles.dateInputColumn}><Text style={styles.dateInputLabel}>Dari</Text><TextInput value={dateFromInput} onChangeText={setDateFromInput} placeholder="YYYY-MM-DD" maxLength={10} keyboardType="numbers-and-punctuation" autoCapitalize="none" style={styles.dateInput} accessibilityLabel="Tanggal dokumen mulai" /></View>
+          <View style={styles.dateInputColumn}><Text style={styles.dateInputLabel}>Sampai</Text><TextInput value={dateToInput} onChangeText={setDateToInput} placeholder="YYYY-MM-DD" maxLength={10} keyboardType="numbers-and-punctuation" autoCapitalize="none" style={styles.dateInput} accessibilityLabel="Tanggal dokumen sampai" /></View>
+        </View>
+        <View style={styles.filterActions}>
+          <Pressable accessibilityRole="button" onPress={applyDateFilters} style={({ pressed }) => [styles.applyFilterButton, pressed && styles.pressed]}><Text style={styles.applyFilterText}>Terapkan tanggal</Text></Pressable>
+          {categoryFilter !== "semua" || dateFrom || dateTo || dateFromInput || dateToInput ? <Pressable accessibilityRole="button" onPress={clearAdvancedFilters} style={styles.clearFilterButton}><Text style={styles.clearFilterText}>Hapus filter</Text></Pressable> : null}
+        </View>
+        {!!filterError && <ErrorNotice message={filterError} />}
         {!!error && <ErrorNotice message={error} />}
         {loading && !data ? <LoadingState label="Memuat register dokumen…" /> : null}
-        {!loading && !error && data?.documents.length === 0 ? <EmptyState title={searchQuery ? "Dokumen tidak ditemukan" : "Belum ada dokumen"} body={searchQuery ? `Tidak ada hasil untuk “${searchQuery}”. Coba kata kunci lain atau hapus pencarian.` : "Dokumen yang terlihat pada konteks ini akan muncul di register."} /> : null}
+        {!loading && !error && data?.documents.length === 0 ? <EmptyState title={searchQuery || advancedFiltersActive ? "Dokumen tidak ditemukan" : "Belum ada dokumen"} body={searchQuery || advancedFiltersActive ? "Tidak ada dokumen yang cocok dengan pencarian atau filter aktif. Ubah atau hapus filter untuk mencoba lagi." : "Dokumen yang terlihat pada konteks ini akan muncul di register."} /> : null}
         {!!actionError && <ErrorNotice message={actionError} />}
         {!!actionSuccess && <Text style={styles.successText}>{actionSuccess}</Text>}
         {data?.documents.map((document) => (
@@ -393,6 +450,17 @@ const styles = StyleSheet.create({
   searchButtonText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
   clearSearch: { width: 36, height: 42, justifyContent: "center", alignItems: "center", borderRadius: 10, backgroundColor: theme.color.primarySoft },
   clearSearchText: { color: theme.color.forest, fontSize: 22, lineHeight: 25 },
+  filterSectionLabel: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800", marginBottom: 6 },
+  categoryFilters: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginBottom: 9 },
+  dateInputs: { flexDirection: "row", gap: 10 },
+  dateInputColumn: { flex: 1 },
+  dateInputLabel: { color: theme.color.muted, fontSize: 9, fontWeight: "700", marginBottom: 4 },
+  dateInput: { minHeight: 40, borderWidth: 1, borderColor: theme.color.border, borderRadius: 10, backgroundColor: "#FFFFFF", color: theme.color.ink, paddingHorizontal: 10, fontSize: 10 },
+  filterActions: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8, marginBottom: 12 },
+  applyFilterButton: { minHeight: 38, justifyContent: "center", borderRadius: 10, backgroundColor: theme.color.forest, paddingHorizontal: 13 },
+  applyFilterText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
+  clearFilterButton: { minHeight: 38, justifyContent: "center", borderRadius: 10, backgroundColor: theme.color.surfaceSoft, paddingHorizontal: 13 },
+  clearFilterText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800" },
   registerCard: { padding: 15, marginBottom: 16 },
   formTitle: { color: theme.color.ink, fontSize: 14, fontWeight: "800" },
   formHint: { color: theme.color.muted, fontSize: 10, lineHeight: 15, marginTop: 4, marginBottom: 9 },

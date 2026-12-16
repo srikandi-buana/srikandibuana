@@ -24,11 +24,19 @@ assert.match(route, /params\.get\("q"\)/);
 assert.match(route, /document\.reference_no ILIKE/);
 assert.match(route, /COALESCE\(document\.number, ''\) ILIKE/);
 assert.match(route, /document\.category ILIKE/);
+assert.match(route, /document\.category = \$\{rawCategory\}/);
+assert.match(route, /document\.document_date >= NULLIF\(\$\{dateFrom\}, ''\)::date/);
+assert.match(route, /document\.document_date <= NULLIF\(\$\{dateTo\}, ''\)::date/);
 assert.match(screen, /Muat dokumen berikutnya/);
 assert.match(screen, /query\.set\("q", searchQuery\)/);
 assert.match(screen, /Cari judul, nomor, kategori/);
 assert.match(screen, /Hapus pencarian/);
 assert.match(screen, /Dokumen tidak ditemukan/);
+assert.match(screen, /Terapkan tanggal/);
+assert.match(screen, /Semua kategori/);
+assert.match(screen, /category: categoryFilter/);
+assert.match(screen, /query\.set\("dateFrom", dateFrom\)/);
+assert.match(screen, /query\.set\("dateTo", dateTo\)/);
 assert.match(route, /Cache-Control.*no-store/);
 assert.match(fileRoute, /getIdentityFromBearer/);
 assert.match(actionRoute, /secretariat:documents:write/);
@@ -121,7 +129,7 @@ fixture.identity = { organizationId, userId: "20000000-0000-4000-8000-0000000000
 response = await GET(request());
 assert.equal(response.status, 403, "non-privileged session must be forbidden");
 fixture.identity.permissions = ["secretariat:read"];
-for (const query of ["?status=other", "?limit=101", "?limit=0", "?offset=-1"]) {
+for (const query of ["?status=other", "?category=TidakAda", "?dateFrom=2026-02-30", "?dateFrom=2026-12-03&dateTo=2026-12-02", "?limit=101", "?limit=0", "?offset=-1"]) {
   response = await GET(request(query));
   assert.equal(response.status, 400, `invalid filter should be rejected: ${query}`);
 }
@@ -162,6 +170,12 @@ assert.ok(query.params.includes("final"), "selected status is parameterized");
 assert.ok(query.params.includes(createHash("sha256").update(token).digest("hex")), "session token is hashed before SQL context");
 assert.equal(response.headers.get("cache-control"), "no-store");
 assert.deepEqual(payload.capabilities, { read: true, register: false, edit: false, finalize: false, archive: false });
+response = await GET(request("?status=final&category=Notulen&dateFrom=2026-12-01&dateTo=2026-12-01&limit=25"));
+assert.equal(response.status, 200);
+const filteredPayload = await response.json();
+assert.equal(filteredPayload.documents.length, 1, "category and inclusive date range filter the register rows");
+assert.equal(filteredPayload.documents[0].id, documentId);
+assert.deepEqual(filteredPayload.filter, { status: "final", query: "", category: "Notulen", dateFrom: "2026-12-01", dateTo: "2026-12-01", limit: 25 });
 
 const draftInput = { number: "SOP-UJI-01", title: "SOP Layanan Mobile", category: "SOP", documentDate: "2026-12-10", ownerLabel: "Sekretariat", visibility: "internal", description: "Draf operasional dari mobile." };
 const postRequest = (body, auth = `Bearer ${token}`) => new Request("https://mobile.test/api/mobile/secretariat/documents", {
