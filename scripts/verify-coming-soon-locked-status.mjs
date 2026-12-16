@@ -302,8 +302,18 @@ assert.ok(invoiceActions.includes("invoice.created") && invoiceActions.includes(
 assert.match(accountingSettings, /ComingSoonBadge/);
 assert.doesNotMatch(accountingSettings, /Import mutasi bank, pencocokan rekening koran, dan status rekonsiliasi/);
 assert.doesNotMatch(accountingSettings, /Rincian Faktur/);
+// Pengembalian dana, pembalikan penerimaan, dan sengketa POS: kini aktif —
+// register RET-/SGK- pada halaman kuitansi POS + ringkasan penerimaan keuangan.
+assert.doesNotMatch(accountingSettings, /Pengembalian dana/);
+const paymentReturns = read("../src/app/actions/business-payment-returns.ts");
+assert.ok(paymentReturns.includes("v9.business_order_payment_refunds"), "register pengembalian wajib memakai tabel nyata");
+assert.ok(paymentReturns.includes("v9.business_order_payment_disputes"), "register sengketa wajib memakai tabel nyata");
+assert.ok(paymentReturns.includes("business_order_payment_refund.recorded") && paymentReturns.includes("business_order_payment_dispute.opened") && paymentReturns.includes("business_order_payment_dispute.resolved"), "aksi pengembalian/sengketa wajib menulis audit");
+const receiptsPage = read("../src/app/app/(area)/keuangan/penerimaan/page.tsx");
+assert.match(receiptsPage, /Pengembalian & sengketa POS/);
+const receiptDetail = read("../src/app/app/(area)/pos/penerimaan/[paymentId]/page.tsx");
+assert.ok(receiptDetail.includes("PaymentReturnsPanel"), "detail kuitansi wajib merender panel pengembalian");
 for (const feature of [
-  "Pengembalian dana",
   "Posting jurnal penjualan POS",
 ]) {
   assert.ok(accountingSettings.includes(feature), "Missing pending accounting marker: " + feature);

@@ -1991,6 +1991,23 @@ export async function linkBusinessOrderPaymentJournal(formData: FormData): Promi
     redirect("/app/keuangan/penerimaan?result=payment-link-invalid");
   }
 
+  let disputed = false;
+  try {
+    const sql = getV9Sql();
+    const disputeRows = rowsFromResult<{ n: number }>(await sql`
+      SELECT count(*)::int AS n
+      FROM v9.business_order_payment_disputes AS dispute
+      WHERE dispute.payment_id = ${paymentId}
+        AND dispute.organization_id = ${identity.organizationId}
+        AND dispute.status = 'terbuka'
+    `);
+    disputed = (disputeRows[0]?.n ?? 0) > 0;
+  } catch (reason) {
+    fail("business-order-payment-dispute-check", reason);
+    redirect("/app/keuangan/penerimaan?result=payment-link-stale");
+  }
+  if (disputed) redirect("/app/keuangan/penerimaan?result=payment-link-disputed");
+
   let linked = false;
   try {
     const sql = getV9Sql();
