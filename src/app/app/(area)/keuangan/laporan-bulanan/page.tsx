@@ -142,6 +142,22 @@ export default async function LaporanBulananPage({
         </button>
       </form>
 
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">Ekspor spreadsheet</span>
+        <a href={`/app/keuangan/laporan-bulanan/ekspor?format=xlsx&bulan=${month}`} className="sb-btn sb-btn-outline !h-8 text-[10.5px]">
+          XLSX (Neraca, Laba Rugi, Arus Kas)
+        </a>
+        <a href={`/app/keuangan/laporan-bulanan/ekspor?format=csv&bagian=laba-rugi&bulan=${month}`} className="sb-btn sb-btn-ghost !h-8 text-[10.5px]">
+          CSV Laba Rugi
+        </a>
+        <a href={`/app/keuangan/laporan-bulanan/ekspor?format=csv&bagian=neraca&bulan=${month}`} className="sb-btn sb-btn-ghost !h-8 text-[10.5px]">
+          CSV Neraca
+        </a>
+        <a href={`/app/keuangan/laporan-bulanan/ekspor?format=csv&bagian=arus-kas&bulan=${month}`} className="sb-btn sb-btn-ghost !h-8 text-[10.5px]">
+          CSV Arus Kas
+        </a>
+      </div>
+
       {unavailable ? (
         <div className="mt-4">
           <Notice tone="danger" title="Laporan gagal dimuat">
