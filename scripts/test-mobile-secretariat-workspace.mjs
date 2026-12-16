@@ -7,6 +7,7 @@ import ts from "typescript";
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const route = read("../src/app/api/mobile/secretariat/documents/route.ts");
 const fileRoute = read("../src/app/api/secretariat/documents/[id]/file/route.ts");
+const actionRoute = read("../src/app/api/mobile/secretariat/documents/[id]/route.ts");
 const screen = read("../apps/mobile/app/secretariat.tsx");
 const workspace = read("../apps/mobile/app/workspace.tsx");
 const layout = read("../apps/mobile/app/_layout.tsx");
@@ -22,6 +23,11 @@ assert.match(route, /LIMIT \$\{limit\} OFFSET \$\{offset\}/);
 assert.match(screen, /Muat dokumen berikutnya/);
 assert.match(route, /Cache-Control.*no-store/);
 assert.match(fileRoute, /getIdentityFromBearer/);
+assert.match(actionRoute, /secretariat:documents:write/);
+assert.match(actionRoute, /metadata_updated/);
+assert.match(actionRoute, /secretariat_document\.finalized/);
+assert.match(actionRoute, /secretariat_document\.archived/);
+assert.match(actionRoute, /status = 'draft'/);
 assert.match(fileRoute, /identity\.organizationId !== metadata\.organization_id/);
 assert.match(fileRoute, /can\(identity, "secretariat:read"\)/);
 assert.match(fileRoute, /metadata\.visibility === "terbatas"/);
@@ -56,7 +62,8 @@ await fixture.db.exec(`
     reference_no text NOT NULL UNIQUE DEFAULT ('DOC-TEST-' || nextval('v9.document_reference_seq')),
     number text, title text NOT NULL, category text NOT NULL, document_date date NOT NULL,
     owner_label text NOT NULL, visibility text NOT NULL, status text NOT NULL, description text,
-    created_by uuid, updated_by uuid
+    created_by uuid, updated_by uuid, updated_at timestamptz DEFAULT now(),
+    finalized_by uuid, finalized_at timestamptz, archived_by uuid, archived_at timestamptz
   );
   CREATE TABLE v9.secretariat_document_files (
     document_id uuid NOT NULL, revision_no integer NOT NULL, file_name text NOT NULL,
@@ -69,6 +76,7 @@ await fixture.db.exec(`
     cloudinary_asset_id text, cloudinary_public_id text, cloudinary_resource_type text,
     cloudinary_delivery_type text, cloudinary_version bigint, cloudinary_format text
   );
+  CREATE TABLE v9.secretariat_document_generations (document_id uuid NOT NULL);
   CREATE TABLE v9.audit_events (
     id uuid PRIMARY KEY DEFAULT gen_random_uuid(), organization_id uuid, actor_user_id uuid,
     action text NOT NULL, entity_type text NOT NULL, entity_id text NOT NULL, after_state jsonb
@@ -171,9 +179,51 @@ response = await POST(postRequest({ ...draftInput, number: "SOP-UJI-02", title: 
 assert.equal(response.status, 201, "valid owned organization asset attaches in the registration transaction");
 const attachedDraft = await response.json();
 assert.equal(Number((await fixture.db.query("SELECT count(*)::int AS n FROM v9.secretariat_document_files WHERE document_id = $1 AND asset_id = $2", [attachedDraft.document.id, uploadedAssetId])).rows[0].n), 1);
-response = await POST(postRequest({ ...draftInput, number: "SOP-UJI-03", title: "SOP Dengan Aset Tak Milik", assetId: "40000000-0000-4000-8000-000000000002" }));
-assert.equal(response.status, 409, "an asset outside the current account cannot be attached");
+const foreignAssetId = "40000000-0000-4000-8000-000000000002";
+await fixture.db.query(`INSERT INTO v9.file_assets(id, organization_id, uploaded_by, category, scope_kind, file_name, mime_type, size_bytes, sha256, status)
+  VALUES ($1, $2, '20000000-0000-4000-8000-000000000099', 'document', 'organization', 'asing.pdf', 'application/pdf', 512, repeat('b', 64), 'active')`, [foreignAssetId, organizationId]);
+response = await POST(postRequest({ ...draftInput, number: "SOP-UJI-03", title: "SOP Dengan Aset Tak Milik", assetId: foreignAssetId }));
+assert.equal(response.status, 409, "an organization asset uploaded by another account cannot be attached");
 assert.equal(Number((await fixture.db.query("SELECT count(*)::int AS n FROM v9.secretariat_documents WHERE number = 'SOP-UJI-03'")).rows[0].n), 0, "failed asset authorization leaves no orphan draft");
+const docsBeforeAuditFailure = Number((await fixture.db.query("SELECT count(*)::int AS n FROM v9.secretariat_documents")).rows[0].n);
+await fixture.db.exec("ALTER TABLE v9.audit_events ADD CONSTRAINT reject_mobile_document_audit CHECK (action <> 'secretariat_document.registered') NOT VALID");
+response = await POST(postRequest({ ...draftInput, number: "SOP-UJI-04", title: "Draf Harus Rollback" }));
+assert.equal(response.status, 500, "audit failure is surfaced as failed registration");
+assert.equal(Number((await fixture.db.query("SELECT count(*)::int AS n FROM v9.secretariat_documents")).rows[0].n), docsBeforeAuditFailure, "document creation rolls back atomically if audit fails");
+await fixture.db.exec("ALTER TABLE v9.audit_events DROP CONSTRAINT reject_mobile_document_audit");
+
+const executableActionRoute = moduleUrl(actionRoute
+  .replace('import { NextResponse } from "next/server";', `import { NextResponse } from ${JSON.stringify(nextServer)};`)
+  .replace('import { can, getIdentity } from "@/lib/session";', `import { can, getIdentity } from ${JSON.stringify(sessionModule)};`)
+  .replace('import { getV9Sql, rowsFromResult } from "@/lib/db";', `import { getV9Sql, rowsFromResult } from ${JSON.stringify(dbModule)};`));
+const { PATCH } = await import(executableActionRoute);
+const actionRequest = (id, body, auth = `Bearer ${token}`) => new Request(`https://mobile.test/api/mobile/secretariat/documents/${id}`, {
+  method: "PATCH", headers: { ...(auth ? { authorization: auth } : {}), "content-type": "application/json" }, body: JSON.stringify(body),
+});
+const contextFor = (id) => ({ params: Promise.resolve({ id }) });
+response = await PATCH(actionRequest(createdDraft.document.id, { action: "archive" }, ""), contextFor(createdDraft.document.id));
+assert.equal(response.status, 401, "document actions require the native bearer session");
+fixture.identity.permissions = ["secretariat:read"];
+response = await PATCH(actionRequest(createdDraft.document.id, { action: "archive" }), contextFor(createdDraft.document.id));
+assert.equal(response.status, 403, "read-only users cannot mutate the register");
+fixture.identity.permissions = ["secretariat:read", "secretariat:documents:write"];
+response = await PATCH(actionRequest(createdDraft.document.id, { action: "update", ...draftInput, title: "SOP Mobile Diperbarui" }), contextFor(createdDraft.document.id));
+assert.equal(response.status, 200, "draft metadata can be updated by an authorized writer");
+assert.equal((await fixture.db.query("SELECT title FROM v9.secretariat_documents WHERE id = $1", [createdDraft.document.id])).rows[0].title, "SOP Mobile Diperbarui");
+response = await PATCH(actionRequest(createdDraft.document.id, { action: "finalize" }), contextFor(createdDraft.document.id));
+assert.equal(response.status, 409, "draft cannot be finalized without a live file revision");
+response = await PATCH(actionRequest(attachedDraft.document.id, { action: "finalize" }), contextFor(attachedDraft.document.id));
+assert.equal(response.status, 200, "draft with a current active file can be finalized");
+assert.equal((await fixture.db.query("SELECT status, finalized_by FROM v9.secretariat_documents WHERE id = $1", [attachedDraft.document.id])).rows[0].status, "final");
+response = await PATCH(actionRequest(attachedDraft.document.id, { action: "update", ...draftInput }), contextFor(attachedDraft.document.id));
+assert.equal(response.status, 409, "final metadata is locked unless a revision is submitted");
+response = await PATCH(actionRequest(createdDraft.document.id, { action: "archive" }), contextFor(createdDraft.document.id));
+assert.equal(response.status, 200, "authorized writer can archive a document");
+assert.equal((await fixture.db.query("SELECT status, archived_by FROM v9.secretariat_documents WHERE id = $1", [createdDraft.document.id])).rows[0].status, "arsip");
+response = await PATCH(actionRequest("30000000-0000-4000-8000-000000000003", { action: "archive" }), contextFor("30000000-0000-4000-8000-000000000003"));
+assert.equal(response.status, 409, "document actions cannot cross organization boundaries");
+fixture.identity.permissions = ["secretariat:read", "secretariat:documents:write"];
+
 const cloudinaryModule = moduleUrl(`export const attachmentDisposition = (name, inline) => (inline ? "inline" : "attachment") + "; filename=\\\"" + name + "\\\""; export const fetchStoredAsset = async () => { throw new Error("not used for database-backed fixture"); };`);
 const executableFileRoute = moduleUrl(fileRoute
   .replace('import { NextResponse } from "next/server";', `import { NextResponse } from ${JSON.stringify(nextServer)};`)

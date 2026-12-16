@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import { File as ExpoFile, Paths } from "expo-file-system";
@@ -68,6 +68,9 @@ export default function SecretariatScreen() {
   const [registering, setRegistering] = useState(false);
   const [registerError, setRegisterError] = useState("");
   const [registerSuccess, setRegisterSuccess] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [actionSuccess, setActionSuccess] = useState("");
+  const [actionBusyId, setActionBusyId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true); setError(""); setPageError(""); setData(null);
@@ -146,6 +149,33 @@ export default function SecretariatScreen() {
     } finally { setRegistering(false); }
   }
 
+  async function performDocumentAction(document: RegisterDocument, action: "finalize" | "archive") {
+    if (actionBusyId) return;
+    setActionBusyId(document.id); setActionError(""); setActionSuccess("");
+    try {
+      const result = await mobileApi<{ ok: true; pesan: string }>(`/api/mobile/secretariat/documents/${document.id}`, {
+        method: "PATCH", body: JSON.stringify({ action }),
+      });
+      setActionSuccess(result.pesan || "Status dokumen diperbarui.");
+      await load();
+    } catch (cause) {
+      setActionError(cause instanceof Error ? cause.message : "Aksi dokumen belum berhasil disimpan.");
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally { setActionBusyId(null); }
+  }
+
+  function confirmDocumentAction(document: RegisterDocument, action: "finalize" | "archive") {
+    const finalize = action === "finalize";
+    Alert.alert(
+      finalize ? "Finalkan dokumen?" : "Pindahkan ke arsip?",
+      finalize ? "Dokumen akan dikunci sebagai versi final. Perubahan selanjutnya memerlukan unggahan revisi." : "Dokumen akan disimpan di arsip dan tidak lagi dapat dibuka dari register aktif.",
+      [
+        { text: "Batal", style: "cancel" },
+        { text: finalize ? "Finalkan" : "Arsipkan", style: "destructive", onPress: () => void performDocumentAction(document, action) },
+      ],
+    );
+  }
+
   async function openDocument(document: RegisterDocument) {
     if (!document.file || openingId) return;
     setOpeningId(document.id); setError("");
@@ -206,6 +236,8 @@ export default function SecretariatScreen() {
         {!!error && <ErrorNotice message={error} />}
         {loading && !data ? <LoadingState label="Memuat register dokumen…" /> : null}
         {!loading && !error && data?.documents.length === 0 ? <EmptyState title="Belum ada dokumen" body="Dokumen yang terlihat pada konteks ini akan muncul di register." /> : null}
+        {!!actionError && <ErrorNotice message={actionError} />}
+        {!!actionSuccess && <Text style={styles.successText}>{actionSuccess}</Text>}
         {data?.documents.map((document) => (
           <Card key={document.id} style={styles.documentCard}>
             <View style={styles.titleRow}>
@@ -225,6 +257,12 @@ export default function SecretariatScreen() {
                 <AppIcon name="chevron" color={theme.color.muted} size={16} />
               </Pressable>
             ) : <Text style={styles.noFile}>Belum ada berkas terlampir.</Text>}
+            {hasPermission(identity, "secretariat:documents:write") && document.status !== "arsip" ? (
+              <View style={styles.documentActions}>
+                {document.status === "draft" && document.file && (document.visibility !== "publik" || hasPermission(identity, "documents:publish")) ? <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => confirmDocumentAction(document, "finalize")} style={[styles.documentAction, styles.finalizeAction, actionBusyId === document.id && styles.busy]}><Text style={styles.finalizeText}>{actionBusyId === document.id ? "Menyimpan…" : "Finalkan"}</Text></Pressable> : null}
+                <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => confirmDocumentAction(document, "archive")} style={[styles.documentAction, styles.archiveAction, actionBusyId === document.id && styles.busy]}><Text style={styles.archiveText}>{actionBusyId === document.id ? "Menyimpan…" : "Arsipkan"}</Text></Pressable>
+              </View>
+            ) : null}
           </Card>
         ))}
         {data ? <Text style={styles.count}>Menampilkan {data.documents.length} dari {data.total} dokumen yang dapat diakses.</Text> : null}
@@ -271,6 +309,12 @@ const styles = StyleSheet.create({
   fileName: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },
   fileMeta: { color: theme.color.inkSoft, fontSize: 9, marginTop: 3 },
   noFile: { color: theme.color.muted, fontSize: 10, marginTop: 12, fontStyle: "italic" },
+  documentActions: { flexDirection: "row", justifyContent: "flex-end", gap: 8, marginTop: 12 },
+  documentAction: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, borderWidth: 1 },
+  finalizeAction: { backgroundColor: theme.color.primarySoft, borderColor: theme.color.forest },
+  finalizeText: { color: theme.color.forest, fontSize: 10, fontWeight: "800" },
+  archiveAction: { backgroundColor: "#FFF8F7", borderColor: "#E9D2CE" },
+  archiveText: { color: "#8B3C32", fontSize: 10, fontWeight: "800" },
   count: { color: theme.color.muted, textAlign: "center", fontSize: 10, marginVertical: 8 },
   moreButton: { minHeight: 42, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: theme.color.border, backgroundColor: "#FFFFFF", marginTop: 4 },
   moreText: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },
