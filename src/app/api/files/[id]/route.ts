@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-import { getIdentity, can, SESSION_COOKIE } from "@/lib/session";
+import { getIdentity, getIdentityFromBearer, can, SESSION_COOKIE } from "@/lib/session";
 import { FIELDS_BY_SLUG } from "@/config/fields";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import {
@@ -95,7 +95,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       LIMIT 1
     `;
     const asset = rowsFromResult<StoredAssetRow>(result)[0];
-    if (!asset || !(await canReadAsset(asset, await getIdentity(), tokenHash))) return missing();
+    const identity = authorization !== null
+      ? (bearer ? await getIdentityFromBearer(bearer, request.headers.get("x-sb-context") ?? undefined) : null)
+      : await getIdentity();
+    if (!asset || !(await canReadAsset(asset, identity, tokenHash))) return missing();
 
     const linkedDocument = await sql`
       SELECT document.status, document.visibility, file.revision_no,

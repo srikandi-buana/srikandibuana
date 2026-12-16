@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
-import { can, getIdentity } from "@/lib/session";
+import { can, getIdentity, getIdentityFromBearer } from "@/lib/session";
 import {
   attachmentDisposition, fetchStoredAsset, type StoredAssetRow,
 } from "@/lib/cloudinary-files";
@@ -34,15 +34,21 @@ function missing() {
 }
 
 export async function GET(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
     return missing();
   }
+  const authorization = request.headers.get("authorization");
+  const bearer = authorization === null ? null : /^Bearer\s+([A-Za-z0-9_-]{40,})$/i.exec(authorization)?.[1] ?? null;
 
   try {
+    const identity = authorization !== null
+      ? (bearer ? await getIdentityFromBearer(bearer, request.headers.get("x-sb-context") ?? undefined) : null)
+      : await getIdentity();
+    if (authorization !== null && !identity) return missing();
     const sql = getV9Sql();
     const metadataResult = await sql`
       SELECT
@@ -58,7 +64,6 @@ export async function GET(
 
     const isPublic = metadata.status === "final" && metadata.visibility === "publik";
     if (!isPublic) {
-      const identity = await getIdentity();
       if (!identity || identity.organizationId !== metadata.organization_id || !can(identity, "secretariat:read")) {
         return missing();
       }
@@ -100,7 +105,7 @@ export async function GET(
     >>(fileResult)[0];
     if (!file) return missing();
 
-    const inlineRequested = new URL(_request.url).searchParams.get("disposition") === "inline";
+    const inlineRequested = new URL(request.url).searchParams.get("disposition") === "inline";
     const inline = inlineRequested && (file.mime_type === "application/pdf" || file.mime_type.startsWith("image/"));
     const headers = {
       "Content-Type": file.mime_type,

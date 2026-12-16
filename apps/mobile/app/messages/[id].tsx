@@ -3,13 +3,15 @@ import {
   ActivityIndicator,
   Alert,
   AppState,
+  Keyboard,
   KeyboardAvoidingView,
-  Linking,
+  Image,
   Modal,
   Platform,
   Pressable,
   RefreshControl,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   Text,
   TextInput,
@@ -32,6 +34,8 @@ import EventSource from "react-native-sse";
 import * as ImagePicker from "expo-image-picker";
 import * as DocumentPicker from "expo-document-picker";
 import * as Clipboard from "expo-clipboard";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
 import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
 import { AppIcon } from "@/icons";
@@ -176,6 +180,8 @@ export default function ConversationScreen() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [selectedMessage, setSelectedMessage] = useState<MessageItem | null>(null);
+  const [attachmentBusyId, setAttachmentBusyId] = useState("");
+  const [attachmentPreview, setAttachmentPreview] = useState<{ uri: string; nama: string; mime: string } | null>(null);
   const [messageMenuOpen, setMessageMenuOpen] = useState(false);
   const [conversationMenuOpen, setConversationMenuOpen] = useState(false);
   const [forwardOpen, setForwardOpen] = useState(false);
@@ -204,6 +210,26 @@ export default function ConversationScreen() {
   const voiceRecorderState = useAudioRecorderState(voiceRecorder, 250);
   const cursorRef = useRef<string | null>(null);
   const streamRef = useRef<EventSource<"pesan" | "hadir" | "sambung" | "heartbeat" | "done"> | null>(null);
+  const messagesScrollRef = useRef<ScrollViewInstance | null>(null);
+
+  const scrollToLatestMessage = useCallback((animated = false) => {
+    requestAnimationFrame(() => {
+      messagesScrollRef.current?.scrollToEnd({ animated });
+      // Re-run after the native layout pass so keyboard/composer height changes
+      // cannot leave the last bubble tucked behind the input area.
+      requestAnimationFrame(() => messagesScrollRef.current?.scrollToEnd({ animated: false }));
+    });
+  }, []);
+
+  useEffect(() => {
+    const keyboardEvents = Platform.OS === "ios"
+      ? ["keyboardWillShow", "keyboardDidShow"] as const
+      : ["keyboardDidShow"] as const;
+    const subscriptions = keyboardEvents.map((eventName) =>
+      Keyboard.addListener(eventName, () => scrollToLatestMessage())
+    );
+    return () => subscriptions.forEach((subscription) => subscription.remove());
+  }, [scrollToLatestMessage]);
 
   const load = useCallback(async (quiet = false) => {
     if (!id) return;
@@ -656,12 +682,56 @@ export default function ConversationScreen() {
     }
   };
 
-  const openAttachment = async (url: string) => {
+  const openAttachment = async (attachment: VoiceAttachment) => {
+    if (attachmentBusyId) return;
+    setAttachmentBusyId(attachment.id);
+    setError("");
     try {
-      const target = url.startsWith("http") ? url : API_ORIGIN + url;
-      await Linking.openURL(target);
-    } catch {
-      setError("Lampiran belum dapat dibuka.");
+      const token = await readMobileToken();
+      const context = await readMobileContext();
+      if (!token) throw new Error("Sesi perangkat berakhir. Masuk kembali untuk membuka lampiran.");
+
+      const directory = FileSystem.cacheDirectory ?? FileSystem.documentDirectory;
+      if (!directory) throw new Error("Penyimpanan sementara perangkat tidak tersedia.");
+      const safeName = attachment.nama.replace(/[^\p{L}\p{N}._() -]/gu, "_").slice(0, 120) || "lampiran";
+      const destination = `${directory}chat-${attachment.id}-${safeName}`;
+      const url = attachment.url.startsWith("http") ? attachment.url : API_ORIGIN + attachment.url;
+      const download = await FileSystem.downloadAsync(url, destination, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(context ? { "X-SB-Context": context } : {})
+        }
+      });
+      if (download.status < 200 || download.status >= 300) {
+        await FileSystem.deleteAsync(download.uri, { idempotent: true }).catch(() => undefined);
+        if (download.status === 401) throw new Error("Sesi perangkat berakhir. Masuk kembali untuk membuka lampiran.");
+        if (download.status === 404) throw new Error("Lampiran tidak ditemukan atau akses percakapan sudah tidak tersedia.");
+        throw new Error("Unduhan lampiran gagal. Periksa koneksi lalu coba lagi.");
+      }
+
+      if (attachment.mime.startsWith("image/")) {
+        setAttachmentPreview({ uri: download.uri, nama: attachment.nama, mime: attachment.mime });
+      } else {
+        if (!(await Sharing.isAvailableAsync())) throw new Error("Fitur berbagi/unduh tidak tersedia pada perangkat ini.");
+        await Sharing.shareAsync(download.uri, { mimeType: attachment.mime, dialogTitle: `Buka atau simpan ${attachment.nama}` });
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Lampiran belum dapat diunduh.");
+    } finally {
+      setAttachmentBusyId("");
+    }
+  };
+
+  const shareAttachmentPreview = async () => {
+    if (!attachmentPreview) return;
+    try {
+      if (!(await Sharing.isAvailableAsync())) throw new Error("Fitur berbagi/unduh tidak tersedia pada perangkat ini.");
+      await Sharing.shareAsync(attachmentPreview.uri, {
+        mimeType: attachmentPreview.mime,
+        dialogTitle: `Simpan ${attachmentPreview.nama}`
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Lampiran belum dapat dibagikan.");
     }
   };
 
@@ -1037,9 +1107,12 @@ export default function ConversationScreen() {
 
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <ScrollView
+          ref={messagesScrollRef}
           contentContainerStyle={styles.messages}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} tintColor={theme.color.forest} />}
-          keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets
+          onContentSizeChange={() => scrollToLatestMessage()}
         >
           {loading && !data ? (
             <View style={styles.loading}>
@@ -1101,10 +1174,10 @@ export default function ConversationScreen() {
                   {message.lampiran.map((attachment) => (
                     attachment.mime.startsWith("audio/")
                       ? <VoiceAttachmentPlayer key={attachment.id} attachment={attachment} />
-                      : <Pressable key={attachment.id} onPress={() => void openAttachment(attachment.url)} accessibilityRole="link">
+                      : <Pressable key={attachment.id} disabled={!!attachmentBusyId} onPress={() => void openAttachment(attachment)} accessibilityRole="button" accessibilityLabel={`Buka atau unduh lampiran ${attachment.nama}`}>
                           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                            <AppIcon name="doc" color={message.milikSaya ? "rgba(255,255,255,0.9)" : theme.color.forest} size={16} />
-                            <Text style={[styles.attachment, message.milikSaya && styles.attachmentMine, { marginTop: 0, flex: 1 }]} numberOfLines={1}>{attachment.nama}</Text>
+                            {attachmentBusyId === attachment.id ? <ActivityIndicator color={message.milikSaya ? "#FFFFFF" : theme.color.forest} size="small" /> : <AppIcon name="doc" color={message.milikSaya ? "rgba(255,255,255,0.9)" : theme.color.forest} size={16} />}
+                            <Text style={[styles.attachment, message.milikSaya && styles.attachmentMine, { marginTop: 0, flex: 1 }]} numberOfLines={1}>{attachment.nama} · Buka/unduh</Text>
                           </View>
                         </Pressable>
                   ))}
@@ -1164,7 +1237,7 @@ export default function ConversationScreen() {
             </Pressable>
           </View>
         ) : null}
-        <View style={styles.composer}>
+        <View style={styles.composer} onLayout={() => scrollToLatestMessage()}>
           {!editingMessage ? (
             <Pressable
               onPress={() => setAttachOpen(true)}
@@ -1410,6 +1483,21 @@ export default function ConversationScreen() {
         </SafeAreaView>
       </Modal>
 
+      <Modal visible={!!attachmentPreview} animationType="slide" onRequestClose={() => setAttachmentPreview(null)}>
+        <SafeAreaView style={styles.modalSafe}>
+          <View style={styles.modalHeader}>
+            <View style={styles.previewTitleWrap}><Text style={styles.sheetTitle} numberOfLines={1}>{attachmentPreview?.nama ?? "Pratinjau gambar"}</Text><Text style={styles.meta}>Lampiran percakapan</Text></View>
+            <Pressable onPress={() => setAttachmentPreview(null)} accessibilityRole="button"><Text style={styles.closeText}>Tutup</Text></Pressable>
+          </View>
+          {attachmentPreview ? <Image source={{ uri: attachmentPreview.uri }} style={styles.attachmentPreviewImage} resizeMode="contain" /> : null}
+          <View style={styles.previewFooter}>
+            <Pressable onPress={() => void shareAttachmentPreview()} style={styles.previewSaveButton} accessibilityRole="button">
+              <Text style={styles.previewSaveText}>Bagikan / simpan gambar</Text>
+            </Pressable>
+          </View>
+        </SafeAreaView>
+      </Modal>
+
       <Modal visible={attachOpen} transparent animationType="fade" onRequestClose={() => setAttachOpen(false)}>
         <View style={styles.modalBackdrop}>
           <View style={styles.actionSheet}>
@@ -1541,6 +1629,11 @@ const styles = StyleSheet.create({
   sheetCancelText: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },
   modalSafe: { flex: 1, backgroundColor: theme.color.canvas },
   modalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 18, borderBottomWidth: 1, borderBottomColor: theme.color.border },
+  previewTitleWrap: { flex: 1, paddingRight: 12 },
+  attachmentPreviewImage: { flex: 1, width: "100%", backgroundColor: "#101713" },
+  previewFooter: { padding: 14, backgroundColor: theme.color.surface, borderTopWidth: 1, borderTopColor: theme.color.border },
+  previewSaveButton: { minHeight: 46, borderRadius: 13, backgroundColor: theme.color.forest, alignItems: "center", justifyContent: "center" },
+  previewSaveText: { color: "#FFFFFF", fontSize: 12, fontWeight: "800" },
   closeText: { color: theme.color.primary, fontSize: 11, fontWeight: "800" },
   destinationList: { padding: 15, gap: 8 },
   destination: { minHeight: 66, flexDirection: "row", alignItems: "center", backgroundColor: theme.color.surface, borderWidth: 1, borderColor: theme.color.border, borderRadius: 14, padding: 11, gap: 10 },

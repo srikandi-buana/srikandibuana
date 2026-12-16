@@ -37,11 +37,11 @@ function loadHarnessDeps() {
 
 /** Token sesi deterministik per peran — dipakai sebagai nilai cookie uji. */
 export const SESSION_TOKENS = {
-  admin: "token-sesi-uji-admin-000000000000000000",
-  pendiri: "token-sesi-uji-pendiri-000000000000000",
-  sekretaris: "token-sesi-uji-sekretaris-00000000",
-  bendahara: "token-sesi-uji-bendahara-0000000000",
-  anggota: "token-sesi-uji-anggota-000000000000",
+  admin: "token-sesi-uji-admin-000000000000000000000000000000000000",
+  pendiri: "token-sesi-uji-pendiri-000000000000000000000000000000000000",
+  sekretaris: "token-sesi-uji-sekretaris-000000000000000000000000000000000000",
+  bendahara: "token-sesi-uji-bendahara-000000000000000000000000000000000000",
+  anggota: "token-sesi-uji-anggota-000000000000000000000000000000000000",
 };
 
 export async function startLocalDatabase() {

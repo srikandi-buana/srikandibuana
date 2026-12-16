@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { Redirect, router } from "expo-router";
 import Constants from "expo-constants";
 import { useAuth } from "@/auth-context";
@@ -19,6 +19,7 @@ export default function SettingsScreen() {
   const [pushMessage, setPushMessage] = useState("");
   const [splashSoundEnabled, setSplashSoundEnabled] = useState(true);
   const [splashSoundMessage, setSplashSoundMessage] = useState("");
+  const pushBuildAvailable = Platform.OS !== "android" || Constants.expoConfig?.extra?.androidPushEnabled === true;
 
   useEffect(() => {
     void readSplashSoundEnabled().then(setSplashSoundEnabled);
@@ -180,11 +181,13 @@ export default function SettingsScreen() {
       />
       <SectionHeader title="Push perangkat" subtitle="Izin push opsional—tidak diminta otomatis saat masuk." />
       <Card style={styles.pushCard}>
-        <Text style={styles.pushTitle}>{pushRegistered ? "Token perangkat terdaftar" : "Pemberitahuan di perangkat ini"}</Text>
-        <Text style={styles.pushBody}>Jika diaktifkan, token perangkat didaftarkan pada akun Anda. Pengiriman tetap bergantung pada kredensial FCM/APNs dan konfigurasi server; kotak masuk dalam aplikasi tetap tersedia.</Text>
+        <Text style={styles.pushTitle}>{!pushBuildAvailable ? "Push sementara dinonaktifkan" : pushRegistered ? "Token perangkat terdaftar" : "Pemberitahuan di perangkat ini"}</Text>
+        <Text style={styles.pushBody}>{pushBuildAvailable
+          ? "Jika diaktifkan, token perangkat didaftarkan pada akun Anda. Pengiriman tetap bergantung pada kredensial FCM/APNs dan konfigurasi server; kotak masuk dalam aplikasi tetap tersedia."
+          : "Pendaftaran push belum diaktifkan untuk build ini sampai konfigurasi Firebase dan pengiriman notifikasi teruji bersama di perangkat. Kotak masuk dalam aplikasi tetap tersedia."}</Text>
         <View style={styles.pushButtons}>
-          <Pressable disabled={pushBusy} onPress={() => void enablePush()} style={({ pressed }) => [styles.pushButton, styles.pushButtonPrimary, pressed && styles.pressed, pushBusy && styles.disabled]} accessibilityRole="button">
-            {pushBusy ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.pushButtonPrimaryText}>{pushRegistered ? "Daftarkan ulang" : "Aktifkan push"}</Text>}
+          <Pressable disabled={pushBusy || !pushBuildAvailable} onPress={() => void enablePush()} style={({ pressed }) => [styles.pushButton, styles.pushButtonPrimary, pressed && styles.pressed, (pushBusy || !pushBuildAvailable) && styles.disabled]} accessibilityRole="button" accessibilityState={{ disabled: pushBusy || !pushBuildAvailable }}>
+            {pushBusy ? <ActivityIndicator color="#FFFFFF" size="small" /> : <Text style={styles.pushButtonPrimaryText}>{!pushBuildAvailable ? "Push sementara nonaktif" : pushRegistered ? "Daftarkan ulang" : "Aktifkan push"}</Text>}
           </Pressable>
           {pushRegistered ? <Pressable disabled={pushBusy} onPress={() => void disablePush()} style={({ pressed }) => [styles.pushButton, styles.pushButtonSecondary, pressed && styles.pressed, pushBusy && styles.disabled]} accessibilityRole="button"><Text style={styles.pushButtonSecondaryText}>Matikan di perangkat ini</Text></Pressable> : null}
         </View>

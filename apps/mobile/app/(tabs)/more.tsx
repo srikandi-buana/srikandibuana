@@ -68,7 +68,7 @@ export default function MoreScreen() {
         <>
           <SectionHeader title="Ruang kerja organisasi" subtitle="Modul tampil sesuai penugasan dan izin server." />
           <RowLink icon="workspace" title="Ruang kerja saya" body="Lihat konteks aktif dan modul yang tersedia." onPress={() => router.push("/workspace")} />
-          {canSecretariat ? <RowLink icon="doc" title="Sekretariat" body="Tugas dan administrasi sekretariat." onPress={() => router.push("/tasks?field=sekretariat" as never)} /> : null}
+          {canSecretariat ? <RowLink icon="doc" title="Sekretariat" body="Register, draf dokumen, revisi, dan tugas sekretariat." onPress={() => router.push("/secretariat" as never)} /> : null}
           {canFinance ? <RowLink icon="task" title="Keuangan" body="Tugas dan pencatatan keuangan sesuai kewenangan." onPress={() => router.push("/tasks?field=keuangan" as never)} /> : null}
           {canField ? <RowLink icon="org" title="Bidang" body="Program, kegiatan, dan tugas bidang Anda." onPress={() => router.push("/tasks")} /> : null}
           {canPos ? <RowLink icon="agenda" title="POS & usaha" body="Katalog dan layanan usaha yang diizinkan." onPress={() => router.push("/products")} /> : null}

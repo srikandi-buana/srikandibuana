@@ -7,6 +7,8 @@ on:
     paths:
       - 'apps/mobile/**'
       - 'src/app/api/pesan/**'
+      - 'src/app/api/files/**'
+      - 'src/lib/session.ts'
       - 'src/lib/pesan.ts'
       - 'src/lib/pesan-api.ts'
       - 'src/lib/pesan-kirim.ts'
@@ -22,6 +24,11 @@ on:
       - 'scripts/verify-mobile-registration-contract.mjs'
       - 'scripts/verify-mobile-api-contract.mjs'
       - 'scripts/test-activity-email.mjs'
+      - 'scripts/verify-mobile-chat-attachments.mjs'
+      - 'scripts/verify-mobile-chat-autoscroll.mjs'
+      - 'scripts/verify-pesan-contract.mjs'
+      - 'scripts/test-pesan-e2e.mjs'
+      - 'scripts/lib/local-app-db.mjs'
       - '.github/workflows/mobile-quality.yml'
   pull_request:
     branches:
@@ -29,6 +36,8 @@ on:
     paths:
       - 'apps/mobile/**'
       - 'src/app/api/pesan/**'
+      - 'src/app/api/files/**'
+      - 'src/lib/session.ts'
       - 'src/lib/pesan.ts'
       - 'src/lib/pesan-api.ts'
       - 'src/lib/pesan-kirim.ts'
@@ -44,6 +53,11 @@ on:
       - 'scripts/verify-mobile-registration-contract.mjs'
       - 'scripts/verify-mobile-api-contract.mjs'
       - 'scripts/test-activity-email.mjs'
+      - 'scripts/verify-mobile-chat-attachments.mjs'
+      - 'scripts/verify-mobile-chat-autoscroll.mjs'
+      - 'scripts/verify-pesan-contract.mjs'
+      - 'scripts/test-pesan-e2e.mjs'
+      - 'scripts/lib/local-app-db.mjs'
       - '.github/workflows/mobile-quality.yml'
   workflow_dispatch:
 
@@ -71,6 +85,9 @@ jobs:
       - name: Mobile API boundary contract
         working-directory: .
         run: node scripts/verify-mobile-api-contract.mjs
+      - name: Mobile chat attachments and scrolling contracts
+        working-directory: .
+        run: node scripts/verify-mobile-chat-attachments.mjs && node scripts/verify-mobile-chat-autoscroll.mjs && node scripts/verify-pesan-contract.mjs
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:

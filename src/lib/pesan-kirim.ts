@@ -265,10 +265,14 @@ export async function kirimPesan(input: {
   `;
 
   // Simpan lampiran lewat layanan berkas existing (v9.file_assets).
+  // Jangan pernah mengembalikan sukses jika berkas gagal dipersistenkan: pesan
+  // tanpa lampiran yang tak terlihat oleh penerima tampak seperti berhasil terkirim.
+  const stagedAssetIds: string[] = [];
   for (const lamp of lampiran) {
+    const assetId = randomUUID();
+    stagedAssetIds.push(assetId);
     try {
       const namaBerkas = sanitizeStoredFileName(lamp.nama) || `lampiran-${randomUUID().slice(0, 8)}`;
-      const assetId = randomUUID();
       const cloudinary = await uploadCloudinaryAsset({
         bytes: lamp.bytes,
         fileName: namaBerkas,
@@ -297,8 +301,26 @@ export async function kirimPesan(input: {
         INSERT INTO pesan.lampiran (pesan_id, asset_id, nama_berkas, mime_type, ukuran)
         VALUES (${pesanId}, ${assetId}::uuid, ${namaBerkas}, ${lamp.mime}, ${lamp.bytes.byteLength})
       `;
-    } catch {
-      /* lampiran gagal dilewati — pesan tetap terkirim */
+    } catch (cause) {
+      // Roll back the message and revoke any already-staged files. A failed
+      // attachment must be reported as a failed send, never as a successful
+      // text-only message that silently drops the file.
+      try {
+        await sql`DELETE FROM pesan.pesan WHERE id = ${pesanId}`;
+      } catch {
+        // Continue revoking file access even if message cleanup itself failed.
+      }
+      for (const stagedId of stagedAssetIds) {
+        try {
+          await sql`DELETE FROM pesan.lampiran WHERE pesan_id = ${pesanId} AND asset_id = ${stagedId}::uuid`;
+          await sql`UPDATE v9.file_assets SET status = 'revoked' WHERE id = ${stagedId}::uuid`;
+          await sql`DELETE FROM v9.file_blobs WHERE asset_id = ${stagedId}::uuid`;
+        } catch {
+          // Keep the API failure honest; inaccessible remnants can be reconciled separately.
+        }
+      }
+      console.warn("[chat-attachment] Persistence failed", cause instanceof Error ? cause.name : "UnknownError");
+      return { ok: false, kode: "lampiran", pesan: "Lampiran gagal disimpan. Pesan tidak terkirim; silakan coba lagi." };
     }
   }
 

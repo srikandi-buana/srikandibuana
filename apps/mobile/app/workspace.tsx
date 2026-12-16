@@ -23,11 +23,11 @@ const MODULES: ModuleItem[] = [
     key: "secretariat",
     icon: "doc",
     title: "Sekretariat",
-    body: "Surat, dokumen, rapat, dan administrasi. Tugas sekretariat yang ditugaskan ke akun Anda tersedia di mobile.",
-    permission: ["secretariat:read", "secretariat:*", "documents:read"],
+    body: "Register surat dan dokumen, susun draf template surat keluar, rapat, daftar hadir, notulen berversi, keputusan rapat, serta finalisasi dan tindak lanjut surat sesuai izin. Tidak ada tanda tangan atau undangan rapat otomatis.",
+    permission: ["secretariat:read", "secretariat:*"],
     status: "Fondasi",
-    href: "/tasks?field=sekretariat",
-    actionLabel: "Lihat tugas"
+    href: "/secretariat",
+    actionLabel: "Buka register"
   },
   {
     key: "finance",
@@ -73,11 +73,11 @@ const MODULES: ModuleItem[] = [
     key: "approvals",
     icon: "task",
     title: "Antrean persetujuan",
-    body: "Lihat antrean jurnal, keanggotaan, dan rencana bidang sesuai kewenangan. Keputusan masih dilakukan di web.",
+    body: "Tinjau dan putuskan jurnal, pengajuan keanggotaan, dan rencana bidang sesuai izin akun.",
     permission: ["approval:read", "finance:journal:approve", "field:organisasi:review", "organization:team:approve"],
-    status: "Fondasi",
+    status: "Tersedia",
     href: "/approvals",
-    actionLabel: "Lihat antrean"
+    actionLabel: "Tinjau antrean"
   },
   {
     key: "system",
@@ -198,7 +198,7 @@ export default function WorkspaceScreen() {
         <InfoBanner
           tone="neutral"
           title="Catatan fase ini"
-          body="Setiap modul di atas membuka data nyata yang sudah tersedia di mobile (tugas, direktori, katalog, atau pengaturan). Aksi workflow lanjutan (persetujuan, dokumen operasional, transaksi POS) akan ditambahkan saat endpoint mobile tervalidasi tersedia."
+          body="Ruang kerja menampilkan modul sesuai izin. Sekretariat mendukung register dokumen, pendaftaran draf, unggah revisi, finalisasi draf berkas-lengkap, arsip, register surat dengan status tindak lanjut dasar, dan penyusunan draf template surat keluar; semua perubahan dicatat server. Pengesahan/pengiriman otomatis dan alur rapat belum tersedia di mobile. Modul lain tetap dibatasi pada alur yang benar-benar terhubung ke server."
         />
       </View>
     </Screen>
