@@ -35,8 +35,14 @@
 - **Perbaikan bug laten `0070_wysiwyg_richtext.sql`**: `to_jsonb(NULL)` strict → `jsonb_set` strict → `setting_value` NULL (menabrak NOT NULL) saat kunci `profileContent`/`hero` tidak ada pada baris `public_site` produksi. Dibungkus `COALESCE(..., 'null'::jsonb)` — semantik identik (kunci absen tetap tak disentuh).
 - Status paritas: **103/103 berkas migrasi = tercatat di ledger produksi (104 entri)**; satu-satunya sisa = entri yatim piatu `0082_mobile_push_tokens` (berkasnya hilang dari repo sejak era fixture; tabel `v9.mobile_push_tokens` masih ada di produksi, tak dirujuk kode aplikasi mana pun — dibiarkan, didokumentasikan).
 
+**Capaian rilis #235 — anggaran disahkan, komitmen belanja, & dimensi program/sumber dana jurnal (2026-12-30).**
+- **Komitmen belanja per baris anggaran** (`v9.finance_budget_commitments`, referensi `KMT-YYYY-NNNNNN`): pengikatan dana dengan ketersediaan `plafon − realisasi terposting − komitmen terbuka` dijaga trigger `check_finance_budget_commitment_availability`; siklus **ikat → selesaikan (dengan jurnal terposting yang menautkan anggaran sama) → bebaskan (dengan alasan tercatat)**; isi immutable, tanpa DELETE (audit), tutup anggaran ditolak selama masih ada komitmen terbuka (perpanjangan guard 0026).
+- **Riwayat revisi anggaran** (`v9.finance_budget_revisions`): setiap perubahan header & rincian (dibuat/diubah/diajukan/disetujui/ditolak/ditutup) tercatat otomatis oleh trigger dengan snapshot jsonb — melengkapi persetujuan formal yang sudah ada (0025/0026).
+- **Dimensi program/sumber dana pada jurnal**: `finance_journals.program_id` (FK komposit → `field_programs`) + `funding_source` (≤160 karakter) di composer jurnal (create/update/pembalik menyalin dimensi jurnal asal); jurnal hanya boleh menautkan anggaran berstatus **approved** (guard `validate_finance_journal_budget_link`, defense-in-depth di atas CTE `valid_budget`).
+- UI: kolom **Komitmen & Tersedia** pada rincian anggaran, panel komitmen (ikat/selesaikan/bebaskan), riwayat perubahan per anggaran, tagging program & sumber dana pada composer jurnal. Uji `test:finance-budget-commitments` 5 bagian (skema, fixture, guard DB, aksi komitmen, guard tutup + revisi) — hijau bersama `test:finance-year-end-closing` (rantai uji diperbarui 0009+0101).
+
 **Marker tersisa (belum terbuka).**
-- pendingControls **Kontrol akuntansi** (2): anggaran yang disahkan + komitmen belanja + dimensi program/sumber dana; alur lampiran bukti transaksi + persetujuan laporan formal.
+- pendingControls **Kontrol akuntansi** (1): alur lampiran bukti transaksi + persetujuan laporan formal (anggaran/komitmen/dimensi jurnal sudah dibuka pada rilis #235).
 - Marker ComingSoon bidang non-keuangan: Biaya Operasional Kantor, Laporan Bulanan, Prakiraan Cuaca, ekspor spreadsheet, papan rekrutmen, Arsip Dokumen, Bantuan AI, obrolan grup, ulasan agribisnis, tutorial/video, dron & sensor lahan, dsb. (lihat lampiran).
 
 ---
@@ -217,8 +223,8 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 ### Gelombang F — Kontrol akuntansi formal (ANTRIAN — prioritas berikutnya)
 23. ⬜ **Tutup buku per periode yang dilaporkan + laporan dikunci** (sudah ada penguncian periode; perlu alur pelaporan formal).
 24. ⬜ **Jurnal penutup tahunan** — kunci saldo awal periode baru.
-25. ⬜ **Anggaran yang disahkan** — persetujuan formal anggaran + riwayat perubahan + komitmen belanja.
-26. ⬜ **Dimensi program/sumber dana pada jurnal** — tagging program & sumber dana.
+25. ✓ **Anggaran yang disahkan** — persetujuan formal anggaran + riwayat perubahan + komitmen belanja (0101, rilis #235).
+26. ✓ **Dimensi program/sumber dana pada jurnal** — tagging program & sumber dana (0101, rilis #235).
 27. ⬜ **Alur lampiran bukti transaksi** — unggah/tautan bukti pada tiap transaksi.
 28. ⬜ **Persetujuan laporan keuangan formal** — tanda tangan pengesahan laporan (lihat Bab 28).
 

@@ -342,4 +342,18 @@ assert.match(accountingSettings, /FinanceYearEndClosing/);
 assert.match(accountingSettings, /FinancePeriodControls/);
 assert.match(fieldSection, /FieldSettingsForm/);
 
+// Komitmen belanja, riwayat revisi, & dimensi program/sumber dana jurnal: kini
+// aktif — tabel v9.finance_budget_commitments + v9.finance_budget_revisions
+// (migrasi 0101), dimensi jurnal program_id/funding_source, dan guard budget
+// ter-approve; badge Kontrol akuntansi tetap untuk alur lampiran bukti.
+assert.doesNotMatch(accountingSettings, /Anggaran yang disahkan, komitmen belanja/, "marker komitmen & dimensi jurnal tidak lagi tercantum");
+const commitmentAction = read("../src/app/actions/finance-budget-commitments.ts");
+assert.ok(commitmentAction.includes("v9.finance_budget_commitments"), "aksi komitmen wajib memakai tabel nyata");
+assert.ok(commitmentAction.includes("finance_budget_commitment.opened"), "pembuatan komitmen wajib menulis audit");
+const commitmentMigration = read("../db/migrations/0101_finance_budget_commitments_dimensions.sql");
+assert.ok(commitmentMigration.includes("v9.finance_budget_revisions"), "migrasi 0101 wajib menyediakan riwayat revisi anggaran");
+assert.ok(commitmentMigration.includes("validate_finance_journal_budget_link"), "guard budget ter-approve wajib ada");
+assert.ok(commitmentMigration.includes("funding_source"), "dimensi sumber dana pada jurnal wajib ada");
+assert.match(accountingSettings, /FinanceYearEndClosing/);
+
 console.log("Coming Soon / locked feature indicators: PASS");
