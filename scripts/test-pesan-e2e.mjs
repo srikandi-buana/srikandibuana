@@ -162,6 +162,11 @@ try {
   const hasilUnduh = await unduhLampiran.text();
   assert.equal(unduhLampiran.status, 200, `Penerima dapat mengunduh berkas dengan bearer token mobile: ${hasilUnduh}`);
   assert.match(hasilUnduh, /^%PDF-1\.4/, "Isi berkas terunduh utuh");
+  const unduhOrangLuar = await fetch(`${BASE}${pesanLampiran.lampiran[0].url}`, {
+    headers: { authorization: `Bearer ${cookies.sekretaris}` },
+    signal: AbortSignal.timeout(15000),
+  });
+  assert.equal(unduhOrangLuar.status, 404, "Bukan peserta percakapan tidak dapat mengunduh lampiran");
 
   console.log("• kegagalan penyimpanan file tidak mengirim pesan palsu…");
   const gagalForm = new FormData();
