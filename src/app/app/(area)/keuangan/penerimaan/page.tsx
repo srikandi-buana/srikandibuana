@@ -57,6 +57,29 @@ interface UnlinkedPaymentRow {
   journal_options: string;
 }
 
+interface ReturnRow {
+  id: string;
+  reference_no: string;
+  payment_id: string;
+  receipt_no: string;
+  kind: "pengembalian_dana" | "pembalikan_penerimaan";
+  amount: string;
+  status: "tercatat" | "dibatalkan";
+  reason: string;
+  created_at: string;
+}
+
+interface DisputeRow {
+  id: string;
+  reference_no: string;
+  payment_id: string;
+  receipt_no: string;
+  status: "terbuka" | "diselesaikan" | "ditolak";
+  reason: string;
+  resolution_note: string | null;
+  created_at: string;
+}
+
 const statusLabel: Record<ReceiptRow["status"], string> = {
   draft: "Draf",
   submitted: "Menunggu pemeriksaan",
@@ -78,6 +101,7 @@ const paymentResultMessages: Record<string, { tone: "success" | "warning" | "dan
   "payment-link-invalid": { tone: "warning", text: "Pilih kuitansi dan jurnal yang valid." },
   "payment-link-mismatch": { tone: "warning", text: "Jurnal tidak cocok. Pastikan sumber Penjualan, referensi kuitansi, jumlah debit kas/bank, dan nilai kredit sama." },
   "payment-link-stale": { tone: "warning", text: "Kuitansi sudah ditautkan atau jurnal tidak lagi memenuhi syarat. Muat ulang halaman." },
+  "payment-link-disputed": { tone: "warning", text: "Kuitansi memiliki sengketa terbuka. Selesaikan sengketa pada halaman kuitansi sebelum menautkan jurnal." },
 };
 
 const sourceLabel: Record<string, string> = {
@@ -131,11 +155,13 @@ export default async function PenerimaanPage({
   let summary: ReceiptSummary | null = null;
   let receipts: ReceiptRow[] = [];
   let unlinkedPayments: UnlinkedPaymentRow[] = [];
+  let returnRows: ReturnRow[] = [];
+  let disputeRows: DisputeRow[] = [];
   let unavailable = false;
 
   try {
     const sql = getV9Sql();
-    const [summaryResult, rowsResult, paymentResult] = await Promise.all([
+    const [summaryResult, rowsResult, paymentResult, returnResult, disputeResult] = await Promise.all([
       sql`
         WITH cash_receipts AS (
           SELECT
@@ -332,11 +358,39 @@ export default async function PenerimaanPage({
         ORDER BY payment.payment_date DESC, payment.created_at DESC
         LIMIT 100
       `,
+      sql`
+        SELECT
+          refund.id::text, refund.reference_no, refund.payment_id::text,
+          payment.reference_no AS receipt_no, refund.kind, refund.amount::text,
+          refund.status, refund.reason, refund.created_at::text
+        FROM v9.business_order_payment_refunds AS refund
+        INNER JOIN v9.business_order_payments AS payment
+          ON payment.id = refund.payment_id
+          AND payment.organization_id = refund.organization_id
+        WHERE refund.organization_id = ${identity.organizationId}
+        ORDER BY refund.created_at DESC, refund.id DESC
+        LIMIT 20
+      `,
+      sql`
+        SELECT
+          dispute.id::text, dispute.reference_no, dispute.payment_id::text,
+          payment.reference_no AS receipt_no, dispute.status, dispute.reason,
+          dispute.resolution_note, dispute.created_at::text
+        FROM v9.business_order_payment_disputes AS dispute
+        INNER JOIN v9.business_order_payments AS payment
+          ON payment.id = dispute.payment_id
+          AND payment.organization_id = dispute.organization_id
+        WHERE dispute.organization_id = ${identity.organizationId}
+        ORDER BY dispute.created_at DESC, dispute.id DESC
+        LIMIT 20
+      `,
     ]);
 
     summary = rowsFromResult<ReceiptSummary>(summaryResult)[0] ?? null;
     receipts = rowsFromResult<ReceiptRow>(rowsResult);
     unlinkedPayments = rowsFromResult<UnlinkedPaymentRow>(paymentResult);
+    returnRows = rowsFromResult<ReturnRow>(returnResult);
+    disputeRows = rowsFromResult<DisputeRow>(disputeResult);
   } catch (reason) {
     unavailable = true;
     console.warn("[finance-receipts] Source unavailable", safeErrorType(reason));
@@ -480,6 +534,79 @@ export default async function PenerimaanPage({
           </Card>
 
           </div>
+
+          <Card className="mt-4">
+            <CardHeader
+              title="Pengembalian & sengketa POS"
+              subtitle={`${returnRows.length} catatan pengembalian terbaru · ${disputeRows.length} sengketa terbaru — register uang, bukan jurnal`}
+              action={<Badge tone={disputeRows.some((row) => row.status === "terbuka") ? "warning" : "success"}>{disputeRows.filter((row) => row.status === "terbuka").length} sengketa terbuka</Badge>}
+            />
+            {returnRows.length || disputeRows.length ? (
+              <div className="space-y-4 p-4">
+                {returnRows.length ? (
+                  <div className="sb-scroll">
+                    <table className="sb-table min-w-[720px]">
+                      <thead>
+                        <tr><th>Nomor</th><th>Kuitansi</th><th>Jenis</th><th className="num">Nilai</th><th>Status</th><th>Alasan</th></tr>
+                      </thead>
+                      <tbody>
+                        {returnRows.map((row) => (
+                          <tr key={row.id}>
+                            <td className="whitespace-nowrap">
+                              <div className="font-mono text-[10.5px] text-muted">{row.reference_no}</div>
+                              <div className="mt-0.5 text-[10px] text-muted2">{dateLabel(row.created_at)}</div>
+                            </td>
+                            <td>
+                              <Link href={`/app/pos/penerimaan/${row.payment_id}`} className="font-mono text-[10.5px] font-semibold text-primary-700">
+                                {row.receipt_no}
+                              </Link>
+                            </td>
+                            <td className="text-muted">{row.kind === "pengembalian_dana" ? "Pengembalian dana" : "Pembalikan penerimaan"}</td>
+                            <td className="num whitespace-nowrap font-medium">{rupiah(row.amount)}</td>
+                            <td><StatusBadge status={row.status === "tercatat" ? "Tercatat" : "Dibatalkan"} /></td>
+                            <td className="max-w-[220px] text-muted">{row.reason}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+                {disputeRows.length ? (
+                  <div className="sb-scroll">
+                    <table className="sb-table min-w-[720px]">
+                      <thead>
+                        <tr><th>Nomor</th><th>Kuitansi</th><th>Status</th><th>Alasan sengketa</th><th>Penyelesaian</th></tr>
+                      </thead>
+                      <tbody>
+                        {disputeRows.map((row) => (
+                          <tr key={row.id}>
+                            <td className="whitespace-nowrap">
+                              <div className="font-mono text-[10.5px] text-muted">{row.reference_no}</div>
+                              <div className="mt-0.5 text-[10px] text-muted2">{dateLabel(row.created_at)}</div>
+                            </td>
+                            <td>
+                              <Link href={`/app/pos/penerimaan/${row.payment_id}`} className="font-mono text-[10.5px] font-semibold text-primary-700">
+                                {row.receipt_no}
+                              </Link>
+                            </td>
+                            <td>
+                              <StatusBadge status={row.status === "terbuka" ? "Terbuka" : row.status === "diselesaikan" ? "Diselesaikan" : "Ditolak"} />
+                            </td>
+                            <td className="max-w-[220px] text-muted">{row.reason}</td>
+                            <td className="max-w-[220px] text-muted">{row.resolution_note ?? "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <div className="p-4">
+                <EmptyState title="Belum ada pengembalian atau sengketa" body="Pengembalian dana, pembalikan penerimaan, dan sengketa dicatat dari halaman kuitansi POS masing-masing pembayaran." />
+              </div>
+            )}
+          </Card>
 
           <div className="mt-4">
             <Notice tone="info" title="Pemisahan kuitansi dan buku besar">

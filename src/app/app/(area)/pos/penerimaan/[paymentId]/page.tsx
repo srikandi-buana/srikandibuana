@@ -8,8 +8,31 @@ import { PrintPageButton } from "@/components/print-page-button";
 import { can, requireIdentity } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { formatIDR } from "@/lib/format";
+import {
+  PaymentReturnsPanel,
+  type PengembalianTampil,
+  type SengketaTampil,
+} from "@/components/pos/payment-returns-panel";
 
 export const metadata: Metadata = { title: "Kuitansi Pembayaran POS" };
+
+const returnResultMessages: Record<string, { tone: "success" | "warning" | "danger"; text: string }> = {
+  "return-recorded": { tone: "success", text: "Pengembalian dana tercatat pada register kuitansi ini." },
+  "reversal-recorded": { tone: "success", text: "Pembalikan penerimaan tercatat — kuitansi ini dianggap tidak lagi menerima uang." },
+  "return-voided": { tone: "success", text: "Catatan pengembalian dibatalkan. Catatan tetap tersimpan untuk audit." },
+  "return-invalid": { tone: "warning", text: "Data pengembalian belum valid. Periksa jenis, nilai, dan alasan." },
+  "return-exceeds": { tone: "warning", text: "Nilai pengembalian melebihi sisa kuitansi yang dapat dikembalikan." },
+  "reversal-partial": { tone: "warning", text: "Pembalikan penerimaan wajib sebesar nilai kuitansi penuh." },
+  "reversal-blocked": { tone: "warning", text: "Kuitansi ini tidak dapat dibalikkan — sudah ditautkan ke jurnal atau sudah memiliki catatan pengembalian." },
+  "return-blocked": { tone: "warning", text: "Pengembalian belum dapat disimpan. Muat ulang halaman lalu coba kembali." },
+  "return-void-stale": { tone: "warning", text: "Catatan pengembalian sudah dibatalkan atau tidak lagi tersedia." },
+  "dispute-opened": { tone: "success", text: "Sengketa dibuka. Kuitansi tidak dapat ditautkan ke jurnal sampai sengketa diselesaikan." },
+  "dispute-duplicate": { tone: "warning", text: "Kuitansi ini sudah memiliki sengketa terbuka." },
+  "dispute-resolved": { tone: "success", text: "Sengketa transaksi diselesaikan." },
+  "dispute-invalid": { tone: "warning", text: "Data sengketa belum valid. Periksa alasan dan catatan penyelesaian." },
+  "dispute-stale": { tone: "warning", text: "Sengketa sudah diselesaikan sebelumnya." },
+  "dispute-blocked": { tone: "warning", text: "Sengketa belum dapat disimpan. Muat ulang halaman lalu coba kembali." },
+};
 
 interface ReceiptDetail {
   organization_name: string;
@@ -74,8 +97,10 @@ const paymentMethodLabel: Record<ReceiptDetail["account_kind"], string> = {
 
 export default async function PosPaymentReceiptPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ paymentId: string }>;
+  searchParams: Promise<{ result?: string }>;
 }) {
   const identity = await requireIdentity();
   const canSeeAllReceipts = can(identity, "finance:read") || can(identity, "field:usaha:business:write");
@@ -141,6 +166,67 @@ export default async function PosPaymentReceiptPage({
     unavailable = true;
     console.warn("[pos-payment-receipt] Source unavailable", safeErrorType(reason));
   }
+
+  let refunds: PengembalianTampil[] = [];
+  let disputes: SengketaTampil[] = [];
+  if (receipt) {
+    try {
+      const sql = getV9Sql();
+      refunds = rowsFromResult<{
+        id: string;
+        reference_no: string;
+        kind: PengembalianTampil["kind"];
+        amount: string;
+        reason: string;
+        status: PengembalianTampil["status"];
+        created_at: string;
+      }>(await sql`
+        SELECT refund.id::text, refund.reference_no, refund.kind, refund.amount::text,
+               refund.reason, refund.status, refund.created_at::text
+        FROM v9.business_order_payment_refunds AS refund
+        WHERE refund.payment_id = ${paymentId}::uuid
+          AND refund.organization_id = ${identity.organizationId}
+        ORDER BY refund.created_at, refund.id
+      `).map((row) => ({
+        id: row.id,
+        referenceNo: row.reference_no,
+        kind: row.kind,
+        amount: Number(row.amount),
+        reason: row.reason,
+        status: row.status,
+        createdAt: row.created_at,
+      }));
+      disputes = rowsFromResult<{
+        id: string;
+        reference_no: string;
+        reason: string;
+        status: SengketaTampil["status"];
+        resolution_note: string | null;
+        created_at: string;
+      }>(await sql`
+        SELECT dispute.id::text, dispute.reference_no, dispute.reason, dispute.status,
+               dispute.resolution_note, dispute.created_at::text
+        FROM v9.business_order_payment_disputes AS dispute
+        WHERE dispute.payment_id = ${paymentId}::uuid
+          AND dispute.organization_id = ${identity.organizationId}
+        ORDER BY dispute.created_at, dispute.id
+      `).map((row) => ({
+        id: row.id,
+        referenceNo: row.reference_no,
+        reason: row.reason,
+        status: row.status,
+        resolutionNote: row.resolution_note,
+        createdAt: row.created_at,
+      }));
+    } catch (reason) {
+      console.warn("[pos-payment-receipt] Returns register unavailable", safeErrorType(reason));
+    }
+  }
+
+  const canManageReturns =
+    can(identity, "field:usaha:business:write") || can(identity, "finance:accounts:write");
+  const resultParams = await searchParams;
+  const resultNotice = resultParams.result ? returnResultMessages[resultParams.result] : undefined;
 
   if (!receipt && !unavailable) notFound();
 
@@ -243,6 +329,19 @@ export default async function PosPaymentReceiptPage({
           </Card>
           </div>
           <p className="no-print mt-3 text-center text-[9.5px] text-muted2">Gunakan fitur cetak browser untuk menyimpan atau mencetak bukti penerimaan ini.</p>
+          {resultNotice ? (
+            <div className="mt-4">
+              <Notice tone={resultNotice.tone} title="Pengembalian & sengketa POS">{resultNotice.text}</Notice>
+            </div>
+          ) : null}
+          <PaymentReturnsPanel
+            paymentId={receipt.receipt_id}
+            paymentAmount={Number(receipt.amount)}
+            linkedJournal={receipt.linked_journal_reference}
+            refunds={refunds}
+            disputes={disputes}
+            canManage={canManageReturns}
+          />
         </>
       ) : null}
     </div>
