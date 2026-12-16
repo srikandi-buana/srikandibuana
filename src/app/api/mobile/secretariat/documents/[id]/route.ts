@@ -66,6 +66,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
           FROM request_context
           WHERE document.id = ${id} AND document.organization_id = ${identity.organizationId}
             AND document.status = 'draft'
+            AND NOT EXISTS (SELECT 1 FROM v9.secretariat_document_generations AS generation WHERE generation.document_id = document.id)
             AND (${visibility} <> 'publik' OR ${can(identity, "documents:publish")})
           RETURNING document.id, document.reference_no, document.organization_id,
             document.title, document.number, document.category, document.visibility

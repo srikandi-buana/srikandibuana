@@ -117,7 +117,13 @@ export async function GET(request: Request) {
       total,
       page: { offset, limit, hasMore: offset + documents.length < total },
       filter: { status: rawStatus, query, limit },
-      capabilities: { read: true, register: can(identity, "secretariat:documents:write"), edit: false, finalize: false, archive: false },
+      capabilities: {
+        read: true,
+        register: can(identity, "secretariat:documents:write"),
+        edit: can(identity, "secretariat:documents:write"),
+        finalize: can(identity, "secretariat:documents:write"),
+        archive: can(identity, "secretariat:documents:write"),
+      },
     }, { headers: NO_STORE });
   } catch (cause) {
     console.warn("[mobile-secretariat-documents] Load failed", cause instanceof Error ? cause.name : "UnknownError");

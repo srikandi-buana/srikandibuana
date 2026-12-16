@@ -23,7 +23,7 @@ const MODULES: ModuleItem[] = [
     key: "secretariat",
     icon: "doc",
     title: "Sekretariat",
-    body: "Tinjau register, daftarkan draf, unggah revisi, finalkan draf yang memenuhi syarat, dan arsipkan sesuai izin. Alur surat dan rapat belum tersedia di mobile.",
+    body: "Tinjau register, daftarkan dan edit metadata draf, unggah revisi, finalkan draf yang memenuhi syarat, dan arsipkan sesuai izin. Alur surat dan rapat belum tersedia di mobile.",
     permission: ["secretariat:read", "secretariat:*"],
     status: "Fondasi",
     href: "/secretariat",

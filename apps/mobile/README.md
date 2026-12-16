@@ -17,7 +17,7 @@ Native mobile foundation for Srikandi Buana, connected to the existing V9 web/AP
 - **Activity**: unread messages/requests + tasks + trainings summary.
 - **Profile**: identity/membership view + digital member card; self-service editable contact/address/interests, structured CV, avatar and banner using authenticated mobile APIs. Legal name, member number, and membership status remain organization-managed.
 - **Settings**: session/device status, native password change (verifies the current password and revokes other sessions), account/privacy links, server-backed messaging/privacy preferences, role-aware workspace entry (honest status for features not yet wired).
-- **Workspace**: active context + server-validated context switch + permission-aware module map.
+- **Workspace**: active context + server-validated context switch + permission-aware module map. Secretariat has a scoped mobile register, private attachment preview/download, audited draft create/edit, revision upload (which resets final documents to draft), finalization guardrails, and archive actions. Mobile does not yet expose letters, meetings, or generated-document endorsement flows; `npm run test:mobile-workspace` exercises the API and access rules against local PGlite.
 - **Role-aware UI**: menu visibility follows server identity/permissions (server remains the authorization source).
 
 ### Public release readiness
@@ -25,7 +25,7 @@ The first public release is scoped to a focused Android MVP, not full parity wit
 
 - Migration `0085_field_task_discussion.sql` is applied to the connected Srikandi Buana Supabase project; table/index presence and `v9_app` read/insert-only grants were verified. Request-time smoke tests with real accounts and an Android device remain.
 - Android push is disabled by default in the app build until Firebase client config and end-to-end delivery are deliberately enabled and verified on physical devices. Web Push is not a substitute; push is not promised as an MVP capability.
-- Approval inbox/decisions are limited to journals, membership applications, and field workplans; other organization workflows and operational modules (Sekretariat/Keuangan/Bidang/POS) are outside the first-release scope.
+- Approval inbox/decisions are limited to journals, membership applications, and field workplans. Secretariat mobile is partial (register and document lifecycle foundation only); full parity for letters, meetings, and generated-document endorsement, plus broader finance/field/POS workflows, remains outside the first-release scope.
 
 ## Local setup
 

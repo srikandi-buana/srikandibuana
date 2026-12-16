@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
 import { File as ExpoFile, Paths } from "expo-file-system";
@@ -73,6 +73,10 @@ export default function SecretariatScreen() {
   const [actionSuccess, setActionSuccess] = useState("");
   const [actionBusyId, setActionBusyId] = useState<string | null>(null);
   const [pendingRevision, setPendingRevision] = useState<{ documentId: string; assetId: string } | null>(null);
+  const [editingDocument, setEditingDocument] = useState<RegisterDocument | null>(null);
+  const [editFields, setEditFields] = useState<DraftFields | null>(null);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true); setError(""); setPageError(""); setData(null);
@@ -149,6 +153,31 @@ export default function SecretariatScreen() {
       setRegisterError(cause instanceof Error ? cause.message : "Draf dokumen belum dapat diregistrasi.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
     } finally { setRegistering(false); }
+  }
+
+  function startEditing(document: RegisterDocument) {
+    setEditFields({
+      number: document.number ?? "", title: document.title, category: document.category as DocumentCategory,
+      documentDate: document.documentDate, ownerLabel: document.ownerLabel,
+      visibility: document.visibility, description: document.description ?? "",
+    });
+    setEditingDocument(document); setEditError("");
+  }
+
+  async function saveDraftMetadata() {
+    if (!editingDocument || !editFields || savingEdit) return;
+    setSavingEdit(true); setEditError("");
+    try {
+      const result = await mobileApi<{ ok: true; pesan: string }>(`/api/mobile/secretariat/documents/${editingDocument.id}`, {
+        method: "PATCH", body: JSON.stringify({ action: "update", ...editFields }),
+      });
+      setActionSuccess(result.pesan || "Metadata draf diperbarui.");
+      setEditingDocument(null); setEditFields(null);
+      await load();
+    } catch (cause) {
+      setEditError(cause instanceof Error ? cause.message : "Metadata draf belum dapat disimpan.");
+      if (cause instanceof MobileApiError && cause.status === 401) await refresh();
+    } finally { setSavingEdit(false); }
   }
 
   async function uploadRevision(document: RegisterDocument) {
@@ -295,6 +324,7 @@ export default function SecretariatScreen() {
             ) : document.file ? <Text style={styles.noFile}>Unduhan berkas ditutup setelah dokumen masuk arsip.</Text> : <Text style={styles.noFile}>Belum ada berkas terlampir.</Text>}
             {hasPermission(identity, "secretariat:documents:write") && document.status !== "arsip" ? (
               <View style={styles.documentActions}>
+                {document.status === "draft" && !document.hasGeneratedContent ? <Pressable accessibilityRole="button" onPress={() => startEditing(document)} style={[styles.documentAction, styles.editAction]}><Text style={styles.editText}>Edit draf</Text></Pressable> : null}
                 <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => void uploadRevision(document)} style={[styles.documentAction, styles.revisionAction, actionBusyId === document.id && styles.busy]}><Text style={styles.revisionText}>{actionBusyId === document.id ? "Menyimpan…" : pendingRevision?.documentId === document.id ? "Coba tautkan revisi lagi" : "Unggah revisi"}</Text></Pressable>
                 {document.status === "draft" && document.file && !document.hasGeneratedContent && (document.visibility !== "publik" || hasPermission(identity, "documents:publish")) ? <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => confirmDocumentAction(document, "finalize")} style={[styles.documentAction, styles.finalizeAction, actionBusyId === document.id && styles.busy]}><Text style={styles.finalizeText}>{actionBusyId === document.id ? "Menyimpan…" : "Finalkan"}</Text></Pressable> : null}
                 <Pressable accessibilityRole="button" disabled={actionBusyId !== null} onPress={() => confirmDocumentAction(document, "archive")} style={[styles.documentAction, styles.archiveAction, actionBusyId === document.id && styles.busy]}><Text style={styles.archiveText}>{actionBusyId === document.id ? "Menyimpan…" : "Arsipkan"}</Text></Pressable>
@@ -307,6 +337,37 @@ export default function SecretariatScreen() {
         {!!pageError && <ErrorNotice message={pageError} />}
         {data?.page.hasMore ? <Pressable accessibilityRole="button" disabled={loadingMore} onPress={() => void loadMore()} style={({ pressed }) => [styles.moreButton, pressed && styles.pressed]}>{loadingMore ? <ActivityIndicator size="small" color={theme.color.forest} /> : null}<Text style={styles.moreText}>{loadingMore ? "Memuat…" : "Muat dokumen berikutnya"}</Text></Pressable> : null}
       </>}
+      <Modal visible={!!editingDocument && !!editFields} transparent animationType="slide" onRequestClose={() => { setEditingDocument(null); setEditFields(null); }}>
+        <KeyboardAvoidingView style={styles.modalBackdrop} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+          <View style={styles.modalCard}>
+            <Text style={styles.formTitle}>Edit metadata draf</Text>
+            <Text style={styles.formHint}>{editingDocument?.referenceNo} · Perubahan hanya diizinkan selama status masih draf.</Text>
+            <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              {editFields ? <>
+                <Text style={styles.fieldLabel}>Judul dokumen *</Text>
+                <TextInput value={editFields.title} onChangeText={(title) => setEditFields((current) => current ? { ...current, title } : current)} maxLength={300} style={styles.input} />
+                <Text style={styles.fieldLabel}>Kategori</Text>
+                <View style={styles.choiceWrap}>{CATEGORIES.map((category) => <Pressable key={category} onPress={() => setEditFields((current) => current ? { ...current, category } : current)} style={[styles.choice, editFields.category === category && styles.choiceActive]}><Text style={[styles.choiceText, editFields.category === category && styles.choiceTextActive]}>{category}</Text></Pressable>)}</View>
+                <View style={styles.formRow}>
+                  <View style={styles.formColumn}><Text style={styles.fieldLabel}>Tanggal *</Text><TextInput value={editFields.documentDate} onChangeText={(documentDate) => setEditFields((current) => current ? { ...current, documentDate } : current)} placeholder="YYYY-MM-DD" maxLength={10} style={styles.input} /></View>
+                  <View style={styles.formColumn}><Text style={styles.fieldLabel}>Nomor</Text><TextInput value={editFields.number} onChangeText={(number) => setEditFields((current) => current ? { ...current, number } : current)} maxLength={100} style={styles.input} /></View>
+                </View>
+                <Text style={styles.fieldLabel}>Penanggung jawab *</Text>
+                <TextInput value={editFields.ownerLabel} onChangeText={(ownerLabel) => setEditFields((current) => current ? { ...current, ownerLabel } : current)} maxLength={160} style={styles.input} />
+                <Text style={styles.fieldLabel}>Klasifikasi</Text>
+                <View style={styles.choiceWrap}>{(["internal", "terbatas", ...(hasPermission(identity, "documents:publish") || editingDocument?.visibility === "publik" ? ["publik"] : [])] as DraftFields["visibility"][]).map((visibility) => <Pressable key={visibility} onPress={() => setEditFields((current) => current ? { ...current, visibility } : current)} style={[styles.choice, editFields.visibility === visibility && styles.choiceActive]}><Text style={[styles.choiceText, editFields.visibility === visibility && styles.choiceTextActive]}>{visibilityLabel[visibility]}</Text></Pressable>)}</View>
+                <Text style={styles.fieldLabel}>Keterangan</Text>
+                <TextInput value={editFields.description} onChangeText={(description) => setEditFields((current) => current ? { ...current, description } : current)} maxLength={4000} multiline style={[styles.input, styles.multiline]} />
+              </> : null}
+            </ScrollView>
+            {!!editError && <ErrorNotice message={editError} />}
+            <View style={styles.modalActions}>
+              <Pressable disabled={savingEdit} onPress={() => { setEditingDocument(null); setEditFields(null); }} style={[styles.documentAction, styles.archiveAction]}><Text style={styles.archiveText}>Batal</Text></Pressable>
+              <Pressable disabled={savingEdit || !editingDocument || !editFields} onPress={() => void saveDraftMetadata()} style={[styles.submitButton, savingEdit && styles.busy]}>{savingEdit ? <ActivityIndicator color="#FFFFFF" size="small" /> : null}<Text style={styles.submitText}>{savingEdit ? "Menyimpan…" : "Simpan perubahan"}</Text></Pressable>
+            </View>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </Screen>
   );
 }
@@ -352,6 +413,11 @@ const styles = StyleSheet.create({
   revisionText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800" },
   workflowHint: { color: theme.color.muted, fontSize: 9, lineHeight: 14, marginTop: 8, textAlign: "right" },
   documentAction: { borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, borderWidth: 1 },
+  editAction: { backgroundColor: "#FFFFFF", borderColor: theme.color.forest },
+  editText: { color: theme.color.forest, fontSize: 10, fontWeight: "800" },
+  modalBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(10, 31, 24, 0.48)" },
+  modalCard: { width: "100%", maxHeight: "92%", backgroundColor: theme.color.surface, borderTopLeftRadius: 22, borderTopRightRadius: 22, padding: 18 },
+  modalActions: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 10, paddingTop: 12 },
   finalizeAction: { backgroundColor: theme.color.primarySoft, borderColor: theme.color.forest },
   finalizeText: { color: theme.color.forest, fontSize: 10, fontWeight: "800" },
   archiveAction: { backgroundColor: "#FFF8F7", borderColor: "#E9D2CE" },
