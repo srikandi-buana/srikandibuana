@@ -291,13 +291,18 @@ assert.match(bankReconciliation, /Impor mutasi rekening koran/);
 assert.match(bankReconciliation, /cariKandidat/);
 assert.match(bankPanel, /importMutasiBank/);
 assert.match(bankPanel, /Pencocokan hanya menautkan catatan/);
-assert.match(receivables, /ComingSoonBadge/);
-assert.match(receivables, /Rincian Faktur/);
-assert.match(receivables, /belum mencatat faktur/);
+assert.doesNotMatch(receivables, /ComingSoonBadge/);
+assert.doesNotMatch(receivables, /belum mencatat faktur/);
+assert.doesNotMatch(receivables, /Belum ada sub-ledger pihak ketiga/);
+assert.match(receivables, /sub-ledger faktur/i);
+assert.match(receivables, /umur tagihan/i);
+const invoiceActions = read("../src/app/actions/finance-invoices.ts");
+assert.ok(invoiceActions.includes("v9.finance_invoices"), "sub-ledger faktur wajib memakai tabel nyata");
+assert.ok(invoiceActions.includes("invoice.created") && invoiceActions.includes("invoice_term.paid") && invoiceActions.includes("invoice.cancelled"), "aksi faktur wajib menulis audit");
 assert.match(accountingSettings, /ComingSoonBadge/);
 assert.doesNotMatch(accountingSettings, /Import mutasi bank, pencocokan rekening koran, dan status rekonsiliasi/);
+assert.doesNotMatch(accountingSettings, /Rincian Faktur/);
 for (const feature of [
-  "Rincian Faktur",
   "Pengembalian dana",
   "Posting jurnal penjualan POS",
 ]) {

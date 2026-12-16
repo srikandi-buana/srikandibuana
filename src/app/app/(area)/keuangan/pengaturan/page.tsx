@@ -48,7 +48,6 @@ const implementedControls = [
 const pendingControls = [
   "Jurnal penutup tahunan dan pengesahan laporan formal (terpisah dari penguncian periode).",
   "Anggaran yang disahkan, komitmen belanja, serta dimensi program/sumber dana pada jurnal.",
-  "Rincian Faktur, piutang/utang per pihak, termin, dan umur tagihan.",
   "Alur lampiran bukti transaksi dan persetujuan laporan keuangan formal.",
   "Pengembalian dana, pembalikan penerimaan, dan sengketa transaksi POS.",
   "Posting jurnal penjualan POS secara otomatis setelah pembayaran disahkan.",
