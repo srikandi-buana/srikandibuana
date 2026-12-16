@@ -14,6 +14,7 @@ import {
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import { linkBusinessOrderPaymentJournal } from "@/app/actions/finance";
+import { sahkanPembayaranPos } from "@/app/actions/business-payment-posting";
 
 export const metadata: Metadata = { title: "Penerimaan" };
 
@@ -150,6 +151,7 @@ export default async function PenerimaanPage({
 }) {
   const identity = await requireIdentity("finance:read");
   const canLinkPayment = can(identity, "finance:journal:write");
+  const canApprovePayment = can(identity, "finance:journal:approve") || can(identity, "finance:journal:post");
   const params = searchParams ? await searchParams : {};
   const paymentNotice = params.result ? paymentResultMessages[params.result] : undefined;
   let summary: ReceiptSummary | null = null;
@@ -425,7 +427,7 @@ export default async function PenerimaanPage({
           <Card className="mt-4">
             <CardHeader
               title="Kuitansi POS belum dibukukan"
-              subtitle={`${unlinkedPayments.length} kuitansi menunggu penautan ke jurnal · belum masuk total penerimaan buku besar`}
+              subtitle={`${unlinkedPayments.length} kuitansi menunggu pengesahan untuk posting jurnal otomatis atau penautan manual · belum masuk total penerimaan buku besar`}
               action={<Badge tone={unlinkedPayments.length ? "warning" : "success"}>{unlinkedPayments.length} belum ditautkan</Badge>}
             />
             {unlinkedPayments.length ? (
@@ -464,6 +466,18 @@ export default async function PenerimaanPage({
                         </div>
                       </div>
                       <div className="rounded-lg border border-line bg-paper p-3">
+                        {canApprovePayment ? (
+                          <form action={sahkanPembayaranPos} className="mb-2.5 border-b border-line pb-2.5">
+                            <input type="hidden" name="payment_id" value={payment.id} />
+                            <button type="submit" className="sb-btn sb-btn-primary !h-8 w-full text-[10px]">
+                              Sahkan &amp; posting jurnal otomatis
+                            </button>
+                            <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted2">
+                              Pengesah harus berbeda dari penerima uang. Jurnal penjualan POS terposting
+                              otomatis sebesar nilai kuitansi.
+                            </p>
+                          </form>
+                        ) : null}
                         {canLinkPayment ? options.length ? (
                           <form action={linkBusinessOrderPaymentJournal} className="space-y-2">
                             <input type="hidden" name="payment_id" value={payment.id} />

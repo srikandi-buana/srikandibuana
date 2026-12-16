@@ -47,6 +47,7 @@
     "test:bank-reconciliation": "node scripts/test-bank-reconciliation.mjs",
     "test:finance-invoices": "node scripts/test-finance-invoices.mjs",
     "test:business-payment-refunds": "node scripts/test-business-payment-refunds.mjs",
+    "test:business-payment-posting": "node scripts/test-business-payment-posting.mjs",
     "test:launcher-layout-responsive": "node scripts/test-launcher-layout-responsive.mjs",
     "test:workspace-density": "node scripts/test-workspace-density.mjs",
     "test:workspace-density-responsive": "node scripts/test-workspace-density-responsive.mjs",
