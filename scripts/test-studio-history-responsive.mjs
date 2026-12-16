@@ -38,7 +38,7 @@ const bundle = await build({
   // The standalone page exercises client interactions only; keep optional
   // Next server tracing and Node-only transports out of this browser bundle.
   external:['node:*','os','crypto','stream','@opentelemetry/*','postgres','@neondatabase/*'],
-  define:{'process.env.NODE_ENV':'"production"'},banner:{js:'var process={env:{NODE_ENV:"production"}};'},
+  define:{'process.env.NODE_ENV':'"production"'},banner:{js:'var process={env:{NODE_ENV:"production"}};var __dirname="/";'},
   plugins:[{name:'history-boundaries',setup(plugin){
    // Never pull Next's server-side package internals into this standalone browser page.
    plugin.onResolve({filter:/^next\/link$/},args=>({path:args.path,namespace:'mock'}));
