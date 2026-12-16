@@ -313,15 +313,21 @@ const receiptsPage = read("../src/app/app/(area)/keuangan/penerimaan/page.tsx");
 assert.match(receiptsPage, /Pengembalian & sengketa POS/);
 const receiptDetail = read("../src/app/app/(area)/pos/penerimaan/[paymentId]/page.tsx");
 assert.ok(receiptDetail.includes("PaymentReturnsPanel"), "detail kuitansi wajib merender panel pengembalian");
-for (const feature of [
-  "Posting jurnal penjualan POS",
-]) {
-  assert.ok(accountingSettings.includes(feature), "Missing pending accounting marker: " + feature);
-}
-assert.match(accountingSettings, /FinancePeriodControls/);
-assert.match(fieldSection, /FieldSettingsForm/);
-assert.match(pos, /ComingSoonBadge/);
+// Posting jurnal penjualan POS otomatis: kini aktif — setelah pembayaran
+// disahkan pemeriksa kedua, jurnal penjualan POS terposting otomatis (migrasi
+// 0099) dan kuitansi tetap dokumen terpisah dari jurnal penjualan.
+assert.doesNotMatch(accountingSettings, /Posting jurnal penjualan POS/);
+const paymentPosting = read("../src/app/actions/business-payment-posting.ts");
+assert.ok(paymentPosting.includes("v9.post_business_order_payment_sale_journal"), "pengesahan pembayaran wajib memakai fungsi posting nyata");
+assert.ok(receiptDetail.includes("sahkanPembayaranPos"), "detail kuitansi wajib menawarkan pengesahan pembayaran");
+const postingMigration = read("../db/migrations/0099_business_order_payment_posting.sql");
+assert.ok(postingMigration.includes("post_business_order_payment_sale_journal"), "migrasi 0099 wajib mendefinisikan fungsi posting");
+assert.ok(postingMigration.includes("business_order_payment.approved") && postingMigration.includes("finance_journal.posted"), "fungsi posting wajib menulis audit");
+assert.ok(postingMigration.includes("Approval requires a second reviewer"), "pemisahan tugas pengesah wajib dipertahankan");
 assert.match(pos, /Posting otomatis ke buku besar/);
 assert.match(pos, /Kuitansi pembayaran terpisah dari jurnal penjualan/);
+assert.doesNotMatch(pos, /ComingSoonBadge/);
+assert.match(accountingSettings, /FinancePeriodControls/);
+assert.match(fieldSection, /FieldSettingsForm/);
 
 console.log("Coming Soon / locked feature indicators: PASS");

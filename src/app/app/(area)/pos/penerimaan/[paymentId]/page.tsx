@@ -13,6 +13,7 @@ import {
   type PengembalianTampil,
   type SengketaTampil,
 } from "@/components/pos/payment-returns-panel";
+import { sahkanPembayaranPos } from "@/app/actions/business-payment-posting";
 
 export const metadata: Metadata = { title: "Kuitansi Pembayaran POS" };
 
@@ -32,6 +33,17 @@ const returnResultMessages: Record<string, { tone: "success" | "warning" | "dang
   "dispute-invalid": { tone: "warning", text: "Data sengketa belum valid. Periksa alasan dan catatan penyelesaian." },
   "dispute-stale": { tone: "warning", text: "Sengketa sudah diselesaikan sebelumnya." },
   "dispute-blocked": { tone: "warning", text: "Sengketa belum dapat disimpan. Muat ulang halaman lalu coba kembali." },
+  "payment-approved": { tone: "success", text: "Pembayaran disahkan. Jurnal penjualan POS terposting otomatis ke buku besar sebesar nilai kuitansi." },
+  "payment-approve-invalid": { tone: "warning", text: "Data pembayaran belum valid atau tidak ditemukan." },
+  "payment-approve-stale": { tone: "warning", text: "Pembayaran sudah disahkan sebelumnya." },
+  "payment-approve-linked": { tone: "warning", text: "Kuitansi ini sudah ditautkan ke jurnal manual — jurnal penjualan POS tidak dibuat otomatis." },
+  "payment-approve-journal-exists": { tone: "warning", text: "Jurnal penjualan untuk kuitansi ini sudah ada. Tautkan lewat register penerimaan keuangan." },
+  "payment-approve-reviewer": { tone: "warning", text: "Pengesahan memerlukan pemeriksa kedua — penerima uang tidak boleh mengesahkan pembayarannya sendiri." },
+  "payment-approve-disputed": { tone: "warning", text: "Kuitansi masih bersengketa terbuka. Selesaikan sengketa sebelum pengesahan." },
+  "payment-approve-reversed": { tone: "warning", text: "Kuitansi telah dibalikkan penuh sehingga tidak ada nilai yang perlu diposting." },
+  "payment-approve-account": { tone: "warning", text: "Akun Pendapatan Penjualan Produk (4-1000) atau register kas/bank belum siap. Lengkapi bagan akun lalu ulangi." },
+  "payment-approve-period": { tone: "warning", text: "Periode jurnal terkunci. Buka periode berjalan lewat pengaturan keuangan lalu ulangi." },
+  "payment-approve-blocked": { tone: "danger", text: "Pengesahan belum dapat diproses. Muat ulang halaman lalu coba kembali." },
 };
 
 interface ReceiptDetail {
@@ -55,6 +67,9 @@ interface ReceiptDetail {
   total_amount: string;
   linked_journal_reference: string | null;
   linked_at: string | null;
+  approved_at: string | null;
+  approved_by_name: string | null;
+  received_by_id: string;
 }
 
 function dateLabel(value: string): string {
@@ -125,6 +140,9 @@ export default async function PosPaymentReceiptPage({
         payment.payment_reference,
         payment.note,
         COALESCE(person.full_name, receiver.email) AS received_by,
+        payment.received_by::text AS received_by_id,
+        COALESCE(approver_person.full_name, approver.email) AS approved_by_name,
+        payment.approved_at::text AS approved_at,
         cash_account.display_name AS register_name,
         cash_account.account_kind,
         cash_account.institution_name,
@@ -150,6 +168,10 @@ export default async function PosPaymentReceiptPage({
         ON receiver.id = payment.received_by
       LEFT JOIN v9.people AS person
         ON person.id = receiver.person_id
+      LEFT JOIN v9.user_accounts AS approver
+        ON approver.id = payment.approved_by
+      LEFT JOIN v9.people AS approver_person
+        ON approver_person.id = approver.person_id
       LEFT JOIN v9.finance_journals AS journal
         ON journal.id = payment.finance_journal_id
         AND journal.organization_id = payment.organization_id
@@ -225,6 +247,8 @@ export default async function PosPaymentReceiptPage({
 
   const canManageReturns =
     can(identity, "field:usaha:business:write") || can(identity, "finance:accounts:write");
+  const canApprove =
+    can(identity, "finance:journal:approve") || can(identity, "finance:journal:post");
   const resultParams = await searchParams;
   const resultNotice = resultParams.result ? returnResultMessages[resultParams.result] : undefined;
 
@@ -311,7 +335,34 @@ export default async function PosPaymentReceiptPage({
                       <Clock3 size={13} /> Belum ditautkan ke jurnal
                     </div>
                   )}
+                  {receipt.approved_at ? (
+                    <div className="mt-1 text-[9.5px] text-muted2">
+                      Disahkan {dateTimeLabel(receipt.approved_at)}{receipt.approved_by_name ? ` oleh ${receipt.approved_by_name}` : ""}
+                    </div>
+                  ) : (
+                    <div className="mt-1 text-[9.5px] text-muted2">Menunggu pengesahan pemeriksa kedua</div>
+                  )}
                   {receipt.linked_at ? <div className="mt-1 text-[9.5px] text-muted2">Ditautkan {dateTimeLabel(receipt.linked_at)}</div> : null}
+                  {!receipt.approved_at && !receipt.linked_journal_reference ? (
+                    canApprove ? (
+                      <form action={sahkanPembayaranPos} className="mt-2.5 rounded-lg border border-line bg-white p-2.5">
+                        <input type="hidden" name="payment_id" value={receipt.receipt_id} />
+                        <button type="submit" className="sb-btn sb-btn-primary !h-8 !px-2.5 text-[10px]">
+                          Sahkan &amp; posting jurnal penjualan
+                        </button>
+                        <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted2">
+                          Pengesah harus berbeda dari penerima uang. Jurnal penjualan POS dibuat dan
+                          terposting otomatis sebesar nilai kuitansi (debit register, kredit pendapatan penjualan).
+                        </p>
+                      </form>
+                    ) : (
+                      <p className="mt-1.5 text-[9.5px] leading-relaxed text-muted2">
+                        {receipt.received_by_id === identity.userId
+                          ? "Anda penerima uang kuitansi ini — pengesahan memerlukan pemeriksa kedua."
+                          : "Pengesahan dilakukan oleh Bendahara atau Administrator Organisasi."}
+                      </p>
+                    )
+                  ) : null}
                 </div>
               </div>
             </div>
@@ -321,8 +372,9 @@ export default async function PosPaymentReceiptPage({
                 <ReceiptText size={14} className="mt-0.5 shrink-0" />
                 <p>
                   Kuitansi ini merupakan bukti penerimaan internal atas pesanan POS. Kuitansi bukan faktur pajak
-                  dan tidak dengan sendirinya mengubah saldo buku besar. Pengakuan pada laporan keuangan mengikuti
-                  jurnal penjualan yang telah diperiksa dan diposting oleh Bendahara.
+                  dan merupakan dokumen yang terpisah dari jurnal penjualan. Setelah pembayaran disahkan,
+                  jurnal penjualan POS terposting otomatis ke buku besar; koreksi dilakukan melalui pengembalian
+                  dana pada register kuitansi dan jurnal pembalik oleh Bendahara.
                 </p>
               </div>
             </div>

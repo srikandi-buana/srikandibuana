@@ -49,7 +49,6 @@ const pendingControls = [
   "Jurnal penutup tahunan dan pengesahan laporan formal (terpisah dari penguncian periode).",
   "Anggaran yang disahkan, komitmen belanja, serta dimensi program/sumber dana pada jurnal.",
   "Alur lampiran bukti transaksi dan persetujuan laporan keuangan formal.",
-  "Posting jurnal penjualan POS secara otomatis setelah pembayaran disahkan.",
 ];
 
 export default async function KeuanganPengaturanPage({ searchParams }: {
