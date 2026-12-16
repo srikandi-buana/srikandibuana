@@ -70,15 +70,19 @@ UPDATE v9.website_page_revisions SET content = v9.richtext_from_plain(content);
 -- ------------------------------------------------------------------
 -- JSON Studio: pengaturan situs publik (hero & profil)
 -- ------------------------------------------------------------------
+-- COALESCE(..., 'null'::jsonb): to_jsonb(NULL) menghasilkan SQL NULL dan
+-- jsonb_set bersifat strict, sehingga kunci yang tidak ada akan membuat seluruh
+-- ekspresi NULL (menabrak NOT NULL setting_value). Dengan COALESCE, kunci yang
+-- absen tetap tidak disentuh (create_missing=false).
 UPDATE v9.system_settings
 SET setting_value = jsonb_set(
       jsonb_set(
         jsonb_set(
           jsonb_set(setting_value,
-            '{hero,description}', to_jsonb(v9.richtext_from_plain(setting_value #>> '{hero,description}')), false),
-          '{profileContent,intro}', to_jsonb(v9.richtext_from_plain(setting_value #>> '{profileContent,intro}')), false),
-        '{profileContent,vision}', to_jsonb(v9.richtext_from_plain(setting_value #>> '{profileContent,vision}')), false),
-      '{profileContent,galleryIntro}', to_jsonb(v9.richtext_from_plain(setting_value #>> '{profileContent,galleryIntro}')), false)
+            '{hero,description}', COALESCE(to_jsonb(v9.richtext_from_plain(setting_value #>> '{hero,description}')), 'null'::jsonb), false),
+          '{profileContent,intro}', COALESCE(to_jsonb(v9.richtext_from_plain(setting_value #>> '{profileContent,intro}')), 'null'::jsonb), false),
+        '{profileContent,vision}', COALESCE(to_jsonb(v9.richtext_from_plain(setting_value #>> '{profileContent,vision}')), 'null'::jsonb), false),
+      '{profileContent,galleryIntro}', COALESCE(to_jsonb(v9.richtext_from_plain(setting_value #>> '{profileContent,galleryIntro}')), 'null'::jsonb), false)
 WHERE setting_key = 'public_site';
 
 -- ------------------------------------------------------------------
