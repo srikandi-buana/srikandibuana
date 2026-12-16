@@ -225,8 +225,8 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 24. ⬜ **Jurnal penutup tahunan** — kunci saldo awal periode baru.
 25. ✓ **Anggaran yang disahkan** — persetujuan formal anggaran + riwayat perubahan + komitmen belanja (0101, rilis #235).
 26. ✓ **Dimensi program/sumber dana pada jurnal** — tagging program & sumber dana (0101, rilis #235).
-27. ⬜ **Alur lampiran bukti transaksi** — unggah/tautan bukti pada tiap transaksi.
-28. ⬜ **Persetujuan laporan keuangan formal** — tanda tangan pengesahan laporan (lihat Bab 28).
+27. ✓ **Alur lampiran bukti transaksi** — unggah/tautan bukti pada tiap transaksi (0102, rilis #236).
+28. ✓ **Persetujuan laporan keuangan formal** — tanda tangan pengesahan laporan; kursi penandatangan dikonfigurasi pengurus (maks 3), angka laporan dibekukan (snapshot LPJ-YYYY-NNNNNN), Sah setelah seluruh kursi menandatangani, dapat dibatalkan beralasan (lihat Bab 28) (0102, rilis #236).
 
 ### Gelombang G — Pelaporan & transparansi
 29. ⬜ Laporan Bulanan otomatis (Neraca, Laba Rugi, Arus Kas) dari jurnal posted.

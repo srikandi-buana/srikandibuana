@@ -7,13 +7,24 @@ import {
   CardHeader,
   Notice,
   PageHeader,
-  ComingSoonBadge,
 } from "@/components/ui";
 import { FinancePeriodControls } from "@/components/finance-period-controls";
 import { FinanceYearEndClosing } from "@/components/finance-year-end-closing";
-import { requireIdentity } from "@/lib/session";
+import {
+  FinanceReportSigners,
+  type SignerSeatValue,
+  type SignerUserOption,
+} from "@/components/finance-report-signers";
+import { getV9Sql, rowsFromResult } from "@/lib/db";
+import { can, requireIdentity } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Kontrol Akuntansi" };
+
+const resultMessages: Record<string, { tone: "success" | "warning" | "danger"; text: string }> = {
+  "signer-config-saved": { tone: "success", text: "Konfigurasi penandatangan laporan formal tersimpan." },
+  "signer-config-invalid": { tone: "warning", text: "Isi label peran dan akun penandatangan untuk setiap kursi yang dipakai." },
+  "signer-config-blocked": { tone: "danger", text: "Konfigurasi penandatangan belum dapat disimpan. Periksa koneksi atau log aplikasi." },
+};
 
 const implementedControls = [
   {
@@ -48,10 +59,14 @@ const implementedControls = [
     title: "Jejak audit",
     detail: "Setiap perubahan status jurnal tercatat otomatis bersama perubahan status, termasuk aktor, referensi, nilai, dan keputusan yang relevan.",
   },
-];
-
-const pendingControls = [
-  "Alur lampiran bukti transaksi dan persetujuan laporan keuangan formal.",
+  {
+    title: "Lampiran bukti transaksi",
+    detail: "Setiap jurnal dapat memuat bukti berkas (PDF/gambar/Word/Excel) atau tautan luar dengan keterangan. Bukti melekat pada jurnal, tidak dapat diubah, dan tidak dapat dilepas setelah jurnal terposting.",
+  },
+  {
+    title: "Pengesahan laporan keuangan formal",
+    detail: "Laporan diajukan dengan angka yang dibekukan sebagai snapshot, lalu ditandatangani penandatangan yang dikonfigurasi pengurus sesuai keputusan Bab 28. Setelah seluruh tanda tangan terkumpul, laporan berstatus sah dan angkanya tidak berubah.",
+  },
 ];
 
 export default async function KeuanganPengaturanPage({ searchParams }: {
@@ -59,14 +74,50 @@ export default async function KeuanganPengaturanPage({ searchParams }: {
 }) {
   const identity = await requireIdentity("finance:read");
   const search = await searchParams;
+  const result = search?.result ? resultMessages[search.result] : undefined;
+
+  let signerUsers: SignerUserOption[] = [];
+  let signerSeats: SignerSeatValue[] = [];
+  try {
+    const sql = getV9Sql();
+    const [userResult, seatResult] = await Promise.all([
+      sql`
+        SELECT account.id::text AS id,
+          COALESCE(person.full_name, account.email) AS name
+        FROM v9.user_accounts AS account
+        LEFT JOIN v9.people AS person ON person.id = account.person_id
+        WHERE account.organization_id = ${identity.organizationId}
+        ORDER BY name
+        LIMIT 200
+      `,
+      sql`
+        SELECT position, role_label, signer_user_id::text AS signer_user_id
+        FROM v9.finance_report_signers
+        WHERE organization_id = ${identity.organizationId}
+        ORDER BY position
+      `,
+    ]);
+    signerUsers = rowsFromResult<SignerUserOption>(userResult);
+    signerSeats = rowsFromResult<SignerSeatValue>(seatResult);
+  } catch (reason) {
+    console.warn("[finance-settings] Signer configuration unavailable", reason instanceof Error ? reason.name : "UnknownError");
+  }
 
   return (
     <div className="pb-10">
       <PageHeader
         eyebrow="Keuangan"
         title="Kontrol akuntansi"
-        description="Ringkasan aturan yang benar-benar dijalankan sistem, beserta bagian yang belum diaktifkan."
+        description="Ringkasan aturan yang benar-benar dijalankan sistem, beserta konfigurasi tata kelola laporan."
         actions={<Badge tone="success">Aturan sistem</Badge>}
+      />
+
+      {result ? <div className="mb-4"><Notice tone={result.tone} title="Kontrol akuntansi">{result.text}</Notice></div> : null}
+
+      <FinanceReportSigners
+        canConfigure={can(identity, "finance:journal:approve")}
+        users={signerUsers}
+        seats={signerSeats}
       />
 
       <FinancePeriodControls identity={identity} result={search?.result} />
@@ -99,22 +150,6 @@ export default async function KeuanganPengaturanPage({ searchParams }: {
         </Card>
 
         <div className="space-y-4">
-          <Card>
-            <CardHeader
-              title="Komponen lanjutan"
-              subtitle="Belum tersedia pada versi operasional saat ini"
-              action={<ComingSoonBadge label="Kontrol akuntansi" />}
-            />
-            <div className="divide-y divide-line">
-              {pendingControls.map((item) => (
-                <div key={item} className="flex items-start gap-3 px-4 py-3 text-[11.5px] leading-relaxed text-muted">
-                  <span className="mt-0.5"><ComingSoonBadge /></span>
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
           <Card>
             <CardHeader title="Akses modul" />
             <div className="divide-y divide-line">
