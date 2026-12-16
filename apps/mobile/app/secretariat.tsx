@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Redirect, router, useFocusEffect } from "expo-router";
 import * as DocumentPicker from "expo-document-picker";
@@ -57,6 +57,72 @@ function isDateOnly(value: string) {
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
+function parseDateOnly(value: string) {
+  return isDateOnly(value) ? new Date(`${value}T00:00:00.000Z`) : null;
+}
+function dateOnlyValue(date: Date) {
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, "0")}-${String(date.getUTCDate()).padStart(2, "0")}`;
+}
+function todayDateOnly() {
+  const today = new Date();
+  return new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()));
+}
+
+function CalendarDatePicker({ visible, value, onClose, onSelect }: {
+  visible: boolean;
+  value: string;
+  onClose: () => void;
+  onSelect: (value: string) => void;
+}) {
+  const [visibleMonth, setVisibleMonth] = useState(() => {
+    const initial = todayDateOnly();
+    return new Date(Date.UTC(initial.getUTCFullYear(), initial.getUTCMonth(), 1));
+  });
+
+  useEffect(() => {
+    if (!visible) return;
+    const selected = parseDateOnly(value) ?? todayDateOnly();
+    setVisibleMonth(new Date(Date.UTC(selected.getUTCFullYear(), selected.getUTCMonth(), 1)));
+  }, [value, visible]);
+
+  const year = visibleMonth.getUTCFullYear();
+  const month = visibleMonth.getUTCMonth();
+  const firstDay = new Date(Date.UTC(year, month, 1));
+  const mondayOffset = (firstDay.getUTCDay() + 6) % 7;
+  const firstCell = Date.UTC(year, month, 1 - mondayOffset);
+  const today = dateOnlyValue(todayDateOnly());
+  const days = Array.from({ length: 42 }, (_, index) => {
+    const date = new Date(firstCell + index * 24 * 60 * 60 * 1000);
+    return { value: dateOnlyValue(date), day: date.getUTCDate(), inMonth: date.getUTCMonth() === month };
+  });
+
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={styles.datePickerBackdrop}>
+        <View style={styles.datePickerCard}>
+          <Text style={styles.datePickerTitle}>Pilih tanggal dokumen</Text>
+          <View style={styles.calendarHeader}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Bulan sebelumnya" onPress={() => setVisibleMonth((current) => new Date(Date.UTC(current.getUTCFullYear(), current.getUTCMonth() - 1, 1)))} style={styles.calendarNavButton}><AppIcon name="arrowLeft" color={theme.color.forest} size={17} /></Pressable>
+            <Text style={styles.calendarMonth}>{visibleMonth.toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "UTC" })}</Text>
+            <Pressable accessibilityRole="button" accessibilityLabel="Bulan berikutnya" onPress={() => setVisibleMonth((current) => new Date(Date.UTC(current.getUTCFullYear(), current.getUTCMonth() + 1, 1)))} style={styles.calendarNavButton}><AppIcon name="arrowRight" color={theme.color.forest} size={17} /></Pressable>
+          </View>
+          <View style={styles.calendarGrid}>
+            {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((weekday) => <Text key={weekday} style={styles.calendarWeekday}>{weekday}</Text>)}
+            {days.map((day) => {
+              const selected = day.value === value;
+              const isToday = day.value === today;
+              return <Pressable key={day.value} accessibilityRole="button" accessibilityLabel={dateLabel(day.value)} accessibilityState={{ selected }} onPress={() => onSelect(day.value)} style={[styles.calendarDay, selected && styles.calendarDaySelected, isToday && !selected && styles.calendarDayToday]}><Text style={[styles.calendarDayText, !day.inMonth && styles.calendarDayOutside, selected && styles.calendarDayTextSelected]}>{day.day}</Text></Pressable>;
+            })}
+          </View>
+          <View style={styles.datePickerActions}>
+            <Pressable accessibilityRole="button" onPress={() => onSelect("")} style={styles.datePickerClear}><Text style={styles.datePickerClearText}>Hapus tanggal</Text></Pressable>
+            <Pressable accessibilityRole="button" onPress={onClose} style={styles.datePickerCancel}><Text style={styles.datePickerCancelText}>Batal</Text></Pressable>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
 
 export default function SecretariatScreen() {
   const { status, identity, refresh } = useAuth();
@@ -69,6 +135,7 @@ export default function SecretariatScreen() {
   const [dateToInput, setDateToInput] = useState("");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [datePickerTarget, setDatePickerTarget] = useState<"from" | "to" | null>(null);
   const [filterError, setFilterError] = useState("");
   const [data, setData] = useState<RegisterPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -312,6 +379,12 @@ export default function SecretariatScreen() {
   if (status === "signed-out") return <Redirect href="/login" />;
   const allowed = hasPermission(identity, "secretariat:read");
   const advancedFiltersActive = categoryFilter !== "semua" || Boolean(dateFrom || dateTo);
+  const activeFilterSummary = [
+    ...(searchQuery ? [`Kata kunci: ${searchQuery}`] : []),
+    ...(filter !== "semua" ? [`Status: ${FILTERS.find((item) => item.key === filter)?.label ?? filter}`] : []),
+    ...(categoryFilter !== "semua" ? [`Kategori: ${categoryFilter}`] : []),
+    ...(dateFrom || dateTo ? [`Tanggal: ${dateFrom ? dateLabel(dateFrom) : "awal apa saja"} – ${dateTo ? dateLabel(dateTo) : "akhir apa saja"}`] : []),
+  ].join(" · ");
 
   return (
     <Screen refreshing={loading} onRefresh={() => void load()}>
@@ -359,14 +432,15 @@ export default function SecretariatScreen() {
         </View>
         <Text style={styles.filterSectionLabel}>Rentang tanggal dokumen</Text>
         <View style={styles.dateInputs}>
-          <View style={styles.dateInputColumn}><Text style={styles.dateInputLabel}>Dari</Text><TextInput value={dateFromInput} onChangeText={setDateFromInput} placeholder="YYYY-MM-DD" maxLength={10} keyboardType="numbers-and-punctuation" autoCapitalize="none" style={styles.dateInput} accessibilityLabel="Tanggal dokumen mulai" /></View>
-          <View style={styles.dateInputColumn}><Text style={styles.dateInputLabel}>Sampai</Text><TextInput value={dateToInput} onChangeText={setDateToInput} placeholder="YYYY-MM-DD" maxLength={10} keyboardType="numbers-and-punctuation" autoCapitalize="none" style={styles.dateInput} accessibilityLabel="Tanggal dokumen sampai" /></View>
+          <View style={styles.dateInputColumn}><Text style={styles.dateInputLabel}>Dari</Text><Pressable accessibilityRole="button" accessibilityLabel={`Pilih tanggal awal${dateFromInput ? `, ${dateLabel(dateFromInput)}` : ""}`} onPress={() => setDatePickerTarget("from")} style={({ pressed }) => [styles.dateInput, pressed && styles.pressed]}><Text style={[styles.dateInputValue, !dateFromInput && styles.dateInputPlaceholder]}>{dateFromInput ? dateLabel(dateFromInput) : "Pilih tanggal"}</Text><AppIcon name="agenda" color={theme.color.forest} size={15} /></Pressable></View>
+          <View style={styles.dateInputColumn}><Text style={styles.dateInputLabel}>Sampai</Text><Pressable accessibilityRole="button" accessibilityLabel={`Pilih tanggal akhir${dateToInput ? `, ${dateLabel(dateToInput)}` : ""}`} onPress={() => setDatePickerTarget("to")} style={({ pressed }) => [styles.dateInput, pressed && styles.pressed]}><Text style={[styles.dateInputValue, !dateToInput && styles.dateInputPlaceholder]}>{dateToInput ? dateLabel(dateToInput) : "Pilih tanggal"}</Text><AppIcon name="agenda" color={theme.color.forest} size={15} /></Pressable></View>
         </View>
         <View style={styles.filterActions}>
           <Pressable accessibilityRole="button" onPress={applyDateFilters} style={({ pressed }) => [styles.applyFilterButton, pressed && styles.pressed]}><Text style={styles.applyFilterText}>Terapkan tanggal</Text></Pressable>
           {categoryFilter !== "semua" || dateFrom || dateTo || dateFromInput || dateToInput ? <Pressable accessibilityRole="button" onPress={clearAdvancedFilters} style={styles.clearFilterButton}><Text style={styles.clearFilterText}>Hapus filter</Text></Pressable> : null}
         </View>
         {!!filterError && <ErrorNotice message={filterError} />}
+        {!!activeFilterSummary && <View style={styles.activeFilterSummary}><Text style={styles.activeFilterLabel}>Filter aktif</Text><Text style={styles.activeFilterText}>{activeFilterSummary}</Text></View>}
         {!!error && <ErrorNotice message={error} />}
         {loading && !data ? <LoadingState label="Memuat register dokumen…" /> : null}
         {!loading && !error && data?.documents.length === 0 ? <EmptyState title={searchQuery || advancedFiltersActive ? "Dokumen tidak ditemukan" : "Belum ada dokumen"} body={searchQuery || advancedFiltersActive ? "Tidak ada dokumen yang cocok dengan pencarian atau filter aktif. Ubah atau hapus filter untuk mencoba lagi." : "Dokumen yang terlihat pada konteks ini akan muncul di register."} /> : null}
@@ -437,6 +511,17 @@ export default function SecretariatScreen() {
           </View>
         </KeyboardAvoidingView>
       </Modal>
+      <CalendarDatePicker
+        visible={datePickerTarget !== null}
+        value={datePickerTarget === "from" ? dateFromInput : dateToInput}
+        onClose={() => setDatePickerTarget(null)}
+        onSelect={(value) => {
+          if (datePickerTarget === "from") setDateFromInput(value);
+          if (datePickerTarget === "to") setDateToInput(value);
+          setFilterError("");
+          setDatePickerTarget(null);
+        }}
+      />
     </Screen>
   );
 }
@@ -455,7 +540,31 @@ const styles = StyleSheet.create({
   dateInputs: { flexDirection: "row", gap: 10 },
   dateInputColumn: { flex: 1 },
   dateInputLabel: { color: theme.color.muted, fontSize: 9, fontWeight: "700", marginBottom: 4 },
-  dateInput: { minHeight: 40, borderWidth: 1, borderColor: theme.color.border, borderRadius: 10, backgroundColor: "#FFFFFF", color: theme.color.ink, paddingHorizontal: 10, fontSize: 10 },
+  dateInput: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 6, borderWidth: 1, borderColor: theme.color.border, borderRadius: 10, backgroundColor: "#FFFFFF", paddingHorizontal: 10 },
+  dateInputValue: { color: theme.color.ink, fontSize: 10, fontWeight: "700", flexShrink: 1 },
+  dateInputPlaceholder: { color: theme.color.muted, fontWeight: "500" },
+  activeFilterSummary: { borderRadius: 10, backgroundColor: theme.color.primarySoft, paddingHorizontal: 11, paddingVertical: 9, marginBottom: 10 },
+  activeFilterLabel: { color: theme.color.forest, fontSize: 9, fontWeight: "800", marginBottom: 3 },
+  activeFilterText: { color: theme.color.inkSoft, fontSize: 10, lineHeight: 15 },
+  datePickerBackdrop: { flex: 1, justifyContent: "center", padding: 18, backgroundColor: "rgba(10, 31, 24, 0.48)" },
+  datePickerCard: { width: "100%", maxWidth: 420, alignSelf: "center", borderRadius: 20, backgroundColor: theme.color.surface, padding: 17 },
+  datePickerTitle: { color: theme.color.ink, fontSize: 15, fontWeight: "800", marginBottom: 10 },
+  calendarHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
+  calendarNavButton: { width: 38, height: 38, alignItems: "center", justifyContent: "center", borderRadius: 12, backgroundColor: theme.color.primarySoft },
+  calendarMonth: { color: theme.color.ink, fontSize: 13, fontWeight: "800", textTransform: "capitalize" },
+  calendarGrid: { flexDirection: "row", flexWrap: "wrap" },
+  calendarWeekday: { width: "14.2857%", height: 30, textAlign: "center", textAlignVertical: "center", color: theme.color.muted, fontSize: 9, fontWeight: "800" },
+  calendarDay: { width: "14.2857%", height: 40, alignItems: "center", justifyContent: "center", borderRadius: 20 },
+  calendarDaySelected: { backgroundColor: theme.color.forest },
+  calendarDayToday: { borderWidth: 1, borderColor: theme.color.forest },
+  calendarDayText: { color: theme.color.ink, fontSize: 11, fontWeight: "700" },
+  calendarDayOutside: { color: theme.color.muted, fontWeight: "500" },
+  calendarDayTextSelected: { color: "#FFFFFF", fontWeight: "800" },
+  datePickerActions: { flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: 8, marginTop: 12 },
+  datePickerClear: { minHeight: 38, justifyContent: "center", paddingHorizontal: 12 },
+  datePickerClearText: { color: theme.color.danger, fontSize: 10, fontWeight: "800" },
+  datePickerCancel: { minHeight: 38, justifyContent: "center", borderRadius: 10, backgroundColor: theme.color.surfaceSoft, paddingHorizontal: 14 },
+  datePickerCancelText: { color: theme.color.inkSoft, fontSize: 10, fontWeight: "800" },
   filterActions: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8, marginBottom: 12 },
   applyFilterButton: { minHeight: 38, justifyContent: "center", borderRadius: 10, backgroundColor: theme.color.forest, paddingHorizontal: 13 },
   applyFilterText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
