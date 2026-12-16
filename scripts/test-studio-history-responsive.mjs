@@ -63,8 +63,10 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 let browser;
 try {
   browser=await playwright.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true});
-  const page=await browser.newPage(); const errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  const page=await browser.newPage(); const errors=[],browserDiagnostics=[];
+  page.on('pageerror',error=>{errors.push(error.message);browserDiagnostics.push('pageerror: '+error.message);});
+  page.on('console',message=>{if(message.type()==='error')browserDiagnostics.push('console: '+message.text());});
+  page.on('requestfailed',request=>browserDiagnostics.push('request failed: '+request.url()+' '+request.failure()?.errorText));
   await page.addInitScript(()=>{
    window.__csvCreated=0;window.__csvRevoked=0;
    const create=URL.createObjectURL.bind(URL),revoke=URL.revokeObjectURL.bind(URL);
@@ -87,7 +89,8 @@ try {
   for(const width of [320,390,768,1200]){
    await page.setViewportSize({width,height:900});
    await page.goto(`http://127.0.0.1:${server.address().port}/studio/rilis`);
-   await page.getByRole('heading',{name:'Riwayat perubahan konfigurasi'}).waitFor();
+   try{await page.getByRole('heading',{name:'Riwayat perubahan konfigurasi'}).waitFor({timeout:10000});}
+   catch(error){console.error('Studio history browser diagnostics:',JSON.stringify({url:page.url(),errors,browserDiagnostics,body:(await page.locator('body').innerText().catch(()=>'' )).slice(0,1200)}));throw error;}
    await page.waitForFunction(() => document.querySelectorAll('#riwayat-konfigurasi li').length === 25);
    assert.equal(await page.getByRole('listitem').count(),25);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow at '+width);
