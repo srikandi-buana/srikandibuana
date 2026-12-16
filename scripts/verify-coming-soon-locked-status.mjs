@@ -372,4 +372,21 @@ assert.ok(evidenceMigration.includes("protect_finance_journal_evidence"), "guard
 assert.match(accountingSettings, /FinanceReportSigners/);
 assert.match(accountingSettings, /FinanceYearEndClosing/);
 
+// Tutup buku per periode yang dilaporkan + laporan dikunci (0104, langkah 23):
+// penutupan berjangkar pada LPJ sah (rentang persis sama), laporan terkunci,
+// jurnal rentang tertutup beku; perbaikan hak akses v9_app (0103).
+const bookClosingAction = read("../src/app/actions/finance-book-closing.ts");
+assert.ok(bookClosingAction.includes("v9.finance_book_closings"), "aksi tutup buku wajib memakai tabel nyata");
+assert.ok(bookClosingAction.includes("finance_book_closing.closed"), "penutupan buku wajib menulis audit");
+assert.ok(bookClosingAction.includes("finance_book_closing.reopened"), "pembukaan kembali buku wajib menulis audit");
+const bookClosingMigration = read("../db/migrations/0104_finance_report_book_closing.sql");
+assert.ok(bookClosingMigration.includes("protect_finance_book_closing"), "guard tutup buku wajib ada");
+assert.ok(bookClosingMigration.includes("finance_journals_book_closing_guard"), "pembekuan jurnal pada rentang tertutup wajib ada");
+assert.ok(bookClosingMigration.includes("finance_report_ratification_books_guard"), "penguncian laporan wajib ada");
+const grantMigration = read("../db/migrations/0103_grant_v9_app_missing_tables.sql");
+assert.ok(grantMigration.includes("ALTER DEFAULT PRIVILEGES IN SCHEMA v9"), "hak akses default tabel v9 wajib dipasang");
+assert.ok(grantMigration.includes("finance_report_ratifications"), "grant tabel 0102 yang terlewat wajib diperbaiki");
+const laporanPage = read("../src/app/app/(area)/keuangan/laporan/page.tsx");
+assert.match(laporanPage, /FinanceBookClosing/, "halaman laporan wajib merender panel tutup buku");
+
 console.log("Coming Soon / locked feature indicators: PASS");
