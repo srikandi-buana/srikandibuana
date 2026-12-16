@@ -37,6 +37,10 @@ const bundle = await build({
   bundle:true,write:false,jsx:'automatic',platform:'browser',alias:{'@':root+'/src'},define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'history-boundaries',setup(plugin){
    plugin.onResolve({filter:/^next\/link$/},args=>({path:args.path,namespace:'mock'}));
+   // Next.js treats this marker package as a build-time boundary, but it is not
+   // installed in the isolated browser harness; no server modules execute here.
+   plugin.onResolve({filter:/^server-only$/},()=>({path:'server-only',namespace:'mock'}));
+   plugin.onLoad({filter:/^server-only$/,namespace:'mock'},()=>({contents:'',loader:'js'}));
    // Client UI consumes only type shapes from these server modules. Keep their
    // database/auth imports outside this isolated browser bundle even if esbuild
    // resolves the aliased type-only imports before erasing them.
