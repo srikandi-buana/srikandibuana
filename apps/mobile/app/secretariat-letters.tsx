@@ -53,6 +53,7 @@ export default function SecretariatLettersScreen() {
   const { status: authStatus, identity, refresh } = useAuth();
   const canRead = hasPermission(identity, "secretariat:read");
   const canWrite = hasPermission(identity, "secretariat:letters:write");
+  const canGenerate = hasPermission(identity, "secretariat:documents:write");
   const [direction, setDirection] = useState<DirectionFilter>("semua");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("semua");
   const [queryDraft, setQueryDraft] = useState("");
@@ -188,7 +189,7 @@ export default function SecretariatLettersScreen() {
       </View>
       <View style={styles.filters}>{DIRECTIONS.map((item) => <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: direction === item.key }} onPress={() => setDirection(item.key)} style={[styles.filter, direction === item.key && styles.filterActive]}><Text style={[styles.filterText, direction === item.key && styles.filterTextActive]}>{item.label}</Text></Pressable>)}</View>
       <View style={styles.filters}>{STATUSES.map((item) => <Pressable key={item.key} accessibilityRole="button" accessibilityState={{ selected: statusFilter === item.key }} onPress={() => setStatusFilter(item.key)} style={[styles.statusFilter, statusFilter === item.key && styles.statusFilterActive]}><Text style={[styles.filterText, statusFilter === item.key && styles.filterTextActive]}>{item.label}</Text></Pressable>)}</View>
-      <Card tone="soft" style={styles.noticeCard}><Text style={styles.noticeText}>Status selesai mencatat tindak lanjut internal, bukan bukti surat diterima tujuan. Penyusunan naskah resmi belum tersedia di mobile.</Text></Card>
+      <Card tone="soft" style={styles.noticeCard}><Text style={styles.noticeText}>Status selesai mencatat tindak lanjut internal, bukan bukti surat diterima tujuan. Draf surat keluar dapat disusun oleh akun dengan izin dokumen; hasilnya tidak difinalkan atau dikirim otomatis.</Text></Card>
       {!!error && <ErrorNotice message={error} />}
       {loading && !data ? <LoadingState label="Memuat register surat…" /> : null}
       {!loading && !error && data?.letters.length === 0 ? <EmptyState title={searchQuery ? "Surat tidak ditemukan" : "Belum ada surat"} body={searchQuery ? "Tidak ada surat yang cocok. Ubah atau hapus pencarian." : "Registrasi surat masuk dan keluar yang terlihat pada organisasi akan muncul di sini."} /> : null}
@@ -208,7 +209,7 @@ export default function SecretariatLettersScreen() {
               <Pressable accessibilityRole="button" onPress={() => beginCorrection(letter)} style={styles.secondaryAction}><Text style={styles.secondaryActionText}>Koreksi data</Text></Pressable>
               <Pressable accessibilityRole="button" disabled={!!actionBusyId} onPress={() => confirmAdvance(letter)} style={[styles.primaryAction, !!actionBusyId && styles.busy]}><Text style={styles.primaryActionText}>{actionBusyId === letter.id ? "Menyimpan…" : letter.status === "baru" ? "Mulai proses" : "Tandai selesai"}</Text></Pressable>
             </> : null}
-            {letter.documentId ? <Text style={styles.documentHint}>Naskah tercatat; buka penyusunan melalui Workspace web.</Text> : null}
+            {canGenerate && letter.direction === "keluar" ? <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/secretariat-letter-draft", params: { letterId: letter.id } } as never)} style={styles.secondaryAction}><Text style={styles.secondaryActionText}>{letter.documentId ? "Buka / revisi draf naskah" : "Susun draf naskah"}</Text></Pressable> : null}
           </View>
         </Card>
       ))}
@@ -289,7 +290,6 @@ const styles = StyleSheet.create({
   primaryActionText: { color: "#FFFFFF", fontSize: 10, fontWeight: "800" },
   secondaryAction: { minHeight: 40, justifyContent: "center", borderRadius: 10, borderWidth: 1, borderColor: theme.color.border, backgroundColor: "#FFFFFF", paddingHorizontal: 13 },
   secondaryActionText: { color: theme.color.forest, fontSize: 10, fontWeight: "800" },
-  documentHint: { flexBasis: "100%", color: theme.color.muted, fontSize: 9, lineHeight: 14 },
   count: { color: theme.color.muted, textAlign: "center", fontSize: 10, marginVertical: 8 },
   moreButton: { minHeight: 42, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, borderRadius: 999, borderWidth: 1, borderColor: theme.color.border, backgroundColor: "#FFFFFF", marginTop: 4 },
   moreText: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },

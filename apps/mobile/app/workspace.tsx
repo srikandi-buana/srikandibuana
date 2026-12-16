@@ -23,7 +23,7 @@ const MODULES: ModuleItem[] = [
     key: "secretariat",
     icon: "doc",
     title: "Sekretariat",
-    body: "Register dokumen dan surat masuk/keluar, daftarkan dan edit draf, unggah revisi, serta catat tindak lanjut surat dasar sesuai izin. Penyusunan naskah resmi dan alur rapat belum tersedia di mobile.",
+    body: "Register dokumen dan surat masuk/keluar, daftarkan dan edit draf, unggah revisi, susun draf template surat keluar, serta catat tindak lanjut surat dasar sesuai izin. Pengesahan/pengiriman otomatis dan alur rapat belum tersedia di mobile.",
     permission: ["secretariat:read", "secretariat:*"],
     status: "Fondasi",
     href: "/secretariat",
@@ -198,7 +198,7 @@ export default function WorkspaceScreen() {
         <InfoBanner
           tone="neutral"
           title="Catatan fase ini"
-          body="Ruang kerja menampilkan modul sesuai izin. Sekretariat mendukung register dokumen, pendaftaran draf, unggah revisi, finalisasi draf berkas-lengkap, arsip, serta register surat dengan status tindak lanjut dasar dan audit server. Penyusunan naskah resmi dan alur rapat belum tersedia di mobile. Modul lain tetap dibatasi pada alur yang benar-benar terhubung ke server."
+          body="Ruang kerja menampilkan modul sesuai izin. Sekretariat mendukung register dokumen, pendaftaran draf, unggah revisi, finalisasi draf berkas-lengkap, arsip, register surat dengan status tindak lanjut dasar, dan penyusunan draf template surat keluar; semua perubahan dicatat server. Pengesahan/pengiriman otomatis dan alur rapat belum tersedia di mobile. Modul lain tetap dibatasi pada alur yang benar-benar terhubung ke server."
         />
       </View>
     </Screen>

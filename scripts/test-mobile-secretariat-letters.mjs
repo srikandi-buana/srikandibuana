@@ -21,8 +21,9 @@ assert.match(screen, /\/api\/mobile\/secretariat\/letters/);
 assert.match(screen, /action: "correct"/);
 assert.match(screen, /action: "advance"/);
 assert.match(screen, /alasan dan masuk audit/);
-assert.match(workspace, /Penyusunan naskah resmi dan alur rapat belum tersedia di mobile/);
+assert.match(workspace, /susun draf template surat keluar/);
 assert.match(layout, /Stack\.Screen name="secretariat-letters"/);
+assert.match(layout, /Stack\.Screen name="secretariat-letter-draft"/);
 
 const moduleUrl = (source) => "data:text/javascript;base64," + Buffer.from(ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
