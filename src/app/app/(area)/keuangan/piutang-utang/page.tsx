@@ -9,10 +9,16 @@ import {
   Notice,
   PageHeader,
   SummaryStrip,
-  ComingSoonBadge,
 } from "@/components/ui";
+import { InvoiceRegisterPanel } from "@/components/keuangan/invoice-register-panel";
+import {
+  type InvoiceTampil,
+  type UmurTagihan,
+  ringkasanPerPihak,
+  umurTagihan,
+} from "@/lib/invoice-aging";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
-import { requireIdentity } from "@/lib/session";
+import { can, requireIdentity } from "@/lib/session";
 import { formatIDR } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Piutang & Utang" };
@@ -121,13 +127,122 @@ export default async function PiutangUtangPage() {
   const receivableJournals = receivableAccounts.reduce((sum, account) => sum + account.journal_count, 0);
   const payableJournals = payableAccounts.reduce((sum, account) => sum + account.journal_count, 0);
 
+  interface InvoiceRow {
+    id: string;
+    direction: "piutang" | "utang";
+    invoice_no: string;
+    counterparty_name: string;
+    invoice_date: string;
+    description: string;
+    total_amount: string;
+    status: "terbuka" | "lunas" | "batal";
+  }
+  interface InvoiceLineRow {
+    invoice_id: string;
+    line_number: number;
+    description: string;
+    qty: string;
+    unit_price: string;
+    amount: string;
+  }
+  interface InvoiceTermRow {
+    id: string;
+    invoice_id: string;
+    term_number: number;
+    due_date: string;
+    amount: string;
+    paid_at: string | null;
+    paid_note: string | null;
+  }
+
+  let invoices: InvoiceTampil[] = [];
+  let invoiceUnavailable = false;
+  try {
+    const sql = getV9Sql();
+    const fakturRows = rowsFromResult<InvoiceRow>(await sql`
+      SELECT id::text, direction, invoice_no, counterparty_name, invoice_date::text,
+             description, total_amount::text, status
+      FROM v9.finance_invoices
+      WHERE organization_id = ${identity.organizationId}
+      ORDER BY invoice_date DESC, created_at DESC, id DESC
+      LIMIT 200
+    `);
+    const barisRows = rowsFromResult<InvoiceLineRow>(await sql`
+      SELECT invoice_id::text, line_number, description, qty::text, unit_price::text, amount::text
+      FROM v9.finance_invoice_lines
+      WHERE organization_id = ${identity.organizationId}
+      ORDER BY invoice_id, line_number
+      LIMIT 5000
+    `);
+    const terminRows = rowsFromResult<InvoiceTermRow>(await sql`
+      SELECT id::text, invoice_id::text, term_number, due_date::text, amount::text,
+             paid_at::text, paid_note
+      FROM v9.finance_invoice_terms
+      WHERE organization_id = ${identity.organizationId}
+      ORDER BY invoice_id, term_number
+      LIMIT 3000
+    `);
+    invoices = fakturRows.map((row) => {
+      const lines = barisRows
+        .filter((baris) => baris.invoice_id === row.id)
+        .map((baris) => ({
+          lineNo: baris.line_number,
+          description: baris.description,
+          qty: Number(baris.qty),
+          unitPrice: Number(baris.unit_price),
+          amount: Number(baris.amount),
+        }));
+      const terms = terminRows
+        .filter((termin) => termin.invoice_id === row.id)
+        .map((termin) => ({
+          id: termin.id,
+          termNo: termin.term_number,
+          dueDate: termin.due_date,
+          amount: Number(termin.amount),
+          paidAt: termin.paid_at,
+          paidNote: termin.paid_note,
+        }));
+      const sisa = terms
+        .filter((termin) => !termin.paidAt)
+        .reduce((akum, termin) => akum + termin.amount, 0);
+      return {
+        id: row.id,
+        invoiceNo: row.invoice_no,
+        direction: row.direction,
+        counterparty: row.counterparty_name,
+        invoiceDate: row.invoice_date,
+        description: row.description,
+        total: Number(row.total_amount),
+        sisa: Math.round(sisa * 100) / 100,
+        status: row.status,
+        lines,
+        terms,
+      };
+    });
+  } catch (reason) {
+    invoiceUnavailable = true;
+    console.warn("[finance-invoices] Sub-ledger unavailable", safeErrorType(reason));
+  }
+
+  const hariIni = new Date().toISOString().slice(0, 10);
+  const terminUntukUmur = (arah: "piutang" | "utang") =>
+    invoices
+      .filter((invoice) => invoice.direction === arah && invoice.status !== "batal")
+      .flatMap((invoice) => invoice.terms)
+      .map((termin) => ({ dueDate: termin.dueDate, amount: termin.amount, paidAt: termin.paidAt }));
+  const umurPiutang = umurTagihan(terminUntukUmur("piutang"), hariIni);
+  const umurUtang = umurTagihan(terminUntukUmur("utang"), hariIni);
+  const ringkasanUmur: { piutang: UmurTagihan; utang: UmurTagihan } = { piutang: umurPiutang, utang: umurUtang };
+  const perPihak = ringkasanPerPihak(invoices, hariIni);
+  const canManageInvoices = can(identity, "finance:accounts:write");
+
   return (
     <div className="pb-10">
       <PageHeader
         eyebrow="Keuangan · Posisi pihak ketiga"
         title="Piutang & utang"
-        description="Posisi akun piutang dan kewajiban berdasarkan saldo normal dari jurnal terposting. Bukan daftar invoice atau penagihan individual."
-        actions={<div className="flex flex-wrap items-center gap-2"><ComingSoonBadge label="Rincian Faktur" /><Link href="/app/keuangan/neraca-saldo" className="sb-btn sb-btn-outline">Neraca saldo</Link></div>}
+        description="Posisi akun piutang dan kewajiban dari jurnal terposting, ditambah sub-ledger faktur pihak ketiga: rincian per tagihan, termin jatuh tempo, dan umur tagihan."
+        actions={<div className="flex flex-wrap items-center gap-2"><Link href="/app/keuangan/neraca-saldo" className="sb-btn sb-btn-outline">Neraca saldo</Link></div>}
       />
 
       {unavailable ? (
@@ -211,16 +326,32 @@ export default async function PiutangUtangPage() {
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <Notice tone="info" title="Belum ada sub-ledger pihak ketiga">
-          Skema saat ini belum mencatat faktur, identitas pemasok/pelanggan per tagihan, tanggal jatuh tempo,
-          penerimaan cicilan, ataupun umur piutang dan utang. Karena itu halaman ini hanya menunjukkan posisi
-          akun buku besar, bukan daftar tagihan yang dapat ditagih atau dibayar.
+        <Notice tone="info" title="Sub-ledger faktur aktif — batas pencatatan">
+          Rincian Faktur mencatat tagihan pihak ketiga per pihak: rincian baris per faktur, tanggal jatuh
+          tempo termin, dan penerimaan cicilan beserta umur tagihan. Catatan faktur tidak mengubah saldo
+          buku besar — pencocokan ke kas dan buku besar tetap lewat jurnal terposting serta rekonsiliasi bank.
         </Notice>
         <Notice tone="warning" title="Batas akun pajak">
           Akun pajak tidak dimasukkan ke ringkasan ini. Kewajiban pajak hanya boleh ditampilkan setelah status
           perpajakan dan pemetaan akun ditetapkan secara resmi oleh organisasi.
         </Notice>
       </div>
+
+      <section id="faktur" className="mt-5">
+        {invoiceUnavailable ? (
+          <Notice tone="warning" title="Sub-ledger faktur belum dapat dimuat">
+            Koneksi ke basis data sedang tidak tersedia. Daftar faktur, jadwal termin, dan umur tagihan
+            disembunyikan sampai koneksi pulih agar gangguan layanan tidak terbaca sebagai tagihan nol.
+          </Notice>
+        ) : (
+          <InvoiceRegisterPanel
+            invoices={invoices}
+            ringkasan={ringkasanUmur}
+            perPihak={perPihak}
+            canManage={canManageInvoices}
+          />
+        )}
+      </section>
 
       <SummaryStrip
         title="Ringkasan piutang & kewajiban"
@@ -229,6 +360,8 @@ export default async function PiutangUtangPage() {
           { label: "Saldo piutang", value: unavailable || !receivableAccounts.length ? "—" : formatIDR(receivableTotal), note: receivableAccounts.length ? receivableJournals + " jurnal terposting" : "Kategori akun Piutang belum tersedia", href: "#rincian-piutang", action: "Buka rincian piutang" },
           { label: "Saldo kewajiban", value: unavailable || !payableAccounts.length ? "—" : formatIDR(payableTotal), note: payableAccounts.length ? payableJournals + " jurnal terposting" : "Akun kewajiban belum tersedia", href: "#rincian-piutang", action: "Buka rincian kewajiban" },
           { label: "Posisi bersih akun", value: unavailable || !accounts.length ? "—" : formatIDR(receivableTotal - payableTotal), note: "Piutang dikurangi kewajiban", href: "#rincian-piutang", action: "Periksa posisi akun" },
+          { label: "Sisa piutang faktur", value: invoiceUnavailable || !invoices.length ? "—" : formatIDR(umurPiutang.sisa), note: invoices.length ? "Termin belum dibayar · arah piutang" : "Belum ada faktur tercatat", href: "#faktur", action: "Buka sub-ledger faktur" },
+          { label: "Sisa utang faktur", value: invoiceUnavailable || !invoices.length ? "—" : formatIDR(umurUtang.sisa), note: invoices.length ? "Termin belum dibayar · arah utang" : "Belum ada faktur tercatat", href: "#faktur", action: "Buka sub-ledger faktur" },
         ]}
       />
     </div>
