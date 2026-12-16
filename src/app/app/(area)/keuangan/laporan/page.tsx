@@ -18,6 +18,11 @@ import {
   type ReportRatificationRow,
   type ReportSignerSeat,
 } from "@/components/finance-report-ratification";
+import {
+  FinanceBookClosing,
+  type BookClosingCandidate,
+  type BookClosingRow,
+} from "@/components/finance-book-closing";
 
 export const metadata: Metadata = { title: "Laporan Keuangan" };
 
@@ -31,6 +36,14 @@ const resultMessages: Record<string, { tone: "success" | "warning" | "danger"; t
   "report-not-signer": { tone: "warning", text: "Anda bukan penandatangan yang dikonfigurasi untuk kursi tersebut." },
   "report-not-eligible": { tone: "warning", text: "Pengesahan sudah berubah status atau tanda tangan sudah pernah direkam." },
   "report-blocked": { tone: "danger", text: "Proses pengesahan laporan belum dapat dijalankan. Periksa koneksi atau log aplikasi." },
+  "report-locked": { tone: "warning", text: "Periode ini bukunya sudah ditutup — laporan dikunci dan tidak dapat diubah lagi." },
+  "closing-created": { tone: "success", text: "Buku periode yang dilaporkan telah ditutup. Laporan terkunci dan jurnal pada rentang tersebut dibekukan." },
+  "closing-reopened": { tone: "success", text: "Buku periode dibuka kembali. Jurnal dan laporan pada rentang tersebut kembali dapat diolah." },
+  "closing-invalid": { tone: "warning", text: "Data penutupan buku belum valid — alasan wajib diisi (3–1000 karakter)." },
+  "closing-not-eligible": { tone: "warning", text: "Penutupan buku memerlukan laporan yang sudah disahkan dengan rentang tanggal yang persis sama." },
+  "closing-overlap": { tone: "warning", text: "Buku sudah ditutup untuk rentang yang bertumpang tindih." },
+  "closing-unposted": { tone: "warning", text: "Masih ada jurnal belum terposting pada rentang ini. Selesaikan seluruh jurnal sebelum buku ditutup." },
+  "closing-blocked": { tone: "danger", text: "Proses tutup buku belum dapat dijalankan. Periksa koneksi atau log aplikasi." },
 };
 
 interface ReportSummary {
@@ -238,9 +251,11 @@ export default async function LaporanPage({
 
   let signerSeats: ReportSignerSeat[] = [];
   let ratifications: ReportRatificationRow[] = [];
+  let bookClosings: BookClosingRow[] = [];
+  let closingCandidates: BookClosingCandidate[] = [];
   try {
     const sql = getV9Sql();
-    const [signerResult, ratificationResult, signatureResult] = await Promise.all([
+    const [signerResult, ratificationResult, signatureResult, closingResult] = await Promise.all([
       sql`
         SELECT
           signer.position,
@@ -286,8 +301,56 @@ export default async function LaporanPage({
         WHERE signature.organization_id = ${identity.organizationId}
         ORDER BY signature.position
       `,
+      sql`
+        SELECT
+          closing.id::text AS id,
+          closing.reference_no,
+          ratification.reference_no AS ratification_reference,
+          ratification.title,
+          closing.date_start::text AS date_start,
+          closing.date_end::text AS date_end,
+          closing.status,
+          closing.close_note,
+          COALESCE(closed_person.full_name, closed_account.email) AS closed_by_name,
+          to_char(closing.closed_at, 'YYYY-MM-DD HH24:MI') AS closed_at,
+          closing.reopen_note,
+          COALESCE(reopen_person.full_name, reopen_account.email) AS reopened_by_name,
+          to_char(closing.reopened_at, 'YYYY-MM-DD HH24:MI') AS reopened_at,
+          closing.ratification_id::text AS ratification_id
+        FROM v9.finance_book_closings AS closing
+        INNER JOIN v9.finance_report_ratifications AS ratification
+          ON ratification.id = closing.ratification_id
+          AND ratification.organization_id = closing.organization_id
+        LEFT JOIN v9.user_accounts AS closed_account ON closed_account.id = closing.closed_by
+        LEFT JOIN v9.people AS closed_person ON closed_person.id = closed_account.person_id
+        LEFT JOIN v9.user_accounts AS reopen_account ON reopen_account.id = closing.reopened_by
+        LEFT JOIN v9.people AS reopen_person ON reopen_person.id = reopen_account.person_id
+        WHERE closing.organization_id = ${identity.organizationId}
+        ORDER BY closing.created_at DESC
+        LIMIT 20
+      `,
     ]);
     signerSeats = rowsFromResult<ReportSignerSeat>(signerResult);
+    const closingRows = rowsFromResult<BookClosingRow & { ratification_id: string }>(closingResult);
+    bookClosings = closingRows.map((row) => ({
+      id: row.id,
+      reference_no: row.reference_no,
+      ratification_reference: row.ratification_reference,
+      title: row.title,
+      date_start: row.date_start,
+      date_end: row.date_end,
+      status: row.status,
+      close_note: row.close_note,
+      closed_by_name: row.closed_by_name,
+      closed_at: row.closed_at,
+      reopen_note: row.reopen_note,
+      reopened_by_name: row.reopened_by_name,
+      reopened_at: row.reopened_at,
+    }));
+    const lockedRefs: Record<string, string> = {};
+    for (const row of closingRows) {
+      if (row.status === "closed") lockedRefs[row.ratification_id] = row.reference_no;
+    }
     const signatureRows = rowsFromResult<{
       ratification_id: string;
       position: number;
@@ -310,6 +373,7 @@ export default async function LaporanPage({
       created_at: row.created_at,
       ratified_at: row.ratified_at,
       cancel_note: row.cancel_note,
+      locked_reference: lockedRefs[row.id] ?? null,
       snapshot_summary: row.snapshot.summary,
       snapshot_revenues: row.snapshot.revenues ?? [],
       snapshot_expenses: row.snapshot.expenses ?? [],
@@ -317,6 +381,23 @@ export default async function LaporanPage({
         .filter((signature) => signature.ratification_id === row.id)
         .map(({ position, role_label, signer_name, signed_at }) => ({ position, role_label, signer_name, signed_at })),
     }));
+    closingCandidates = ratifications
+      .filter(
+        (row) =>
+          row.status === "ratified" &&
+          !bookClosings.some(
+            (closing) =>
+              closing.status === "closed" &&
+              !(closing.date_end < row.date_start || closing.date_start > row.date_end),
+          ),
+      )
+      .map(({ id, reference_no, title, date_start, date_end }) => ({
+        ratification_id: id,
+        reference_no,
+        title,
+        date_start,
+        date_end,
+      }));
   } catch (reason) {
     console.warn("[finance-reports] Ratification data unavailable", safeErrorType(reason));
   }
@@ -499,6 +580,11 @@ export default async function LaporanPage({
           currentUserId={identity.userId}
           signers={signerSeats}
           ratifications={ratifications}
+        />
+        <FinanceBookClosing
+          canClose={can(identity, "finance:period:close")}
+          candidates={closingCandidates}
+          closings={bookClosings}
         />
       </div>
     </div>

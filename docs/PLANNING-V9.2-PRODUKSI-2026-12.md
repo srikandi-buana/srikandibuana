@@ -221,8 +221,8 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 22. ✓ Posting jurnal penjualan POS otomatis setelah pembayaran disahkan (0099, rilis #231).
 
 ### Gelombang F — Kontrol akuntansi formal (ANTRIAN — prioritas berikutnya)
-23. ⬜ **Tutup buku per periode yang dilaporkan + laporan dikunci** (sudah ada penguncian periode; perlu alur pelaporan formal).
-24. ⬜ **Jurnal penutup tahunan** — kunci saldo awal periode baru.
+23. ✓ **Tutup buku per periode yang dilaporkan + laporan dikunci** — penutupan berjangkar pada LPJ yang disahkan (rentang tanggal persis sama, referensi TB-YYYY-NNNNNN); buku ditutup = laporan dikunci + jurnal rentang tertutup beku; buka kembali beralasan (0104, rilis #238). Perbaikan hak akses v9_app yang terlewat pada tabel 0101/0102 (0103).
+24. ✓ **Jurnal penutup tahunan** — saldo pendapatan/beban ditutup ke ekuitas Saldo Dana Operasional (3-1100) via jurnal TUTUP-YYYY (source_type 'closing'), mengikuti alur persetujuan formal; setelah posting, periode terakhir ditutup untuk mengunci saldo awal periode baru (0100 + penguncian 0034).
 25. ✓ **Anggaran yang disahkan** — persetujuan formal anggaran + riwayat perubahan + komitmen belanja (0101, rilis #235).
 26. ✓ **Dimensi program/sumber dana pada jurnal** — tagging program & sumber dana (0101, rilis #235).
 27. ✓ **Alur lampiran bukti transaksi** — unggah/tautan bukti pada tiap transaksi (0102, rilis #236).

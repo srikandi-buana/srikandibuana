@@ -246,6 +246,10 @@ export async function createFinanceReportRatification(formData: FormData): Promi
       throw reason;
     }
     fail("finance-report-ratification-create", reason);
+    const message = reason instanceof Error ? reason.message.toLowerCase() : "";
+    if (message.includes("books are already closed")) {
+      redirect(laporanPath("report-locked"));
+    }
     redirect(laporanPath("report-blocked"));
   }
 
@@ -337,6 +341,9 @@ export async function signFinanceReportRatification(formData: FormData): Promise
     }
     fail("finance-report-ratification-sign", reason);
     const message = reason instanceof Error ? reason.message.toLowerCase() : "";
+    if (message.includes("books are already closed")) {
+      redirect(laporanPath("report-locked"));
+    }
     if (message.includes("already") || message.includes("unique")) {
       redirect(laporanPath("report-not-eligible"));
     }

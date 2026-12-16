@@ -33,6 +33,7 @@ export interface ReportRatificationRow {
   created_at: string;
   ratified_at: string | null;
   cancel_note: string | null;
+  locked_reference: string | null;
   snapshot_summary: {
     revenue_total: string;
     expense_total: string;
@@ -161,6 +162,9 @@ export function FinanceReportRatification({
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-mono text-[10px] font-semibold text-muted2">{item.reference_no}</span>
                     <Badge tone={statusTone[item.status]}>{statusLabel[item.status]}</Badge>
+                    {item.locked_reference ? (
+                      <Badge tone="warning">Dikunci · buku ditutup ({item.locked_reference})</Badge>
+                    ) : null}
                   </div>
                   <h3 className="mt-1 text-[12.5px] font-semibold text-ink">{item.title}</h3>
                   <div className="mt-0.5 text-[10px] text-muted2">
