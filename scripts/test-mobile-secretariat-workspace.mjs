@@ -20,7 +20,15 @@ assert.match(route, /document\.organization_id = \$\{identity\.organizationId\}/
 assert.match(route, /document\.visibility <> 'terbatas'/);
 assert.match(route, /status > 100|limit > 100/);
 assert.match(route, /LIMIT \$\{limit\} OFFSET \$\{offset\}/);
+assert.match(route, /params\.get\("q"\)/);
+assert.match(route, /document\.reference_no ILIKE/);
+assert.match(route, /COALESCE\(document\.number, ''\) ILIKE/);
+assert.match(route, /document\.category ILIKE/);
 assert.match(screen, /Muat dokumen berikutnya/);
+assert.match(screen, /query\.set\("q", searchQuery\)/);
+assert.match(screen, /Cari judul, nomor, kategori/);
+assert.match(screen, /Hapus pencarian/);
+assert.match(screen, /Dokumen tidak ditemukan/);
 assert.match(route, /Cache-Control.*no-store/);
 assert.match(fileRoute, /getIdentityFromBearer/);
 assert.match(actionRoute, /secretariat:documents:write/);

@@ -54,6 +54,9 @@ function sizeLabel(bytes: number) {
 export default function SecretariatScreen() {
   const { status, identity, refresh } = useAuth();
   const [filter, setFilter] = useState<StatusFilter>("semua");
+  const [showRegisterForm, setShowRegisterForm] = useState(false);
+  const [queryDraft, setQueryDraft] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
   const [data, setData] = useState<RegisterPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -81,13 +84,15 @@ export default function SecretariatScreen() {
   const load = useCallback(async () => {
     setLoading(true); setError(""); setPageError(""); setData(null);
     try {
-      const next = await mobileApi<RegisterPayload>(`/api/mobile/secretariat/documents?status=${filter}&limit=100`);
+      const query = new URLSearchParams({ status: filter, limit: "100" });
+      if (searchQuery) query.set("q", searchQuery);
+      const next = await mobileApi<RegisterPayload>(`/api/mobile/secretariat/documents?${query.toString()}`);
       setData(next);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Register dokumen belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
     } finally { setLoading(false); }
-  }, [filter, refresh]);
+  }, [filter, refresh, searchQuery]);
 
   useFocusEffect(useCallback(() => {
     if (status !== "signed-in" || !hasPermission(identity, "secretariat:read")) return;
@@ -98,6 +103,7 @@ export default function SecretariatScreen() {
     if (!data?.page.hasMore || loadingMore) return;
     setLoadingMore(true); setPageError("");
     const query = new URLSearchParams({ status: filter, limit: String(data.page.limit), offset: String(data.documents.length) });
+    if (searchQuery) query.set("q", searchQuery);
     try {
       const next = await mobileApi<RegisterPayload>(`/api/mobile/secretariat/documents?${query.toString()}`);
       setData((current) => current ? {
@@ -147,7 +153,7 @@ export default function SecretariatScreen() {
       });
       setRegisterSuccess(`${result.pesan} Nomor referensi ${result.document.reference_no}.`);
       setDraftFields({ number: "", title: "", category: "Surat", documentDate: new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10), ownerLabel: identity?.name ?? "Sekretariat", visibility: "internal", description: "" });
-      setDraftFile(null); setPendingAssetId(null);
+      setDraftFile(null); setPendingAssetId(null); setShowRegisterForm(false);
       await load();
     } catch (cause) {
       setRegisterError(cause instanceof Error ? cause.message : "Draf dokumen belum dapat diregistrasi.");
@@ -271,8 +277,9 @@ export default function SecretariatScreen() {
         <Card tone="soft"><Text style={styles.emptyTitle}>Akses Sekretariat tidak tersedia</Text><Text style={styles.muted}>Pilih konteks organisasi yang memiliki izin baca Sekretariat.</Text></Card>
       ) : <>
         <SectionHeader title="Dokumen organisasi" subtitle="Tinjau register dan buka berkas sesuai izin aktif." actionLabel="Tugas" onAction={() => router.push("/tasks?field=sekretariat")} />
-        {hasPermission(identity, "secretariat:documents:write") ? (
-          <Card style={styles.registerCard}>
+        {hasPermission(identity, "secretariat:documents:write") ? <>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: showRegisterForm }} onPress={() => setShowRegisterForm((value) => !value)} style={({ pressed }) => [styles.registerToggle, pressed && styles.pressed]}><Text style={styles.registerToggleText}>{showRegisterForm ? "Tutup formulir draf" : "Daftarkan draf"}</Text><AppIcon name="chevron" color={theme.color.forest} size={16} /></Pressable>
+          {showRegisterForm ? <Card style={styles.registerCard}>
             <Text style={styles.formTitle}>Daftarkan dokumen sebagai draf</Text>
             <Text style={styles.formHint}>Pendaftaran tidak langsung memfinalkan atau memublikasikan dokumen.</Text>
             <Text style={styles.fieldLabel}>Judul dokumen *</Text>
@@ -293,14 +300,19 @@ export default function SecretariatScreen() {
             {!!registerError && <ErrorNotice message={registerError} />}
             {!!registerSuccess && <Text style={styles.successText}>{registerSuccess}</Text>}
             <Pressable accessibilityRole="button" disabled={registering} onPress={() => void registerDraft()} style={({ pressed }) => [styles.submitButton, pressed && styles.pressed, registering && styles.busy]}>{registering ? <ActivityIndicator color="#FFFFFF" size="small" /> : null}<Text style={styles.submitText}>{registering ? "Menyimpan draf…" : pendingAssetId ? "Coba simpan draf lagi" : "Daftarkan draf"}</Text></Pressable>
-          </Card>
-        ) : null}
+          </Card> : null}
+        </> : null}
+        <View style={styles.searchRow}>
+          <TextInput value={queryDraft} onChangeText={setQueryDraft} onSubmitEditing={() => setSearchQuery(queryDraft.trim())} returnKeyType="search" maxLength={100} placeholder="Cari judul, nomor, kategori" style={styles.searchInput} accessibilityLabel="Cari dokumen Sekretariat" />
+          <Pressable accessibilityRole="button" onPress={() => setSearchQuery(queryDraft.trim())} style={styles.searchButton}><Text style={styles.searchButtonText}>Cari</Text></Pressable>
+          {searchQuery ? <Pressable accessibilityRole="button" accessibilityLabel="Hapus pencarian" onPress={() => { setQueryDraft(""); setSearchQuery(""); }} style={styles.clearSearch}><Text style={styles.clearSearchText}>×</Text></Pressable> : null}
+        </View>
         <View style={styles.filters}>
           {FILTERS.map((item) => <Pressable key={item.key} onPress={() => setFilter(item.key)} accessibilityRole="button" accessibilityState={{ selected: filter === item.key }} style={[styles.filter, filter === item.key && styles.filterActive]}><Text style={[styles.filterText, filter === item.key && styles.filterTextActive]}>{item.label}</Text></Pressable>)}
         </View>
         {!!error && <ErrorNotice message={error} />}
         {loading && !data ? <LoadingState label="Memuat register dokumen…" /> : null}
-        {!loading && !error && data?.documents.length === 0 ? <EmptyState title="Belum ada dokumen" body="Dokumen yang terlihat pada konteks ini akan muncul di register." /> : null}
+        {!loading && !error && data?.documents.length === 0 ? <EmptyState title={searchQuery ? "Dokumen tidak ditemukan" : "Belum ada dokumen"} body={searchQuery ? `Tidak ada hasil untuk “${searchQuery}”. Coba kata kunci lain atau hapus pencarian.` : "Dokumen yang terlihat pada konteks ini akan muncul di register."} /> : null}
         {!!actionError && <ErrorNotice message={actionError} />}
         {!!actionSuccess && <Text style={styles.successText}>{actionSuccess}</Text>}
         {data?.documents.map((document) => (
@@ -373,6 +385,14 @@ export default function SecretariatScreen() {
 }
 
 const styles = StyleSheet.create({
+  registerToggle: { minHeight: 42, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderRadius: 11, borderWidth: 1, borderColor: theme.color.border, backgroundColor: "#FFFFFF", paddingHorizontal: 13, marginBottom: 10 },
+  registerToggleText: { color: theme.color.forest, fontSize: 11, fontWeight: "800" },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 7, marginBottom: 12 },
+  searchInput: { flex: 1, minHeight: 42, borderWidth: 1, borderColor: theme.color.border, borderRadius: 11, backgroundColor: "#FFFFFF", color: theme.color.ink, paddingHorizontal: 12, fontSize: 11 },
+  searchButton: { minHeight: 42, justifyContent: "center", alignItems: "center", borderRadius: 11, backgroundColor: theme.color.forest, paddingHorizontal: 14 },
+  searchButtonText: { color: "#FFFFFF", fontSize: 11, fontWeight: "800" },
+  clearSearch: { width: 36, height: 42, justifyContent: "center", alignItems: "center", borderRadius: 10, backgroundColor: theme.color.primarySoft },
+  clearSearchText: { color: theme.color.forest, fontSize: 22, lineHeight: 25 },
   registerCard: { padding: 15, marginBottom: 16 },
   formTitle: { color: theme.color.ink, fontSize: 14, fontWeight: "800" },
   formHint: { color: theme.color.muted, fontSize: 10, lineHeight: 15, marginTop: 4, marginBottom: 9 },
