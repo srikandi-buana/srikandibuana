@@ -3,7 +3,8 @@ import { ORG } from "@/config/org";
 
 export type SiteFeatureKey =
   | "productCatalogue" | "programs" | "training" | "activities" | "news"
-  | "gallery" | "partnerships" | "documents" | "faq" | "membershipInterest" | "externalPortal";
+  | "gallery" | "partnerships" | "documents" | "faq" | "membershipInterest" | "externalPortal"
+  | "transparencyReport";
 export type SiteHomeSectionKey = "capabilities" | "fields" | "activities" | "products" | "transparency" | "social" | "join";
 
 export interface SiteMenuItem {
@@ -71,6 +72,7 @@ const footerGroups: SiteFooterGroup[] = [
   { id: "organisasi", heading: "Organisasi", enabled: true, items: [
     item("footer-profil", "Profil organisasi", "/profil", "users"),
     item("footer-documents", "Dokumen publik", "/dokumen", "file"),
+    item("footer-transparency", "Laporan keuangan", "/transparansi", "bar-chart"),
     item("footer-faq", "Pertanyaan umum", "/faq", "help"),
   ]},
   { id: "kegiatan", heading: "Program & kegiatan", enabled: true, items: [
@@ -105,6 +107,7 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: PublicSiteSettings = {
   features: {
     productCatalogue: false, programs: true, training: true, activities: true, news: true,
     gallery: true, partnerships: true, documents: true, faq: true, membershipInterest: true, externalPortal: false,
+    transparencyReport: true,
   },
   home: { capabilities: true, fields: true, activities: true, products: false, transparency: true, social: true, join: true },
   navigation: { showSearch: true, showContact: true, showLogin: true, tagline: MEGA_TAGLINE, groups: menuGroups },
@@ -127,6 +130,7 @@ export const SITE_FEATURE_LABELS: Record<SiteFeatureKey, { label: string; descri
   faq: { label: "Pertanyaan umum", description: "Halaman tanya jawab publik." },
   membershipInterest: { label: "Formulir minat bergabung", description: "Pengajuan minat anggota; bukan aktivasi anggota atau akun." },
   externalPortal: { label: "Portal eksternal", description: "Tautan portal terbatas bagi pemerintah, NGO, dan mitra." },
+  transparencyReport: { label: "Laporan keuangan publik", description: "Government Viewer: laporan keuangan yang telah disahkan — angka snapshot, tanpa data pribadi/transaksi." },
 };
 export const SITE_HOME_LABELS: Record<SiteHomeSectionKey, { label: string; description: string }> = {
   capabilities: { label: "Ringkasan kemampuan", description: "Ringkasan layanan organisasi pada beranda." },
@@ -279,6 +283,7 @@ export function isSitePathEnabled(path: string, settings: PublicSiteSettings): b
     ["/kegiatan", "activities"], ["/kabar", "news"], ["/galeri", "gallery"],
     ["/kemitraan", "partnerships"], ["/dokumen", "documents"], ["/faq", "faq"],
     ["/gabung", "membershipInterest"], ["/portal", "externalPortal"],
+    ["/transparansi", "transparencyReport"],
   ];
   const match = checks.find(([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/"));
   return match ? Boolean(settings.features[match[1]]) : true;

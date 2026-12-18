@@ -339,6 +339,7 @@ export default async function HomePage() {
             </p>
           </div>
           <div className="flex items-center gap-2 md:justify-end">
+            {settings.features.transparencyReport ? <Link href="/transparansi" className="sb-btn sb-btn-outline">Laporan keuangan <ArrowRight size={13} /></Link> : null}
             {settings.features.documents ? <Link href="/dokumen" className="sb-btn sb-btn-outline">Dokumen publik <ArrowRight size={13} /></Link> : null}
             {settings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary">Minat bergabung <ArrowRight size={13} /></Link> : null}
           </div>
