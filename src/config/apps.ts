@@ -244,6 +244,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Riwayat", href: "/app/riwayat" },
     { label: "Agenda", href: "/app/agenda" },
     { label: "Prakiraan Cuaca", href: "/app/cuaca" },
+    { label: "Tanya Srikandi", href: "/app/tanya" },
     { label: "Penugasan", href: "/app/anggota/tugas" },
     { label: "Kontribusi", href: "/app/anggota/kontribusi" },
   ],

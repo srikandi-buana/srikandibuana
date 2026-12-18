@@ -29,6 +29,7 @@ export const LAUNCHER_NAV: LauncherNavGroup[] = [
       { label: "Peta bidang", href: "/app/bidang" },
       { label: "Pencarian", href: "/app/cari" },
       { label: "Produk", href: "/app/produk" },
+      { label: "Tanya Srikandi", href: "/app/tanya" },
     ],
   },
   {
