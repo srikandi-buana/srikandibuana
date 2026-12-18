@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, CheckCircle2, ClipboardList, UsersRound } from "lucide-react";
+import { CalendarDays, CheckCircle2, ClipboardList, MessageCircle, UsersRound } from "lucide-react";
 import {
   Badge,
   Card,
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
+import { bukaObrolanBidang } from "@/app/actions/pesan-bidang";
 import type { FieldDef } from "@/config/fields";
 import { AppBanner } from "@/components/dash-kit";
 import { APP_IDENTITY, DEFAULT_IDENTITY } from "@/config/app-identity";
@@ -289,6 +290,24 @@ export async function FieldDashboard({ field }: { field: FieldDef }) {
             <div className="mt-1"><Badge tone={field.appStatus === "aktif" ? "success" : "warning"}>{field.appStatus === "aktif" ? "Aktif" : field.appStatus}</Badge></div>
             <div className="mt-0.5 text-[10.5px] text-muted">Aplikasi bidang · {field.fieldId}</div>
           </div>
+        </div>
+      </Card>
+
+      <Card className="mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="min-w-0">
+            <div className="text-[10.5px] font-semibold uppercase tracking-wide text-muted">Obrolan grup bidang</div>
+            <div className="mt-1 max-w-2xl text-[12px] font-medium text-ink2">
+              Ruang pesan grup untuk koordinasi harian anggota bidang ini — Anda bergabung secara
+              otomatis saat pertama membukanya.
+            </div>
+          </div>
+          <form action={bukaObrolanBidang}>
+            <input type="hidden" name="field" value={field.slug} />
+            <button type="submit" className="sb-btn sb-btn-primary min-h-11">
+              <MessageCircle size={15} /> Buka obrolan
+            </button>
+          </form>
         </div>
       </Card>
 
