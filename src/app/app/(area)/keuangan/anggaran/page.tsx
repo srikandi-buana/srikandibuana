@@ -424,7 +424,7 @@ export default async function AnggaranPage({
         eyebrow="Keuangan"
         title="Anggaran, komitmen & dana"
         description="Susun plafon belanja per akun biaya, ajukan persetujuan, dan pantau realisasi dari jurnal yang telah terposting."
-        actions={<Badge tone={unavailable ? "warning" : "success"}>{unavailable ? "Sumber data tidak tersedia" : "Terkoneksi ke jurnal"}</Badge>}
+        actions={<div className="flex items-center gap-2"><Link href="/app/keuangan/anggaran/ringkasan" className="sb-btn sb-btn-outline">Ringkasan per program</Link><Badge tone={unavailable ? "warning" : "success"}>{unavailable ? "Sumber data tidak tersedia" : "Terkoneksi ke jurnal"}</Badge></div>}
       />
 
       {notice ? <div className="mb-4"><Notice tone={notice.tone} title="Pembaruan anggaran">{notice.text}</Notice></div> : null}

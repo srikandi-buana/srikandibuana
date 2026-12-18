@@ -232,7 +232,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 29. ✓ Laporan Bulanan otomatis (Neraca, Laba Rugi, Arus Kas) dari jurnal posted — halaman `/app/keuangan/laporan-bulanan` (pilih bulan + navigasi bulan), perhitungan di `src/lib/finance-monthly-reports.ts` (Neraca seimbang dengan baris "saldo laba belum ditutup", Arus Kas metode langsung atas register kas/bank/e-wallet) (rilis #239).
 30. ✓ Ekspor spreadsheet (XLSX/CSV) untuk semua tabel laporan — penulis XLSX minimal tanpa dependensi (`src/lib/xlsx.ts`, ZIP STORED+CRC32, teks literal anti formula-injection) + CSV aman (`src/lib/report-export.ts`); rute `/ekspor` pada Laporan Bulanan (Neraca+Laba Rugi+Arus Kas), Laporan periode, Neraca Saldo, dan Buku Besar (rilis #240).
 31. ✓ Laporan transparansi publik (Government Viewer) yang aman — halaman `/transparansi` (fitur `transparencyReport`) menampilkan HANYA laporan berstatus `ratified` (maks 24) dengan angka snapshot beku + tabel per akun, penandatangan sebagai `role_label` + tanggal saja (TANPA nama/PII/transaksi), plus info tutup buku (TB-`closed`/`reopened`); tanpa migrasi baru (baca 0102/0104).
-32. ⬜ Ringkasan anggaran vs realisasi per program.
+32. ✓ Ringkasan anggaran vs realisasi per program — halaman `/app/keuangan/anggaran/ringkasan` (filter tahun buku): plafon budget disahkan/ditutup per program (pemetaan `field_budget_line_programs`) vs realisasi jurnal posted terhubung baris anggaran + komitmen terbuka + sisa plafon + % realisasi, baris "tanpa program", realisasi non-anggaran (jurnal bertag program tanpa tautan anggaran) sebagai informasi.
 
 ### Gelombang H — Produktivitas kantor
 33. ⬜ Biaya Operasional Kantor (register beban operasional).
