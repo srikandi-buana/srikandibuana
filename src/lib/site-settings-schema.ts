@@ -4,7 +4,7 @@ import { ORG } from "@/config/org";
 export type SiteFeatureKey =
   | "productCatalogue" | "programs" | "training" | "activities" | "news"
   | "gallery" | "partnerships" | "documents" | "faq" | "membershipInterest" | "externalPortal"
-  | "transparencyReport";
+  | "transparencyReport" | "tutorials";
 export type SiteHomeSectionKey = "capabilities" | "fields" | "activities" | "products" | "transparency" | "social" | "join";
 
 export interface SiteMenuItem {
@@ -107,7 +107,7 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: PublicSiteSettings = {
   features: {
     productCatalogue: false, programs: true, training: true, activities: true, news: true,
     gallery: true, partnerships: true, documents: true, faq: true, membershipInterest: true, externalPortal: false,
-    transparencyReport: true,
+    transparencyReport: true, tutorials: true,
   },
   home: { capabilities: true, fields: true, activities: true, products: false, transparency: true, social: true, join: true },
   navigation: { showSearch: true, showContact: true, showLogin: true, tagline: MEGA_TAGLINE, groups: menuGroups },
@@ -120,6 +120,7 @@ export const DEFAULT_PUBLIC_SITE_SETTINGS: PublicSiteSettings = {
 
 export const SITE_FEATURE_LABELS: Record<SiteFeatureKey, { label: string; description: string }> = {
   productCatalogue: { label: "Produk publik", description: "Halaman produk, tautan menu, dan pemesanan pada website. Tidak mematikan pengelolaan produk internal Bidang Usaha." },
+  tutorials: { label: "Tutorial & video", description: "Perpustakaan tutorial dan video pembelajaran publik." },
   programs: { label: "Program", description: "Halaman dan tautan program organisasi." },
   training: { label: "Pelatihan", description: "Halaman dan tautan informasi pelatihan." },
   activities: { label: "Kegiatan", description: "Agenda dan dokumentasi kegiatan yang dibuka untuk publik." },
@@ -283,7 +284,7 @@ export function isSitePathEnabled(path: string, settings: PublicSiteSettings): b
     ["/kegiatan", "activities"], ["/kabar", "news"], ["/galeri", "gallery"],
     ["/kemitraan", "partnerships"], ["/dokumen", "documents"], ["/faq", "faq"],
     ["/gabung", "membershipInterest"], ["/portal", "externalPortal"],
-    ["/transparansi", "transparencyReport"],
+    ["/transparansi", "transparencyReport"], ["/tutorial", "tutorials"],
   ];
   const match = checks.find(([prefix]) => pathname === prefix || pathname.startsWith(prefix + "/"));
   return match ? Boolean(settings.features[match[1]]) : true;

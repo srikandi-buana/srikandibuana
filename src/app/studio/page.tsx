@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Blocks, Building2, Database, GitBranch, Palette, Workflow } from "lucide-react";
+import { ArrowRight, Blocks, Building2, Clapperboard, Database, GitBranch, Palette, Workflow } from "lucide-react";
 import { Badge, Card, CardHeader, Notice, ComingSoonBadge } from "@/components/ui";
 import { AppBanner } from "@/components/dash-kit";
 import { APP_IDENTITY } from "@/config/app-identity";
@@ -17,6 +17,14 @@ const BUILDERS = [
     status: "CMS aktif",
     comingSoon: "",
     icon: <Blocks size={16} />,
+  },
+  {
+    name: "Tutorial & Video",
+    href: "/studio/tutorial",
+    description: "Kelola tutorial dan video pembelajaran publik: artikel langkah, tautan video YouTube/Vimeo, kategori, durasi, dan status tayang — lengkap dengan jejak audit.",
+    status: "Konten belajar aktif",
+    comingSoon: "",
+    icon: <Clapperboard size={16} />,
   },
   {
     name: "Application Studio",

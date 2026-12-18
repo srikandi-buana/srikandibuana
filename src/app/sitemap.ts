@@ -14,6 +14,7 @@ const PUBLIC_ROUTES = [
   "/profil",
   "/program",
   "/pelatihan",
+  "/tutorial",
   "/kegiatan",
   "/kabar",
   "/galeri",

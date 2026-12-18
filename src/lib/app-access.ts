@@ -82,6 +82,11 @@ export function canAccessAppHref(identity: AppIdentity, href: string): boolean {
     return identity.roleKey === "secretary" || canAccessApp(identity, "studio");
   }
 
+  // Content editors (cms:publish) manage the public tutorial library too.
+  if (path === "/studio/tutorial" || path.startsWith("/studio/tutorial/")) {
+    return can(identity, "cms:publish") || canAccessApp(identity, "studio");
+  }
+
   const app = appKeyForHref(path);
   // Unknown internal workspace paths are hidden instead of inheriting the
   // launcher's public visibility. The route's server guard remains authoritative.
