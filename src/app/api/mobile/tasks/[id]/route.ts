@@ -5,7 +5,6 @@ import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { getIdentity } from "@/lib/session";
 import { can } from "@/lib/identity";
 import { FIELDS_BY_SLUG } from "@/config/fields";
-import { kirimPushMobileKePengguna } from "@/lib/mobile-push";
 
 export const dynamic = "force-dynamic";
 
@@ -183,10 +182,15 @@ export async function PATCH(request: Request, context: RouteContext) {
       after(async () => {
         try {
           const statusText = row.status === "selesai" ? "menandai selesai" : "mulai mengerjakan";
-          await kirimPushMobileKePengguna(row.created_by!, {
-            title: "Pembaruan tugas · Srikandi Buana",
-            body: `${identity.name || "Anggota"} ${statusText}: ${(row.reference_no ? row.reference_no + " · " : "") + row.title}`.slice(0, 180),
-            route: `/tasks?taskId=${row.id}`, channelId: "default",
+          const { kirimNotifikasi } = await import("@/lib/notifikasi");
+          await kirimNotifikasi({
+            userId: row.created_by!,
+            organizationId: identity.organizationId,
+            kind: "tugas.pembaruan",
+            judul: "Pembaruan tugas · Srikandi Buana",
+            isi: `${identity.name || "Anggota"} ${statusText}: ${(row.reference_no ? row.reference_no + " · " : "") + row.title}`.slice(0, 180),
+            url: `/app/bidang/${row.field_key}/tugas`,
+            routeMobile: `/tasks?taskId=${row.id}`,
           });
         } catch { /* push tidak pernah menggagalkan aksi */ }
       });
