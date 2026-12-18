@@ -355,8 +355,7 @@ export async function kirimPesan(input: {
   if (status === "aktif" && !adlAsisten) {
     after(async () => {
       try {
-        const { kirimPushKePengguna } = await import("@/lib/pesan-push");
-        const { kirimPushMobileKePengguna } = await import("@/lib/mobile-push");
+        const { kirimNotifikasi } = await import("@/lib/notifikasi");
         const penerima = rowsFromResult<{ user_id: string; pratinjau: boolean; jenis: string; boleh: boolean }>(await sql`
           SELECT
             p.user_id::text AS user_id,
@@ -377,24 +376,20 @@ export async function kirimPesan(input: {
           if (!orang.boleh) continue;
           const { muatPreferensi } = await import("@/lib/pesan");
           const pref = await muatPreferensi(orang.user_id);
-          if (!pref.notifikasiPush) continue;
           const pratinjauIsi = pref.pratinjauPesan
             ? (isi || (lampiran.length ? "Mengirim lampiran" : "")).slice(0, 120)
             : "Anda menerima pesan baru.";
-          await Promise.allSettled([
-            kirimPushKePengguna(
-              orang.user_id,
-              "Pesan baru · Srikandi Buana",
-              pratinjauIsi,
-              `/app/pesan/${input.percakapanId}`,
-            ),
-            kirimPushMobileKePengguna(orang.user_id, {
-              title: "Pesan baru · Srikandi Buana",
-              body: pratinjauIsi,
-              route: `/messages/${input.percakapanId}`,
-              channelId: "default"
-            })
-          ]);
+          // Pintu notifikasi_push global dimiliki kirimNotifikasi (web + mobile
+          // konsisten, tercatat per kanal) — jenis pesan/grup dijaga di atas.
+          await kirimNotifikasi({
+            userId: orang.user_id,
+            organizationId: input.organizationId,
+            kind: "pesan.chat",
+            judul: "Pesan baru · Srikandi Buana",
+            isi: pratinjauIsi,
+            url: `/app/pesan/${input.percakapanId}`,
+            routeMobile: `/messages/${input.percakapanId}`,
+          });
         }
       } catch { /* push tidak pernah menggagalkan pengiriman */ }
     });
