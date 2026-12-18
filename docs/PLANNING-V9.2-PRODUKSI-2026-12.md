@@ -235,7 +235,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 32. ✓ Ringkasan anggaran vs realisasi per program — halaman `/app/keuangan/anggaran/ringkasan` (filter tahun buku): plafon budget disahkan/ditutup per program (pemetaan `field_budget_line_programs`) vs realisasi jurnal posted terhubung baris anggaran + komitmen terbuka + sisa plafon + % realisasi, baris "tanpa program", realisasi non-anggaran (jurnal bertag program tanpa tautan anggaran) sebagai informasi.
 
 ### Gelombang H — Produktivitas kantor
-33. ⬜ Biaya Operasional Kantor (register beban operasional).
+33. ✓ Biaya Operasional Kantor (register beban operasional) — `/app/keuangan/biaya-kantor` (filter bulan + kategori): register biaya rutin kantor (utilitas/ATK/sewa/transport/konsumsi/pemeliharaan/komunikasi/lainnya, referensi `BOK-YYYY-NNNNNN`) dengan siklus draf → dibukukan (jurnal `office_cost` draft: Dr akun beban / Cr kas-bank-e-wallet, mengikuti alur persetujuan 2 orang) / dibatalkan beralasan; immutability tanpa DELETE, guard akun beban-aktif & aset-aktif (0105).
 34. ⬜ Arsip Dokumen terpusat (indeks + pencarian).
 35. ⬜ Surat & disposisi sekretariat lanjutan.
 36. ⬜ Prakiraan Cuaca (integrasi data eksternal).
