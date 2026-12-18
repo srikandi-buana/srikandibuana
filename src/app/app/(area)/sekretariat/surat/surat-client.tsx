@@ -28,11 +28,31 @@ import {
   advanceSecretariatLetter,
   registerSecretariatLetter,
 } from "@/app/actions/secretariat-letters";
+import {
+  disposeSecretariatLetter,
+  progressSecretariatLetterDisposition,
+} from "@/app/actions/secretariat-letter-dispositions";
 
 import { SecretariatLetterCorrection, LetterSubmitButton } from "@/components/secretariat-letter-correction";
 
 type Direction = "masuk" | "keluar";
 type LetterStatus = "baru" | "diproses" | "selesai";
+type DispositionStatus = "menunggu" | "dikerjakan" | "selesai";
+
+export interface LetterDisposition {
+  id: string;
+  letter_id: string;
+  disposition_no: number;
+  assigned_label: string;
+  instruction: string;
+  due_date: string | null;
+  status: DispositionStatus;
+  notes: string | null;
+  disposed_by_label: string;
+  disposed_at: string;
+  completed_by_label: string | null;
+  completed_at: string | null;
+}
 
 export interface SecretariatLetter {
   id: string;
@@ -50,12 +70,14 @@ export interface SecretariatLetter {
 
 export function SuratClient({
   initialRows,
+  dispositions = {},
   actorName,
   result,
   canWrite,
   canGenerateDocuments,
 }: {
   initialRows: SecretariatLetter[];
+  dispositions?: Record<string, LetterDisposition[]>;
   actorName: string;
   result?: string;
   canWrite: boolean;
@@ -65,6 +87,7 @@ export function SuratClient({
     <SearchProvider>
       <Inner
         initialRows={initialRows}
+        dispositions={dispositions}
         actorName={actorName}
         result={result}
         canWrite={canWrite}
@@ -76,12 +99,14 @@ export function SuratClient({
 
 function Inner({
   initialRows,
+  dispositions = {},
   actorName,
   result,
   canWrite,
   canGenerateDocuments,
 }: {
   initialRows: SecretariatLetter[];
+  dispositions?: Record<string, LetterDisposition[]>;
   actorName: string;
   result?: string;
   canWrite: boolean;
@@ -92,8 +117,9 @@ function Inner({
   const [dir, setDir] = useState<Direction>("masuk");
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<SecretariatLetter | null>(null);
+  const [dispFor, setDispFor] = useState<SecretariatLetter | null>(null);
   useEffect(() => {
-    if (result) { setOpen(false); setEditing(null); }
+    if (result) { setOpen(false); setEditing(null); setDispFor(null); }
   }, [result, initialRows]);
 
   const counts = {
@@ -129,6 +155,12 @@ function Inner({
     invalid: { tone: "danger", text: "Data registrasi tidak valid. Periksa kembali isian." },
     unavailable: { tone: "danger", text: "Organisasi belum tersedia untuk menyimpan registrasi." },
     error: { tone: "danger", text: "Perubahan belum tersimpan. Periksa koneksi dan coba kembali." },
+    "disposition-created": { tone: "success", text: "Disposisi surat tersimpan dan tercatat pada audit." },
+    "disposition-updated": { tone: "success", text: "Status disposisi berhasil diperbarui." },
+    "disposition-transition": { tone: "warning", text: "Status disposisi telah berubah atau transisi yang diminta tidak diperbolehkan." },
+    "disposition-invalid": { tone: "danger", text: "Data disposisi tidak valid. Periksa kembali isian." },
+    "disposition-unavailable": { tone: "danger", text: "Surat tidak ditemukan untuk organisasi ini." },
+    "disposition-error": { tone: "danger", text: "Disposisi belum tersimpan. Periksa koneksi dan coba kembali." },
   };
 
   return (
@@ -263,6 +295,7 @@ function Inner({
                   </td>
                   <td className="whitespace-nowrap">
                     {canWrite && letter.status !== "selesai" ? <button type="button" onClick={() => setEditing(letter)} className="mb-2 block min-h-11 font-semibold text-primary-700">Koreksi data</button> : null}
+                    <button type="button" onClick={() => setDispFor(letter)} className="mb-2 block min-h-11 font-semibold text-primary-700">Disposisi{dispositions[letter.id]?.length ? ` (${dispositions[letter.id].length})` : ""}</button>
                     {canGenerateDocuments && letter.direction === "keluar" ? (
                       <Link
                         href={"/app/sekretariat/template/TPL-KEL?source_letter_id=" + letter.id}
@@ -284,6 +317,7 @@ function Inner({
             <p className="mt-1 text-xs text-muted">{letter.number ?? "Nomor resmi belum diisi"} · {letter.reference_no}</p>
             <p className="mt-1 text-xs">PIC {letter.assignee}</p>
             <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setDispFor(letter)} className="sb-btn sb-btn-outline min-h-11">Disposisi{dispositions[letter.id]?.length ? ` (${dispositions[letter.id].length})` : ""}</button>
               {canWrite && letter.status !== "selesai" ? <>
                 <button type="button" onClick={() => setEditing(letter)} className="sb-btn sb-btn-outline min-h-11">Koreksi data</button>
                 <form action={advanceSecretariatLetter}><input type="hidden" name="id" value={letter.id} /><input type="hidden" name="next" value={letter.status === "baru" ? "diproses" : "selesai"} /><LetterSubmitButton>{letter.status === "baru" ? "Mulai proses" : "Tandai selesai"}</LetterSubmitButton></form>
@@ -303,6 +337,21 @@ function Inner({
 
       <Modal open={editing !== null} onClose={() => setEditing(null)} title="Koreksi register surat" description="Perubahan memerlukan alasan dan tercatat dalam riwayat.">
         {editing ? <SecretariatLetterCorrection key={editing.id + editing.version} letter={editing} /> : null}
+      </Modal>
+      <Modal
+        open={dispFor !== null}
+        onClose={() => setDispFor(null)}
+        title="Disposisi surat"
+        description={dispFor ? `${dispFor.reference_no} · ${dispFor.subject}` : "Tindak lanjut surat ke pihak yang dituju."}
+      >
+        {dispFor ? (
+          <DisposisiSurat
+            key={dispFor.id + (dispositions[dispFor.id]?.length ?? 0)}
+            letter={dispFor}
+            items={dispositions[dispFor.id] ?? []}
+            canWrite={canWrite}
+          />
+        ) : null}
       </Modal>
       <Modal
         open={open}
@@ -379,6 +428,90 @@ function Inner({
           { label: "Selesai", value: selesai, note: `${diproses} sedang diproses`, href: "#daftar-surat", action: "Periksa surat selesai" },
         ]}
       />
+    </div>
+  );
+}
+
+function DisposisiSurat({
+  letter,
+  items,
+  canWrite,
+}: {
+  letter: SecretariatLetter;
+  items: LetterDisposition[];
+  canWrite: boolean;
+}) {
+  const today = new Date().toISOString().slice(0, 10);
+  return (
+    <div className="space-y-4">
+      {items.length ? (
+        <ol className="space-y-3">
+          {items.map((item) => {
+            const terlambat = item.status !== "selesai" && item.due_date !== null && item.due_date < today;
+            return (
+              <li key={item.id} className="rounded-[10px] border border-line p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="text-[12.5px] font-semibold text-ink">
+                    #{item.disposition_no} → {item.assigned_label}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {item.due_date ? (
+                      <Badge tone={terlambat ? "danger" : "neutral"}>
+                        Tenggat {formatDateID(item.due_date, "short")}{terlambat ? " · terlambat" : ""}
+                      </Badge>
+                    ) : null}
+                    <Badge tone={item.status === "selesai" ? "success" : item.status === "dikerjakan" ? "info" : "warning"}>
+                      {item.status}
+                    </Badge>
+                  </div>
+                </div>
+                <p className="mt-1.5 text-xs text-muted">{item.instruction}</p>
+                {item.notes ? <p className="mt-1 text-xs text-ink2">Catatan: {item.notes}</p> : null}
+                <p className="mt-1 font-mono text-[10px] text-muted2">
+                  Disposisi {formatDateID(item.disposed_at.slice(0, 10), "short")} oleh {item.disposed_by_label}
+                  {item.completed_at
+                    ? ` · selesai ${formatDateID(item.completed_at.slice(0, 10), "short")} oleh ${item.completed_by_label ?? "—"}`
+                    : ""}
+                </p>
+                {canWrite && item.status !== "selesai" ? (
+                  <form action={progressSecretariatLetterDisposition} className="mt-2 flex flex-wrap items-end gap-2">
+                    <input type="hidden" name="id" value={item.id} />
+                    <input type="hidden" name="next" value={item.status === "menunggu" ? "dikerjakan" : "selesai"} />
+                    <label className="text-[11px] text-muted">
+                      Catatan tindak lanjut
+                      <input name="notes" maxLength={2000} className="sb-input ml-2 min-h-11" placeholder="Opsional" />
+                    </label>
+                    <LetterSubmitButton>
+                      {item.status === "menunggu" ? "Mulai kerjakan" : "Tandai selesai"}
+                    </LetterSubmitButton>
+                  </form>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      ) : (
+        <p className="text-xs text-muted">Belum ada disposisi untuk surat ini.</p>
+      )}
+      {canWrite ? (
+        <form action={disposeSecretariatLetter} className="space-y-2 rounded-[10px] border border-line p-3">
+          <input type="hidden" name="letter_id" value={letter.id} />
+          <div className="sb-label">Disposisikan ke pihak lain</div>
+          <label className="block text-[11px] text-muted">
+            Tujuan
+            <input name="assigned_label" required minLength={2} maxLength={160} className="sb-input mt-1 w-full min-h-11" placeholder="Nama bidang / pejabat" />
+          </label>
+          <label className="block text-[11px] text-muted">
+            Instruksi
+            <textarea name="instruction" required minLength={2} maxLength={4000} rows={2} className="sb-input mt-1 w-full" placeholder="Isi disposisi / tindak lanjut yang diminta" />
+          </label>
+          <label className="block text-[11px] text-muted">
+            Batas waktu
+            <input type="date" name="due_date" min="1900-01-01" className="sb-input mt-1 w-full min-h-11" />
+          </label>
+          <LetterSubmitButton>Simpan disposisi</LetterSubmitButton>
+        </form>
+      ) : null}
     </div>
   );
 }

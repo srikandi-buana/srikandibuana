@@ -29,11 +29,11 @@ const bundle = await build({
   stdin: { contents: `import React from 'react'; import {createRoot} from 'react-dom/client';
     import {SuratClient} from './src/app/app/(area)/sekretariat/surat/surat-client';
     const rows=[{id:'10000000-0000-4000-8000-000000000001',version:'2026-11-29T12:00:00Z',reference_no:'REG-2026-000001',direction:'masuk',number:null,subject:'Undangan koordinasi desa',counterpart:'Pemerintah Desa',date:'2026-11-29',status:'baru',assignee:'Sekretaris',document_id:null}];
-    createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-6xl p-4"><SuratClient initialRows={rows} actorName="Sekretaris" canWrite={!location.search.includes('readonly')} canGenerateDocuments={true}/></main>);`, resolveDir:root, loader:'tsx' },
+    createRoot(document.getElementById('root')).render(<main className="mx-auto max-w-6xl p-4"><SuratClient initialRows={rows} dispositions={{}} actorName="Sekretaris" canWrite={!location.search.includes('readonly')} canGenerateDocuments={true}/></main>);`, resolveDir:root, loader:'tsx' },
   bundle:true, write:false, jsx:'automatic', platform:'browser', alias:{'@':root+'/src'}, define:{'process.env.NODE_ENV':'"production"'},
   plugins:[{name:'letter-boundaries', setup(plugin) {
-    plugin.onResolve({filter:/^(next\/link|@\/app\/actions\/secretariat-letters|@\/app\/actions\/secretariat-letter-corrections|@\/app\/actions\/editor-media)$/}, args=>({path:args.path,namespace:'mock'}));
-    plugin.onLoad({filter:/.*/,namespace:'mock'}, args=>({contents:args.path==='next/link' ? "import React from 'react'; export default function Link(props){return React.createElement('a',props);}" : "export async function registerSecretariatLetter(){}; export async function advanceSecretariatLetter(){}; export async function correctSecretariatLetter(){}; export async function listEditorMedia(){return [];};",loader:'js',resolveDir:root}));
+    plugin.onResolve({filter:/^(next\/link|@\/app\/actions\/secretariat-letters|@\/app\/actions\/secretariat-letter-corrections|@\/app\/actions\/secretariat-letter-dispositions|@\/app\/actions\/editor-media)$/}, args=>({path:args.path,namespace:'mock'}));
+    plugin.onLoad({filter:/.*/,namespace:'mock'}, args=>({contents:args.path==='next/link' ? "import React from 'react'; export default function Link(props){return React.createElement('a',props);}" : "export async function registerSecretariatLetter(){}; export async function advanceSecretariatLetter(){}; export async function correctSecretariatLetter(){}; export async function disposeSecretariatLetter(){}; export async function progressSecretariatLetterDisposition(){}; export async function listEditorMedia(){return [];};",loader:'js',resolveDir:root}));
   }}],
 });
 const css = readdirSync(root+'/.next/static/chunks').filter(file=>file.endsWith('.css')).map(file=>readFileSync(root+'/.next/static/chunks/'+file,'utf8')).join('\n');
