@@ -212,6 +212,9 @@ export default async function DokumenPage({
         description="Register dokumen dengan konten hasil generator, lampiran, klasifikasi akses, revisi, dan riwayat perubahan. Dokumen final tidak dihapus; setiap revisi memerlukan pemeriksaan ulang."
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            <Link href="/app/sekretariat/arsip" className="sb-btn sb-btn-outline">
+              Arsip terpusat
+            </Link>
             {!showArchived ? (
               <Link href="/app/sekretariat/template" className="sb-btn sb-btn-primary">
                 <FilePlus2 size={14} /> Generator dokumen
