@@ -242,6 +242,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Aktivitas", href: "/app/aktivitas" },
     { label: "Riwayat", href: "/app/riwayat" },
     { label: "Agenda", href: "/app/agenda" },
+    { label: "Prakiraan Cuaca", href: "/app/cuaca" },
     { label: "Penugasan", href: "/app/anggota/tugas" },
     { label: "Kontribusi", href: "/app/anggota/kontribusi" },
   ],
