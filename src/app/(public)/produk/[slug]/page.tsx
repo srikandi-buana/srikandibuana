@@ -10,6 +10,7 @@ import { loadPublicData } from "@/lib/public-data";
 import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 import { productQrDataUrl } from "@/lib/product-qr";
 import { ProductGallery, type ProductImageItem } from "@/components/product-gallery";
+import { ProductReviewForm } from "@/components/product-review-form";
 
 export const dynamic = "force-dynamic";
 
@@ -172,6 +173,29 @@ export default async function ProductDetail({
     quantity_label: string | null;
   }>(lotsResult);
 
+  const reviewsResult = await gallerySql`
+    SELECT id::text AS id, reviewer_name, rating, body, created_at::text AS created_at
+    FROM v9.business_product_reviews
+    WHERE product_id = ${product.id}
+      AND status = 'published'
+    ORDER BY created_at DESC
+    LIMIT 20
+  `;
+  const reviews = rowsFromResult<{
+    id: string;
+    reviewer_name: string;
+    rating: number;
+    body: string;
+    created_at: string;
+  }>(reviewsResult);
+  const ratingResult = await gallerySql`
+    SELECT count(*)::int AS jumlah, COALESCE(round(avg(rating)::numeric, 1), 0)::text AS rerata
+    FROM v9.business_product_reviews
+    WHERE product_id = ${product.id}
+      AND status = 'published'
+  `;
+  const ratingSummary = rowsFromResult<{ jumlah: number; rerata: string }>(ratingResult)[0] ?? { jumlah: 0, rerata: "0" };
+
   return (
     <div className="sb-shell py-10">
       <nav className="mb-5 flex items-center gap-2 text-[12px] text-muted">
@@ -284,6 +308,48 @@ export default async function ProductDetail({
           ) : null}
         </div>
       </div>
+
+      <section aria-label="Ulasan pembeli" className="mt-14 border-t border-line pt-8">
+        <h2 className="font-display text-[22px] font-semibold text-ink">Ulasan pembeli</h2>
+        <p className="mt-1 text-[12px] text-muted">
+          {ratingSummary.jumlah > 0
+            ? `Rerata ${ratingSummary.rerata} dari 5 · ${ratingSummary.jumlah} ulasan yang telah dimoderasi.`
+            : "Belum ada ulasan yang tayang untuk produk ini."}
+        </p>
+        {reviews.length ? (
+          <ul className="mt-5 grid gap-3 sm:grid-cols-2">
+            {reviews.map((ulasan) => (
+              <li key={ulasan.id} className="rounded-sb-sm border border-line bg-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="text-[12.5px] font-semibold text-ink">{ulasan.reviewer_name}</div>
+                  <div className="text-[11px] text-[var(--sb-warning)]" aria-label={`Penilaian ${ulasan.rating} dari 5`}>
+                    {"★".repeat(ulasan.rating)}
+                    <span className="text-line">{"★".repeat(5 - ulasan.rating)}</span>
+                  </div>
+                </div>
+                <p className="mt-2 text-[12px] leading-relaxed text-ink2">{ulasan.body}</p>
+                <div className="mt-2 text-[10.5px] text-muted">
+                  {new Date(ulasan.created_at).toLocaleDateString("id-ID", {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  })}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        <div className="mt-8 rounded-sb-sm border border-line bg-paper p-5">
+          <h3 className="font-display text-[16px] font-semibold text-ink">Tulis ulasan</h3>
+          <p className="mt-1 text-[11.5px] text-muted">
+            Ulasan Anda tayang setelah melalui moderasi petugas. Anda tidak perlu membuat akun.
+          </p>
+          <div className="mt-4">
+            <ProductReviewForm slug={product.slug} productName={product.product_name} />
+          </div>
+        </div>
+      </section>
 
       {related.length ? (
         <section className="mt-14">

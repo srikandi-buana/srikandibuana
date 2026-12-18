@@ -16,6 +16,7 @@ const SECTIONS: { key: string; label: string; group: string; comingSoon?: string
   { key: "katalog", label: "Produk", group: "Produk & Persediaan" },
   { key: "persediaan", label: "Gudang & Persediaan", group: "Produk & Persediaan" },
   { key: "pesanan", label: "Pelanggan & Pesanan", group: "Penjualan" },
+  { key: "ulasan", label: "Ulasan Produk", group: "Penjualan" },
   { key: "formulir", label: "Formulir & Pendataan", group: "Formulir" },
   { key: "pengajuan", label: "Pengajuan Keanggotaan", group: "Formulir" },
   { key: "dokumen", label: "Dokumen & Bukti", group: "Dokumen" },
@@ -33,7 +34,7 @@ export const FIELD_NAV_SECTIONS = SECTIONS;
 export function fieldVisibleSections(field: FieldDef): { key: string; label: string; group: string; comingSoon?: string }[] {
   return SECTIONS.filter((section) => {
     if (section.key === "pengajuan") return field.slug === "organisasi";
-    if (section.key === "katalog" || section.key === "persediaan" || section.key === "pesanan") return field.slug === "usaha";
+    if (section.key === "katalog" || section.key === "persediaan" || section.key === "pesanan" || section.key === "ulasan") return field.slug === "usaha";
     return true;
   });
 }

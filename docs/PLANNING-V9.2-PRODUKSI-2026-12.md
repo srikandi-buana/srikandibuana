@@ -243,7 +243,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 
 ### Gelombang I — Interaksi & komunitas
 38. 🟢 Obrolan grup per bidang.
-39. ⬜ Ulasan agribisnis publik (moderasi).
+39. 🟢 Ulasan agribisnis publik (moderasi).
 40. ⬜ Tutorial & video pembelajaran.
 41. ⬜ Notifikasi push web + mobile yang konsisten.
 

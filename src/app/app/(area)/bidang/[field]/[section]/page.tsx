@@ -17,6 +17,7 @@ import { FieldTrainingSection } from "@/components/field-training-section";
 import { FieldBusinessSection } from "@/components/field-business-section";
 import { FieldBusinessCatalogSection } from "@/components/field-business-catalog-section";
 import { FieldBusinessOrdersSection } from "@/components/field-business-orders-section";
+import { FieldBusinessReviewsSection } from "@/components/field-business-reviews-section";
 
 export const metadata: Metadata = { title: "Aplikasi Bidang" };
 
@@ -439,6 +440,12 @@ export default async function BidangSection({
     if (slug !== "usaha") notFound();
     const search = await searchParams;
     return <FieldBusinessOrdersSection field={field} result={search?.result} />;
+  }
+
+  if (section === "ulasan") {
+    if (slug !== "usaha") notFound();
+    const search = await searchParams;
+    return <FieldBusinessReviewsSection result={search?.result} />;
   }
 
   if (["rencana", "kegiatan", "tugas"].includes(section)) {
