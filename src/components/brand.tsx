@@ -4,7 +4,7 @@ import {
   ScanLine, SlidersHorizontal, Globe2, Handshake, FileText, CalendarDays,
   Newspaper, Images, CircleHelp, Info, Phone, ShieldCheck, Cookie, Image,
   Accessibility, TriangleAlert, LogIn, IdCard, Target, ShoppingBag, Network,
-  MessagesSquare, type LucideIcon,
+  MessagesSquare, Video, type LucideIcon,
 } from "lucide-react";
 
 const MAP: Record<string, LucideIcon> = {
@@ -25,6 +25,7 @@ const MAP: Record<string, LucideIcon> = {
   calendar: CalendarDays,
   news: Newspaper,
   gallery: Images,
+  video: Video,
   help: CircleHelp,
   info: Info,
   phone: Phone,

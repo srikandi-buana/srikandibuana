@@ -144,6 +144,12 @@ export const MEGA_MENU: MenuSection[] = [
             icon: "calendar",
           },
           {
+            label: "Tutorial & video belajar",
+            href: "/tutorial",
+            desc: "Panduan langkah dan video pembelajaran",
+            icon: "video",
+          },
+          {
             label: "Pemetaan minat & keterampilan",
             href: "/program?bidang=organisasi",
             desc: "Mengenali minat dan bakat setiap anggota",
@@ -358,6 +364,7 @@ export const FOOTER_MENU = [
     items: [
       { label: "Program Berjalan", href: "/program" },
       { label: "Pelatihan", href: "/pelatihan" },
+      { label: "Tutorial & Video", href: "/tutorial" },
       { label: "Kegiatan", href: "/kegiatan" },
       { label: "Kabar", href: "/kabar" },
     ],
