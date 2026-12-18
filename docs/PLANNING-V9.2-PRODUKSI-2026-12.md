@@ -239,7 +239,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 34. ✓ Arsip Dokumen terpusat (indeks + pencarian).
 35. ✓ Surat & disposisi sekretariat lanjutan.
 36. ✓ Prakiraan Cuaca (integrasi data eksternal).
-37. ⬜ Papan rekrutmen anggota baru.
+37. ✓ Papan rekrutmen anggota baru.
 
 ### Gelombang I — Interaksi & komunitas
 38. ⬜ Obrolan grup per bidang.
