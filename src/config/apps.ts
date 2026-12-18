@@ -233,6 +233,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Bagan Akun (COA)", href: "/app/keuangan/bagan-akun" },
     { label: "Iuran & Kontribusi", href: "/app/keuangan/iuran" },
     { label: "Piutang & Utang", href: "/app/keuangan/piutang-utang" },
+    { label: "Biaya Kantor", href: "/app/keuangan/biaya-kantor" },
   ],
   anggota: [
     { label: "Beranda Anggota", href: "/app/anggota" },
