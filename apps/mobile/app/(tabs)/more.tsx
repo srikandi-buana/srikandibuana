@@ -64,6 +64,13 @@ export default function MoreScreen() {
       {hasPermission(identity, "member:self") ? <RowLink icon="task" title="Kontribusi saya" body="Lihat alokasi kontribusi yang sudah diposting ke keanggotaan Anda." onPress={() => router.push("/contributions")} /> : null}
       <RowLink icon="agenda" title="Absensi GPS" body="Check-in kehadiran dengan lokasi perangkat apa adanya." onPress={() => router.push("/checkin")} />
       <RowLink icon="directory" title="Materi belajar" body="Tutorial dan video pembelajaran yang dipublikasikan." onPress={() => router.push("/materials")} />
+      {hasPermission(identity, "membership:activate") ? (
+        <>
+          <SectionHeader title="Super Admin" />
+          <RowLink icon="profile" title="Manajemen pengguna" body="Cari akun, ubah status dengan alasan, dan lihat ringkasan." onPress={() => router.push("/admin-users")} />
+          <RowLink icon="doc" title="Log audit" body="Jejak perubahan penting yang tercatat sistem." onPress={() => router.push("/admin-audit")} />
+        </>
+      ) : null}
       <RowLink icon="settings" title="Pengaturan" body="Sesi perangkat, privasi, dan preferensi akun." onPress={() => router.push("/settings")} />
 
       {showWorkspace ? (
