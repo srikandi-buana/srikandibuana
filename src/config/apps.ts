@@ -221,6 +221,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Arsip Dokumen", href: "/app/sekretariat/dokumen" },
     { label: "Arsip Terpusat", href: "/app/sekretariat/arsip" },
     { label: "Impor Dokumen", href: "/app/sekretariat/impor" },
+    { label: "OCR Dokumen (KTP/Akta)", href: "/app/sekretariat/ocr" },
     { label: "Template Surat & Dokumen", href: "/app/sekretariat/template" },
     { label: "Laporan Sekretariat", href: "/app/sekretariat/laporan" },
   ],
