@@ -1,8 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Redirect, router } from "expo-router";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useAuth } from "@/auth-context";
 import { mobileApi, MobileApiError } from "@/api";
+import {
+  aturKunciBiometrik,
+  autentikasiBiometrik,
+  bacaKunciBiometrik,
+  infoBiometrik,
+  type InfoBiometrik,
+} from "@/biometrik";
 import { theme } from "@/theme";
 import { Card, ErrorNotice, PageHeader, PrimaryButton, Screen } from "@/ui";
 
@@ -20,6 +27,38 @@ export default function SecuritySettingsScreen() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [bio, setBio] = useState<InfoBiometrik | null>(null);
+  const [kunciBio, setKunciBio] = useState(false);
+  const [bioSibuk, setBioSibuk] = useState(false);
+  const [bioPesan, setBioPesan] = useState("");
+
+  useEffect(() => {
+    void (async () => {
+      setKunciBio(await bacaKunciBiometrik());
+      setBio(await infoBiometrik());
+    })();
+  }, []);
+
+  async function ubahKunciBio() {
+    if (bioSibuk) return;
+    setBioSibuk(true);
+    setBioPesan("");
+    const target = !kunciBio;
+    const hasil = await autentikasiBiometrik(target ? "Aktifkan kunci biometrik" : "Matikan kunci biometrik");
+    if (!hasil.ok) {
+      setBioPesan(hasil.pesan);
+      setBioSibuk(false);
+      return;
+    }
+    await aturKunciBiometrik(target);
+    setKunciBio(target);
+    setBioPesan(
+      target
+        ? `Kunci biometrik aktif. Aplikasi meminta verifikasi ${bio?.label.toLowerCase() ?? "biometrik"} saat dibuka atau kembali dari latar belakang.`
+        : "Kunci biometrik dinonaktifkan.",
+    );
+    setBioSibuk(false);
+  }
 
   if (status === "signed-out") return <Redirect href="/login" />;
   function update(field: FieldName, value: string) { setValues((current) => ({ ...current, [field]: value })); }
@@ -81,6 +120,27 @@ export default function SecuritySettingsScreen() {
     {!!message ? <Text accessibilityRole="status" style={styles.success}>{message}</Text> : null}
     <PrimaryButton label={saving ? "Memperbarui..." : "Perbarui kata sandi"} onPress={() => void save()} disabled={saving} loading={saving} />
     <Text style={styles.sessionNote}>Sesi perangkat ini tetap aktif. Sesi lain dicabut setelah kata sandi berhasil diubah.</Text>
+    <Card style={styles.card}>
+      <Text style={styles.label}>KUNCI BIOMETRIK</Text>
+      <Text style={styles.note}>
+        {bio
+          ? bio.tersedia && bio.terdaftar
+            ? `Kunci aplikasi dengan ${bio.label} saat dibuka atau kembali dari latar belakang. Kunci/PIN perangkat tetap dapat dipakai sebagai cadangan, dan kunci ini hanya berlaku di perangkat ini.`
+            : bio.pesan
+          : "Memeriksa ketersediaan biometrik perangkat…"}
+      </Text>
+      {bio && bio.tersedia && bio.terdaftar ? (
+        <>
+          <PrimaryButton
+            label={bioSibuk ? "Memeriksa..." : kunciBio ? "Nonaktifkan kunci biometrik" : "Aktifkan kunci biometrik"}
+            onPress={() => void ubahKunciBio()}
+            disabled={bioSibuk}
+            loading={bioSibuk}
+          />
+          {bioPesan ? <Text accessibilityRole="status" style={kunciBio ? styles.success : styles.note}>{bioPesan}</Text> : null}
+        </>
+      ) : null}
+    </Card>
   </Screen>;
 }
 

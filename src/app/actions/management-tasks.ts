@@ -172,6 +172,20 @@ export async function createManagementTask(input: CreateTaskInput): Promise<Muta
     }
 
     refreshTaskRoutes(fieldKey);
+    if (assigneeUserId && assigneeUserId !== identity.userId) {
+      try {
+        const { kirimNotifikasi } = await import("@/lib/notifikasi");
+        await kirimNotifikasi({
+          userId: assigneeUserId,
+          organizationId: identity.organizationId,
+          kind: "tugas.penugasan",
+          judul: "Penugasan tugas · Srikandi Buana",
+          isi: `${identity.name || "Pengurus"} menugaskan Anda: ${title}`.slice(0, 180),
+          url: `/app/bidang/${fieldKey}/tugas`,
+          routeMobile: `/tasks?taskId=${rows[0].id}`,
+        });
+      } catch { /* push tidak pernah menggagalkan aksi */ }
+    }
     return { ok: true, message: "Tugas berhasil disimpan." };
   } catch (reason) {
     return failed("management-task-create", reason);
@@ -272,7 +286,7 @@ export async function reassignManagementTask(
 
   try {
     const sql = getV9Sql();
-    const rows = rowsFromResult<{ id: string; field_key: string }>(await sql`
+    const rows = rowsFromResult<{ id: string; field_key: string; title: string }>(await sql`
       WITH target_assignee AS (
         SELECT
           account.id AS user_id,
@@ -339,7 +353,7 @@ export async function reassignManagementTask(
         FROM changed
         RETURNING id
       )
-      SELECT changed.id::text AS id, changed.field_key
+      SELECT changed.id::text AS id, changed.field_key, changed.title
       FROM changed
       INNER JOIN audit ON true
     `);
@@ -354,6 +368,20 @@ export async function reassignManagementTask(
     }
 
     refreshTaskRoutes(rows[0].field_key);
+    if (assigneeUserId && assigneeUserId !== identity.userId) {
+      try {
+        const { kirimNotifikasi } = await import("@/lib/notifikasi");
+        await kirimNotifikasi({
+          userId: assigneeUserId,
+          organizationId: identity.organizationId,
+          kind: "tugas.penugasan",
+          judul: "Penugasan tugas · Srikandi Buana",
+          isi: `${identity.name || "Pengurus"} menugaskan Anda: ${rows[0].title}`.slice(0, 180),
+          url: `/app/bidang/${rows[0].field_key}/tugas`,
+          routeMobile: `/tasks?taskId=${rows[0].id}`,
+        });
+      } catch { /* push tidak pernah menggagalkan aksi */ }
+    }
     return { ok: true, message: "Delegasi dan tenggat berhasil diperbarui." };
   } catch (reason) {
     return failed("management-task-reassign", reason);

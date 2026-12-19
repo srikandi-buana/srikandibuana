@@ -3,6 +3,7 @@ import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, Vi
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { mobileApi, MobileApiError } from "@/api";
+import { bacaCache, simpanCache, waktuSingkat } from "@/offline-cache";
 import { theme } from "@/theme";
 import { Card, EmptyState, ErrorNotice, LoadingState, PageHeader } from "@/ui";
 
@@ -32,12 +33,24 @@ export default function MaterialsScreen() {
   const [terbuka, setTerbuka] = useState<string | null>(null);
   const [detail, setDetail] = useState<Record<string, MateriDetail>>({});
   const [memuatDetail, setMemuatDetail] = useState<string | null>(null);
+  const [luring, setLuring] = useState<string | null>(null);
 
   const muat = useCallback(async () => {
     setError(null);
     try {
-      setPayload(await mobileApi<Payload>("/api/mobile/materials?limit=30"));
+      const hasil = await mobileApi<Payload>("/api/mobile/materials?limit=30");
+      setPayload(hasil);
+      setLuring(null);
+      void simpanCache("materi", hasil);
     } catch (reason) {
+      if (reason instanceof MobileApiError && reason.status === 0) {
+        const cache = await bacaCache<Payload>("materi");
+        if (cache) {
+          setPayload(cache.data);
+          setLuring(waktuSingkat(cache.disimpanPada));
+          return;
+        }
+      }
       setError(reason instanceof MobileApiError ? reason.message : "Materi belajar tidak dapat dimuat.");
     } finally {
       setLoading(false);
@@ -84,6 +97,12 @@ export default function MaterialsScreen() {
         />
 
         {loading ? <LoadingState label="Memuat materi belajar..." /> : null}
+        {!loading && luring ? (
+          <Text style={styles.luring}>
+            Mode luring — menampilkan data tersimpan {luring}. Materi terbaru belum tersedia sampai perangkat
+            terhubung kembali.
+          </Text>
+        ) : null}
         {!loading && error ? <ErrorNotice message={error} onRetry={() => void muat()} /> : null}
         {!loading && !error && (payload?.materials.length ?? 0) === 0 ? (
           <EmptyState
@@ -136,6 +155,10 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   content: { padding: 16, paddingBottom: 32 },
   card: { marginTop: 12 },
+  luring: {
+    marginTop: 12, fontSize: 12, color: theme.color.inkSoft, backgroundColor: theme.color.goldSoft,
+    borderRadius: 10, padding: 10, lineHeight: 17,
+  },
   judul: { fontSize: 14, fontWeight: "700", color: theme.color.ink },
   metaRow: { flexDirection: "row", gap: 6, marginTop: 4 },
   meta: { fontSize: 11.5, color: theme.color.muted, fontWeight: "600" },
