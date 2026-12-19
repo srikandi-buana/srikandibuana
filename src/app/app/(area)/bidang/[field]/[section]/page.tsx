@@ -14,6 +14,7 @@ import { FieldOperationsSection } from "@/components/field-operations-section";
 import { FieldTeamSection } from "@/components/field-team-section";
 import { FieldAgricultureSection } from "@/components/field-agriculture-section";
 import { FieldTrainingSection } from "@/components/field-training-section";
+import { FieldSensorSection } from "@/components/field-sensor-section";
 import { FieldBusinessSection } from "@/components/field-business-section";
 import { FieldBusinessCatalogSection } from "@/components/field-business-catalog-section";
 import { FieldBusinessOrdersSection } from "@/components/field-business-orders-section";
@@ -401,6 +402,10 @@ export default async function BidangSection({
   if (section === "tim") {
     const search = await searchParams;
     return <FieldTeamSection field={field} result={search?.result} />;
+  }
+
+  if (section === "sensor") {
+    return <FieldSensorSection field={field} />;
   }
 
   if (section === "data" && slug === "pertanian") {
