@@ -31,6 +31,7 @@
 - [x] 46. **Mobile member** — profil digital, absensi GPS, jadwal, materi, iuran (lihat 40; `v9.member_checkins` + `/api/mobile/checkins` + `/api/mobile/materials`; aplikasi Expo in-repo `apps/mobile` dgn `checkin.tsx` & `materials.tsx`; GPS jujur apa adanya; PR #256; `scripts/test-mobile-member.mjs` 5/5).
 - [x] 47. **Mobile Super Admin** — manajemen pengguna & audit log (lihat butir 47 di atas; PR #258).
 - [x] 48. **Push notifikasi server, biometrik, offline sync** (lihat butir 48 di bawah; PR #260).
+- [x] 49. **Sensor IoT kolam & lahan** — perangkat + token, ingest pembacaan, ambang & peringatan, konsol (lihat butir 49 di bawah; PR #262).
 
 ## Gelombang A–J — selesai ✓
 
@@ -48,13 +49,18 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 > Catatan: aplikasi Expo nyata ada di `apps/mobile/` (in-repo) — SDK 58, `@srikandi-buana/mobile`,
 > `src/mobile-api.ts`. Langkah 40 memuat aturan agen mobile; iuran & profil sudah berfungsi di aplikasi.
 
-> RINGKASAN diperbarui: 28–48 — **Gelombang K (aplikasi mobile) TUNTAS** (member, super admin,
-> push/biometrik/luring). Langkah berikutnya: Gelombang L (integrasi lapangan) atau M (monetisasi)
-> — menunggu prioritas pengurus; keputusan kebijakan Bab 28 masih diperlukan untuk M.
+> RINGKASAN diperbarui: 28–49 — **Gelombang K (aplikasi mobile) TUNTAS** (member, super admin,
+> push/biometrik/luring); **Gelombang L dibuka** dgn langkah 49 sensor IoT 🟢. Berikutnya: 50 drone
+> & citra lahan; 51 QRIS/VA menunggu keputusan kebijakan Bab 28.
 
-## Gelombang L–M — antrian (lihat dokumen induk)
+## Gelombang L — Integrasi Lapangan (berjalan)
 
-- **L (integrasi lapangan)**: 49 sensor IoT, 50 drone & citra lahan, 51 pembayaran digital (QRIS/VA).
+- [x] 49. **Sensor IoT kolam & lahan (SensorReadings realtime)** — `v9.sensor_devices` + `v9.sensor_readings` + `v9.sensor_alerts` (migrasi 0117; token perangkat `sens_...` hanya-hash, batch 1–20, validasi jujur 12 metrik, ambang per perangkat TANPA bawaan; peringatan transisi aman→melanggar + tutup saat pulih; `POST /api/iot/readings` + konsol "Sensor IoT" di bidang dgn polling jujur 30 detik; guard `field:<bidang>:manage`; PR #262; `scripts/test-sensor-iot.mjs` 5/5).
+- [ ] 50. **Drone & citra lahan** — unggah citra, anotasi petak, deteksi sederhana.
+- [ ] 51. **Pembayaran digital (QRIS/VA)** — menunggu keputusan kebijakan Bab 28.
+
+## Gelombang M — antrian (lihat dokumen induk)
+
 - **M (kesiapan investasi & monetisasi)**: 52 langganan tier, 53 onboarding mandiri, 54 halaman harga, 55 metering, 56 laporan kesehatan bisnis.
 
 ## Aturan Tetap (ringkas; rinci di dokumen induk "Cara Kerja Rilis")

@@ -254,12 +254,12 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 45. 🟢 Bantuan AI untuk penyusunan laporan.
 
 ### Gelombang K — Mobile (React Native / Expo)
-46. ⬜ Mobile Member: profil digital, absensi GPS, jadwal, materi, iuran.
-47. ⬜ Mobile Super Admin: manajemen pengguna & audit log.
-48. ⬜ Push notifikasi server, biometrik, offline sync.
+46. 🟢 Mobile Member: profil digital, absensi GPS, jadwal, materi belajar, iuran.
+47. 🟢 Mobile Super Admin: manajemen pengguna & audit log.
+48. 🟢 Push notifikasi server, biometrik, offline sync.
 
 ### Gelombang L — Integrasi lapangan
-49. ⬜ Sensor IoT kolam & lahan (SensorReadings realtime).
+49. 🟢 Sensor IoT kolam & lahan (SensorReadings realtime).
 50. ⬜ Drone & citra lahan (pemetaan).
 51. ⬜ Integrasi pembayaran digital (QRIS/VA).
 
