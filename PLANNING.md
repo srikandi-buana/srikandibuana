@@ -30,23 +30,27 @@
 - [x] 45. **Bantuan AI laporan pengurus** — `v9.report_drafts` (`src/lib/laporan-ai.ts`; privasi warga; `JANGAN mengarang`).
 - [x] 46. **Mobile member** — profil digital, absensi GPS, jadwal, materi, iuran (lihat 40; `v9.member_checkins` + `/api/mobile/checkins` + `/api/mobile/materials`; aplikasi Expo in-repo `apps/mobile` dgn `checkin.tsx` & `materials.tsx`; GPS jujur apa adanya; PR #256; `scripts/test-mobile-member.mjs` 5/5).
 - [x] 47. **Mobile Super Admin** — manajemen pengguna & audit log (lihat butir 47 di atas; PR #258).
+- [x] 48. **Push notifikasi server, biometrik, offline sync** (lihat butir 48 di bawah; PR #260).
 
 ## Gelombang A–J — selesai ✓
 
 Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2-PRODUKSI-2026-12.md`
 "NEXT 100 STEPS" untuk rincian langkah 1–45 per gelombang.
 
-## Gelombang K — Aplikasi Mobile (sedang berjalan)
+## Gelombang K — Aplikasi Mobile (TUNTAS)
 
 - [x] 46. **Mobile Member** — profil digital, absensi GPS, jadwal & materi, iuran (lihat 40).
 - [x] 47. **Mobile Super Admin** — manajemen pengguna & audit log (`/api/mobile/admin/users` + `/users/status` + `/audit`; layar `admin-users.tsx` & `admin-audit.tsx`; guard `membership:activate`; alasan wajib + audit sebelum-sesudah + sesi dicabut; PR #258; `scripts/test-mobile-admin.mjs` 5/5; tanpa migrasi baru).
-- [ ] 48. **Push notifikasi server, biometrik, offline sync** (lihat 41).
+- [x] 48. **Push notifikasi server, biometrik, offline sync** (lihat 41; kawat `tugas.penugasan` di `management-tasks.ts`; `BiometricGate` + `expo-local-authentication`; cache luring baca-saja `offline-cache.ts`; perbaikan bug batas check-in zona waktu; PR #260; `scripts/test-mobile-push-biometrik-luring.mjs` 5/5).
+
+> ✅ **Gelombang K (Aplikasi Mobile) — TUNTAS** (46, 47, 48). Berikutnya: Gelombang L (integrasi lapangan) atau M (monetisasi) — sesuai prioritas pengurus; keputusan kebijakan Bab 28 masih menggantung untuk M.
 
 > Catatan: aplikasi Expo nyata ada di `apps/mobile/` (in-repo) — SDK 58, `@srikandi-buana/mobile`,
 > `src/mobile-api.ts`. Langkah 40 memuat aturan agen mobile; iuran & profil sudah berfungsi di aplikasi.
 
-> RINGKASAN diperbarui: 28–47 — Srikandi Buana siap menutup Gelombang K (aplikasi mobile member
-> & super admin berfungsi). Langkah berikutnya: 48 push server, biometrik, offline sync.
+> RINGKASAN diperbarui: 28–48 — **Gelombang K (aplikasi mobile) TUNTAS** (member, super admin,
+> push/biometrik/luring). Langkah berikutnya: Gelombang L (integrasi lapangan) atau M (monetisasi)
+> — menunggu prioritas pengurus; keputusan kebijakan Bab 28 masih diperlukan untuk M.
 
 ## Gelombang L–M — antrian (lihat dokumen induk)
 
