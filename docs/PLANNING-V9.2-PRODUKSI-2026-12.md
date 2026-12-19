@@ -249,7 +249,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 
 ### Gelombang J — Kecerdasan (AI)
 42. 🟢 "Tanya Srikandi" chatbot (LLM API).
-43. ⬜ Analitik cerdas: prediksi hasil panen, deteksi anomali keuangan.
+43. 🟢 Analitik cerdas: prediksi hasil panen, deteksi anomali keuangan.
 44. ⬜ OCR dokumen (KTP/Akta) untuk input otomatis.
 45. ⬜ Bantuan AI untuk penyusunan laporan.
 
