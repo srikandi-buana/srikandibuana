@@ -29,6 +29,7 @@
 - [x] 44. **OCR dokumen** — `v9.document_ocr_runs` (`src/lib/ocr-dokumen.ts`, ambang kepercayaan).
 - [x] 45. **Bantuan AI laporan pengurus** — `v9.report_drafts` (`src/lib/laporan-ai.ts`; privasi warga; `JANGAN mengarang`).
 - [x] 46. **Mobile member** — profil digital, absensi GPS, jadwal, materi, iuran (lihat 40; `v9.member_checkins` + `/api/mobile/checkins` + `/api/mobile/materials`; aplikasi Expo in-repo `apps/mobile` dgn `checkin.tsx` & `materials.tsx`; GPS jujur apa adanya; PR #256; `scripts/test-mobile-member.mjs` 5/5).
+- [x] 47. **Mobile Super Admin** — manajemen pengguna & audit log (lihat butir 47 di atas; PR #258).
 
 ## Gelombang A–J — selesai ✓
 
@@ -38,14 +39,14 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 ## Gelombang K — Aplikasi Mobile (sedang berjalan)
 
 - [x] 46. **Mobile Member** — profil digital, absensi GPS, jadwal & materi, iuran (lihat 40).
-- [ ] 47. **Mobile Super Admin** — manajemen pengguna & audit log.
+- [x] 47. **Mobile Super Admin** — manajemen pengguna & audit log (`/api/mobile/admin/users` + `/users/status` + `/audit`; layar `admin-users.tsx` & `admin-audit.tsx`; guard `membership:activate`; alasan wajib + audit sebelum-sesudah + sesi dicabut; PR #258; `scripts/test-mobile-admin.mjs` 5/5; tanpa migrasi baru).
 - [ ] 48. **Push notifikasi server, biometrik, offline sync** (lihat 41).
 
 > Catatan: aplikasi Expo nyata ada di `apps/mobile/` (in-repo) — SDK 58, `@srikandi-buana/mobile`,
 > `src/mobile-api.ts`. Langkah 40 memuat aturan agen mobile; iuran & profil sudah berfungsi di aplikasi.
 
-> RINGKASAN diperbarui: 28–46 — Srikandi Buana siap untuk Gelombang K (aplikasi mobile member
-> berfungsi). Langkah berikutnya: 47 Mobile Super Admin.
+> RINGKASAN diperbarui: 28–47 — Srikandi Buana siap menutup Gelombang K (aplikasi mobile member
+> & super admin berfungsi). Langkah berikutnya: 48 push server, biometrik, offline sync.
 
 ## Gelombang L–M — antrian (lihat dokumen induk)
 
