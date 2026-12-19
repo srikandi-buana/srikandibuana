@@ -1,0 +1,78 @@
+# PLANNING — OPERASIONAL (kerja ulang langkah 28 ke atas)
+
+> ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
+> hilang dari workspace karena reset sandbox — keduanya tidak pernah dilacak git. Isi di
+> bawah direkonstruksi dari catatan sesi; bagian yang tidak dipastikan tidak dikarang.
+> **Rencana induk 100 langkah + status gelombang** yang terlacak ada di
+> `docs/PLANNING-V9.2-PRODUKSI-2026-12.md` — rujukan utama, jangan dirusak.
+> Keputusan kebijakan menggantung (§28) ada di `docs/PLANNING-V9.2-PRODUKSI-2026-12.md` Bab 28
+> dan `docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md`.
+
+## STATUS LANGKAH (28–46)
+
+- [x] 28. **Verifikasi dokumen** — stamp VERIFIED + `v9.document_verifications`; publikasi: status `verified` saja.
+- [x] 29. **Laporan bulanan & ekspor spreadsheet** — Neraca/Laba Rugi/Arus Kas otomatis + XLSX/CSV (`src/lib/xlsx.ts`, `src/lib/report-export.ts`).
+- [x] 30. **Laporan transparansi publik** — `/transparansi` (hanya `ratified`, snapshot beku, tanpa PII).
+- [x] 31. **Pengadaan & permintaan belanja** — `v9.procurement_requests` (PR-YYYY) + `v9.procurement_items`.
+- [x] 32. **Tanda tangan digital ringan** — `v9.digital_signatures` (SHA-256 dokumen + verifikasi ulang).
+- [x] 33. **Papan pengumuman & pengesahan pengurus** — `v9.announcements` (ANN-) + `v9.announcement_approvals` (2-tahap).
+- [x] 34. **Data alat & pemeliharaan** — `v9.equipment_assets` + `v9.equipment_maintenances`.
+- [x] 35. **Laporan kegiatan warga** — `v9.member_activity_reports` (LKW-) + pengesahan pengurus.
+- [x] 36. **Halaman publik bidang** (okupansi–produksi–musim) — `/bidang/[slug]`.
+- [x] 37. **Ekspor & arsip laporan publik** — PDF sederhana (tanpa dependensi) + `v9.public_report_exports`.
+- [x] 38. **Penyuntingan halaman publik** — `v9.public_page_drafts` + 5 strategi halaman.
+- [x] 39. **Pusat keamanan** — checklist + audit log gabungan (`/app/admin/keamanan`).
+- [x] 40. **Perintah untuk agen mobile** — `/agent.md` publik (aturan agen mobile; dibaca aplikasi).
+- [x] 41. **Notifikasi push web (VAPID)** — `src/lib/pesan-push.ts`, `v9.push_subscriptions`.
+- [x] 42. **Asisten keuangan "Tanya Srikandi"** — chatbot anggaran + hati nurani (`tanya`), larangan merah (`v9` privasi/pembukuan).
+- [x] 43. **Analitik cerdas** — `v9.analytics_runs` (kuadrat-terkecil, anomali median; `JANGAN mengarang`).
+- [x] 44. **OCR dokumen** — `v9.document_ocr_runs` (`src/lib/ocr-dokumen.ts`, ambang kepercayaan).
+- [x] 45. **Bantuan AI laporan pengurus** — `v9.report_drafts` (`src/lib/laporan-ai.ts`; privasi warga; `JANGAN mengarang`).
+- [x] 46. **Mobile member** — profil digital, absensi GPS, jadwal, materi, iuran (lihat 40; `v9.member_checkins` + `/api/mobile/checkins` + `/api/mobile/materials`; aplikasi Expo in-repo `apps/mobile` dgn `checkin.tsx` & `materials.tsx`; GPS jujur apa adanya; PR #256; `scripts/test-mobile-member.mjs` 5/5).
+
+## Gelombang A–J — selesai ✓
+
+Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2-PRODUKSI-2026-12.md`
+"NEXT 100 STEPS" untuk rincian langkah 1–45 per gelombang.
+
+## Gelombang K — Aplikasi Mobile (sedang berjalan)
+
+- [x] 46. **Mobile Member** — profil digital, absensi GPS, jadwal & materi, iuran (lihat 40).
+- [ ] 47. **Mobile Super Admin** — manajemen pengguna & audit log.
+- [ ] 48. **Push notifikasi server, biometrik, offline sync** (lihat 41).
+
+> Catatan: aplikasi Expo nyata ada di `apps/mobile/` (in-repo) — SDK 58, `@srikandi-buana/mobile`,
+> `src/mobile-api.ts`. Langkah 40 memuat aturan agen mobile; iuran & profil sudah berfungsi di aplikasi.
+
+> RINGKASAN diperbarui: 28–46 — Srikandi Buana siap untuk Gelombang K (aplikasi mobile member
+> berfungsi). Langkah berikutnya: 47 Mobile Super Admin.
+
+## Gelombang L–M — antrian (lihat dokumen induk)
+
+- **L (integrasi lapangan)**: 49 sensor IoT, 50 drone & citra lahan, 51 pembayaran digital (QRIS/VA).
+- **M (kesiapan investasi & monetisasi)**: 52 langganan tier, 53 onboarding mandiri, 54 halaman harga, 55 metering, 56 laporan kesehatan bisnis.
+
+## Aturan Tetap (ringkas; rinci di dokumen induk "Cara Kerja Rilis")
+
+1. Tiap fitur = migrasi (tabel + guard trigger + grants + ledger `schema_migrations`) + lib murni + server action bergerbang izin + audit + UI `sb-*` + uji otomatis (lib + skema + aksi nyata PGlite + guard/audit/ledger).
+2. QA wajib: `tsc` 0, `build` 0, `verify-core-shell-contract`, uji domain baru + regresi, `test-fresh-install`, sapuan istilah terlarang.
+3. Ritual git: commit hanya berkas tugas (`langkah-NN-04XX`), PR body via `--body-file`, `gh pr merge` perintah terpisah, verifikasi merge.
+4. Produksi: migrasi via Supabase `execute_query` (ledger `checksum` + `ON CONFLICT DO NOTHING`), audit hasil, Vercel deploy READY+PROMOTED.
+5. Jangan pernah merusak: fungsi/komponen yang sudah ada; daftar lengkap lihat dokumen induk.
+
+## Milestone (dari dokumen induk — tetap berlaku)
+
+- **Hari ke-5**: keputusan kebijakan §28 minimal 3/5 diputuskan pengurus (pajak, iuran, penandatangan laporan, HPP).
+- **Hari ke-10**: Gelombang K selesai (mobile member + super admin + push) → aplikasi bisa dipakai anggota.
+- **Hari ke-15**: Gelombang L dibuka bila hardware/sumber data tersedia.
+- **Hari ke-20**: uji beban + audit keamanan ulang.
+- **Hari ke-25**: Gelombang M (monetisasi) disiapkan.
+- **Hari ke-30**: demo untuk calon pembeli/pemodal (due-diligence paket).
+
+## Rencana cadangan (bila API eksternal ditolak/dibatasi)
+
+1. LLM API → mode statistik lokal (analitik sudah lokal) + antrean tugas manual.
+2. Data cuaca eksternal → input manual warga + arsip lokal (sudah ada).
+3. Push notification → email (sudah ada) + notifikasi in-app.
+4. OCR → unggah + input manual (sudah ada).
+5. Vercel/Supabase → self-host Docker (lihat `docs/DEPLOY-SUPABASE-VERCEL.md`).
