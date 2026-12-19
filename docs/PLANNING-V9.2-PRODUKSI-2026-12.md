@@ -251,7 +251,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 42. 🟢 "Tanya Srikandi" chatbot (LLM API).
 43. 🟢 Analitik cerdas: prediksi hasil panen, deteksi anomali keuangan.
 44. 🟢 OCR dokumen (KTP/Akta) untuk input otomatis.
-45. ⬜ Bantuan AI untuk penyusunan laporan.
+45. 🟢 Bantuan AI untuk penyusunan laporan.
 
 ### Gelombang K — Mobile (React Native / Expo)
 46. ⬜ Mobile Member: profil digital, absensi GPS, jadwal, materi, iuran.

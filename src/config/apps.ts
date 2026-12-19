@@ -203,6 +203,7 @@ export const CORE_NAV: Record<"pengurus" | "sekretariat" | "keuangan" | "anggota
     { label: "Laporan Organisasi", href: "/app/pengurus/laporan" },
     { label: "Kinerja & Indikator", href: "/app/pengurus/indikator" },
     { label: "Analitik Cerdas", href: "/app/pengurus/analitik" },
+    { label: "Penyusun Laporan (AI)", href: "/app/pengurus/laporan-ai" },
     { label: "Pengaturan Organisasi", href: "/app/pengurus/pengaturan" },
   ],
   // Menu mengikuti Blueprint §9.3 (14 menu).
