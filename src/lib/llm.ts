@@ -11,6 +11,8 @@
 export interface PesanLLM {
   peran: "system" | "user" | "assistant";
   isi: string;
+  /** Data URL gambar (data:image/...;base64,...) — untuk model ber-visi (OCR). */
+  gambar?: string;
 }
 
 export type HasilLLM =
@@ -45,7 +47,7 @@ interface ResponsChatCompletions {
  *  kegagalan dikembalikan sebagai status yang jujur. */
 export async function kirimPesanLLM(
   pesan: readonly PesanLLM[],
-  opsi: { timeoutMs?: number; maksToken?: number } = {},
+  opsi: { timeoutMs?: number; maksToken?: number; temperature?: number } = {},
 ): Promise<HasilLLM> {
   const konfigurasi = konfigurasiLLM();
   if (!konfigurasi) {
@@ -64,9 +66,14 @@ export async function kirimPesanLLM(
       },
       body: JSON.stringify({
         model: konfigurasi.model,
-        messages: pesan.map((p) => ({ role: p.peran, content: p.isi })),
+        messages: pesan.map((p) => ({
+          role: p.peran,
+          content: p.gambar
+            ? [{ type: "text", text: p.isi }, { type: "image_url", image_url: { url: p.gambar } }]
+            : p.isi,
+        })),
         max_tokens: opsi.maksToken ?? 700,
-        temperature: 0.4,
+        temperature: opsi.temperature ?? 0.4,
       }),
       signal: AbortSignal.timeout(timeoutMs),
     });
