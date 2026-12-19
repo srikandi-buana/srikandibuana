@@ -75,7 +75,7 @@ export async function GET(request: Request) {
       SELECT count(*)::int AS hari_ini FROM v9.member_checkins
       WHERE organization_id = ${identity.organizationId}
         AND user_id = ${identity.userId}
-        AND checked_in_at >= (now() AT TIME ZONE 'Asia/Jakarta')::date
+        AND checked_in_at AT TIME ZONE 'Asia/Jakarta' >= (now() AT TIME ZONE 'Asia/Jakarta')::date
     `);
     return NextResponse.json(
       { ok: true, checkins: rows, summary: { today: ringkas?.hari_ini ?? 0, maxPerDay: MAKS_ABSENSI_PER_HARI } },
@@ -125,7 +125,7 @@ export async function POST(request: Request) {
       SELECT count(*)::int AS n FROM v9.member_checkins
       WHERE organization_id = ${identity.organizationId}
         AND user_id = ${identity.userId}
-        AND checked_in_at >= (now() AT TIME ZONE 'Asia/Jakarta')::date
+        AND checked_in_at AT TIME ZONE 'Asia/Jakarta' >= (now() AT TIME ZONE 'Asia/Jakarta')::date
     `);
     if ((dipakai?.n ?? 0) >= MAKS_ABSENSI_PER_HARI) {
       return fail(429, `Batas ${MAKS_ABSENSI_PER_HARI} check-in per hari sudah tercapai.`);

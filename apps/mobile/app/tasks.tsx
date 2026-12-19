@@ -6,6 +6,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { File as ExpoFile, Paths } from "expo-file-system";
 import { useAuth } from "@/auth-context";
 import { API_ORIGIN, hasAnyPermission, hasPermission, mobileApi, MobileApiError, readMobileToken } from "@/api";
+import { bacaCache, simpanCache, waktuSingkat } from "@/offline-cache";
 import { RichText } from "@/rich-text";
 import { LinearGradient } from "expo-linear-gradient";
 import { theme } from "@/theme";
@@ -105,6 +106,7 @@ export default function TasksScreen() {
   const [data, setData] = useState<Payload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [luring, setLuring] = useState<string | null>(null);
   const [filter, setFilter] = useState<FilterKey>(initialFilter);
   const [fieldFilter, setFieldFilter] = useState<string | null>(
     typeof params.field === "string" && params.field.trim() ? params.field.trim().toLowerCase() : null
@@ -142,7 +144,17 @@ export default function TasksScreen() {
       const next = await mobileApi<Payload>(tasksUrl(0));
       setData(next);
       setSelected((prev) => (prev ? next.tasks.find((t) => t.id === prev.id) ?? prev : prev));
+      setLuring(null);
+      void simpanCache("tugas", next);
     } catch (cause) {
+      if (cause instanceof MobileApiError && cause.status === 0) {
+        const cache = await bacaCache<Payload>("tugas");
+        if (cache) {
+          setData(cache.data);
+          setLuring(waktuSingkat(cache.disimpanPada));
+          return;
+        }
+      }
       setError(cause instanceof Error ? cause.message : "Tugas belum dapat dimuat.");
       if (cause instanceof MobileApiError && cause.status === 401) await refresh();
     } finally {
@@ -481,6 +493,12 @@ export default function TasksScreen() {
           />
         )}
 
+        {luring ? (
+          <Text style={styles.luringBanner}>
+            Mode luring — menampilkan data tersimpan {luring}. Tindakan tetap butuh koneksi server agar waktu
+            kejadian tercatat jujur.
+          </Text>
+        ) : null}
         {!!error && <ErrorNotice message={error} onRetry={() => void load()} />}
 
         {hasPermission(identity, "organization:read") && hasAnyPermission(identity, ["approval:read", "finance:journal:approve", "field:organisasi:review", "organization:team:approve"]) ? <>
@@ -689,6 +707,10 @@ function DetailRow({ label, value, danger = false }: { label: string; value: str
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: theme.color.canvas },
   content: { paddingHorizontal: 20, paddingTop: 14, paddingBottom: 28 },
+  luringBanner: {
+    fontSize: 12, color: theme.color.inkSoft, backgroundColor: theme.color.goldSoft,
+    borderRadius: 10, padding: 10, lineHeight: 17, marginBottom: 10,
+  },
   summaryRow: { flexDirection: "row", gap: 10, marginBottom: 6 },
   fieldBanner: {
     marginTop: 10,
