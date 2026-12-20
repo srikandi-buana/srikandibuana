@@ -261,7 +261,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 ### Gelombang L — Integrasi lapangan
 49. 🟢 Sensor IoT kolam & lahan (SensorReadings realtime).
 50. 🟢 Drone & citra lahan (pemetaan).
-51. ⬜ Integrasi pembayaran digital (QRIS/VA).
+51. 🟢 Integrasi pembayaran digital (QRIS/VA — kanal + verifikasi klaim terhadap mutasi nyata).
 
 ### Gelombang M — Kesiapan investasi & monetisasi (lihat Paradigma Baru)
 52. ⬜ Model langganan (tier: Dasar/Pro/Lembaga) + paywall modul.
