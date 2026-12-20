@@ -32,6 +32,7 @@
 - [x] 47. **Mobile Super Admin** — manajemen pengguna & audit log (lihat butir 47 di atas; PR #258).
 - [x] 48. **Push notifikasi server, biometrik, offline sync** (lihat butir 48 di bawah; PR #260).
 - [x] 49. **Sensor IoT kolam & lahan** — perangkat + token, ingest pembacaan, ambang & peringatan, konsol (lihat butir 49 di bawah; PR #262).
+- [x] 50. **Drone & citra lahan** — unggah citra, anotasi petak, statistik warna & perubahan antar waktu (lihat butir 50 di bawah; PR #264).
 
 ## Gelombang A–J — selesai ✓
 
@@ -49,14 +50,13 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 > Catatan: aplikasi Expo nyata ada di `apps/mobile/` (in-repo) — SDK 58, `@srikandi-buana/mobile`,
 > `src/mobile-api.ts`. Langkah 40 memuat aturan agen mobile; iuran & profil sudah berfungsi di aplikasi.
 
-> RINGKASAN diperbarui: 28–49 — **Gelombang K (aplikasi mobile) TUNTAS** (member, super admin,
-> push/biometrik/luring); **Gelombang L dibuka** dgn langkah 49 sensor IoT 🟢. Berikutnya: 50 drone
-> & citra lahan; 51 QRIS/VA menunggu keputusan kebijakan Bab 28.
+> RINGKASAN diperbarui: 28–50 — **Gelombang K (aplikasi mobile) TUNTAS**; **Gelombang L berjalan**
+> dgn 49 sensor IoT 🟢 + 50 citra lahan 🟢. Berikutnya: 51 QRIS/VA menunggu keputusan kebijakan Bab 28.
 
 ## Gelombang L — Integrasi Lapangan (berjalan)
 
 - [x] 49. **Sensor IoT kolam & lahan (SensorReadings realtime)** — `v9.sensor_devices` + `v9.sensor_readings` + `v9.sensor_alerts` (migrasi 0117; token perangkat `sens_...` hanya-hash, batch 1–20, validasi jujur 12 metrik, ambang per perangkat TANPA bawaan; peringatan transisi aman→melanggar + tutup saat pulih; `POST /api/iot/readings` + konsol "Sensor IoT" di bidang dgn polling jujur 30 detik; guard `field:<bidang>:manage`; PR #262; `scripts/test-sensor-iot.mjs` 5/5).
-- [ ] 50. **Drone & citra lahan** — unggah citra, anotasi petak, deteksi sederhana.
+- [x] 50. **Drone & citra lahan (pemetaan)** — `v9.field_imagery_captures` + `v9.field_imagery_annotations` (migrasi 0118; unggah via `POST /api/files` kategori `citra-lahan`, capture bertaut petak opsional, anotasi poligon 3–64 titik ternormalisasi; statistik warna R/G/B + indeks kehijauan kasar (2G−R−B)/(2×255) diukur dari piksel nyata di peramban, **bukan diagnosis tanaman**; ringkasan perubahan antar waktu dgn keterangan "perubahan warna, bukan diagnosis"; konsol "Citra Lahan" di bidang; PR #264; `scripts/test-citra-lahan.mjs` 5/5).
 - [ ] 51. **Pembayaran digital (QRIS/VA)** — menunggu keputusan kebijakan Bab 28.
 
 ## Gelombang M — antrian (lihat dokumen induk)
