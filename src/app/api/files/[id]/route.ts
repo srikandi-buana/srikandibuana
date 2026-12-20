@@ -40,6 +40,16 @@ async function canReadAsset(asset: StoredAssetRow, identity: Awaited<ReturnType<
     `);
     return Boolean(rows[0]?.ada);
   }
+  // Citra lahan (langkah 50): kewenangan baca mengikuti bidang pada capture
+  // yang menambatkan aset — sama dengan guard konsol citra (`field:<bidang>:read`).
+  if (asset.category === "citra-lahan") {
+    const sql = getV9Sql();
+    const rows = rowsFromResult<{ field_key: string }>(await sql`
+      SELECT field_key FROM v9.field_imagery_captures WHERE asset_id = ${asset.id} LIMIT 1
+    `);
+    const fieldKey = rows[0]?.field_key ?? asset.scope_ref;
+    return !!fieldKey && can(identity, `field:${fieldKey}:read`);
+  }
   if (asset.category === "task_attachment") {
     if (!tokenHash || !can(identity, "files:read")) return false;
     const manageableFields = Object.keys(FIELDS_BY_SLUG).filter((fieldKey) => can(identity, `field:${fieldKey}:*`));
