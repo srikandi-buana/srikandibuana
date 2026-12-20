@@ -52,8 +52,9 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 > Catatan: aplikasi Expo nyata ada di `apps/mobile/` (in-repo) — SDK 58, `@srikandi-buana/mobile`,
 > `src/mobile-api.ts`. Langkah 40 memuat aturan agen mobile; iuran & profil sudah berfungsi di aplikasi.
 
-> RINGKASAN diperbarui: 28–51 — **Gelombang K (aplikasi mobile) TUNTAS**; **Gelombang L (integrasi lapangan) TUNTAS**
-> dgn 49 sensor IoT 🟢 + 50 citra lahan 🟢 + 51 QRIS/VA 🟢. Berikutnya: Gelombang M (monetisasi) — menunggu kebijakan Bab 28.
+> RINGKASAN diperbarui: 28–52 — **Gelombang K (aplikasi mobile) TUNTAS**; **Gelombang L (integrasi lapangan) TUNTAS**;
+> **Gelombang M (monetisasi) DIBUKA** dgn 52 langganan 🟢 (Dasar/Pro/Lembaga + paywall modul premium).
+> Berikutnya: 53 onboarding mandiri.
 
 ## Gelombang L — Integrasi Lapangan (berjalan)
 
@@ -61,9 +62,13 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 - [x] 50. **Drone & citra lahan (pemetaan)** — `v9.field_imagery_captures` + `v9.field_imagery_annotations` (migrasi 0118; unggah via `POST /api/files` kategori `citra-lahan`, capture bertaut petak opsional, anotasi poligon 3–64 titik ternormalisasi; statistik warna R/G/B + indeks kehijauan kasar (2G−R−B)/(2×255) diukur dari piksel nyata di peramban, **bukan diagnosis tanaman**; ringkasan perubahan antar waktu dgn keterangan "perubahan warna, bukan diagnosis"; konsol "Citra Lahan" di bidang; PR #264; `scripts/test-citra-lahan.mjs` 5/5).
 - [x] 51. **Pembayaran digital (QRIS/VA)** — kanal QRIS/VA milik organisasi + verifikasi klaim pembayaran (PR #266): `v9.payment_channels` + `v9.payment_channel_claims` (migrasi 0119; gambar QRIS nyata via aset berkas kategori `qris`; klaim "sudah bayar" + bukti transfer unik per klaim — **klaim BUKAN pembayaran**; status jujur `menunggu_verifikasi|diterima|ditolak`; verifikasi **manusia terhadap mutasi bank/e-wallet nyata** — terima = catat `business_order_payments` ke register aktif (pemicu 0033 tetap berlaku) + klaim terkait + audit ganda, tolak beralasan 3–500; **penerima klaim tidak boleh memverifikasi klaimnya sendiri**; pesanan wajib `fulfilled`; konsol "Pembayaran Digital" di bidang usaha; PR #266; `scripts/test-pembayaran-digital.mjs` 5/5).
 
-## Gelombang M — antrian (lihat dokumen induk)
+## Gelombang M — Monetisasi (berjalan; lihat dokumen induk)
 
-- **M (kesiapan investasi & monetisasi)**: 52 langganan tier, 53 onboarding mandiri, 54 halaman harga, 55 metering, 56 laporan kesehatan bisnis.
+- [x] 52. **Model langganan + paywall modul premium** — Dasar/Pro/Lembaga (PR #270): `v9.organization_subscriptions` (migrasi 0120; satu catatan per organisasi, CHECK konsisten, tanpa DELETE; seed pendiri `srikandi-buana` = Lembaga tanpa batas waktu — tidak ada yang tiba-tiba terkunci) + `src/config/subscription-plans.ts` (progresif dasar ⊂ pro ⊂ lembaga) + `src/lib/subscription.ts` (`cekModulLangganan`: `masa_tenggang` = jalan+peringatan, `berakhir`/lewat tanggal = modul premium terkunci, **operasi inti TIDAK PERNAH dikunci**; sentinel tabel hilang = tidak mengunci). **Tanpa gateway pembayaran** — penagihan manual di luar platform; kolom mencatat *keputusan langganan, bukan pembayaran* (audit `subscription.changed` sebelum-sesudah). Gerbang server: modul **ai** (Tanya Srikandi, draf laporan AI, analitik cerdas), **bank** (5 aksi impor/rekonsiliasi mutasi), **mobile** (bootstrap `/api/mobile/home`, pesan paywall terbuka). Aksi `setLanggananOrganisasi` (guard super admin) + UI Studio → "Langganan & Paket" + kartu "Langganan platform" di Pengurus → Pengaturan. PR #270; `scripts/test-langganan.mjs` 5/5.
+- **53. Onboarding mandiri organisasi baru (self-serve)** — berikutnya.
+- 54. Halaman harga & landing komersial.
+- 55. Metering pemakaian (pengguna, transaksi, penyimpanan).
+- 56. Laporan kesehatan bisnis internal (MRR, churn, biaya infra).
 
 ## Aturan Tetap (ringkas; rinci di dokumen induk "Cara Kerja Rilis")
 
