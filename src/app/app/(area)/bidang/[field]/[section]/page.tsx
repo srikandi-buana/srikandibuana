@@ -16,6 +16,7 @@ import { FieldAgricultureSection } from "@/components/field-agriculture-section"
 import { FieldTrainingSection } from "@/components/field-training-section";
 import { FieldSensorSection } from "@/components/field-sensor-section";
 import { FieldCitraSection } from "@/components/field-citra-section";
+import { FieldPembayaranSection } from "@/components/field-pembayaran-section";
 import { FieldBusinessSection } from "@/components/field-business-section";
 import { FieldBusinessCatalogSection } from "@/components/field-business-catalog-section";
 import { FieldBusinessOrdersSection } from "@/components/field-business-orders-section";
@@ -411,6 +412,10 @@ export default async function BidangSection({
 
   if (section === "citra") {
     return <FieldCitraSection field={field} />;
+  }
+
+  if (section === "pembayaran") {
+    return <FieldPembayaranSection field={field} />;
   }
 
   if (section === "data" && slug === "pertanian") {
