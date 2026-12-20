@@ -50,6 +50,15 @@ async function canReadAsset(asset: StoredAssetRow, identity: Awaited<ReturnType<
     const fieldKey = rows[0]?.field_key ?? asset.scope_ref;
     return !!fieldKey && can(identity, `field:${fieldKey}:read`);
   }
+  // Bukti bayar digital (langkah 51): pengunggah + penerima klaim yang berwenang.
+  if (asset.category === "bukti-bayar") {
+    return can(identity, "files:read") &&
+      (can(identity, "field:usaha:business:write") || asset.uploaded_by === identity.userId);
+  }
+  // Gambar QRIS kanal: terlihat bagi pembaca bidang usaha.
+  if (asset.category === "qris") {
+    return can(identity, "field:usaha:read");
+  }
   if (asset.category === "task_attachment") {
     if (!tokenHash || !can(identity, "files:read")) return false;
     const manageableFields = Object.keys(FIELDS_BY_SLUG).filter((fieldKey) => can(identity, `field:${fieldKey}:*`));
