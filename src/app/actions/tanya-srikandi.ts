@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
+import { cekModulLangganan } from "@/lib/subscription";
 import {
   jawabanTidakTersedia,
   MAKS_PANJANG_PERTANYAAN,
@@ -34,6 +35,8 @@ export async function kirimPertanyaan(_prevState: TanyaState | null, formData: F
 
   const pertanyaan = String(formData.get("pertanyaan") ?? "").trim();
   const percakapanId = String(formData.get("percakapan_id") ?? "").trim();
+  const aksesModul = await cekModulLangganan(identity.organizationId, "ai");
+  if (!aksesModul.ok) return GAGAL(aksesModul.alasan, percakapanId || undefined);
   if (!pertanyaan) return GAGAL("Pertanyaan tidak boleh kosong.", percakapanId || undefined);
   if (pertanyaan.length > MAKS_PANJANG_PERTANYAAN) {
     return GAGAL(`Pertanyaan maksimal ${MAKS_PANJANG_PERTANYAAN} karakter.`, percakapanId || undefined);

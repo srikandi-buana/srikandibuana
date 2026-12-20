@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
+import { cekModulLangganan } from "@/lib/subscription";
 import {
   deteksiAnomaliDariJurnal,
   muatJurnalOrganisasi,
@@ -28,6 +29,8 @@ export interface RingkasanState {
 
 export async function buatRingkasanAnalitik(_prevState: RingkasanState | null, _formData: FormData): Promise<RingkasanState> {
   const identity = await requireIdentity("organization:read");
+  const aksesModul = await cekModulLangganan(identity.organizationId, "ai");
+  if (!aksesModul.ok) return { ok: false, message: aksesModul.alasan, ringkasan: "", status: "" };
   const sql = getV9Sql();
 
   const petaPanen = await muatPanenOrganisasi(identity.organizationId);

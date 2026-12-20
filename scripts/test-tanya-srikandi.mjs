@@ -93,12 +93,14 @@ const revalidateStubUrl = moduleUrl(`export function revalidatePath(){}`);
 const tanyaUrlNyata = moduleUrl(read("../src/lib/tanya-srikandi.ts")
   .replace(quote("@/lib/llm"), JSON.stringify(llmUrl)));
 
+const subsStubUrl = moduleUrl(`export async function cekModulLangganan(){return {ok:true,alasan:"",tier:"lembaga",status:"aktif"};}`);
 const actionUrl = moduleUrl(read("../src/app/actions/tanya-srikandi.ts")
   .replace(quote("@/lib/db"), JSON.stringify(dbUrl))
   .replace(quote("@/lib/session"), JSON.stringify(sessionStubUrl))
   .replace(quote("@/lib/tanya-srikandi"), JSON.stringify(tanyaUrlNyata))
   .replace(quote("next/cache"), JSON.stringify(revalidateStubUrl))
-  .replace(quote("@/lib/llm"), JSON.stringify(llmUrl)));
+  .replace(quote("@/lib/llm"), JSON.stringify(llmUrl))
+  .replace(quote("@/lib/subscription"), JSON.stringify(subsStubUrl)));
 const aksi = await import(actionUrl);
 
 const form = (pertanyaan, percakapanId = "") => {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getIdentity } from "@/lib/session";
+import { cekModulLangganan } from "@/lib/subscription";
 import { loadSelfProfile } from "@/lib/self-profile";
 import {
   loadFeedSaya,
@@ -28,6 +29,14 @@ export async function GET(request: Request) {
 
   const identity = await getIdentity();
   if (!identity) return unauthorized();
+  // Paywall modul mobile (batas komersial — batas keamanan tetap hak akses per rute).
+  const aksesModul = await cekModulLangganan(identity.organizationId, "mobile");
+  if (!aksesModul.ok) {
+    return NextResponse.json(
+      { ok: false, pesan: aksesModul.alasan, paywall: true },
+      { status: 403, headers: NO_STORE },
+    );
+  }
 
   const [profileResult, feedResult, communitiesResult, popularResult, areaResult] =
     await Promise.allSettled([
