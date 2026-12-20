@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { MapPin } from "lucide-react";
+import { KEBIJAKAN_IURAN } from "@/config/kebijakan-bab28";
 import { Badge, Card, CardHeader, Notice,
   EmptyInline,
 } from "@/components/ui";
@@ -247,7 +248,7 @@ export function AnggotaHomeClient({
             <CardHeader title="Kontribusi organisasi" subtitle="Catatan pribadi, bila sudah ditautkan" />
             <div className="px-4 py-3">
               <p className="text-[11.5px] leading-5 text-muted">
-                Kebijakan iuran wajib belum ditetapkan. Riwayat ini hanya menampilkan kontribusi yang telah dialokasikan Bendahara dari jurnal organisasi berstatus terposting; bila belum ada catatan, tidak ada nilai perkiraan atau tagihan yang ditampilkan.
+                Iuran wajib {KEBIJAKAN_IURAN.label} (jatuh tempo tanggal {KEBIJAKAN_IURAN.jatuhTempoTanggal}). Riwayat ini hanya menampilkan kontribusi yang telah dialokasikan Bendahara dari jurnal organisasi berstatus terposting; bila belum ada catatan, tidak ada nilai perkiraan atau tagihan yang ditampilkan.
               </p>
               <Link href="/app/anggota/kontribusi" className="mt-2 inline-block text-[11.5px] font-semibold text-primary-700 hover:underline">Lihat status kontribusi →</Link>
             </div>

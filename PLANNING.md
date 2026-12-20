@@ -5,8 +5,9 @@
 > bawah direkonstruksi dari catatan sesi; bagian yang tidak dipastikan tidak dikarang.
 > **Rencana induk 100 langkah + status gelombang** yang terlacak ada di
 > `docs/PLANNING-V9.2-PRODUKSI-2026-12.md` — rujukan utama, jangan dirusak.
-> Keputusan kebijakan menggantung (§28) ada di `docs/PLANNING-V9.2-PRODUKSI-2026-12.md` Bab 28
-> dan `docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md`.
+> Keputusan kebijakan §28 **sudah ditetapkan (30 November 2026)** — nilai final di
+> `docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md`, sumber kebenaran kode
+> `src/config/kebijakan-bab28.ts`; rujukan Bab 28 di `docs/PLANNING-V9.2-PRODUKSI-2026-12.md`.
 
 ## STATUS LANGKAH (28–46)
 
@@ -46,7 +47,7 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 - [x] 47. **Mobile Super Admin** — manajemen pengguna & audit log (`/api/mobile/admin/users` + `/users/status` + `/audit`; layar `admin-users.tsx` & `admin-audit.tsx`; guard `membership:activate`; alasan wajib + audit sebelum-sesudah + sesi dicabut; PR #258; `scripts/test-mobile-admin.mjs` 5/5; tanpa migrasi baru).
 - [x] 48. **Push notifikasi server, biometrik, offline sync** (lihat 41; kawat `tugas.penugasan` di `management-tasks.ts`; `BiometricGate` + `expo-local-authentication`; cache luring baca-saja `offline-cache.ts`; perbaikan bug batas check-in zona waktu; PR #260; `scripts/test-mobile-push-biometrik-luring.mjs` 5/5).
 
-> ✅ **Gelombang K (Aplikasi Mobile) — TUNTAS** (46, 47, 48). Berikutnya: Gelombang L (integrasi lapangan) atau M (monetisasi) — sesuai prioritas pengurus; keputusan kebijakan Bab 28 masih menggantung untuk M.
+> ✅ **Gelombang K (Aplikasi Mobile) — TUNTAS** (46, 47, 48). Berikutnya: Gelombang L (integrasi lapangan) atau M (monetisasi) — sesuai prioritas pengurus; kebijakan Bab 28 sudah ditetapkan (30 Nov 2026) → Gelombang M siap dibuka.
 
 > Catatan: aplikasi Expo nyata ada di `apps/mobile/` (in-repo) — SDK 58, `@srikandi-buana/mobile`,
 > `src/mobile-api.ts`. Langkah 40 memuat aturan agen mobile; iuran & profil sudah berfungsi di aplikasi.
@@ -74,7 +75,7 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 
 ## Milestone (dari dokumen induk — tetap berlaku)
 
-- **Hari ke-5**: keputusan kebijakan §28 minimal 3/5 diputuskan pengurus (pajak, iuran, penandatangan laporan, HPP).
+- **Hari ke-5**: ✔ keputusan kebijakan §28 diputuskan pengurus — **4/4 butir** (pajak, iuran, penandatangan laporan, HPP), ditetapkan 30 November 2026.
 - **Hari ke-10**: Gelombang K selesai (mobile member + super admin + push) → aplikasi bisa dipakai anggota.
 - **Hari ke-15**: Gelombang L dibuka bila hardware/sumber data tersedia.
 - **Hari ke-20**: uji beban + audit keamanan ulang.

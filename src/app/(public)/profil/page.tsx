@@ -1,4 +1,5 @@
 import { RichTextContent } from "@/components/rich-text-content";
+import { KEBIJAKAN_IURAN } from "@/config/kebijakan-bab28";
 import { excerptFromRichHtml } from "@/lib/rich-text";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -259,7 +260,7 @@ export default async function ProfilPage() {
               <CardHeader title="Keanggotaan organisasi" subtitle="Bagaimana kami mencatat dan menjaga keanggotaan." />
               <div className="space-y-3 px-5 py-4 text-[12.5px] leading-relaxed text-ink2">
                 <p>Keanggotaan dicatat setelah verifikasi email pendaftaran, dengan No ID anggota otomatis. Anggota memperoleh akses dasbor, komunitas, dan forum organisasi.</p>
-                <p>Besaran dan ketentuan iuran belum ditetapkan dalam kebijakan organisasi. Proses dan persyaratan keanggotaan dapat Anda tanyakan langsung kepada Sekretariat.</p>
+                <p>Iuran wajib {KEBIJAKAN_IURAN.label}, dibayar paling lambat tanggal {KEBIJAKAN_IURAN.jatuhTempoTanggal} (keputusan organisasi Bab 28). Proses dan persyaratan keanggotaan dapat Anda tanyakan langsung kepada Sekretariat.</p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <Link href="/kontak?tujuan=informasi" className="sb-btn sb-btn-outline min-h-11">Tanyakan proses keanggotaan</Link>
                   {siteSettings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary min-h-11">Daftar akun</Link> : null}

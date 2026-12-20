@@ -18,7 +18,7 @@ export const COA: Account[] = [
   // KEWAJIBAN
   { code: "2-1000", name: "Utang Usaha", type: "kewajiban", normal: "kredit", group: "Utang Jangka Pendek" },
   { code: "2-1100", name: "Uang Muka Pelanggan", type: "kewajiban", normal: "kredit", group: "Utang Jangka Pendek" },
-  { code: "2-1200", name: "Utang Pajak (bila berlaku)", type: "kewajiban", normal: "kredit", group: "Utang Jangka Pendek", note: "Kebijakan pajak belum ditetapkan (§28)" },
+  { code: "2-1200", name: "Utang Pajak (bila berlaku)", type: "kewajiban", normal: "kredit", group: "Utang Jangka Pendek", note: "Kebijakan pajak ditetapkan 30 Nov 2026 (§28): bukan PKP, tidak memungut PPN; PPh Final UMKM 0,5% (bila badan usaha terdaftar) dibayar dari kas & dicatat beban" },
   // EKUITAS
   { code: "3-1000", name: "Modal Organisasi", type: "ekuitas", normal: "kredit", group: "Ekuitas" },
   { code: "3-1100", name: "Saldo Dana Operasional", type: "ekuitas", normal: "kredit", group: "Ekuitas" },
@@ -26,7 +26,7 @@ export const COA: Account[] = [
   // PENDAPATAN
   { code: "4-1000", name: "Pendapatan Penjualan Produk", type: "pendapatan", normal: "kredit", group: "Pendapatan Usaha" },
   { code: "4-1100", name: "Pendapatan Pelatihan", type: "pendapatan", normal: "kredit", group: "Pendapatan Usaha" },
-  { code: "4-1200", name: "Kontribusi Anggota", type: "pendapatan", normal: "kredit", group: "Pendapatan Organisasi", note: "Besaran iuran belum ditetapkan (§28)" },
+  { code: "4-1200", name: "Kontribusi Anggota", type: "pendapatan", normal: "kredit", group: "Pendapatan Organisasi", note: "Iuran ditetapkan 30 Nov 2026 (§28): Rp 25.000/anggota/bulan, jatuh tempo tanggal 10; tunggakan = piutang anggota, tanpa denda otomatis" },
   { code: "4-1300", name: "Hibah & Bantuan Program", type: "pendapatan", normal: "kredit", group: "Pendapatan Organisasi" },
   // BEBAN
   { code: "5-1000", name: "Harga Pokok Penjualan", type: "beban", normal: "debit", group: "Beban Usaha" },

@@ -21,7 +21,8 @@ export const ORG = {
   // Blueprint §28: undecided items must show "Belum ditetapkan", never be invented.
   unset: "Belum ditetapkan",
   legalStatus: "Belum ditetapkan",
-  duesStatus: "Belum ditetapkan",
+  // Kebijakan iuran DITETAPKAN 30 Nov 2026 (§28 butir 2) — sumber: config/kebijakan-bab28.ts.
+  duesStatus: "Rp 25.000 / anggota / bulan (jatuh tempo tanggal 10)",
 };
 
 export const DEMO_BANNER =

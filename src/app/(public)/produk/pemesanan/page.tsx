@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { KEBIJAKAN_PAJAK } from "@/config/kebijakan-bab28";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 
@@ -45,8 +46,8 @@ export default async function PemesananPage() {
           yang tercantum pada dokumen resmi dan dikonfirmasi sekretariat.
         </Notice>
         <Notice tone="info" title="Kebijakan harga, stok, retur, dan metode pembayaran">
-          Kebijakan resmi belum ditetapkan pada dokumen organisasi (§28). Pemesanan berjalan dengan
-          konfirmasi manual sampai kebijakan ditetapkan melalui keputusan organisasi.
+          Kebijakan pajak sudah ditetapkan (§28, 30 November 2026): {KEBIJAKAN_PAJAK.label}. Kebijakan stok, retur, dan metode pembayaran belum ditetapkan; pemesanan berjalan dengan
+          konfirmasi manual sampai keputusan organisasi.
         </Notice>
       </div>
 
