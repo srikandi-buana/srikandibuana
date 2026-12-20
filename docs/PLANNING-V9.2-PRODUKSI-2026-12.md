@@ -316,6 +316,11 @@ yang **belum** ditetapkan dan menggantung sejumlah fitur:
 Keputusan ini dibahas bersama pengurus/penasihat; saat ditetapkan, tulis ke
 `docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md` lalu buka kunci fitur terkait.
 
+> **Lembar kesepakatan (draf kerja)** untuk keempat butir di atas — berisi contoh
+> realistis siap pakai + tabel "hasil kesepakatan" yang diisi saat rapat — sudah
+> tersedia di `docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md`. Statusnya DRAF: contoh belum
+> mengikat sampai ditandatangani/ditandai TETAP oleh pengurus.
+
 ---
 
 ## CARA KERJA RILIS (dipakai setiap fitur)

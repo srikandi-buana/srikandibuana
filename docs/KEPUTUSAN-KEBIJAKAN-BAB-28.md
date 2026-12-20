@@ -1,291 +1,174 @@
-# Formulir Keputusan Kebijakan Organisasi (Blueprint Bab 28)
+# Keputusan Kebijakan Bab 28 — Lembar Kesepakatan (DRAF KERJA)
 
-**Untuk: Pemilik Proyek / Pengurus Organisasi** · **Bukan dokumen teknis**
-Status terakhir: 2026-12-07 · Seluruh butir: **BELUM DITETAPKAN**
+> **Status: DRAF — BELUM ditetapkan.** Contoh di bawah *belum mengikat*. Angka final
+> diisi pada kolom **"Hasil kesepakatan"** setelah rapat pengurus, lalu status tiap
+> butir diubah menjadi **✔ TETAP** dan nilai diinput ke aplikasi (buka kunci fitur
+> Gelombang M). Rujukan: `(§28)` di `docs/PLANNING-V9.2-PRODUKSI-2026-12.md`.
 
----
+## Cara memakai lembar ini
 
-## Cara memakai formulir ini
-
-1. Sembilan butir di bawah adalah keputusan **kebijakan organisasi** yang tidak
-   boleh diasumsikan oleh tim pengembang (Blueprint Bab 28 & 27.18).
-2. Untuk setiap butir: isi **kotak keputusan** pada bagian yang bersangkutan —
-   boleh mengisi sebagian dulu; setiap butir berdiri sendiri.
-3. Setelah ditetapkan (rapat/pengurus), serahkan hasil isian ini ke tim
-   pengembang beserta dasar dokumennya (SK, notulen, atau surat keputusan).
-   Tim akan mengonfigurasi aplikasi sesuai isian — **aplikasi tidak akan
-   mengarang kebijakan**; sampai sebuah butir diisi, tampilan terkait tetap
-   berstatus *"Belum ditetapkan"*.
-4. Keputusan boleh diubah kapan saja melalui versi baru formulir ini
-   (cantumkan tanggal berlaku setiap perubahan).
-
-**Aturan main:** status modul yang telah disahkan **tidak boleh diturunkan**
-hanya karena satu butir kebijakan belum tercatat (Blueprint 8.3). Setiap
-butir yang telah diisi menjadi acuan resmi pengisian data di aplikasi.
+1. Keempat butir cukup dibahas dalam **satu rapat pengurus** (± 30 menit).
+2. Tiap butir menyediakan **"Contoh siap pakai"** (opsi paling sederhana) dan
+   **"Alternatif"**. Pilih salah satu, atau ubah angkanya sesuai kesepakatan.
+3. Tulis hasil di kolom **"Hasil kesepakatan (diisi saat rapat)"** — angka persis,
+   tanggal berlaku, dan pihak yang menyetujui.
+4. Tandai **✔ TETAP** di bawah butir yang sudah disepakati. Setelah itu nilai
+   diinput ke aplikasi sesuai petunjuk **"Ke mana diinput"**.
 
 ---
 
-## Ringkasan status
+## 1. Kebijakan pajak
 
-| # | Keputusan | Modul aplikasi terdampak | Status | Ditetapkan (tanggal) |
-|---|---|---|---|---|
-| 1 | Daftar jabatan & masa kepengurusan resmi | Struktur & Peran Akun (Penugasan Peran) | Belum ditetapkan | — |
-| 2 | Prosedur persetujuan kegiatan & penggunaan dana | Program, Keuangan (pengajuan & persetujuan) | Belum ditetapkan | — |
-| 3 | Iuran/kontribusi anggota & status kewajibannya | Keuangan → Iuran | Belum ditetapkan | — |
-| 4 | Data pribadi yang boleh diakses pemerintah/NGO/mitra | Privasi & klasifikasi data anggota | Belum ditetapkan | — |
-| 5 | Status legalitas & dokumen publik yang boleh diterbitkan | Register Dokumen, halaman Dokumen Publik | Belum ditetapkan | — |
-| 6 | Produk/komoditas yang benar-benar dijual | Bidang Usaha → Katalog Produk, halaman Produk | Belum ditetapkan | — |
-| 7 | Kebijakan harga, stok, retur, metode pembayaran | Bidang Usaha (stok/pesanan), halaman Pemesanan | Belum ditetapkan | — |
-| 8 | Indikator & laporan yang disepakati tiap program/mitra | Program, Laporan, Pilot | Belum ditetapkan | — |
-| 9 | Retensi data, publikasi foto, pengelolaan data anggota | Kebijakan data, Kebijakan Privasi | Belum ditetapkan | — |
+**Pertanyaan:** apakah KWT dikenai PPN / pajak final, dan siapa yang memungut?
 
----
+**Konteks:** KWT Srikandi Buana berskala UMKM. Selama bukan Pengusaha Kena Pajak
+(PKP) — umumnya omzet di bawah ± Rp 4,8 miliar/tahun — secara umum **tidak
+memungut PPN**. Bila berbentuk badan usaha yang terdaftar, PPh Final UMKM 0,5%
+dari omzet bruto (PP 55/2022) dibayar dari kas organisasi. *(Untuk kepastian
+hukum, konfirmasikan ke konsultan pajak atau KPP setempat.)*
 
-## 1. Daftar jabatan & masa kepengurusan resmi
+**Contoh siap pakai (paling mudah):**
+- Status: **BUKAN PKP — tidak memungut PPN** pada setiap penjualan.
+- PPh Final UMKM **0,5% dari omzet bruto** (bila badan usaha terdaftar) dibayar
+  dari kas organisasi dan dicatat sebagai **Beban Pajak** — TIDAK dipotong dari
+  penjualan harian kasir.
+- Akun **2-1200 Utang Pajak** dipakai hanya sebagai penampung antara saat masa
+  pajak berjalan sampai setor (bila nanti ada kewajiban setor).
 
-*Butir: "jabatan tidak boleh dibuat dari asumsi" — registry penjabat menunggu SK.*
+**Alternatif:** menjadi PKP (memungut PPN, menerbitkan faktur pajak) — hanya bila
+omzet mendekati ambang atau mitra/donor menuntut faktur pajak; pembukuannya jauh
+lebih berat.
 
-Yang perlu diputuskan:
+**Hasil kesepakatan (diisi saat rapat):**
 
-- [ ] Jabatan-jabatan resmi apa saja yang diakui organisasi?
-- [ ] Untuk tiap jabatan: siapa yang menjabat (nama), masa tugas (mulai–akhir)?
-- [ ] Nomor & tanggal SK penetapan untuk tiap penugasan?
-- [ ] Apakah ada jabatan yang boleh merangkap? Siapa pengganti bila berhalangan?
+| Butir | Kesepakatan | Berlaku mulai | Disetujui |
+| :--- | :--- | :--- | :--- |
+| Status PKP / non-PKP | | | |
+| Tarif & dasar pemungutan | | | |
 
-**Kotak keputusan**
+**Ke mana diinput di aplikasi:**
+- Catatan status pajak → **dokumen ini** (rujukan audit internal).
+- Akun **2-1200 Utang Pajak** (bagan akun 29 akun, sudah ada; aktifkan pemakaiannya).
+- Laporan pajak (TaxReports) dibuka saat **Gelombang M** mengikuti keputusan ini.
 
-| Jabatan | Nama penjabat | Masa tugas | No. & tanggal SK |
-|---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
-
-Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
-
-> Tindak lanjut aplikasi: mengisi Struktur organisasi & Penugasan Peran
-> (memakai Templat SK Lampiran C — MATRIKS Bagian 1.4). Tanpa SK tercatat,
-> sebuah penugasan tidak dapat diaktifkan.
+**Status butir:** [ ] ✔ TETAP (tanggal: ............)
 
 ---
 
-## 2. Prosedur persetujuan kegiatan & penggunaan dana
+## 2. Besaran iuran anggota
 
-*Bagian 4 MATRIKS = baseline operasional yang wajib diratifikasi.*
+**Pertanyaan:** berapa iuran wajib, kapan jatuh tempo, dan bagaimana dana dicatat?
 
-Yang perlu diputuskan:
+**Contoh siap pakai:**
+- Iuran wajib **Rp 25.000 / anggota / bulan**, dibayar paling lambat **tanggal 10**.
+- Iuran kegiatan/program (arisan, tabungan benih, dll.) **terpisah** — nominalnya
+  ditetapkan per kegiatan lewat rapat, bukan bagian dari iuran wajib.
+- Tunggakan dicatat apa adanya sebagai **piutang anggota**; **tanpa denda otomatis**
+  kecuali rapat memutuskan lain.
+- Seluruh penerimaan iuran dicatat ke akun **4-1200 Kontribusi Anggota** (sudah ada),
+  lalu dialokasikan per anggota.
 
-- [ ] Alur pengajuan kegiatan: siapa mengajukan → siapa memeriksa → siapa
-      menyetujui?
-- [ ] Batas nominal penggunaan dana per tingkat persetujuan (mis. di bawah/
-      di atas nilai tertentu)?
-- [ ] Aturan eskalasi bila pejabat berwenang berhalangan (delegasi)?
-- [ ] Apakah persetujuan tertulis (di aplikasi) menjadi syarat pencairan dana?
+**Alternatif:** iuran bertingkat (anggota biasa Rp 10.000 / pembina Rp 50.000),
+atau iuran tahunan sekali bayar (contoh Rp 300.000/tahun).
 
-**Kotak keputusan**
+**Hasil kesepakatan (diisi saat rapat):**
 
-| Jenis kegiatan/pengeluaran | Pengaju | Pemeriksa | Penyetuju | Batas nominal |
-|---|---|---|---|---|
-|  |  |  |  |  |
+| Butir | Kesepakatan | Berlaku mulai | Disetujui |
+| :--- | :--- | :--- | :--- |
+| Nominal iuran wajib | Rp | | |
+| Jatuh tempo | tanggal | | |
+| Perlakuan tunggakan/denda | | | |
 
-Aturan delegasi: ______ · Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
+**Ke mana diinput di aplikasi:**
+- Menu **Iuran & alokasi kontribusi** `/app/keuangan/iuran` (alokasi per anggota
+  sudah dibangun — `v9.finance_member_contribution_allocations`, migrasi 0027).
+- Nominal ditetapkan di rapat lalu menjadi acuan input penerimaan bulanan
+  (akun 4-1200 Kontribusi Anggota).
 
-> Tindak lanjut aplikasi: alur Persetujuan & Eskalasi (delegasi, alasan +
-> timestamp) disesuaikan dengan hasil ratifikasi.
-
----
-
-## 3. Iuran/kontribusi anggota & status kewajibannya
-
-Yang perlu diputuskan:
-
-- [ ] Apakah ada iuran wajib? Bila ya: nominal, cara hitung (tetap/per periode),
-      dan periode penagihan?
-- [ ] Iuran sukarela/kontribusi lain yang diakui?
-- [ ] Status kewajiban: apa konsekuensi telat/tidak bayar (teguran, penangguhan
-      hak, dsb.)?
-- [ ] Siapa yang berwenang mengubah nominal? Bagaimana pengumumannya?
-
-**Kotak keputusan**
-
-| Jenis iuran | Nominal | Periode | Sifat (wajib/sukarela) | Kebijakan telat |
-|---|---|---|---|---|
-|  |  |  |  |  |
-
-Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
-
-> Tindak lanjut aplikasi: Modul Keuangan → Iuran. Selama belum ditetapkan,
-> aplikasi hanya menampilkan kontribusi yang telah dialokasikan Bendahara —
-> tanpa nilai perkiraan atau tagihan.
+**Status butir:** [ ] ✔ TETAP (tanggal: ............)
 
 ---
 
-## 4. Data pribadi yang boleh diakses pemerintah/NGO/mitra
+## 3. Pengesahan laporan keuangan formal
 
-*Terhubung Bagian 2.3 (data scope) & kebutuhan mitra.*
+**Pertanyaan:** siapa penandatangan dan format pengesahannya?
 
-Yang perlu diputuskan:
+**Contoh siap pakai:**
+- **Laporan bulanan (LPJ)** disahkan **dua tanda tangan: Ketua + Bendahara**.
+- **Laporan tahunan (RAT)** disahkan **tiga tanda tangan: Ketua + Bendahara + Pembina**.
+- **Tanpa penandatangan donor** — bila ada laporan untuk donor, diterbitkan terpisah
+  mengikuti format permintaan donor, tidak menggantikan LPJ internal.
+- Buku periode **tidak boleh ditutup** sebelum LPJ dengan rentang tanggal yang sama
+  disahkan (sudah dijaga sistem — penguncian periode).
 
-- [ ] Data apa saja yang boleh dibagikan ke pihak luar (identitas, kontak,
-      jumlah anggota agregat, kegiatan, hasil usaha)?
-- [ ] Kepada siapa (kategori penerima: dinas, NGO, mitra usaha) dan untuk
-      keperluan apa?
-- [ ] Apakah perlu persetujuan anggota per kasus, atau cukup keputusan
-      pengurus atas data agregat?
-- [ ] Format laporan yang sah untuk pihak luar?
+**Alternatif:** satu penandatangan (Ketua) untuk laporan internal + dua untuk
+eksternal; atau menambah Sekretaris sebagai penandatangan ketiga.
 
-**Kotak keputusan**
+**Hasil kesepakatan (diisi saat rapat):**
 
-| Kategori data | Boleh dibagikan kepada | Syarat | Bentuk |
-|---|---|---|---|
-|  |  |  |  |
+| Butir | Kesepakatan | Berlaku mulai | Disetujui |
+| :--- | :--- | :--- | :--- |
+| Penandatangan LPJ bulanan | | | |
+| Penandatangan laporan tahunan | | | |
+| Format/lampiran wajib | | | |
 
-Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
+**Ke mana diinput di aplikasi:**
+- **Pengaturan → penandatangan laporan** (`v9.finance_report_signers`: posisi +
+  label peran + akun pengguna — sudah dibangun langkah 28).
+- Pengesahan per laporan lewat menu laporan keuangan (ratifikasi LPJ), yang menjadi
+  syarat penutupan buku.
 
-> Tindak lanjut aplikasi: aturan klasifikasi data & kewenangan ekspor
-> (Bagian 2.3) dikonfigurasi sesuai hasil.
-
----
-
-## 5. Status legalitas & dokumen publik yang boleh diterbitkan
-
-*Rantai publikasi (3.6) — halaman Dokumen Publik & profil.*
-
-Yang perlu diputuskan:
-
-- [ ] Status legalitas organisasi (terdaftar/diakui — dasar dokumennya)?
-- [ ] Jenis dokumen apa yang boleh tampil publik (SK, laporan, kebijakan,
-      notulen ringkas?) dan mana yang wajib internal saja?
-- [ ] Siapa yang berwenang menerbitkan/menurunkan dokumen publik?
-- [ ] Perlukah versi tersensor (mis. tanpa tanda tangan & data pribadi)?
-
-**Kotak keputusan**
-
-| Jenis dokumen | Publik/Internal | Penerbit berwenang | Catatan |
-|---|---|---|---|
-|  |  |  |  |
-
-Status legalitas: ______ · Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
-
-> Tindak lanjut aplikasi: Register Dokumen & halaman `/dokumen` mengikuti
-> klasifikasi hasil keputusan ini.
+**Status butir:** [ ] ✔ TETAP (tanggal: ............)
 
 ---
 
-## 6. Produk/komoditas yang benar-benar dijual
+## 4. Kebijakan HPP (harga pokok penjualan)
 
-*Rantai usaha (3.5) — katalog Bidang Usaha & halaman Produk.*
+**Pertanyaan:** metode **rata-rata bergerak** atau **FIFO**?
 
-Yang perlu diputuskan:
+**Contoh siap pakai: RATA-RATA BERGERAK (moving average).**
+- Alasan: paling sederhana untuk pembukuan KWT — harga pokok dihitung ulang setiap
+  kali ada pembelian masuk; **tidak perlu melacak lot/batch** per pembelian.
+- Aturan: harga pokok per unit = (nilai persediaan sebelum + nilai pembelian) ÷
+  (jumlah unit sebelum + jumlah unit masuk); setiap penjualan memakai harga
+  rata-rata terakhir saat itu.
+- Perubahan harga pembelian **tidak mengubah** harga pokok penjualan yang sudah
+  terjadi (konsisten & mudah diaudit).
 
-- [ ] Daftar produk nyata yang dijual (nama, kemasan, satuan)?
-- [ ] Produsen/petani penghasil untuk tiap produk?
-- [ ] Produk mana yang boleh tampil di halaman publik Produk?
-- [ ] Produk eksperimental/di luar daftar — bolehkah dicatat sementara?
+**Alternatif: FIFO** — lebih akurat saat harga bergejolak tajam dan lebih teliti
+untuk audit donor, tetapi wajib mencatat lot per pembelian (lebih repot).
 
-**Kotak keputusan**
+**Catatan jujur:** modul persediaan bernilai HPP belum dibangun (bagian Gelombang M).
+Keputusan ini **mengunci metode** yang akan diimplementasikan nanti.
 
-| Produk | Kemasan/satuan | Produsen | Tampil publik (ya/tidak) |
-|---|---|---|---|
-|  |  |  |  |
+**Hasil kesepakatan (diisi saat rapat):**
 
-Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
+| Butir | Kesepakatan | Berlaku mulai | Disetujui |
+| :--- | :--- | :--- | :--- |
+| Metode HPP | rata-rata bergerak / FIFO | | |
 
-> Tindak lanjut aplikasi: Katalog Produk (Bidang Usaha) diisi dari daftar
-> resmi ini; halaman `/produk` hanya menayangkan yang ditandai publik.
+**Ke mana diinput di aplikasi:**
+- Konfigurasi metode persediaan produk (diinput saat Gelombang M dibangun,
+  mengikuti keputusan ini). Sampai saat itu, tercatat di dokumen ini.
 
----
-
-## 7. Kebijakan harga, stok, retur, metode pembayaran
-
-*Rantai usaha (3.5) & POS — halaman Pemesanan.*
-
-Yang perlu diputuskan:
-
-- [ ] Cara penentuan harga (HPP + margin? harga keputusan pengurus?)
-- [ ] Aturan stok: pencatatan wajib? boleh minus? siapa menyesuaikan?
-- [ ] Kebijakan retur/keberatan pembeli (syarat, tenggat, penggantian)
-- [ ] Metode pembayaran yang sah + **rekening resmi** organisasi
-- [ ] Aturan pengiriman (wilayah, biaya, penanggung jawab)
-
-**Kotak keputusan**
-
-| Aspek | Keputusan |
-|---|---|
-| Penetapan harga |  |
-| Aturan stok |  |
-| Retur |  |
-| Metode pembayaran & rekening resmi |  |
-| Pengiriman |  |
-
-Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
-
-> Tindak lanjut aplikasi: Bidang Usaha (pesanan, POS) & halaman
-> `/produk/pemesanan` hanya menampilkan metode & rekening resmi hasil
-> keputusan ini.
+**Status butir:** [ ] ✔ TETAP (tanggal: ............)
 
 ---
 
-## 8. Indikator & laporan yang disepakati tiap program/mitra
+## Proses menetapkan (ringkas)
 
-*Bagian 5 (pilot uji) — modul Program & Laporan.*
+1. Masukkan butir 1–4 ke agenda **rapat pengurus** — satu rapat cukup.
+2. Tiap butir: pakai contoh siap pakai, ubah angkanya, atau pilih alternatif →
+   tulis ke tabel "Hasil kesepakatan" (angka + tanggal berlaku + yang menyetujui).
+3. Tandai ✔ TETAP pada butir yang sudah disepakati.
+4. Simpan dokumen ini (atau sampaikan hasilnya) — nilai selanjutnya diinput ke
+   aplikasi: akun pajak aktif, acuan iuran, penandatangan laporan, dan (saat
+   Gelombang M) metode HPP dikunci sesuai kesepakatan.
 
-Yang perlu diputuskan:
+**Tanda tangan kesepakatan (opsional tapi disarankan):**
 
-- [ ] Indikator keberhasilan apa yang dilaporkan per program?
-- [ ] Periode pelaporan (bulanan/kegiatan/selesai) dan penerima laporan?
-- [ ] Format/templat laporan untuk mitra (bila ada)?
-- [ ] Siapa yang mengesahkan laporan sebelum dikirim?
-
-**Kotak keputusan**
-
-| Program/kegiatan | Indikator | Periode | Pengesah |
-|---|---|---|---|
-|  |  |  |  |
-
-Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
-
-> Tindak lanjut aplikasi: Program (indikator) & modul Laporan mengikuti
-> daftar indikator hasil kesepakatan.
-
----
-
-## 9. Retensi data, persetujuan publikasi foto, pengelolaan data anggota
-
-*Kebijakan data (Blueprint 20) — halaman Kebijakan Privasi.*
-
-Yang perlu diputuskan:
-
-- [ ] Berapa lama data anggota disimpan setelah keluar/meninggal?
-- [ ] Aturan publikasi foto kegiatan (persetujuan per orang? per kegiatan?)
-- [ ] Siapa yang boleh melihat/mengubah data pribadi anggota?
-- [ ] Prosedur permintaan hapus/koreksi data oleh anggota
-- [ ] Pengelolaan data anak di bawah umur (bila ada anggota/remaja dampingan)
-
-**Kotak keputusan**
-
-| Aspek | Keputusan |
-|---|---|
-| Retensi data anggota |  |
-| Publikasi foto |  |
-| Hak akses data pribadi |  |
-| Hapus/koreksi data |  |
-| Data anak |  |
-
-Berlaku sejak: ______ · Ditetapkan oleh: ______ · Dasar dokumen: ______
-
-> Tindak lanjut aplikasi: halaman Kebijakan Privasi & kebijakan data modul
-> anggota mengikuti keputusan ini (Gap G6 & matris data scope).
-
----
-
-## Penyerahan hasil
-
-Setelah satu atau lebih butir diisi:
-
-1. Salin/tandatangani bagian yang bersangkutan (boleh fotokopi formulir ini).
-2. Serahkan ke tim pengembang melalui kanal resmi proyek, cantumkan:
-   nomor butir, tanggal berlaku, dan dasar dokumen.
-3. Tim akan menandai status butir tersebut "Ditetapkan", mengonfigurasi
-   aplikasi, dan mencatat versinya di dokumen ini.
-
-Rujukan silang: `MATRIKS-ROLE-WORKFLOW-FINAL-V1.md` Bagian 1.5 (daftar
-asal), Lampiran C (Templat SK), Blueprint Bab 28 & 27.18.
+| Peran | Nama | Tanda tangan | Tanggal |
+| :--- | :--- | :--- | :--- |
+| Ketua | | | |
+| Bendahara | | | |
+| Pembina/Penasihat | | | |
