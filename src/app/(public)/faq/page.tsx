@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { KEBIJAKAN_IURAN } from "@/config/kebijakan-bab28";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { Card } from "@/components/ui";
@@ -28,7 +29,7 @@ const FAQ_ITEMS = [
   },
   {
     question: "Apakah ada iuran wajib anggota?",
-    answer: "Besaran dan ketentuan iuran belum ditetapkan dalam kebijakan organisasi. Website ini tidak menerbitkan tagihan atau tunggakan anggota.",
+    answer: `Iuran wajib ${KEBIJAKAN_IURAN.label}, dibayar paling lambat tanggal ${KEBIJAKAN_IURAN.jatuhTempoTanggal}, sesuai keputusan organisasi (Bab 28, ditetapkan 30 November 2026). Website ini tidak menerbitkan tagihan atau tunggakan anggota.`,
   },
   {
     question: "Mengapa laporan dan kegiatan tertentu tidak terlihat di website?",

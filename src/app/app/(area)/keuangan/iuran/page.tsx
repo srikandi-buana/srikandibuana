@@ -1,4 +1,5 @@
 import { excerptFromRichHtml } from "@/lib/rich-text";
+import { KEBIJAKAN_IURAN } from "@/config/kebijakan-bab28";
 import type { Metadata } from "next";
 import {
   Badge,
@@ -352,8 +353,8 @@ export default async function IuranPage({
       </div>
 
       <div className="mt-4 grid gap-3 md:grid-cols-2">
-        <Notice tone="warning" title="Iuran wajib belum ditetapkan">
-          Sistem tidak membuat tagihan, tunggakan, tarif, atau tanggal jatuh tempo. Kebijakan iuran hanya dapat diaktifkan setelah diputuskan melalui musyawarah atau keputusan organisasi.
+        <Notice tone="success" title={`Iuran wajib ${KEBIJAKAN_IURAN.label}`}>
+          Ditetapkan lewat keputusan organisasi (Bab 28, 30 November 2026) — jatuh tempo tanggal {KEBIJAKAN_IURAN.jatuhTempoTanggal} setiap bulan; tunggakan dicatat sebagai piutang anggota tanpa denda otomatis. Sistem mencatat penerimaan yang benar-benar masuk lewat jurnal; penagihan dan tunggakan otomatis belum dibangun.
         </Notice>
         <Notice tone="info" title="Pemisahan buku besar dan sub-ledger">
           Alokasi hanya memberi identitas anggota pada bagian dari jurnal kontribusi yang sudah terposting. Alokasi tidak mengubah saldo buku besar, tidak menerima uang, dan tidak menggantikan bukti pembayaran.

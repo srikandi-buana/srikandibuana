@@ -302,24 +302,32 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 
 ---
 
-## BAB 28 — KEPUTUSAN KEBIJAKAN TERTUNDA (§28)
+## BAB 28 — KEPUTUSAN KEBIJAKAN (§28) — DITETAPKAN 30 NOVEMBER 2026
 
-Referensi `(§28)` pada berkas lain (mis. catatan bagan akun "Kebijakan pajak belum
-ditetapkan", "Besaran iuran belum ditetapkan") menunjuk ke bagian ini. Keputusan
-yang **belum** ditetapkan dan menggantung sejumlah fitur:
+Referensi `(§28)` pada berkas lain menunjuk ke bagian ini. Keempat keputusan
+**DITETAPKAN 30 November 2026** (keputusan organisasi; contoh siap pakai pada
+lembar kesepakatan diadopsi apa adanya) — nilai final tercatat di
+`docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md` dan diinput ke aplikasi lewat
+`src/config/kebijakan-bab28.ts` (sumber kebenaran tunggal):
 
-1.  **Kebijakan pajak** — apakah KWT dikenai PPN/pajak final; menentukan akun Utang Pajak (2-1200) & TaxReports.
-2.  **Besaran iuran anggota** — nominal/tarif iuran; menentukan konfigurasi member_contributions.
-3.  **Pengesahan laporan keuangan formal** — siapa penandatangan (Ketua/Bendahara/donor) & formatnya.
-4.  **Kebijakan HPP** — metode rata-rata vs FIFO untuk harga pokok penjualan.
+1.  **Kebijakan pajak** — **bukan PKP, tidak memungut PPN**; PPh Final UMKM 0,5%
+    dari omzet bruto (bila badan usaha terdaftar) dibayar dari kas organisasi dan
+    dicatat sebagai beban. Akun Utang Pajak (2-1200) aktif bila ada kewajiban
+    setor; TaxReports (Gelombang M) mengikuti keputusan ini.
+2.  **Besaran iuran anggota** — **Rp 25.000 / anggota / bulan, jatuh tempo
+    tanggal 10**; tunggakan dicatat sebagai piutang anggota tanpa denda otomatis;
+    iuran kegiatan terpisah. Konfigurasi member_contributions (Gelombang M)
+    mengikuti keputusan ini.
+3.  **Pengesahan laporan keuangan formal** — LPJ bulanan: **Ketua + Bendahara**;
+    laporan tahunan (RAT): **Ketua + Bendahara + Pembina**; laporan donor
+    terpisah mengikuti format donor. Pengurus memilih akun penggunanya di Kontrol
+    Akuntansi (`v9.finance_report_signers`).
+4.  **Kebijakan HPP** — **rata-rata bergerak (moving average)**. Modul persediaan
+    (Gelombang M) wajib mengimplementasikan metode ini.
 
-Keputusan ini dibahas bersama pengurus/penasihat; saat ditetapkan, tulis ke
-`docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md` lalu buka kunci fitur terkait.
-
-> **Lembar kesepakatan (draf kerja)** untuk keempat butir di atas — berisi contoh
-> realistis siap pakai + tabel "hasil kesepakatan" yang diisi saat rapat — sudah
-> tersedia di `docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md`. Statusnya DRAF: contoh belum
-> mengikat sampai ditandatangani/ditandai TETAP oleh pengurus.
+Perubahan kebijakan hanya lewat keputusan organisasi baru yang dicatat di
+`docs/KEPUTUSAN-KEBIJAKAN-BAB-28.md`, lalu disinkronkan ke
+`src/config/kebijakan-bab28.ts`.
 
 ---
 

@@ -1,4 +1,5 @@
 import { excerptFromRichHtml } from "@/lib/rich-text";
+import { KEBIJAKAN_HPP, KEBIJAKAN_IURAN, KEBIJAKAN_PAJAK, KEBIJAKAN_PENGESAHAN } from "@/config/kebijakan-bab28";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight } from "lucide-react";
@@ -124,19 +125,21 @@ export default async function PengaturanOrganisasiPage() {
             </Card>
 
             <Card>
-              <CardHeader title="Kebijakan organisasi" subtitle="Belum ada formulir kebijakan dan alur pengesahan khusus pada platform" />
+              <CardHeader title="Kebijakan organisasi" subtitle="Butir Bab 28 sudah ditetapkan (30 November 2026); butir lain menunggu keputusan organisasi" />
               <div className="divide-y divide-line">
-                {[
-                  ["Kebijakan iuran anggota", "Belum tersedia pada modul kebijakan"],
-                  ["Masa bakti kepengurusan", "Belum tercatat sebagai periode organisasi"],
-                  ["Hak suara dan kuorum", "Belum tersedia pada modul kebijakan"],
-                  ["Kebijakan akuntansi", "Menunggu pengesahan organisasi"],
-                  ["Format laporan resmi", "Belum ditetapkan"],
-                  ["Ambang persetujuan keuangan", "Belum dikonfigurasi melalui keputusan resmi"],
-                ].map(([label, value]) => (
+                {(
+                  [
+                    ["Kebijakan iuran anggota", `${KEBIJAKAN_IURAN.label} — jatuh tempo tanggal ${KEBIJAKAN_IURAN.jatuhTempoTanggal}`, "success"],
+                    ["Masa bakti kepengurusan", "Belum tercatat sebagai periode organisasi", "warning"],
+                    ["Hak suara dan kuorum", "Belum tersedia pada modul kebijakan", "warning"],
+                    ["Kebijakan akuntansi", `HPP: ${KEBIJAKAN_HPP.label}; pajak: ${KEBIJAKAN_PAJAK.label}`, "success"],
+                    ["Format laporan resmi", KEBIJAKAN_PENGESAHAN.label, "success"],
+                    ["Ambang persetujuan keuangan", "Belum dikonfigurasi melalui keputusan resmi", "warning"],
+                  ] as Array<[string, string, "success" | "warning"]>
+                ).map(([label, value, tone]) => (
                   <div key={label} className="flex flex-wrap items-start justify-between gap-2 px-4 py-3">
                     <span className="text-[11.5px] text-muted">{label}</span>
-                    <Badge tone="warning">{value}</Badge>
+                    <Badge tone={tone}>{value}</Badge>
                   </div>
                 ))}
               </div>

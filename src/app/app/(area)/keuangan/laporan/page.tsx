@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { KEBIJAKAN_PENGESAHAN } from "@/config/kebijakan-bab28";
 import { ArrowRight, FileSpreadsheet, Scale, TrendingDown, TrendingUp } from "lucide-react";
 import {
   Badge,
@@ -32,7 +33,7 @@ const resultMessages: Record<string, { tone: "success" | "warning" | "danger"; t
   "report-ratified": { tone: "success", text: "Seluruh tanda tangan terkumpul — laporan kini berstatus sah." },
   "report-cancelled": { tone: "success", text: "Pengajuan laporan dibatalkan." },
   "report-invalid": { tone: "warning", text: "Judul, rentang tanggal, atau data pengesahan belum valid." },
-  "report-no-signers": { tone: "warning", text: "Konfigurasi penandatangan belum ditetapkan (Bab 28). Pengurus mengisinya pada halaman Kontrol Akuntansi." },
+  "report-no-signers": { tone: "warning", text: `Penandatangan belum dipilih. Kebijakan pengesahan sudah ditetapkan (Bab 28): ${KEBIJAKAN_PENGESAHAN.label}. Pilih penggunanya di halaman Kontrol Akuntansi.` },
   "report-not-signer": { tone: "warning", text: "Anda bukan penandatangan yang dikonfigurasi untuk kursi tersebut." },
   "report-not-eligible": { tone: "warning", text: "Pengesahan sudah berubah status atau tanda tangan sudah pernah direkam." },
   "report-blocked": { tone: "danger", text: "Proses pengesahan laporan belum dapat dijalankan. Periksa koneksi atau log aplikasi." },
