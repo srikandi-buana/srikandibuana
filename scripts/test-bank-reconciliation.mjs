@@ -98,11 +98,13 @@ await db.exec(read("../db/migrations/0017_native_finance_journal_core.sql"));
 await db.exec(read("../db/migrations/0019_finance_cash_bank_register.sql"));
 await db.exec(read("../db/migrations/0096_bank_statement_mutations.sql"));
 
+const subsStubUrl = moduleUrl(`export async function cekModulLangganan(){return {ok:true,alasan:"",tier:"lembaga",status:"aktif"};}`);
 const actions = await import(moduleUrl(read("../src/app/actions/bank-reconciliation.ts")
   .replace(quote("next/cache"), JSON.stringify(cacheUrl))
   .replace(quote("@/lib/session"), JSON.stringify(sessionUrl))
   .replace(quote("@/lib/db"), JSON.stringify(dbUrl))
-  .replace(quote("@/lib/bank-reconciliation"), JSON.stringify(libUrl))));
+  .replace(quote("@/lib/bank-reconciliation"), JSON.stringify(libUrl))
+  .replace(quote("@/lib/subscription"), JSON.stringify(subsStubUrl))));
 const { importMutasiBank, cocokkanOtomatisMutasiBank, cocokkanMutasiBank, lewatiMutasiBank, lepasMutasiBank } = actions;
 
 const barisKolom = await db.query(`SELECT column_name FROM information_schema.columns WHERE table_schema='v9' AND table_name='bank_statement_mutations'`);

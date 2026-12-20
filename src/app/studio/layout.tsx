@@ -19,6 +19,7 @@ const STUDIO_NAV = [
   ] },
   { label: "Tata kelola", items: [
     { label: "Organization Studio", href: "/studio/organisasi" },
+    { label: "Langganan & Paket", href: "/studio/langganan" },
     { label: "Design & Theme", href: "/studio/tema" },
     { label: "Email & Notifikasi", href: "/studio/email" },
     { label: "Modul & Ekstensi", href: "/studio/modul" },

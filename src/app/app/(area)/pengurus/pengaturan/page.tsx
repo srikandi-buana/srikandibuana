@@ -8,6 +8,14 @@ import {
 } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
+import { labelPaket, muatLangganan } from "@/lib/subscription";
+import { PREMIUM_MODULES, modulesFor } from "@/config/subscription-plans";
+
+const LABEL_STATUS_LANGGANAN: Record<string, string> = {
+  aktif: "aktif",
+  masa_tenggang: "masa tenggang",
+  berakhir: "berakhir",
+};
 
 export const metadata: Metadata = { title: "Pengaturan Organisasi" };
 
@@ -36,6 +44,8 @@ function safeErrorType(reason: unknown): string {
 
 export default async function PengaturanOrganisasiPage() {
   const identity = await requireIdentity("organization:read");
+  const langganan = await muatLangganan(identity.organizationId);
+  const modulTerbuka = langganan ? modulesFor(langganan.tier) : [];
   let organization: OrganizationRow | null = null;
   let fields: FieldRow[] = [];
   let unavailable = false;
@@ -147,6 +157,28 @@ export default async function PengaturanOrganisasiPage() {
                 <Notice tone="info">
                   Sistem tidak membuat nominal iuran, aturan suara, masa jabatan, atau ambang persetujuan tanpa keputusan organisasi yang tercatat.
                 </Notice>
+              </div>
+            </Card>
+
+            <Card>
+              <CardHeader title="Langganan platform" subtitle="Keputusan komersial pengelola platform — penagihan dikelola manual di luar platform" />
+              <div className="px-4 py-3 text-[11.5px] leading-5 text-muted">
+                {langganan === null ? (
+                  <p>Sistem langganan tidak aktif di lingkungan ini — semua modul terbuka.</p>
+                ) : (
+                  <>
+                    <p>
+                      Paket saat ini: <strong className="text-ink">{labelPaket(langganan.tier)}</strong>
+                      {" · "}{LABEL_STATUS_LANGGANAN[langganan.status] ?? langganan.status}
+                      {" · berlaku "}{langganan.validFrom || "—"} s.d. {langganan.validUntil || "tanpa batas"}.
+                    </p>
+                    <p className="mt-1">
+                      Modul premium terbuka: {modulTerbuka.length > 0 ? modulTerbuka.map((k) => PREMIUM_MODULES[k].label).join(", ") : "— (tanpa modul premium)"}.{" "}
+                      Saat paket berakhir, hanya modul premium yang berhenti — data dan operasi inti
+                      organisasi tidak pernah dikunci. Pengajuan perubahan paket melalui pengelola platform.
+                    </p>
+                  </>
+                )}
               </div>
             </Card>
           </div>

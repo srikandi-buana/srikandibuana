@@ -124,13 +124,15 @@ assert.equal(hasilAnomali.indikasi.filter((i) => i.aturan === "kemungkinan_dupli
 globalThis.__anIdentity = { userId: user, organizationId: org };
 const sessionStubUrl = moduleUrl(`export async function requireIdentity(){return globalThis.__anIdentity;}`);
 const revalidateStubUrl = moduleUrl(`export function revalidatePath(){}`);
+const subsStubUrl = moduleUrl(`export async function cekModulLangganan(){return {ok:true,alasan:"",tier:"lembaga",status:"aktif"};}`);
 const actionUrl = moduleUrl(read("../src/app/actions/analitik.ts")
   .replace(quote("@/lib/db"), JSON.stringify(dbUrl))
   .replace(quote("@/lib/session"), JSON.stringify(sessionStubUrl))
   .replace(quote("@/lib/analitik"), JSON.stringify(moduleUrl(read("../src/lib/analitik.ts")
     .replace(quote("@/lib/db"), JSON.stringify(dbUrl))
     .replace(quote("@/lib/llm"), JSON.stringify(llmStubUrl)))))
-  .replace(quote("next/cache"), JSON.stringify(revalidateStubUrl)));
+  .replace(quote("next/cache"), JSON.stringify(revalidateStubUrl))
+  .replace(quote("@/lib/subscription"), JSON.stringify(subsStubUrl)));
 const aksi = await import(actionUrl);
 
 let state = await aksi.buatRingkasanAnalitik(null, new FormData());

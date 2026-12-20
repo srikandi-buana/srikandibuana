@@ -102,6 +102,7 @@ globalThis.__lapIdentity = { userId: user, organizationId: org };
 const sessionStubUrl = moduleUrl(`export async function requireIdentity(){return globalThis.__lapIdentity;}`);
 const revalidateStubUrl = moduleUrl(`export function revalidatePath(){}`);
 
+const subsStubUrl = moduleUrl(`export async function cekModulLangganan(){return {ok:true,alasan:"",tier:"lembaga",status:"aktif"};}`);
 const actionUrl = moduleUrl(read("../src/app/actions/laporan-ai.ts")
   .replace(quote("@/lib/db"), JSON.stringify(dbUrl))
   .replace(quote("@/lib/session"), JSON.stringify(sessionStubUrl))
@@ -109,7 +110,8 @@ const actionUrl = moduleUrl(read("../src/app/actions/laporan-ai.ts")
     .replace(quote("@/lib/db"), JSON.stringify(dbUrl))
     .replace(quote("@/lib/llm"), JSON.stringify(llmStubUrl)))))
   .replace(quote("next/cache"), JSON.stringify(revalidateStubUrl))
-  .replace(quote("@/lib/llm"), JSON.stringify(llmStubUrl)));
+  .replace(quote("@/lib/llm"), JSON.stringify(llmStubUrl))
+  .replace(quote("@/lib/subscription"), JSON.stringify(subsStubUrl)));
 const aksi = await import(actionUrl);
 
 const formPeriode = (bulan, tahun) => {

@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
+import { cekModulLangganan } from "@/lib/subscription";
 import {
   hashBaris,
   parseMutasiBankCsv,
@@ -42,6 +43,8 @@ async function akunRegisterMilikOrganisasi(organizationId: string, cashAccountId
  * (kunci tanggal|deskripsi|referensi|arah|nilai) dilewati, bukan digandakan. */
 export async function importMutasiBank(_prev: Hasil, form: FormData): Promise<Hasil> {
   const identity = await requireIdentity("finance:read");
+  const aksesModul = await cekModulLangganan(identity.organizationId, "bank");
+  if (!aksesModul.ok) return { ok: false, message: aksesModul.alasan };
   if (!can(identity, "finance:accounts:write")) {
     return { ok: false, message: "Impor mutasi bank hanya untuk bendahara dan pemegang kewenangan akun keuangan." };
   }
@@ -103,6 +106,8 @@ export async function importMutasiBank(_prev: Hasil, form: FormData): Promise<Ha
  * (arah & nilai persis, tanggal dalam 7 hari, belum dipakai). Ambigu tetap terbuka. */
 export async function cocokkanOtomatisMutasiBank(_prev: Hasil, form: FormData): Promise<Hasil> {
   const identity = await requireIdentity("finance:read");
+  const aksesModul = await cekModulLangganan(identity.organizationId, "bank");
+  if (!aksesModul.ok) return { ok: false, message: aksesModul.alasan };
   if (!can(identity, "finance:accounts:write")) {
     return { ok: false, message: "Rekonsiliasi bank hanya untuk bendahara dan pemegang kewenangan akun keuangan." };
   }
@@ -190,6 +195,8 @@ export async function cocokkanOtomatisMutasiBank(_prev: Hasil, form: FormData): 
  * akun, dan kedekatan tanggal wajib cocok; satu baris hanya untuk satu mutasi). */
 export async function cocokkanMutasiBank(_prev: Hasil, form: FormData): Promise<Hasil> {
   const identity = await requireIdentity("finance:read");
+  const aksesModul = await cekModulLangganan(identity.organizationId, "bank");
+  if (!aksesModul.ok) return { ok: false, message: aksesModul.alasan };
   if (!can(identity, "finance:accounts:write")) {
     return { ok: false, message: "Rekonsiliasi bank hanya untuk bendahara dan pemegang kewenangan akun keuangan." };
   }
@@ -252,6 +259,8 @@ export async function cocokkanMutasiBank(_prev: Hasil, form: FormData): Promise<
  * atau status dilewati dibatalkan ('dilewati' → 'terbuka'). */
 export async function lepasMutasiBank(_prev: Hasil, form: FormData): Promise<Hasil> {
   const identity = await requireIdentity("finance:read");
+  const aksesModul = await cekModulLangganan(identity.organizationId, "bank");
+  if (!aksesModul.ok) return { ok: false, message: aksesModul.alasan };
   if (!can(identity, "finance:accounts:write")) {
     return { ok: false, message: "Rekonsiliasi bank hanya untuk bendahara dan pemegang kewenangan akun keuangan." };
   }
@@ -306,6 +315,8 @@ export async function lepasMutasiBank(_prev: Hasil, form: FormData): Promise<Has
 /** Tandai mutasi 'dilewati' dengan alasan (mis. biaya bank yang belum dibukukan). */
 export async function lewatiMutasiBank(_prev: Hasil, form: FormData): Promise<Hasil> {
   const identity = await requireIdentity("finance:read");
+  const aksesModul = await cekModulLangganan(identity.organizationId, "bank");
+  if (!aksesModul.ok) return { ok: false, message: aksesModul.alasan };
   if (!can(identity, "finance:accounts:write")) {
     return { ok: false, message: "Rekonsiliasi bank hanya untuk bendahara dan pemegang kewenangan akun keuangan." };
   }

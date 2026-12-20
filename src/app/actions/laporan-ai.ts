@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { requireIdentity } from "@/lib/session";
+import { cekModulLangganan } from "@/lib/subscription";
 import {
   muatRingkasanDataLaporan,
   namaBulan,
@@ -37,6 +38,8 @@ const AWAL: DrafLaporanState = { ok: false, message: "", draftId: "", judul: "",
 
 export async function buatDrafLaporan(_prev: DrafLaporanState | null, formData: FormData): Promise<DrafLaporanState> {
   const identity = await requireIdentity("organization:read");
+  const aksesModul = await cekModulLangganan(identity.organizationId, "ai");
+  if (!aksesModul.ok) return { ...AWAL, ok: false, message: aksesModul.alasan };
   const sql = getV9Sql();
 
   const bulan = Number(String(formData.get("bulan") ?? "").trim());
