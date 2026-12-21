@@ -21,7 +21,11 @@
 > strategi frontend/backend/database) + `docs/v10/V10_TECHNICAL_STANDARDS.md` (aturan wajib
 > kontributor) + alat **`scripts/verify-migration-parity.mjs`** (gerbang parity — menemukan &
 > menormalkan 19 file tanpa self-registration ledger; rantai kini 127=127 diff nol).
-> Berikutnya: Fase 4 selective rebuild per domain (`V10_DOMAIN_*`).
+> **Fase 4 (Selective Rebuild per Domain) BERJALAN**: `docs/v10/V10_DOMAIN_IDENTITAS_KEANGGOTAAN.md`
+> (D1 — prioritas #1) + `docs/v10/V10_DOMAIN_KEUANGAN.md` (D3 — prioritas #2) SELESAI;
+> antrian sisanya D5 → D4 → D6 → D8 → D7 → D2 → D9 → D10 → D11 → D12 (satu dokumen
+> `V10_DOMAIN_<X>.md` per domain dengan 21 bagian wajib + status RETAIN/REFACTOR/REBUILD/
+> CONSOLIDATE/DEPRECATE/MIGRATE/INVESTIGATE per komponen).
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
