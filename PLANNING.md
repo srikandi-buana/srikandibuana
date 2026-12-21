@@ -27,11 +27,15 @@
 > guardrail D11 (non-eksekusi injeksi + batas izin penanya + saringan peran riwayat),
 > 3 uji deterministik baru (`verify-tanya-guardrails`, `verify-tenant-isolation`,
 > `verify-approval-delegation`) + **bukti uji asap produksi read-only**
-> (`docs/v10/V10_ACCEPTANCE_SMOKE_EVIDENCE.md`): 13 tabel alur P0 SIAP, ledger
-> 127=127, **data operasional masih NOL** → uji jalur-tulis butuh persetujuan
-> eksplisit terpisah (DECISION PENDING). Tahap berikutnya: persetujuan uji
-> jalur-tulis / uji deterministik lanjutan / Fase 5 `V10_MOBILE_*` — menunggu
-> arahan. Antrian langkah 54–56 tetap di-pause.
+> (`docs/v10/V10_ACCEPTANCE_SMOKE_EVIDENCE.md` §1–5): 13 tabel alur P0 SIAP,
+> ledger 127=127. **Uji jalur-tulis DIJALANKAN 30 Nov 2026 (disetujui user)** —
+> §6 bukti: sensor alert sekali+pulih, greenness server, klaim→pembayaran
+> (creator≠verifier + audit ganda), dual-sign + verifikasi valid/TIDAK VALID,
+> grant cetak sekali-pakai, serah-terima; guard DB aktif terbukti; data uji
+> terisolasi `uji-v10-smoke` berlabel V10SMOKE (tanpa hapus). Sisa jujur §6.4:
+> e2e HTTP/UI, blob Cloudinary, rantai jurnal+approval posting, notifikasi.
+> Tahap berikutnya: uji deterministik lanjutan / Fase 5 `V10_MOBILE_*` / rilis
+> terkendali — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
