@@ -48,10 +48,15 @@
 > `srikandibuana.vercel.app` + 2; cron `activity-email` tetap) — guard konflik
 > check-in ganda + jejak ekspor kini LIVE; tanpa migrasi (ledger 127=127).
 > Rollback = redeploy `dpl_FrnWehmTmfokQkZXWJFDr7eNm5xz`.**
-> Sisa kewajiban uji: D2 paywall/conflict pengaturan, D7 conflict persetujuan/
-> traceability angka, D8 moderasi+notifikasi bersumber, D9 draft/rantai/peran,
-> D10 publik, D3 LPJ/RAT, D4 komisi afiliasi. Tahap berikutnya: lanjutan uji /
-> Fase 5 `V10_MOBILE_*` / rilis terkendali — menunggu arahan. Antrian langkah
+> **Uji deterministik batch 3 (30 Nov 2026, penutup kewajiban 12 domain):**
+> 5 verifier baru (`test:paywall-guards` D2, `test:approval-conflicts` D7,
+> `test:moderation-notifications` D8, `test:training-chain` D9,
+> `test:public-traceability` D10+D3) — semua kewajiban "wajib tambah" 12 dokumen
+> domain kini tercakup uji atau ditandai jujur gugur/tunda. Sisa terbuka:
+> traceability angka dashboard (D7), peran pengampu (D9 — fitur belum ada),
+> komisi afiliasi (D4 — fitur belum ada), golden dual-read mobile (Fase 5),
+> offline kasir (Fase 5), e2e HTTP/UI (§6.4). Tahap berikutnya: Fase 5
+> `V10_MOBILE_*` / rilis terkendali — menunggu arahan. Antrian langkah
 > 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
