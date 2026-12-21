@@ -70,7 +70,7 @@ D5 (check-in kehadiran), D8 (notifikasi/pengumuman), D12 (file materi), D3 (biay
 Tidak ada migrasi baru; riwayat pelatihan & sertifikat = arsip abadi. Migrasi bebas berikutnya = **0122**.
 
 ## 14. Testing (ada + wajib)
-Ada: `test-training-tutorials`, `verify-mobile-training-cancel`. **Wajib tambah:** uji materi draft tidak bocor (sudah ada sebagian di `test-mobile-member` — perluas), uji pendaftaran → kehadiran → sertifikat rantai penuh, uji peran pengampu. Sisa jujur (batch berikut): materi draft tidak bocor (perluas `test-mobile-member`), rantai pendaftaran→kehadiran→sertifikat penuh, peran pengampu.
+Ada: `test-training-tutorials`, `verify-mobile-training-cancel`. **Wajib tambah:** uji materi draft tidak bocor (sudah ada sebagian di `test-mobile-member` — perluas), uji pendaftaran → kehadiran → sertifikat rantai penuh, uji peran pengampu. ✅ (batch 3) `verify-training-chain` (`test:training-chain`): rantai pendaftaran→kehadiran→sertifikat penuh (slot registered|waitlisted, enum kehadiran + perekam + audit, izin terbit, kelayakan 'hadir', unik) + materi draft tidak bocor (published-only di `/api/mobile/materials`). Sisa jujur: peran pengampu — belum ada implementasi peran terpisah (penerbitan sertifikat memakai izin `field:pelatihan:certificate:issue`); kewajiban uji gugur sampai peran dibangun.
 
 ## 15. Rollout & release
 Rilis kecil; smoke: 1 sesi → daftar → materi terbit → asesmen → sertifikat. Parity tool hijau bila menyentuh migrasi.

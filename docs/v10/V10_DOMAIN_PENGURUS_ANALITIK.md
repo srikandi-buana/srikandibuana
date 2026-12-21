@@ -74,7 +74,7 @@ D1 (peran/penugasan), D3 (sumber angka keuangan untuk analitik/laporan), D5 (pro
 Tidak ada migrasi baru; `report_drafts`/`analytics_runs` = arsip abadi (riwayat analisis tidak dihapus). Migrasi bebas berikutnya = **0122**.
 
 ## 14. Testing (ada + wajib)
-Ada: `test-laporan-ai` (5/5 — injeksi tidak dieksekusi, privasi, tanpa distribusi otomatis), `test-analitik-cerdas` (5/5), `test-dashboard-layouts`, `test-langganan` (paywall modul ai/bank). **Wajib ditambah (cek dulu keberadaan, jangan duplikasi):** uji delegasi (masa berlaku + peran + jejak), uji conflict persetujuan, uji traceability angka dashboard, uji peran persetujuan (positif + ditolak). Sebagian ✅ (batch 1): delegasi masa-berlaku+peran+jejak = `verify-approval-delegation`. Sisa jujur: conflict persetujuan, traceability angka dashboard, peran persetujuan.
+Ada: `test-laporan-ai` (5/5 — injeksi tidak dieksekusi, privasi, tanpa distribusi otomatis), `test-analitik-cerdas` (5/5), `test-dashboard-layouts`, `test-langganan` (paywall modul ai/bank). **Wajib ditambah (cek dulu keberadaan, jangan duplikasi):** uji delegasi (masa berlaku + peran + jejak), uji conflict persetujuan, uji traceability angka dashboard, uji peran persetujuan (positif + ditolak). Sebagian ✅ (batch 1): delegasi masa-berlaku+peran+jejak = `verify-approval-delegation`. ✅ (batch 3) `verify-approval-conflicts` (`test:approval-conflicts`): konflik persetujuan ganda (sekali-putuskan 'submitted') + peran persetujuan (positif/ditolak: creator≠approver, izin eksplisit) + alasan wajib + jejak. Sisa jujur: traceability angka dashboard.
 
 ## 15. Rollout & release
 Perubahan lapisan keputusan = rilis kecil + uji peran manual (1 keputusan per peran). Parity tool hijau bila menyentuh migrasi.
