@@ -58,7 +58,10 @@ function createTcpSql(connectionString: string): V9Sql {
     // (kueri paralel di halaman tetap berjalan, hanya berbagi satu soket).
     max: 1,
     prepare: false,
-    ssl: "require",
+    // TLS WAJIB bawaan (produksi); lingkungan e2e/self-host tanpa TLS menon-
+    // aktifkan secara eksplisit lewat V9_DATABASE_SSL=disable — tanpa diam-diam
+    // melemahkan koneksi yang tidak menyatakannya.
+    ssl: process.env.V9_DATABASE_SSL === "disable" ? false : "require",
     // Warm functions keep one session open across request bursts; closing it
     // too eagerly forced a fresh TLS handshake on every quiet gap between
     // visitors, but idle yang terlalu lama menahan soket pooler (dan soket
