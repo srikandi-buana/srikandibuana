@@ -47,6 +47,11 @@ export default async function PendaftaranPage({ searchParams }: { searchParams: 
           <Link href="/privasi" className="font-semibold text-primary-700 underline">Kebijakan Privasi</Link>
           . Pertanyaan lain?{" "}
           <Link href="/kontak" className="font-semibold text-primary-700 underline">Hubungi kami</Link>.
+          Mewakili organisasi/lembaga yang ingin memperoleh ruang kerja sendiri?{" "}
+          <Link href="/organisasi-baru" className="font-semibold text-primary-700 underline">
+            Daftarkan organisasi Anda
+          </Link>
+          .
         </div>
       </div>
     </div>
