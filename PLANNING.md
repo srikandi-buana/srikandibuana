@@ -9,7 +9,12 @@
 > — 9 ADR (auth RETAIN, otorisasi RETAIN+REFACTOR, DB Supabase tunggal, deploy+parity gate,
 > modular monolith, navigasi V9.2, konsolidasi ledger migrasi, MIGRATE bertahap schema legacy
 > komunitas/pesan, konsolidasi pembayaran) + klasifikasi SELECTIVE REBUILD per area +
-> register DECISION PENDING. Berikutnya: Fase 2 `V10_PRODUCT_UX_SPECIFICATION.md`.
+> register DECISION PENDING. **Fase 2 (Product & UX Specification) SELESAI**:
+> `docs/v10/V10_PRODUCT_UX_SPECIFICATION.md` — 8 pengalaman per peran, role matrix 13 peran ×
+> 12 domain, task matrix 15 pekerjaan, navigation model (publik/app/studio/mobile), content
+> model + terminologi, state model 12 state (bukti: 2 loading/2 error dari 152 halaman →
+> komponen sb-skeleton/sb-empty/sb-error-state wajib), aksesibilitas WCAG 2.2 AA, open
+> product questions. Berikutnya: Fase 3 `V10_TECHNICAL_FOUNDATION.md`.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
