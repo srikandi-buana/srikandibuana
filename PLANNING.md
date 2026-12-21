@@ -43,6 +43,11 @@
 > guard **konflik check-in ganda** (409 per kegiatan/hari di `/api/mobile/checkins`)
 > dan **jejak ekspor** (`studio.data.exported` + `studio.config_history.exported`);
 > status kewajiban uji per domain tercatat jujur di 12 dokumen domain.
+> **DEPLOY produksi 30 Nov 2026 (disetujui user, opsi 3): `dpl_EovKXLpxgrX4ZB63vYgQWiRWenRi`
+> dari main `ca3356b` = READY/PROMOTED (build ~29 dtk cache hit; alias
+> `srikandibuana.vercel.app` + 2; cron `activity-email` tetap) — guard konflik
+> check-in ganda + jejak ekspor kini LIVE; tanpa migrasi (ledger 127=127).
+> Rollback = redeploy `dpl_FrnWehmTmfokQkZXWJFDr7eNm5xz`.**
 > Sisa kewajiban uji: D2 paywall/conflict pengaturan, D7 conflict persetujuan/
 > traceability angka, D8 moderasi+notifikasi bersumber, D9 draft/rantai/peran,
 > D10 publik, D3 LPJ/RAT, D4 komisi afiliasi. Tahap berikutnya: lanjutan uji /
