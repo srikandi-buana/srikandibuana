@@ -214,6 +214,7 @@ async function resolveIdentity(tokenOverride?: string, contextOverride?: string)
       FROM v9.approval_delegations AS delegation,
            unnest(delegation.powers) AS power
       WHERE delegation.delegate_user_id = account.id
+        AND delegation.organization_id = assignment.organization_id
         AND delegation.revoked_at IS NULL
         AND delegation.valid_from <= now()
         AND delegation.valid_until > now()
