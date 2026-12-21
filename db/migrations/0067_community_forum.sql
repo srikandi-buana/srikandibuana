@@ -90,3 +90,7 @@ GRANT USAGE ON SCHEMA komunitas TO v9_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA komunitas TO v9_app;
 ALTER DEFAULT PRIVILEGES IN SCHEMA komunitas
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO v9_app;
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0067_community_forum.sql', 'sha256:komunitas-community-forum-20261207')
+ON CONFLICT (name) DO NOTHING;

@@ -11,3 +11,7 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA v9 TO v9_app;
 
 -- Cegah kejadian serupa pada sekuens yang dibuat migrasi berikutnya.
 ALTER DEFAULT PRIVILEGES IN SCHEMA v9 GRANT USAGE, SELECT ON SEQUENCES TO v9_app;
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0065_grant_reference_sequence_usage.sql', 'sha256:v9-grant-reference-sequence-usage-20261207')
+ON CONFLICT (name) DO NOTHING;

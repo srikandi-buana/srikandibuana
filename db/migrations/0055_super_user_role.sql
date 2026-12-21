@@ -45,5 +45,5 @@ AND NOT EXISTS (
 );
 
 INSERT INTO v9.schema_migrations (name, checksum)
-VALUES ('0055_super_user_role', 'sha256:v9-super-user-role-20261202')
+VALUES ('0055_super_user_role.sql', 'sha256:v9-super-user-role-20261202')
 ON CONFLICT (name) DO NOTHING;

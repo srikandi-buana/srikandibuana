@@ -42,5 +42,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON v9.website_pages TO v9_app;
 GRANT SELECT, INSERT, UPDATE, DELETE ON v9.website_page_revisions TO v9_app;
 
 INSERT INTO v9.schema_migrations (name, checksum)
-VALUES ('0056_website_page_cms', 'sha256:v9-website-page-cms-20261202')
+VALUES ('0056_website_page_cms.sql', 'sha256:v9-website-page-cms-20261202')
 ON CONFLICT (name) DO NOTHING;

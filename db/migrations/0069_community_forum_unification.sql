@@ -167,3 +167,7 @@ DROP TABLE IF EXISTS v9.member_community_topics;
 DROP FUNCTION IF EXISTS v9.protect_member_community_topic();
 DROP FUNCTION IF EXISTS v9.protect_member_community_reply();
 DROP FUNCTION IF EXISTS v9.protect_member_community_report();
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0069_community_forum_unification.sql', 'sha256:komunitas-forum-unification-20261209')
+ON CONFLICT (name) DO NOTHING;

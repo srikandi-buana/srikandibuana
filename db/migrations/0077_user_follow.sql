@@ -21,5 +21,5 @@ CREATE INDEX IF NOT EXISTS ikuti_pengguna_pengikut_idx
 GRANT SELECT, INSERT, DELETE ON komunitas.ikuti_pengguna TO v9_app;
 
 INSERT INTO v9.schema_migrations (name, checksum)
-VALUES ('0077_user_follow', 'sha256:komunitas-ikuti-pengguna-20261209')
+VALUES ('0077_user_follow.sql', 'sha256:komunitas-ikuti-pengguna-20261209')
 ON CONFLICT (name) DO NOTHING;

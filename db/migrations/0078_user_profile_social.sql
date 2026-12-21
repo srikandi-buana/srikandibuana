@@ -41,3 +41,7 @@ CREATE INDEX laporan_akun_terlapor_idx
   ON komunitas.laporan_akun (terlapor_id, dibuat_pada DESC);
 
 GRANT SELECT, INSERT, UPDATE ON komunitas.laporan_akun TO v9_app;
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0078_user_profile_social.sql', 'sha256:favorit-profil-laporan-akun-20261209')
+ON CONFLICT (name) DO NOTHING;

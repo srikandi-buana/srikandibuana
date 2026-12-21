@@ -19,3 +19,7 @@ CREATE INDEX password_reset_tokens_account_idx
   ON v9.password_reset_tokens (account_id);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE v9.password_reset_tokens TO v9_app;
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0066_password_reset_tokens.sql', 'sha256:v9-password-reset-tokens-20261207')
+ON CONFLICT (name) DO NOTHING;

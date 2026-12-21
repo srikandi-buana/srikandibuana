@@ -42,3 +42,7 @@ WHERE user_id IN (
 );
 
 -- Hak akses tabel baru otomatis tercakup ALTER DEFAULT PRIVILEGES (migrasi 0067).
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0068_community_announcements_agenda.sql', 'sha256:komunitas-announcements-agenda-20261208')
+ON CONFLICT (name) DO NOTHING;
