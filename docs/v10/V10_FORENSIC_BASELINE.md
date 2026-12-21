@@ -87,7 +87,14 @@
 
 **Catatan proses (jujur):** dokumen progres sesi sebelumnya (`docs/progress/RINGKASAN.md` entri langkah 49 & 51) menyatakan "migrasi 0117/0119 produksi OK". Pernyataan itu **tidak didukung kondisi database aktual** dan harus dikoreksi (aturan V10: dokumentasi wajib sesuai sistem yang benar-benar berjalan). Koreksi dilakukan bersamaan remediasi P0 setelah ada persetujuan.
 
-**Rekomendasi remediasi P0 (BELUM dijalankan — menunggu persetujuan eksplisit, aturan produksi §18):**
+**ADDENDUM — REMEDIASI P0 DILAKSANAKAN 30 November 2026 (setelah persetujuan eksplisit user):**
+1. **5 migrasi diterapkan ke produksi** (`oscfapuuaeddqslahfme`) via `create_migration` transaksional (aditif: `CREATE TABLE IF NOT EXISTS` + indeks + GRANT `v9_app` + ledger `ON CONFLICT DO NOTHING`; diaudit dulu tanpa DROP/DELETE): `p0_backfill_0093_secretariat_document_mobile_print_grants`, `p0_backfill_0094_secretariat_document_handover_logs`, `p0_backfill_0117_sensor_readings`, `p0_backfill_0118_field_imagery`, `p0_backfill_0119_digital_payment_channels`.
+2. **Ledger dinormalkan**: `UPDATE v9.schema_migrations SET name='0082_mobile_push_tokens.sql' WHERE name='0082_mobile_push_tokens'` (UPDATE terarah, bukan hapus).
+3. **Verifikasi (query produksi, bukan klaim)**: 9 tabel kunci ADA (`sensor_devices/readings/alerts`, `field_imagery_captures/annotations`, `payment_channels/claims`, `secretariat_document_print_grants/handover_logs`); kolom `sensor_devices` & `payment_channel_claims` cocok persis file migrasi; ledger **127 entri, 127 ber-akhiran `.sql`**; diff nama ledger ↔ file `db/migrations` = **nol dua arah (127 = 127)**. Prefix ganda historis (0031/0032/0056/0085/0093/0094) tetap ada sebagai arsip — nama unik, jangan dinomori ulang; nomor migrasi berikutnya mulai 0122.
+4. `supabase_migrations.schema_migrations` bertambah 5 entri `p0_backfill_*` (arsip alat; ledger kanonik tetap `v9.schema_migrations`).
+5. Koreksi dokumentasi: catatan koreksi ditambahkan di `docs/progress/RINGKASAN.md` (entri 49–51) + `PLANNING.md`. Pemeriksaan parity CI = bagian Fase 3 (ADR-004/007).
+
+**Rekomendasi remediasi P0 (status: SELESAI 30 Nov 2026 — lihat ADDENDUM di atas; teks asli dipertahankan sebagai arsip):**
 1. Jalankan `0117`, `0118`, `0119`, `0093_secretariat_document_mobile_print_grants`, `0094_secretariat_document_handover_logs` di produksi (semua idempoten `IF NOT EXISTS` + ledger `ON CONFLICT DO NOTHING`), urut sesuai dependensi, dengan validation query per file.
 2. Perbaiki entri ledger `0082_mobile_push_tokens` → nama ber-akhiran `.sql` (UPDATE terarah, bukan hapus).
 3. Kebijakan penomoran migrasi: larangan prefix ganda; tambah pemeriksaan CI (`verify-migration-parity` membandingkan file ↔ ledger).

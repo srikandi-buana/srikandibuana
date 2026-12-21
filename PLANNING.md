@@ -4,7 +4,9 @@
 > System Rearchitecture). Eksekusi bertahap Fase 0–8; artefak di `docs/v10/`.
 > **Fase 0 (Forensic Baseline) SELESAI**: `docs/v10/V10_FORENSIC_BASELINE.md` — temuan P0:
 > parity migrasi GAGAL (5 file/9 tabel absen di produksi, fitur sensor IoT/citra lahan/
-> pembayaran digital tidak berfungsi di produksi); remediasi menunggu persetujuan eksplisit.
+> pembayaran digital tidak berfungsi di produksi). **✅ REMEDIASI P0 SELESAI (30 Nov 2026,
+> persetujuan eksplisit):** 5 migrasi diterapkan ke produksi + ledger `0082` dinormalkan +
+> paritas ledger 127 = file 127 (diff nol) terverifikasi; koreksi klaim di bawah (entri 49–51).
 > **Fase 1 (Architecture Decision Record) SELESAI**: `docs/v10/V10_ARCHITECTURE_DECISION_RECORD.md`
 > — 9 ADR (auth RETAIN, otorisasi RETAIN+REFACTOR, DB Supabase tunggal, deploy+parity gate,
 > modular monolith, navigasi V9.2, konsolidasi ledger migrasi, MIGRATE bertahap schema legacy
