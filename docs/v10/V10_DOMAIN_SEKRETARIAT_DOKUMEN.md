@@ -78,7 +78,7 @@ D5 (field-report sebagai sumber dokumen), D3 (laporan keuangan diterbitkan), D8/
 0093/0094 sudah diterapkan produksi (remediasi P0). Tidak ada migrasi baru; dokumen terbit + endorsement = arsip abadi. Migrasi bebas berikutnya = **0122**. Tabel `digital_signatures` **tidak perlu dibuat** — mekanisme yang ada sudah benar (koreksi dokumentasi, bukan skema).
 
 ## 14. Testing (ada + wajib)
-Ada: `test-document-generator`, `test-document-endorsements`, `test-document-endorsement-layout`, `test-document-archive`, `test-document-layout`, `test-ocr-dokumen`, `test-mobile-secretariat-*` (6). **Wajib ditambah:** uji asap produksi cetak + serah-terima pasca-remediasi (§17.5), uji verifikasi publik (hash berubah = TIDAK VALID), uji token cetak sekali-pakai/kedaluwarsa, uji peran tanda tangan (hanya secretary/chair aktif).
+Ada: `test-document-generator`, `test-document-endorsements`, `test-document-endorsement-layout`, `test-document-archive`, `test-document-layout`, `test-ocr-dokumen`, `test-mobile-secretariat-*` (6). **Wajib ditambah:** uji asap produksi cetak + serah-terima pasca-remediasi (§17.5), uji verifikasi publik (hash berubah = TIDAK VALID), uji token cetak sekali-pakai/kedaluwarsa, uji peran tanda tangan (hanya secretary/chair aktif). Sebagian ✅ (uji jalur-tulis #287): verifikasi publik hash berubah = TIDAK VALID, token cetak sekali-pakai/kedaluwarsa. Sisa jujur: peran tanda tangan deterministik, asap serah-terima.
 
 ## 15. Rollout & release
 Dokumen resmi = sensitif → rilis kecil + smoke (1 dokumen: generate → ttd ganda → verifikasi publik → cetak → serah). Parity tool hijau.

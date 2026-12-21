@@ -76,7 +76,7 @@ Semua domain (berkas & email dipakai lintas domain), D2 (langganan/pengajuan UI)
 Tidak ada migrasi baru; berkas & outbox = arsip. Migrasi bebas berikutnya = **0122**.
 
 ## 14. Testing (ada + wajib)
-Ada: `test-studio-controls`, `test-studio-history` (+responsive), `test-studio-releases`, `test-studio-units`, `test-studio-templates` (**base-fail yang diketahui**), `test-email-studio-responsive`, `test-workflow-configurations`, `verify-cloudinary-file-service`, `verify-file-center-contract`, `verify-governance-workflows`. **Wajib tambah:** uji jejak ekspor, uji `file_share_links` kedaluwarsa, uji konflik konfigurasi.
+Ada: `test-studio-controls`, `test-studio-history` (+responsive), `test-studio-releases`, `test-studio-units`, `test-studio-templates` (**base-fail yang diketahui**), `test-email-studio-responsive`, `test-workflow-configurations`, `verify-cloudinary-file-service`, `verify-file-center-contract`, `verify-governance-workflows`. **Wajib tambah:** uji jejak ekspor, uji `file_share_links` kedaluwarsa, uji konflik konfigurasi. ✅ (2026-11-29) `verify-studio-guardrails` (`test:studio-guardrails`): jejak ekspor (audit `studio.data.exported` + `studio.config_history.exported` DITAMBAHKAN) + `file_share_links` kedaluwarsa/cabut/kuota. Sisa jujur: uji konflik konfigurasi (rollback simultan).
 
 ## 15. Rollout & release
 Perubahan platform = rilis kecil + pratinjau; ekspor/perubahan berdampak-luas = jadwal + pemberitahuan; parity tool bila menyentuh migrasi.

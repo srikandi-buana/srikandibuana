@@ -16,7 +16,7 @@ assert.ok(!parseHistoryFilter({from:'2024-02-29',to:'2024-03-01'}).error);
 const db=new PGlite(),org='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
 const scope={db,identity:{organizationId:org,roleKey:'organization_admin'},queries:0,fail:false};globalThis.__historyFixture=scope;
 const dbUrl=url(`export const rowsFromResult=x=>x;export const getV9Sql=()=>async(s,...v)=>{const f=globalThis.__historyFixture;f.queries++;if(f.fail)throw Error('fixture-sensitive-error');return(await f.db.query(s.reduce((a,b,i)=>a+(i?'$'+i:'')+b,''),v)).rows;};`);
-const sessionUrl=url(`export async function requireRoles(roles){const f=globalThis.__historyFixture;if(!roles.includes(f.identity.roleKey))throw Error('Forbidden');return f.identity;}`);
+const sessionUrl=url(`export async function requireRoles(roles){const f=globalThis.__historyFixture;if(!roles.includes(f.identity.roleKey))throw Error('Forbidden');return {...f.identity,userId:f.identity.userId??'20000000-0000-4000-8000-000000000001'};}`);
 const source=read('../src/lib/studio-history.ts').replace("import 'server-only';",'').replace("'@/lib/db'",JSON.stringify(dbUrl)).replace("'@/lib/session'",JSON.stringify(sessionUrl)).replace("'@/lib/studio-history-schema'",JSON.stringify(schemaUrl)).replace("'@/lib/studio-history-csv'",JSON.stringify(csvUrl));
 const loaderUrl=url(source);
 const {getStudioConfigHistory,getStudioConfigHistoryExport}=await import(loaderUrl);
@@ -27,7 +27,7 @@ async function insert(n,organization=org,action='design_theme.settings.updated',
  await db.query('INSERT INTO v9.audit_events(id,organization_id,actor_user_id,action,entity_type,entity_id,occurred_at,before_state,after_state) VALUES($1,$2,$3,$4,\'system_setting\',$5,$6,$7::jsonb,$7::jsonb)',[`30000000-0000-4000-8000-${String(n).padStart(12,'0')}`,organization,'20000000-0000-4000-8000-000000000001',action,entity,time,JSON.stringify({secret:'never-expose-fixture',token:'do-not-show'})]);
 }
 try{
- await db.exec('CREATE SCHEMA v9;CREATE TABLE v9.audit_events(id uuid PRIMARY KEY,organization_id uuid,actor_user_id uuid,action text,entity_type text,entity_id text,occurred_at timestamptz,before_state jsonb,after_state jsonb);');
+ await db.exec('CREATE SCHEMA v9;CREATE TABLE v9.audit_events(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),organization_id uuid,actor_user_id uuid,action text,entity_type text,entity_id text,occurred_at timestamptz,before_state jsonb,after_state jsonb);');
  let result=await load();assert.equal(result.unavailable,false);assert.equal(result.events.length,0);
  for(let n=1;n<=56;n++)await insert(n);
  await insert(100,other);await insert(101,org,'auth.login','design_theme');await insert(102,org,'design_theme.settings.updated','fake-entity');
@@ -49,6 +49,7 @@ try{
  result=await load({kind:'site',from:'2026-11-29',to:'2026-11-29'});assert.deepEqual(result.events.map(e=>e.id.slice(-3)),['105','104'],'Inclusive local WIB day, not UTC day');
  const href=historyHref({...result.filter,kind:'site'},'2026-11-29T10:00:00.123456Z|30000000-0000-4000-8000-000000000001');assert.ok(href.includes('kind=site')&&href.includes('from=2026-11-29')&&href.endsWith('#riwayat-konfigurasi'));
  const exported=await getStudioConfigHistoryExport(exportParams);assert.equal(exported.ok,true);assert.equal(exported.events.length,56);
+ const jejak=await db.query("SELECT actor_user_id,entity_id FROM v9.audit_events WHERE action='studio.config_history.exported'");assert.equal(jejak.rows.length,1,'Ekspor meninggalkan tepat satu jejak audit');assert.equal(jejak.rows[0].actor_user_id,'20000000-0000-4000-8000-000000000001');assert.equal(jejak.rows[0].entity_id,'config_history');
  const csv=configHistoryCsv(exported.events);assert.equal(csv.split('\r\n').length,58);assert.ok(!csv.includes('never-expose-fixture')&&!csv.includes('do-not-show'));assert.ok(!csv.includes('000000000100'));
  const response=await GET(new Request('https://example.invalid/studio/rilis/ekspor?'+new URLSearchParams(exportParams)));assert.equal(response.status,200);assert.match(response.headers.get('cache-control'),/private, no-store/);assert.match(response.headers.get('content-disposition'),/attachment; filename="riwayat-konfigurasi-2026-11-29-2026-11-29.csv"/);assert.equal(response.headers.get('x-export-row-count'),'56');assert.equal(response.headers.get('x-content-type-options'),'nosniff');assert.deepEqual([...new Uint8Array(await response.arrayBuffer()).slice(0,3)],[239,187,191]);
  const prior=scope.queries;

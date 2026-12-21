@@ -69,7 +69,7 @@ D7 (laporan-ai/analitik generatif), D3/D5/D6 (sumber data jawaban sesuai izin), 
 Tidak ada migrasi baru; `tanya_*` = arsip percakapan. Migrasi bebas berikutnya = **0122**.
 
 ## 14. Testing (ada + wajib)
-Ada: `test-tanya-srikandi` (**flaky** — termasuk base-fail sapuan; jangan diandalkan sendirian), `test-laporan-ai` (privasi + injeksi). **Wajib tambah:** uji deterministik batas izin (AI tidak menaikkan hak), uji "tidak tersedia" (tanpa kunci), uji non-eksekusi injeksi di jalur tanya.
+Ada: `test-tanya-srikandi` (**flaky** — termasuk base-fail sapuan; jangan diandalkan sendirian), `test-laporan-ai` (privasi + injeksi). **Wajib tambah:** uji deterministik batas izin (AI tidak menaikkan hak), uji "tidak tersedia" (tanpa kunci), uji non-eksekusi injeksi di jalur tanya. ✅ (batch 1) `verify-tanya-guardrails` (`test:tanya-guardrails`): batas izin tanpa kunci + non-eksekusi injeksi terkontrak.
 
 ## 15. Rollout & release
 Perubahan prompt/model = rilis kecil + tinjauan manual jawaban sampel; parity tool bila menyentuh migrasi.

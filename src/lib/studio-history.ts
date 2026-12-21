@@ -54,9 +54,14 @@ export async function getStudioConfigHistoryExport(params:Record<string,string|s
   // duplicate data between requests. Extra row detects truncation.
   const rows=await readConfigHistory(identity.organizationId,parsed.filter,HISTORY_EXPORT_MAX_ROWS+1);
   if(rows.length>HISTORY_EXPORT_MAX_ROWS)return {ok:false,status:422,message:'Lebih dari 500 catatan cocok. Persempit rentang tanggal atau jenis konfigurasi; tidak ada CSV parsial yang dibuat.'};
+  // Jejak ekspor (D12): setiap ekspor tercatat — siapa, apa, kapan.
+  const sql=getV9Sql();
+  await sql`INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state, occurred_at)
+    VALUES (${identity.organizationId}, ${identity.userId}, 'studio.config_history.exported', 'system_setting', 'config_history',
+      jsonb_build_object('dari', ${parsed.filter.from}::text, 'sampai', ${parsed.filter.to}::text, 'jenis', ${parsed.filter.kind}::text, 'baris', ${rows.length}::int, 'sumber', 'ekspor-riwayat-konfigurasi'), now())`;
   return {ok:true,events:rows,filter:parsed.filter};
- }catch{
-  console.warn('[studio-history] Export unavailable');
+ }catch(error){
+  console.warn('[studio-history] Export unavailable', error instanceof Error ? error.message : error);
   return {ok:false,status:503,message:'Ekspor belum dapat dibuat. Coba kembali setelah layanan pulih; kegagalan ini bukan hasil kosong.'};
  }
 }

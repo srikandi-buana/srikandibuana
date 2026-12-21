@@ -78,7 +78,7 @@ Email SMTP (aktivasi/reset/undangan) · Vercel env: `MEMBER_ACTIVATION_ORIGIN`, 
 Tidak ada migrasi baru untuk D1 di fase ini. Saat Fase 6: audit pemakaian tabel legacy auth sebelum usulan DEPRECATE. Perubahan struktur identitas = proposal terpisah + persetujuan (aturan §18.4). Migrasi berikutnya bebas = **0122**.
 
 ## 14. Testing (yang ada + yang wajib)
-Ada: `test-auth-session`, `test-auto-membership`, `test-journey-member`, `test-onboarding-organisasi` (5/5), `test-fresh-install` (identitas inti). **Wajib ditambah (Fase 4/6):** uji peran otomatis per izin (Standards §4.2), uji dua jalur (komunitas vs formal), uji token kedaluwarsa, uji rate-limit.
+Ada: `test-auth-session`, `test-auto-membership`, `test-journey-member`, `test-onboarding-organisasi` (5/5), `test-fresh-install` (identitas inti). **Wajib ditambah (Fase 4/6):** uji peran otomatis per izin (Standards §4.2), uji dua jalur (komunitas vs formal), uji token kedaluwarsa, uji rate-limit. ✅ (2026-11-29) `verify-identity-guards` (`test:identity-guards`): dua jalur (komunitas vs formal), token kedaluwarsa + hash, kata sandi ≥12. Sisa jujur: peran otomatis per izin (Standards §4.2), rate-limit.
 
 ## 15. Rollout & release
 Perubahan D1 = kontrak sensitif → rilis kecil, urutan migrasi→deploy→smoke (ADR-004), parity tool hijau. Pengujian manual: 1 akun per peran sebelum merge besar.

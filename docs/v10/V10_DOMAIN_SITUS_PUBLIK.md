@@ -74,7 +74,7 @@ D6 (dokumen/verifikasi surat), D3 (laporan transparansi), D4 (etalase produk/lot
 Tidak ada migrasi baru; `website_page_revisions` = arsip. Migrasi bebas berikutnya = **0122**. **Pengecualian permanen:** halaman berstatus "belum ditetapkan" di luar Bab 28 tidak boleh diubah isinya (aturan proyek).
 
 ## 14. Testing (ada + wajib)
-Ada: `test-website-pages`, `verify-website-pages-contract`, `verify-public-policy-contract`, `verify-public-profile-content`, `verify-public-seo-metadata`, `test-public-transparency`, `test-partnership-inquiries`, `test-public-product-reviews`. **Wajib tambah:** uji tanggal-pembaruan tampil, uji token kemitraan (valid/tidak), uji angka transparansi traceable.
+Ada: `test-website-pages`, `verify-website-pages-contract`, `verify-public-policy-contract`, `verify-public-profile-content`, `verify-public-seo-metadata`, `test-public-transparency`, `test-partnership-inquiries`, `test-public-product-reviews`. **Wajib tambah:** uji tanggal-pembaruan tampil, uji token kemitraan (valid/tidak), uji angka transparansi traceable. Sisa jujur (batch berikut): tanggal-pembaruan tampil, token kemitraan (valid/tidak), transparansi traceable.
 
 ## 15. Rollout & release
 Perubahan konten = tanpa deploy (CMS); perubahan template/tema = rilis kecil + pratinjau publik. Parity tool hijau bila menyentuh migrasi.
