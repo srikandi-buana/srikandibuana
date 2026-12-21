@@ -50,9 +50,14 @@ for (const t of targets) {
     failures.push(`[FAIL] nama target tidak konvensi: ${t} (harus berawalan v9.forum_/community_/messages; tabel inti pesan = v9.messages)`);
   }
 }
-// 5. Status jujur: peta tetap 'planned' sebelum 0122+ diterapkan.
-if (map.status !== "planned") {
-  failures.push(`[FAIL] status peta '${map.status}' — hanya boleh 'planned' sampai migrasi 0122+ diterapkan (perbarui bersama bukti migrasi)`);
+// 5. Status jujur: 'planned'/'in-progress' selalu boleh; 'done' hanya bila SEMUA tabel berpenanda 'migrated'.
+if (!["planned", "in-progress", "done"].includes(map.status)) {
+  failures.push(`[FAIL] status peta tak dikenal: '${map.status}'`);
+} else if (map.status === "done" && Object.values(map.tables).some((e) => !e.migrated)) {
+  failures.push("[FAIL] status 'done' tapi ada tabel tanpa penanda 'migrated'");
+}
+if (!map.tables["komunitas.kategori"]?.migrated) {
+  failures.push("[FAIL] pilot 0122 (komunitas.kategori) belum ditandai 'migrated' di peta");
 }
 
 if (failures.length > 0) {
@@ -60,4 +65,4 @@ if (failures.length > 0) {
   console.error(`\ntest-mobile-migration-map: ${failures.length} masalah ditemukan`);
   process.exit(1);
 }
-console.log(`test-mobile-migration-map: PASS — ${Object.keys(map.tables).length}/28 tabel legacy terpetakan, kolom kunci cocok DDL, target unik-konvensi, status jujur 'planned'`);
+console.log(`test-mobile-migration-map: PASS — ${Object.keys(map.tables).length}/28 tabel legacy terpetakan, kolom kunci cocok DDL, target unik-konvensi, status jujur '${map.status}' (pilot kategori migrated)`);

@@ -2,7 +2,7 @@
 
 **Fase:** 5 — `V10_MOBILE_*` (Master Execution Prompt V10.0) · **Tanggal:** 30 November 2026
 **Status dokumen:** AKTIF · **Basis:** ADR-008 (MIGRATE bertahap `komunitas.*` + `pesan.*` → `v9`) · Domain D8 · `V10_MOBILE_CONTRACTS.md`
-**Status implementasi:** **RENCANA** — migrasi `0122+` belum dimulai. Dokumen ini = desain yang mengikat saat migrasi berjalan; **jangan menyamakan rencana dengan implementasi** (aturan #10).
+**Status implementasi:** **BERJALAN** — pilot `0122_v9_forum_categories_compat.sql` (komunitas.kategori → v9.forum_categories) Tahap A terlaksana 30 Nov 2026 (backfill + cermin satu arah legacy→v9 + GRANT + ledger; diuji `test:mobile-dual-read`). Tahap B (alih tulis) menyusul per endpoint mengikuti gerbang §5; **jangan menyamakan rencana dengan implementasi** (aturan #10).
 
 ---
 
@@ -73,10 +73,10 @@ Setiap langkah = PR terpisah dengan bukti uji; tidak ada langkah "sekalian" (lar
 ## 7. Testing (ada + wajib)
 
 ✅ `test:mobile-migration-map` (paritas peta vs DDL legacy 28/28) · ✅ `test:mobile-golden-contract` (45 rute identik golden).
-**Wajib menyusul saat 0122+ dimulai:** `test:mobile-dual-read` (paritas data lama/baru per endpoint) + regresi golden setiap pemindahan + uji cermin tulis (tulisan v9 terbaca legacy).
+**Wajib menyusul saat 0122+ dimulai:** ✅ `test:mobile-dual-read` (paritas data lama/baru: backfill identik + cermin INSERT/UPDATE/DELETE + paritas akhir — pilot kategori PASS) + regresi golden setiap pemindahan + uji cermin tulis Tahap B (tulisan v9 terbaca legacy).
 
 ## 8. Sisa jujur
 
-- Migrasi **belum dimulai** (0122 = berikutnya; ledger 127=127).
+- Migrasi **BERJALAN**: pilot 0122 (Tahap A kategori) ✅; 27 tabel tersisa menyusul per endpoint (0123+, peta `scripts/golden/legacy-schema-map.json` status `in-progress`).
 - N rilis pemantauan = usulan awal (2) — **belum ditetapkan**, disahkan saat eksekusi dimulai.
 - `pesan.langganan_push` membawa endpoint VAPID pihak ketiga — pemindahan harus mempertahankan nilai terenkripsi apa adanya (jangan mutasi rahasia).
