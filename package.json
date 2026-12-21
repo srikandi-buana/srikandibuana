@@ -36,6 +36,8 @@
     "test:training-chain": "node scripts/verify-training-chain.mjs",
     "test:public-traceability": "node scripts/verify-public-traceability.mjs",
     "test:dashboard-traceability": "node scripts/verify-dashboard-traceability.mjs",
+    "test:mobile-golden-contract": "node scripts/test-mobile-golden-contract.mjs",
+    "test:mobile-migration-map": "node scripts/test-mobile-migration-map.mjs",
     "test:e2e-stack": "node scripts/e2e-stack.mjs",
     "test:e2e-http": "node scripts/e2e-http-smoke.mjs",
     "test:mobile-contributions": "node scripts/verify-mobile-contributions.mjs",

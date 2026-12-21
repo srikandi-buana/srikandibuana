@@ -1,0 +1,383 @@
+{
+  "note": "Golden kontrak API mobile — jangan ubah tanpa perubahan kontrak yang disengaja & direview (lihat V10_MOBILE_CONTRACTS.md §6).",
+  "routes": [
+    {
+      "path": "/api/mobile/account/password",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/admin/audit",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/admin/users",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/admin/users/status",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/approvals/decision",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/approvals",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/checkins",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/community/follow",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/community",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/contributions",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/forum/actions",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/forum/like",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/forum/reply",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/forum/reports",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/forum",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/forum/topics/:slug",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/forum/topics",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/home",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/materials",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/member/follow",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/notifications",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/products",
+      "methods": [
+        "GET"
+      ],
+      "auth": "public",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/profile/cv",
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/profile/media",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/profile",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/push-token",
+      "methods": [
+        "DELETE",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/register",
+      "methods": [
+        "POST"
+      ],
+      "auth": "public",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/secretariat/documents/:id/finalization",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/secretariat/documents/:id/handover",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/secretariat/documents/:id/print",
+      "methods": [
+        "GET"
+      ],
+      "auth": "public",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/secretariat/documents/:id",
+      "methods": [
+        "PATCH"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/secretariat/documents",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/secretariat/letters/:id/draft",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/secretariat/letters/:id",
+      "methods": [
+        "PATCH"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/secretariat/letters",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/secretariat/meetings/:id",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/secretariat/meetings",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/session",
+      "methods": [
+        "DELETE",
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/tasks/:id/attachments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/tasks/:id/comments",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/tasks/:id",
+      "methods": [
+        "GET",
+        "PATCH"
+      ],
+      "auth": "bearer",
+      "dynamic": true
+    },
+    {
+      "path": "/api/mobile/tasks",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/trainings/attendance",
+      "methods": [
+        "GET"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/trainings/cancel",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    },
+    {
+      "path": "/api/mobile/trainings/enroll",
+      "methods": [
+        "POST"
+      ],
+      "auth": "bearer",
+      "dynamic": false
+    }
+  ]
+}
