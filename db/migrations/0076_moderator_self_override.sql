@@ -42,5 +42,5 @@ END;
 $$ LANGUAGE plpgsql;
 
 INSERT INTO v9.schema_migrations (name, checksum)
-VALUES ('0076_moderator_self_override', 'sha256:komunitas-moderator-self-override-20261209')
+VALUES ('0076_moderator_self_override.sql', 'sha256:komunitas-moderator-self-override-20261209')
 ON CONFLICT (name) DO NOTHING;

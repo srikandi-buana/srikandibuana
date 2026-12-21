@@ -16,7 +16,12 @@
 > 12 domain, task matrix 15 pekerjaan, navigation model (publik/app/studio/mobile), content
 > model + terminologi, state model 12 state (bukti: 2 loading/2 error dari 152 halaman →
 > komponen sb-skeleton/sb-empty/sb-error-state wajib), aksesibilitas WCAG 2.2 AA, open
-> product questions. Berikutnya: Fase 3 `V10_TECHNICAL_FOUNDATION.md`.
+> product questions. **Fase 3 (Technical Foundation) SELESAI**:
+> `docs/v10/V10_TECHNICAL_FOUNDATION.md` (source of truth 12 konsep, kontrak yang dilindungi,
+> strategi frontend/backend/database) + `docs/v10/V10_TECHNICAL_STANDARDS.md` (aturan wajib
+> kontributor) + alat **`scripts/verify-migration-parity.mjs`** (gerbang parity — menemukan &
+> menormalkan 19 file tanpa self-registration ledger; rantai kini 127=127 diff nol).
+> Berikutnya: Fase 4 selective rebuild per domain (`V10_DOMAIN_*`).
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah

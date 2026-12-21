@@ -26,5 +26,5 @@ WHERE NOT EXISTS (
 );
 
 INSERT INTO v9.schema_migrations (name, checksum)
-VALUES ('0081_asisten_srikandi_buana', 'sha256:asisten-srikandi-buana-20261130')
+VALUES ('0081_asisten_srikandi_buana.sql', 'sha256:asisten-srikandi-buana-20261130')
 ON CONFLICT (name) DO NOTHING;

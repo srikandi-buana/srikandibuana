@@ -11,3 +11,7 @@ ALTER TABLE v9.memberships
 
 COMMENT ON COLUMN v9.memberships.position_public IS
   'Approved for publication on the public profile (officer name + position). Requires an appointed position_title.';
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0058_officer_position_publication.sql', 'sha256:v9-officer-position-publication-20261202')
+ON CONFLICT (name) DO NOTHING;

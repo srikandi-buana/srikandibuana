@@ -16,3 +16,7 @@ SET setting_value = jsonb_set(
     updated_at = now()
 WHERE setting_key = 'public_site'
   AND setting_value::jsonb #>> '{contact,email}' IS NOT DISTINCT FROM '';
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0057_public_contact_email.sql', 'sha256:v9-public-contact-email-20261202')
+ON CONFLICT (name) DO NOTHING;

@@ -129,3 +129,7 @@ SET content_json = jsonb_set(content_json, '{groups}',
         FROM jsonb_array_elements(content_json->'groups') g
       ), false)
 WHERE content_json ? 'groups';
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0070_wysiwyg_richtext.sql', 'sha256:v9-wysiwyg-richtext-20261208')
+ON CONFLICT (name) DO NOTHING;

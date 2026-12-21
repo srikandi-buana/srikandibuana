@@ -38,3 +38,7 @@ CREATE INDEX IF NOT EXISTS approval_delegations_org_created_idx
   ON v9.approval_delegations (organization_id, created_at DESC);
 
 GRANT SELECT, INSERT, UPDATE, DELETE ON v9.approval_delegations TO v9_app;
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0051_approval_delegations.sql', 'sha256:approval-delegations-v1')
+ON CONFLICT (name) DO NOTHING;

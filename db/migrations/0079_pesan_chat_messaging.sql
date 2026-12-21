@@ -172,5 +172,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
   TO v9_app;
 
 INSERT INTO v9.schema_migrations (name, checksum)
-VALUES ('0079_pesan_chat_messaging', 'sha256:pesan-chat-messaging-20261210')
+VALUES ('0079_pesan_chat_messaging.sql', 'sha256:pesan-chat-messaging-20261210')
 ON CONFLICT (name) DO NOTHING;

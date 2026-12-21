@@ -74,5 +74,5 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
   TO v9_app;
 
 INSERT INTO v9.schema_migrations (name, checksum)
-VALUES ('0080_pesan_interaksi_push', 'sha256:pesan-interaksi-push-20261210')
+VALUES ('0080_pesan_interaksi_push.sql', 'sha256:pesan-interaksi-push-20261210')
 ON CONFLICT (name) DO NOTHING;

@@ -33,5 +33,5 @@ CREATE INDEX IF NOT EXISTS mobile_push_tokens_active_idx
 GRANT SELECT, INSERT, UPDATE, DELETE ON v9.mobile_push_tokens TO v9_app;
 
 INSERT INTO v9.schema_migrations (name, checksum)
-VALUES ('0082_mobile_push_tokens', 'sha256:mobile-push-tokens-20261211')
+VALUES ('0082_mobile_push_tokens.sql', 'sha256:mobile-push-tokens-20261211')
 ON CONFLICT (name) DO NOTHING;

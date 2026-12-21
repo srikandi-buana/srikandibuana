@@ -29,3 +29,7 @@ COMMENT ON TABLE v9.member_community_appreciations IS
 -- The application role needs explicit table grants (pattern from 0029).
 -- Toggle needs DELETE in addition to SELECT/INSERT.
 GRANT SELECT, INSERT, DELETE ON TABLE v9.member_community_appreciations TO v9_app;
+
+INSERT INTO v9.schema_migrations (name, checksum)
+VALUES ('0059_member_community_categories_appreciation.sql', 'sha256:v9-community-categories-appreciation-20261203')
+ON CONFLICT (name) DO NOTHING;
