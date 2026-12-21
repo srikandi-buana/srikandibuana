@@ -252,6 +252,8 @@ Biaya: S/M/L (§0). Fase = tempat pengerjaan menurut mandat.
 | 9 | Pemetaan field D8 legacy (ADR-008) | keluaran Fase 2/4 | migrasi chat tertunda | — |
 | 10 | Backup/PITR Supabase | bukti konfigurasi backup | **gerbang** semua migrasi produksi | Fase 7 |
 
+> **UPDATE 30 November 2026:** DECISION PENDING **#1 (remediasi P0) SELESAI** atas persetujuan eksplisit user — 5 migrasi diterapkan ke produksi + ledger `0082` dinormalkan + paritas 127=127 terverifikasi. Bukti: addendum [`V10_FORENSIC_BASELINE.md`](./V10_FORENSIC_BASELINE.md) §5.
+
 ---
 
 ## 6. Risiko keputusan & reversibilitas
