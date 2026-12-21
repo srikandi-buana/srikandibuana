@@ -5,6 +5,11 @@
 > **Fase 0 (Forensic Baseline) SELESAI**: `docs/v10/V10_FORENSIC_BASELINE.md` — temuan P0:
 > parity migrasi GAGAL (5 file/9 tabel absen di produksi, fitur sensor IoT/citra lahan/
 > pembayaran digital tidak berfungsi di produksi); remediasi menunggu persetujuan eksplisit.
+> **Fase 1 (Architecture Decision Record) SELESAI**: `docs/v10/V10_ARCHITECTURE_DECISION_RECORD.md`
+> — 9 ADR (auth RETAIN, otorisasi RETAIN+REFACTOR, DB Supabase tunggal, deploy+parity gate,
+> modular monolith, navigasi V9.2, konsolidasi ledger migrasi, MIGRATE bertahap schema legacy
+> komunitas/pesan, konsolidasi pembayaran) + klasifikasi SELECTIVE REBUILD per area +
+> register DECISION PENDING. Berikutnya: Fase 2 `V10_PRODUCT_UX_SPECIFICATION.md`.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
