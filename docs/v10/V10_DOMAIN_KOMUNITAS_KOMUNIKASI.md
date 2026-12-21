@@ -1,0 +1,115 @@
+# V10_DOMAIN_KOMUNITAS_KOMUNIKASI.md — Domain D8: Komunitas & Komunikasi
+
+**Fase:** 4 — Selective Rebuild per Domain (Master Execution Prompt V10.0) · **Tanggal:** 30 November 2026
+**Domain:** D8 (peta domain: [`V10_ARCHITECTURE_DECISION_RECORD.md`](./V10_ARCHITECTURE_DECISION_RECORD.md) §1) · **Status dokumen:** AKTIF
+**Prioritas:** **#6 dari 12 domain** — **penerima MIGRATE ADR-008** (schema legacy `komunitas.*`/`pesan.*` masih dipakai ratusan titik kode; paling berisiko secara regresi). Antrian: D1 ✅ → D3 ✅ → D5 ✅ → D4 ✅ → D6 ✅ → **D8** → D7 → D2 → D9 → D10 → D11 → D12.
+**Basis:** ADR-008 (MIGRATE bertahap, tanpa drop) · UX §2.3/§3/§4 (T9) · Foundations §1 · bukti Fase 0 (14+14 tabel legacy terpakai aktif).
+
+---
+
+## 0. Ringkasan keputusan (status per komponen)
+
+| Komponen | Status | Alasan ringkas |
+|---|---|---|
+| **Forum legacy** (`komunitas.topik/balasan/suka/kategori/anggota_komunitas`) | **MIGRATE** (ADR-008) | Ratusan referensi kode; target tabel `v9` + lapisan kompatibilitas; **tanpa drop** |
+| Sosial legacy (`komunitas.ikuti_pengguna/ikuti_kategori`, kabar+attachments) | **MIGRATE** | Ikut ADR-008 |
+| **Chat legacy** (`pesan.pesan/peserta/percakapan`, grup bidang 0108) | **MIGRATE** | Kontrak mobile `messages/*` harus dipertahankan |
+| **Web-push legacy** (`pesan.langganan_push`) | **MIGRATE** (bersama chat) | VAPID tetap; tabel pindah ke `v9` |
+| Forum v9 (`member_community_topics/replies/reports`, moderasi 0030/0064/0076) | **RETAIN + CONSOLIDATE** | Hasil unifikasi 0069; jadi target migrasi ADR-008 |
+| Appreciation & sosial v9 (`member_community_appreciations`, `user_follow`, `riwayat_sosial`, profil status/privasi 0083) | **RETAIN** | Model v9 |
+| Notifikasi (`notification_deliveries` 0111, `task_notification_reads` 0044) | **RETAIN + REFACTOR** | Delivery log = sumber kejadian; aturan #3 UX |
+| Email outbox & preferensi (`activity_email_outbox`, `activity_email_preferences` 0048/0049) | **RETAIN + REFACTOR** | Event-sourcing: email = turunan kejadian |
+| Pesan bidang (`pesan-bidang` grup per bidang) | **RETAIN** (kontrak) | Struktur grup ikut migrasi chat |
+| Tanya Srikandi chat (`tanya_*`) | lihat **D11** | Bukan komunikasi antar-manusia |
+
+---
+
+## 1. Scope & goal
+- **Scope:** forum komunitas, kabar/umpan sosial, chat/pesan (perorangan, grup bidang), web-push, notifikasi in-app & email transaksional.
+- **Goal:** percakapan anggota berjalan andal dengan moderasi yang adil; setiap notifikasi berasal dari kejadian nyata; migrasi ke skema `v9` tanpa kehilangan data/regresi.
+
+## 2. Actor & permission
+| Actor | Izin inti | Scope |
+|---|---|---|
+| Anggota | tulis topik/balasan, suka, ikuti, kirim pesan | `self` + keanggotaan komunitas |
+| Moderator komunitas | moderasi konten/laporan (0030/0076 — **moderator tidak boleh meng-override laporan atas kontennya sendiri**) | `organization` |
+| Pengurus | pengumuman/agenda (0068), moderasi berat | `organization` |
+| Field coordinator | grup bidangnya | `field:<bidang>` |
+**Pemisahan tugas:** pelapor ≠ moderator atas kasusnya; pembuat konten ≠ penghapus (alasan wajib).
+
+## 3. Data (legacy 28 tabel + v9)
+**Legacy (target MIGRATE):** `komunitas.*` (14: `topik`, `balasan`, `suka`, `kategori`, `anggota_komunitas`, `ikuti_pengguna`, `ikuti_kategori`, kabar + lampiran, minat, …) + `pesan.*` (14: `pesan`, `peserta`, `percakapan`, `langganan_push`, grup, …).
+**v9 (kanonik):** `member_community_topics/replies/reports`, `member_community_appreciations`, `community_interests`, `stakeholder_interests`, `user_follow`, `riwayat_sosial`, profil status/privasi, `notification_deliveries`, `task_notification_reads`, `activity_email_outbox`, `activity_email_preferences`.
+**Aturan:** data historis chat/forum = arsip abadi (tanpa DELETE); retensi = DECISION PENDING (UX §9.6); semua query ber-`organization_id`.
+
+## 4. Workflow
+1. **Forum:** buat topik (moderasi bertahap 0064) → balasan → suka/ikuti → laporan (moderasi terpisah 0030) → keputusan moderator (alasan + audit).
+2. **Kabar/umpan:** terbit kabar (+lampiran) → interaksi sosial (0074) → riwayat (`riwayat_sosial`).
+3. **Chat:** percakapan perorangan/grup bidang → pesan → notifikasi push (web `langganan_push` / mobile `mobile_push_tokens`) → riwayat.
+4. **Notifikasi:** kejadian (tugas, persetujuan, sensor, klaim, …) → `notification_deliveries` (status kirim) → in-app + email/push preferensi pengguna.
+5. **Email transaksional:** outbox (`activity_email_outbox`) → kirim (SMTP) → kontrol pengguna (`activity_email_preferences`) — cron `activity-email` harian.
+
+## 5. UI & navigasi
+`/forum` (+`/forum/topik/[id]`, `/forum/laporan`, `/forum/tulis`) · `/komunitas` (+kelola) · `/app/pesan` · mobile `community*` (forum/new/reports), `messages*`, `notifications`. **REFACTOR:** setiap notifikasi dapat diklik ke sumbernya (aturan #3); empty state forum (UX §7.2).
+
+## 6. API & kontrak yang dilindungi
+Mobile: `/api/mobile/community(+follow)`, `/api/mobile/member/follow`, `/api/mobile/forum/*` (8 rute), `/api/mobile/messages/*`, `/api/mobile/notifications`, `/api/mobile/push-token` — **kontrak tidak berubah** selama MIGRATE (lapisan kompatibilitas). Web-push: VAPID + `pesan.langganan_push` (selama transisi). Deep link notifikasi → objek.
+
+## 7. Mobile
+`community(+slug/new/reports)`, `messages(+id)`, `notifications` — parity dijaga. **Fase 5:** kirim pesan offline (antre + status), push notification payload konsisten.
+
+## 8. State model & validation
+12 state wajib; kritis: **optimistic** (boleh untuk suka/ikuti — mudah dibalik), **failed network** (kirim pesan antre/retry idempotent), **conflict** (moderasi vs edit konten — jangan menimpa), **stale** (umpan: "diperbarui X lalu"), **permission denied** (bukan anggota grup bidang). Validasi: panjang konten, lampiran (kategori + batas), anti-spam dasar.
+
+## 9. Error handling
+Pesan gagal kirim = status gagal + retry (bukan hilang diam-diam); laporan ganda = ditolak beralasan; konten dimoderasi = alasan ke penulis (bukan penghapusan sunyi).
+
+## 10. Audit & analytics
+Keputusan moderasi = audit (`occurred_at`, alasan); penghapusan konten = status + alasan (bukan DELETE). Analytics: keaktifan forum/chat = query per periode (aturan #2).
+
+## 11. Notification
+Inti domain: **setiap notifikasi = kejadian + sumber + waktu** (`notification_deliveries`). Kategori: tugas, persetujuan, balasan forum, pesan chat, peringatan sensor (D5), klaim (D4). Preferensi per kanal (in-app/email/push) = milik pengguna.
+
+## 12. Integration
+D1 (identitas pengguna), D5 (`pesan-bidang`), D11 (tanya), D12 (email engine), push (VAPID web + Expo), cron `activity-email`.
+
+## 13. Migration (inti domain — ADR-008, MIGRATE bertahap)
+**Urutan yang ditetapkan (keputusan, implementasi = PR terpisah):**
+1. Pemetaan field-per-field `komunitas.*`/`pesan.*` → tabel `v9` baru (`v9.forum_*`, `v9.messages_*`, `v9.push_subscriptions` — nama final saat PR) di `V10_TECHNICAL_FOUNDATION.md` lampiran.
+2. Buat tabel `v9` + **lapisan kompatibilitas** (view/dual-read) — migrasi `0122+` (idempoten, aditif, self-registration; parity tool hijau).
+3. Pindahkan kode domain D8 per endpoint (urutan: baca → tulis → moderasi → push).
+4. Dual-run beberapa rilis → hentikan tulis lama → arsip schema lama (**tanpa DROP**; larangan #3/8).
+**Data historis tidak pernah dihapus**; kueri lama tetap sah selama lapisan kompatibilitas ada.
+
+## 14. Testing (ada + wajib)
+Ada: `verify-komunitas-feed-contract`, `verify-pesan-contract`, `test-pesan`, `test-pesan-e2e`, `test-pesan-bidang`, `test-notifikasi-push`, `test-mobile-push-biometrik-luring`. **Wajib:** uji kontrak mobile identik pra/selama migrasi (regresi golden), uji dual-read (data sama), uji moderasi (moderator ≠ konten sendiri), uji notifikasi bersumber (setiap notif punya baris pemicu).
+
+## 15. Rollout & release
+Migrasi D8 = **per langkah kecil** (per endpoint), lapisan kompatibilitas hidup selama transisi; rollback per langkah; uji beban ringan umpan/chat sebelum pindah tulisan (Fase 6).
+
+## 16. Risk register
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Regresi kontrak mobile saat migrasi | tinggi | golden contract test + dual-read |
+| Kehilangan data chat/forum | tinggi | tanpa DELETE; arsip; backup sebelum tiap langkah |
+| Ratusan titik referensi terlewat | tinggi | pemetaan field wajib dulu; grep inventory per langkah |
+| Notifikasi tanpa sumber (melanggar aturan #3) | sedang | uji §14 + delivery log |
+| Retensi belum diputuskan → data tumbuh tanpa kebijakan | sedang | DECISION PENDING §19 |
+
+## 17. Acceptance criteria (D8 "selesai" — tahap akhir migrasi)
+1. Seluruh endpoint D8 membaca/menulis `v9` (lapisan kompatibilitas dapat dimatikan tanpa perubahan perilaku).
+2. Kontrak mobile lulus golden test identik.
+3. Data legacy terbukti lengkap terpetakan (baris-per-baris rekonsiliasi hitungan).
+4. Notifikasi 100% punya baris sumber kejadian (uji).
+5. Schema legacy diarsipkan (masih ada, tidak dipakai tulis) — **tanpa DROP**; parity tool hijau.
+
+## 18. Rollback plan
+Setiap langkah migrasi = PR terpisah dengan lapisan kompatibilitas → rollback = kembali baca/tulis lama (data tidak hilang karena dual-write/rekonsiliasi). Backup sebelum tiap langkah (aturan §18.2).
+
+## 19. DECISION PENDING (domain)
+1. **Retensi chat/forum** (UX §9.6) — kebijakan organisasi sebelum arsip akhir.
+2. Skema final tabel `v9` chat/forum (nama + indeks) — diputuskan di PR migrasi tahap 1 (alternatif dibandingkan di sana).
+3. Moderasi konten: kebijakan retensi laporan & sanksi.
+
+## 20. Dokumen terkait
+ADR-008 (keputusan MIGRATE) · UX §2.3/§3/§4 (T9) · Foundations §1/§2/§5 · Standards §4/§5/§9 · domain: D1 (identitas), D5 (pesan-bidang), D11 (tanya), D12 (email/push engine).
