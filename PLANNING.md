@@ -67,9 +67,21 @@
 > perbandingan ≥2 lapisan kompatibilitas → view baca + cermin tulis satu-arah;
 > invarian dual-read; gerbang golden per endpoint; arsip tanpa DROP) +
 > `test:mobile-golden-contract` (regresi golden) + `test:mobile-migration-map`
-> (peta 28/28 tabel legacy cocok DDL, status jujur 'planned'). Sisa Fase 5:
-> uji dual-read runtime (menunggu lapisan 0122+), migrasi 0122+ itu sendiri.
-> Tahap berikutnya: migrasi 0122+ / Fase 6 QA — menunggu arahan. Antrian
+> (peta 28/28 tabel legacy cocok DDL, status kini `in-progress` — pilot
+> `komunitas.kategori` berpenanda `migrated`). **Batch B (30 Nov 2026,
+> migrasi 0122+ DIMULAI):** `0122_v9_forum_categories_compat.sql` (pilot
+> ADR-008 Tahap A: `v9.forum_categories` + backfill idempoten + trigger cermin
+> satu arah legacy→v9 + GRANT + self-registration ledger; parity 128=128) +
+> `test:mobile-dual-read` (invarian data sama: backfill identik, cermin
+> INSERT/UPDATE/DELETE, paritas akhir — PASS) + **Fase 6 QA**: `V10_QA_PLAN.md`
+> (piramida 7 lapis + pintu rilis) + `V10_SECURITY_ASSESSMENT.md` (kontrol
+> teruji + 7 celah jujur) + **§6.4-4 notifikasi** dituntaskan lokal:
+> `test:notifikasi-serah-terima` (route nyata + gerbang surat final: notif ke
+> finalized_by, tanpa notif diri sendiri, fire-and-forget) — sisi alert sudah
+> diuji `test-sensor-iot`. Sisa jujur §6.4: Cloudinary unggah nyata (butuh
+> kunci — DP), jurnal+approval posting penuh produksi (menunggu izin; lokal
+> `test-business-payment-posting` ✅), Tahap B migrasi per endpoint.
+> Tahap berikutnya: Tahap B 0123+ / Fase 7 — menunggu arahan. Antrian
 > langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 

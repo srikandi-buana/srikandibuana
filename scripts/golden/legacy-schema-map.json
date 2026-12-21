@@ -1,10 +1,10 @@
 {
-  "note": "Peta pemindahan ADR-008: schema legacy komunitas.* / pesan.* → v9 (D8). STATUS: RENCANA (disahkan bersamaan migrasi 0122+; kolom kunci diverifikasi terhadap DDL nyata oleh test-mobile-migration-map). Bukan implementasi.",
-  "status": "planned",
+  "note": "Peta pemindahan ADR-008: schema legacy komunitas.* dan pesan.* → v9 (D8). STATUS: berjalan — pilot 0122 (komunitas.kategori → v9.forum_categories, Tahap A cermin legacy→v9) terlaksana; sisanya masih RENCANA (kolom kunci diverifikasi terhadap DDL nyata oleh test-mobile-migration-map). Kolom 'migrated' menandai tabel yang sudah punya tabel v9 + cermin.",
+  "status": "in-progress",
   "tables": {
     "komunitas.topik": { "target": "v9.forum_topics", "keyColumns": ["id", "kategori_id", "penulis_id", "slug"] },
     "komunitas.balasan": { "target": "v9.forum_replies", "keyColumns": ["id", "topik_id", "penulis_id"] },
-    "komunitas.kategori": { "target": "v9.forum_categories", "keyColumns": ["id", "slug"] },
+    "komunitas.kategori": { "target": "v9.forum_categories", "keyColumns": ["id", "slug"], "migrated": "0122_v9_forum_categories_compat.sql (Tahap A: backfill + cermin legacy→v9)" },
     "komunitas.suka": { "target": "v9.forum_likes", "keyColumns": ["id", "topik_id", "balasan_id", "pengguna_id"] },
     "komunitas.lampiran": { "target": "v9.forum_attachments", "keyColumns": ["id", "topik_id", "asset_id"] },
     "komunitas.laporan": { "target": "v9.forum_reports", "keyColumns": ["id", "topik_id", "balasan_id", "pelapor_id"] },

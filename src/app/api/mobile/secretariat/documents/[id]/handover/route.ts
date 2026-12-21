@@ -152,6 +152,29 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       ) SELECT inserted.id::text AS id FROM inserted INNER JOIN audit ON true
     `);
     if (!rows.length) return fail(409, "Hanya surat keluar final yang dapat dicatat untuk tindak lanjut.");
+    // Notifikasi serah-terima (V10 §6.4-4): kabari pihak yang bertanggung jawab atas
+    // surat final (finalized_by) — bukan pelaku sendiri. Sumber kejadian = baris log
+    // handover yang baru saja tertulis (norma D8: setiap notifikasi punya baris pemicu).
+    // Fire-and-forget: kegagalan push tidak menggagalkan pencatatan (langkah-41).
+    void (async () => {
+      try {
+        const detail = rowsFromResult<{ finalized_by: string | null }>(await sql`
+          SELECT finalized_by FROM v9.secretariat_documents WHERE id = ${id}::uuid LIMIT 1
+        `);
+        const penerima = detail[0]?.finalized_by;
+        if (!penerima || penerima === auth.identity.userId) return;
+        const { kirimNotifikasi } = await import("@/lib/notifikasi");
+        await kirimNotifikasi({
+          userId: penerima,
+          organizationId: auth.identity.organizationId,
+          kind: "secretariat_document.handover",
+          judul: "Tindak lanjut dokumen · Srikandi Buana",
+          isi: `${auth.identity.name || "Pengurus"} mencatat ${action === "planned" ? "rencana penyerahan" : "tindak lanjut"} untuk tujuan ${recipient}`.slice(0, 180),
+          url: "/app/sekretariat/dokumen",
+          routeMobile: "/notifications",
+        });
+      } catch { /* push tidak pernah menggagalkan aksi */ }
+    })();
     return NextResponse.json({ ok: true, id: rows[0].id,
       pesan: action === "planned"
         ? "Rencana tindak lanjut internal tercatat. Ini bukan bukti surat sudah diserahkan atau diterima."
