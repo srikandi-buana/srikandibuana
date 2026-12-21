@@ -52,10 +52,17 @@
 > 5 verifier baru (`test:paywall-guards` D2, `test:approval-conflicts` D7,
 > `test:moderation-notifications` D8, `test:training-chain` D9,
 > `test:public-traceability` D10+D3) — semua kewajiban "wajib tambah" 12 dokumen
-> domain kini tercakup uji atau ditandai jujur gugur/tunda. Sisa terbuka:
-> traceability angka dashboard (D7), peran pengampu (D9 — fitur belum ada),
-> komisi afiliasi (D4 — fitur belum ada), golden dual-read mobile (Fase 5),
-> offline kasir (Fase 5), e2e HTTP/UI (§6.4). Tahap berikutnya: Fase 5
+> domain kini tercakup uji atau ditandai jujur gugur/tunda. **Batch 4
+> (30 Nov 2026):** `test:dashboard-traceability` (D7 — 39 widget → 18 tabel
+> sumber, tanpa angka statis) + **lingkungan e2e lokal** (`test:e2e-stack`:
+> PostgreSQL asli embedded + instalasi segar 127 migrasi + Next.js asli;
+> `test:e2e-http`: 9 pemeriksaan HTTP/UI nyata — render→daftar→masuk→navigasi→
+> 401 jujur) yang menutup §6.4-1 (cakupan: lokal, bukan produksi) + perbaikan
+> `db.ts`: `V9_DATABASE_SSL=disable` eksplisit (bawaan tetap TLS `require`).
+> Sisa terbuka: peran pengampu (D9 — fitur belum ada), komisi afiliasi
+> (D4 — fitur belum ada), golden dual-read mobile (Fase 5), offline kasir
+> (Fase 5), Cloudinary blob, jurnal+approval posting penuh, notifikasi (§6.4),
+> e2e terhadap produksi (Fase 7). Tahap berikutnya: Fase 5
 > `V10_MOBILE_*` / rilis terkendali — menunggu arahan. Antrian langkah
 > 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.

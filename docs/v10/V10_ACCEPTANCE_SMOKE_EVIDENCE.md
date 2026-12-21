@@ -79,7 +79,7 @@ Empat alur P0 + kesehatan ledger, pada **13 tabel produksi terverifikasi** (nama
 Org `a1000000-…-000000000001` · unit ×2 · field `pertanian`+`usaha` · user A/B (`…3`/`…4`) · akun ledger `11-001` + kas aktif · pelanggan · kanal QRIS · order fulfilled `…7` · klaim `…f` · pembayaran `…10` · device `…a` (4 readings, 1 alert tertutup) · aset ×2 · capture `…d` + anotasi `…e` · dokumen `…b` + generation `…c` (sha `6db20877…`) + endorsement `…13`/`…14` + print-grant terpakai + handover `…16`/`…17`.
 
 ### 6.4 Sisa yang BELUM tercakup uji ini (jujur)
-1. E2E HTTP/UI nyata (login → klik → respons) — butuh deploy + lingkungan e2e; tercakup sementara oleh suite PGlite domain.
+1. ~~E2E HTTP/UI nyata (login → klik → respons)~~ **TERCAKUP 30 Nov 2026** oleh lingkungan e2e lokal (`npm run test:e2e-stack` + `test:e2e-http`, PR ini): tumpukan NYATA — PostgreSQL asli (binari embedded) + instalasi segar 127 migrasi (`freshInstallSchema`) + Next.js asli — smoke 9 pemeriksaan: render halaman publik & form masuk → pendaftaran akun publik → masuk (token) → navigasi terotentikasi (identitas/beranda/materi) → 401 jujur tanpa token & salah kata sandi. **Cakupan jujur: lingkungan lokal, bukan produksi** — e2e terhadap produksi tetap bagian rilis terkendali (Fase 7). Temuan nyata dari e2e ini: driver TCP `db.ts` memaksa `ssl:"require"` sehingga lingkungan tanpa TLS gagal seluruhnya — kini `V9_DATABASE_SSL=disable` eksplisit (bawaan tetap `require`).
 2. Unggah berkas asli ke Cloudinary (aset uji = baris `file_assets` tanpa blob).
 3. Rantai **jurnal lengkap + approval posting** (treasurer) — guard menolak setengah jadi; jalur penuh tercakup `test-business-payment-posting` (PGlite); produksi bila diarahkan.
 4. Notifikasi push/email saat alert & serah-terima.
