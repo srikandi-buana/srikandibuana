@@ -21,14 +21,11 @@
 > strategi frontend/backend/database) + `docs/v10/V10_TECHNICAL_STANDARDS.md` (aturan wajib
 > kontributor) + alat **`scripts/verify-migration-parity.mjs`** (gerbang parity — menemukan &
 > menormalkan 19 file tanpa self-registration ledger; rantai kini 127=127 diff nol).
-> **Fase 4 (Selective Rebuild per Domain) BERJALAN**: D1 `V10_DOMAIN_IDENTITAS_KEANGGOTAAN.md`,
-> D3 `V10_DOMAIN_KEUANGAN.md`, D5 `V10_DOMAIN_BIDANG_LAPANGAN.md`, D4 `V10_DOMAIN_UNIT_USAHA.md`,
-> D6 `V10_DOMAIN_SEKRETARIAT_DOKUMEN.md`, D8 `V10_DOMAIN_KOMUNITAS_KOMUNIKASI.md`
-> **SELESAI** (6/12; D6 = penerima remediasi 0093/0094 + koreksi klaim `digital_signatures`;
-> D8 = penerima MIGRATE ADR-008 schema legacy `komunitas.*`/`pesan.*` dengan urutan migrasi
-> bertahap + lapisan kompatibilitas); antrian sisanya D7 → D2 → D9 → D10 → D11 → D12 (satu
-> dokumen `V10_DOMAIN_<X>.md` per domain dengan 21 bagian wajib + status RETAIN/REFACTOR/
-> REBUILD/CONSOLIDATE/DEPRECATE/MIGRATE/INVESTIGATE per komponen).
+> **Fase 4 (Selective Rebuild per Domain) BERJALAN**: D1, D3, D5, D4, D6, D8,
+> **D7 `V10_DOMAIN_PENGURUS_ANALITIK.md`, D2 `V10_DOMAIN_ORGANISASI_STRUKTUR.md`**
+> **SELESAI** (8/12); antrian sisanya D9 → D10 → D11 → D12 (satu dokumen
+> `V10_DOMAIN_<X>.md` per domain dengan 21 bagian wajib + status RETAIN/REFACTOR/REBUILD/
+> CONSOLIDATE/DEPRECATE/MIGRATE/INVESTIGATE per komponen).
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
