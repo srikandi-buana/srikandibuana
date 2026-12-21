@@ -13,6 +13,8 @@ Langkah 30 — Laporan transparansi publik (PR #239): `/transparansi` hanya `rat
 
 Langkah 31 — Pengadaan & permintaan belanja (PR #240): `v9.procurement_requests` (PR-YYYY-NNNNNN) + `v9.procurement_items` (harga satuan terkunci saat submission), disiplin dua orang (pendaftar ≠ penyetuju), tanpa DELETE/UPDATE harga historis, status `cancelled` beralasan. Laporan rekapitulasi realisasi pengadaan; migrasi produksi OK. Uji 5/5 (`scripts/test-procurement.mjs`).
 
+> ⚠️ **KOREKSI 30 November 2026 (audit V10 domain D6):** entri langkah 32 di bawah menyebut tabel `v9.digital_signatures` — **tabel tersebut TIDAK ADA** (tidak ada file migrasi yang memuatnya, tidak ada di produksi). Mekanisme tanda tangan digital ringan yang benar-benar berjalan: `v9.secretariat_document_endorsements` (dual signature secretary→chair, `verification_token`) + `v9.secretariat_document_generations.content_sha256` (perbandingan hash → "TIDAK VALID — isi dokumen telah berubah"). Fiturnya berfungsi; hanya **nama tabel** dalam catatan ini yang keliru. Rincian: `docs/v10/V10_DOMAIN_SEKRETARIAT_DOKUMEN.md` §3.
+
 Langkah 32 — Tanda tangan digital ringan (PR #241): `v9.digital_signatures` (SHA-256 isi dokumen + NIK/No. HP/No. KTA) + verifikasi ulang kapan pun; dokumen valid = hash sama; bila berubah → "TIDAK VALID — isi dokumen telah berubah sejak ditandatangani". PDF laporan publik memuat surat tanda tangan + catatan keamanan. Migrasi produksi OK.
 
 Langkah 33 — Papan pengumuman & pengesahan pengurus (PR #242 era langkah-33): `v9.announcements` (ANN-) + `v9.announcement_approvals` 2-tahap (sekretaris → ketua; penyetuju ≠ pembuat; penerbit ≠ penyetuju), koreksi via revisi, tanpa hapus. Uji tuntas.
