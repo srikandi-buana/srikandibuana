@@ -44,6 +44,42 @@ Empat alur P0 + kesehatan ledger, pada **13 tabel produksi terverifikasi** (nama
 | Regresi | `test-tanya-srikandi` **5/5 PASS** · `tsc --noEmit` bersih · 3 verifier baru **PASS** | — |
 
 ## 5. Langkah berikut (butuh keputusan)
-1. **Persetujuan uji jalur-tulis produksi** (terbatas cakupan) + strategi data uji → melengkapi acceptance criteria D5/D4/D6.
-2. Uji deterministik lanjutan per dokumen domain (D6 asap cetak, D12 jejak ekspor, dst.).
+1. ~~Persetujuan uji jalur-tulis produksi~~ → **DISETUJUI & DIJALANKAN (§6, 30 Nov 2026)**.
+2. Uji deterministik lanjutan per dokumen domain (D12 jejak ekspor, dst.).
 3. Fase 5 `V10_MOBILE_*` bila diarahkan.
+
+---
+
+## 6. Uji jalur-tulis produksi — DIJALANKAN 30 November 2026 ✅
+
+**Persetujuan:** "setuju" (30 Nov 2026) — cakupan terbatas uji jalur-tulis + strategi data uji.
+**Metode:** rantai status SQL melalui Supabase Management API, memakai **nilai/kondisi/kueri identik jalur kode aplikasi** (formula `hitungKehijauan`, logika `/api/iot/readings`, status `menunggu_verifikasi→diterima`, guard DB dibiarkan aktif apa adanya). **Bukan e2e HTTP/UI** — sandbox tidak dapat menjangkau aplikasi/deploy; keterbatasan ini disebut terus terang, tanpa klaim lebih.
+
+**Strategi data uji (terisolasi + berlabel):** organisasi khusus `uji-v10-smoke` ("ORG UJI V10 SMOKETEST") + 2 akun `@example.invalid` ber-hash non-login (pelaksana A / penyetuju B, A ≠ B untuk creator≠verifier) + seluruh entitas berlabel `V10SMOKE`. Tidak ada data organisasi nyata disentuh. Tidak ada baris dihapus (aturan #2).
+
+### 6.1 Hasil per alur (semua verifikasi read-back independen)
+
+| Alur | Langkah yang terbukti | Bukti |
+|---|---|---|
+| **Sensor (D5)** | device → reading normal → **breach membuka alert SEKALI** (duplikat ditahan) → breach lagi (tanpa alert baru) → pulih **menutup alert** | readings 4 · alert 1 (opened-once) · duplikat 0 · closed 1 |
+| **Citra (D5)** | aset → capture → anotasi → **statistik dihitung server** | greenness **0.196078** = (2·120−80−60)/510, formula `hitungKehijauan` (`src/lib/citra-lahan.ts`) |
+| **Pembayaran (D4)** | klaim (`menunggu_verifikasi`, penerima A) → **verifikasi B ≠ A** → mendarat di `business_order_payments` + register kas (`cash_account_id`) + `payment_id` + **audit ganda** | creator≠verifier 1 · klaim terhubung 1 · audit 2 (`payment_claim.submitted`+`.approved`×2 entitas) |
+| **Dokumen (D6)** | dokumen `final` → generation (`content_sha256`) → **dual-sign** (secretary+chair, token 64-hex) → **verifikasi publik: VALID**; setelah konten diubah → **TIDAK VALID** | ttd 2 · valid 1 · setelah ubah 0 |
+| **Cetak & serah (D6)** | grant sekali-pakai (15 menit) → **konsumsi** → **konsumsi kedua DITOLAK (0 baris)** → serah `planned` + `follow_up` selesai | grant terpakai 1 · log serah 2 |
+| Audit | 5 `audit_events` (submitted, approved×2, compiled, endorsed) dengan `occurred_at` | audit_total 5 |
+
+### 6.2 Guard aktif yang ikut TERBUKTI (ditemukan saat uji — positif)
+1. Pemetaan kas baru **wajib `draft` → `active`** (0019 trigger).
+2. Pembayaran **hanya untuk order `fulfilled`** (0031 trigger).
+3. **Approval pembayaran wajib jurnal terpaut** — upaya setengah jadi (approve tanpa `finance_journal_id`) **ditolak** (0031/0023) → baris uji dibiarkan `approved_by NULL` apa adanya.
+4. `field_applications` **unik `(organization_id, unit_id)`** — tiap bidang = unit sendiri (0121).
+5. `handover_logs` pola kaku: `planned` (planned_at, tanpa completed) / `follow_up` (completed_at, tanpa planned).
+
+### 6.3 Inventaris data uji (semua berlabel `V10SMOKE`, tidak dihapus)
+Org `a1000000-…-000000000001` · unit ×2 · field `pertanian`+`usaha` · user A/B (`…3`/`…4`) · akun ledger `11-001` + kas aktif · pelanggan · kanal QRIS · order fulfilled `…7` · klaim `…f` · pembayaran `…10` · device `…a` (4 readings, 1 alert tertutup) · aset ×2 · capture `…d` + anotasi `…e` · dokumen `…b` + generation `…c` (sha `6db20877…`) + endorsement `…13`/`…14` + print-grant terpakai + handover `…16`/`…17`.
+
+### 6.4 Sisa yang BELUM tercakup uji ini (jujur)
+1. E2E HTTP/UI nyata (login → klik → respons) — butuh deploy + lingkungan e2e; tercakup sementara oleh suite PGlite domain.
+2. Unggah berkas asli ke Cloudinary (aset uji = baris `file_assets` tanpa blob).
+3. Rantai **jurnal lengkap + approval posting** (treasurer) — guard menolak setengah jadi; jalur penuh tercakup `test-business-payment-posting` (PGlite); produksi bila diarahkan.
+4. Notifikasi push/email saat alert & serah-terima.
