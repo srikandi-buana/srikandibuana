@@ -21,11 +21,15 @@
 > strategi frontend/backend/database) + `docs/v10/V10_TECHNICAL_STANDARDS.md` (aturan wajib
 > kontributor) + alat **`scripts/verify-migration-parity.mjs`** (gerbang parity — menemukan &
 > menormalkan 19 file tanpa self-registration ledger; rantai kini 127=127 diff nol).
-> **Fase 4 (Selective Rebuild per Domain) BERJALAN**: D1, D3, D5, D4, D6, D8, D7, D2,
-> **D9 `V10_DOMAIN_PELATIHAN.md`, D10 `V10_DOMAIN_SITUS_PUBLIK.md` SELESAI** (10/12);
-> antrian tersisa **D11 Asisten AI + D12 Platform & Studio** (satu dokumen
-> `V10_DOMAIN_<X>.md` per domain dengan 21 bagian wajib + status RETAIN/REFACTOR/REBUILD/
-> CONSOLIDATE/DEPRECATE/MIGRATE/INVESTIGATE per komponen).
+> **Fase 4 (Selective Rebuild per Domain) — DOKUMEN TUNTAS 12/12**: D1 IDENTITAS_KEANGGOTAAN,
+> D3 KEUANGAN, D5 BIDANG_LAPANGAN, D4 UNIT_USAHA, D6 SEKRETARIAT_DOKUMEN,
+> D8 KOMUNITAS_KOMUNIKASI, D7 PENGURUS_ANALITIK, D2 ORGANISASI_STRUKTUR, D9 PELATIHAN,
+> D10 SITUS_PUBLIK, **D11 ASISTEN_AI, D12 PLATFORM_STUDIO** (penutup). Tiap dokumen:
+> 21 bagian wajib + status RETAIN/REFACTOR/REBUILD/CONSOLIDATE/DEPRECATE/MIGRATE/
+> INVESTIGATE per komponen + acceptance criteria + rollback plan. **Tahap berikut Fase 4:
+> implementasi bertahap per domain** (mulai P0-terkait: verifikasi penerimaan produksi
+> sensor/citra/pembayaran/cetak + uji asap, sesuai acceptance criteria D5/D4/D6), atau
+> Fase 5 `V10_MOBILE_*` — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
