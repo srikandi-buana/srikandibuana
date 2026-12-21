@@ -56,6 +56,12 @@ export async function GET(
   `);
 
   const csv = buildFormExportCsv(formExportColumns(versionRows), submissionRows);
+  // Jejak ekspor (D12): setiap ekspor tercatat — siapa, apa, kapan.
+  await sql`
+    INSERT INTO v9.audit_events (organization_id, actor_user_id, action, entity_type, entity_id, after_state, occurred_at)
+    VALUES (${identity.organizationId}, ${identity.userId}, 'studio.data.exported', 'field_form', ${formId},
+      jsonb_build_object('judul', ${form.title}::text, 'baris', ${submissionRows.length}::int, 'sumber', 'ekspor-formulir'), now())
+  `;
   const tanggal = new Date().toISOString().slice(0, 10);
   return new Response(csv, {
     headers: {

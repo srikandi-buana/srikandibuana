@@ -36,9 +36,18 @@
 > 30 Nov 2026 (disetujui user): `dpl_FrnWehmTmfokQkZXWJFDr7eNm5xz` dari main
 > `47fc113` = READY/PROMOTED — kode batch 1 (isolasi delegasi + guardrail
 > Tanya Srikandi) kini LIVE.** Sisa jujur §6.4: e2e HTTP/UI, blob Cloudinary,
-> rantai jurnal+approval posting, notifikasi. Tahap berikutnya: uji
-> deterministik lanjutan / Fase 5 `V10_MOBILE_*` / rilis terkendali — menunggu
-> arahan. Antrian langkah 54–56 tetap di-pause.
+> rantai jurnal+approval posting, notifikasi. **Uji deterministik lanjutan
+> (30 Nov 2026, batch 2 per domain):** 6 verifier baru (`test:checkin-conflict`,
+> `test:cross-field-access`, `test:payment-claim-guards`, `test:studio-guardrails`,
+> `test:finance-guards`, `test:identity-guards`) + 2 perbaikan kode teruji:
+> guard **konflik check-in ganda** (409 per kegiatan/hari di `/api/mobile/checkins`)
+> dan **jejak ekspor** (`studio.data.exported` + `studio.config_history.exported`);
+> status kewajiban uji per domain tercatat jujur di 12 dokumen domain.
+> Sisa kewajiban uji: D2 paywall/conflict pengaturan, D7 conflict persetujuan/
+> traceability angka, D8 moderasi+notifikasi bersumber, D9 draft/rantai/peran,
+> D10 publik, D3 LPJ/RAT, D4 komisi afiliasi. Tahap berikutnya: lanjutan uji /
+> Fase 5 `V10_MOBILE_*` / rilis terkendali — menunggu arahan. Antrian langkah
+> 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah

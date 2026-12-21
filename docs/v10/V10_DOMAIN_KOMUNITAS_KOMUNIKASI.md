@@ -82,7 +82,7 @@ D1 (identitas pengguna), D5 (`pesan-bidang`), D11 (tanya), D12 (email engine), p
 **Data historis tidak pernah dihapus**; kueri lama tetap sah selama lapisan kompatibilitas ada.
 
 ## 14. Testing (ada + wajib)
-Ada: `verify-komunitas-feed-contract`, `verify-pesan-contract`, `test-pesan`, `test-pesan-e2e`, `test-pesan-bidang`, `test-notifikasi-push`, `test-mobile-push-biometrik-luring`. **Wajib:** uji kontrak mobile identik pra/selama migrasi (regresi golden), uji dual-read (data sama), uji moderasi (moderator ≠ konten sendiri), uji notifikasi bersumber (setiap notif punya baris pemicu).
+Ada: `verify-komunitas-feed-contract`, `verify-pesan-contract`, `test-pesan`, `test-pesan-e2e`, `test-pesan-bidang`, `test-notifikasi-push`, `test-mobile-push-biometrik-luring`. **Wajib:** uji kontrak mobile identik pra/selama migrasi (regresi golden), uji dual-read (data sama), uji moderasi (moderator ≠ konten sendiri), uji notifikasi bersumber (setiap notif punya baris pemicu). Sisa jujur (batch berikut): golden dual-read regresi, moderasi (moderator ≠ konten sendiri), notifikasi bersumber.
 
 ## 15. Rollout & release
 Migrasi D8 = **per langkah kecil** (per endpoint), lapisan kompatibilitas hidup selama transisi; rollback per langkah; uji beban ringan umpan/chat sebelum pindah tulisan (Fase 6).

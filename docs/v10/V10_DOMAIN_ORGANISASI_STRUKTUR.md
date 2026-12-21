@@ -73,7 +73,7 @@ D1 (akun admin hasil provision), D5 (registri bidang), D12 (Studio + template), 
 0120/0121 sudah produksi (terverifikasi). Perubahan struktur organisasi = tanpa DELETE (nonaktifkan + alasan). Migrasi bebas berikutnya = **0122**.
 
 ## 14. Testing (ada + wajib)
-Ada: `test-langganan` (5/5 + stub untuk tes lama), `test-onboarding-organisasi` (5/5 — termasuk kunci multi-tenant), `test-field-structure`, `test-fresh-install` (bootstrap). **Wajib tambah:** uji isolasi multi-tenant lintas organisasi (org A tidak baca org B) untuk modul inti, uji paywall "operasi inti tidak terkunci", uji conflict pengaturan.
+Ada: `test-langganan` (5/5 + stub untuk tes lama), `test-onboarding-organisasi` (5/5 — termasuk kunci multi-tenant), `test-field-structure`, `test-fresh-install` (bootstrap). **Wajib tambah:** uji isolasi multi-tenant lintas organisasi (org A tidak baca org B) untuk modul inti, uji paywall "operasi inti tidak terkunci", uji conflict pengaturan. Sebagian ✅ (batch 1): isolasi lintas organisasi = `verify-tenant-isolation`. Sisa jujur: paywall "operasi inti tidak terkunci", conflict pengaturan.
 
 ## 15. Rollout & release
 Perubahan D2 berdampak semua organisasi → rilis kecil + smoke (1 pengajuan + 1 perubahan langganan) + parity tool. Tidak ada perubahan produksi tanpa persetujuan.

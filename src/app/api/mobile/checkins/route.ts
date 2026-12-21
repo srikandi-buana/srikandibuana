@@ -131,6 +131,20 @@ export async function POST(request: Request) {
       return fail(429, `Batas ${MAKS_ABSENSI_PER_HARI} check-in per hari sudah tercapai.`);
     }
 
+    // Konflik check-in ganda (D5): satu pengguna satu kali absen per kegiatan
+    // (kind + ref_id) per hari — percobaan kedua ditolak dengan status conflict.
+    const [sudah] = rowsFromResult<{ n: number }>(await sql`
+      SELECT count(*)::int AS n FROM v9.member_checkins
+      WHERE organization_id = ${identity.organizationId}
+        AND user_id = ${identity.userId}
+        AND kind = ${jenis}
+        AND ref_id = ${refId}::uuid
+        AND checked_in_at AT TIME ZONE 'Asia/Jakarta' >= (now() AT TIME ZONE 'Asia/Jakarta')::date
+    `);
+    if ((sudah?.n ?? 0) > 0) {
+      return fail(409, "Anda sudah absen untuk kegiatan ini hari ini.");
+    }
+
     const rows = rowsFromResult<{ id: string; checked_in_at: string }>(await sql`
       WITH request_context AS MATERIALIZED (
         SELECT set_config('v9.session_token_hash', ${tokenHash}, true)

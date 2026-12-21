@@ -79,7 +79,7 @@ D3 (posting jurnal kas — kanonik), D5 (asal lot dari panen), D10 (etalase publ
 0119 diterapkan produksi (remediasi P0). **Migrasi konsolidasi ADR-009 menyusul** (usulan `0122+`): referensi kanal pada `business_order_payments` / referensi `payment_id` yang sudah ada di klaim = jembatan saat ini; rancangan akhir di dokumen ini §19. Data pesanan/pembayaran = arsip abadi (tanpa DELETE).
 
 ## 14. Testing (ada + wajib)
-Ada: `test-pembayaran-digital` (5/5), `test-business-payment-posting`, `test-business-payment-refunds`, `test-product-lot`, `test-product-traceability`, `test-public-product-reviews` (era 0109), tes pesanan/inventori terkait. **Wajib ditambah:** uji asap produksi klaim QRIS/VA pasca-remediasi (§17.5), uji pemisahan tugas klaim (otomatis), uji konflik verifikasi ganda, uji komisi afiliasi (traceability angka).
+Ada: `test-pembayaran-digital` (5/5), `test-business-payment-posting`, `test-business-payment-refunds`, `test-product-lot`, `test-product-traceability`, `test-public-product-reviews` (era 0109), tes pesanan/inventori terkait. **Wajib ditambah:** uji asap produksi klaim QRIS/VA pasca-remediasi (§17.5), uji pemisahan tugas klaim (otomatis), uji konflik verifikasi ganda, uji komisi afiliasi (traceability angka). ✅ (2026-11-29) `verify-payment-claim-guards` (`test:payment-claim-guards`): pemisahan tugas klaim + konflik verifikasi ganda (sekali-putuskan + FOR UPDATE). Sisa jujur: komisi afiliasi traceability; asap produksi klaim = uji jalur-tulis #287.
 
 ## 15. Rollout & release
 Konsolidasi pembayaran = migrasi + kode dalam **dua langkah** (migrasi aditif dulu [0122+], lalu kode; urutan ADR-004) — rollback per langkah. Uji asap produksi: 1 klaim nyata kecil end-to-end.
