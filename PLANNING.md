@@ -60,11 +60,17 @@
 > 401 jujur) yang menutup §6.4-1 (cakupan: lokal, bukan produksi) + perbaikan
 > `db.ts`: `V9_DATABASE_SSL=disable` eksplisit (bawaan tetap TLS `require`).
 > Sisa terbuka: peran pengampu (D9 — fitur belum ada), komisi afiliasi
-> (D4 — fitur belum ada), golden dual-read mobile (Fase 5), offline kasir
-> (Fase 5), Cloudinary blob, jurnal+approval posting penuh, notifikasi (§6.4),
-> e2e terhadap produksi (Fase 7). Tahap berikutnya: Fase 5
-> `V10_MOBILE_*` / rilis terkendali — menunggu arahan. Antrian langkah
-> 54–56 tetap di-pause.
+> (D4 — fitur belum ada), Cloudinary blob, jurnal+approval posting penuh,
+> notifikasi (§6.4), e2e terhadap produksi (Fase 7). **Fase 5 `V10_MOBILE_*`
+> DIMULAI (30 Nov 2026):** `V10_MOBILE_CONTRACTS.md` (golden contract 45 rute,
+> amplop `{ok,pesan}`, auth bearer opak) + `V10_MOBILE_MIGRATION.md` (ADR-008:
+> perbandingan ≥2 lapisan kompatibilitas → view baca + cermin tulis satu-arah;
+> invarian dual-read; gerbang golden per endpoint; arsip tanpa DROP) +
+> `test:mobile-golden-contract` (regresi golden) + `test:mobile-migration-map`
+> (peta 28/28 tabel legacy cocok DDL, status jujur 'planned'). Sisa Fase 5:
+> uji dual-read runtime (menunggu lapisan 0122+), migrasi 0122+ itu sendiri.
+> Tahap berikutnya: migrasi 0122+ / Fase 6 QA — menunggu arahan. Antrian
+> langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah

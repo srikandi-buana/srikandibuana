@@ -1,0 +1,82 @@
+# V10_MOBILE_MIGRATION.md — Migrasi Legacy ke v9 (Dual-Read & Kompatibilitas)
+
+**Fase:** 5 — `V10_MOBILE_*` (Master Execution Prompt V10.0) · **Tanggal:** 30 November 2026
+**Status dokumen:** AKTIF · **Basis:** ADR-008 (MIGRATE bertahap `komunitas.*` + `pesan.*` → `v9`) · Domain D8 · `V10_MOBILE_CONTRACTS.md`
+**Status implementasi:** **RENCANA** — migrasi `0122+` belum dimulai. Dokumen ini = desain yang mengikat saat migrasi berjalan; **jangan menyamakan rencana dengan implementasi** (aturan #10).
+
+---
+
+## 0. Ringkasan keputusan
+
+| Keputusan | Isi |
+|---|---|
+| Strategi | ADR-008: MIGRATE bertahap — tabel `v9` baru + **lapisan kompatibilitas** selama transisi, tanpa DROP (larangan #3/#8) |
+| Lapisan kompatibilitas | **Opsi A: view baca** (lihat §2 — direkomendasikan) untuk baca lama; tulis selama transisi **tunggal-arah ke v9** dengan cermin ke legacy (trigger) |
+| Invarian dual-read | **Data sama**: jumlah baris + kunci + urutan identik antara jalur baca legacy dan v9, diverifikasi otomatis per endpoint sebelum pemotongan |
+| Gerbang | Setiap endpoint: **golden kontrak lulus sebelum & sesudah** pemindahan sumber + **paritas dual-read lulus** → baru boleh pindah |
+| Pemotongan | Setelah **N rilis** (ditetapkan saat eksekusi; usulan awal N=2) tanpa baca legacy → schema lama **diarsipkan, TIDAK di-DROP**; rollback = arahkan view kembali |
+
+## 1. Konteks (ADR-008)
+
+Forum/chat lama masih dipakai **ratusan titik kode** web + seluruh kelompok rute mobile `forum/*`, `community/*`, `notifications` (push): **14 tabel `komunitas.*` + 14 tabel `pesan.*`** (inventaris DDL = `scripts/golden/legacy-schema-map.json`, diverifikasi uji `test:mobile-migration-map`). Target: tabel `v9` baru (`v9.forum_*`, `v9.community_*`, `v9.messages*`) dengan migrasi per endpoint.
+
+## 2. Perbandingan lapisan kompatibilitas (≥2 alternatif)
+
+| Aspek | **A: View baca (`komunitas.topik` → view ke `v9.forum_topics`)** | B: Dual-read di kode (if era, query ganda) | C: Cermin dua-arah (trigger dua arah) |
+|---|---|---|---|
+| Perubahan kode | Minimal — rute lama tak berubah | **Semua** rute lama menyentuh logika era | Minimal |
+| Konsistensi | Satu sumber kebenaran (v9) | Dua sumber → risiko beda hasil | Dua sumber → konflik tulis ganda |
+| Tulis selama transisi | Tulis ke v9 + trigger cermin legacy (satu arah, terkontrol) | Tulis ganda manual per aksi | Otomatis tapi **berisiko loop/konflik** |
+| Risiko | Perubahan view = perubahan perilaku (diuji golden) | Regresi per titik kode (tak terlihat) | Sulit di-debug; melanggar prinsip sederhana |
+| Rollback | Kembalikan definisi view | Ubah lagi semua kode | Sulit |
+| **Keputusan** | **DIPILIH** (A) + cermin tulis satu-arah ke legacy selama transisi | Tidak | Tidak |
+
+Catatan: bila naskah eksekusi menemukan view tak memadai (mis. tulisan kompleks), keputusan beralih ke B **per endpoint** dengan alasan tercatat — bukan diam-diam.
+
+## 3. Peta pemindahan (sumber kebenaran mesin)
+
+`scripts/golden/legacy-schema-map.json` — 28 tabel legacy → target `v9` (usulan nama; disahkan pada migrasi 0122+), dengan **kolom kunci** yang telah diverifikasi terhadap DDL nyata oleh `test:mobile-migration-map`. Contoh: `komunitas.topik` → `v9.forum_topics` · `pesan.pesan` → `v9.messages` · `pesan.langganan_push` → `v9.messages_push_subscriptions`. Aturan nama: `v9.forum_*` / `v9.community_*` / `v9.messages*` — penyimpangan ditolak uji.
+
+## 4. Invarian dual-read (data sama)
+
+Untuk setiap endpoint yang dipindahkan, **sebelum** view lama dialihkan:
+
+1. **Paritas jumlah**: `count(*)` legacy-view = `count(*)` v9 per organisasi.
+2. **Paritas kunci**: sampel baris (kunci + kolom kunci §3) identik (checksum per baris).
+3. **Paritas urutan**: halaman pertama hasil baca lama = halaman pertama hasil baca baru (kontrak urutan endpoint).
+4. Uji berjalan otomatis (`test:mobile-dual-read` — **menyusul bersama 0122+**; belum ada yang diuji sekarang, bukan uji yang sengaja ditinggalkan).
+
+Selama transisi, **tulisan tunggal-arah ke v9** + trigger cermin ke legacy (agar pembaca legacy tak melihat data menyusut); cermin dihapus bersamaan arsip legacy.
+
+## 5. Gerbang golden per endpoint (urutan eksekusi ADR-008)
+
+```
+1. Tabel v9 + trigger cermin tulis        → migrasi 0122+ (aditif, idempoten, self-registration; parity hijau)
+2. Dual-read parity (data sama) lulus     → test:mobile-dual-read
+3. Golden kontrak lulus (identik)         → test:mobile-golden-contract
+4. Alihkan baca endpoint → v9 (view lama tetap untuk rollback)
+5. Pantau N rilis tanpa baca legacy       → arsip schema lama (TANPA DROP)
+```
+
+Setiap langkah = PR terpisah dengan bukti uji; tidak ada langkah "sekalian" (larangan #9).
+
+## 6. Risiko & rollback
+
+| Risiko | Mitigasi |
+|---|---|
+| View berbeda perilaku dari tabel asli (trigger/urutan) | Uji paritas + golden sebelum alih; kontrak urutan didefinisikan per endpoint |
+| Data legacy kotor (duplikat, NULL tak terduga) | Laporan kualitas data sebelum migrasi; jangan "membersihkan" diam-diam (aturan #2/#10) |
+| Klien lama (versi app toko) | Kontrak GOLDEN identik — klien lama tetap berfungsi |
+| Perubahan paralel web + mobile | Satu endpoint per PR; jangan ubah seluruh repo sekaligus (larangan #9) |
+| Rollback | Kembalikan definisi view/arah baca ke legacy — data v9 tidak dihapus (aditif) |
+
+## 7. Testing (ada + wajib)
+
+✅ `test:mobile-migration-map` (paritas peta vs DDL legacy 28/28) · ✅ `test:mobile-golden-contract` (45 rute identik golden).
+**Wajib menyusul saat 0122+ dimulai:** `test:mobile-dual-read` (paritas data lama/baru per endpoint) + regresi golden setiap pemindahan + uji cermin tulis (tulisan v9 terbaca legacy).
+
+## 8. Sisa jujur
+
+- Migrasi **belum dimulai** (0122 = berikutnya; ledger 127=127).
+- N rilis pemantauan = usulan awal (2) — **belum ditetapkan**, disahkan saat eksekusi dimulai.
+- `pesan.langganan_push` membawa endpoint VAPID pihak ketiga — pemindahan harus mempertahankan nilai terenkripsi apa adanya (jangan mutasi rahasia).
