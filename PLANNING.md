@@ -1,5 +1,12 @@
 # PLANNING — OPERASIONAL (kerja ulang langkah 28 ke atas)
 
+> 🚀 **PROGRAM V10.0 dimulai 30 November 2026** (Master Execution Prompt — Global Rebuild &
+> System Rearchitecture). Eksekusi bertahap Fase 0–8; artefak di `docs/v10/`.
+> **Fase 0 (Forensic Baseline) SELESAI**: `docs/v10/V10_FORENSIC_BASELINE.md` — temuan P0:
+> parity migrasi GAGAL (5 file/9 tabel absen di produksi, fitur sensor IoT/citra lahan/
+> pembayaran digital tidak berfungsi di produksi); remediasi menunggu persetujuan eksplisit.
+> Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
+
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
 > hilang dari workspace karena reset sandbox — keduanya tidak pernah dilacak git. Isi di
 > bawah direkonstruksi dari catatan sesi; bagian yang tidak dipastikan tidak dikarang.
