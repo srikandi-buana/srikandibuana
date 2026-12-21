@@ -265,7 +265,7 @@ Sistem menggunakan matriks peran baku dengan hak akses `can(...)` di frontend da
 
 ### Gelombang M — Kesiapan investasi & monetisasi (lihat Paradigma Baru)
 52. 🟢 Model langganan (tier: Dasar/Pro/Lembaga) + paywall modul premium — tanpa gateway; keputusan langganan manual super admin + audit; operasi inti tidak pernah dikunci.
-53. ⬜ Onboarding mandiri organisasi baru (self-serve).
+53. 🟢 Onboarding mandiri organisasi baru (self-serve) — pengajuan publik + keputusan super admin + provision lengkap (unit, bidang, admin, langganan Dasar); kunci bidang kini unik per organisasi.
 54. ⬜ Halaman harga & landing komersial.
 55. ⬜ Metering pemakaian (pengguna, transaksi, penyimpanan).
 56. ⬜ Laporan kesehatan bisnis internal (MRR, churn, biaya infra).

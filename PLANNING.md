@@ -52,9 +52,9 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 > Catatan: aplikasi Expo nyata ada di `apps/mobile/` (in-repo) — SDK 58, `@srikandi-buana/mobile`,
 > `src/mobile-api.ts`. Langkah 40 memuat aturan agen mobile; iuran & profil sudah berfungsi di aplikasi.
 
-> RINGKASAN diperbarui: 28–52 — **Gelombang K (aplikasi mobile) TUNTAS**; **Gelombang L (integrasi lapangan) TUNTAS**;
-> **Gelombang M (monetisasi) DIBUKA** dgn 52 langganan 🟢 (Dasar/Pro/Lembaga + paywall modul premium).
-> Berikutnya: 53 onboarding mandiri.
+> RINGKASAN diperbarui: 28–53 — **Gelombang K (aplikasi mobile) TUNTAS**; **Gelombang L (integrasi lapangan) TUNTAS**;
+> **Gelombang M (monetisasi) berjalan** dgn 52 langganan 🟢 + 53 onboarding mandiri organisasi 🟢 (multi-tenant dibuka).
+> Berikutnya: 54 halaman harga & landing komersial.
 
 ## Gelombang L — Integrasi Lapangan (berjalan)
 
@@ -65,7 +65,7 @@ Gelombang A (fondasi) s/d J (kecerdasan/AI) tuntas — lihat `docs/PLANNING-V9.2
 ## Gelombang M — Monetisasi (berjalan; lihat dokumen induk)
 
 - [x] 52. **Model langganan + paywall modul premium** — Dasar/Pro/Lembaga (PR #270): `v9.organization_subscriptions` (migrasi 0120; satu catatan per organisasi, CHECK konsisten, tanpa DELETE; seed pendiri `srikandi-buana` = Lembaga tanpa batas waktu — tidak ada yang tiba-tiba terkunci) + `src/config/subscription-plans.ts` (progresif dasar ⊂ pro ⊂ lembaga) + `src/lib/subscription.ts` (`cekModulLangganan`: `masa_tenggang` = jalan+peringatan, `berakhir`/lewat tanggal = modul premium terkunci, **operasi inti TIDAK PERNAH dikunci**; sentinel tabel hilang = tidak mengunci). **Tanpa gateway pembayaran** — penagihan manual di luar platform; kolom mencatat *keputusan langganan, bukan pembayaran* (audit `subscription.changed` sebelum-sesudah). Gerbang server: modul **ai** (Tanya Srikandi, draf laporan AI, analitik cerdas), **bank** (5 aksi impor/rekonsiliasi mutasi), **mobile** (bootstrap `/api/mobile/home`, pesan paywall terbuka). Aksi `setLanggananOrganisasi` (guard super admin) + UI Studio → "Langganan & Paket" + kartu "Langganan platform" di Pengurus → Pengaturan. PR #270; `scripts/test-langganan.mjs` 5/5.
-- **53. Onboarding mandiri organisasi baru (self-serve)** — berikutnya.
+- [x] 53. **Onboarding mandiri organisasi baru (self-serve)** — PR #273: halaman publik `/organisasi-baru` (form + honeypot + hash kata sandi ter-hash hanya selama menunggu) → keputusan super admin di Studio → "Pengajuan Organisasi" (tidak otomatis; tolak wajib beralasan) → provision atomik: organisasi + akun administrator aktif + peran `organization_admin` + 7 unit + 4 registri bidang + langganan Dasar + audit `organization.provisioned`. `v9.organization_applications` (migrasi 0121; nomor `ORG-TAHUN-NOMOR`, unik parsial email/slug pending) + **perbaikan multi-tenant `v9.field_applications`** (kunci unik global → per organisasi). PR #273; `scripts/test-onboarding-organisasi.mjs` 5/5.
 - 54. Halaman harga & landing komersial.
 - 55. Metering pemakaian (pengguna, transaksi, penyimpanan).
 - 56. Laporan kesehatan bisnis internal (MRR, churn, biaya infra).
