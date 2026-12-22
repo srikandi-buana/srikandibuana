@@ -433,7 +433,7 @@ export async function toggleFavoritProfil(formData: FormData): Promise<void> {
 
 const ALASAN_LAPORAN = ["spam_penipuan", "konten_tidak_pantas", "pemalsuan_identitas", "pelecehan", "lainnya"];
 
-/** Laporkan akun pengguna lain → komunitas.laporan_akun — satu laporan terbuka
+/** Laporkan akun pengguna lain → v9.community_account_reports — satu laporan terbuka
  *  per pasangan; pengurus yang menindaklanjuti. */
 export async function laporkanAkun(_prev: KomunitasActionState, formData: FormData): Promise<KomunitasActionState> {
   const user = await getCurrentForumUser();
@@ -456,15 +456,15 @@ export async function laporkanAkun(_prev: KomunitasActionState, formData: FormDa
       WITH lock AS (
         SELECT pg_advisory_xact_lock(hashtext('komunitas.laporan_akun:' || ${user.userId}::text))
       ), recent AS (
-        SELECT 1 FROM komunitas.laporan_akun
-        WHERE pelapor_id = ${user.userId} AND dibuat_pada > now() - interval '30 seconds'
+        SELECT 1 FROM v9.community_account_reports
+        WHERE reporter_id = ${user.userId} AND created_at > now() - interval '30 seconds'
         LIMIT 1
       ), inserted AS (
-        INSERT INTO komunitas.laporan_akun (pelapor_id, terlapor_id, alasan, detail)
+        INSERT INTO v9.community_account_reports (reporter_id, reported_id, reason, detail)
         SELECT ${user.userId}, ${terlaporId}::uuid, ${alasan}, ${detail}
         WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
-          AND NOT EXISTS (SELECT 1 FROM komunitas.laporan_akun AS existing
-            WHERE existing.pelapor_id = ${user.userId} AND existing.terlapor_id = ${terlaporId}::uuid
+          AND NOT EXISTS (SELECT 1 FROM v9.community_account_reports AS existing
+            WHERE existing.reporter_id = ${user.userId} AND existing.reported_id = ${terlaporId}::uuid
               AND existing.status <> 'selesai')
         RETURNING id
       ), audit AS (
@@ -478,8 +478,8 @@ export async function laporkanAkun(_prev: KomunitasActionState, formData: FormDa
     `);
     if (!rows[0]) {
       const ada = rowsFromResult<{ id: string }>(await sql`
-        SELECT id FROM komunitas.laporan_akun
-        WHERE pelapor_id = ${user.userId} AND terlapor_id = ${terlaporId}::uuid AND status <> 'selesai'
+        SELECT id FROM v9.community_account_reports
+        WHERE reporter_id = ${user.userId} AND reported_id = ${terlaporId}::uuid AND status <> 'selesai'
         LIMIT 1
       `);
       return { ...AWAL, message: ada[0]
@@ -517,8 +517,8 @@ export async function tindakLaporanAkun(_prev: KomunitasActionState, formData: F
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
       WITH updated AS (
-        UPDATE komunitas.laporan_akun SET status = ${status}, ditindak_pada = now(), ditindak_oleh = ${user.userId}
-        WHERE id = ${laporanId}::uuid AND status <> 'selesai' AND pelapor_id <> ${user.userId}
+        UPDATE v9.community_account_reports SET status = ${status}, handled_at = now(), handled_by = ${user.userId}
+        WHERE id = ${laporanId}::uuid AND status <> 'selesai' AND reporter_id <> ${user.userId}
         RETURNING id
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)

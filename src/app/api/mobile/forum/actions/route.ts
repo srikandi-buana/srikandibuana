@@ -96,13 +96,13 @@ export async function POST(request: Request) {
       try {
         const inserted = await sql`
           WITH created AS (
-            INSERT INTO komunitas.laporan (topik_id, balasan_id, pelapor_id, alasan, detail)
+            INSERT INTO v9.forum_reports (topic_id, reply_id, reporter_id, reason, detail)
             VALUES (${type === "topic" ? id : null}::uuid, ${type === "reply" ? id : null}::uuid, ${identity.userId}, ${REASONS[body.reason as string]}, NULLIF(${detail}, ''))
-            RETURNING id, topic_id, balasan_id, alasan
+            RETURNING id, topic_id, reply_id, reason
           ), audit AS (
             INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
             SELECT ${identity.userId}, 'forum.laporan.dibuat', 'forum_laporan', id::text,
-              jsonb_build_object('topik_id', topik_id, 'balasan_id', balasan_id, 'alasan', alasan) FROM created RETURNING id
+              jsonb_build_object('topik_id', topic_id, 'balasan_id', reply_id, 'alasan', reason) FROM created RETURNING id
           ) SELECT created.id::text AS id FROM created INNER JOIN audit ON true
         `;
         if (!rowsFromResult<{ id: string }>(inserted)[0]) return fail(409, "Laporan belum tersimpan.");

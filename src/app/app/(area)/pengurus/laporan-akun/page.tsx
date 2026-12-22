@@ -63,19 +63,19 @@ export default async function LaporanAkunPage() {
     rows = rowsFromResult<LaporanRow>(await sql`
       SELECT
         laporan.id::text AS id,
-        laporan.alasan AS alasan,
+        laporan.reason AS alasan,
         laporan.detail AS detail,
         laporan.status AS status,
-        to_char(laporan.dibuat_pada, 'YYYY-MM-DD HH24:MI') AS dibuat_pada,
+        to_char(laporan.created_at, 'YYYY-MM-DD HH24:MI') AS dibuat_pada,
         COALESCE(p_pelapor.full_name, 'Pengguna') AS pelapor,
         COALESCE(p_terlapor.full_name, 'Pengguna') AS terlapor,
         p_terlapor.id::text AS terlapor_person_id
-      FROM komunitas.laporan_akun AS laporan
-      INNER JOIN v9.user_accounts AS a_pelapor ON a_pelapor.id = laporan.pelapor_id
+      FROM v9.community_account_reports AS laporan
+      INNER JOIN v9.user_accounts AS a_pelapor ON a_pelapor.id = laporan.reporter_id
       LEFT JOIN v9.people AS p_pelapor ON p_pelapor.id = a_pelapor.person_id
-      INNER JOIN v9.user_accounts AS a_terlapor ON a_terlapor.id = laporan.terlapor_id
+      INNER JOIN v9.user_accounts AS a_terlapor ON a_terlapor.id = laporan.reported_id
       LEFT JOIN v9.people AS p_terlapor ON p_terlapor.id = a_terlapor.person_id
-      ORDER BY (laporan.status = 'selesai') ASC, laporan.dibuat_pada DESC
+      ORDER BY (laporan.status = 'selesai') ASC, laporan.created_at DESC
       LIMIT 100
     `);
   } catch (reason) {
