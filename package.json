@@ -40,6 +40,7 @@
     "test:mobile-migration-map": "node scripts/test-mobile-migration-map.mjs",
     "test:mobile-dual-read": "node scripts/test-mobile-dual-read.mjs",
     "test:mobile-dual-write": "node scripts/test-mobile-dual-write.mjs",
+    "test:forum-dual-write": "node scripts/test-forum-dual-write.mjs",
     "test:notifikasi-serah-terima": "node scripts/test-notifikasi-serah-terima.mjs",
     "test:e2e-stack": "node scripts/e2e-stack.mjs",
     "test:e2e-http": "node scripts/e2e-http-smoke.mjs",
