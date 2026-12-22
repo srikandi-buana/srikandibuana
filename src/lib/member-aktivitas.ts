@@ -54,17 +54,17 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
     disukai_saya: boolean;
   }>(await sql`
     SELECT
-      topik.id::text, topik.judul, kategori.name AS kategori, topik.slug,
-      topik.isi, topik.jenis, kategori.slug AS kategori_slug, topik.jumlah_dilihat,
-      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
-      topik.jumlah_balasan,
+      topik.id::text, topik.title AS judul, kategori.name AS kategori, topik.slug,
+      topik.content AS isi, topik.kind AS jenis, kategori.slug AS kategori_slug, topik.view_count AS jumlah_dilihat,
+      to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
+      topik.reply_count AS jumlah_balasan,
       (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
       (SELECT count(*) > 0 FROM komunitas.suka AS s
         WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId}::uuid) AS disukai_saya
-    FROM komunitas.topik AS topik
-    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
-    WHERE topik.penulis_id = ${userId}::uuid AND topik.status = 'aktif'
-    ORDER BY topik.dibuat_pada DESC
+    FROM v9.forum_topics AS topik
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
+    WHERE topik.author_id = ${userId}::uuid AND topik.status = 'aktif'
+    ORDER BY topik.created_at DESC
     LIMIT 10
   `);
   result.topik = topikRows.map((row) => ({
@@ -91,14 +91,14 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
     jumlah_suka: number;
   }>(await sql`
     SELECT
-      balasan.id::text, topik.judul AS topik_judul, topik.slug AS topik_slug,
-      LEFT(balasan.isi, 160) AS isi,
-      to_char(balasan.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
+      balasan.id::text, topik.title AS topik_judul, topik.slug AS topik_slug,
+      LEFT(balasan.content, 160) AS isi,
+      to_char(balasan.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
       (SELECT count(*) FROM komunitas.suka AS s WHERE s.balasan_id = balasan.id)::int AS jumlah_suka
-    FROM komunitas.balasan AS balasan
-    INNER JOIN komunitas.topik AS topik ON topik.id = balasan.topik_id
-    WHERE balasan.penulis_id = ${userId}::uuid AND balasan.status = 'aktif'
-    ORDER BY balasan.dibuat_pada DESC
+    FROM v9.forum_replies AS balasan
+    INNER JOIN v9.forum_topics AS topik ON topik.id = balasan.topic_id
+    WHERE balasan.author_id = ${userId}::uuid AND balasan.status = 'aktif'
+    ORDER BY balasan.created_at DESC
     LIMIT 10
   `);
   result.balasan = balasanRows.map((row) => ({
@@ -112,11 +112,11 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
 
   const diterimaRows = rowsFromResult<{ n: number }>(await sql`
     SELECT count(*)::int AS n FROM komunitas.suka AS s
-    INNER JOIN komunitas.topik AS t ON t.id = s.topik_id AND t.penulis_id = ${userId}::uuid
+    INNER JOIN v9.forum_topics AS t ON t.id = s.topik_id AND t.author_id = ${userId}::uuid
   `);
   const diterimaBalasanRows = rowsFromResult<{ n: number }>(await sql`
     SELECT count(*)::int AS n FROM komunitas.suka AS s
-    INNER JOIN komunitas.balasan AS b ON b.id = s.balasan_id AND b.penulis_id = ${userId}::uuid
+    INNER JOIN v9.forum_replies AS b ON b.id = s.balasan_id AND b.author_id = ${userId}::uuid
   `);
   const diberiRows = rowsFromResult<{ n: number }>(await sql`
     SELECT count(*)::int AS n FROM komunitas.suka AS s WHERE s.pengguna_id = ${userId}::uuid

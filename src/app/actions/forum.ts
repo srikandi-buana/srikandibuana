@@ -90,16 +90,16 @@ export async function buatTopik(_prev: ForumActionState, formData: FormData): Pr
       WITH lock AS (
         SELECT pg_advisory_xact_lock(hashtext('komunitas.topik:' || ${user.userId}::text))
       ), recent AS (
-        SELECT 1 FROM komunitas.topik
-        WHERE penulis_id = ${user.userId} AND dibuat_pada > now() - interval '30 seconds'
+        SELECT 1 FROM v9.forum_topics
+        WHERE author_id = ${user.userId} AND created_at > now() - interval '30 seconds'
         LIMIT 1
       )
-      INSERT INTO komunitas.topik (kategori_id, penulis_id, slug, judul, isi, jenis)
+      INSERT INTO v9.forum_topics (category_id, author_id, slug, title, content, kind)
       SELECT ${kategori.id}, ${user.userId}, ${slug}, ${judul}, ${isi}, ${jenis}
       WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
     `;
     const cek = rowsFromResult<{ id: string }>(await sql`
-      SELECT id FROM komunitas.topik WHERE slug = ${slug} LIMIT 1
+      SELECT id FROM v9.forum_topics WHERE slug = ${slug} LIMIT 1
     `);
     if (!cek[0]) {
       return { ...AWAL, message: "Tunggu sejenak sebelum membuat topik berikutnya." };
@@ -127,7 +127,7 @@ export async function buatBalasan(_prev: ForumActionState, formData: FormData): 
   try {
     await ensureAnggotaKomunitas({ userId: user.userId });
     const topikRows = rowsFromResult<{ id: string }>(await sql`
-      SELECT id FROM komunitas.topik WHERE slug = ${topikSlug} AND status IN ('aktif', 'terkunci') LIMIT 1
+      SELECT id FROM v9.forum_topics WHERE slug = ${topikSlug} AND status IN ('aktif', 'terkunci') LIMIT 1
     `);
     const topik = topikRows[0];
     if (!topik) {
@@ -137,17 +137,17 @@ export async function buatBalasan(_prev: ForumActionState, formData: FormData): 
       WITH lock AS (
         SELECT pg_advisory_xact_lock(hashtext('komunitas.balasan:' || ${user.userId}::text))
       ), recent AS (
-        SELECT 1 FROM komunitas.balasan
-        WHERE penulis_id = ${user.userId} AND dibuat_pada > now() - interval '15 seconds'
+        SELECT 1 FROM v9.forum_replies
+        WHERE author_id = ${user.userId} AND created_at > now() - interval '15 seconds'
         LIMIT 1
       ), inserted AS (
-        INSERT INTO komunitas.balasan (topik_id, penulis_id, isi)
+        INSERT INTO v9.forum_replies (topic_id, author_id, content)
         SELECT ${topik.id}, ${user.userId}, ${isi}
         WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
         RETURNING id
       )
-      UPDATE komunitas.topik
-      SET jumlah_balasan = jumlah_balasan + 1, diperbarui_pada = now()
+      UPDATE v9.forum_topics
+      SET reply_count = reply_count + 1, updated_at = now()
       WHERE id = ${topik.id} AND EXISTS (SELECT 1 FROM inserted)
     `;
     revalidatePath(`/forum/topik/${topikSlug}`);
@@ -175,11 +175,11 @@ export async function ubahTopik(_prev: ForumActionState, formData: FormData): Pr
   const sql = getV9Sql();
   try {
     const rows = rowsFromResult<{ id: string; status: string }>(await sql`
-      UPDATE komunitas.topik
-      SET judul = ${judul}, isi = ${isi}, diperbarui_pada = now(),
+      UPDATE v9.forum_topics
+      SET title = ${judul}, content = ${isi}, updated_at = now(),
           status = CASE WHEN ${ajukanUlang} AND status IN ('ditarik', 'ditolak', 'disembunyikan')
                         THEN 'aktif' ELSE status END
-      WHERE id = ${topikId}::uuid AND penulis_id = ${user.userId}
+      WHERE id = ${topikId}::uuid AND author_id = ${user.userId}
         AND status <> 'dihapus'
       RETURNING id, status
     `);
@@ -208,8 +208,8 @@ export async function tarikTopik(_prev: ForumActionState, formData: FormData): P
   const sql = getV9Sql();
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
-      UPDATE komunitas.topik SET status = 'ditarik', diperbarui_pada = now()
-      WHERE id = ${topikId}::uuid AND penulis_id = ${user.userId} AND status IN ('aktif', 'terkunci')
+      UPDATE v9.forum_topics SET status = 'ditarik', updated_at = now()
+      WHERE id = ${topikId}::uuid AND author_id = ${user.userId} AND status IN ('aktif', 'terkunci')
       RETURNING id
     `);
     if (!rows[0]) {
@@ -240,8 +240,8 @@ export async function hapusTopik(_prev: ForumActionState, formData: FormData): P
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
       WITH updated AS (
-        UPDATE komunitas.topik SET status = 'dihapus', diperbarui_pada = now()
-        WHERE id = ${topikId}::uuid AND penulis_id = ${user.userId} AND status <> 'dihapus'
+        UPDATE v9.forum_topics SET status = 'dihapus', updated_at = now()
+        WHERE id = ${topikId}::uuid AND author_id = ${user.userId} AND status <> 'dihapus'
         RETURNING id
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
@@ -277,11 +277,11 @@ export async function ubahBalasan(_prev: ForumActionState, formData: FormData): 
   const sql = getV9Sql();
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
-      UPDATE komunitas.balasan
-      SET isi = ${isi}, diubah_pada = now(),
+      UPDATE v9.forum_replies
+      SET content = ${isi}, edited_at = now(),
           status = CASE WHEN ${ajukanUlang} AND status IN ('ditarik', 'ditolak', 'disembunyikan')
                         THEN 'aktif' ELSE status END
-      WHERE id = ${balasanId}::uuid AND penulis_id = ${user.userId} AND status <> 'dihapus'
+      WHERE id = ${balasanId}::uuid AND author_id = ${user.userId} AND status <> 'dihapus'
       RETURNING id
     `);
     if (!rows[0]) {
@@ -307,8 +307,8 @@ export async function tarikBalasan(_prev: ForumActionState, formData: FormData):
   const sql = getV9Sql();
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
-      UPDATE komunitas.balasan SET status = 'ditarik', diubah_pada = now()
-      WHERE id = ${balasanId}::uuid AND penulis_id = ${user.userId} AND status = 'aktif'
+      UPDATE v9.forum_replies SET status = 'ditarik', edited_at = now()
+      WHERE id = ${balasanId}::uuid AND author_id = ${user.userId} AND status = 'aktif'
       RETURNING id
     `);
     if (!rows[0]) {
@@ -337,8 +337,8 @@ export async function hapusBalasan(_prev: ForumActionState, formData: FormData):
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
       WITH updated AS (
-        UPDATE komunitas.balasan SET status = 'dihapus', diubah_pada = now()
-        WHERE id = ${balasanId}::uuid AND penulis_id = ${user.userId} AND status <> 'dihapus'
+        UPDATE v9.forum_replies SET status = 'dihapus', edited_at = now()
+        WHERE id = ${balasanId}::uuid AND author_id = ${user.userId} AND status <> 'dihapus'
         RETURNING id
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
@@ -382,7 +382,7 @@ export async function laporKonten(_prev: ForumActionState, formData: FormData): 
           CASE WHEN ${tipe} = 'balasan' THEN ${targetId}::uuid ELSE NULL END,
           ${user.userId}, ${ALASAN_LAPORAN[alasanKey]}, NULLIF(${detail}, '')
         )
-        RETURNING id, topik_id, balasan_id, alasan
+        RETURNING id, topic_id, balasan_id, alasan
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
         SELECT ${user.userId}, 'forum.laporan.dibuat', 'forum_laporan', id::text,
@@ -477,13 +477,13 @@ export async function moderasiTopik(_prev: ForumActionState, formData: FormData)
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
       WITH updated AS (
-        UPDATE komunitas.topik
+        UPDATE v9.forum_topics
         SET status = ${statusMap[keputusan]},
-            catatan_moderasi = NULLIF(${catatan}, ''),
-            dimoderasi_oleh = ${moderator.userId},
-            diperbarui_pada = now()
-        WHERE id = ${topikId}::uuid AND (penulis_id <> ${moderator.userId} OR ${moderator.pendiri ? "true" : "false"}::boolean)
-        RETURNING id, status, catatan_moderasi
+            moderation_note = NULLIF(${catatan}, ''),
+            moderated_by = ${moderator.userId},
+            updated_at = now()
+        WHERE id = ${topikId}::uuid AND (author_id <> ${moderator.userId} OR ${moderator.pendiri ? "true" : "false"}::boolean)
+        RETURNING id, status, moderation_note AS catatan_moderasi
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
         SELECT ${moderator.userId}, 'forum.topik.dimoderasi', 'forum_topik', id::text,
@@ -530,13 +530,13 @@ export async function moderasiBalasan(_prev: ForumActionState, formData: FormDat
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
       WITH updated AS (
-        UPDATE komunitas.balasan
+        UPDATE v9.forum_replies
         SET status = ${statusMap[keputusan]},
-            catatan_moderasi = NULLIF(${catatan}, ''),
-            dimoderasi_oleh = ${moderator.userId},
-            diubah_pada = now()
-        WHERE id = ${balasanId}::uuid AND (penulis_id <> ${moderator.userId} OR ${moderator.pendiri ? "true" : "false"}::boolean)
-        RETURNING id, status, catatan_moderasi
+            moderation_note = NULLIF(${catatan}, ''),
+            moderated_by = ${moderator.userId},
+            edited_at = now()
+        WHERE id = ${balasanId}::uuid AND (author_id <> ${moderator.userId} OR ${moderator.pendiri ? "true" : "false"}::boolean)
+        RETURNING id, status, moderation_note AS catatan_moderasi
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
         SELECT ${moderator.userId}, 'forum.balasan.dimoderasi', 'forum_balasan', id::text,
@@ -580,9 +580,9 @@ export async function tindakLaporan(_prev: ForumActionState, formData: FormData)
         WHERE id = ${laporanId}::uuid AND status <> 'selesai'
           AND pelapor_id <> ${moderator.userId}
           AND COALESCE(topik_id, balasan_id) NOT IN (
-            SELECT id FROM komunitas.topik WHERE penulis_id = ${moderator.userId}
+            SELECT id FROM v9.forum_topics WHERE author_id = ${moderator.userId}
             UNION
-            SELECT id FROM komunitas.balasan WHERE penulis_id = ${moderator.userId}
+            SELECT id FROM v9.forum_replies WHERE author_id = ${moderator.userId}
           )
         RETURNING id
       ), audit AS (

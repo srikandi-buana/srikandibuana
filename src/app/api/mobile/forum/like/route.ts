@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       if (body.liked) {
         const rows = rowsFromResult<{ id: string; jumlah_suka: number; disukai_saya: boolean }>(await sql`
           WITH target AS MATERIALIZED (
-            SELECT id FROM komunitas.balasan WHERE id = ${targetId}::uuid AND status = 'aktif' LIMIT 1
+            SELECT id FROM v9.forum_replies WHERE id = ${targetId}::uuid AND status = 'aktif' LIMIT 1
           ), inserted AS (
             INSERT INTO komunitas.suka (balasan_id, pengguna_id)
             SELECT target.id, ${identity.userId} FROM target
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: true, ...rows[0] }, { headers: NO_STORE });
       }
       const rows = rowsFromResult<{ id: string; jumlah_suka: number; disukai_saya: boolean }>(await sql`
-        WITH target AS MATERIALIZED (SELECT id FROM komunitas.balasan WHERE id = ${targetId}::uuid LIMIT 1),
+        WITH target AS MATERIALIZED (SELECT id FROM v9.forum_replies WHERE id = ${targetId}::uuid LIMIT 1),
         removed AS (DELETE FROM komunitas.suka AS suka USING target WHERE suka.balasan_id = target.id AND suka.pengguna_id = ${identity.userId} RETURNING suka.id)
         SELECT target.id::text AS id,
           (SELECT count(*)::int FROM komunitas.suka AS suka WHERE suka.balasan_id = target.id) AS jumlah_suka,
@@ -74,8 +74,8 @@ export async function POST(request: Request) {
     if (body.liked) {
       const rows = rowsFromResult<{ id: string; jumlah_suka: number; disukai_saya: boolean }>(await sql`
         WITH target AS MATERIALIZED (
-          SELECT id FROM komunitas.topik
-          WHERE id = ${targetId}::uuid AND status = 'aktif' AND jenis <> 'status'
+          SELECT id FROM v9.forum_topics
+          WHERE id = ${targetId}::uuid AND status = 'aktif' AND kind <> 'status'
           LIMIT 1
         ),
         inserted AS (
@@ -96,7 +96,7 @@ export async function POST(request: Request) {
 
     const rows = rowsFromResult<{ id: string; jumlah_suka: number; disukai_saya: boolean }>(await sql`
       WITH target AS MATERIALIZED (
-        SELECT id FROM komunitas.topik WHERE id = ${targetId}::uuid LIMIT 1
+        SELECT id FROM v9.forum_topics WHERE id = ${targetId}::uuid LIMIT 1
       ),
       removed AS (
         DELETE FROM komunitas.suka AS suka

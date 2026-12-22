@@ -180,25 +180,25 @@ export async function loadRiwayatSaya(userId: string, organizationId: string): P
       (
         SELECT
           topik.id::text AS id,
-          to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+          to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
           'postingan' AS jenis,
-          LEFT(topik.judul, 120) AS judul,
+          LEFT(topik.title, 120) AS judul,
           COALESCE(kategori.name, '') AS sub
-        FROM komunitas.topik AS topik
-        LEFT JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
-        WHERE topik.penulis_id = ${userId}
+        FROM v9.forum_topics AS topik
+        LEFT JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
+        WHERE topik.author_id = ${userId}
       )
       UNION ALL
       (
         SELECT
           balasan.id::text AS id,
-          to_char(balasan.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+          to_char(balasan.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
           'balasan' AS jenis,
-          LEFT(topik2.judul, 120) AS judul,
-          LEFT(balasan.isi, 120) AS sub
-        FROM komunitas.balasan AS balasan
-        INNER JOIN komunitas.topik AS topik2 ON topik2.id = balasan.topik_id
-        WHERE balasan.penulis_id = ${userId}
+          LEFT(topik2.title, 120) AS judul,
+          LEFT(balasan.content, 120) AS sub
+        FROM v9.forum_replies AS balasan
+        INNER JOIN v9.forum_topics AS topik2 ON topik2.id = balasan.topic_id
+        WHERE balasan.author_id = ${userId}
       )
       UNION ALL
       (
@@ -206,12 +206,12 @@ export async function loadRiwayatSaya(userId: string, organizationId: string): P
           suka.id::text AS id,
           to_char(suka.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
           'apresiasi' AS jenis,
-          LEFT(COALESCE(topik3.judul, topik4.judul), 120) AS judul,
+          LEFT(COALESCE(topik3.title, topik4.title), 120) AS judul,
           CASE WHEN suka.topik_id IS NOT NULL THEN 'pada topik' ELSE 'pada balasan' END AS sub
         FROM komunitas.suka AS suka
-        LEFT JOIN komunitas.topik AS topik3 ON topik3.id = suka.topik_id
-        LEFT JOIN komunitas.balasan AS balasan2 ON balasan2.id = suka.balasan_id
-        LEFT JOIN komunitas.topik AS topik4 ON topik4.id = balasan2.topik_id
+        LEFT JOIN v9.forum_topics AS topik3 ON topik3.id = suka.topik_id
+        LEFT JOIN v9.forum_replies AS balasan2 ON balasan2.id = suka.balasan_id
+        LEFT JOIN v9.forum_topics AS topik4 ON topik4.id = balasan2.topic_id
         WHERE suka.pengguna_id = ${userId}
       )
       UNION ALL

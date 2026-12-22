@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     await ensureAnggotaKomunitas({ userId: identity.userId });
     const targetRows = rowsFromResult<{ id: string; status: string }>(await sql`
       SELECT id::text AS id, status
-      FROM komunitas.topik
+      FROM v9.forum_topics
       WHERE slug = ${slug} AND status IN ('aktif', 'terkunci')
       LIMIT 1
     `);
@@ -51,17 +51,17 @@ export async function POST(request: Request) {
       WITH lock AS (
         SELECT pg_advisory_xact_lock(hashtext('komunitas.balasan:' || ${identity.userId}::text))
       ), recent AS (
-        SELECT 1 FROM komunitas.balasan
-        WHERE penulis_id = ${identity.userId} AND dibuat_pada > now() - interval '15 seconds'
+        SELECT 1 FROM v9.forum_replies
+        WHERE author_id = ${identity.userId} AND created_at > now() - interval '15 seconds'
         LIMIT 1
       ), added AS (
-        INSERT INTO komunitas.balasan (topik_id, penulis_id, isi)
+        INSERT INTO v9.forum_replies (topic_id, author_id, content)
         SELECT ${target.id}::uuid, ${identity.userId}, ${content}
         WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
-        RETURNING id, topik_id
+        RETURNING id, topic_id
       ), updated AS (
-        UPDATE komunitas.topik
-        SET jumlah_balasan = jumlah_balasan + 1, diperbarui_pada = now()
+        UPDATE v9.forum_topics
+        SET reply_count = reply_count + 1, updated_at = now()
         WHERE id = ${target.id}::uuid
           AND status IN ('aktif', 'terkunci')
           AND EXISTS (SELECT 1 FROM added)

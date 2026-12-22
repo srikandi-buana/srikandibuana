@@ -155,8 +155,8 @@ export async function loadMemberProfileView(
       person.province,
       person.postal_code,
       to_char(account.created_at, 'YYYY-MM-DD') AS bergabung_akun,
-      (SELECT count(*) FROM komunitas.topik t WHERE t.penulis_id = account.id AND t.status = 'aktif')::int AS jumlah_postingan,
-      (SELECT count(*) FROM komunitas.balasan b WHERE b.penulis_id = account.id)::int AS jumlah_kontribusi,
+      (SELECT count(*) FROM v9.forum_topics t WHERE t.author_id = account.id AND t.status = 'aktif')::int AS jumlah_postingan,
+      (SELECT count(*) FROM v9.forum_replies b WHERE b.author_id = account.id)::int AS jumlah_kontribusi,
       (SELECT count(*) FROM komunitas.ikuti_kategori ik WHERE ik.user_id = account.id)::int AS jumlah_komunitas,
       profile.summary,
       profile.status_personal,
@@ -250,10 +250,10 @@ export async function loadMemberProfileView(
       aktivitas.push({ judul: "Bergabung dengan komunitas", sub: item.nama, waktu: item.waktu });
     }
     const topikRows = rowsFromResult<{ judul: string; waktu: string }>(await sql`
-      SELECT judul, to_char(dibuat_pada, 'YYYY-MM-DD"T"HH24:MI') AS waktu
-      FROM komunitas.topik
-      WHERE penulis_id = ${row.account_user_id}::uuid AND status = 'aktif'
-      ORDER BY dibuat_pada DESC
+      SELECT title AS judul, to_char(created_at, 'YYYY-MM-DD"T"HH24:MI') AS waktu
+      FROM v9.forum_topics
+      WHERE author_id = ${row.account_user_id}::uuid AND status = 'aktif'
+      ORDER BY created_at DESC
       LIMIT 3
     `);
     for (const item of topikRows) {

@@ -182,28 +182,28 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
     penulis_terakhir: string | null;
   }>(await sql`
     SELECT
-      topik.slug, topik.judul,
+      topik.slug, topik.title AS judul,
       COALESCE(person.full_name, account.email) AS penulis,
       kategori.name AS kategori, kategori.slug AS kategori_slug,
-      topik.jenis,
-      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS dibuat_pada,
-      topik.jumlah_balasan, topik.jumlah_dilihat,
-      (SELECT to_char(b.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
-         FROM komunitas.balasan AS b WHERE b.topik_id = topik.id AND b.status = 'aktif'
-         ORDER BY b.dibuat_pada DESC LIMIT 1) AS aktivitas_terakhir,
+      topik.kind AS jenis,
+      to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS dibuat_pada,
+      topik.reply_count AS jumlah_balasan, topik.view_count AS jumlah_dilihat,
+      (SELECT to_char(b.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
+         FROM v9.forum_replies AS b WHERE b.topic_id = topik.id AND b.status = 'aktif'
+         ORDER BY b.created_at DESC LIMIT 1) AS aktivitas_terakhir,
       (SELECT COALESCE(p2.full_name, a2.email)
-         FROM komunitas.balasan AS b
-         INNER JOIN v9.user_accounts AS a2 ON a2.id = b.penulis_id
+         FROM v9.forum_replies AS b
+         INNER JOIN v9.user_accounts AS a2 ON a2.id = b.author_id
          LEFT JOIN v9.people AS p2 ON p2.id = a2.person_id
-         WHERE b.topik_id = topik.id AND b.status = 'aktif'
-         ORDER BY b.dibuat_pada DESC LIMIT 1) AS penulis_terakhir
-    FROM komunitas.topik AS topik
-    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
-    INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
+         WHERE b.topic_id = topik.id AND b.status = 'aktif'
+         ORDER BY b.created_at DESC LIMIT 1) AS penulis_terakhir
+    FROM v9.forum_topics AS topik
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
+    INNER JOIN v9.user_accounts AS account ON account.id = topik.author_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE topik.status = 'aktif'
-    ORDER BY topik.dibuat_pada DESC
+    ORDER BY topik.created_at DESC
     LIMIT 24
   `);
 
@@ -211,15 +211,15 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
     slug: string; nama: string; deskripsi: string | null; ikon: string; jumlah_topik: number;
   }>(await sql`
     SELECT k.slug, k.name AS nama, k.description AS deskripsi, k.icon AS ikon,
-      (SELECT count(*) FROM komunitas.topik AS t WHERE t.kategori_id = k.id AND t.status = 'aktif') AS jumlah_topik
+      (SELECT count(*) FROM v9.forum_topics AS t WHERE t.category_id = k.id AND t.status = 'aktif') AS jumlah_topik
     FROM v9.forum_categories AS k
     ORDER BY k.sort_order, k.name
   `);
 
   const statistikRows = rowsFromResult<{ topik: number; balasan: number; anggota: number; kategori: number }>(await sql`
     SELECT
-      (SELECT count(*) FROM komunitas.topik WHERE status = 'aktif') AS topik,
-      (SELECT count(*) FROM komunitas.balasan WHERE status = 'aktif') AS balasan,
+      (SELECT count(*) FROM v9.forum_topics WHERE status = 'aktif') AS topik,
+      (SELECT count(*) FROM v9.forum_replies WHERE status = 'aktif') AS balasan,
       (SELECT count(*) FROM komunitas.anggota_komunitas) AS anggota,
       (SELECT count(*) FROM v9.forum_categories) AS kategori
   `);
@@ -303,20 +303,20 @@ export async function getTopikDetail(
     waktu: string; jumlah_dilihat: number; jumlah_suka: number; disukai_saya: boolean;
   }>(await sql`
     SELECT
-      topik.id, topik.slug, topik.judul, topik.isi,
+      topik.id, topik.slug, topik.title AS judul, topik.content AS isi,
       COALESCE(person.full_name, account.email) AS penulis,
       profile.avatar_asset_id::text AS penulis_avatar_asset_id,
-      topik.penulis_id,
+      topik.author_id AS penulis_id,
       kategori.name AS kategori, kategori.slug AS kategori_slug,
-      topik.jenis, topik.status, topik.catatan_moderasi,
-      to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
-      topik.jumlah_dilihat,
+      topik.kind AS jenis, topik.status, topik.moderation_note AS catatan_moderasi,
+      to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+      topik.view_count AS jumlah_dilihat,
       (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id) AS jumlah_suka,
       (SELECT count(*) > 0 FROM komunitas.suka AS s
         WHERE s.topik_id = topik.id AND s.pengguna_id = ${viewerId ?? null}::uuid) AS disukai_saya
-    FROM komunitas.topik AS topik
-    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
-    INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
+    FROM v9.forum_topics AS topik
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
+    INNER JOIN v9.user_accounts AS account ON account.id = topik.author_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
     WHERE topik.slug = ${slug}
@@ -327,7 +327,7 @@ export async function getTopikDetail(
 
   if (topik.status === "aktif") {
     await sql`
-      UPDATE komunitas.topik SET jumlah_dilihat = jumlah_dilihat + 1
+      UPDATE v9.forum_topics SET view_count = view_count + 1
       WHERE id = ${topik.id}
     `;
   }
@@ -340,19 +340,19 @@ export async function getTopikDetail(
       b.id,
       COALESCE(person.full_name, account.email) AS penulis,
       profile.avatar_asset_id::text AS penulis_avatar_asset_id,
-      b.penulis_id,
-      b.isi,
-      to_char(b.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
-      b.status, b.catatan_moderasi,
+      b.author_id AS penulis_id,
+      b.content AS isi,
+      to_char(b.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+      b.status, b.moderation_note AS catatan_moderasi,
       (SELECT count(*) FROM komunitas.suka AS s WHERE s.balasan_id = b.id) AS jumlah_suka,
       (SELECT count(*) > 0 FROM komunitas.suka AS s
         WHERE s.balasan_id = b.id AND s.pengguna_id = ${viewerId ?? null}::uuid) AS disukai_saya
-    FROM komunitas.balasan AS b
-    INNER JOIN v9.user_accounts AS account ON account.id = b.penulis_id
+    FROM v9.forum_replies AS b
+    INNER JOIN v9.user_accounts AS account ON account.id = b.author_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
-    WHERE b.topik_id = ${topik.id}
-    ORDER BY b.dibuat_pada ASC
+    WHERE b.topic_id = ${topik.id}
+    ORDER BY b.created_at ASC
   `);
 
   return {
@@ -421,16 +421,16 @@ export async function getForumLaporanData(): Promise<{
       l.id,
       CASE WHEN l.topik_id IS NOT NULL THEN 'topik' ELSE 'balasan' END AS sasaran,
       COALESCE(l.topik_id, l.balasan_id)::text AS sasaran_id,
-      t.judul AS judul_topik, t.slug AS slug_topik,
-      LEFT(COALESCE(t.isi, b.isi), 180) AS cuplikan,
+      t.title AS judul_topik, t.slug AS slug_topik,
+      LEFT(COALESCE(t.content, b.content), 180) AS cuplikan,
       COALESCE(pa.full_name, aa.email) AS penulis,
       COALESCE(pl.full_name, al.email) AS pelapor,
       l.alasan, l.detail, l.status,
       to_char(l.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu
     FROM komunitas.laporan AS l
-    LEFT JOIN komunitas.topik AS t ON t.id = l.topik_id
-    LEFT JOIN komunitas.balasan AS b ON b.id = l.balasan_id
-    INNER JOIN v9.user_accounts AS aa ON aa.id = COALESCE(t.penulis_id, b.penulis_id)
+    LEFT JOIN v9.forum_topics AS t ON t.id = l.topik_id
+    LEFT JOIN v9.forum_replies AS b ON b.id = l.balasan_id
+    INNER JOIN v9.user_accounts AS aa ON aa.id = COALESCE(t.author_id, b.author_id)
     LEFT JOIN v9.people AS pa ON pa.id = aa.person_id
     INNER JOIN v9.user_accounts AS al ON al.id = l.pelapor_id
     LEFT JOIN v9.people AS pl ON pl.id = al.person_id

@@ -111,16 +111,16 @@ export async function buatKabar(_prev: KomunitasActionState, formData: FormData)
       WITH lock AS (
         SELECT pg_advisory_xact_lock(hashtext('komunitas.topik:' || ${user.userId}::text))
       ), recent AS (
-        SELECT 1 FROM komunitas.topik
-        WHERE penulis_id = ${user.userId} AND dibuat_pada > now() - interval '30 seconds'
+        SELECT 1 FROM v9.forum_topics
+        WHERE author_id = ${user.userId} AND created_at > now() - interval '30 seconds'
         LIMIT 1
       )
-      INSERT INTO komunitas.topik (kategori_id, penulis_id, slug, judul, isi, jenis)
+      INSERT INTO v9.forum_topics (category_id, author_id, slug, title, content, kind)
       SELECT ${kategori.id}, ${user.userId}, ${slug}, ${judul}, ${isi}, 'status'
       WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
     `;
     const cek = rowsFromResult<{ id: string }>(await sql`
-      SELECT id FROM komunitas.topik WHERE slug = ${slug} LIMIT 1
+      SELECT id FROM v9.forum_topics WHERE slug = ${slug} LIMIT 1
     `);
     if (!cek[0]) {
       return { ...AWAL, message: "Tunggu sejenak sebelum membuat topik berikutnya." };
@@ -263,10 +263,10 @@ export async function ubahKabar(_prev: KomunitasActionState, formData: FormData)
   const sql = getV9Sql();
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
-      UPDATE komunitas.topik
-      SET isi = ${isi}, judul = ${isi.slice(0, 80)}, diperbarui_pada = now()
-      WHERE id = ${topikId}::uuid AND penulis_id = ${user.userId}
-        AND jenis = 'status' AND status <> 'dihapus'
+      UPDATE v9.forum_topics
+      SET content = ${isi}, title = ${isi.slice(0, 80)}, updated_at = now()
+      WHERE id = ${topikId}::uuid AND author_id = ${user.userId}
+        AND kind = 'status' AND status <> 'dihapus'
       RETURNING id
     `);
     if (!rows[0]) {
@@ -295,9 +295,9 @@ export async function hapusKabar(_prev: KomunitasActionState, formData: FormData
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
       WITH updated AS (
-        UPDATE komunitas.topik SET status = 'dihapus', diperbarui_pada = now()
-        WHERE id = ${topikId}::uuid AND penulis_id = ${user.userId}
-          AND jenis = 'status' AND status <> 'dihapus'
+        UPDATE v9.forum_topics SET status = 'dihapus', updated_at = now()
+        WHERE id = ${topikId}::uuid AND author_id = ${user.userId}
+          AND kind = 'status' AND status <> 'dihapus'
         RETURNING id
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)

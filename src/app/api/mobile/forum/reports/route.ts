@@ -37,17 +37,17 @@ export async function GET(request: Request) {
       SELECT l.id::text AS id,
         CASE WHEN l.topik_id IS NOT NULL THEN 'topik' ELSE 'balasan' END AS sasaran,
         COALESCE(l.topik_id, l.balasan_id)::text AS sasaran_id,
-        t.judul AS judul_topik, t.slug AS slug_topik,
-        LEFT(COALESCE(t.isi, b.isi), 180) AS cuplikan,
+        t.title AS judul_topik, t.slug AS slug_topik,
+        LEFT(COALESCE(t.content, b.content), 180) AS cuplikan,
         COALESCE(pa.full_name, aa.email) AS penulis,
         COALESCE(pl.full_name, al.email) AS pelapor,
         l.alasan, l.detail, l.status,
         to_char(l.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
-        (l.pelapor_id <> ${identity.userId}::uuid AND COALESCE(t.penulis_id, b.penulis_id) <> ${identity.userId}::uuid) AS can_handle
+        (l.pelapor_id <> ${identity.userId}::uuid AND COALESCE(t.author_id, b.author_id) <> ${identity.userId}::uuid) AS can_handle
       FROM komunitas.laporan AS l
-      LEFT JOIN komunitas.topik AS t ON t.id = l.topik_id
-      LEFT JOIN komunitas.balasan AS b ON b.id = l.balasan_id
-      INNER JOIN v9.user_accounts AS aa ON aa.id = COALESCE(t.penulis_id, b.penulis_id)
+      LEFT JOIN v9.forum_topics AS t ON t.id = l.topik_id
+      LEFT JOIN v9.forum_replies AS b ON b.id = l.balasan_id
+      INNER JOIN v9.user_accounts AS aa ON aa.id = COALESCE(t.author_id, b.author_id)
       LEFT JOIN v9.people AS pa ON pa.id = aa.person_id
       INNER JOIN v9.user_accounts AS al ON al.id = l.pelapor_id
       LEFT JOIN v9.people AS pl ON pl.id = al.person_id
@@ -89,9 +89,9 @@ export async function POST(request: Request) {
         WHERE report.id = ${id}::uuid AND report.status <> 'selesai'
           AND report.pelapor_id <> ${identity.userId}
           AND COALESCE(report.topik_id, report.balasan_id) NOT IN (
-            SELECT topic.id FROM komunitas.topik AS topic WHERE topic.penulis_id = ${identity.userId}
+            SELECT topic.id FROM v9.forum_topics AS topic WHERE topic.author_id = ${identity.userId}
             UNION
-            SELECT reply.id FROM komunitas.balasan AS reply WHERE reply.penulis_id = ${identity.userId}
+            SELECT reply.id FROM v9.forum_replies AS reply WHERE reply.author_id = ${identity.userId}
           )
         RETURNING report.id, report.topik_id, report.balasan_id
       ), audit AS (
