@@ -30,7 +30,7 @@ export async function GET(request: Request, context: { params: Promise<{ slug: s
     try {
       const sql = getV9Sql();
       communityRole = rowsFromResult<{ peran: string | null }>(await sql`
-        SELECT peran FROM komunitas.anggota_komunitas WHERE user_id = ${identity.userId} LIMIT 1
+        SELECT role AS peran FROM v9.community_members WHERE user_id = ${identity.userId} LIMIT 1
       `)[0]?.peran ?? null;
     } catch {
       // Role-based moderation can still be granted by the organization's identity.

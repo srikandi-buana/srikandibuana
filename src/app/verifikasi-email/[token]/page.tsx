@@ -68,7 +68,7 @@ export default async function VerifikasiEmailPendaftaran({ params }: { params: P
         // (idempoten — mencakup pendaftar lama yang verifikasi setelah fitur ini).
         try {
           await sql`
-            INSERT INTO komunitas.anggota_komunitas (user_id, sumber)
+            INSERT INTO v9.community_members (user_id, source)
             SELECT account.id, 'kmt'
             FROM v9.user_accounts AS account
             INNER JOIN v9.community_interests AS ci ON lower(ci.email) = lower(account.email)

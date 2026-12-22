@@ -94,7 +94,7 @@ export async function ubahPeranAnggota(formData: FormData): Promise<void> {
   }
   const sql = getV9Sql();
   await sql`
-    UPDATE komunitas.anggota_komunitas SET peran = ${peran} WHERE user_id = ${userId}
+    UPDATE v9.community_members SET role = ${peran} WHERE user_id = ${userId}
   `;
   revalidatePath("/komunitas");
   revalidatePath("/komunitas/kelola");

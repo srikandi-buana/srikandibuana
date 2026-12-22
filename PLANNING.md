@@ -109,7 +109,11 @@
 > langsung (string-persis per pernyataan + parser sadar-literal; AS nama-lama
 > menjaga bentuk baris) — `test:tahap-c-topik` 7/7 (guard moderasi hidup di
 > jalur v9) + golden identik; view lama tetap jalur rollback.
-> Tahap berikutnya: Tahap C sisa klaster (sosial, moderasi,
+> **Tahap C batch 3 (klaster sosial) ✅** — 115 situs 5 tabel sosial di 21
+> file → `v9.community_*`/`forum_likes` langsung (binding alias per literal
+> utuh + daftar persis; literal campur pesan.* terjaga) — `test:tahap-c-sosial`
+> 7/7 (do-nothing & cascade terjaga) + golden identik; view lama tetap jalur rollback.
+> Tahap berikutnya: Tahap C sisa klaster (moderasi,
 > wadah, pesan trunk, pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
 > Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.

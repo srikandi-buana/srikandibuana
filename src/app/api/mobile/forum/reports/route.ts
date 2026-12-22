@@ -14,7 +14,7 @@ async function moderator() {
   if (can(identity, "member:community:moderate")) return identity;
   const sql = getV9Sql();
   const role = rowsFromResult<{ peran: string | null }>(await sql`
-    SELECT peran FROM komunitas.anggota_komunitas WHERE user_id = ${identity.userId} LIMIT 1
+    SELECT role AS peran FROM v9.community_members WHERE user_id = ${identity.userId} LIMIT 1
   `)[0]?.peran ?? null;
   return peranBolehModerasi(role) ? identity : null;
 }

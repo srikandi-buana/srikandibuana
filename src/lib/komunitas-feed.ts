@@ -119,9 +119,9 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
       kategori.name AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.reply_count AS jumlah_balasan, topik.view_count AS jumlah_dilihat,
-      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
-      (SELECT count(*) > 0 FROM komunitas.suka AS s
-        WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId ?? null}::uuid) AS disukai_saya
+      (SELECT count(*) FROM v9.forum_likes AS s WHERE s.topic_id = topik.id)::int AS jumlah_suka,
+      (SELECT count(*) > 0 FROM v9.forum_likes AS s
+        WHERE s.topic_id = topik.id AND s.user_id = ${userId ?? null}::uuid) AS disukai_saya
     FROM v9.forum_topics AS topik
     INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.author_id
@@ -170,12 +170,12 @@ export async function loadKomunitasDirectory(userId: string | null): Promise<Kom
       kategori.slug, kategori.name AS nama, kategori.description AS deskripsi, kategori.icon AS ikon, kategori.sort_order AS urutan,
       (SELECT count(*) FROM v9.forum_topics AS t
         WHERE t.category_id = kategori.id AND t.status = 'aktif')::int AS jumlah_topik,
-      (SELECT count(*) FROM komunitas.ikuti_kategori AS i
-        WHERE i.kategori_id = kategori.id)::int AS jumlah_pengikut,
+      (SELECT count(*) FROM v9.community_category_follows AS i
+        WHERE i.category_id = kategori.id)::int AS jumlah_pengikut,
       (SELECT to_char(max(t.created_at) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI')
         FROM v9.forum_topics AS t WHERE t.category_id = kategori.id AND t.status = 'aktif') AS aktivitas_terakhir,
-      (SELECT count(*) > 0 FROM komunitas.ikuti_kategori AS i
-        WHERE i.kategori_id = kategori.id AND i.user_id = ${userId ?? null}::uuid) AS diikuti
+      (SELECT count(*) > 0 FROM v9.community_category_follows AS i
+        WHERE i.category_id = kategori.id AND i.user_id = ${userId ?? null}::uuid) AS diikuti
     FROM v9.forum_categories AS kategori
     ORDER BY kategori.sort_order, kategori.name
   `);
@@ -225,9 +225,9 @@ export async function loadTopikDiskusi(
       kategori.name AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.reply_count AS jumlah_balasan, topik.view_count AS jumlah_dilihat,
-      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
-      (SELECT count(*) > 0 FROM komunitas.suka AS s
-        WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId ?? null}::uuid) AS disukai_saya
+      (SELECT count(*) FROM v9.forum_likes AS s WHERE s.topic_id = topik.id)::int AS jumlah_suka,
+      (SELECT count(*) > 0 FROM v9.forum_likes AS s
+        WHERE s.topic_id = topik.id AND s.user_id = ${userId ?? null}::uuid) AS disukai_saya
     FROM v9.forum_topics AS topik
     INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.author_id
@@ -239,8 +239,8 @@ export async function loadTopikDiskusi(
       AND (${q}::text IS NULL OR topik.title ILIKE ${q} OR topik.content ILIKE ${q})
       AND (${opts.tab ?? "semua"} <> 'belum' OR topik.reply_count = 0)
       AND (${opts.tab ?? "semua"} <> 'ikuti' OR EXISTS (
-        SELECT 1 FROM komunitas.ikuti_kategori AS i
-        WHERE i.kategori_id = kategori.id AND i.user_id = ${userId ?? null}::uuid))
+        SELECT 1 FROM v9.community_category_follows AS i
+        WHERE i.category_id = kategori.id AND i.user_id = ${userId ?? null}::uuid))
     ORDER BY
       CASE WHEN ${opts.tab ?? "semua"} = 'populer'
         THEN (topik.view_count + topik.reply_count * 3)::bigint
@@ -321,15 +321,15 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
       kategori.name AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.reply_count AS jumlah_balasan, topik.view_count AS jumlah_dilihat,
-      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
-      (SELECT count(*) > 0 FROM komunitas.suka AS s
-        WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId}::uuid) AS disukai_saya
+      (SELECT count(*) FROM v9.forum_likes AS s WHERE s.topic_id = topik.id)::int AS jumlah_suka,
+      (SELECT count(*) > 0 FROM v9.forum_likes AS s
+        WHERE s.topic_id = topik.id AND s.user_id = ${userId}::uuid) AS disukai_saya
     FROM v9.forum_topics AS topik
     INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.author_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
-    INNER JOIN komunitas.ikuti_kategori AS ikuti ON ikuti.kategori_id = kategori.id AND ikuti.user_id = ${userId}::uuid
+    INNER JOIN v9.community_category_follows AS ikuti ON ikuti.category_id = kategori.id AND ikuti.user_id = ${userId}::uuid
     WHERE topik.status = 'aktif' AND topik.kind <> 'status'
     ORDER BY topik.created_at DESC
     LIMIT ${limit}
@@ -365,7 +365,7 @@ export async function loadStatistikKomunitas(): Promise<StatistikKomunitas> {
   }>(await sql`
     SELECT
       (SELECT count(*) FROM v9.forum_categories)::int AS komunitas,
-      (SELECT count(*) FROM komunitas.anggota_komunitas)::int AS anggota,
+      (SELECT count(*) FROM v9.community_members)::int AS anggota,
       (SELECT count(*) FROM v9.forum_topics WHERE status = 'aktif')::int AS topik,
       (SELECT count(*) FROM v9.forum_replies
         WHERE status = 'aktif' AND created_at >= date_trunc('day', now()))::int AS hari_ini

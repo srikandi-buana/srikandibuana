@@ -46,14 +46,14 @@ export async function POST(request: Request) {
           WITH target AS MATERIALIZED (
             SELECT id FROM v9.forum_replies WHERE id = ${targetId}::uuid AND status = 'aktif' LIMIT 1
           ), inserted AS (
-            INSERT INTO komunitas.suka (balasan_id, pengguna_id)
+            INSERT INTO v9.forum_likes (reply_id, user_id)
             SELECT target.id, ${identity.userId} FROM target
-            WHERE NOT EXISTS (SELECT 1 FROM komunitas.suka AS existing WHERE existing.balasan_id = target.id AND existing.pengguna_id = ${identity.userId})
+            WHERE NOT EXISTS (SELECT 1 FROM v9.forum_likes AS existing WHERE existing.reply_id = target.id AND existing.user_id = ${identity.userId})
             RETURNING id
           )
           SELECT target.id::text AS id,
-            (SELECT count(*)::int FROM komunitas.suka AS suka WHERE suka.balasan_id = target.id) AS jumlah_suka,
-            EXISTS (SELECT 1 FROM komunitas.suka AS suka WHERE suka.balasan_id = target.id AND suka.pengguna_id = ${identity.userId}) AS disukai_saya
+            (SELECT count(*)::int FROM v9.forum_likes AS suka WHERE suka.reply_id = target.id) AS jumlah_suka,
+            EXISTS (SELECT 1 FROM v9.forum_likes AS suka WHERE suka.reply_id = target.id AND suka.user_id = ${identity.userId}) AS disukai_saya
           FROM target
         `);
         if (!rows[0]) return fail(404, "Balasan tidak ditemukan atau tidak tersedia.");
@@ -61,10 +61,10 @@ export async function POST(request: Request) {
       }
       const rows = rowsFromResult<{ id: string; jumlah_suka: number; disukai_saya: boolean }>(await sql`
         WITH target AS MATERIALIZED (SELECT id FROM v9.forum_replies WHERE id = ${targetId}::uuid LIMIT 1),
-        removed AS (DELETE FROM komunitas.suka AS suka USING target WHERE suka.balasan_id = target.id AND suka.pengguna_id = ${identity.userId} RETURNING suka.id)
+        removed AS (DELETE FROM v9.forum_likes AS suka USING target WHERE suka.reply_id = target.id AND suka.user_id = ${identity.userId} RETURNING suka.id)
         SELECT target.id::text AS id,
-          (SELECT count(*)::int FROM komunitas.suka AS suka WHERE suka.balasan_id = target.id) AS jumlah_suka,
-          EXISTS (SELECT 1 FROM komunitas.suka AS suka WHERE suka.balasan_id = target.id AND suka.pengguna_id = ${identity.userId}) AS disukai_saya
+          (SELECT count(*)::int FROM v9.forum_likes AS suka WHERE suka.reply_id = target.id) AS jumlah_suka,
+          EXISTS (SELECT 1 FROM v9.forum_likes AS suka WHERE suka.reply_id = target.id AND suka.user_id = ${identity.userId}) AS disukai_saya
         FROM target
       `);
       if (!rows[0]) return fail(404, "Balasan tidak ditemukan.");
@@ -79,14 +79,14 @@ export async function POST(request: Request) {
           LIMIT 1
         ),
         inserted AS (
-          INSERT INTO komunitas.suka (topik_id, pengguna_id)
+          INSERT INTO v9.forum_likes (topic_id, user_id)
           SELECT target.id, ${identity.userId} FROM target
-          WHERE NOT EXISTS (SELECT 1 FROM komunitas.suka AS existing WHERE existing.topik_id = target.id AND existing.pengguna_id = ${identity.userId})
+          WHERE NOT EXISTS (SELECT 1 FROM v9.forum_likes AS existing WHERE existing.topic_id = target.id AND existing.user_id = ${identity.userId})
           RETURNING id
         )
         SELECT target.id::text AS id,
-          (SELECT count(*)::int FROM komunitas.suka AS suka WHERE suka.topik_id = target.id) AS jumlah_suka,
-          EXISTS (SELECT 1 FROM komunitas.suka AS suka WHERE suka.topik_id = target.id AND suka.pengguna_id = ${identity.userId}) AS disukai_saya
+          (SELECT count(*)::int FROM v9.forum_likes AS suka WHERE suka.topic_id = target.id) AS jumlah_suka,
+          EXISTS (SELECT 1 FROM v9.forum_likes AS suka WHERE suka.topic_id = target.id AND suka.user_id = ${identity.userId}) AS disukai_saya
         FROM target
       `);
       const row = rows[0];
@@ -99,14 +99,14 @@ export async function POST(request: Request) {
         SELECT id FROM v9.forum_topics WHERE id = ${targetId}::uuid LIMIT 1
       ),
       removed AS (
-        DELETE FROM komunitas.suka AS suka
+        DELETE FROM v9.forum_likes AS suka
         USING target
-        WHERE suka.topik_id = target.id AND suka.pengguna_id = ${identity.userId}
+        WHERE suka.topic_id = target.id AND suka.user_id = ${identity.userId}
         RETURNING suka.id
       )
       SELECT target.id::text AS id,
-        (SELECT count(*)::int FROM komunitas.suka AS suka WHERE suka.topik_id = target.id) AS jumlah_suka,
-        EXISTS (SELECT 1 FROM komunitas.suka AS suka WHERE suka.topik_id = target.id AND suka.pengguna_id = ${identity.userId}) AS disukai_saya
+        (SELECT count(*)::int FROM v9.forum_likes AS suka WHERE suka.topic_id = target.id) AS jumlah_suka,
+        EXISTS (SELECT 1 FROM v9.forum_likes AS suka WHERE suka.topic_id = target.id AND suka.user_id = ${identity.userId}) AS disukai_saya
       FROM target
     `);
     const row = rows[0];

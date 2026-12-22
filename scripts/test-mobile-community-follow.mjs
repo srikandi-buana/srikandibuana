@@ -39,14 +39,14 @@ const request = (body, authorization = `Bearer ${token}`) => new Request("https:
   headers: { ...(authorization ? { authorization } : {}), "content-type": "application/json" },
   ...(body === undefined ? {} : { body: JSON.stringify(body) }),
 });
-const followedCount = async () => Number((await fixture.db.query("SELECT count(*)::int AS n FROM komunitas.ikuti_kategori")).rows[0].n);
+const followedCount = async () => Number((await fixture.db.query("SELECT count(*)::int AS n FROM v9.community_category_follows")).rows[0].n);
 
 try {
   await fixture.db.exec(`
     CREATE SCHEMA komunitas;
     CREATE SCHEMA v9;
     CREATE TABLE v9.forum_categories (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text UNIQUE NOT NULL, name text NOT NULL);
-    CREATE TABLE komunitas.ikuti_kategori (user_id uuid NOT NULL, kategori_id uuid NOT NULL REFERENCES v9.forum_categories(id), PRIMARY KEY (user_id, kategori_id));
+    CREATE TABLE v9.community_category_follows (user_id uuid NOT NULL, category_id uuid NOT NULL REFERENCES v9.forum_categories(id), created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (user_id, category_id));
     INSERT INTO v9.forum_categories (slug, name) VALUES ('pertanian', 'Pertanian');
   `);
 

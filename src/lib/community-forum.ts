@@ -11,7 +11,7 @@ import { SESSION_COOKIE } from "@/lib/session";
  * SSO: memakai sesi login portal yang SAMA (cookie sb_v9_session → v9.sessions)
  * — Kontributor tidak punya role_assignments, jadi identitas forum dibaca
  * langsung dari akun, bukan getIdentity(). Pintu masuk tunggal: Kontributor
- * (KMT-) → otomatis Anggota Komunitas (komunitas.anggota_komunitas).
+ * (KMT-) → otomatis Anggota Komunitas (v9.community_members).
  */
 
 export interface ForumUser {
@@ -43,8 +43,8 @@ export async function getCurrentForumUser(): Promise<ForumUser | null> {
       COALESCE(person.full_name, account.email) AS name,
       profile.avatar_asset_id::text AS avatar_asset_id,
       account.email,
-      EXISTS (SELECT 1 FROM komunitas.anggota_komunitas AS a WHERE a.user_id = account.id) AS is_anggota,
-      (SELECT a.peran FROM komunitas.anggota_komunitas AS a WHERE a.user_id = account.id) AS peran
+      EXISTS (SELECT 1 FROM v9.community_members AS a WHERE a.user_id = account.id) AS is_anggota,
+      (SELECT a.role FROM v9.community_members AS a WHERE a.user_id = account.id) AS peran
     FROM v9.sessions AS session
     INNER JOIN v9.user_accounts AS account ON account.id = session.user_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
@@ -78,18 +78,18 @@ export async function ensureAnggotaKomunitas(userByEmailOrId: {
   const sql = getV9Sql();
   if (userByEmailOrId.userId) {
     await sql`
-      INSERT INTO komunitas.anggota_komunitas (user_id, sumber)
+      INSERT INTO v9.community_members (user_id, source)
       SELECT ${userByEmailOrId.userId}, 'kmt'
-      WHERE NOT EXISTS (SELECT 1 FROM komunitas.anggota_komunitas AS existing WHERE existing.user_id = ${userByEmailOrId.userId})
+      WHERE NOT EXISTS (SELECT 1 FROM v9.community_members AS existing WHERE existing.user_id = ${userByEmailOrId.userId})
     `;
     return;
   }
   if (userByEmailOrId.email) {
     await sql`
-      INSERT INTO komunitas.anggota_komunitas (user_id, sumber)
+      INSERT INTO v9.community_members (user_id, source)
       SELECT account.id, 'kmt' FROM v9.user_accounts AS account
       WHERE lower(account.email) = lower(${userByEmailOrId.email})
-        AND NOT EXISTS (SELECT 1 FROM komunitas.anggota_komunitas AS existing WHERE existing.user_id = account.id)
+        AND NOT EXISTS (SELECT 1 FROM v9.community_members AS existing WHERE existing.user_id = account.id)
     `;
   }
 }
@@ -220,7 +220,7 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
     SELECT
       (SELECT count(*) FROM v9.forum_topics WHERE status = 'aktif') AS topik,
       (SELECT count(*) FROM v9.forum_replies WHERE status = 'aktif') AS balasan,
-      (SELECT count(*) FROM komunitas.anggota_komunitas) AS anggota,
+      (SELECT count(*) FROM v9.community_members) AS anggota,
       (SELECT count(*) FROM v9.forum_categories) AS kategori
   `);
 
@@ -311,9 +311,9 @@ export async function getTopikDetail(
       topik.kind AS jenis, topik.status, topik.moderation_note AS catatan_moderasi,
       to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.view_count AS jumlah_dilihat,
-      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id) AS jumlah_suka,
-      (SELECT count(*) > 0 FROM komunitas.suka AS s
-        WHERE s.topik_id = topik.id AND s.pengguna_id = ${viewerId ?? null}::uuid) AS disukai_saya
+      (SELECT count(*) FROM v9.forum_likes AS s WHERE s.topic_id = topik.id) AS jumlah_suka,
+      (SELECT count(*) > 0 FROM v9.forum_likes AS s
+        WHERE s.topic_id = topik.id AND s.user_id = ${viewerId ?? null}::uuid) AS disukai_saya
     FROM v9.forum_topics AS topik
     INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.author_id
@@ -344,9 +344,9 @@ export async function getTopikDetail(
       b.content AS isi,
       to_char(b.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       b.status, b.moderation_note AS catatan_moderasi,
-      (SELECT count(*) FROM komunitas.suka AS s WHERE s.balasan_id = b.id) AS jumlah_suka,
-      (SELECT count(*) > 0 FROM komunitas.suka AS s
-        WHERE s.balasan_id = b.id AND s.pengguna_id = ${viewerId ?? null}::uuid) AS disukai_saya
+      (SELECT count(*) FROM v9.forum_likes AS s WHERE s.reply_id = b.id) AS jumlah_suka,
+      (SELECT count(*) > 0 FROM v9.forum_likes AS s
+        WHERE s.reply_id = b.id AND s.user_id = ${viewerId ?? null}::uuid) AS disukai_saya
     FROM v9.forum_replies AS b
     INNER JOIN v9.user_accounts AS account ON account.id = b.author_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
@@ -533,8 +533,8 @@ export async function getKomunitasWadahData(): Promise<KomunitasWadahData> {
 
   const statistikRows = rowsFromResult<{ anggota: number; moderator: number; pengumuman: number; agenda: number }>(await sql`
     SELECT
-      (SELECT count(*) FROM komunitas.anggota_komunitas) AS anggota,
-      (SELECT count(*) FROM komunitas.anggota_komunitas WHERE peran = 'moderator') AS moderator,
+      (SELECT count(*) FROM v9.community_members) AS anggota,
+      (SELECT count(*) FROM v9.community_members WHERE role = 'moderator') AS moderator,
       (SELECT count(*) FROM komunitas.pengumuman WHERE aktif) AS pengumuman,
       (SELECT count(*) FROM komunitas.agenda WHERE aktif) AS agenda
   `);
@@ -572,13 +572,13 @@ export async function getAnggotaUntukKelola(): Promise<KelolaAnggotaRow[]> {
   }>(await sql`
     SELECT a.user_id,
       COALESCE(person.full_name, account.email) AS nama,
-      a.peran,
-      to_char(a.bergabung_pada AT TIME ZONE 'Asia/Jakarta', 'DD MMM YYYY') AS bergabung,
-      a.sumber
-    FROM komunitas.anggota_komunitas AS a
+      a.role AS peran,
+      to_char(a.joined_at AT TIME ZONE 'Asia/Jakarta', 'DD MMM YYYY') AS bergabung,
+      a.source AS sumber
+    FROM v9.community_members AS a
     INNER JOIN v9.user_accounts AS account ON account.id = a.user_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
-    ORDER BY a.bergabung_pada ASC
+    ORDER BY a.joined_at ASC
   `);
   return rows.map((r) => ({
     userId: r.user_id, nama: r.nama, peran: r.peran, bergabung: r.bergabung, sumber: r.sumber,

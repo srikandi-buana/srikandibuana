@@ -204,15 +204,15 @@ export async function loadRiwayatSaya(userId: string, organizationId: string): P
       (
         SELECT
           suka.id::text AS id,
-          to_char(suka.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+          to_char(suka.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
           'apresiasi' AS jenis,
           LEFT(COALESCE(topik3.title, topik4.title), 120) AS judul,
-          CASE WHEN suka.topik_id IS NOT NULL THEN 'pada topik' ELSE 'pada balasan' END AS sub
-        FROM komunitas.suka AS suka
-        LEFT JOIN v9.forum_topics AS topik3 ON topik3.id = suka.topik_id
-        LEFT JOIN v9.forum_replies AS balasan2 ON balasan2.id = suka.balasan_id
+          CASE WHEN suka.topic_id IS NOT NULL THEN 'pada topik' ELSE 'pada balasan' END AS sub
+        FROM v9.forum_likes AS suka
+        LEFT JOIN v9.forum_topics AS topik3 ON topik3.id = suka.topic_id
+        LEFT JOIN v9.forum_replies AS balasan2 ON balasan2.id = suka.reply_id
         LEFT JOIN v9.forum_topics AS topik4 ON topik4.id = balasan2.topic_id
-        WHERE suka.pengguna_id = ${userId}
+        WHERE suka.user_id = ${userId}
       )
       UNION ALL
       (

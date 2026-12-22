@@ -175,23 +175,23 @@ export async function loadDirektoriAnggota(
       CASE WHEN COALESCE(profile.tampilkan_aktivitas, true) THEN to_char(GREATEST(
         (SELECT MAX(t.created_at) FROM v9.forum_topics t WHERE t.author_id = account.id),
         (SELECT MAX(b.created_at) FROM v9.forum_replies b WHERE b.author_id = account.id),
-        (SELECT MAX(su.dibuat_pada) FROM komunitas.suka su WHERE su.pengguna_id = account.id)
+        (SELECT MAX(su.created_at) FROM v9.forum_likes su WHERE su.user_id = account.id)
       ), 'YYYY-MM-DD"T"HH24:MI:SS') END AS aktivitas_sosial_pada,
       EXISTS (
-        SELECT 1 FROM komunitas.ikuti_pengguna ip
-        WHERE ip.pengikut_id = ${viewerId}::uuid AND ip.diikuti_id = account.id
+        SELECT 1 FROM v9.community_user_follows ip
+        WHERE ip.follower_id = ${viewerId}::uuid AND ip.followed_id = account.id
       ) AS diikuti_saya,
       EXISTS (
-        SELECT 1 FROM komunitas.favorit_profil fp
-        WHERE fp.pemilik_id = ${viewerId}::uuid AND fp.target_id = account.id
+        SELECT 1 FROM v9.community_profile_favorites fp
+        WHERE fp.owner_id = ${viewerId}::uuid AND fp.target_id = account.id
       ) AS favorit_saya,
       (
-        SELECT string_agg(k.name, ',') FROM komunitas.ikuti_kategori i
-        INNER JOIN v9.forum_categories k ON k.id = i.kategori_id
+        SELECT string_agg(k.name, ',') FROM v9.community_category_follows i
+        INNER JOIN v9.forum_categories k ON k.id = i.category_id
         WHERE i.user_id = account.id
       ) AS komunitas_diikuti,
-      (SELECT count(*) FROM komunitas.ikuti_pengguna ip2 WHERE ip2.diikuti_id = account.id)::int AS jumlah_pengikut,
-      (SELECT count(*) FROM komunitas.ikuti_pengguna ip3 WHERE ip3.pengikut_id = account.id)::int AS jumlah_mengikuti
+      (SELECT count(*) FROM v9.community_user_follows ip2 WHERE ip2.followed_id = account.id)::int AS jumlah_pengikut,
+      (SELECT count(*) FROM v9.community_user_follows ip3 WHERE ip3.follower_id = account.id)::int AS jumlah_mengikuti
     FROM v9.user_accounts AS account
     INNER JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
@@ -221,13 +221,13 @@ export async function loadDirektoriAnggota(
             WHERE ra.user_id = account.id AND ra.is_active = true AND ra.role_key = ANY(string_to_array(${TAB_RESMI.join(",")}, ','))
           )
           WHEN 'mengikuti' THEN EXISTS (
-            SELECT 1 FROM komunitas.ikuti_pengguna ip WHERE ip.pengikut_id = ${viewerId}::uuid AND ip.diikuti_id = account.id
+            SELECT 1 FROM v9.community_user_follows ip WHERE ip.follower_id = ${viewerId}::uuid AND ip.followed_id = account.id
           )
           WHEN 'pengikut' THEN EXISTS (
-            SELECT 1 FROM komunitas.ikuti_pengguna ip WHERE ip.diikuti_id = ${viewerId}::uuid AND ip.pengikut_id = account.id
+            SELECT 1 FROM v9.community_user_follows ip WHERE ip.followed_id = ${viewerId}::uuid AND ip.follower_id = account.id
           )
           WHEN 'favorit' THEN EXISTS (
-            SELECT 1 FROM komunitas.favorit_profil fp WHERE fp.pemilik_id = ${viewerId}::uuid AND fp.target_id = account.id
+            SELECT 1 FROM v9.community_profile_favorites fp WHERE fp.owner_id = ${viewerId}::uuid AND fp.target_id = account.id
           )
           ELSE true
         END
@@ -241,7 +241,7 @@ export async function loadDirektoriAnggota(
       CASE WHEN ${filter.urutan ?? "relevansi"} = 'aktivitas' AND COALESCE(profile.tampilkan_aktivitas, true) THEN GREATEST(
         (SELECT MAX(t.created_at) FROM v9.forum_topics t WHERE t.author_id = account.id),
         (SELECT MAX(b.created_at) FROM v9.forum_replies b WHERE b.author_id = account.id),
-        (SELECT MAX(su.dibuat_pada) FROM komunitas.suka su WHERE su.pengguna_id = account.id)
+        (SELECT MAX(su.created_at) FROM v9.forum_likes su WHERE su.user_id = account.id)
       ) END DESC NULLS LAST,
       person.full_name ASC
     LIMIT 60
@@ -302,8 +302,8 @@ export async function loadKomunitasDiikuti(userId: string): Promise<string[]> {
   const { getV9Sql, rowsFromResult } = await import("@/lib/db");
   const sql = getV9Sql();
   const rows = rowsFromResult<{ nama: string }>(await sql`
-    SELECT k.name AS nama FROM komunitas.ikuti_kategori i
-    INNER JOIN v9.forum_categories k ON k.id = i.kategori_id
+    SELECT k.name AS nama FROM v9.community_category_follows i
+    INNER JOIN v9.forum_categories k ON k.id = i.category_id
     WHERE i.user_id = ${userId}::uuid
     ORDER BY k.name ASC
     LIMIT 30
@@ -316,8 +316,8 @@ export async function cekFavoritProfil(pemilikId: string, targetUserId: string):
   const { getV9Sql, rowsFromResult } = await import("@/lib/db");
   const sql = getV9Sql();
   const rows = rowsFromResult<{ pemilik_id: string }>(await sql`
-    SELECT pemilik_id FROM komunitas.favorit_profil
-    WHERE pemilik_id = ${pemilikId}::uuid AND target_id = ${targetUserId}::uuid
+    SELECT owner_id AS pemilik_id FROM v9.community_profile_favorites
+    WHERE owner_id = ${pemilikId}::uuid AND target_id = ${targetUserId}::uuid
     LIMIT 1
   `);
   return Boolean(rows[0]);
@@ -335,29 +335,29 @@ export async function muatHubunganSosialSaya(userId: string): Promise<HubunganSo
   const sql = getV9Sql();
   const [mengikuti, favorit, kategori] = await Promise.all([
     sql`
-      SELECT relasi.diikuti_id::text AS id,
+      SELECT relasi.followed_id::text AS id,
         COALESCE(people.preferred_name, people.full_name, '') AS label
-      FROM komunitas.ikuti_pengguna AS relasi
-      LEFT JOIN v9.user_accounts AS akun ON akun.id = relasi.diikuti_id
+      FROM v9.community_user_follows AS relasi
+      LEFT JOIN v9.user_accounts AS akun ON akun.id = relasi.followed_id
       LEFT JOIN v9.people AS people ON people.id = akun.person_id
-      WHERE relasi.pengikut_id = ${userId}::uuid
+      WHERE relasi.follower_id = ${userId}::uuid
       ORDER BY label ASC
       LIMIT 200
     `,
     sql`
       SELECT relasi.target_id::text AS id,
         COALESCE(people.preferred_name, people.full_name, '') AS label
-      FROM komunitas.favorit_profil AS relasi
+      FROM v9.community_profile_favorites AS relasi
       LEFT JOIN v9.user_accounts AS akun ON akun.id = relasi.target_id
       LEFT JOIN v9.people AS people ON people.id = akun.person_id
-      WHERE relasi.pemilik_id = ${userId}::uuid
+      WHERE relasi.owner_id = ${userId}::uuid
       ORDER BY label ASC
       LIMIT 200
     `,
     sql`
-      SELECT relasi.kategori_id::text AS id, kategori.name AS label
-      FROM komunitas.ikuti_kategori AS relasi
-      INNER JOIN v9.forum_categories AS kategori ON kategori.id = relasi.kategori_id
+      SELECT relasi.category_id::text AS id, kategori.name AS label
+      FROM v9.community_category_follows AS relasi
+      INNER JOIN v9.forum_categories AS kategori ON kategori.id = relasi.category_id
       WHERE relasi.user_id = ${userId}::uuid
       ORDER BY label ASC
       LIMIT 200

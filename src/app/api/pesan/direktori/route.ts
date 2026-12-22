@@ -22,9 +22,9 @@ export async function GET(request: Request) {
       COALESCE(person.full_name, akun.email) AS nama,
       profil.avatar_asset_id::text AS avatar,
       EXISTS (
-        SELECT 1 FROM komunitas.ikuti_pengguna AS follows
-        WHERE follows.pengikut_id = ${identity.userId}
-          AND follows.diikuti_id = akun.id
+        SELECT 1 FROM v9.community_user_follows AS follows
+        WHERE follows.follower_id = ${identity.userId}
+          AND follows.followed_id = akun.id
       ) AS diikuti
     FROM v9.memberships AS m
     INNER JOIN v9.user_accounts AS akun ON akun.person_id = m.person_id AND akun.status = 'active'
