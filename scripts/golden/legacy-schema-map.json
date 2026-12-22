@@ -2,33 +2,224 @@
   "note": "Peta pemindahan ADR-008: schema legacy komunitas.* dan pesan.* → v9 (D8). STATUS: berjalan — pilot 0122 (komunitas.kategori → v9.forum_categories, Tahap A cermin legacy→v9) terlaksana; sisanya masih RENCANA (kolom kunci diverifikasi terhadap DDL nyata oleh test-mobile-migration-map). Kolom 'migrated' menandai tabel yang sudah punya tabel v9 + cermin.",
   "status": "in-progress",
   "tables": {
-    "komunitas.topik": { "target": "v9.forum_topics", "keyColumns": ["id", "kategori_id", "penulis_id", "slug"] },
-    "komunitas.balasan": { "target": "v9.forum_replies", "keyColumns": ["id", "topik_id", "penulis_id"] },
-    "komunitas.kategori": { "target": "v9.forum_categories", "keyColumns": ["id", "slug"], "migrated": "0122 + 0123 (Tahap A backfill+cermin legacy->v9; Tahap B view baca + cermin dua arah)" },
-    "komunitas.suka": { "target": "v9.forum_likes", "keyColumns": ["id", "topik_id", "balasan_id", "pengguna_id"] },
-    "komunitas.lampiran": { "target": "v9.forum_attachments", "keyColumns": ["id", "topik_id", "asset_id"] },
-    "komunitas.laporan": { "target": "v9.forum_reports", "keyColumns": ["id", "topik_id", "balasan_id", "pelapor_id"] },
-    "komunitas.laporan_akun": { "target": "v9.community_account_reports", "keyColumns": ["id", "pelapor_id", "terlapor_id"] },
-    "komunitas.favorit_profil": { "target": "v9.community_profile_favorites", "keyColumns": ["pemilik_id", "target_id"] },
-    "komunitas.ikuti_kategori": { "target": "v9.community_category_follows", "keyColumns": ["user_id", "kategori_id"] },
-    "komunitas.ikuti_pengguna": { "target": "v9.community_user_follows", "keyColumns": ["pengikut_id", "diikuti_id"] },
-    "komunitas.anggota_komunitas": { "target": "v9.community_members", "keyColumns": ["user_id", "peran"] },
-    "komunitas.pengumuman": { "target": "v9.community_announcements", "keyColumns": ["id", "penulis_id"] },
-    "komunitas.agenda": { "target": "v9.community_agenda", "keyColumns": ["id", "penulis_id"] },
-    "komunitas.riwayat_sosial": { "target": "v9.community_social_history", "keyColumns": ["id", "user_id", "target_jenis", "target_id"] },
-    "pesan.percakapan": { "target": "v9.messages_threads", "keyColumns": ["id", "jenis", "kunci_unik", "dibuat_oleh"] },
-    "pesan.peserta": { "target": "v9.messages_participants", "keyColumns": ["id", "percakapan_id", "user_id"] },
-    "pesan.pesan": { "target": "v9.messages", "keyColumns": ["id", "percakapan_id", "pengirim_id"] },
-    "pesan.lampiran": { "target": "v9.messages_attachments", "keyColumns": ["id", "pesan_id", "asset_id"] },
-    "pesan.pembaca": { "target": "v9.messages_reads", "keyColumns": ["pesan_id", "user_id"] },
-    "pesan.pin": { "target": "v9.messages_pins", "keyColumns": ["pesan_id", "percakapan_id", "oleh_id"] },
-    "pesan.sembunyi": { "target": "v9.messages_hidden", "keyColumns": ["pesan_id", "user_id"] },
-    "pesan.reaksi": { "target": "v9.messages_reactions", "keyColumns": ["pesan_id", "user_id"] },
-    "pesan.permintaan": { "target": "v9.messages_requests", "keyColumns": ["id", "percakapan_id", "pengirim_id", "penerima_id"] },
-    "pesan.blokir": { "target": "v9.messages_blocks", "keyColumns": ["pemblokir_id", "diblokir_id"] },
-    "pesan.kehadiran": { "target": "v9.messages_presence", "keyColumns": ["user_id", "percakapan_id"] },
-    "pesan.preferensi": { "target": "v9.messages_preferences", "keyColumns": ["user_id"] },
-    "pesan.langganan_push": { "target": "v9.messages_push_subscriptions", "keyColumns": ["id", "user_id", "endpoint"] },
-    "pesan.email_ringkasan": { "target": "v9.messages_email_digests", "keyColumns": ["id", "user_id", "dedupe_key"] }
+    "komunitas.topik": {
+      "target": "v9.forum_topics",
+      "keyColumns": [
+        "id",
+        "kategori_id",
+        "penulis_id",
+        "slug"
+      ],
+      "migrated": "0124 (Tahap A+B: view komunitas.topik + cermin dua arah + guard moderasi)"
+    },
+    "komunitas.balasan": {
+      "target": "v9.forum_replies",
+      "keyColumns": [
+        "id",
+        "topik_id",
+        "penulis_id"
+      ],
+      "migrated": "0124 (Tahap A+B: view komunitas.balasan + cermin dua arah + guard moderasi)"
+    },
+    "komunitas.kategori": {
+      "target": "v9.forum_categories",
+      "keyColumns": [
+        "id",
+        "slug"
+      ],
+      "migrated": "0122 + 0123 (Tahap A backfill+cermin legacy->v9; Tahap B view baca + cermin dua arah)"
+    },
+    "komunitas.suka": {
+      "target": "v9.forum_likes",
+      "keyColumns": [
+        "id",
+        "topik_id",
+        "balasan_id",
+        "pengguna_id"
+      ]
+    },
+    "komunitas.lampiran": {
+      "target": "v9.forum_attachments",
+      "keyColumns": [
+        "id",
+        "topik_id",
+        "asset_id"
+      ]
+    },
+    "komunitas.laporan": {
+      "target": "v9.forum_reports",
+      "keyColumns": [
+        "id",
+        "topik_id",
+        "balasan_id",
+        "pelapor_id"
+      ]
+    },
+    "komunitas.laporan_akun": {
+      "target": "v9.community_account_reports",
+      "keyColumns": [
+        "id",
+        "pelapor_id",
+        "terlapor_id"
+      ]
+    },
+    "komunitas.favorit_profil": {
+      "target": "v9.community_profile_favorites",
+      "keyColumns": [
+        "pemilik_id",
+        "target_id"
+      ]
+    },
+    "komunitas.ikuti_kategori": {
+      "target": "v9.community_category_follows",
+      "keyColumns": [
+        "user_id",
+        "kategori_id"
+      ]
+    },
+    "komunitas.ikuti_pengguna": {
+      "target": "v9.community_user_follows",
+      "keyColumns": [
+        "pengikut_id",
+        "diikuti_id"
+      ]
+    },
+    "komunitas.anggota_komunitas": {
+      "target": "v9.community_members",
+      "keyColumns": [
+        "user_id",
+        "peran"
+      ]
+    },
+    "komunitas.pengumuman": {
+      "target": "v9.community_announcements",
+      "keyColumns": [
+        "id",
+        "penulis_id"
+      ]
+    },
+    "komunitas.agenda": {
+      "target": "v9.community_agenda",
+      "keyColumns": [
+        "id",
+        "penulis_id"
+      ]
+    },
+    "komunitas.riwayat_sosial": {
+      "target": "v9.community_social_history",
+      "keyColumns": [
+        "id",
+        "user_id",
+        "target_jenis",
+        "target_id"
+      ]
+    },
+    "pesan.percakapan": {
+      "target": "v9.messages_threads",
+      "keyColumns": [
+        "id",
+        "jenis",
+        "kunci_unik",
+        "dibuat_oleh"
+      ]
+    },
+    "pesan.peserta": {
+      "target": "v9.messages_participants",
+      "keyColumns": [
+        "id",
+        "percakapan_id",
+        "user_id"
+      ]
+    },
+    "pesan.pesan": {
+      "target": "v9.messages",
+      "keyColumns": [
+        "id",
+        "percakapan_id",
+        "pengirim_id"
+      ]
+    },
+    "pesan.lampiran": {
+      "target": "v9.messages_attachments",
+      "keyColumns": [
+        "id",
+        "pesan_id",
+        "asset_id"
+      ]
+    },
+    "pesan.pembaca": {
+      "target": "v9.messages_reads",
+      "keyColumns": [
+        "pesan_id",
+        "user_id"
+      ]
+    },
+    "pesan.pin": {
+      "target": "v9.messages_pins",
+      "keyColumns": [
+        "pesan_id",
+        "percakapan_id",
+        "oleh_id"
+      ]
+    },
+    "pesan.sembunyi": {
+      "target": "v9.messages_hidden",
+      "keyColumns": [
+        "pesan_id",
+        "user_id"
+      ]
+    },
+    "pesan.reaksi": {
+      "target": "v9.messages_reactions",
+      "keyColumns": [
+        "pesan_id",
+        "user_id"
+      ]
+    },
+    "pesan.permintaan": {
+      "target": "v9.messages_requests",
+      "keyColumns": [
+        "id",
+        "percakapan_id",
+        "pengirim_id",
+        "penerima_id"
+      ]
+    },
+    "pesan.blokir": {
+      "target": "v9.messages_blocks",
+      "keyColumns": [
+        "pemblokir_id",
+        "diblokir_id"
+      ]
+    },
+    "pesan.kehadiran": {
+      "target": "v9.messages_presence",
+      "keyColumns": [
+        "user_id",
+        "percakapan_id"
+      ]
+    },
+    "pesan.preferensi": {
+      "target": "v9.messages_preferences",
+      "keyColumns": [
+        "user_id"
+      ]
+    },
+    "pesan.langganan_push": {
+      "target": "v9.messages_push_subscriptions",
+      "keyColumns": [
+        "id",
+        "user_id",
+        "endpoint"
+      ]
+    },
+    "pesan.email_ringkasan": {
+      "target": "v9.messages_email_digests",
+      "keyColumns": [
+        "id",
+        "user_id",
+        "dedupe_key"
+      ]
+    }
   }
 }

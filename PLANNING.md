@@ -81,7 +81,9 @@
 > diuji `test-sensor-iot`. Sisa jujur §6.4: Cloudinary unggah nyata (butuh
 > kunci — DP), jurnal+approval posting penuh produksi (menunggu izin; lokal
 > `test-business-payment-posting` ✅), Tahap B migrasi per endpoint (**pilot
-> kategori Tahap B ✅ 0123 — view + cermin dua arah; `test:mobile-dual-write` 8/8**).
+> kategori Tahap B ✅ 0123 — view + cermin dua arah; `test:mobile-dual-write` 8/8**;
+> **inti forum ✅ 0124 — topik+balasan Tahap A+B, `test:forum-dual-write` 7/7,
+> guard moderasi hidup, RETURNING id diperbaiki**).
 > Tahap berikutnya: Tahap C kategori / Tahap A–B 27 tabel berikutnya / Fase 7
 > — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.

@@ -77,6 +77,6 @@ Setiap langkah = PR terpisah dengan bukti uji; tidak ada langkah "sekalian" (lar
 
 ## 8. Sisa jujur
 
-- Migrasi **BERJALAN**: pilot kategori **Tahap A ✅ (0122) + Tahap B ✅ (0123)** — arsip `komunitas.kategori_arsip` (rename TANPA DROP) + view `komunitas.kategori` (kunci kolom lama, kueri kode nol-ubah) + cermin dua arah + RESTRICT topik terjaga; 27 tabel tersisa menyusul per endpoint (peta `scripts/golden/legacy-schema-map.json` status `in-progress`).
+- Migrasi **BERJALAN**: pilot kategori **Tahap A ✅ (0122) + Tahap B ✅ (0123)** — arsip `komunitas.kategori_arsip` (rename TANPA DROP) + view `komunitas.kategori` (kunci kolom lama, kueri kode nol-ubah) + cermin dua arah + RESTRICT topik terjaga; **inti forum ✅ (0124, Tahap A+B gabungan)** — `komunitas.topik`→`v9.forum_topics` + `komunitas.balasan`→`v9.forum_replies` (view kunci kolom lama, cermin dua arah, guard moderasi 0069 tetap hidup, RETURNING id utuh — koreksi pola 0123); 25 tabel tersisa menyusul per endpoint (peta `scripts/golden/legacy-schema-map.json` status `in-progress`).
 - N rilis pemantauan = usulan awal (2) — **belum ditetapkan**, disahkan saat eksekusi dimulai.
 - `pesan.langganan_push` membawa endpoint VAPID pihak ketiga — pemindahan harus mempertahankan nilai terenkripsi apa adanya (jangan mutasi rahasia).
