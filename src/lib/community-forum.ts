@@ -184,7 +184,7 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
     SELECT
       topik.slug, topik.judul,
       COALESCE(person.full_name, account.email) AS penulis,
-      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      kategori.name AS kategori, kategori.slug AS kategori_slug,
       topik.jenis,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS dibuat_pada,
       topik.jumlah_balasan, topik.jumlah_dilihat,
@@ -198,7 +198,7 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
          WHERE b.topik_id = topik.id AND b.status = 'aktif'
          ORDER BY b.dibuat_pada DESC LIMIT 1) AS penulis_terakhir
     FROM komunitas.topik AS topik
-    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
@@ -210,10 +210,10 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
   const kategoriRows = rowsFromResult<{
     slug: string; nama: string; deskripsi: string | null; ikon: string; jumlah_topik: number;
   }>(await sql`
-    SELECT k.slug, k.nama, k.deskripsi, k.ikon,
+    SELECT k.slug, k.name AS nama, k.description AS deskripsi, k.icon AS ikon,
       (SELECT count(*) FROM komunitas.topik AS t WHERE t.kategori_id = k.id AND t.status = 'aktif') AS jumlah_topik
-    FROM komunitas.kategori AS k
-    ORDER BY k.urutan, k.nama
+    FROM v9.forum_categories AS k
+    ORDER BY k.sort_order, k.name
   `);
 
   const statistikRows = rowsFromResult<{ topik: number; balasan: number; anggota: number; kategori: number }>(await sql`
@@ -221,7 +221,7 @@ export async function getForumLandingData(tab: ForumTabKey = "terbaru"): Promise
       (SELECT count(*) FROM komunitas.topik WHERE status = 'aktif') AS topik,
       (SELECT count(*) FROM komunitas.balasan WHERE status = 'aktif') AS balasan,
       (SELECT count(*) FROM komunitas.anggota_komunitas) AS anggota,
-      (SELECT count(*) FROM komunitas.kategori) AS kategori
+      (SELECT count(*) FROM v9.forum_categories) AS kategori
   `);
 
   return {
@@ -307,7 +307,7 @@ export async function getTopikDetail(
       COALESCE(person.full_name, account.email) AS penulis,
       profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       topik.penulis_id,
-      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      kategori.name AS kategori, kategori.slug AS kategori_slug,
       topik.jenis, topik.status, topik.catatan_moderasi,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.jumlah_dilihat,
@@ -315,7 +315,7 @@ export async function getTopikDetail(
       (SELECT count(*) > 0 FROM komunitas.suka AS s
         WHERE s.topik_id = topik.id AND s.pengguna_id = ${viewerId ?? null}::uuid) AS disukai_saya
     FROM komunitas.topik AS topik
-    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id

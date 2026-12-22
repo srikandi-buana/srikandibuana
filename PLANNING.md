@@ -99,8 +99,14 @@
 > gagal; fungsi pesan → `mirror_msg_attachment_*`), `test:pesan-sisa-dual-write`
 > 8/8 + `test:form-interactions` 21/21 (L diselaraskan kebijakan
 > creator≠verifier: swa-moderasi DITOLAK). **Peta 28/28 migrated, status
-> `done`.** Tahap berikutnya: masa pantau + Tahap C (kode menulis v9 langsung)
-> / Fase 7 — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
+> `done`.** **Tahap C DIMULAI (batch 1 pilot kategori) ✅** — 23 situs baca
+> `komunitas.kategori` → `v9.forum_categories` langsung (alias kolom, bentuk
+> hasil identik; klaster tanpa situs tulis), `test:tahap-c-kategori` 6/6
+> (arah tulis Tahap C terbukti: tulis v9 langsung → cermin arsip → view lama
+> terbaca; jalur rollback hidup; RESTRICT terjaga) + golden kontrak identik.
+> Tahap berikutnya: Tahap C sisa klaster (topik+balasan, sosial, moderasi,
+> wadah, pesan trunk, pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
+> Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah

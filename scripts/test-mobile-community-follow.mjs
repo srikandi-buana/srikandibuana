@@ -44,9 +44,10 @@ const followedCount = async () => Number((await fixture.db.query("SELECT count(*
 try {
   await fixture.db.exec(`
     CREATE SCHEMA komunitas;
-    CREATE TABLE komunitas.kategori (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text UNIQUE NOT NULL, nama text NOT NULL);
-    CREATE TABLE komunitas.ikuti_kategori (user_id uuid NOT NULL, kategori_id uuid NOT NULL REFERENCES komunitas.kategori(id), PRIMARY KEY (user_id, kategori_id));
-    INSERT INTO komunitas.kategori (slug, nama) VALUES ('pertanian', 'Pertanian');
+    CREATE SCHEMA v9;
+    CREATE TABLE v9.forum_categories (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text UNIQUE NOT NULL, name text NOT NULL);
+    CREATE TABLE komunitas.ikuti_kategori (user_id uuid NOT NULL, kategori_id uuid NOT NULL REFERENCES v9.forum_categories(id), PRIMARY KEY (user_id, kategori_id));
+    INSERT INTO v9.forum_categories (slug, name) VALUES ('pertanian', 'Pertanian');
   `);
 
   let response = await POST(request({ slug: "pertanian", follow: true }, null));

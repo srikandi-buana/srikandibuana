@@ -99,7 +99,7 @@ export async function buatKabar(_prev: KomunitasActionState, formData: FormData)
   const sql = getV9Sql();
   try {
     const kategoriRows = rowsFromResult<{ id: string }>(await sql`
-      SELECT id FROM komunitas.kategori WHERE slug = 'kabar-anggota' LIMIT 1
+      SELECT id FROM v9.forum_categories WHERE slug = 'kabar-anggota' LIMIT 1
     `);
     const kategori = kategoriRows[0];
     if (!kategori) {
@@ -201,7 +201,7 @@ export async function toggleIkutiKategori(
   try {
     const sql = getV9Sql();
     const target = rowsFromResult<{ id: string; nama: string }>(await sql`
-      SELECT id::text AS id, nama FROM komunitas.kategori WHERE slug = ${kategoriSlug} LIMIT 1
+      SELECT id::text AS id, name AS nama FROM v9.forum_categories WHERE slug = ${kategoriSlug} LIMIT 1
     `)[0];
     if (!target) return { ok: false, message: "Komunitas tidak ditemukan.", diikuti: previous.diikuti };
 
@@ -615,7 +615,7 @@ export async function hapusHubunganSosialMassal(input: { target?: unknown }): Pr
         ), riwayat AS (
           INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
           SELECT ${user.userId}, 'berhenti_ikuti_kategori', 'kategori', d.target_id,
-            COALESCE((SELECT k.nama FROM komunitas.kategori k WHERE k.id = d.target_id), '')
+            COALESCE((SELECT k.name FROM v9.forum_categories k WHERE k.id = d.target_id), '')
           FROM dihapus d
           RETURNING id
         )
