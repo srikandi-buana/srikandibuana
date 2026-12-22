@@ -46,7 +46,7 @@ export async function POST(request: Request) {
           changed AS (
             INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
             SELECT ${identity.userId}, target.id FROM target
-            ON CONFLICT (user_id, kategori_id) DO NOTHING
+            WHERE NOT EXISTS (SELECT 1 FROM komunitas.ikuti_kategori AS existing WHERE existing.user_id = ${identity.userId} AND existing.kategori_id = target.id)
             RETURNING 1
           )
           SELECT target.slug,
