@@ -60,10 +60,14 @@ export async function cariAtauBuatPribadi(userId: string, lawanId: string): Prom
     return lagi[0]?.id ?? null;
   }
   await sql`
-    INSERT INTO pesan.peserta (percakapan_id, user_id, peran) VALUES
-      (${percakapanId}, ${userId}, 'anggota'),
-      (${percakapanId}, ${lawanId}, 'anggota')
-    ON CONFLICT (percakapan_id, user_id) DO NOTHING
+    INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
+    SELECT v.percakapan_id, v.user_id, v.peran FROM (
+      SELECT ${percakapanId}::uuid AS percakapan_id, ${userId}::uuid AS user_id, 'anggota'::text AS peran
+      UNION ALL
+      SELECT ${percakapanId}::uuid, ${lawanId}::uuid, 'anggota'
+    ) AS v
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
+      WHERE existing.percakapan_id = v.percakapan_id AND existing.user_id = v.user_id)
   `;
   return percakapanId;
 }
@@ -82,14 +86,16 @@ export async function buatGrup(userId: string, judul: string, anggota: string[])
   if (!percakapanId) return null;
   await sql`
     INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
-    VALUES (${percakapanId}, ${userId}, 'admin')
-    ON CONFLICT (percakapan_id, user_id) DO NOTHING
+    SELECT ${percakapanId}::uuid, ${userId}::uuid, 'admin'
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
+      WHERE existing.percakapan_id = ${percakapanId}::uuid AND existing.user_id = ${userId}::uuid)
   `;
   for (const anggotaId of unik) {
     await sql`
       INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
-      VALUES (${percakapanId}, ${anggotaId}, 'anggota')
-      ON CONFLICT (percakapan_id, user_id) DO NOTHING
+      SELECT ${percakapanId}::uuid, ${anggotaId}::uuid, 'anggota'
+      WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
+        WHERE existing.percakapan_id = ${percakapanId}::uuid AND existing.user_id = ${anggotaId}::uuid)
     `;
   }
   await sql`
@@ -590,10 +596,17 @@ export async function cariAtauBuatKomunitas(userId: string): Promise<
 export async function sinkronAnggotaKomunitas(percakapanId: string): Promise<void> {
   const sql = getV9Sql();
   await sql`
+    WITH updated AS (
+      UPDATE pesan.peserta AS p SET keluar_pada = NULL
+      FROM komunitas.anggota_komunitas AS ak
+      WHERE p.percakapan_id = ${percakapanId}::uuid AND p.user_id = ak.user_id
+      RETURNING 1
+    )
     INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
-    SELECT ${percakapanId}, ak.user_id, CASE WHEN ak.peran = 'pengelola' THEN 'admin' ELSE 'anggota' END
+    SELECT ${percakapanId}::uuid, ak.user_id, CASE WHEN ak.peran = 'pengelola' THEN 'admin' ELSE 'anggota' END
     FROM komunitas.anggota_komunitas AS ak
-    ON CONFLICT (percakapan_id, user_id) DO UPDATE SET keluar_pada = NULL
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS p
+      WHERE p.percakapan_id = ${percakapanId}::uuid AND p.user_id = ak.user_id)
   `;
   await sql`
     UPDATE pesan.peserta AS p SET keluar_pada = now()

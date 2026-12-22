@@ -902,8 +902,9 @@ export async function pastikanPercakapanAsisten(
   const kunci = `asisten:${userId}`;
   const dibuat = rowsFromResult<{ id: string }>(await sql`
     INSERT INTO pesan.percakapan (jenis, kunci_unik, dibuat_oleh)
-    VALUES ('pribadi', ${kunci}, ${botId})
-    ON CONFLICT (kunci_unik) WHERE jenis = 'pribadi' DO NOTHING
+    SELECT 'pribadi', ${kunci}, ${botId}
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.percakapan AS existing
+      WHERE existing.kunci_unik = ${kunci} AND existing.jenis = 'pribadi')
     RETURNING id
   `);
   let percakapanId = dibuat[0]?.id;
@@ -918,8 +919,13 @@ export async function pastikanPercakapanAsisten(
 
   await sql`
     INSERT INTO pesan.peserta (percakapan_id, user_id)
-    VALUES (${percakapanId}, ${userId}), (${percakapanId}, ${botId})
-    ON CONFLICT (percakapan_id, user_id) DO NOTHING
+    SELECT v.percakapan_id, v.user_id FROM (
+      SELECT ${percakapanId}::uuid AS percakapan_id, ${userId}::uuid AS user_id
+      UNION ALL
+      SELECT ${percakapanId}::uuid, ${botId}::uuid
+    ) AS v
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
+      WHERE existing.percakapan_id = v.percakapan_id AND existing.user_id = v.user_id)
   `;
 
   // Sapaan pembuka — hanya saat percakapan baru atau masih kosong.
@@ -936,8 +942,10 @@ export async function pastikanPercakapanAsisten(
     const pesanId = pesan[0]?.id;
     if (pesanId) {
       await sql`
-        INSERT INTO pesan.pembaca (pesan_id, user_id) VALUES (${pesanId}, ${botId})
-        ON CONFLICT (pesan_id, user_id) DO NOTHING
+        INSERT INTO pesan.pembaca (pesan_id, user_id)
+        SELECT ${pesanId}::uuid, ${botId}::uuid
+        WHERE NOT EXISTS (SELECT 1 FROM pesan.pembaca AS existing
+          WHERE existing.pesan_id = ${pesanId}::uuid AND existing.user_id = ${botId}::uuid)
       `;
     }
     await sql`

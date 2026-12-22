@@ -24,12 +24,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       WHERE percakapan_id = ${id} AND user_id = ${identity.userId} AND keluar_pada IS NULL
     `;
     // Tandai pesan lawan sebagai dibaca (receipt per pesan, peserta saja).
+    // Upsert (dulu ON CONFLICT DO UPDATE): yang sudah ada → dibaca_pada
+    // dipertahankan (COALESCE lama); yang belum ada → INSERT.
+    await sql`
+      UPDATE pesan.pembaca SET dibaca_pada = COALESCE(dibaca_pada, now())
+      WHERE user_id = ${identity.userId}
+        AND pesan_id IN (SELECT id FROM pesan.pesan
+          WHERE percakapan_id = ${id} AND pengirim_id <> ${identity.userId})
+    `;
     await sql`
       INSERT INTO pesan.pembaca (pesan_id, user_id, dibaca_pada)
       SELECT m.id, ${identity.userId}, now()
       FROM pesan.pesan AS m
       WHERE m.percakapan_id = ${id} AND m.pengirim_id <> ${identity.userId}
-      ON CONFLICT (pesan_id, user_id) DO UPDATE SET dibaca_pada = COALESCE(pesan.pembaca.dibaca_pada, now())
+        AND NOT EXISTS (SELECT 1 FROM pesan.pembaca AS existing
+          WHERE existing.pesan_id = m.id AND existing.user_id = ${identity.userId})
     `;
   } else {
     await perbaruiDenyut(identity.userId, id);

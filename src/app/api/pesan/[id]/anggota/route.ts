@@ -58,10 +58,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   `);
   if (!akun[0]) return jsonGagal(404, "Pengguna tidak ditemukan.");
 
+  // Upsert rejoin (dulu ON CONFLICT DO UPDATE): baris ada → segarkan
+  // bergabung_pada & aktifkan kembali; belum ada → INSERT.
   await sql`
+    WITH updated AS (
+      UPDATE pesan.peserta SET keluar_pada = NULL, bergabung_pada = now()
+      WHERE percakapan_id = ${id}::uuid AND user_id = ${userId}::uuid
+      RETURNING 1
+    )
     INSERT INTO pesan.peserta (percakapan_id, user_id, peran, keluar_pada)
-    VALUES (${id}, ${userId}, 'anggota', NULL)
-    ON CONFLICT (percakapan_id, user_id) DO UPDATE SET keluar_pada = NULL, bergabung_pada = now()
+    SELECT ${id}::uuid, ${userId}::uuid, 'anggota', NULL
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
+      WHERE existing.percakapan_id = ${id}::uuid AND existing.user_id = ${userId}::uuid)
   `;
   await catatPeristiwaGrup(id, identity.userId, `${await namaPengguna(userId)} ditambahkan ke grup.`);
   return jsonSukses({ ditambahkan: userId });
