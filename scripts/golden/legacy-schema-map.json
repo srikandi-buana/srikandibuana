@@ -4,7 +4,7 @@
   "tables": {
     "komunitas.topik": { "target": "v9.forum_topics", "keyColumns": ["id", "kategori_id", "penulis_id", "slug"] },
     "komunitas.balasan": { "target": "v9.forum_replies", "keyColumns": ["id", "topik_id", "penulis_id"] },
-    "komunitas.kategori": { "target": "v9.forum_categories", "keyColumns": ["id", "slug"], "migrated": "0122_v9_forum_categories_compat.sql (Tahap A: backfill + cermin legacy→v9)" },
+    "komunitas.kategori": { "target": "v9.forum_categories", "keyColumns": ["id", "slug"], "migrated": "0122 + 0123 (Tahap A backfill+cermin legacy->v9; Tahap B view baca + cermin dua arah)" },
     "komunitas.suka": { "target": "v9.forum_likes", "keyColumns": ["id", "topik_id", "balasan_id", "pengguna_id"] },
     "komunitas.lampiran": { "target": "v9.forum_attachments", "keyColumns": ["id", "topik_id", "asset_id"] },
     "komunitas.laporan": { "target": "v9.forum_reports", "keyColumns": ["id", "topik_id", "balasan_id", "pelapor_id"] },
