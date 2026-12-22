@@ -86,8 +86,10 @@
 > guard moderasi hidup, RETURNING id diperbaiki**; **lapisan sosial ✅ 0125 —
 > 5 tabel + 11 situs ON CONFLICT→WHERE NOT EXISTS, `test:social-dual-write`
 > 6/6**; **lapisan moderasi ✅ 0126 — laporan+laporan_akun, kontrak exception
-> & do-nothing dijaga, `test:laporan-dual-write` 9/9; peta 10/28 migrated**).
-> Tahap berikutnya: Tahap C kategori / Tahap A–B 18 tabel berikutnya / Fase 7
+> & do-nothing dijaga, `test:laporan-dual-write` 9/9**; **sisa klaster
+> komunitas ✅ 0127 — pengumuman+agenda+lampiran+riwayat_sosial, polos tanpa
+> patch kode, `test:wadah-dual-write` 7/7; peta 14/28 migrated**).
+> Tahap berikutnya: Tahap C kategori / Tahap A–B 14 tabel pesan.* / Fase 7
 > — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 

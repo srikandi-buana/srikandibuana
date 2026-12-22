@@ -45,7 +45,8 @@
         "id",
         "topik_id",
         "asset_id"
-      ]
+      ],
+      "migrated": "0127 (Tahap A+B: view kunci kolom lama + cermin dua arah; tanpa ON CONFLICT, exception menggulung)"
     },
     "komunitas.laporan": {
       "target": "v9.forum_reports",
@@ -103,14 +104,16 @@
       "keyColumns": [
         "id",
         "penulis_id"
-      ]
+      ],
+      "migrated": "0127 (Tahap A+B: view kunci kolom lama + cermin dua arah; tanpa ON CONFLICT, exception menggulung)"
     },
     "komunitas.agenda": {
       "target": "v9.community_agenda",
       "keyColumns": [
         "id",
         "penulis_id"
-      ]
+      ],
+      "migrated": "0127 (Tahap A+B: view kunci kolom lama + cermin dua arah; tanpa ON CONFLICT, exception menggulung)"
     },
     "komunitas.riwayat_sosial": {
       "target": "v9.community_social_history",
@@ -119,7 +122,8 @@
         "user_id",
         "target_jenis",
         "target_id"
-      ]
+      ],
+      "migrated": "0127 (Tahap A+B: view kunci kolom lama + cermin dua arah; tanpa ON CONFLICT, exception menggulung)"
     },
     "pesan.percakapan": {
       "target": "v9.messages_threads",
