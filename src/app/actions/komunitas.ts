@@ -463,7 +463,9 @@ export async function laporkanAkun(_prev: KomunitasActionState, formData: FormDa
         INSERT INTO komunitas.laporan_akun (pelapor_id, terlapor_id, alasan, detail)
         SELECT ${user.userId}, ${terlaporId}::uuid, ${alasan}, ${detail}
         WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
-        ON CONFLICT (pelapor_id, terlapor_id) WHERE status <> 'selesai' DO NOTHING
+          AND NOT EXISTS (SELECT 1 FROM komunitas.laporan_akun AS existing
+            WHERE existing.pelapor_id = ${user.userId} AND existing.terlapor_id = ${terlaporId}::uuid
+              AND existing.status <> 'selesai')
         RETURNING id
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)

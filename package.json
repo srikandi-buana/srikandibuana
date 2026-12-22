@@ -42,6 +42,7 @@
     "test:mobile-dual-write": "node scripts/test-mobile-dual-write.mjs",
     "test:forum-dual-write": "node scripts/test-forum-dual-write.mjs",
     "test:social-dual-write": "node scripts/test-social-dual-write.mjs",
+    "test:laporan-dual-write": "node scripts/test-laporan-dual-write.mjs",
     "test:notifikasi-serah-terima": "node scripts/test-notifikasi-serah-terima.mjs",
     "test:e2e-stack": "node scripts/e2e-stack.mjs",
     "test:e2e-http": "node scripts/e2e-http-smoke.mjs",
