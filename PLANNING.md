@@ -113,8 +113,12 @@
 > file → `v9.community_*`/`forum_likes` langsung (binding alias per literal
 > utuh + daftar persis; literal campur pesan.* terjaga) — `test:tahap-c-sosial`
 > 7/7 (do-nothing & cascade terjaga) + golden identik; view lama tetap jalur rollback.
-> Tahap berikutnya: Tahap C sisa klaster (moderasi,
-> wadah, pesan trunk, pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
+> **Tahap C batch 4 (klaster moderasi) ✅** — 16 situs `laporan`/`laporan_akun`
+> → `v9.forum_reports`/`community_account_reports` langsung — `test:tahap-c-moderasi`
+> 6/6 (kontrak exception 0126 + guard terjaga di jalur v9); regresi Tahap C-2
+> pada alur lapor konten ditemukan & diperbaiki (catatan jujur Langkah 65).
+> Tahap berikutnya: Tahap C sisa klaster (wadah,
+> pesan trunk, pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
 > Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 

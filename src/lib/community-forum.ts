@@ -419,22 +419,22 @@ export async function getForumLaporanData(): Promise<{
   }>(await sql`
     SELECT
       l.id,
-      CASE WHEN l.topik_id IS NOT NULL THEN 'topik' ELSE 'balasan' END AS sasaran,
-      COALESCE(l.topik_id, l.balasan_id)::text AS sasaran_id,
+      CASE WHEN l.topic_id IS NOT NULL THEN 'topik' ELSE 'balasan' END AS sasaran,
+      COALESCE(l.topic_id, l.reply_id)::text AS sasaran_id,
       t.title AS judul_topik, t.slug AS slug_topik,
       LEFT(COALESCE(t.content, b.content), 180) AS cuplikan,
       COALESCE(pa.full_name, aa.email) AS penulis,
       COALESCE(pl.full_name, al.email) AS pelapor,
-      l.alasan, l.detail, l.status,
-      to_char(l.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu
-    FROM komunitas.laporan AS l
-    LEFT JOIN v9.forum_topics AS t ON t.id = l.topik_id
-    LEFT JOIN v9.forum_replies AS b ON b.id = l.balasan_id
+      l.reason AS alasan, l.detail, l.status,
+      to_char(l.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu
+    FROM v9.forum_reports AS l
+    LEFT JOIN v9.forum_topics AS t ON t.id = l.topic_id
+    LEFT JOIN v9.forum_replies AS b ON b.id = l.reply_id
     INNER JOIN v9.user_accounts AS aa ON aa.id = COALESCE(t.author_id, b.author_id)
     LEFT JOIN v9.people AS pa ON pa.id = aa.person_id
-    INNER JOIN v9.user_accounts AS al ON al.id = l.pelapor_id
+    INNER JOIN v9.user_accounts AS al ON al.id = l.reporter_id
     LEFT JOIN v9.people AS pl ON pl.id = al.person_id
-    ORDER BY (l.status = 'terbuka') DESC, l.dibuat_pada DESC
+    ORDER BY (l.status = 'terbuka') DESC, l.created_at DESC
     LIMIT 60
   `);
 

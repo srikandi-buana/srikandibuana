@@ -321,7 +321,7 @@ export async function tarikBalasan(_prev: ForumActionState, formData: FormData):
   }
 }
 
-/** Laporkan konten milik penulis lain → komunitas.laporan (satu laporan per sasaran). */
+/** Laporkan konten milik penulis lain → v9.forum_reports (satu laporan per sasaran). */
 /** Hapus balasan milik sendiri secara permanen (keputusan pengguna 2026-12-09). */
 export async function hapusBalasan(_prev: ForumActionState, formData: FormData): Promise<ForumActionState> {
   const user = await userAktif();
@@ -376,17 +376,17 @@ export async function laporKonten(_prev: ForumActionState, formData: FormData): 
   try {
     await sql`
       WITH inserted AS (
-        INSERT INTO komunitas.laporan (topik_id, balasan_id, pelapor_id, alasan, detail)
+        INSERT INTO v9.forum_reports (topic_id, reply_id, reporter_id, reason, detail)
         VALUES (
           CASE WHEN ${tipe} = 'topik' THEN ${targetId}::uuid ELSE NULL END,
           CASE WHEN ${tipe} = 'balasan' THEN ${targetId}::uuid ELSE NULL END,
           ${user.userId}, ${ALASAN_LAPORAN[alasanKey]}, NULLIF(${detail}, '')
         )
-        RETURNING id, topic_id, balasan_id, alasan
+        RETURNING id, topic_id, reply_id, reason
       ), audit AS (
         INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
         SELECT ${user.userId}, 'forum.laporan.dibuat', 'forum_laporan', id::text,
-          jsonb_build_object('topik_id', topik_id, 'balasan_id', balasan_id, 'alasan', alasan)
+          jsonb_build_object('topik_id', topic_id, 'balasan_id', reply_id, 'alasan', reason)
         FROM inserted
         RETURNING id
       )
@@ -575,11 +575,11 @@ export async function tindakLaporan(_prev: ForumActionState, formData: FormData)
   try {
     const rows = rowsFromResult<{ id: string }>(await sql`
       WITH updated AS (
-        UPDATE komunitas.laporan
-        SET status = ${status}, ditindak_pada = now(), ditindak_oleh = ${moderator.userId}
+        UPDATE v9.forum_reports
+        SET status = ${status}, handled_at = now(), handled_by = ${moderator.userId}
         WHERE id = ${laporanId}::uuid AND status <> 'selesai'
-          AND pelapor_id <> ${moderator.userId}
-          AND COALESCE(topik_id, balasan_id) NOT IN (
+          AND reporter_id <> ${moderator.userId}
+          AND COALESCE(topic_id, reply_id) NOT IN (
             SELECT id FROM v9.forum_topics WHERE author_id = ${moderator.userId}
             UNION
             SELECT id FROM v9.forum_replies WHERE author_id = ${moderator.userId}
