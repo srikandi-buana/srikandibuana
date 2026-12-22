@@ -104,7 +104,12 @@
 > hasil identik; klaster tanpa situs tulis), `test:tahap-c-kategori` 6/6
 > (arah tulis Tahap C terbukti: tulis v9 langsung → cermin arsip → view lama
 > terbaca; jalur rollback hidup; RESTRICT terjaga) + golden kontrak identik.
-> Tahap berikutnya: Tahap C sisa klaster (topik+balasan, sosial, moderasi,
+> **Tahap C batch 2 (klaster topik+balasan) ✅** — 91 situs
+> `komunitas.topik`/`komunitas.balasan` di 13 file → `v9.forum_topics`/`v9.forum_replies`
+> langsung (string-persis per pernyataan + parser sadar-literal; AS nama-lama
+> menjaga bentuk baris) — `test:tahap-c-topik` 7/7 (guard moderasi hidup di
+> jalur v9) + golden identik; view lama tetap jalur rollback.
+> Tahap berikutnya: Tahap C sisa klaster (sosial, moderasi,
 > wadah, pesan trunk, pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
 > Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.

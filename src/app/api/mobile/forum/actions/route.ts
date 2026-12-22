@@ -30,8 +30,8 @@ export async function POST(request: Request) {
   if (typeof action !== "string" || !["edit", "withdraw", "delete", "report", "moderate"].includes(action)) return fail(400, "Aksi tidak dikenal.");
 
   const sql = getV9Sql();
-  const table = type === "topic" ? "komunitas.topik" : "komunitas.balasan";
-  const authorColumn = "penulis_id";
+  const table = type === "topic" ? "v9.forum_topics" : "v9.forum_replies";
+  const authorColumn = "author_id";
   try {
     if (action === "edit") {
       const content = typeof body.content === "string" ? body.content.trim().slice(0, 8000) : "";
@@ -40,14 +40,14 @@ export async function POST(request: Request) {
       if (type === "topic" && title.length < 8) return fail(400, "Judul minimal 8 karakter.");
       const resubmit = body.resubmit === true;
       const result = type === "topic" ? await sql`
-        UPDATE komunitas.topik SET judul = ${title}, isi = ${content}, diperbarui_pada = now(),
+        UPDATE v9.forum_topics SET title = ${title}, content = ${content}, updated_at = now(),
           status = CASE WHEN ${resubmit} AND status IN ('ditarik', 'ditolak', 'disembunyikan') THEN 'aktif' ELSE status END
-        WHERE id = ${id}::uuid AND penulis_id = ${identity.userId} AND status <> 'dihapus'
+        WHERE id = ${id}::uuid AND author_id = ${identity.userId} AND status <> 'dihapus'
         RETURNING id
       ` : await sql`
-        UPDATE komunitas.balasan SET isi = ${content}, diubah_pada = now(),
+        UPDATE v9.forum_replies SET content = ${content}, edited_at = now(),
           status = CASE WHEN ${resubmit} AND status IN ('ditarik', 'ditolak', 'disembunyikan') THEN 'aktif' ELSE status END
-        WHERE id = ${id}::uuid AND penulis_id = ${identity.userId} AND status <> 'dihapus'
+        WHERE id = ${id}::uuid AND author_id = ${identity.userId} AND status <> 'dihapus'
         RETURNING id
       `;
       if (!rowsFromResult<{ id: string }>(result)[0]) return fail(403, "Hanya penulis yang dapat menyunting konten ini.");
@@ -56,30 +56,30 @@ export async function POST(request: Request) {
         const status = action === "withdraw" ? "ditarik" : "dihapus";
         const result = action === "delete" ? await sql`
           WITH updated AS (
-            UPDATE komunitas.topik SET status = ${status}, diperbarui_pada = now()
-            WHERE id = ${id}::uuid AND penulis_id = ${identity.userId} AND status <> 'dihapus' RETURNING id
+            UPDATE v9.forum_topics SET status = ${status}, updated_at = now()
+            WHERE id = ${id}::uuid AND author_id = ${identity.userId} AND status <> 'dihapus' RETURNING id
           ), audit AS (
             INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
             SELECT ${identity.userId}, 'forum.topik.dihapus_penulis', 'forum_topik', id::text, '{"status":"dihapus"}'::jsonb FROM updated RETURNING id
           ) SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
         ` : await sql`
-          UPDATE komunitas.topik SET status = ${status}, diperbarui_pada = now()
-          WHERE id = ${id}::uuid AND penulis_id = ${identity.userId} AND status IN ('aktif', 'terkunci') RETURNING id
+          UPDATE v9.forum_topics SET status = ${status}, updated_at = now()
+          WHERE id = ${id}::uuid AND author_id = ${identity.userId} AND status IN ('aktif', 'terkunci') RETURNING id
         `;
         if (!rowsFromResult<{ id: string }>(result)[0]) return fail(403, "Hanya penulis yang dapat menarik atau menghapus topik ini.");
       } else {
         const status = action === "withdraw" ? "ditarik" : "dihapus";
         const result = action === "delete" ? await sql`
           WITH updated AS (
-            UPDATE komunitas.balasan SET status = ${status}, diubah_pada = now()
-            WHERE id = ${id}::uuid AND penulis_id = ${identity.userId} AND status <> 'dihapus' RETURNING id
+            UPDATE v9.forum_replies SET status = ${status}, edited_at = now()
+            WHERE id = ${id}::uuid AND author_id = ${identity.userId} AND status <> 'dihapus' RETURNING id
           ), audit AS (
             INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
             SELECT ${identity.userId}, 'forum.balasan.dihapus_penulis', 'forum_balasan', id::text, '{"status":"dihapus"}'::jsonb FROM updated RETURNING id
           ) SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
         ` : await sql`
-          UPDATE komunitas.balasan SET status = ${status}, diubah_pada = now()
-          WHERE id = ${id}::uuid AND penulis_id = ${identity.userId} AND status = 'aktif' RETURNING id
+          UPDATE v9.forum_replies SET status = ${status}, edited_at = now()
+          WHERE id = ${id}::uuid AND author_id = ${identity.userId} AND status = 'aktif' RETURNING id
         `;
         if (!rowsFromResult<{ id: string }>(result)[0]) return fail(403, "Hanya penulis yang dapat menarik atau menghapus balasan ini.");
       }
@@ -87,9 +87,9 @@ export async function POST(request: Request) {
       if (!(typeof body.reason === "string" && body.reason in REASONS)) return fail(400, "Pilih alasan laporan.");
       const detail = typeof body.detail === "string" ? body.detail.trim().slice(0, 1500) : "";
       const target = rowsFromResult<{ author_id: string }>(await (type === "topic" ? sql`
-        SELECT penulis_id::text AS author_id FROM komunitas.topik WHERE id = ${id}::uuid AND status <> 'dihapus'
+        SELECT author_id::text AS author_id FROM v9.forum_topics WHERE id = ${id}::uuid AND status <> 'dihapus'
       ` : sql`
-        SELECT penulis_id::text AS author_id FROM komunitas.balasan WHERE id = ${id}::uuid AND status <> 'dihapus'
+        SELECT author_id::text AS author_id FROM v9.forum_replies WHERE id = ${id}::uuid AND status <> 'dihapus'
       `))[0];
       if (!target) return fail(404, "Konten tidak ditemukan.");
       if (target.author_id === identity.userId) return fail(403, "Anda tidak dapat melaporkan konten milik sendiri.");
@@ -98,7 +98,7 @@ export async function POST(request: Request) {
           WITH created AS (
             INSERT INTO komunitas.laporan (topik_id, balasan_id, pelapor_id, alasan, detail)
             VALUES (${type === "topic" ? id : null}::uuid, ${type === "reply" ? id : null}::uuid, ${identity.userId}, ${REASONS[body.reason as string]}, NULLIF(${detail}, ''))
-            RETURNING id, topik_id, balasan_id, alasan
+            RETURNING id, topic_id, balasan_id, alasan
           ), audit AS (
             INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
             SELECT ${identity.userId}, 'forum.laporan.dibuat', 'forum_laporan', id::text,
@@ -120,17 +120,17 @@ export async function POST(request: Request) {
       if (body.decision !== "aktif" && body.decision !== "disembunyikan" && body.decision !== "ditolak" && body.decision !== "dihapus") return fail(400, "Keputusan moderasi tidak dikenal.");
       const note = typeof body.note === "string" ? body.note.trim().slice(0, 1000) : "";
       const own = rowsFromResult<{ own: boolean }>(await (type === "topic" ? sql`
-        SELECT penulis_id = ${identity.userId}::uuid AS own FROM komunitas.topik WHERE id = ${id}::uuid
+        SELECT author_id = ${identity.userId}::uuid AS own FROM v9.forum_topics WHERE id = ${id}::uuid
       ` : sql`
-        SELECT penulis_id = ${identity.userId}::uuid AS own FROM komunitas.balasan WHERE id = ${id}::uuid
+        SELECT author_id = ${identity.userId}::uuid AS own FROM v9.forum_replies WHERE id = ${id}::uuid
       `))[0];
       const isFounder = identity.roleKey === "super_admin";
       if (!own || (own.own && !isFounder)) return fail(own ? 403 : 404, own ? "Moderator tidak boleh memoderasi kontennya sendiri." : "Konten tidak ditemukan.");
       const result = type === "topic" ? await sql`
         WITH updated AS (
-          UPDATE komunitas.topik SET status = ${body.decision}, catatan_moderasi = NULLIF(${note}, ''),
-            dimoderasi_oleh = ${identity.userId}, diperbarui_pada = now() WHERE id = ${id}::uuid
-          RETURNING id, status, catatan_moderasi
+          UPDATE v9.forum_topics SET status = ${body.decision}, moderation_note = NULLIF(${note}, ''),
+            moderated_by = ${identity.userId}, updated_at = now() WHERE id = ${id}::uuid
+          RETURNING id, status, moderation_note AS catatan_moderasi
         ), audit AS (
           INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
           SELECT ${identity.userId}, 'forum.topik.dimoderasi', 'forum_topik', id::text,
@@ -138,9 +138,9 @@ export async function POST(request: Request) {
         ) SELECT updated.id::text AS id FROM updated INNER JOIN audit ON true
       ` : await sql`
         WITH updated AS (
-          UPDATE komunitas.balasan SET status = ${body.decision}, catatan_moderasi = NULLIF(${note}, ''),
-            dimoderasi_oleh = ${identity.userId}, diubah_pada = now() WHERE id = ${id}::uuid
-          RETURNING id, status, catatan_moderasi
+          UPDATE v9.forum_replies SET status = ${body.decision}, moderation_note = NULLIF(${note}, ''),
+            moderated_by = ${identity.userId}, edited_at = now() WHERE id = ${id}::uuid
+          RETURNING id, status, moderation_note AS catatan_moderasi
         ), audit AS (
           INSERT INTO v9.audit_events (actor_user_id, action, entity_type, entity_id, after_state)
           SELECT ${identity.userId}, 'forum.balasan.dimoderasi', 'forum_balasan', id::text,

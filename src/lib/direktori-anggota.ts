@@ -173,8 +173,8 @@ export async function loadDirektoriAnggota(
       ) END AS keterampilan,
       to_char(account.created_at, 'YYYY-MM-DD"T"HH24:MI:SS') AS bergabung_pada,
       CASE WHEN COALESCE(profile.tampilkan_aktivitas, true) THEN to_char(GREATEST(
-        (SELECT MAX(t.dibuat_pada) FROM komunitas.topik t WHERE t.penulis_id = account.id),
-        (SELECT MAX(b.dibuat_pada) FROM komunitas.balasan b WHERE b.penulis_id = account.id),
+        (SELECT MAX(t.created_at) FROM v9.forum_topics t WHERE t.author_id = account.id),
+        (SELECT MAX(b.created_at) FROM v9.forum_replies b WHERE b.author_id = account.id),
         (SELECT MAX(su.dibuat_pada) FROM komunitas.suka su WHERE su.pengguna_id = account.id)
       ), 'YYYY-MM-DD"T"HH24:MI:SS') END AS aktivitas_sosial_pada,
       EXISTS (
@@ -239,8 +239,8 @@ export async function loadDirektoriAnggota(
       ELSE 0 END ASC,
       CASE WHEN ${filter.urutan ?? "relevansi"} = 'terbaru' THEN account.created_at END DESC,
       CASE WHEN ${filter.urutan ?? "relevansi"} = 'aktivitas' AND COALESCE(profile.tampilkan_aktivitas, true) THEN GREATEST(
-        (SELECT MAX(t.dibuat_pada) FROM komunitas.topik t WHERE t.penulis_id = account.id),
-        (SELECT MAX(b.dibuat_pada) FROM komunitas.balasan b WHERE b.penulis_id = account.id),
+        (SELECT MAX(t.created_at) FROM v9.forum_topics t WHERE t.author_id = account.id),
+        (SELECT MAX(b.created_at) FROM v9.forum_replies b WHERE b.author_id = account.id),
         (SELECT MAX(su.dibuat_pada) FROM komunitas.suka su WHERE su.pengguna_id = account.id)
       ) END DESC NULLS LAST,
       person.full_name ASC

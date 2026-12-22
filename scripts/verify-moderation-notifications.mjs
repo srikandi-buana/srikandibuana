@@ -19,14 +19,14 @@ const forum = readFileSync(resolve("src/app/actions/forum.ts"), "utf8");
 const notifikasi = readFileSync(resolve("src/lib/notifikasi.ts"), "utf8");
 const skema = readFileSync(resolve("db/migrations/0111_notification_delivery_log.sql"), "utf8");
 
-expect(forum, /penulis_id <> \$\{moderator\.userId\}/,
+expect(forum, /author_id <> \$\{moderator\.userId\}/,
   "guard moderasi: penulis ≠ moderator (konten sendiri tak boleh dimoderasi sendiri)");
 expect(forum, /Moderator tidak boleh memoderasi konten miliknya sendiri/,
   "penolakan moderasi konten sendiri dilaporkan jujur");
 expect(forum, /forum\.topik\.dimoderasi/,
   "keputusan moderasi berjejak audit forum.topik.dimoderasi");
-expect(forum, /dimoderasi_oleh/,
-  "pelaku moderasi tercatat (dimoderasi_oleh)");
+expect(forum, /moderated_by/,
+  "pelaku moderasi tercatat (moderated_by / dimoderasi_oleh)");
 
 expect(notifikasi, /export async function kirimNotifikasi/,
   "satu pintu pengiriman notifikasi (kirimNotifikasi)");

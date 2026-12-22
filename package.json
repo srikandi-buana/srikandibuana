@@ -47,6 +47,7 @@
     "test:pesan-dual-write": "node scripts/test-pesan-dual-write.mjs",
     "test:pesan-sisa-dual-write": "node scripts/test-pesan-sisa-dual-write.mjs",
     "test:tahap-c-kategori": "node scripts/test-tahap-c-kategori.mjs",
+    "test:tahap-c-topik": "node scripts/test-tahap-c-topik.mjs",
     "test:notifikasi-serah-terima": "node scripts/test-notifikasi-serah-terima.mjs",
     "test:e2e-stack": "node scripts/e2e-stack.mjs",
     "test:e2e-http": "node scripts/e2e-http-smoke.mjs",

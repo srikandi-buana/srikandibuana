@@ -55,11 +55,11 @@ export async function POST(request: Request) {
       WITH lock AS (
         SELECT pg_advisory_xact_lock(hashtext('komunitas.topik:' || ${identity.userId}::text))
       ), recent AS (
-        SELECT 1 FROM komunitas.topik
-        WHERE penulis_id = ${identity.userId} AND dibuat_pada > now() - interval '30 seconds'
+        SELECT 1 FROM v9.forum_topics
+        WHERE author_id = ${identity.userId} AND created_at > now() - interval '30 seconds'
         LIMIT 1
       )
-      INSERT INTO komunitas.topik (kategori_id, penulis_id, slug, judul, isi, jenis)
+      INSERT INTO v9.forum_topics (category_id, author_id, slug, title, content, kind)
       SELECT ${categories[0].id}, ${identity.userId}, ${slug}, ${title}, ${content}, ${kind}
       WHERE EXISTS (SELECT 1 FROM lock) AND NOT EXISTS (SELECT 1 FROM recent)
       RETURNING id::text AS id
