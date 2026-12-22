@@ -80,9 +80,10 @@
 > finalized_by, tanpa notif diri sendiri, fire-and-forget) — sisi alert sudah
 > diuji `test-sensor-iot`. Sisa jujur §6.4: Cloudinary unggah nyata (butuh
 > kunci — DP), jurnal+approval posting penuh produksi (menunggu izin; lokal
-> `test-business-payment-posting` ✅), Tahap B migrasi per endpoint.
-> Tahap berikutnya: Tahap B 0123+ / Fase 7 — menunggu arahan. Antrian
-> langkah 54–56 tetap di-pause.
+> `test-business-payment-posting` ✅), Tahap B migrasi per endpoint (**pilot
+> kategori Tahap B ✅ 0123 — view + cermin dua arah; `test:mobile-dual-write` 8/8**).
+> Tahap berikutnya: Tahap C kategori / Tahap A–B 27 tabel berikutnya / Fase 7
+> — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah
