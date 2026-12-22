@@ -428,8 +428,9 @@ export async function toggleSuka(_prev: ForumActionState, formData: FormData): P
       `);
       if (!dihapus[0]) {
         await sql`
-          INSERT INTO komunitas.suka (topik_id, pengguna_id) VALUES (${targetId}::uuid, ${user.userId})
-          ON CONFLICT (topik_id, pengguna_id) WHERE topik_id IS NOT NULL DO NOTHING
+          INSERT INTO komunitas.suka (topik_id, pengguna_id)
+          SELECT ${targetId}::uuid, ${user.userId}
+          WHERE NOT EXISTS (SELECT 1 FROM komunitas.suka AS existing WHERE existing.topik_id = ${targetId}::uuid AND existing.pengguna_id = ${user.userId})
         `;
       }
     } else {
@@ -440,8 +441,9 @@ export async function toggleSuka(_prev: ForumActionState, formData: FormData): P
       `);
       if (!dihapus[0]) {
         await sql`
-          INSERT INTO komunitas.suka (balasan_id, pengguna_id) VALUES (${targetId}::uuid, ${user.userId})
-          ON CONFLICT (balasan_id, pengguna_id) WHERE balasan_id IS NOT NULL DO NOTHING
+          INSERT INTO komunitas.suka (balasan_id, pengguna_id)
+          SELECT ${targetId}::uuid, ${user.userId}
+          WHERE NOT EXISTS (SELECT 1 FROM komunitas.suka AS existing WHERE existing.balasan_id = ${targetId}::uuid AND existing.pengguna_id = ${user.userId})
         `;
       }
     }

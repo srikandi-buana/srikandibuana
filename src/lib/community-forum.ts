@@ -79,8 +79,8 @@ export async function ensureAnggotaKomunitas(userByEmailOrId: {
   if (userByEmailOrId.userId) {
     await sql`
       INSERT INTO komunitas.anggota_komunitas (user_id, sumber)
-      VALUES (${userByEmailOrId.userId}, 'kmt')
-      ON CONFLICT (user_id) DO NOTHING
+      SELECT ${userByEmailOrId.userId}, 'kmt'
+      WHERE NOT EXISTS (SELECT 1 FROM komunitas.anggota_komunitas AS existing WHERE existing.user_id = ${userByEmailOrId.userId})
     `;
     return;
   }
@@ -89,7 +89,7 @@ export async function ensureAnggotaKomunitas(userByEmailOrId: {
       INSERT INTO komunitas.anggota_komunitas (user_id, sumber)
       SELECT account.id, 'kmt' FROM v9.user_accounts AS account
       WHERE lower(account.email) = lower(${userByEmailOrId.email})
-      ON CONFLICT (user_id) DO NOTHING
+        AND NOT EXISTS (SELECT 1 FROM komunitas.anggota_komunitas AS existing WHERE existing.user_id = account.id)
     `;
   }
 }

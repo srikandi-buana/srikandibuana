@@ -48,7 +48,7 @@ export async function POST(request: Request) {
           ), inserted AS (
             INSERT INTO komunitas.suka (balasan_id, pengguna_id)
             SELECT target.id, ${identity.userId} FROM target
-            ON CONFLICT (balasan_id, pengguna_id) WHERE balasan_id IS NOT NULL DO NOTHING
+            WHERE NOT EXISTS (SELECT 1 FROM komunitas.suka AS existing WHERE existing.balasan_id = target.id AND existing.pengguna_id = ${identity.userId})
             RETURNING id
           )
           SELECT target.id::text AS id,
@@ -81,7 +81,7 @@ export async function POST(request: Request) {
         inserted AS (
           INSERT INTO komunitas.suka (topik_id, pengguna_id)
           SELECT target.id, ${identity.userId} FROM target
-          ON CONFLICT (topik_id, pengguna_id) WHERE topik_id IS NOT NULL DO NOTHING
+          WHERE NOT EXISTS (SELECT 1 FROM komunitas.suka AS existing WHERE existing.topik_id = target.id AND existing.pengguna_id = ${identity.userId})
           RETURNING id
         )
         SELECT target.id::text AS id,

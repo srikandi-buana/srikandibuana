@@ -217,8 +217,8 @@ export async function toggleIkutiKategori(
     if (diikuti && !sebelumnya) {
       await sql`
         INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
-        VALUES (${user.userId}, ${target.id}::uuid)
-        ON CONFLICT (user_id, kategori_id) DO NOTHING
+        SELECT ${user.userId}, ${target.id}::uuid
+        WHERE NOT EXISTS (SELECT 1 FROM komunitas.ikuti_kategori AS existing WHERE existing.user_id = ${user.userId} AND existing.kategori_id = ${target.id}::uuid)
       `;
     } else if (!diikuti && sebelumnya) {
       await sql`
@@ -363,8 +363,8 @@ export async function toggleIkutiPengguna(
       }
       await sql`
         INSERT INTO komunitas.ikuti_pengguna (pengikut_id, diikuti_id)
-        VALUES (${user.userId}, ${diikutiId}::uuid)
-        ON CONFLICT (pengikut_id, diikuti_id) DO NOTHING
+        SELECT ${user.userId}, ${diikutiId}::uuid
+        WHERE NOT EXISTS (SELECT 1 FROM komunitas.ikuti_pengguna AS existing WHERE existing.pengikut_id = ${user.userId} AND existing.diikuti_id = ${diikutiId}::uuid)
       `;
     } else if (!diikuti && sebelumnya) {
       await sql`
@@ -414,8 +414,8 @@ export async function toggleFavoritProfil(formData: FormData): Promise<void> {
     } else {
       await sql`
         INSERT INTO komunitas.favorit_profil (pemilik_id, target_id)
-        VALUES (${user.userId}, ${targetId}::uuid)
-        ON CONFLICT DO NOTHING
+        SELECT ${user.userId}, ${targetId}::uuid
+        WHERE NOT EXISTS (SELECT 1 FROM komunitas.favorit_profil AS existing WHERE existing.pemilik_id = ${user.userId} AND existing.target_id = ${targetId}::uuid)
       `;
     }
     const aksiRiwayat = existing[0] ? "hapus_favorit_profil" : "favorit_profil";

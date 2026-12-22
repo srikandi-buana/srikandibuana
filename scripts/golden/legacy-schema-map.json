@@ -36,7 +36,8 @@
         "topik_id",
         "balasan_id",
         "pengguna_id"
-      ]
+      ],
+      "migrated": "0125 (Tahap A+B: view kunci kolom lama + cermin dua arah + do-nothing semantics)"
     },
     "komunitas.lampiran": {
       "target": "v9.forum_attachments",
@@ -68,28 +69,32 @@
       "keyColumns": [
         "pemilik_id",
         "target_id"
-      ]
+      ],
+      "migrated": "0125 (Tahap A+B: view kunci kolom lama + cermin dua arah + do-nothing semantics)"
     },
     "komunitas.ikuti_kategori": {
       "target": "v9.community_category_follows",
       "keyColumns": [
         "user_id",
         "kategori_id"
-      ]
+      ],
+      "migrated": "0125 (Tahap A+B: view kunci kolom lama + cermin dua arah + do-nothing semantics)"
     },
     "komunitas.ikuti_pengguna": {
       "target": "v9.community_user_follows",
       "keyColumns": [
         "pengikut_id",
         "diikuti_id"
-      ]
+      ],
+      "migrated": "0125 (Tahap A+B: view kunci kolom lama + cermin dua arah + do-nothing semantics)"
     },
     "komunitas.anggota_komunitas": {
       "target": "v9.community_members",
       "keyColumns": [
         "user_id",
         "peran"
-      ]
+      ],
+      "migrated": "0125 (Tahap A+B: view kunci kolom lama + cermin dua arah + do-nothing semantics)"
     },
     "komunitas.pengumuman": {
       "target": "v9.community_announcements",

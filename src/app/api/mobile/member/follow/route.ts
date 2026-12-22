@@ -51,8 +51,8 @@ export async function POST(request: Request) {
       }
       await sql`
         INSERT INTO komunitas.ikuti_pengguna (pengikut_id, diikuti_id)
-        VALUES (${identity.userId}::uuid, ${targetUserId}::uuid)
-        ON CONFLICT (pengikut_id, diikuti_id) DO NOTHING
+        SELECT ${identity.userId}::uuid, ${targetUserId}::uuid
+        WHERE NOT EXISTS (SELECT 1 FROM komunitas.ikuti_pengguna AS existing WHERE existing.pengikut_id = ${identity.userId}::uuid AND existing.diikuti_id = ${targetUserId}::uuid)
       `;
     } else {
       await sql`
