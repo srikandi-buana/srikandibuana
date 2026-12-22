@@ -28,10 +28,16 @@ export async function simpanLangganan(
   }
   const sql = getV9Sql();
   await sql`
+    WITH updated AS (
+      UPDATE pesan.langganan_push
+      SET user_id = ${userId}, p256dh = ${langganan.keys.p256dh}, auth = ${langganan.keys.auth}, gagal_terakhir = NULL
+      WHERE endpoint = ${langganan.endpoint}
+      RETURNING 1
+    )
     INSERT INTO pesan.langganan_push (user_id, endpoint, p256dh, auth)
-    VALUES (${userId}, ${langganan.endpoint}, ${langganan.keys.p256dh}, ${langganan.keys.auth})
-    ON CONFLICT (endpoint) DO UPDATE
-      SET user_id = EXCLUDED.user_id, p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, gagal_terakhir = NULL
+    SELECT ${userId}::uuid, ${langganan.endpoint}, ${langganan.keys.p256dh}, ${langganan.keys.auth}
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.langganan_push AS existing
+      WHERE existing.endpoint = ${langganan.endpoint})
   `;
   return { ok: true };
 }

@@ -41,8 +41,9 @@ export async function POST(request: Request) {
   if (body.aksi === "blokir") {
     await sql`
       INSERT INTO pesan.blokir (pemblokir_id, diblokir_id)
-      VALUES (${identity.userId}, ${userId})
-      ON CONFLICT (pemblokir_id, diblokir_id) DO NOTHING
+      SELECT ${identity.userId}::uuid, ${userId}::uuid
+      WHERE NOT EXISTS (SELECT 1 FROM pesan.blokir AS existing
+        WHERE existing.pemblokir_id = ${identity.userId}::uuid AND existing.diblokir_id = ${userId}::uuid)
     `;
   } else if (body.aksi === "buka") {
     await sql`

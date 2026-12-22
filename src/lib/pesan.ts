@@ -207,32 +207,37 @@ export async function simpanPreferensi(userId: string, nilai: Partial<Preferensi
   const baru = { ...lama, ...nilai };
   const sql = getV9Sql();
   await sql`
+    WITH updated AS (
+      UPDATE pesan.preferensi SET
+        izin_permintaan_pesan = ${baru.izinPermintaanPesan},
+        izin_pengikut = ${baru.izinPengikut},
+        tampilkan_status_online = ${baru.tampilkanStatusOnline},
+        tampilkan_terakhir_dilihat = ${baru.tampilkanTerakhirDilihat},
+        tanda_baca = ${baru.tandaBaca},
+        indikator_mengetik = ${baru.indikatorMengetik},
+        notifikasi_pesan = ${baru.notifikasiPesan},
+        notifikasi_grup = ${baru.notifikasiGrup},
+        notifikasi_permintaan = ${baru.notifikasiPermintaan},
+        notifikasi_push = ${baru.notifikasiPush},
+        pratinjau_pesan = ${baru.pratinjauPesan},
+        suara_notifikasi = ${baru.suaraNotifikasi},
+        email_ringkasan = ${baru.emailRingkasan},
+        diperbarui_pada = now()
+      WHERE user_id = ${userId}
+      RETURNING 1
+    )
     INSERT INTO pesan.preferensi (
       user_id, izin_permintaan_pesan, izin_pengikut, tampilkan_status_online,
       tampilkan_terakhir_dilihat, tanda_baca, indikator_mengetik, notifikasi_pesan,
       notifikasi_grup, notifikasi_permintaan, pratinjau_pesan, suara_notifikasi,
       notifikasi_push, email_ringkasan, diperbarui_pada
-    ) VALUES (
+    )
+    SELECT
       ${userId}, ${baru.izinPermintaanPesan}, ${baru.izinPengikut}, ${baru.tampilkanStatusOnline},
       ${baru.tampilkanTerakhirDilihat}, ${baru.tandaBaca}, ${baru.indikatorMengetik}, ${baru.notifikasiPesan},
       ${baru.notifikasiGrup}, ${baru.notifikasiPermintaan}, ${baru.pratinjauPesan}, ${baru.suaraNotifikasi},
       ${baru.notifikasiPush}, ${baru.emailRingkasan}, now()
-    )
-    ON CONFLICT (user_id) DO UPDATE SET
-      izin_permintaan_pesan = EXCLUDED.izin_permintaan_pesan,
-      izin_pengikut = EXCLUDED.izin_pengikut,
-      tampilkan_status_online = EXCLUDED.tampilkan_status_online,
-      tampilkan_terakhir_dilihat = EXCLUDED.tampilkan_terakhir_dilihat,
-      tanda_baca = EXCLUDED.tanda_baca,
-      indikator_mengetik = EXCLUDED.indikator_mengetik,
-      notifikasi_pesan = EXCLUDED.notifikasi_pesan,
-      notifikasi_grup = EXCLUDED.notifikasi_grup,
-      notifikasi_permintaan = EXCLUDED.notifikasi_permintaan,
-      pratinjau_pesan = EXCLUDED.pratinjau_pesan,
-      suara_notifikasi = EXCLUDED.suara_notifikasi,
-      notifikasi_push = EXCLUDED.notifikasi_push,
-      email_ringkasan = EXCLUDED.email_ringkasan,
-      diperbarui_pada = now()
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.preferensi AS existing WHERE existing.user_id = ${userId})
   `;
   return baru;
 }
@@ -869,9 +874,14 @@ export async function muatKehadiran(
 export async function denyutKehadiran(userId: string, percakapanId?: string | null): Promise<void> {
   const sql = getV9Sql();
   await sql`
+    WITH updated AS (
+      UPDATE pesan.kehadiran SET aktif_pada = now(), percakapan_id = ${percakapanId ?? null}
+      WHERE user_id = ${userId}
+      RETURNING 1
+    )
     INSERT INTO pesan.kehadiran (user_id, aktif_pada, percakapan_id)
-    VALUES (${userId}, now(), ${percakapanId ?? null})
-    ON CONFLICT (user_id) DO UPDATE SET aktif_pada = now(), percakapan_id = EXCLUDED.percakapan_id
+    SELECT ${userId}::uuid, now(), ${percakapanId ?? null}::uuid
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.kehadiran AS existing WHERE existing.user_id = ${userId}::uuid)
   `;
 }
 
