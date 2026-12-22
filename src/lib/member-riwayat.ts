@@ -183,9 +183,9 @@ export async function loadRiwayatSaya(userId: string, organizationId: string): P
           to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
           'postingan' AS jenis,
           LEFT(topik.judul, 120) AS judul,
-          COALESCE(kategori.nama, '') AS sub
+          COALESCE(kategori.name, '') AS sub
         FROM komunitas.topik AS topik
-        LEFT JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+        LEFT JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
         WHERE topik.penulis_id = ${userId}
       )
       UNION ALL

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     const sql = getV9Sql();
     await ensureAnggotaKomunitas({ userId: identity.userId });
     const categories = rowsFromResult<{ id: string }>(await sql`
-      SELECT id FROM komunitas.kategori WHERE slug = ${categorySlug} LIMIT 1
+      SELECT id FROM v9.forum_categories WHERE slug = ${categorySlug} LIMIT 1
     `);
     if (!categories[0]) return fail(404, "Kategori komunitas tidak ditemukan.");
 

@@ -78,7 +78,7 @@ export async function buatTopik(_prev: ForumActionState, formData: FormData): Pr
     // Satu pintu masuk (KMT-) — pastikan tercatat sebagai Anggota Komunitas.
     await ensureAnggotaKomunitas({ userId: user.userId });
     const kategoriRows = rowsFromResult<{ id: string }>(await sql`
-      SELECT id FROM komunitas.kategori WHERE slug = ${kategoriSlug} LIMIT 1
+      SELECT id FROM v9.forum_categories WHERE slug = ${kategoriSlug} LIMIT 1
     `);
     const kategori = kategoriRows[0];
     if (!kategori) {

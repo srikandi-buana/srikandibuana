@@ -54,7 +54,7 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
     disukai_saya: boolean;
   }>(await sql`
     SELECT
-      topik.id::text, topik.judul, kategori.nama AS kategori, topik.slug,
+      topik.id::text, topik.judul, kategori.name AS kategori, topik.slug,
       topik.isi, topik.jenis, kategori.slug AS kategori_slug, topik.jumlah_dilihat,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
       topik.jumlah_balasan,
@@ -62,7 +62,7 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
       (SELECT count(*) > 0 FROM komunitas.suka AS s
         WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId}::uuid) AS disukai_saya
     FROM komunitas.topik AS topik
-    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
     WHERE topik.penulis_id = ${userId}::uuid AND topik.status = 'aktif'
     ORDER BY topik.dibuat_pada DESC
     LIMIT 10

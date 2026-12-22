@@ -116,14 +116,14 @@ export async function loadFeedSaya(userId: string | null, limit = 20): Promise<F
       COALESCE(person.full_name, account.email) AS penulis,
       profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       topik.penulis_id::text AS penulis_id,
-      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      kategori.name AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.jumlah_balasan, topik.jumlah_dilihat,
       (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
       (SELECT count(*) > 0 FROM komunitas.suka AS s
         WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId ?? null}::uuid) AS disukai_saya
     FROM komunitas.topik AS topik
-    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
@@ -167,7 +167,7 @@ export async function loadKomunitasDirectory(userId: string | null): Promise<Kom
     diikuti: boolean;
   }>(await sql`
     SELECT
-      kategori.slug, kategori.nama, kategori.deskripsi, kategori.ikon, kategori.urutan,
+      kategori.slug, kategori.name AS nama, kategori.description AS deskripsi, kategori.icon AS ikon, kategori.sort_order AS urutan,
       (SELECT count(*) FROM komunitas.topik AS t
         WHERE t.kategori_id = kategori.id AND t.status = 'aktif')::int AS jumlah_topik,
       (SELECT count(*) FROM komunitas.ikuti_kategori AS i
@@ -176,8 +176,8 @@ export async function loadKomunitasDirectory(userId: string | null): Promise<Kom
         FROM komunitas.topik AS t WHERE t.kategori_id = kategori.id AND t.status = 'aktif') AS aktivitas_terakhir,
       (SELECT count(*) > 0 FROM komunitas.ikuti_kategori AS i
         WHERE i.kategori_id = kategori.id AND i.user_id = ${userId ?? null}::uuid) AS diikuti
-    FROM komunitas.kategori AS kategori
-    ORDER BY kategori.urutan, kategori.nama
+    FROM v9.forum_categories AS kategori
+    ORDER BY kategori.sort_order, kategori.name
   `);
   return rows.map((row) => ({
     slug: row.slug,
@@ -222,14 +222,14 @@ export async function loadTopikDiskusi(
       COALESCE(person.full_name, account.email) AS penulis,
       profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       topik.penulis_id::text AS penulis_id,
-      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      kategori.name AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.jumlah_balasan, topik.jumlah_dilihat,
       (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
       (SELECT count(*) > 0 FROM komunitas.suka AS s
         WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId ?? null}::uuid) AS disukai_saya
     FROM komunitas.topik AS topik
-    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
@@ -275,10 +275,10 @@ export async function loadTopikPopuler(
   const sql = getV9Sql();
   const rows = rowsFromResult<{ slug: string; judul: string; kategori: string; jumlah_dilihat: number; jumlah_balasan: number }>(await sql`
     SELECT
-      topik.slug, topik.judul, kategori.nama AS kategori,
+      topik.slug, topik.judul, kategori.name AS kategori,
       topik.jumlah_dilihat, topik.jumlah_balasan
     FROM komunitas.topik AS topik
-    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
     WHERE topik.status = 'aktif' AND topik.jenis <> 'status'
     ORDER BY (topik.jumlah_dilihat + topik.jumlah_balasan * 3) DESC, topik.dibuat_pada DESC
     LIMIT ${limit}
@@ -318,14 +318,14 @@ export async function loadTopikIkuti(userId: string, limit = 24): Promise<FeedIt
       COALESCE(person.full_name, account.email) AS penulis,
       profile.avatar_asset_id::text AS penulis_avatar_asset_id,
       topik.penulis_id::text AS penulis_id,
-      kategori.nama AS kategori, kategori.slug AS kategori_slug,
+      kategori.name AS kategori, kategori.slug AS kategori_slug,
       to_char(topik.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
       topik.jumlah_balasan, topik.jumlah_dilihat,
       (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
       (SELECT count(*) > 0 FROM komunitas.suka AS s
         WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId}::uuid) AS disukai_saya
     FROM komunitas.topik AS topik
-    INNER JOIN komunitas.kategori AS kategori ON kategori.id = topik.kategori_id
+    INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.kategori_id
     INNER JOIN v9.user_accounts AS account ON account.id = topik.penulis_id
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     LEFT JOIN v9.person_profiles AS profile ON profile.person_id = person.id
@@ -364,7 +364,7 @@ export async function loadStatistikKomunitas(): Promise<StatistikKomunitas> {
     hari_ini: number;
   }>(await sql`
     SELECT
-      (SELECT count(*) FROM komunitas.kategori)::int AS komunitas,
+      (SELECT count(*) FROM v9.forum_categories)::int AS komunitas,
       (SELECT count(*) FROM komunitas.anggota_komunitas)::int AS anggota,
       (SELECT count(*) FROM komunitas.topik WHERE status = 'aktif')::int AS topik,
       (SELECT count(*) FROM komunitas.balasan

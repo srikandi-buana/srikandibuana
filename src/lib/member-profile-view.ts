@@ -239,9 +239,9 @@ export async function loadMemberProfileView(
   const aktivitas: MemberProfileAktivitas[] = [];
   if (row.account_user_id) {
     const ikutRows = rowsFromResult<{ nama: string; waktu: string }>(await sql`
-      SELECT k.nama, to_char(i.dibuat_pada, 'YYYY-MM-DD"T"HH24:MI') AS waktu
+      SELECT k.name AS nama, to_char(i.dibuat_pada, 'YYYY-MM-DD"T"HH24:MI') AS waktu
       FROM komunitas.ikuti_kategori AS i
-      INNER JOIN komunitas.kategori AS k ON k.id = i.kategori_id
+      INNER JOIN v9.forum_categories AS k ON k.id = i.kategori_id
       WHERE i.user_id = ${row.account_user_id}::uuid
       ORDER BY i.dibuat_pada DESC
       LIMIT 3

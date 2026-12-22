@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     const rows = body.follow
       ? rowsFromResult<{ slug: string; diikuti: boolean }>(await sql`
           WITH target AS MATERIALIZED (
-            SELECT id, slug FROM komunitas.kategori WHERE slug = ${slug} LIMIT 1
+            SELECT id, slug FROM v9.forum_categories WHERE slug = ${slug} LIMIT 1
           ),
           changed AS (
             INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
         `)
       : rowsFromResult<{ slug: string; diikuti: boolean }>(await sql`
           WITH target AS MATERIALIZED (
-            SELECT id, slug FROM komunitas.kategori WHERE slug = ${slug} LIMIT 1
+            SELECT id, slug FROM v9.forum_categories WHERE slug = ${slug} LIMIT 1
           ),
           changed AS (
             DELETE FROM komunitas.ikuti_kategori AS followed

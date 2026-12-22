@@ -186,8 +186,8 @@ export async function loadDirektoriAnggota(
         WHERE fp.pemilik_id = ${viewerId}::uuid AND fp.target_id = account.id
       ) AS favorit_saya,
       (
-        SELECT string_agg(k.nama, ',') FROM komunitas.ikuti_kategori i
-        INNER JOIN komunitas.kategori k ON k.id = i.kategori_id
+        SELECT string_agg(k.name, ',') FROM komunitas.ikuti_kategori i
+        INNER JOIN v9.forum_categories k ON k.id = i.kategori_id
         WHERE i.user_id = account.id
       ) AS komunitas_diikuti,
       (SELECT count(*) FROM komunitas.ikuti_pengguna ip2 WHERE ip2.diikuti_id = account.id)::int AS jumlah_pengikut,
@@ -302,10 +302,10 @@ export async function loadKomunitasDiikuti(userId: string): Promise<string[]> {
   const { getV9Sql, rowsFromResult } = await import("@/lib/db");
   const sql = getV9Sql();
   const rows = rowsFromResult<{ nama: string }>(await sql`
-    SELECT k.nama FROM komunitas.ikuti_kategori i
-    INNER JOIN komunitas.kategori k ON k.id = i.kategori_id
+    SELECT k.name AS nama FROM komunitas.ikuti_kategori i
+    INNER JOIN v9.forum_categories k ON k.id = i.kategori_id
     WHERE i.user_id = ${userId}::uuid
-    ORDER BY k.nama ASC
+    ORDER BY k.name ASC
     LIMIT 30
   `);
   return rows.map((row) => row.nama);
@@ -355,9 +355,9 @@ export async function muatHubunganSosialSaya(userId: string): Promise<HubunganSo
       LIMIT 200
     `,
     sql`
-      SELECT relasi.kategori_id::text AS id, kategori.nama AS label
+      SELECT relasi.kategori_id::text AS id, kategori.name AS label
       FROM komunitas.ikuti_kategori AS relasi
-      INNER JOIN komunitas.kategori AS kategori ON kategori.id = relasi.kategori_id
+      INNER JOIN v9.forum_categories AS kategori ON kategori.id = relasi.kategori_id
       WHERE relasi.user_id = ${userId}::uuid
       ORDER BY label ASC
       LIMIT 200
