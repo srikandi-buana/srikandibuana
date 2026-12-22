@@ -73,11 +73,11 @@ const IDENTITAS_SUPER = { organizationId: org, userId: admin, name: 'Pendiri', r
 const IDENTITAS_BINTANG = { organizationId: org, userId: admin, name: 'Operator', roleKey: 'member', permissions: ['*'] };
 const ALASAN = 'Penyesuaian konfigurasi aplikasi sesuai keputusan rapat pengurus';
 
-const ORGANISASI_VISIBLE = ['', 'profil-mandat', 'rencana', 'kegiatan', 'tugas', 'tim', 'data', 'formulir', 'pengajuan', 'dokumen', 'anggaran', 'laporan', 'pengaturan'];
-const USAHA_VISIBLE = ['', 'profil-mandat', 'rencana', 'kegiatan', 'tugas', 'tim', 'data', 'katalog', 'persediaan', 'pesanan', 'formulir', 'dokumen', 'anggaran', 'laporan', 'pengaturan'];
-const URUTAN_CUSTOM = ['rencana', 'kegiatan', '', 'profil-mandat', 'tugas', 'tim', 'data', 'formulir', 'pengajuan', 'dokumen', 'anggaran', 'laporan', 'pengaturan'];
-const DERIVED_CUSTOM_KE_USAHA = ['rencana', 'kegiatan', '', 'profil-mandat', 'tugas', 'tim', 'data', 'formulir', 'dokumen', 'anggaran', 'laporan', 'pengaturan', 'katalog', 'persediaan', 'pesanan'];
-const DERIVED_STANDAR_KE_USAHA = ['', 'profil-mandat', 'rencana', 'kegiatan', 'tugas', 'tim', 'data', 'formulir', 'dokumen', 'anggaran', 'laporan', 'pengaturan', 'katalog', 'persediaan', 'pesanan'];
+const ORGANISASI_VISIBLE = ['', 'profil-mandat', 'rencana', 'kegiatan', 'tugas', 'tim', 'data', 'sensor', 'citra', 'formulir', 'pengajuan', 'dokumen', 'anggaran', 'laporan', 'pengaturan'];
+const USAHA_VISIBLE = ['', 'profil-mandat', 'rencana', 'kegiatan', 'tugas', 'tim', 'data', 'sensor', 'citra', 'katalog', 'persediaan', 'pesanan', 'pembayaran', 'ulasan', 'formulir', 'dokumen', 'anggaran', 'laporan', 'pengaturan'];
+const URUTAN_CUSTOM = ['rencana', 'kegiatan', '', 'profil-mandat', 'tugas', 'tim', 'data', 'sensor', 'citra', 'formulir', 'pengajuan', 'dokumen', 'anggaran', 'laporan', 'pengaturan'];
+const DERIVED_CUSTOM_KE_USAHA = ['rencana', 'kegiatan', '', 'profil-mandat', 'tugas', 'tim', 'data', 'sensor', 'citra', 'formulir', 'dokumen', 'anggaran', 'laporan', 'pengaturan', 'katalog', 'persediaan', 'pesanan', 'pembayaran', 'ulasan'];
+const DERIVED_STANDAR_KE_USAHA = ['', 'profil-mandat', 'rencana', 'kegiatan', 'tugas', 'tim', 'data', 'sensor', 'citra', 'formulir', 'dokumen', 'anggaran', 'laporan', 'pengaturan', 'katalog', 'persediaan', 'pesanan', 'pembayaran', 'ulasan'];
 
 const hitungAudit = async (aksi, scopeOrg = org) =>
   (await db.query("SELECT count(*)::int AS total FROM v9.audit_events WHERE action=$1 AND organization_id=$2", [aksi, scopeOrg])).rows[0].total;

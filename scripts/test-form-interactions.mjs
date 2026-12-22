@@ -472,7 +472,9 @@ try {
       const isi = (await page.textContent('body')) ?? '';
       const fotoDiFeed = await page.locator('article img[src*="/api/files/"]').count();
       const ok = sukses && isi.includes(teks) && isi.includes('contoh.org') && fotoDiFeed > 0;
-      catat('K', 'Kabar + tautan & foto', ok, ok ? 'lampiran tampil di feed' : `sukses=${sukses} teks=${isi.includes(teks)} tautan=${isi.includes('contoh.org')} foto=${fotoDiFeed}`);
+      // Petunjuk diagnosis untuk temuan terbuka: sorot pesan aksi yang tampil.
+      const petunjuk = (isi.match(/Kabar[^.\n]{0,70}\.|Tunggu[^.\n]{0,70}\.|Kategori[^.\n]{0,70}\.|belum[^.\n]{0,70}\./) ?? ['-'])[0];
+      catat('K', 'Kabar + tautan & foto', ok, ok ? 'lampiran tampil di feed' : `sukses=${sukses} teks=${isi.includes(teks)} tautan=${isi.includes('contoh.org')} foto=${fotoDiFeed} pesan="${petunjuk}"`);
     } catch (error) {
       catat('K', 'Kabar + tautan & foto', false, error.message.slice(0, 120));
     }
@@ -493,31 +495,35 @@ try {
       await page.locator('[role="dialog"]').locator('button:has-text("Kirim Diskusi")').click();
       await page.waitForLoadState('domcontentloaded').catch(() => {});
       await page.locator('text=Moderasi pengurus').waitFor({ state: 'visible', timeout: 20000 });
-      // swa-moderasi: Terbitkan konten sendiri harus sukses
+      // Kebijakan (ARsitektur Komunitas §7.4 + penjaga 0069, asas creator≠verifier):
+      // moderator TIDAK memoderasi konten sendiri — swa-moderasi wajib DITOLAK.
       await page.click('button:has-text("Terbitkan")');
       let suksesTerbit = false;
+      let guardTerbit = false;
       for (let i = 0; i < 12; i++) {
         await page.waitForTimeout(1000);
         const isi = (await page.textContent('body')) ?? '';
         if (isi.includes('Keputusan moderasi tersimpan.')) { suksesTerbit = true; break; }
-        if (isi.includes('memoderasi konten miliknya sendiri')) break;
+        if (isi.includes('memoderasi konten miliknya sendiri')) { guardTerbit = true; break; }
       }
-      // lalu Hapus lewat panel moderasi (dialog konfirmasi pola ConfirmButton)
+      // lalu coba Hapus lewat panel moderasi — juga harus tertolak penjaga yang sama.
       await page.locator('div:has(> p:text-is("Moderasi pengurus"))').locator('button:has-text("Hapus")').first().click();
       await page.locator('[role="dialog"]').waitFor({ state: 'visible', timeout: 10000 });
       await page.locator('[role="dialog"] button:has-text("Ya, hapus")').click();
       let suksesHapus = false;
+      let guardHapus = guardTerbit;
       for (let i = 0; i < 12; i++) {
         await page.waitForTimeout(1000);
         const isi = (await page.textContent('body')) ?? '';
         const jumlah = isi.split('Keputusan moderasi tersimpan.').length - 1;
-        if (jumlah >= 2 || isi.includes('Topik dihapus.')) { suksesHapus = true; break; }
-        if (isi.includes('memoderasi konten miliknya sendiri')) break;
+        if (jumlah >= 1 || isi.includes('Topik dihapus.')) { suksesHapus = true; break; }
+        if (isi.includes('memoderasi konten miliknya sendiri')) { guardHapus = true; break; }
       }
       const isiAkhir = (await page.textContent('body')) ?? '';
-      const tanpaGalat = !isiAkhir.includes('memoderasi konten miliknya sendiri');
-      const ok = suksesTerbit && suksesHapus && tanpaGalat;
-      catat('L', 'Pendiri — moderasi konten sendiri', ok, ok ? 'terbit + hapus konten sendiri sukses' : `terbit=${suksesTerbit} hapus=${suksesHapus} tanpaGalat=${tanpaGalat}`);
+      const topikMasihAda = isiAkhir.includes(judul);
+      // Kebijakan benar = swa-moderasi DITOLAK penjaga, konten tidak diubah.
+      const ok = !suksesTerbit && !suksesHapus && guardTerbit && guardHapus && topikMasihAda;
+      catat('L', 'Pendiri — swa-moderasi DITOLAK (creator≠verifier)', ok, ok ? 'penjaga menolak Terbitkan & Hapus konten sendiri' : `terbit=${suksesTerbit} hapus=${suksesHapus} guardTerbit=${guardTerbit} guardHapus=${guardHapus} topikAda=${topikMasihAda}`);
     } catch (error) {
       catat('L', 'Pendiri — moderasi konten sendiri', false, error.message.slice(0, 120));
     }
@@ -863,7 +869,7 @@ try {
       // user_accounts (email unik) — people.email bisa kembar sehingga kueri
       // per-email tidak deterministik.
       const idOrang = (await db.db.query("SELECT u.person_id AS id FROM v9.user_accounts u WHERE u.email='anggota@example.test'")).rows[0].id;
-      await db.db.query("INSERT INTO komunitas.ikuti_pengguna(pengikut_id, diikuti_id) SELECT a.id, s.id FROM v9.user_accounts a, v9.user_accounts s WHERE a.email='anggota@example.test' AND s.email='sekretaris@example.test' ON CONFLICT DO NOTHING");
+      await db.db.query("INSERT INTO komunitas.ikuti_pengguna(pengikut_id, diikuti_id) SELECT a.id, s.id FROM v9.user_accounts a, v9.user_accounts s WHERE a.email='anggota@example.test' AND s.email='sekretaris@example.test' AND NOT EXISTS (SELECT 1 FROM komunitas.ikuti_pengguna existing WHERE existing.pengikut_id=a.id AND existing.diikuti_id=s.id)");
       await db.db.query("INSERT INTO komunitas.favorit_profil(pemilik_id, target_id) SELECT a.id, b.id FROM v9.user_accounts a, v9.user_accounts b WHERE a.email='anggota@example.test' AND b.email='bendahara@example.test' ON CONFLICT DO NOTHING");
       await db.db.query("INSERT INTO v9.person_interests(organization_id, person_id, interest_key, interest_label) SELECT o.id, $1, 'berkebun', 'Berkebun' FROM v9.organizations o WHERE o.slug='srikandi-buana' ON CONFLICT DO NOTHING", [idOrang]);
 

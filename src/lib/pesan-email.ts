@@ -94,10 +94,18 @@ export async function prosesEmailRingkasan(): Promise<{ antre: number; terkirim:
 
     const dedupeKey = `ringkasan:${calon.user_id}:${hariIni}`;
     const dibuat = rowsFromResult<{ id: string; state: string }>(await sql`
-      INSERT INTO pesan.email_ringkasan (user_id, dedupe_key)
-      VALUES (${calon.user_id}, ${dedupeKey})
-      ON CONFLICT (dedupe_key) DO UPDATE SET state = pesan.email_ringkasan.state
-      RETURNING id, state
+      WITH updated AS (
+        UPDATE pesan.email_ringkasan SET state = pesan.email_ringkasan.state
+        WHERE dedupe_key = ${dedupeKey}
+        RETURNING id, state
+      ), inserted AS (
+        INSERT INTO pesan.email_ringkasan (user_id, dedupe_key)
+        SELECT ${calon.user_id}, ${dedupeKey}
+        WHERE NOT EXISTS (SELECT 1 FROM pesan.email_ringkasan AS existing
+          WHERE existing.dedupe_key = ${dedupeKey})
+        RETURNING id, state
+      )
+      SELECT id, state FROM updated UNION ALL SELECT id, state FROM inserted
     `);
     const pekerjaan = dibuat[0];
     if (!pekerjaan || pekerjaan.state !== "pending") {

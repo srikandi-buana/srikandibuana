@@ -82,8 +82,10 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   if (body.mode === "hapus_saya") {
     await sql`
-      INSERT INTO pesan.sembunyi (pesan_id, user_id) VALUES (${pesanId}, ${identity.userId})
-      ON CONFLICT (pesan_id, user_id) DO NOTHING
+      INSERT INTO pesan.sembunyi (pesan_id, user_id)
+      SELECT ${pesanId}::uuid, ${identity.userId}::uuid
+      WHERE NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS existing
+        WHERE existing.pesan_id = ${pesanId}::uuid AND existing.user_id = ${identity.userId}::uuid)
     `;
     return jsonSukses({ disembunyikan: true });
   }

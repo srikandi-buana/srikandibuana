@@ -47,10 +47,18 @@ export async function cariAtauBuatPribadi(userId: string, lawanId: string): Prom
   if (ada[0]) return ada[0].id;
 
   const dibuat = rowsFromResult<{ id: string }>(await sql`
-    INSERT INTO pesan.percakapan (jenis, kunci_unik, dibuat_oleh)
-    VALUES ('pribadi', ${kunci}, ${userId})
-    ON CONFLICT (kunci_unik) WHERE jenis = 'pribadi' DO UPDATE SET diperbarui_pada = now()
-    RETURNING id
+    WITH updated AS (
+      UPDATE pesan.percakapan SET diperbarui_pada = now()
+      WHERE kunci_unik = ${kunci} AND jenis = 'pribadi'
+      RETURNING id
+    ), inserted AS (
+      INSERT INTO pesan.percakapan (jenis, kunci_unik, dibuat_oleh)
+      SELECT 'pribadi', ${kunci}, ${userId}
+      WHERE NOT EXISTS (SELECT 1 FROM pesan.percakapan AS existing
+        WHERE existing.kunci_unik = ${kunci} AND existing.jenis = 'pribadi')
+      RETURNING id
+    )
+    SELECT id FROM updated UNION ALL SELECT id FROM inserted
   `);
   const percakapanId = dibuat[0]?.id ?? null;
   if (!percakapanId) {
@@ -262,8 +270,10 @@ export async function kirimPesan(input: {
   if (!pesanId) return { ok: false, kode: "tidak_ditemukan", pesan: "Gagal menyimpan pesan." };
 
   await sql`
-    INSERT INTO pesan.pembaca (pesan_id, user_id) VALUES (${pesanId}, ${input.userId})
-    ON CONFLICT (pesan_id, user_id) DO NOTHING
+    INSERT INTO pesan.pembaca (pesan_id, user_id)
+    SELECT ${pesanId}::uuid, ${input.userId}::uuid
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.pembaca AS existing
+      WHERE existing.pesan_id = ${pesanId}::uuid AND existing.user_id = ${input.userId}::uuid)
   `;
   await sql`
     UPDATE pesan.percakapan SET terakhir_pesan_pada = now(), diperbarui_pada = now()
@@ -346,8 +356,10 @@ export async function kirimPesan(input: {
       const balasId = balas[0]?.id;
       if (balasId) {
         await sql`
-          INSERT INTO pesan.pembaca (pesan_id, user_id) VALUES (${balasId}, ${botId})
-          ON CONFLICT (pesan_id, user_id) DO NOTHING
+          INSERT INTO pesan.pembaca (pesan_id, user_id)
+          SELECT ${balasId}::uuid, ${botId}::uuid
+          WHERE NOT EXISTS (SELECT 1 FROM pesan.pembaca AS existing
+            WHERE existing.pesan_id = ${balasId}::uuid AND existing.user_id = ${botId}::uuid)
         `;
       }
       await sql`
@@ -437,8 +449,15 @@ export async function gantiReaksi(
   } else {
     if (!(EMOJI_BOLEH as readonly string[]).includes(emoji)) return { ok: false, pesan: "Emoji tidak didukung." };
     await sql`
-      INSERT INTO pesan.reaksi (pesan_id, user_id, emoji) VALUES (${pesanId}, ${userId}, ${emoji})
-      ON CONFLICT (pesan_id, user_id) DO UPDATE SET emoji = EXCLUDED.emoji, dibuat_pada = now()
+      WITH updated AS (
+        UPDATE pesan.reaksi SET emoji = ${emoji}, dibuat_pada = now()
+        WHERE pesan_id = ${pesanId} AND user_id = ${userId}
+        RETURNING 1
+      )
+      INSERT INTO pesan.reaksi (pesan_id, user_id, emoji)
+      SELECT ${pesanId}::uuid, ${userId}::uuid, ${emoji}
+      WHERE NOT EXISTS (SELECT 1 FROM pesan.reaksi AS existing
+        WHERE existing.pesan_id = ${pesanId}::uuid AND existing.user_id = ${userId}::uuid)
     `;
   }
   return { ok: true };
@@ -459,8 +478,14 @@ export async function sematkanPesan(
   // Satu sematan per percakapan — sematan lama dilepas otomatis.
   await sql`DELETE FROM pesan.pin WHERE percakapan_id = ${percakapanId}`;
   await sql`
-    INSERT INTO pesan.pin (pesan_id, percakapan_id, oleh_id) VALUES (${pesanId}, ${percakapanId}, ${userId})
-    ON CONFLICT (pesan_id) DO UPDATE SET dibuat_pada = now()
+    WITH updated AS (
+      UPDATE pesan.pin SET dibuat_pada = now()
+      WHERE pesan_id = ${pesanId}
+      RETURNING 1
+    )
+    INSERT INTO pesan.pin (pesan_id, percakapan_id, oleh_id)
+    SELECT ${pesanId}::uuid, ${percakapanId}::uuid, ${userId}::uuid
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.pin AS existing WHERE existing.pesan_id = ${pesanId}::uuid)
   `;
   return { ok: true };
 }
@@ -550,7 +575,8 @@ export async function teruskanPesan(
     INSERT INTO pesan.lampiran (pesan_id, asset_id, nama_berkas, mime_type, ukuran)
     SELECT ${baruId}, l.asset_id, l.nama_berkas, l.mime_type, l.ukuran
     FROM pesan.lampiran AS l WHERE l.pesan_id = ${sumber.id}
-    ON CONFLICT DO NOTHING
+      AND NOT EXISTS (SELECT 1 FROM pesan.lampiran AS existing
+        WHERE existing.pesan_id = ${baruId} AND existing.asset_id = l.asset_id)
   `;
   await sql`UPDATE pesan.percakapan SET terakhir_pesan_pada = now() WHERE id = ${kePercakapanId}`;
   return { ok: true, pesanBaruId: baruId };
@@ -574,10 +600,18 @@ export async function cariAtauBuatKomunitas(userId: string): Promise<
   if (!anggota[0]) return { ok: false, pesan: "Hanya anggota komunitas yang dapat membuka grup ini." };
 
   const dibuat = rowsFromResult<{ id: string }>(await sql`
-    INSERT INTO pesan.percakapan (jenis, kunci_unik, judul, dibuat_oleh)
-    VALUES ('komunitas', 'komunitas', 'Grup Komunitas', ${userId})
-    ON CONFLICT (kunci_unik) WHERE jenis = 'komunitas' DO UPDATE SET diperbarui_pada = now()
-    RETURNING id
+    WITH updated AS (
+      UPDATE pesan.percakapan SET diperbarui_pada = now()
+      WHERE kunci_unik = 'komunitas' AND jenis = 'komunitas'
+      RETURNING id
+    ), inserted AS (
+      INSERT INTO pesan.percakapan (jenis, kunci_unik, judul, dibuat_oleh)
+      SELECT 'komunitas', 'komunitas', 'Grup Komunitas', ${userId}
+      WHERE NOT EXISTS (SELECT 1 FROM pesan.percakapan AS existing
+        WHERE existing.kunci_unik = 'komunitas' AND existing.jenis = 'komunitas')
+      RETURNING id
+    )
+    SELECT id FROM updated UNION ALL SELECT id FROM inserted
   `);
   const percakapanId = dibuat[0]?.id;
   if (!percakapanId) {

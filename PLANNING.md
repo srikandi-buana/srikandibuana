@@ -67,8 +67,8 @@
 > perbandingan ≥2 lapisan kompatibilitas → view baca + cermin tulis satu-arah;
 > invarian dual-read; gerbang golden per endpoint; arsip tanpa DROP) +
 > `test:mobile-golden-contract` (regresi golden) + `test:mobile-migration-map`
-> (peta 28/28 tabel legacy cocok DDL, status kini `in-progress` — pilot
-> `komunitas.kategori` berpenanda `migrated`). **Batch B (30 Nov 2026,
+> (peta 28/28 tabel legacy cocok DDL, status saat itu `in-progress` — kini
+> `done` setelah batch I; pilot `komunitas.kategori` berpenanda `migrated`). **Batch B (30 Nov 2026,
 > migrasi 0122+ DIMULAI):** `0122_v9_forum_categories_compat.sql` (pilot
 > ADR-008 Tahap A: `v9.forum_categories` + backfill idempoten + trigger cermin
 > satu arah legacy→v9 + GRANT + self-registration ledger; parity 128=128) +
@@ -89,10 +89,18 @@
 > & do-nothing dijaga, `test:laporan-dual-write` 9/9**; **sisa klaster
 > komunitas ✅ 0127 — pengumuman+agenda+lampiran+riwayat_sosial, polos tanpa
 > patch kode, `test:wadah-dual-write` 7/7**; **batang PESAN ✅ 0128 — 6 tabel,
-> kontrak DO NOTHING + UPSERT (CTE) dijaga, `test:pesan-dual-write` 7/7;
-> peta 20/28 migrated**).
-> Tahap berikutnya: Tahap C kategori / Tahap A–B 8 tabel pesan.* sisanya / Fase 7
-> — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
+> kontrak DO NOTHING + UPSERT (CTE) dijaga, `test:pesan-dual-write` 7/7).
+> **Batch I (batch terakhir) ✅ 0129 — Tahap A+B TUNTAS:** 8 tabel pesan.*
+> terakhir (permintaan, preferensi, blokir, kehadiran, langganan_push,
+> email_ringkasan, reaksi, pin) + **6 situs luputan batch H dikonversi**
+> (ON CONFLICT pada view = error; sapuan `grep -A30 "INSERT INTO <schema>.<tabel>"`
+> wajib) + **koreksi tabrakan nama fungsi `v9.mirror_attachment_*` 0127 vs
+> 0128** (tubuh lintas domain tertimpa → semua unggah lampiran kabar komunitas
+> gagal; fungsi pesan → `mirror_msg_attachment_*`), `test:pesan-sisa-dual-write`
+> 8/8 + `test:form-interactions` 21/21 (L diselaraskan kebijakan
+> creator≠verifier: swa-moderasi DITOLAK). **Peta 28/28 migrated, status
+> `done`.** Tahap berikutnya: masa pantau + Tahap C (kode menulis v9 langsung)
+> / Fase 7 — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
 > ⚠️ **Rekonstruksi 2026-11-30.** Berkas kerja ini (dan `docs/progress/RINGKASAN.md`) pernah

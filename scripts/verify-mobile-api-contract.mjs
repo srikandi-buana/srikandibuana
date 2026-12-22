@@ -52,7 +52,7 @@ assert.match(communityFollowRoute, /EXISTS \(SELECT 1 FROM changed\)/, "communit
 assert.match(communityFollowRoute, /NOT EXISTS \(SELECT 1 FROM changed\)/, "community unfollow result excludes a just-deleted row");
 assert.ok(memberFollowRoute.includes("membership.organization_id = ${identity.organizationId}"));
 assert.match(memberFollowRoute, /preference\.izinPengikut === "tidak_ada"/);
-assert.match(memberFollowRoute, /ON CONFLICT \(pengikut_id, diikuti_id\) DO NOTHING/);
+assert.match(memberFollowRoute, /WHERE NOT EXISTS \(SELECT 1 FROM komunitas\.ikuti_pengguna AS existing/);
 assert.ok(mobileDirectoryScreen.includes("/api/mobile/member/follow"));
 assert.match(mobileDirectoryScreen, /diikuti \? "Diikuti" : "Ikuti"/);
 assert.ok(mobileCommunityScreen.includes("/api/mobile/community/follow"));

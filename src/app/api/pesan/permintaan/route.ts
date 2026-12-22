@@ -62,8 +62,9 @@ export async function POST(request: Request) {
     `;
     await sql`
       INSERT INTO pesan.blokir (pemblokir_id, diblokir_id)
-      VALUES (${identity.userId}, ${permintaan.pengirim_id})
-      ON CONFLICT (pemblokir_id, diblokir_id) DO NOTHING
+      SELECT ${identity.userId}::uuid, ${permintaan.pengirim_id}::uuid
+      WHERE NOT EXISTS (SELECT 1 FROM pesan.blokir AS existing
+        WHERE existing.pemblokir_id = ${identity.userId}::uuid AND existing.diblokir_id = ${permintaan.pengirim_id}::uuid)
     `;
     await sql`
       UPDATE pesan.peserta SET arsip_pada = COALESCE(arsip_pada, now())
