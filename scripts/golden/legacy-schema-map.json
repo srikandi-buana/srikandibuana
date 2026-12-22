@@ -54,7 +54,8 @@
         "topik_id",
         "balasan_id",
         "pelapor_id"
-      ]
+      ],
+      "migrated": "0126 (Tahap A+B: view kunci kolom lama + cermin dua arah; laporan: exception kontrak dipertahankan, laporan_akun: do-nothing semantics)"
     },
     "komunitas.laporan_akun": {
       "target": "v9.community_account_reports",
@@ -62,7 +63,8 @@
         "id",
         "pelapor_id",
         "terlapor_id"
-      ]
+      ],
+      "migrated": "0126 (Tahap A+B: view kunci kolom lama + cermin dua arah; laporan: exception kontrak dipertahankan, laporan_akun: do-nothing semantics)"
     },
     "komunitas.favorit_profil": {
       "target": "v9.community_profile_favorites",
