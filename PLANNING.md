@@ -88,8 +88,10 @@
 > 6/6**; **lapisan moderasi ✅ 0126 — laporan+laporan_akun, kontrak exception
 > & do-nothing dijaga, `test:laporan-dual-write` 9/9**; **sisa klaster
 > komunitas ✅ 0127 — pengumuman+agenda+lampiran+riwayat_sosial, polos tanpa
-> patch kode, `test:wadah-dual-write` 7/7; peta 14/28 migrated**).
-> Tahap berikutnya: Tahap C kategori / Tahap A–B 14 tabel pesan.* / Fase 7
+> patch kode, `test:wadah-dual-write` 7/7**; **batang PESAN ✅ 0128 — 6 tabel,
+> kontrak DO NOTHING + UPSERT (CTE) dijaga, `test:pesan-dual-write` 7/7;
+> peta 20/28 migrated**).
+> Tahap berikutnya: Tahap C kategori / Tahap A–B 8 tabel pesan.* sisanya / Fase 7
 > — menunggu arahan. Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 

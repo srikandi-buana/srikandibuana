@@ -33,8 +33,9 @@ export async function pastikanPercakapanBidang(fieldKey: string, userId: string)
   if (ada[0]?.id) {
     await sql`
       INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
-      VALUES (${ada[0].id}, ${userId}, 'anggota')
-      ON CONFLICT (percakapan_id, user_id) DO NOTHING
+      SELECT ${ada[0].id}::uuid, ${userId}::uuid, 'anggota'
+      WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
+        WHERE existing.percakapan_id = ${ada[0].id}::uuid AND existing.user_id = ${userId}::uuid)
     `;
     return ada[0].id;
   }
@@ -50,7 +51,12 @@ export async function pastikanPercakapanBidang(fieldKey: string, userId: string)
     percakapanId = dibuat[0]?.id ?? null;
     sayaMembuat = percakapanId !== null;
   } catch {
-    // Balapan pembuatan ganda — kalah dari pemegang indeks unik bidang; pakai pemenangnya.
+    // Balapan pembuatan ganda — kalah dari pemegang indeks unik bidang.
+    percakapanId = null;
+  }
+  if (!percakapanId) {
+    // Kekalahan balapan: exception unique_violation ATAU RETURNING kosong
+    // (view menelan duplikat) — keduanya jatuh ke pemegang indeks unik bidang.
     const ulang = rowsFromResult<{ id: string }>(await sql`
       SELECT id FROM pesan.percakapan WHERE bidang = ${fieldKey}
     `);
@@ -60,8 +66,9 @@ export async function pastikanPercakapanBidang(fieldKey: string, userId: string)
 
   await sql`
     INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
-    VALUES (${percakapanId}, ${userId}, ${sayaMembuat ? 'admin' : 'anggota'})
-    ON CONFLICT (percakapan_id, user_id) DO NOTHING
+    SELECT ${percakapanId}::uuid, ${userId}::uuid, ${sayaMembuat ? 'admin' : 'anggota'}
+    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
+      WHERE existing.percakapan_id = ${percakapanId}::uuid AND existing.user_id = ${userId}::uuid)
   `;
   if (sayaMembuat) {
     await sql`

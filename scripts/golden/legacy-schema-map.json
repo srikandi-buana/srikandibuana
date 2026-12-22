@@ -132,7 +132,8 @@
         "jenis",
         "kunci_unik",
         "dibuat_oleh"
-      ]
+      ],
+      "migrated": "0128 (Tahap A+B: view kunci kolom lama + cermin dua arah; kontrak DO NOTHING + UPSERT via CTE)"
     },
     "pesan.peserta": {
       "target": "v9.messages_participants",
@@ -140,7 +141,8 @@
         "id",
         "percakapan_id",
         "user_id"
-      ]
+      ],
+      "migrated": "0128 (Tahap A+B: view kunci kolom lama + cermin dua arah; kontrak DO NOTHING + UPSERT via CTE)"
     },
     "pesan.pesan": {
       "target": "v9.messages",
@@ -148,7 +150,8 @@
         "id",
         "percakapan_id",
         "pengirim_id"
-      ]
+      ],
+      "migrated": "0128 (Tahap A+B: view kunci kolom lama + cermin dua arah; kontrak DO NOTHING + UPSERT via CTE)"
     },
     "pesan.lampiran": {
       "target": "v9.messages_attachments",
@@ -156,14 +159,16 @@
         "id",
         "pesan_id",
         "asset_id"
-      ]
+      ],
+      "migrated": "0128 (Tahap A+B: view kunci kolom lama + cermin dua arah; kontrak DO NOTHING + UPSERT via CTE)"
     },
     "pesan.pembaca": {
       "target": "v9.messages_reads",
       "keyColumns": [
         "pesan_id",
         "user_id"
-      ]
+      ],
+      "migrated": "0128 (Tahap A+B: view kunci kolom lama + cermin dua arah; kontrak DO NOTHING + UPSERT via CTE)"
     },
     "pesan.pin": {
       "target": "v9.messages_pins",
@@ -178,7 +183,8 @@
       "keyColumns": [
         "pesan_id",
         "user_id"
-      ]
+      ],
+      "migrated": "0128 (Tahap A+B: view kunci kolom lama + cermin dua arah; kontrak DO NOTHING + UPSERT via CTE)"
     },
     "pesan.reaksi": {
       "target": "v9.messages_reactions",
