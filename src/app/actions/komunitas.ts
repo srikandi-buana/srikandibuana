@@ -207,8 +207,8 @@ export async function toggleIkutiKategori(
 
     const current = rowsFromResult<{ diikuti: boolean }>(await sql`
       SELECT EXISTS (
-        SELECT 1 FROM komunitas.ikuti_kategori
-        WHERE user_id = ${user.userId} AND kategori_id = ${target.id}::uuid
+        SELECT 1 FROM v9.community_category_follows
+        WHERE user_id = ${user.userId} AND category_id = ${target.id}::uuid
       ) AS diikuti
     `)[0];
     const sebelumnya = Boolean(current?.diikuti);
@@ -216,14 +216,14 @@ export async function toggleIkutiKategori(
 
     if (diikuti && !sebelumnya) {
       await sql`
-        INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
+        INSERT INTO v9.community_category_follows (user_id, category_id)
         SELECT ${user.userId}, ${target.id}::uuid
-        WHERE NOT EXISTS (SELECT 1 FROM komunitas.ikuti_kategori AS existing WHERE existing.user_id = ${user.userId} AND existing.kategori_id = ${target.id}::uuid)
+        WHERE NOT EXISTS (SELECT 1 FROM v9.community_category_follows AS existing WHERE existing.user_id = ${user.userId} AND existing.category_id = ${target.id}::uuid)
       `;
     } else if (!diikuti && sebelumnya) {
       await sql`
-        DELETE FROM komunitas.ikuti_kategori
-        WHERE user_id = ${user.userId} AND kategori_id = ${target.id}::uuid
+        DELETE FROM v9.community_category_follows
+        WHERE user_id = ${user.userId} AND category_id = ${target.id}::uuid
       `;
     }
 
@@ -347,8 +347,8 @@ export async function toggleIkutiPengguna(
 
     const current = rowsFromResult<{ diikuti: boolean }>(await sql`
       SELECT EXISTS (
-        SELECT 1 FROM komunitas.ikuti_pengguna
-        WHERE pengikut_id = ${user.userId} AND diikuti_id = ${diikutiId}::uuid
+        SELECT 1 FROM v9.community_user_follows
+        WHERE follower_id = ${user.userId} AND followed_id = ${diikutiId}::uuid
       ) AS diikuti
     `)[0];
     const sebelumnya = Boolean(current?.diikuti);
@@ -362,14 +362,14 @@ export async function toggleIkutiPengguna(
         return { ok: false, diikuti: previous.diikuti, message: "Pengguna ini tidak menerima pengikut baru." };
       }
       await sql`
-        INSERT INTO komunitas.ikuti_pengguna (pengikut_id, diikuti_id)
+        INSERT INTO v9.community_user_follows (follower_id, followed_id)
         SELECT ${user.userId}, ${diikutiId}::uuid
-        WHERE NOT EXISTS (SELECT 1 FROM komunitas.ikuti_pengguna AS existing WHERE existing.pengikut_id = ${user.userId} AND existing.diikuti_id = ${diikutiId}::uuid)
+        WHERE NOT EXISTS (SELECT 1 FROM v9.community_user_follows AS existing WHERE existing.follower_id = ${user.userId} AND existing.followed_id = ${diikutiId}::uuid)
       `;
     } else if (!diikuti && sebelumnya) {
       await sql`
-        DELETE FROM komunitas.ikuti_pengguna
-        WHERE pengikut_id = ${user.userId} AND diikuti_id = ${diikutiId}::uuid
+        DELETE FROM v9.community_user_follows
+        WHERE follower_id = ${user.userId} AND followed_id = ${diikutiId}::uuid
       `;
     }
 
@@ -403,19 +403,19 @@ export async function toggleFavoritProfil(formData: FormData): Promise<void> {
   const sql = getV9Sql();
   try {
     const existing = rowsFromResult<{ pemilik_id: string }>(await sql`
-      SELECT pemilik_id FROM komunitas.favorit_profil
-      WHERE pemilik_id = ${user.userId} AND target_id = ${targetId}::uuid
+      SELECT owner_id AS pemilik_id FROM v9.community_profile_favorites
+      WHERE owner_id = ${user.userId} AND target_id = ${targetId}::uuid
     `);
     if (existing[0]) {
       await sql`
-        DELETE FROM komunitas.favorit_profil
-        WHERE pemilik_id = ${user.userId} AND target_id = ${targetId}::uuid
+        DELETE FROM v9.community_profile_favorites
+        WHERE owner_id = ${user.userId} AND target_id = ${targetId}::uuid
       `;
     } else {
       await sql`
-        INSERT INTO komunitas.favorit_profil (pemilik_id, target_id)
+        INSERT INTO v9.community_profile_favorites (owner_id, target_id)
         SELECT ${user.userId}, ${targetId}::uuid
-        WHERE NOT EXISTS (SELECT 1 FROM komunitas.favorit_profil AS existing WHERE existing.pemilik_id = ${user.userId} AND existing.target_id = ${targetId}::uuid)
+        WHERE NOT EXISTS (SELECT 1 FROM v9.community_profile_favorites AS existing WHERE existing.owner_id = ${user.userId} AND existing.target_id = ${targetId}::uuid)
       `;
     }
     const aksiRiwayat = existing[0] ? "hapus_favorit_profil" : "favorit_profil";
@@ -573,9 +573,9 @@ export async function hapusHubunganSosialMassal(input: { target?: unknown }): Pr
     if (ikuti.length) {
       const rows = rowsFromResult<{ n: number }>(await sql`
         WITH dihapus AS (
-          DELETE FROM komunitas.ikuti_pengguna
-          WHERE pengikut_id = ${user.userId} AND diikuti_id = ANY(${ikuti}::uuid[])
-          RETURNING diikuti_id AS target_id
+          DELETE FROM v9.community_user_follows
+          WHERE follower_id = ${user.userId} AND followed_id = ANY(${ikuti}::uuid[])
+          RETURNING followed_id AS target_id
         ), riwayat AS (
           INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
           SELECT ${user.userId}, 'berhenti_ikuti_pengguna', 'pengguna', d.target_id,
@@ -591,8 +591,8 @@ export async function hapusHubunganSosialMassal(input: { target?: unknown }): Pr
     if (favorit.length) {
       const rows = rowsFromResult<{ n: number }>(await sql`
         WITH dihapus AS (
-          DELETE FROM komunitas.favorit_profil
-          WHERE pemilik_id = ${user.userId} AND target_id = ANY(${favorit}::uuid[])
+          DELETE FROM v9.community_profile_favorites
+          WHERE owner_id = ${user.userId} AND target_id = ANY(${favorit}::uuid[])
           RETURNING target_id
         ), riwayat AS (
           INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
@@ -609,9 +609,9 @@ export async function hapusHubunganSosialMassal(input: { target?: unknown }): Pr
     if (kategori.length) {
       const rows = rowsFromResult<{ n: number }>(await sql`
         WITH dihapus AS (
-          DELETE FROM komunitas.ikuti_kategori
-          WHERE user_id = ${user.userId} AND kategori_id = ANY(${kategori}::uuid[])
-          RETURNING kategori_id AS target_id
+          DELETE FROM v9.community_category_follows
+          WHERE user_id = ${user.userId} AND category_id = ANY(${kategori}::uuid[])
+          RETURNING category_id AS target_id
         ), riwayat AS (
           INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
           SELECT ${user.userId}, 'berhenti_ikuti_kategori', 'kategori', d.target_id,

@@ -588,14 +588,14 @@ export async function teruskanPesan(
  * Cari atau buat grup percakapan komunitas (idempoten lewat kunci_unik
  * 'komunitas'). HANYA dibuat saat diminta anggota komunitas (lazy) — tidak
  * otomatis saat komunitas dibentuk. Keanggotaan disinkronkan dari
- * komunitas.anggota_komunitas setiap kali dibuka.
+ * v9.community_members setiap kali dibuka.
  */
 export async function cariAtauBuatKomunitas(userId: string): Promise<
   { ok: true; percakapanId: string } | { ok: false; pesan: string }
 > {
   const sql = getV9Sql();
   const anggota = rowsFromResult<{ peran: string }>(await sql`
-    SELECT peran FROM komunitas.anggota_komunitas WHERE user_id = ${userId} LIMIT 1
+    SELECT role AS peran FROM v9.community_members WHERE user_id = ${userId} LIMIT 1
   `);
   if (!anggota[0]) return { ok: false, pesan: "Hanya anggota komunitas yang dapat membuka grup ini." };
 
@@ -632,19 +632,19 @@ export async function sinkronAnggotaKomunitas(percakapanId: string): Promise<voi
   await sql`
     WITH updated AS (
       UPDATE pesan.peserta AS p SET keluar_pada = NULL
-      FROM komunitas.anggota_komunitas AS ak
+      FROM v9.community_members AS ak
       WHERE p.percakapan_id = ${percakapanId}::uuid AND p.user_id = ak.user_id
       RETURNING 1
     )
     INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
-    SELECT ${percakapanId}::uuid, ak.user_id, CASE WHEN ak.peran = 'pengelola' THEN 'admin' ELSE 'anggota' END
-    FROM komunitas.anggota_komunitas AS ak
+    SELECT ${percakapanId}::uuid, ak.user_id, CASE WHEN ak.role = 'pengelola' THEN 'admin' ELSE 'anggota' END
+    FROM v9.community_members AS ak
     WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS p
       WHERE p.percakapan_id = ${percakapanId}::uuid AND p.user_id = ak.user_id)
   `;
   await sql`
     UPDATE pesan.peserta AS p SET keluar_pada = now()
     WHERE p.percakapan_id = ${percakapanId} AND p.keluar_pada IS NULL
-      AND NOT EXISTS (SELECT 1 FROM komunitas.anggota_komunitas AS ak WHERE ak.user_id = p.user_id)
+      AND NOT EXISTS (SELECT 1 FROM v9.community_members AS ak WHERE ak.user_id = p.user_id)
   `;
 }

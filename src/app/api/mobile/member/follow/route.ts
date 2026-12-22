@@ -50,23 +50,23 @@ export async function POST(request: Request) {
         return fail(403, "Pengguna ini tidak menerima pengikut baru.");
       }
       await sql`
-        INSERT INTO komunitas.ikuti_pengguna (pengikut_id, diikuti_id)
+        INSERT INTO v9.community_user_follows (follower_id, followed_id)
         SELECT ${identity.userId}::uuid, ${targetUserId}::uuid
-        WHERE NOT EXISTS (SELECT 1 FROM komunitas.ikuti_pengguna AS existing WHERE existing.pengikut_id = ${identity.userId}::uuid AND existing.diikuti_id = ${targetUserId}::uuid)
+        WHERE NOT EXISTS (SELECT 1 FROM v9.community_user_follows AS existing WHERE existing.follower_id = ${identity.userId}::uuid AND existing.followed_id = ${targetUserId}::uuid)
       `;
     } else {
       await sql`
-        DELETE FROM komunitas.ikuti_pengguna
-        WHERE pengikut_id = ${identity.userId}::uuid
-          AND diikuti_id = ${targetUserId}::uuid
+        DELETE FROM v9.community_user_follows
+        WHERE follower_id = ${identity.userId}::uuid
+          AND followed_id = ${targetUserId}::uuid
       `;
     }
 
     const status = rowsFromResult<{ diikuti: boolean }>(await sql`
       SELECT EXISTS (
-        SELECT 1 FROM komunitas.ikuti_pengguna
-        WHERE pengikut_id = ${identity.userId}::uuid
-          AND diikuti_id = ${targetUserId}::uuid
+        SELECT 1 FROM v9.community_user_follows
+        WHERE follower_id = ${identity.userId}::uuid
+          AND followed_id = ${targetUserId}::uuid
       ) AS diikuti
     `)[0];
     return NextResponse.json({

@@ -24,7 +24,7 @@ export interface ProfilKomunitas {
   status: string;
 }
 
-/** Statistik sosial nyata (komunitas.ikuti_pengguna) — terpisah dari keanggotaan. */
+/** Statistik sosial nyata (v9.community_user_follows) — terpisah dari keanggotaan. */
 export interface ProfilSosial {
   jumlahPengikut: number;
   jumlahMengikuti: number;

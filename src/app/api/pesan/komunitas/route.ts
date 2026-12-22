@@ -1,7 +1,7 @@
 /**
  * /api/pesan/komunitas — grup percakapan komunitas (jenis 'komunitas').
  * POST: cari-atau-buat (idempoten) + sinkron anggota dari komunitas.
- * Hanya anggota komunitas (komunitas.anggota_komunitas) yang boleh membuka.
+ * Hanya anggota komunitas (v9.community_members) yang boleh membuka.
  */
 import { jagaApi, jsonGagal, jsonSukses } from "@/lib/pesan-api";
 import { cariAtauBuatKomunitas } from "@/lib/pesan-kirim";

@@ -44,18 +44,18 @@ export async function POST(request: Request) {
             SELECT id, slug FROM v9.forum_categories WHERE slug = ${slug} LIMIT 1
           ),
           changed AS (
-            INSERT INTO komunitas.ikuti_kategori (user_id, kategori_id)
+            INSERT INTO v9.community_category_follows (user_id, category_id)
             SELECT ${identity.userId}, target.id FROM target
-            WHERE NOT EXISTS (SELECT 1 FROM komunitas.ikuti_kategori AS existing WHERE existing.user_id = ${identity.userId} AND existing.kategori_id = target.id)
+            WHERE NOT EXISTS (SELECT 1 FROM v9.community_category_follows AS existing WHERE existing.user_id = ${identity.userId} AND existing.category_id = target.id)
             RETURNING 1
           )
           SELECT target.slug,
             (
               EXISTS (SELECT 1 FROM changed)
               OR EXISTS (
-                SELECT 1 FROM komunitas.ikuti_kategori AS followed
+                SELECT 1 FROM v9.community_category_follows AS followed
                 WHERE followed.user_id = ${identity.userId}
-                  AND followed.kategori_id = target.id
+                  AND followed.category_id = target.id
               )
             ) AS diikuti
           FROM target
@@ -65,18 +65,18 @@ export async function POST(request: Request) {
             SELECT id, slug FROM v9.forum_categories WHERE slug = ${slug} LIMIT 1
           ),
           changed AS (
-            DELETE FROM komunitas.ikuti_kategori AS followed
+            DELETE FROM v9.community_category_follows AS followed
             USING target
             WHERE followed.user_id = ${identity.userId}
-              AND followed.kategori_id = target.id
+              AND followed.category_id = target.id
             RETURNING 1
           )
           SELECT target.slug,
             (
               EXISTS (
-                SELECT 1 FROM komunitas.ikuti_kategori AS followed
+                SELECT 1 FROM v9.community_category_follows AS followed
                 WHERE followed.user_id = ${identity.userId}
-                  AND followed.kategori_id = target.id
+                  AND followed.category_id = target.id
               ) AND NOT EXISTS (SELECT 1 FROM changed)
             ) AS diikuti
           FROM target

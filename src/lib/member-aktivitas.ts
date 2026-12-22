@@ -58,9 +58,9 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
       topik.content AS isi, topik.kind AS jenis, kategori.slug AS kategori_slug, topik.view_count AS jumlah_dilihat,
       to_char(topik.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
       topik.reply_count AS jumlah_balasan,
-      (SELECT count(*) FROM komunitas.suka AS s WHERE s.topik_id = topik.id)::int AS jumlah_suka,
-      (SELECT count(*) > 0 FROM komunitas.suka AS s
-        WHERE s.topik_id = topik.id AND s.pengguna_id = ${userId}::uuid) AS disukai_saya
+      (SELECT count(*) FROM v9.forum_likes AS s WHERE s.topic_id = topik.id)::int AS jumlah_suka,
+      (SELECT count(*) > 0 FROM v9.forum_likes AS s
+        WHERE s.topic_id = topik.id AND s.user_id = ${userId}::uuid) AS disukai_saya
     FROM v9.forum_topics AS topik
     INNER JOIN v9.forum_categories AS kategori ON kategori.id = topik.category_id
     WHERE topik.author_id = ${userId}::uuid AND topik.status = 'aktif'
@@ -94,7 +94,7 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
       balasan.id::text, topik.title AS topik_judul, topik.slug AS topik_slug,
       LEFT(balasan.content, 160) AS isi,
       to_char(balasan.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD') AS waktu,
-      (SELECT count(*) FROM komunitas.suka AS s WHERE s.balasan_id = balasan.id)::int AS jumlah_suka
+      (SELECT count(*) FROM v9.forum_likes AS s WHERE s.reply_id = balasan.id)::int AS jumlah_suka
     FROM v9.forum_replies AS balasan
     INNER JOIN v9.forum_topics AS topik ON topik.id = balasan.topic_id
     WHERE balasan.author_id = ${userId}::uuid AND balasan.status = 'aktif'
@@ -111,15 +111,15 @@ export async function loadAktivitasSaya(userId: string): Promise<AktivitasSaya> 
   }));
 
   const diterimaRows = rowsFromResult<{ n: number }>(await sql`
-    SELECT count(*)::int AS n FROM komunitas.suka AS s
-    INNER JOIN v9.forum_topics AS t ON t.id = s.topik_id AND t.author_id = ${userId}::uuid
+    SELECT count(*)::int AS n FROM v9.forum_likes AS s
+    INNER JOIN v9.forum_topics AS t ON t.id = s.topic_id AND t.author_id = ${userId}::uuid
   `);
   const diterimaBalasanRows = rowsFromResult<{ n: number }>(await sql`
-    SELECT count(*)::int AS n FROM komunitas.suka AS s
-    INNER JOIN v9.forum_replies AS b ON b.id = s.balasan_id AND b.author_id = ${userId}::uuid
+    SELECT count(*)::int AS n FROM v9.forum_likes AS s
+    INNER JOIN v9.forum_replies AS b ON b.id = s.reply_id AND b.author_id = ${userId}::uuid
   `);
   const diberiRows = rowsFromResult<{ n: number }>(await sql`
-    SELECT count(*)::int AS n FROM komunitas.suka AS s WHERE s.pengguna_id = ${userId}::uuid
+    SELECT count(*)::int AS n FROM v9.forum_likes AS s WHERE s.user_id = ${userId}::uuid
   `);
   result.sukaDiterima = Number(diterimaRows[0]?.n ?? 0) + Number(diterimaBalasanRows[0]?.n ?? 0);
   result.sukaDiberi = Number(diberiRows[0]?.n ?? 0);
@@ -133,8 +133,8 @@ export async function loadProfilKomunitas(
 ): Promise<{ peran: string; status: string } | null> {
   const sql = getV9Sql();
   const rows = rowsFromResult<{ peran: string | null; sumber: string | null }>(await sql`
-    SELECT peran, sumber
-    FROM komunitas.anggota_komunitas
+    SELECT role AS peran, source AS sumber
+    FROM v9.community_members
     WHERE user_id = ${userId}::uuid
     LIMIT 1
   `);
@@ -146,7 +146,7 @@ export async function loadProfilKomunitas(
   };
 }
 
-/** Hubungan sosial nyata (komunitas.ikuti_pengguna) — terpisah dari keanggotaan. */
+/** Hubungan sosial nyata (v9.community_user_follows) — terpisah dari keanggotaan. */
 export interface HubunganSosialItem {
   userId: string;
   personId: string | null;
@@ -172,8 +172,8 @@ export async function loadHubunganSosial(userId: string): Promise<HubunganSosial
   };
   const counts = rowsFromResult<{ pengikut: number; mengikuti: number }>(await sql`
     SELECT
-      (SELECT count(*) FROM komunitas.ikuti_pengguna WHERE diikuti_id = ${userId}::uuid)::int AS pengikut,
-      (SELECT count(*) FROM komunitas.ikuti_pengguna WHERE pengikut_id = ${userId}::uuid)::int AS mengikuti
+      (SELECT count(*) FROM v9.community_user_follows WHERE followed_id = ${userId}::uuid)::int AS pengikut,
+      (SELECT count(*) FROM v9.community_user_follows WHERE follower_id = ${userId}::uuid)::int AS mengikuti
   `);
   result.jumlahPengikut = Number(counts[0]?.pengikut ?? 0);
   result.jumlahMengikuti = Number(counts[0]?.mengikuti ?? 0);
@@ -183,12 +183,12 @@ export async function loadHubunganSosial(userId: string): Promise<HubunganSosial
       account.id::text AS user_id,
       person.id::text AS person_id,
       COALESCE(NULLIF(person.preferred_name, ''), NULLIF(person.full_name, ''), 'Anggota') AS nama,
-      to_char(ip.dibuat_pada, 'YYYY-MM-DD') AS waktu
-    FROM komunitas.ikuti_pengguna AS ip
-    INNER JOIN v9.user_accounts AS account ON account.id = ip.pengikut_id
+      to_char(ip.created_at, 'YYYY-MM-DD') AS waktu
+    FROM v9.community_user_follows AS ip
+    INNER JOIN v9.user_accounts AS account ON account.id = ip.follower_id
     INNER JOIN v9.people AS person ON person.id = account.person_id
-    WHERE ip.diikuti_id = ${userId}::uuid
-    ORDER BY ip.dibuat_pada DESC
+    WHERE ip.followed_id = ${userId}::uuid
+    ORDER BY ip.created_at DESC
     LIMIT 6
   `);
   result.pengikutBaru = pengikutRows.map((row) => ({
@@ -203,12 +203,12 @@ export async function loadHubunganSosial(userId: string): Promise<HubunganSosial
       account.id::text AS user_id,
       person.id::text AS person_id,
       COALESCE(NULLIF(person.preferred_name, ''), NULLIF(person.full_name, ''), 'Anggota') AS nama,
-      to_char(ip.dibuat_pada, 'YYYY-MM-DD') AS waktu
-    FROM komunitas.ikuti_pengguna AS ip
-    INNER JOIN v9.user_accounts AS account ON account.id = ip.diikuti_id
+      to_char(ip.created_at, 'YYYY-MM-DD') AS waktu
+    FROM v9.community_user_follows AS ip
+    INNER JOIN v9.user_accounts AS account ON account.id = ip.followed_id
     INNER JOIN v9.people AS person ON person.id = account.person_id
-    WHERE ip.pengikut_id = ${userId}::uuid
-    ORDER BY ip.dibuat_pada DESC
+    WHERE ip.follower_id = ${userId}::uuid
+    ORDER BY ip.created_at DESC
     LIMIT 6
   `);
   result.mengikutiBaru = mengikutiRows.map((row) => ({

@@ -157,7 +157,7 @@ export async function loadMemberProfileView(
       to_char(account.created_at, 'YYYY-MM-DD') AS bergabung_akun,
       (SELECT count(*) FROM v9.forum_topics t WHERE t.author_id = account.id AND t.status = 'aktif')::int AS jumlah_postingan,
       (SELECT count(*) FROM v9.forum_replies b WHERE b.author_id = account.id)::int AS jumlah_kontribusi,
-      (SELECT count(*) FROM komunitas.ikuti_kategori ik WHERE ik.user_id = account.id)::int AS jumlah_komunitas,
+      (SELECT count(*) FROM v9.community_category_follows ik WHERE ik.user_id = account.id)::int AS jumlah_komunitas,
       profile.summary,
       profile.status_personal,
       profile.tampilkan_aktivitas,
@@ -239,11 +239,11 @@ export async function loadMemberProfileView(
   const aktivitas: MemberProfileAktivitas[] = [];
   if (row.account_user_id) {
     const ikutRows = rowsFromResult<{ nama: string; waktu: string }>(await sql`
-      SELECT k.name AS nama, to_char(i.dibuat_pada, 'YYYY-MM-DD"T"HH24:MI') AS waktu
-      FROM komunitas.ikuti_kategori AS i
-      INNER JOIN v9.forum_categories AS k ON k.id = i.kategori_id
+      SELECT k.name AS nama, to_char(i.created_at, 'YYYY-MM-DD"T"HH24:MI') AS waktu
+      FROM v9.community_category_follows AS i
+      INNER JOIN v9.forum_categories AS k ON k.id = i.category_id
       WHERE i.user_id = ${row.account_user_id}::uuid
-      ORDER BY i.dibuat_pada DESC
+      ORDER BY i.created_at DESC
       LIMIT 3
     `);
     for (const item of ikutRows) {

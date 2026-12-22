@@ -268,8 +268,8 @@ export async function adaBlokir(sql: SqlV9, a: string, b: string): Promise<boole
 export async function sudahMengikuti(sql: SqlV9, pengikutId: string, targetId: string): Promise<boolean> {
   const rows = rowsFromResult<{ ada: boolean }>(await sql`
     SELECT EXISTS (
-      SELECT 1 FROM komunitas.ikuti_pengguna
-      WHERE pengikut_id = ${pengikutId} AND diikuti_id = ${targetId}
+      SELECT 1 FROM v9.community_user_follows
+      WHERE follower_id = ${pengikutId} AND followed_id = ${targetId}
     ) AS ada
   `);
   return Boolean(rows[0]?.ada);
@@ -738,8 +738,8 @@ export async function muatPermintaan(userId: string): Promise<PermintaanPesanIte
       (SELECT m.isi FROM pesan.pesan AS m WHERE m.percakapan_id = r.percakapan_id
         ORDER BY m.dibuat_pada ASC LIMIT 1) AS pratinjau,
       EXISTS (
-        SELECT 1 FROM komunitas.ikuti_pengguna AS f
-        WHERE f.pengikut_id = ${userId} AND f.diikuti_id = r.pengirim_id
+        SELECT 1 FROM v9.community_user_follows AS f
+        WHERE f.follower_id = ${userId} AND f.followed_id = r.pengirim_id
       ) AS diikuti
     FROM pesan.permintaan AS r
     INNER JOIN v9.user_accounts AS akun ON akun.id = r.pengirim_id

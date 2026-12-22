@@ -422,28 +422,28 @@ export async function toggleSuka(_prev: ForumActionState, formData: FormData): P
   try {
     if (tipe === "topik") {
       const dihapus = rowsFromResult<{ id: string }>(await sql`
-        DELETE FROM komunitas.suka
-        WHERE topik_id = ${targetId}::uuid AND pengguna_id = ${user.userId}
+        DELETE FROM v9.forum_likes
+        WHERE topic_id = ${targetId}::uuid AND user_id = ${user.userId}
         RETURNING id
       `);
       if (!dihapus[0]) {
         await sql`
-          INSERT INTO komunitas.suka (topik_id, pengguna_id)
+          INSERT INTO v9.forum_likes (topic_id, user_id)
           SELECT ${targetId}::uuid, ${user.userId}
-          WHERE NOT EXISTS (SELECT 1 FROM komunitas.suka AS existing WHERE existing.topik_id = ${targetId}::uuid AND existing.pengguna_id = ${user.userId})
+          WHERE NOT EXISTS (SELECT 1 FROM v9.forum_likes AS existing WHERE existing.topic_id = ${targetId}::uuid AND existing.user_id = ${user.userId})
         `;
       }
     } else {
       const dihapus = rowsFromResult<{ id: string }>(await sql`
-        DELETE FROM komunitas.suka
-        WHERE balasan_id = ${targetId}::uuid AND pengguna_id = ${user.userId}
+        DELETE FROM v9.forum_likes
+        WHERE reply_id = ${targetId}::uuid AND user_id = ${user.userId}
         RETURNING id
       `);
       if (!dihapus[0]) {
         await sql`
-          INSERT INTO komunitas.suka (balasan_id, pengguna_id)
+          INSERT INTO v9.forum_likes (reply_id, user_id)
           SELECT ${targetId}::uuid, ${user.userId}
-          WHERE NOT EXISTS (SELECT 1 FROM komunitas.suka AS existing WHERE existing.balasan_id = ${targetId}::uuid AND existing.pengguna_id = ${user.userId})
+          WHERE NOT EXISTS (SELECT 1 FROM v9.forum_likes AS existing WHERE existing.reply_id = ${targetId}::uuid AND existing.user_id = ${user.userId})
         `;
       }
     }

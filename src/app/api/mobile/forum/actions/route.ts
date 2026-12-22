@@ -114,7 +114,7 @@ export async function POST(request: Request) {
       }
     } else {
       if (!can(identity, "member:community:moderate")) {
-        const member = rowsFromResult<{ peran: string | null }>(await sql`SELECT peran FROM komunitas.anggota_komunitas WHERE user_id = ${identity.userId} LIMIT 1`)[0];
+        const member = rowsFromResult<{ peran: string | null }>(await sql`SELECT role AS peran FROM v9.community_members WHERE user_id = ${identity.userId} LIMIT 1`)[0];
         if (!peranBolehModerasi(member?.peran ?? null)) return fail(403, "Hanya pengurus komunitas yang dapat memoderasi.");
       }
       if (body.decision !== "aktif" && body.decision !== "disembunyikan" && body.decision !== "ditolak" && body.decision !== "dihapus") return fail(400, "Keputusan moderasi tidak dikenal.");
