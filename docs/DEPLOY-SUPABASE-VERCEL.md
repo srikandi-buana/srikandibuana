@@ -73,3 +73,9 @@ database dan host yang berbeda.
   on inactivity" atau jalankan query berkala bila site harus selalu hidup.
 - `vercel.json` memasang cron harian `/api/cron/activity-email` (01:00 UTC)
   yang memakai `CRON_SECRET`.
+
+## Aturan GRANT untuk peran `v9_app` (ditemukan saat deploy produksi 2026-12)
+
+PostgreSQL **mencatat `GRANT ... TO v9_app` sebagai NO-OP ketika dieksekusi oleh `v9_app` sendiri** (owner objek sudah memegang hak implisit). Jika migrasi berisi GRANT yang menunjuk `v9_app` dan dijalankan lewat `V9_DATABASE_URL` (= `v9_app`), hak eksplisit tidak pernah tercatat — dan lenyap begitu kepemilikan objek berpindah. Akibat nyata: halaman yang membaca tabel v9 baru (mis. `/komunitas`) 500 karena `permission denied`.
+
+**Aturan:** pernyataan `GRANT` yang menunjuk `v9_app` WAJIB dieksekusi oleh peran selain `v9_app` (mis. `postgres` via SQL editor/Supabase Dashboard, atau `supabase.create_migration`). Contoh koreksi historis: `db/migrations/0131_fix_v9_app_grants_compat.sql`.
