@@ -10,14 +10,14 @@ export async function GET(request: Request) {
   if (penjaga.gagal) return penjaga.gagal;
   const sql = getV9Sql();
   const rows = rowsFromResult<{ user_id: string; nama: string; dibuat_pada: string }>(await sql`
-    SELECT b.diblokir_id::text AS user_id,
+    SELECT b.blocked_id::text AS user_id,
       COALESCE(person.full_name, akun.email) AS nama,
-      b.dibuat_pada::text AS dibuat_pada
-    FROM pesan.blokir AS b
-    INNER JOIN v9.user_accounts AS akun ON akun.id = b.diblokir_id
+      b.created_at::text AS dibuat_pada
+    FROM v9.messages_blocks AS b
+    INNER JOIN v9.user_accounts AS akun ON akun.id = b.blocked_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
-    WHERE b.pemblokir_id = ${penjaga.identity.userId}
-    ORDER BY b.dibuat_pada DESC
+    WHERE b.blocker_id = ${penjaga.identity.userId}
+    ORDER BY b.created_at DESC
     LIMIT 100
   `);
   return jsonSukses({ blokir: rows });
@@ -40,14 +40,14 @@ export async function POST(request: Request) {
 
   if (body.aksi === "blokir") {
     await sql`
-      INSERT INTO pesan.blokir (pemblokir_id, diblokir_id)
+      INSERT INTO v9.messages_blocks (blocker_id,blocked_id)
       SELECT ${identity.userId}::uuid, ${userId}::uuid
-      WHERE NOT EXISTS (SELECT 1 FROM pesan.blokir AS existing
-        WHERE existing.pemblokir_id = ${identity.userId}::uuid AND existing.diblokir_id = ${userId}::uuid)
+      WHERE NOT EXISTS (SELECT 1 FROM v9.messages_blocks AS existing
+        WHERE existing.blocker_id = ${identity.userId}::uuid AND existing.blocked_id = ${userId}::uuid)
     `;
   } else if (body.aksi === "buka") {
     await sql`
-      DELETE FROM pesan.blokir WHERE pemblokir_id = ${identity.userId} AND diblokir_id = ${userId}
+      DELETE FROM v9.messages_blocks WHERE blocker_id = ${identity.userId} AND blocked_id = ${userId}
     `;
   } else {
     return jsonGagal(400, "Aksi blokir tidak valid.");

@@ -86,9 +86,9 @@ export async function GET(request: Request) {
             const lawan = rowsFromResult<{
               user_id: string; aktif_pada: string | null; mengetik_pada: string | null;
             }>(await sql`
-              SELECT p.user_id::text, k.aktif_pada::text, p.typing_at::text AS mengetik_pada
+              SELECT p.user_id::text, k.active_at::text AS aktif_pada, p.typing_at::text AS mengetik_pada
               FROM v9.messages_participants AS p
-              LEFT JOIN pesan.kehadiran AS k ON k.user_id = p.user_id
+              LEFT JOIN v9.messages_presence AS k ON k.user_id = p.user_id
               WHERE p.thread_id = ${percakapanFokus} AND p.user_id <> ${identity.userId} AND p.left_at IS NULL
             `);
             for (const orang of lawan) {
