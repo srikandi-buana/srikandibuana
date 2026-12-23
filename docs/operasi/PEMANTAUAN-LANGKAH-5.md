@@ -27,14 +27,16 @@
 | 0 (pembanding) | `f746487` (PR #310, kode C-7) | `dpl_5nrDEbrp…` | 2026-12 | ✅ | ✅ | ✅ | tidak ada | baseline |
 | 1 | `2dc5808` (PR #311, docs) | `dpl_AyFrwJyK…` | 2026-12 | ✅ | ✅ `dbMs=51` | ✅ | tidak ada | **HIJAU** |
 | 2 | `68f71f7` (PR #312, guard+rencana arsip) | `dpl_Hzb4T9eSm9r1Bnm85rcT1wXcWUxr` | 2026-12 | ✅ 648 file | ✅ `dbMs=46` · `/komunitas` 200 | ✅ 137=137 | tidak ada | **HIJAU** |
-| 3 | *(PR catatan ledger ini — merge = rilis 3/3)* | — | 2026-12 | ✅ pohon `src/` identik rilis 2 | pasca-promosi dikonfirmasi pada catatan PR berikutnya | ✅ 137=137 | — | menunggu merge |
+| 3 | `febaf9d` (PR #313, catatan ledger) | `dpl_rXkE2b4iJmtQPi7y6JwGr89Mhu7M` | 2026-12 | ✅ 648 file | ✅ `dbMs=78` · `/komunitas` 200 | ✅ 137=137 | tidak ada | **HIJAU — JENDELA N=3 TUNTAS** |
 
 Catatan jujur: rilis hanya bertambah saat ada merge ke `main`; jendela tidak bisa dipercepat buatan.
 Bila dalam 3 rilis itu muncul kode yang membaca legacy (guard merah) → **hitungan diulang dari nol**.
 Rilis 2–3 adalah rilis buatan (PR dokumen/verifikasi) yang **setara deployment penuh** (build + promosi + smoke);
 bila "N rilis" dimaksudkan sebagai rilis fitur organik, hitungan dapat disesuaikan atas instruksi eksplisit.
 Verifikasi selalu tertinggal satu PR (catatan rilis N ditulis pada PR berikutnya) — konsekuensi jujur dari aturan
-"merge = deploy", bukan penundaan buatan.
+"merge = deploy", bukan penundaan buatan; konfirmasi rilis 3 di atas ditulis setelah promosi `febaf9d`.
+
+**STATUS: jendela N=3 TUNTAS (3/3 HIJAU sejak baseline `f746487`) → rencana arsip §4 layak diajukan untuk keputusan.**
 
 ## 4. Rencana arsip schema lama (DRAFT — belum dieksekusi)
 
