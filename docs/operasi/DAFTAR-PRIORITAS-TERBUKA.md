@@ -8,7 +8,7 @@
 | 1 | Backup Dashboard / PITR | Data | **BLOCKED** | Butuh paket Pro Supabase | Putuskan paket (budget) → aktifkan → uji restore |
 | 2 | Retensi `backup_pra_0122`/`backup_pra_0132` | Data | Kebijakan ditetapkan (90 hari / ≥180 hari) | `DP-PASS-1.md` §3 | Eksekusi penghapusan = **izin terpisah** (paling cepat 2026-03) |
 | 3 | Default privileges `public` (anon) | DB | **DECISION PENDING** | `DP-PASS-1.md` §2 — risiko teoritis (public 0 objek) | Opsional: REVOKE default; prioritas rendah |
-| 4 | **D12** env Neon vs Supabase | Infra | **DECISION PENDING** | `DP-PASS-1.md` §1 — 20 var Neon dead weight; grep nol referensi | Opsi A (lepaskan integrasi Vercel↔Neon, pertahankan project Neon) / B / C |
+| 4 | **D12** env Neon vs Supabase | Infra | **DECISION PENDING** (rencana eksekusi A siap di `DP-PASS-1.md` §1) | `DP-PASS-1.md` §1 — 20 var Neon dead weight; grep nol referensi di **seluruh** repo | Pilih A (hapus 20 var via API; disconnect penuh = dashboard) / B / C |
 | 5 | Flag `readable-secret` Vercel (3 var) | Keamanan | Rekomendasi | `DP-PASS-1.md` §1 temuan 2 | Ubah tipe `encrypted`→`sensitive` (izin konfigurasi) |
 | 6 | **D1** peran + rate-limit | Keamanan | Siap dikerjakan | Definisi: role/permission V9 + limit auth/API | Butuh prioritas: kerja repo aman, deploy = izin |
 | 7 | **D6** ttd digital deterministik | Keamanan | Siap dikerjakan | Kripto terencana; verifikasi = komputasi ulang hash | Kerja repo; keputusan algoritma+kunci = terpisah |

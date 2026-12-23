@@ -52,6 +52,33 @@ integration-store-secret`).
 
 Eksekusi opsi A = **perubahan konfigurasi produksi → butuh persetujuan eksplisit**.
 
+### Rencana eksekusi Opsi A (disiapkan; menunggu izin)
+
+**Bukti prasyarat (diperkuat DP Pass 1b):** grep seluruh repo (src, scripts, db, next.config,
+vercel.json, package.json) — **nol rujukan** ke `POSTGRES_*`, `PGHOST/PGUSER/PGPASSWORD/PGDATABASE`,
+`DATABASE_URL`, `NEON_*`, `VITE_*`/`import.meta.env`; semua jalur memakai `V9_*` saja
+(`V9_DATABASE_URL`, `V9_MIGRATION_DATABASE_URL` untuk tooling preview). Konsumen var Neon =
+nol, termasuk skrip lokal.
+
+**Langkah (API Vercel, saat izin diberikan):**
+1. `get_project` (id + team) → `list_env_vars` → identifikasi var milik integrasi
+   (filter `contentHint == "integration-store-secret"` / `integrationId oac_3sK3gnG06emjIEVL09jjntDD`).
+2. `delete_env_vars_batch` untuk var-var tersebut SAJA (≈20 nama: `DATABASE_URL*`,
+   `POSTGRES_*`, `PG*`, `NEON_*`, `VITE_NEON_AUTH_URL`). **Jangan sentuh var manual**
+   (APP_URL, *_ORIGIN, CRON_SECRET, V9_*, VAPID_*, GMAIL_*, SMTP_PORT, CLOUDINARY_*, AI_*).
+3. Verifikasi pasca: `list_env_vars` (var integrasi hilang; var manual utuh) → smoke produksi
+   (`/api/healthz` + `/komunitas` + halaman login) → deploy berikutnya build normal.
+4. **Project Neon TIDAK disentuh** (aturan #6 — dependensi dev lokal `check-local.mjs` menyebut
+   "Neon development V9"; biarkan sampai audit dependensi terpisah).
+5. Catatan jujur: API connector tidak punya "disconnect integration" — **pelepasan link
+   integrasi penuh** = dashboard Vercel → Settings → Integrations → Neon → Disconnect
+   (aksi user; nilai disimpan di integration store Neon, jadi rollback = reconnect/sync).
+
+**Rollback:** reconnect integrasi Neon di dashboard (re-inject otomatis), atau `create_env_var`
+ulang bila perlu (nilai hanya ada di integration store — TIDAK dicatat di mana pun).
+**Risiko:** rendah (var terbukti nol dipakai); residual = build berikutnya kehilangan 20 var
+mati = nol dampak fungsional.
+
 ## 2. Review hak default (default privileges) — read-only
 
 ### Fakta
