@@ -131,7 +131,7 @@ export async function buatKabar(_prev: KomunitasActionState, formData: FormData)
     let urutan = 0;
     if (tautanUrl) {
       await sql`
-        INSERT INTO komunitas.lampiran (topik_id, jenis, judul, url, urutan)
+        INSERT INTO v9.forum_attachments (topic_id, kind, title, url, sort_order)
         VALUES (${topikId}::uuid, 'tautan', ${tautanHost || tautanUrl}, ${tautanUrl}, ${urutan})
       `;
       urutan += 1;
@@ -167,7 +167,7 @@ export async function buatKabar(_prev: KomunitasActionState, formData: FormData)
           await storeFileBlob(assetId, item.bytes);
         }
         await sql`
-          INSERT INTO komunitas.lampiran (topik_id, jenis, asset_id, judul, urutan)
+          INSERT INTO v9.forum_attachments (topic_id, kind, asset_id, title, sort_order)
           VALUES (${topikId}::uuid, ${item.jenis}, ${assetId}::uuid, ${namaBerkas}, ${urutan})
         `;
         urutan += 1;
@@ -229,7 +229,7 @@ export async function toggleIkutiKategori(
 
     if (diikuti !== sebelumnya) {
       await sql`
-        INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+        INSERT INTO v9.community_social_history (user_id, action, target_kind, target_id, target_label)
         VALUES (
           ${user.userId}, ${diikuti ? "ikuti_kategori" : "berhenti_ikuti_kategori"},
           'kategori', ${target.id}::uuid, ${target.nama}
@@ -375,7 +375,7 @@ export async function toggleIkutiPengguna(
 
     if (diikuti !== sebelumnya) {
       await sql`
-        INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+        INSERT INTO v9.community_social_history (user_id, action, target_kind, target_id, target_label)
         VALUES (
           ${user.userId}, ${diikuti ? "ikuti_pengguna" : "berhenti_ikuti_pengguna"},
           'pengguna', ${diikutiId}::uuid, ${target.nama}
@@ -420,7 +420,7 @@ export async function toggleFavoritProfil(formData: FormData): Promise<void> {
     }
     const aksiRiwayat = existing[0] ? "hapus_favorit_profil" : "favorit_profil";
     await sql`
-      INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+      INSERT INTO v9.community_social_history (user_id, action, target_kind, target_id, target_label)
       SELECT ${user.userId}, ${aksiRiwayat}, 'pengguna', ${targetId}::uuid,
         COALESCE((SELECT p.full_name FROM v9.user_accounts u
           INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = ${targetId}::uuid), '')
@@ -487,7 +487,7 @@ export async function laporkanAkun(_prev: KomunitasActionState, formData: FormDa
         : "Tunggu sejenak sebelum mengirim laporan berikutnya." };
     }
     await sql`
-      INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+      INSERT INTO v9.community_social_history (user_id, action, target_kind, target_id, target_label)
       SELECT ${user.userId}, 'lapor_akun', 'akun', ${terlaporId}::uuid,
         COALESCE((SELECT p.full_name FROM v9.user_accounts u
           INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = ${terlaporId}::uuid), '')
@@ -577,7 +577,7 @@ export async function hapusHubunganSosialMassal(input: { target?: unknown }): Pr
           WHERE follower_id = ${user.userId} AND followed_id = ANY(${ikuti}::uuid[])
           RETURNING followed_id AS target_id
         ), riwayat AS (
-          INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+          INSERT INTO v9.community_social_history (user_id, action, target_kind, target_id, target_label)
           SELECT ${user.userId}, 'berhenti_ikuti_pengguna', 'pengguna', d.target_id,
             COALESCE((SELECT p.full_name FROM v9.user_accounts u
               INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = d.target_id), '')
@@ -595,7 +595,7 @@ export async function hapusHubunganSosialMassal(input: { target?: unknown }): Pr
           WHERE owner_id = ${user.userId} AND target_id = ANY(${favorit}::uuid[])
           RETURNING target_id
         ), riwayat AS (
-          INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+          INSERT INTO v9.community_social_history (user_id, action, target_kind, target_id, target_label)
           SELECT ${user.userId}, 'hapus_favorit_profil', 'pengguna', d.target_id,
             COALESCE((SELECT p.full_name FROM v9.user_accounts u
               INNER JOIN v9.people p ON p.id = u.person_id WHERE u.id = d.target_id), '')
@@ -613,7 +613,7 @@ export async function hapusHubunganSosialMassal(input: { target?: unknown }): Pr
           WHERE user_id = ${user.userId} AND category_id = ANY(${kategori}::uuid[])
           RETURNING category_id AS target_id
         ), riwayat AS (
-          INSERT INTO komunitas.riwayat_sosial (user_id, aksi, target_jenis, target_id, target_label)
+          INSERT INTO v9.community_social_history (user_id, action, target_kind, target_id, target_label)
           SELECT ${user.userId}, 'berhenti_ikuti_kategori', 'kategori', d.target_id,
             COALESCE((SELECT k.name FROM v9.forum_categories k WHERE k.id = d.target_id), '')
           FROM dihapus d

@@ -36,7 +36,7 @@ export async function simpanPengumuman(formData: FormData): Promise<void> {
   }
   const sql = getV9Sql();
   await sql`
-    INSERT INTO komunitas.pengumuman (penulis_id, judul, isi)
+    INSERT INTO v9.community_announcements (author_id, title, content)
     VALUES (${aktor.userId}, ${judul}, ${isi})
   `;
   revalidatePath("/komunitas");
@@ -48,7 +48,7 @@ export async function hapusPengumuman(formData: FormData): Promise<void> {
   await requirePengelola();
   const id = bersih(formData.get("id"), 8, 64);
   const sql = getV9Sql();
-  await sql`UPDATE komunitas.pengumuman SET aktif = false WHERE id = ${id}`;
+  await sql`UPDATE v9.community_announcements SET active = false WHERE id = ${id}`;
   revalidatePath("/komunitas");
   revalidatePath("/komunitas/kelola");
   redirect("/komunitas/kelola?sukses=pengumuman-dihapus");
@@ -66,7 +66,7 @@ export async function simpanAgenda(formData: FormData): Promise<void> {
   }
   const sql = getV9Sql();
   await sql`
-    INSERT INTO komunitas.agenda (penulis_id, judul, deskripsi, lokasi, mulai_pada, selesai_pada)
+    INSERT INTO v9.community_agenda (author_id, title, description, location, starts_at, ends_at)
     VALUES (${aktor.userId}, ${judul}, ${deskripsi || null}, ${lokasi || null},
       ${mulai}::timestamptz, ${selesai ? selesai : null}::timestamptz)
   `;
@@ -79,7 +79,7 @@ export async function hapusAgenda(formData: FormData): Promise<void> {
   await requirePengelola();
   const id = bersih(formData.get("id"), 8, 64);
   const sql = getV9Sql();
-  await sql`UPDATE komunitas.agenda SET aktif = false WHERE id = ${id}`;
+  await sql`UPDATE v9.community_agenda SET active = false WHERE id = ${id}`;
   revalidatePath("/komunitas");
   revalidatePath("/komunitas/kelola");
   redirect("/komunitas/kelola?sukses=agenda-dihapus");
