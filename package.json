@@ -50,6 +50,7 @@
     "test:tahap-c-topik": "node scripts/test-tahap-c-topik.mjs",
     "test:tahap-c-sosial": "node scripts/test-tahap-c-sosial.mjs",
     "test:tahap-c-moderasi": "node scripts/test-tahap-c-moderasi.mjs",
+    "test:tahap-c-wadah": "node scripts/test-tahap-c-wadah.mjs",
     "test:notifikasi-serah-terima": "node scripts/test-notifikasi-serah-terima.mjs",
     "test:e2e-stack": "node scripts/e2e-stack.mjs",
     "test:e2e-http": "node scripts/e2e-http-smoke.mjs",

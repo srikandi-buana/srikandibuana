@@ -68,13 +68,13 @@ export async function loadLampiranTopik(topikIds: string[]): Promise<Map<string,
     size_bytes: number | null;
   }>(await sql`
     SELECT
-      lampiran.topik_id::text, lampiran.id::text, lampiran.jenis,
-      lampiran.asset_id::text, lampiran.judul, lampiran.url,
+      lampiran.topic_id::text AS topik_id, lampiran.id::text, lampiran.kind AS jenis,
+      lampiran.asset_id::text, lampiran.title AS judul, lampiran.url,
       asset.size_bytes
-    FROM komunitas.lampiran AS lampiran
+    FROM v9.forum_attachments AS lampiran
     LEFT JOIN v9.file_assets AS asset ON asset.id = lampiran.asset_id
-    WHERE lampiran.topik_id::text = ANY(string_to_array(${topikIds.join(",")}, ','))
-    ORDER BY lampiran.urutan, lampiran.dibuat_pada
+    WHERE lampiran.topic_id::text = ANY(string_to_array(${topikIds.join(",")}, ','))
+    ORDER BY lampiran.sort_order, lampiran.created_at
   `);
   for (const row of rows) {
     const daftar = hasil.get(row.topik_id) ?? [];

@@ -218,11 +218,11 @@ export async function loadRiwayatSaya(userId: string, organizationId: string): P
       (
         SELECT
           riwayat.id::text AS id,
-          to_char(riwayat.dibuat_pada AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
-          riwayat.aksi AS jenis,
+          to_char(riwayat.created_at AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI') AS waktu,
+          riwayat.action AS jenis,
           riwayat.target_label AS judul,
-          riwayat.target_jenis AS sub
-        FROM komunitas.riwayat_sosial AS riwayat
+          riwayat.target_kind AS sub
+        FROM v9.community_social_history AS riwayat
         WHERE riwayat.user_id = ${userId}
       )
       ORDER BY waktu DESC NULLS LAST

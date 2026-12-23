@@ -117,8 +117,11 @@
 > → `v9.forum_reports`/`community_account_reports` langsung — `test:tahap-c-moderasi`
 > 6/6 (kontrak exception 0126 + guard terjaga di jalur v9); regresi Tahap C-2
 > pada alur lapor konten ditemukan & diperbaiki (catatan jujur Langkah 65).
-> Tahap berikutnya: Tahap C sisa klaster (wadah,
-> pesan trunk, pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
+> **Tahap C batch 5 (klaster wadah) ✅** — 21 situs 4 tabel wadah
+> → `v9.community_announcements`/`community_agenda`/`forum_attachments`/`community_social_history`
+> langsung — `test:tahap-c-wadah` 7/7 (soft-delete & cascade terjaga) + golden identik.
+> Tahap berikutnya: Tahap C sisa klaster (pesan trunk,
+> pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
 > Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
