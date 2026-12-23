@@ -120,8 +120,14 @@
 > **Tahap C batch 5 (klaster wadah) ✅** — 21 situs 4 tabel wadah
 > → `v9.community_announcements`/`community_agenda`/`forum_attachments`/`community_social_history`
 > langsung — `test:tahap-c-wadah` 7/7 (soft-delete & cascade terjaga) + golden identik.
-> Tahap berikutnya: Tahap C sisa klaster (pesan trunk,
-> pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
+> **Tahap C batch 6 (klaster pesan trunk) ✅** — 173 situs 6 tabel pesan trunk
+> (`percakapan`/`peserta`/`pesan`/`pembaca`/`lampiran`/`sembunyi`) di 14 file →
+> `v9.messages_threads`/`messages_participants`/`messages`/`messages_reads`/
+> `messages_attachments`/`messages_hidden` langsung (AS nama-lama + binding alias
+> per literal — kolom rest ber-nama sama tak tersentuh) — `test:tahap-c-pesan-trunk`
+> 7/7 + golden identik; **bug pra-ada 0129 `preferensi_view_write` (`NEW.updated_at`)
+> terbukti di main@5423030 & diperbaiki migrasi 0130**.
+> Tahap berikutnya: Tahap C sisa klaster (pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
 > Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 

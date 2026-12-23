@@ -12,8 +12,8 @@ import { jagaApi, jsonGagal, jsonSukses } from "@/lib/pesan-api";
 async function peranSaya(percakapanId: string, userId: string): Promise<string | null> {
   const sql = getV9Sql();
   const rows = rowsFromResult<{ peran: string }>(await sql`
-    SELECT peran FROM pesan.peserta
-    WHERE percakapan_id = ${percakapanId} AND user_id = ${userId} AND keluar_pada IS NULL LIMIT 1
+    SELECT role AS peran FROM v9.messages_participants
+    WHERE thread_id = ${percakapanId} AND user_id = ${userId} AND left_at IS NULL LIMIT 1
   `);
   return rows[0]?.peran ?? null;
 }
@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
 
   const sql = getV9Sql();
   const perca = rowsFromResult<{ jenis: string }>(await sql`
-    SELECT jenis FROM pesan.percakapan WHERE id = ${id} LIMIT 1
+    SELECT kind AS jenis FROM v9.messages_threads WHERE id = ${id} LIMIT 1
   `);
   if (perca[0]?.jenis !== "grup") return jsonGagal(400, "Hanya percakapan grup yang memiliki daftar anggota.");
   if ((await peranSaya(id, identity.userId)) !== "admin") {
@@ -62,14 +62,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   // bergabung_pada & aktifkan kembali; belum ada → INSERT.
   await sql`
     WITH updated AS (
-      UPDATE pesan.peserta SET keluar_pada = NULL, bergabung_pada = now()
-      WHERE percakapan_id = ${id}::uuid AND user_id = ${userId}::uuid
+      UPDATE v9.messages_participants SET left_at = NULL, joined_at = now()
+      WHERE thread_id = ${id}::uuid AND user_id = ${userId}::uuid
       RETURNING 1
     )
-    INSERT INTO pesan.peserta (percakapan_id, user_id, peran, keluar_pada)
+    INSERT INTO v9.messages_participants (thread_id, user_id, role, left_at)
     SELECT ${id}::uuid, ${userId}::uuid, 'anggota', NULL
-    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
-      WHERE existing.percakapan_id = ${id}::uuid AND existing.user_id = ${userId}::uuid)
+    WHERE NOT EXISTS (SELECT 1 FROM v9.messages_participants AS existing
+      WHERE existing.thread_id = ${id}::uuid AND existing.user_id = ${userId}::uuid)
   `;
   await catatPeristiwaGrup(id, identity.userId, `${await namaPengguna(userId)} ditambahkan ke grup.`);
   return jsonSukses({ ditambahkan: userId });
@@ -95,13 +95,13 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   if (!keluarSendiri) {
     const perca = rowsFromResult<{ jenis: string }>(await sql`
-      SELECT jenis FROM pesan.percakapan WHERE id = ${id} LIMIT 1
+      SELECT kind AS jenis FROM v9.messages_threads WHERE id = ${id} LIMIT 1
     `);
     if (perca[0]?.jenis !== "grup" || (await peranSaya(id, identity.userId)) !== "admin") {
       return jsonGagal(403, "Hanya admin grup yang dapat mengeluarkan anggota.");
     }
     const targetAdmin = rowsFromResult<{ peran: string }>(await sql`
-      SELECT peran FROM pesan.peserta WHERE percakapan_id = ${id} AND user_id = ${target} LIMIT 1
+      SELECT role AS peran FROM v9.messages_participants WHERE thread_id = ${id} AND user_id = ${target} LIMIT 1
     `);
     if (targetAdmin[0]?.peran === "admin") {
       return jsonGagal(403, "Admin tidak dapat mengeluarkan admin lain.");
@@ -109,8 +109,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   }
 
   await sql`
-    UPDATE pesan.peserta SET keluar_pada = now()
-    WHERE percakapan_id = ${id} AND user_id = ${target} AND keluar_pada IS NULL
+    UPDATE v9.messages_participants SET left_at = now()
+    WHERE thread_id = ${id} AND user_id = ${target} AND left_at IS NULL
   `;
   await catatPeristiwaGrup(
     id,
@@ -120,16 +120,16 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   // Jaga grup tidak kehilangan admin aktif.
   const adminTersisa = rowsFromResult<{ jumlah: number }>(await sql`
-    SELECT count(*)::int AS jumlah FROM pesan.peserta
-    WHERE percakapan_id = ${id} AND peran = 'admin' AND keluar_pada IS NULL
+    SELECT count(*)::int AS jumlah FROM v9.messages_participants
+    WHERE thread_id = ${id} AND role = 'admin' AND left_at IS NULL
   `);
   if (Number(adminTersisa[0]?.jumlah ?? 0) === 0) {
     await sql`
-      UPDATE pesan.peserta SET peran = 'admin'
+      UPDATE v9.messages_participants SET role = 'admin'
       WHERE id = (
-        SELECT id FROM pesan.peserta
-        WHERE percakapan_id = ${id} AND keluar_pada IS NULL
-        ORDER BY bergabung_pada ASC LIMIT 1
+        SELECT id FROM v9.messages_participants
+        WHERE thread_id = ${id} AND left_at IS NULL
+        ORDER BY joined_at ASC LIMIT 1
       )
     `;
   }

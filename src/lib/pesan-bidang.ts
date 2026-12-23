@@ -28,14 +28,14 @@ export async function pastikanPercakapanBidang(fieldKey: string, userId: string)
   const sql = getV9Sql();
 
   const ada = rowsFromResult<{ id: string }>(await sql`
-    SELECT id FROM pesan.percakapan WHERE bidang = ${fieldKey}
+    SELECT id FROM v9.messages_threads WHERE sector = ${fieldKey}
   `);
   if (ada[0]?.id) {
     await sql`
-      INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
+      INSERT INTO v9.messages_participants (thread_id, user_id, role)
       SELECT ${ada[0].id}::uuid, ${userId}::uuid, 'anggota'
-      WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
-        WHERE existing.percakapan_id = ${ada[0].id}::uuid AND existing.user_id = ${userId}::uuid)
+      WHERE NOT EXISTS (SELECT 1 FROM v9.messages_participants AS existing
+        WHERE existing.thread_id = ${ada[0].id}::uuid AND existing.user_id = ${userId}::uuid)
     `;
     return ada[0].id;
   }
@@ -44,7 +44,7 @@ export async function pastikanPercakapanBidang(fieldKey: string, userId: string)
   let sayaMembuat = false;
   try {
     const dibuat = rowsFromResult<{ id: string }>(await sql`
-      INSERT INTO pesan.percakapan (jenis, judul, bidang, dibuat_oleh)
+      INSERT INTO v9.messages_threads (kind, title, sector, created_by)
       VALUES ('grup', ${judul}, ${fieldKey}, ${userId})
       RETURNING id
     `);
@@ -58,24 +58,24 @@ export async function pastikanPercakapanBidang(fieldKey: string, userId: string)
     // Kekalahan balapan: exception unique_violation ATAU RETURNING kosong
     // (view menelan duplikat) — keduanya jatuh ke pemegang indeks unik bidang.
     const ulang = rowsFromResult<{ id: string }>(await sql`
-      SELECT id FROM pesan.percakapan WHERE bidang = ${fieldKey}
+      SELECT id FROM v9.messages_threads WHERE sector = ${fieldKey}
     `);
     percakapanId = ulang[0]?.id ?? null;
   }
   if (!percakapanId) return null;
 
   await sql`
-    INSERT INTO pesan.peserta (percakapan_id, user_id, peran)
+    INSERT INTO v9.messages_participants (thread_id, user_id, role)
     SELECT ${percakapanId}::uuid, ${userId}::uuid, ${sayaMembuat ? 'admin' : 'anggota'}
-    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
-      WHERE existing.percakapan_id = ${percakapanId}::uuid AND existing.user_id = ${userId}::uuid)
+    WHERE NOT EXISTS (SELECT 1 FROM v9.messages_participants AS existing
+      WHERE existing.thread_id = ${percakapanId}::uuid AND existing.user_id = ${userId}::uuid)
   `;
   if (sayaMembuat) {
     await sql`
-      INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi)
+      INSERT INTO v9.messages (thread_id, sender_id, kind, content)
       VALUES (${percakapanId}, ${userId}, 'sistem', ${`Grup "${judul}" dibuat untuk koordinasi bidang`})
     `;
-    await sql`UPDATE pesan.percakapan SET terakhir_pesan_pada = now() WHERE id = ${percakapanId}`;
+    await sql`UPDATE v9.messages_threads SET last_message_at = now() WHERE id = ${percakapanId}`;
   }
   return percakapanId;
 }

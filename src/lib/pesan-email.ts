@@ -34,20 +34,20 @@ export async function prosesEmailRingkasan(): Promise<{ antre: number; terkirim:
       akun.email,
       COALESCE(person.full_name, akun.email) AS nama,
       (
-        SELECT count(*)::int FROM pesan.pesan AS m
-        INNER JOIN pesan.peserta AS s ON s.percakapan_id = m.percakapan_id
-          AND s.user_id = akun.id AND s.keluar_pada IS NULL
-        WHERE m.pengirim_id <> akun.id
-          AND m.dibuat_pada > COALESCE(s.terakhir_baca_pada, '1970-01-01'::timestamptz)
-          AND m.ditarik_pada IS NULL
+        SELECT count(*)::int FROM v9.messages AS m
+        INNER JOIN v9.messages_participants AS s ON s.thread_id = m.thread_id
+          AND s.user_id = akun.id AND s.left_at IS NULL
+        WHERE m.sender_id <> akun.id
+          AND m.created_at > COALESCE(s.last_read_at, '1970-01-01'::timestamptz)
+          AND m.withdrawn_at IS NULL
       ) AS belum_baca,
       (
-        SELECT count(DISTINCT m.percakapan_id)::int FROM pesan.pesan AS m
-        INNER JOIN pesan.peserta AS s ON s.percakapan_id = m.percakapan_id
-          AND s.user_id = akun.id AND s.keluar_pada IS NULL
-        WHERE m.pengirim_id <> akun.id
-          AND m.dibuat_pada > COALESCE(s.terakhir_baca_pada, '1970-01-01'::timestamptz)
-          AND m.ditarik_pada IS NULL
+        SELECT count(DISTINCT m.thread_id)::int FROM v9.messages AS m
+        INNER JOIN v9.messages_participants AS s ON s.thread_id = m.thread_id
+          AND s.user_id = akun.id AND s.left_at IS NULL
+        WHERE m.sender_id <> akun.id
+          AND m.created_at > COALESCE(s.last_read_at, '1970-01-01'::timestamptz)
+          AND m.withdrawn_at IS NULL
       ) AS percakapan,
       (
         SELECT count(*)::int FROM pesan.permintaan AS r
@@ -55,20 +55,20 @@ export async function prosesEmailRingkasan(): Promise<{ antre: number; terkirim:
       ) AS permintaan,
       pref.pratinjau_pesan,
       (
-        SELECT left(m2.isi, 120) FROM pesan.pesan AS m2
-        INNER JOIN pesan.peserta AS s2 ON s2.percakapan_id = m2.percakapan_id
-          AND s2.user_id = akun.id AND s2.keluar_pada IS NULL
-        WHERE m2.pengirim_id <> akun.id AND m2.ditarik_pada IS NULL AND m2.isi <> ''
-        ORDER BY m2.dibuat_pada DESC LIMIT 1
+        SELECT left(m2.content, 120) FROM v9.messages AS m2
+        INNER JOIN v9.messages_participants AS s2 ON s2.thread_id = m2.thread_id
+          AND s2.user_id = akun.id AND s2.left_at IS NULL
+        WHERE m2.sender_id <> akun.id AND m2.withdrawn_at IS NULL AND m2.content <> ''
+        ORDER BY m2.created_at DESC LIMIT 1
       ) AS pratinjau_terakhir,
       (
-        SELECT COALESCE(p3.full_name, a3.email) FROM pesan.pesan AS m3
-        INNER JOIN pesan.peserta AS s3 ON s3.percakapan_id = m3.percakapan_id
-          AND s3.user_id = akun.id AND s3.keluar_pada IS NULL
-        INNER JOIN v9.user_accounts AS a3 ON a3.id = m3.pengirim_id
+        SELECT COALESCE(p3.full_name, a3.email) FROM v9.messages AS m3
+        INNER JOIN v9.messages_participants AS s3 ON s3.thread_id = m3.thread_id
+          AND s3.user_id = akun.id AND s3.left_at IS NULL
+        INNER JOIN v9.user_accounts AS a3 ON a3.id = m3.sender_id
         LEFT JOIN v9.people AS p3 ON p3.id = a3.person_id
-        WHERE m3.pengirim_id <> akun.id AND m3.ditarik_pada IS NULL
-        ORDER BY m3.dibuat_pada DESC LIMIT 1
+        WHERE m3.sender_id <> akun.id AND m3.withdrawn_at IS NULL
+        ORDER BY m3.created_at DESC LIMIT 1
       ) AS sumber_nama
     FROM v9.user_accounts AS akun
     INNER JOIN v9.people AS person ON person.id = akun.person_id

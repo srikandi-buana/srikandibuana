@@ -56,17 +56,17 @@ export async function GET(request: Request) {
             id: string; percakapan_id: string; pengirim_id: string; isi: string;
             jenis: string; dibuat_pada: string;
           }>(await sql`
-            SELECT m.id::text, m.percakapan_id::text, m.pengirim_id::text, m.isi, m.jenis, m.dibuat_pada::text
-            FROM pesan.pesan AS m
-            INNER JOIN pesan.peserta AS p
-              ON p.percakapan_id = m.percakapan_id AND p.user_id = ${identity.userId} AND p.keluar_pada IS NULL
-            WHERE m.dibuat_pada > ${kursorWaktu}::timestamptz
-              AND m.pengirim_id <> ${identity.userId}
-              AND m.ditarik_pada IS NULL
+            SELECT m.id::text, m.thread_id::text AS percakapan_id, m.sender_id::text AS pengirim_id, m.content AS isi, m.kind AS jenis, m.created_at::text AS dibuat_pada
+            FROM v9.messages AS m
+            INNER JOIN v9.messages_participants AS p
+              ON p.thread_id = m.thread_id AND p.user_id = ${identity.userId} AND p.left_at IS NULL
+            WHERE m.created_at > ${kursorWaktu}::timestamptz
+              AND m.sender_id <> ${identity.userId}
+              AND m.withdrawn_at IS NULL
               AND NOT EXISTS (
-                SELECT 1 FROM pesan.sembunyi AS s WHERE s.pesan_id = m.id AND s.user_id = ${identity.userId}
+                SELECT 1 FROM v9.messages_hidden AS s WHERE s.message_id = m.id AND s.user_id = ${identity.userId}
               )
-            ORDER BY m.dibuat_pada ASC
+            ORDER BY m.created_at ASC
             LIMIT 50
           `);
           for (const row of pesanBaru) {
@@ -86,10 +86,10 @@ export async function GET(request: Request) {
             const lawan = rowsFromResult<{
               user_id: string; aktif_pada: string | null; mengetik_pada: string | null;
             }>(await sql`
-              SELECT p.user_id::text, k.aktif_pada::text, p.mengetik_pada::text
-              FROM pesan.peserta AS p
+              SELECT p.user_id::text, k.aktif_pada::text, p.typing_at::text AS mengetik_pada
+              FROM v9.messages_participants AS p
               LEFT JOIN pesan.kehadiran AS k ON k.user_id = p.user_id
-              WHERE p.percakapan_id = ${percakapanFokus} AND p.user_id <> ${identity.userId} AND p.keluar_pada IS NULL
+              WHERE p.thread_id = ${percakapanFokus} AND p.user_id <> ${identity.userId} AND p.left_at IS NULL
             `);
             for (const orang of lawan) {
               kirim("hadir", {

@@ -40,23 +40,23 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     balas_ke_id: string | null; balas_isi: string | null; balas_pengirim: string | null;
     teruskan_dari_nama: string | null;
   }>(await sql`
-    SELECT m.id, m.percakapan_id, m.pengirim_id,
+    SELECT m.id, m.thread_id AS percakapan_id, m.sender_id AS pengirim_id,
       COALESCE(person.full_name, akun.email) AS pengirim_nama,
-      m.jenis, m.isi, m.dibuat_pada::text AS dibuat_pada,
-      m.diubah_pada::text AS diubah_pada, m.dihapus_pada::text AS dihapus_pada,
-      m.ditarik_pada::text AS ditarik_pada, m.balas_ke_id::text AS balas_ke_id,
-      balas.isi AS balas_isi, COALESCE(bp.full_name, ba.email) AS balas_pengirim,
-      m.teruskan_dari_nama
-    FROM pesan.pesan AS m
-    INNER JOIN v9.user_accounts AS akun ON akun.id = m.pengirim_id
+      m.kind AS jenis, m.content AS isi, m.created_at::text AS dibuat_pada,
+      m.edited_at::text AS diubah_pada, m.deleted_at::text AS dihapus_pada,
+      m.withdrawn_at::text AS ditarik_pada, m.reply_to_id::text AS balas_ke_id,
+      balas.content AS balas_isi, COALESCE(bp.full_name, ba.email) AS balas_pengirim,
+      m.forwarded_from_name AS teruskan_dari_nama
+    FROM v9.messages AS m
+    INNER JOIN v9.user_accounts AS akun ON akun.id = m.sender_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
-    LEFT JOIN pesan.pesan AS balas ON balas.id = m.balas_ke_id
-    LEFT JOIN v9.user_accounts AS ba ON ba.id = balas.pengirim_id
+    LEFT JOIN v9.messages AS balas ON balas.id = m.reply_to_id
+    LEFT JOIN v9.user_accounts AS ba ON ba.id = balas.sender_id
     LEFT JOIN v9.people AS bp ON bp.id = ba.person_id
-    WHERE m.percakapan_id = ${id}
-      AND NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${identity.userId})
-      AND (m.dibuat_pada, m.id) > ((${kursor?.waktu ?? "1970-01-01T00:00:00Z"})::timestamptz, (${kursor?.id ?? "00000000-0000-0000-0000-000000000000"})::uuid)
-    ORDER BY m.dibuat_pada ASC, m.id ASC
+    WHERE m.thread_id = ${id}
+      AND NOT EXISTS (SELECT 1 FROM v9.messages_hidden AS sm WHERE sm.message_id = m.id AND sm.user_id = ${identity.userId})
+      AND (m.created_at, m.id) > ((${kursor?.waktu ?? "1970-01-01T00:00:00Z"})::timestamptz, (${kursor?.id ?? "00000000-0000-0000-0000-000000000000"})::uuid)
+    ORDER BY m.created_at ASC, m.id ASC
     LIMIT 50
   `);
 
@@ -64,8 +64,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const lampiranRows = ids.length
     ? rowsFromResult<{ pesan_id: string; asset_id: string; nama_berkas: string; mime_type: string; ukuran: number }>(
         await sql`
-          SELECT pesan_id::text, asset_id::text, nama_berkas, mime_type, ukuran
-          FROM pesan.lampiran WHERE pesan_id::text = ANY(string_to_array(${ids.join(",")}, ','))
+          SELECT message_id::text AS pesan_id, asset_id::text, file_name AS nama_berkas, mime_type, size_bytes AS ukuran
+          FROM v9.messages_attachments WHERE message_id::text = ANY(string_to_array(${ids.join(",")}, ','))
         `,
       )
     : [];
@@ -116,9 +116,9 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const lawanRows = rowsFromResult<{
     user_id: string; aktif_pada: string; mengetik_pada: string | null; terakhir_baca_pada: string | null;
   }>(await sql`
-    SELECT user_id::text, aktif_pada::text, mengetik_pada::text, terakhir_baca_pada::text
-    FROM pesan.peserta
-    WHERE percakapan_id = ${id} AND user_id <> ${identity.userId} AND keluar_pada IS NULL
+    SELECT user_id::text, active_at::text AS aktif_pada, typing_at::text AS mengetik_pada, last_read_at::text AS terakhir_baca_pada
+    FROM v9.messages_participants
+    WHERE thread_id = ${id} AND user_id <> ${identity.userId} AND left_at IS NULL
   `);
 
   const hadir: { userId: string; online: boolean; terakhirDilihat: string | null; mengetik: boolean; terakhirBacaPada: string | null }[] = [];
@@ -138,11 +138,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   // Hitung belum dibaca ringan untuk badge yang sama.
   const belumBaca = rowsFromResult<{ jumlah: number }>(await sql`
-    SELECT count(*)::int AS jumlah FROM pesan.pesan AS m
-    INNER JOIN pesan.peserta AS s ON s.percakapan_id = m.percakapan_id AND s.user_id = ${identity.userId}
-    WHERE m.percakapan_id = ${id} AND m.pengirim_id <> ${identity.userId}
-      AND m.dibuat_pada > COALESCE(s.terakhir_baca_pada, '1970-01-01'::timestamptz)
-      AND m.ditarik_pada IS NULL
+    SELECT count(*)::int AS jumlah FROM v9.messages AS m
+    INNER JOIN v9.messages_participants AS s ON s.thread_id = m.thread_id AND s.user_id = ${identity.userId}
+    WHERE m.thread_id = ${id} AND m.sender_id <> ${identity.userId}
+      AND m.created_at > COALESCE(s.last_read_at, '1970-01-01'::timestamptz)
+      AND m.withdrawn_at IS NULL
   `);
 
   return jsonSukses({

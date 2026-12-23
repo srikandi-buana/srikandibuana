@@ -26,16 +26,16 @@ async function canReadAsset(asset: StoredAssetRow, identity: Awaited<ReturnType<
     const sql = getV9Sql();
     const rows = rowsFromResult<{ ada: boolean }>(await sql`
       SELECT EXISTS (
-        SELECT 1 FROM pesan.lampiran AS l
-        INNER JOIN pesan.pesan AS m ON m.id = l.pesan_id
-        INNER JOIN pesan.peserta AS p
-          ON p.percakapan_id = m.percakapan_id AND p.user_id = ${identity.userId} AND p.keluar_pada IS NULL
+        SELECT 1 FROM v9.messages_attachments AS l
+        INNER JOIN v9.messages AS m ON m.id = l.message_id
+        INNER JOIN v9.messages_participants AS p
+          ON p.thread_id = m.thread_id AND p.user_id = ${identity.userId} AND p.left_at IS NULL
         WHERE l.asset_id = ${asset.id}
         UNION
-        SELECT 1 FROM pesan.percakapan AS c
-        INNER JOIN pesan.peserta AS p2
-          ON p2.percakapan_id = c.id AND p2.user_id = ${identity.userId} AND p2.keluar_pada IS NULL
-        WHERE c.foto_asset_id = ${asset.id}
+        SELECT 1 FROM v9.messages_threads AS c
+        INNER JOIN v9.messages_participants AS p2
+          ON p2.thread_id = c.id AND p2.user_id = ${identity.userId} AND p2.left_at IS NULL
+        WHERE c.photo_asset_id = ${asset.id}
       ) AS ada
     `);
     return Boolean(rows[0]?.ada);

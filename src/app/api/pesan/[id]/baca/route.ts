@@ -20,25 +20,25 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const pref = await muatPreferensi(identity.userId);
   if (pref.tandaBaca) {
     await sql`
-      UPDATE pesan.peserta SET terakhir_baca_pada = now(), aktif_pada = now()
-      WHERE percakapan_id = ${id} AND user_id = ${identity.userId} AND keluar_pada IS NULL
+      UPDATE v9.messages_participants SET last_read_at = now(), active_at = now()
+      WHERE thread_id = ${id} AND user_id = ${identity.userId} AND left_at IS NULL
     `;
     // Tandai pesan lawan sebagai dibaca (receipt per pesan, peserta saja).
     // Upsert (dulu ON CONFLICT DO UPDATE): yang sudah ada → dibaca_pada
     // dipertahankan (COALESCE lama); yang belum ada → INSERT.
     await sql`
-      UPDATE pesan.pembaca SET dibaca_pada = COALESCE(dibaca_pada, now())
+      UPDATE v9.messages_reads SET read_at = COALESCE(read_at, now())
       WHERE user_id = ${identity.userId}
-        AND pesan_id IN (SELECT id FROM pesan.pesan
-          WHERE percakapan_id = ${id} AND pengirim_id <> ${identity.userId})
+        AND message_id IN (SELECT id FROM v9.messages
+          WHERE thread_id = ${id} AND sender_id <> ${identity.userId})
     `;
     await sql`
-      INSERT INTO pesan.pembaca (pesan_id, user_id, dibaca_pada)
+      INSERT INTO v9.messages_reads (message_id, user_id, read_at)
       SELECT m.id, ${identity.userId}, now()
-      FROM pesan.pesan AS m
-      WHERE m.percakapan_id = ${id} AND m.pengirim_id <> ${identity.userId}
-        AND NOT EXISTS (SELECT 1 FROM pesan.pembaca AS existing
-          WHERE existing.pesan_id = m.id AND existing.user_id = ${identity.userId})
+      FROM v9.messages AS m
+      WHERE m.thread_id = ${id} AND m.sender_id <> ${identity.userId}
+        AND NOT EXISTS (SELECT 1 FROM v9.messages_reads AS existing
+          WHERE existing.message_id = m.id AND existing.user_id = ${identity.userId})
     `;
   } else {
     await perbaruiDenyut(identity.userId, id);

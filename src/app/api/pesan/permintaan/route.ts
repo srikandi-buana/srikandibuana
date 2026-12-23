@@ -52,8 +52,8 @@ export async function POST(request: Request) {
     `;
     // Sembunyikan percakapan dari kotak masuk penerima (riwayat pihak lain tetap).
     await sql`
-      UPDATE pesan.peserta SET arsip_pada = COALESCE(arsip_pada, now())
-      WHERE percakapan_id = ${permintaan.percakapan_id} AND user_id = ${identity.userId}
+      UPDATE v9.messages_participants SET archived_at = COALESCE(archived_at, now())
+      WHERE thread_id = ${permintaan.percakapan_id} AND user_id = ${identity.userId}
     `;
   } else {
     await sql`
@@ -67,8 +67,8 @@ export async function POST(request: Request) {
         WHERE existing.pemblokir_id = ${identity.userId}::uuid AND existing.diblokir_id = ${permintaan.pengirim_id}::uuid)
     `;
     await sql`
-      UPDATE pesan.peserta SET arsip_pada = COALESCE(arsip_pada, now())
-      WHERE percakapan_id = ${permintaan.percakapan_id} AND user_id = ${identity.userId}
+      UPDATE v9.messages_participants SET archived_at = COALESCE(archived_at, now())
+      WHERE thread_id = ${permintaan.percakapan_id} AND user_id = ${identity.userId}
     `;
     await catatPeristiwaGrup(permintaan.percakapan_id, identity.userId, "Pengguna diblokir oleh penerima pesan.");
   }
