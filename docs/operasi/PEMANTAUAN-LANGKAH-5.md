@@ -38,6 +38,16 @@ Verifikasi selalu tertinggal satu PR (catatan rilis N ditulis pada PR berikutnya
 
 **STATUS: jendela N=3 TUNTAS (3/3 HIJAU sejak baseline `f746487`) → rencana arsip §4 layak diajukan untuk keputusan.**
 
+## 7. Eksekusi arsip (2026-12, izin eksplisit "Siapkan + eksekusi sekaligus ke produksi" — Opsi A)
+
+Migrasi **`0132_arsip_skema_lama_tanpa_drop.sql`** (commit dipaku `8f0abf6`, sha256 file `00f7cc43517941591effa0e11e3cf1f96a773ebc4fd4747f858872200d4d4bd3`, 7876 byte) dieksekusi byte-exact ke DB produksi (`oscfapuuaeddqslahfme`) via `execute_query` sebagai `postgres` — SATU transaksi: backup in-transaction → hentikan mesin → kunci hanya-baca → rename → bekukan → self-registration. **T0 inventarisasi** sebelumnya: nol dependen silang (pg_depend), hanya `postgres`+`v9_app` yang mengakses skema legacy (tanpa konsumen eksternal); konsumen in-repo (`test-fresh-install`) disesuaikan.
+
+**Temuan desain penting (ditangkap SEBELUM eksekusi):** view legacy **auto-updatable** (petakan kolom polos ke v9) — pelepasan pemicu `*_view_write` saja masih mengizinkan tulis tembus ke v9! Solusi 2b: pemicu `INSTEAD OF arsip_hanya_baca` (fungsi generik `v9.arsip_hanya_baca`) di 28 view — tulis ditolak TERBUKA dengan pesan "arsip_v8: permukaan arsip hanya-baca".
+
+**Verifikasi pasca-eksekusi (semua hijau):** ledger **138** (hash `a436cadcd048040a227419d6bffec666` ≡ rantai repo — paritas produksi) · `komunitas`/`pesan` tidak ada, `arsip_v8_komunitas`/`arsip_v8_pesan` ada · 0 pemicu `mirror_*`/`*_view_write` · 28 kunci `arsip_hanya_baca` · 4 guard `komunitas_*` tetap · 0 fungsi mesin tersisa · katalog `backup_pra_0132.objek` 200 baris (28 view + 88 pemicu + 84 fungsi) + `hitungan` 28 tabel · **data utuh**: arsip ≡ backup ≡ v9 (pesan 90, percakapan 11, kategori 6, topik 7, peserta 22, pembaca 153, sembunyi 51, …) · `v9_app` TIDAK dapat menulis arsip (`has_table_privilege=false`) · tulis view arsip = error `hanya-baca` terkendali · referensi lama = `42P01 does not exist` · situs produksi normal (healthz `ok dbMs=40`, `/komunitas` 200). Uji harness `test:arsip-schema-lama` 8/8 + fresh-install 138 PASS + tahap-c ×7 hijau di rantai lokal.
+
+**Rollback (nol DROP):** `ALTER SCHEMA arsip_v8_komunitas RENAME TO komunitas` (dan `arsip_v8_pesan` → `pesan`) + buat ulang pemicu/fungsi dari `backup_pra_0132.objek` + muat ulang `backup_pra_0132.*` bila perlu; kode tidak berubah (legacy-free sejak `f746487`).
+
 ## 4. Rencana arsip schema lama (DRAFT — belum dieksekusi)
 
 **Kondisi sekarang (setelah Tahap A+B):** `v9.*` = sumber kebenaran; `<tabel>_arsip` = salinan arsip
