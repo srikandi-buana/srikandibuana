@@ -79,6 +79,33 @@ ulang bila perlu (nilai hanya ada di integration store — TIDAK dicatat di mana
 **Risiko:** rendah (var terbukti nol dipakai); residual = build berikutnya kehilangan 20 var
 mati = nol dampak fungsional.
 
+### Eksekusi Opsi A — DILAKUKAN 2026-12-23 (izin eksplisit via pilihan "Ya")
+
+- **Izin:** user memilih "Ya — eksekusi Opsi A sekarang" (lingkup persis: hapus var Neon mati
+  dari project Vercel; project Neon & var manual tak disentuh).
+- **Aksi:** `delete_env_vars_batch` pada project `prj_KVLzV6Ed4T1AonW7w2Y6bfA55ImP`
+  (team `team_oUvfsgMLisaJRWSeIDCNbqWq`) → **"Deleted 22 environment variables"** —
+  22 entri milik integrasi `oac_3sK3gnG06emjIEVL09jjntDD` (kunci: `PGUSER`, `PGPASSWORD`,
+  `PGHOST`, `PGHOST_UNPOOLED`, `PGDATABASE`, `POSTGRES_HOST/USER/PASSWORD/DATABASE/URL/
+  URL_NON_POOLING/URL_NO_SSL/PRISMA_URL`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`,
+  `NEON_PROJECT_ID`, `NEON_AUTH_BASE_URL`, `NEON_REALTIME_URL` ×2 target,
+  `NEON_REALTIME_SECRET` ×2 target, `VITE_NEON_AUTH_URL`). Setiap ID diverifikasi sebelum
+  kirim: key cocok pola mati + `contentHint integration-store-secret`.
+- **Verifikasi pasca:** `list_env_vars` lengkap (`has_next_page: false`) = **14 var manual
+  utuh** (`VAPID_SUBJECT/PUBLIC_KEY/PRIVATE_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD` ×3
+  target, `SMTP_PORT`, `APP_URL`, `DOCUMENT_VERIFICATION_ORIGIN`, `MEMBER_ACTIVATION_ORIGIN`,
+  `CRON_SECRET`, `V9_HASH_PEPPER`, `V9_DATABASE_URL`); nol var integrasi tersisa. Smoke
+  produksi: `/api/healthz` `ok dbMs=22` · `/komunitas` 200 (Anggota 3). Nilai tidak dicatat.
+- **Catatan jujur:** hapus env berlaku untuk **build berikutnya** (deploy berjalan tetap pada
+  env lama) — bukti akhir = deploy berikutnya build+jalan normal (jendela alami: merge PR).
+  Project Neon **tidak disentuh**. Pembersihan sisa (opsional): disconnect integrasi di
+  dashboard Vercel → Settings → Integrations → Neon (aksi user; nilai tetap di integration
+  store Neon).
+- **Temuan tambahan saat verifikasi:** (a) flag `readable-secret` ada pada **4** var
+  (`VAPID_PRIVATE_KEY`, `CRON_SECRET`, `V9_HASH_PEPPER`, **`V9_DATABASE_URL`**) — rekomendasi
+  tipe `sensitive`; (b) `CLOUDINARY_*` dan `AI_*` **tidak ada** di daftar env Vercel sama
+  sekali → fitur upload/AI bergantung pada fallback kode (register #12/#13 diperbarui).
+
 ## 2. Review hak default (default privileges) — read-only
 
 ### Fakta
