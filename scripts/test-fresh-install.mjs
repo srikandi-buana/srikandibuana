@@ -53,7 +53,8 @@ try {
   for (const table of ['task_notification_reads','secretariat_document_endorsements','member_portal_invitations','activity_email_outbox','activity_email_settings','mobile_push_tokens','field_task_comments','field_task_attachments','field_document_links','field_budget_links','field_budget_line_programs','field_forms','field_form_versions','field_form_submissions','portal_dataset_grants','field_module_toggles','application_templates','application_menu_layouts']) {
     assert.ok((await db.query('SELECT to_regclass($1) AS name', ['v9.' + table])).rows[0].name, `Expected v9.${table} from migrations`);
   }
-  assert.ok((await db.query("SELECT to_regclass('komunitas.riwayat_sosial') AS name")).rows[0].name, 'Expected social activity history table');
+  assert.ok((await db.query("SELECT to_regclass('arsip_v8_komunitas.riwayat_sosial_arsip') AS name")).rows[0].name, 'Expected archived social activity history table (0132 arsip TANPA DROP)');
+  assert.equal((await db.query("SELECT to_regclass('komunitas.riwayat_sosial') AS name")).rows[0].name, null, 'Legacy surface komunitas.* is archived (renamed, not dropped)');
   const profileColumns = (await db.query("SELECT column_name FROM information_schema.columns WHERE table_schema='v9' AND table_name='person_profiles'")).rows.map((row) => row.column_name);
   for (const column of ['status_personal','tampilkan_aktivitas','tampilkan_ringkasan','tampilkan_minat','tampilkan_pendidikan','tampilkan_pengalaman','tampilkan_keterampilan']) assert.ok(profileColumns.includes(column), `Expected person_profiles.${column}`);
   const applicationColumns = (await db.query("SELECT column_name FROM information_schema.columns WHERE table_schema='v9' AND table_name='field_applications'")).rows.map((row) => row.column_name);
