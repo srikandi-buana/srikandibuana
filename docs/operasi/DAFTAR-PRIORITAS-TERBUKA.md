@@ -10,7 +10,7 @@
 | 3 | Default privileges `public` (anon) | DB | **DECISION PENDING** | `DP-PASS-1.md` §2 — risiko teoritis (public 0 objek) | Opsional: REVOKE default; prioritas rendah |
 | 4 | **D12** env Neon vs Supabase | Infra | **Sebagian TUNTAS** — 22 var dihapus 2026-12-23; deploy pasca hijau (dpl_AzLF…) | `DP-PASS-1.md` §1 — **integrasi masih suntik ulang nama var ke deploy** (bukti build.env) | **WAJIB (user): disconnect integrasi di dashboard** untuk Opsi A penuh |
 | 5 | Flag `readable-secret` Vercel | Keamanan | Rekomendasi (4 var: VAPID_PRIVATE_KEY, CRON_SECRET, V9_HASH_PEPPER, V9_DATABASE_URL) | `DP-PASS-1.md` §1 eksekusi temuan (a) | Ubah tipe `encrypted`→`sensitive` (izin konfigurasi) |
-| 6 | **D1** peran + rate-limit | Keamanan | Siap dikerjakan | Definisi: role/permission V9 + limit auth/API | Butuh prioritas: kerja repo aman, deploy = izin |
+| 6 | **D1** peran + rate-limit | Keamanan | **TUNTAS** (2026-12-23) — matrix terjabarkan + uji peran (positif+ditolak) + uji rate-limit | `D1_PERMISSION_MATRIX.md` · `test:d1-peran` (15 slot eksak + 31 ditolak) · `test:d1-rate-limit` (6 kelompok, SQL nyata) | Sisa domain D1 lain = DECISION PENDING terpisah (§19 domain) |
 | 7 | **D6** ttd digital deterministik | Keamanan | Siap dikerjakan | Kripto terencana; verifikasi = komputasi ulang hash | Kerja repo; keputusan algoritma+kunci = terpisah |
 | 8 | **D5** offline queue + **D3** offline kasir | Fungsional | Siap desain | D5 "menunggu prioritas"; D3 bagian 6 roadmap | Kerja repo bertahap (status offline jujur) |
 | 9 | Staging environment | Proses | **DECISION PENDING** | Butuh sumber daya (project/DB kedua) | Usulkan bila ada budget; alternatif = e2e lokal (sudah ada) |

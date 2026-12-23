@@ -56,7 +56,8 @@ const ROLE_HOME: Record<string, string> = {
   partner_viewer: "/portal",
 };
 
-function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
+/** Diekspor untuk uji matrix peran otomatis (test:d1-peran) — jangan diubah tanpa uji positif+ditolak. */
+export function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
   switch (roleKey) {
     case "super_admin":
       // Super User (Pendiri): membuka semua fitur. Wildcard "*" hanya untuk
