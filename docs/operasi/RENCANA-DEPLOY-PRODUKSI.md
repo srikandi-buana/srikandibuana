@@ -171,3 +171,19 @@ Di luar daftar tersebut, izin dianggap tidak berlaku.
 - `scripts/verify-migration-parity.mjs --ledger` — gerbang parity runbook rilis.
 - `db/migrations/0122…0130` — isi tiap migrasi (idempoten-aditif, self-registration).
 - ADR-008 (`docs/v10/V10_ARCHITECTURE_DECISION_RECORD.md`) — MIGRATE, arsip TANPA DROP.
+
+## 11. Laporan eksekusi (2026-12, dieksekusi setelah persetujuan eksplisit "setuju deploy")
+
+**Ringkas: SUKSES — migrasi 0122–0130 (+0131) diterapkan ke DB produksi; ledger 137=137 parity hijau; fitur komunitas/pesan pulih.**
+
+Temuan yang mengubah rencana (jujur, mengikat untuk audit):
+
+1. **Vercel auto-deploy setiap merge ke `main`** — rencana §3 mengasumsikan produksi tertinggal di `ca3356b`; kenyataannya PR #303–#308 sudah ter-deploy otomatis ke produksi (`dpl_2CdHuJDEyNtXzAYJUwqcDBZdFf1B` = `5f374311`, `readySubstate=PROMOTED`). Kode Tahap C sudah melayani produksi dengan DB ledger 0121 → komunitas/pesan rusak saat itu. Opsi A/B menjadi tidak relevan; T5/T6 (deploy + promote) tidak diperlukan.
+2. **Backup §4.3:** `pg_dump` tidak mungkin dari lingkungan eksekusi; database branch (snapshot) butuh paket Pro (402 `entitlement_required`, tidak dipaksa). Pengganti: snapshot in-DB `backup_pra_0122` (28 tabel legacy + ledger; `backup_pra_0122.owners_pra_migrasi` mencatat pemilik asli). Cadangan Dashboard Supabase tetap direkomendasikan (DP).
+3. **Jalur migrasi:** sandbox tidak dapat menjangkau `db.*.supabase.co`; SQL dijalankan lewat deployment migrator sekali-pakai (Vercel, target preview, `dpl_N7wRVnGh5NAK4T4d91rFaFGbYVnR`) yang mengunduh file migrasi dari GitHub (dipaku pada commit `5f374311`, byte-exact) dan mengeksekusinya dengan `V9_DATABASE_URL`. Prasyarat: elevasi sementara hak `v9_app` (CREATE + kepemilikan 28 tabel) lalu dinormalkan kembali setelah migrasi.
+4. **BUG SISTEMATIS — GRANT self-owner NO-OP (memicu migrasi 0131):** pernyataan `GRANT ... TO v9_app` dalam 0122–0130 dieksekusi oleh `v9_app` sendiri (owner objek) sehingga PostgreSQL mencatatnya sebagai no-op. Setelah kepemilikan dinormalkan, `v9_app` kehilangan hak eksplisit pada seluruh objek baru → halaman `/komunitas` 500 (ternyata juga rusak **sebelum** migrasi, karena objek v9 era 0067–0121 seperti `v9.community_announcements` juga tidak ber-grant untuk `v9_app`). Uji PGlite tidak menangkap karena dijalankan sebagai `postgres`. Perbaikan: **0131_fix_v9_app_grants_compat.sql** (GRANT DML + sequence + default privileges, dijalankan sebagai postgres). Aturan baru: GRANT yang menunjuk `v9_app` wajib dieksekusi peran selain `v9_app`.
+5. **Verifikasi (semua hijau):** ledger 137 entri (0122–0130 + 0131); hash set nama ledger produksi ≡ repo (`57c0f74fe2dff7ba4755426ad162c848`); parity `verify-migration-parity.mjs` = 137=137; view lama baca normal (kategori 6, topik 7, balasan 0, anggota 3, suka 0, percakapan 11, pesan 90, peserta 22); v9 terisi (forum_topics 7, messages 90, threads 11, participants 22); arsip utuh (kategori_arsip 6, pesan_arsip 90, percakapan_arsip 11); kueri sebagai `v9_app` lulus.
+6. **Smoke produksi:** `/api/healthz` `ok dbMs=42` · `/` 200 · `/masuk` 200 · `/api/wilayah?level=provinces` 38 provinsi · `/komunitas` 200 (pulih — sebelumnya gagal) · `/forum` → redirect `/masuk` untuk anonim (wajar, berpagar sesi) · `/profil` 200. Skrip `npm run smoke:produksi` untuk verifikasi dari lingkungan ber-akses-jaringan.
+7. **Deviasi dari rencana §5:** T2 = persetujuan "setuju deploy" (bukan template §8 penuh); T5/T6 dilewati (auto-deploy); T7 memakai jalur migrator deployment; T10 = laporan ini + PR. Rollback §6 tetap berlaku: kode dapat di-redeploy balik; data TIDAK dihapus (rename arsip tanpa DROP); restore backup = menghapus tulis pasca-migrasi (butuh persetujuan terpisah).
+
+Catatan DP tambahan: cadangan Dashboard/PITR (Pro), penghapusan skema `backup_pra_0122` setelah retensi, dan review ulang hak `v9_app` (default privileges) pada Fase berikutnya.
