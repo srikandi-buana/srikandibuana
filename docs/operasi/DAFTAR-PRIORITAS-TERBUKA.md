@@ -8,16 +8,16 @@
 | 1 | Backup Dashboard / PITR | Data | **BLOCKED** | Butuh paket Pro Supabase | Putuskan paket (budget) → aktifkan → uji restore |
 | 2 | Retensi `backup_pra_0122`/`backup_pra_0132` | Data | Kebijakan ditetapkan (90 hari / ≥180 hari) | `DP-PASS-1.md` §3 | Eksekusi penghapusan = **izin terpisah** (paling cepat 2026-03) |
 | 3 | Default privileges `public` (anon) | DB | **DECISION PENDING** | `DP-PASS-1.md` §2 — risiko teoritis (public 0 objek) | Opsional: REVOKE default; prioritas rendah |
-| 4 | **D12** env Neon vs Supabase | Infra | **DECISION PENDING** | `DP-PASS-1.md` §1 — 20 var Neon dead weight; grep nol referensi | Opsi A (lepaskan integrasi Vercel↔Neon, pertahankan project Neon) / B / C |
-| 5 | Flag `readable-secret` Vercel (3 var) | Keamanan | Rekomendasi | `DP-PASS-1.md` §1 temuan 2 | Ubah tipe `encrypted`→`sensitive` (izin konfigurasi) |
+| 4 | **D12** env Neon vs Supabase | Infra | **TUNTAS (Opsi A)** — 22 var dihapus 2026-12-23 | `DP-PASS-1.md` §1 eksekusi; 14 var manual utuh; smoke hijau | Sisa opsional: disconnect integrasi di dashboard (aksi user) |
+| 5 | Flag `readable-secret` Vercel | Keamanan | Rekomendasi (4 var: VAPID_PRIVATE_KEY, CRON_SECRET, V9_HASH_PEPPER, V9_DATABASE_URL) | `DP-PASS-1.md` §1 eksekusi temuan (a) | Ubah tipe `encrypted`→`sensitive` (izin konfigurasi) |
 | 6 | **D1** peran + rate-limit | Keamanan | Siap dikerjakan | Definisi: role/permission V9 + limit auth/API | Butuh prioritas: kerja repo aman, deploy = izin |
 | 7 | **D6** ttd digital deterministik | Keamanan | Siap dikerjakan | Kripto terencana; verifikasi = komputasi ulang hash | Kerja repo; keputusan algoritma+kunci = terpisah |
 | 8 | **D5** offline queue + **D3** offline kasir | Fungsional | Siap desain | D5 "menunggu prioritas"; D3 bagian 6 roadmap | Kerja repo bertahap (status offline jujur) |
 | 9 | Staging environment | Proses | **DECISION PENDING** | Butuh sumber daya (project/DB kedua) | Usulkan bila ada budget; alternatif = e2e lokal (sudah ada) |
 | 10 | E2e produksi berkelanjutan | Kualitas | Siap dikerjakan | `smoke-produksi.mjs` ada; jendela N=3 manual | Perpanjang jadi rutin (cron/monitoring) |
 | 11 | Mobile-QA (6 item) | Kualitas | Siap dikerjakan | `PROGRAM-REKAYASA-ULANG-V10.md` §2.1 | Jadwalkan sesi QA perangkat nyata |
-| 12 | Cloudinary (upload) | Fungsional | Cek kesiapan | Env `CLOUDINARY_*` terbaca kode; status terisi/tidak = perlu verifikasi fungsional | Uji unggah nyata / dokumentasikan perilaku tanpa kunci |
-| 13 | Kunci LLM (`AI_*`) | Infra | Cek kesiapan | Env `AI_MODEL/BASE_URL/API_KEY` terbaca kode | Verifikasi fungsional + aturan pemakaian (AI mode jujur) |
+| 12 | Cloudinary (upload) | Fungsional | **Terbukti TIDAK terisi** — `CLOUDINARY_*` tidak ada di env Vercel (2026-12-23) | Uji perilaku tanpa kunci (fallback kode?) atau isi kunci = keputusan terpisah |
+| 13 | Kunci LLM (`AI_*`) | Infra | **Terbukti TIDAK terisi** — `AI_MODEL/BASE_URL/API_KEY` tidak ada di env Vercel | Sama: uji perilaku / isi kunci = keputusan terpisah (AI mode jujur) |
 | 14 | Rotasi `V9_HASH_PEPPER` | Keamanan | Tertunda (wajar) | Rotasi = rehash seluruh sandi = proyek terpisah | Bila wajib: rencana migrasi rehash |
 | 15 | RLS massal Supabase | Keamanan | Tertunda (aman) | Model aman: nol GRANT anon/authenticated; trigger guard | Tetap butuh policy design + uji sebelum aktifkan |
 
