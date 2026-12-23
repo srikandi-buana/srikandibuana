@@ -29,7 +29,11 @@ for (const file of [
   "0079_pesan_chat_messaging.sql",
   "0080_pesan_interaksi_push.sql",
   "0082_mobile_push_tokens.sql",
+  "0108_pesan_grup_bidang.sql",
   "0111_notification_delivery_log.sql",
+  "0128_v9_messages_trunk_compat.sql",
+  "0129_v9_messages_rest_compat.sql",
+  "0130_fix_preferensi_view_write.sql",
 ]) {
   await db.exec(read(`../db/migrations/${file}`));
 }

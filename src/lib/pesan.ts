@@ -194,10 +194,10 @@ function dariPreferensiRow(row: PreferensiRow | undefined): PreferensiPesan {
 export async function muatPreferensi(userId: string): Promise<PreferensiPesan> {
   const sql = getV9Sql();
   const rows = rowsFromResult<PreferensiRow>(await sql`
-    SELECT izin_permintaan_pesan, izin_pengikut, tampilkan_status_online,
-      tampilkan_terakhir_dilihat, tanda_baca, indikator_mengetik, notifikasi_pesan,
-      notifikasi_grup, notifikasi_permintaan, pratinjau_pesan, suara_notifikasi, email_ringkasan
-    FROM pesan.preferensi WHERE user_id = ${userId} LIMIT 1
+    SELECT request_permission AS izin_permintaan_pesan, follower_permission AS izin_pengikut, show_online_status AS tampilkan_status_online,
+      show_last_seen AS tampilkan_terakhir_dilihat, read_receipts AS tanda_baca, typing_indicators AS indikator_mengetik, message_notifications AS notifikasi_pesan,
+      group_notifications AS notifikasi_grup, request_notifications AS notifikasi_permintaan, message_previews AS pratinjau_pesan, notification_sound AS suara_notifikasi, email_digest AS email_ringkasan
+    FROM v9.messages_preferences WHERE user_id = ${userId} LIMIT 1
   `);
   return dariPreferensiRow(rows[0]);
 }
@@ -208,36 +208,31 @@ export async function simpanPreferensi(userId: string, nilai: Partial<Preferensi
   const sql = getV9Sql();
   await sql`
     WITH updated AS (
-      UPDATE pesan.preferensi SET
-        izin_permintaan_pesan = ${baru.izinPermintaanPesan},
-        izin_pengikut = ${baru.izinPengikut},
-        tampilkan_status_online = ${baru.tampilkanStatusOnline},
-        tampilkan_terakhir_dilihat = ${baru.tampilkanTerakhirDilihat},
-        tanda_baca = ${baru.tandaBaca},
-        indikator_mengetik = ${baru.indikatorMengetik},
-        notifikasi_pesan = ${baru.notifikasiPesan},
-        notifikasi_grup = ${baru.notifikasiGrup},
-        notifikasi_permintaan = ${baru.notifikasiPermintaan},
-        notifikasi_push = ${baru.notifikasiPush},
-        pratinjau_pesan = ${baru.pratinjauPesan},
-        suara_notifikasi = ${baru.suaraNotifikasi},
-        email_ringkasan = ${baru.emailRingkasan},
-        diperbarui_pada = now()
+      UPDATE v9.messages_preferences SET
+        request_permission = ${baru.izinPermintaanPesan},
+        follower_permission = ${baru.izinPengikut},
+        show_online_status = ${baru.tampilkanStatusOnline},
+        show_last_seen = ${baru.tampilkanTerakhirDilihat},
+        read_receipts = ${baru.tandaBaca},
+        typing_indicators = ${baru.indikatorMengetik},
+        message_notifications = ${baru.notifikasiPesan},
+        group_notifications = ${baru.notifikasiGrup},
+        request_notifications = ${baru.notifikasiPermintaan},
+        push_notifications = ${baru.notifikasiPush},
+        message_previews = ${baru.pratinjauPesan},
+        notification_sound = ${baru.suaraNotifikasi},
+        email_digest = ${baru.emailRingkasan},
+        updated_at = now()
       WHERE user_id = ${userId}
       RETURNING 1
     )
-    INSERT INTO pesan.preferensi (
-      user_id, izin_permintaan_pesan, izin_pengikut, tampilkan_status_online,
-      tampilkan_terakhir_dilihat, tanda_baca, indikator_mengetik, notifikasi_pesan,
-      notifikasi_grup, notifikasi_permintaan, pratinjau_pesan, suara_notifikasi,
-      notifikasi_push, email_ringkasan, diperbarui_pada
-    )
+    INSERT INTO v9.messages_preferences (user_id,request_permission,follower_permission,show_online_status,show_last_seen,read_receipts,typing_indicators,message_notifications,group_notifications,request_notifications,message_previews,notification_sound,push_notifications,email_digest,updated_at)
     SELECT
       ${userId}, ${baru.izinPermintaanPesan}, ${baru.izinPengikut}, ${baru.tampilkanStatusOnline},
       ${baru.tampilkanTerakhirDilihat}, ${baru.tandaBaca}, ${baru.indikatorMengetik}, ${baru.notifikasiPesan},
       ${baru.notifikasiGrup}, ${baru.notifikasiPermintaan}, ${baru.pratinjauPesan}, ${baru.suaraNotifikasi},
       ${baru.notifikasiPush}, ${baru.emailRingkasan}, now()
-    WHERE NOT EXISTS (SELECT 1 FROM pesan.preferensi AS existing WHERE existing.user_id = ${userId})
+    WHERE NOT EXISTS (SELECT 1 FROM v9.messages_preferences AS existing WHERE existing.user_id = ${userId})
   `;
   return baru;
 }
@@ -257,9 +252,9 @@ export async function apakahPeserta(sql: SqlV9, percakapanId: string, userId: st
 export async function adaBlokir(sql: SqlV9, a: string, b: string): Promise<boolean> {
   const rows = rowsFromResult<{ ada: boolean }>(await sql`
     SELECT EXISTS (
-      SELECT 1 FROM pesan.blokir
-      WHERE (pemblokir_id = ${a} AND diblokir_id = ${b})
-         OR (pemblokir_id = ${b} AND diblokir_id = ${a})
+      SELECT 1 FROM v9.messages_blocks
+      WHERE (blocker_id = ${a} AND blocked_id = ${b})
+         OR (blocker_id = ${b} AND blocked_id = ${a})
     ) AS ada
   `);
   return Boolean(rows[0]?.ada);
@@ -434,8 +429,8 @@ export async function hitungBelumBaca(userId: string): Promise<{
           AND m.withdrawn_at IS NULL
       ) AS pesan,
       (
-        SELECT count(*)::int FROM pesan.permintaan
-        WHERE penerima_id = ${userId} AND status = 'menunggu'
+        SELECT count(*)::int FROM v9.messages_requests
+        WHERE recipient_id = ${userId} AND status = 'menunggu'
       ) AS permintaan
   `);
   return {
@@ -520,9 +515,9 @@ export async function muatDetailPercakapan(userId: string, percakapanId: string)
   }));
 
   const permintaanRows = rowsFromResult<{ status: string }>(await sql`
-    SELECT status FROM pesan.permintaan
-    WHERE percakapan_id = ${percakapanId} AND (penerima_id = ${userId} OR pengirim_id = ${userId})
-    ORDER BY dibuat_pada DESC LIMIT 1
+    SELECT status FROM v9.messages_requests
+    WHERE thread_id = ${percakapanId} AND (recipient_id = ${userId} OR sender_id = ${userId})
+    ORDER BY created_at DESC LIMIT 1
   `);
 
   const sayaRows = rowsFromResult<{ arsip_pada: string | null; bisu_pada: string | null; peran: string }>(await sql`
@@ -610,7 +605,7 @@ export async function muatRiwayat(
       balas.content AS balas_isi,
       COALESCE(balas_person.full_name, balas_akun.email) AS balas_pengirim,
       m.forwarded_from_name AS teruskan_dari_nama,
-      EXISTS (SELECT 1 FROM pesan.pin AS pn WHERE pn.pesan_id = m.id) AS dipin
+      EXISTS (SELECT 1 FROM v9.messages_pins AS pn WHERE pn.message_id = m.id) AS dipin
     FROM v9.messages AS m
     INNER JOIN v9.user_accounts AS akun ON akun.id = m.sender_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
@@ -650,8 +645,8 @@ export async function muatRiwayat(
   const idList = potong.map((r) => r.id).join(",");
   const reaksiRows = idList
     ? rowsFromResult<{ pesan_id: string; emoji: string; user_id: string }>(await sql`
-        SELECT pesan_id::text, emoji, user_id::text FROM pesan.reaksi
-        WHERE pesan_id::text = ANY(string_to_array(${idList}, ','))
+        SELECT message_id::text AS pesan_id, emoji, user_id::text FROM v9.messages_reactions
+        WHERE message_id::text = ANY(string_to_array(${idList}, ','))
       `)
     : [];
   const reaksiPerPesan = new Map<string, ReaksiItem[]>();
@@ -730,23 +725,23 @@ export async function muatPermintaan(userId: string): Promise<PermintaanPesanIte
     diikuti: boolean;
   }>(await sql`
     SELECT
-      r.id, r.percakapan_id::text AS percakapan_id,
-      r.pengirim_id::text AS pengirim_id,
+      r.id, r.thread_id::text AS percakapan_id,
+      r.sender_id::text AS pengirim_id,
       COALESCE(person.full_name, akun.email) AS pengirim_nama,
       profil.avatar_asset_id::text AS pengirim_avatar,
-      r.status, r.dibuat_pada::text AS dibuat_pada,
-      (SELECT m.content FROM v9.messages AS m WHERE m.thread_id = r.percakapan_id
+      r.status, r.created_at::text AS dibuat_pada,
+      (SELECT m.content FROM v9.messages AS m WHERE m.thread_id = r.thread_id
         ORDER BY m.created_at ASC LIMIT 1) AS pratinjau,
       EXISTS (
         SELECT 1 FROM v9.community_user_follows AS f
-        WHERE f.follower_id = ${userId} AND f.followed_id = r.pengirim_id
+        WHERE f.follower_id = ${userId} AND f.followed_id = r.sender_id
       ) AS diikuti
-    FROM pesan.permintaan AS r
-    INNER JOIN v9.user_accounts AS akun ON akun.id = r.pengirim_id
+    FROM v9.messages_requests AS r
+    INNER JOIN v9.user_accounts AS akun ON akun.id = r.sender_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
     LEFT JOIN v9.person_profiles AS profil ON profil.person_id = person.id
-    WHERE r.penerima_id = ${userId}
-    ORDER BY r.dibuat_pada DESC
+    WHERE r.recipient_id = ${userId}
+    ORDER BY r.created_at DESC
     LIMIT 100
   `);
   return rows.map((row) => ({
@@ -802,14 +797,14 @@ export async function muatPinnedPercakapan(percakapanId: string): Promise<Pinned
       COALESCE(person.full_name, akun.email) AS pengirim_nama,
       COALESCE(oleh_person.full_name, oleh_akun.email) AS oleh_nama,
       m.created_at::text AS dibuat_pada
-    FROM pesan.pin AS p
-    INNER JOIN v9.messages AS m ON m.id = p.pesan_id
+    FROM v9.messages_pins AS p
+    INNER JOIN v9.messages AS m ON m.id = p.message_id
     INNER JOIN v9.user_accounts AS akun ON akun.id = m.sender_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
-    INNER JOIN v9.user_accounts AS oleh_akun ON oleh_akun.id = p.oleh_id
+    INNER JOIN v9.user_accounts AS oleh_akun ON oleh_akun.id = p.pinned_by
     LEFT JOIN v9.people AS oleh_person ON oleh_person.id = oleh_akun.person_id
-    WHERE p.percakapan_id = ${percakapanId}
-    ORDER BY p.dibuat_pada DESC
+    WHERE p.thread_id = ${percakapanId}
+    ORDER BY p.created_at DESC
     LIMIT 1
   `);
   const row = rows[0];
@@ -830,7 +825,7 @@ export interface StatusKehadiran {
 }
 
 /**
- * Status kehadiran nyata (denyut pesan.kehadiran, jendela 45 detik) —
+ * Status kehadiran nyata (denyut v9.messages_presence, jendela 45 detik) —
  * hormati preferensi privasi pemilik sebelum ditampilkan.
  */
 export async function muatKehadiran(
@@ -848,11 +843,11 @@ export async function muatKehadiran(
   }>(await sql`
     SELECT
       k.user_id::text AS user_id,
-      k.aktif_pada::text AS aktif_pada,
-      COALESCE(pref.tampilkan_status_online, true) AS tampilkan_status_online,
-      COALESCE(pref.tampilkan_terakhir_dilihat, true) AS tampilkan_terakhir_dilihat
-    FROM pesan.kehadiran AS k
-    LEFT JOIN pesan.preferensi AS pref ON pref.user_id = k.user_id
+      k.active_at::text AS aktif_pada,
+      COALESCE(pref.show_online_status, true) AS tampilkan_status_online,
+      COALESCE(pref.show_last_seen, true) AS tampilkan_terakhir_dilihat
+    FROM v9.messages_presence AS k
+    LEFT JOIN v9.messages_preferences AS pref ON pref.user_id = k.user_id
     WHERE k.user_id::text = ANY(string_to_array(${targetIds.join(",")}, ','))
   `);
   for (const row of rows) {
@@ -875,13 +870,13 @@ export async function denyutKehadiran(userId: string, percakapanId?: string | nu
   const sql = getV9Sql();
   await sql`
     WITH updated AS (
-      UPDATE pesan.kehadiran SET aktif_pada = now(), percakapan_id = ${percakapanId ?? null}
+      UPDATE v9.messages_presence SET active_at = now(), thread_id = ${percakapanId ?? null}
       WHERE user_id = ${userId}
       RETURNING 1
     )
-    INSERT INTO pesan.kehadiran (user_id, aktif_pada, percakapan_id)
+    INSERT INTO v9.messages_presence (user_id,active_at,thread_id)
     SELECT ${userId}::uuid, now(), ${percakapanId ?? null}::uuid
-    WHERE NOT EXISTS (SELECT 1 FROM pesan.kehadiran AS existing WHERE existing.user_id = ${userId}::uuid)
+    WHERE NOT EXISTS (SELECT 1 FROM v9.messages_presence AS existing WHERE existing.user_id = ${userId}::uuid)
   `;
 }
 
@@ -911,7 +906,7 @@ export async function pastikanPercakapanAsisten(
 
   const kunci = `asisten:${userId}`;
   const dibuat = rowsFromResult<{ id: string }>(await sql`
-    INSERT INTO v9.messages_threads (kind, unique_key, created_by)
+    INSERT INTO v9.messages_threads (kind,unique_key,created_by)
     SELECT 'pribadi', ${kunci}, ${botId}
     WHERE NOT EXISTS (SELECT 1 FROM v9.messages_threads AS existing
       WHERE existing.unique_key = ${kunci} AND existing.kind = 'pribadi')
@@ -928,7 +923,7 @@ export async function pastikanPercakapanAsisten(
   if (!percakapanId) return null;
 
   await sql`
-    INSERT INTO v9.messages_participants (thread_id, user_id)
+    INSERT INTO v9.messages_participants (thread_id,user_id)
     SELECT v.percakapan_id, v.user_id FROM (
       SELECT ${percakapanId}::uuid AS percakapan_id, ${userId}::uuid AS user_id
       UNION ALL
@@ -952,7 +947,7 @@ export async function pastikanPercakapanAsisten(
     const pesanId = pesan[0]?.id;
     if (pesanId) {
       await sql`
-        INSERT INTO v9.messages_reads (message_id, user_id)
+        INSERT INTO v9.messages_reads (message_id,user_id)
         SELECT ${pesanId}::uuid, ${botId}::uuid
         WHERE NOT EXISTS (SELECT 1 FROM v9.messages_reads AS existing
           WHERE existing.message_id = ${pesanId}::uuid AND existing.user_id = ${botId}::uuid)

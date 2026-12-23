@@ -34,7 +34,7 @@ assert.match(push, /Promise<boolean>/);
 assert.match(push, /return result\.revoked/);
 assert.match(route, /RETURNING token/);
 assert.match(route, /revoked: rows\.length > 0/);
-assert.match(sender, /COALESCE\(\(SELECT notifikasi_push FROM pesan\.preferensi/);
+assert.match(sender, /COALESCE\(\(SELECT push_notifications FROM v9\.messages_preferences/);
 assert.match(sender, /AbortSignal\.timeout\(8_000\)/);
 assert.match(sender, /if \(!response\.ok\)/);
 assert.match(messageSend, /after\(async \(\) =>/);

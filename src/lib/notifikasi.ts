@@ -2,7 +2,7 @@
  * Notifikasi push web + mobile yang konsisten — satu pintu pengiriman.
  *
  * Setiap notifikasi melewati `kirimNotifikasi`, yang:
- * 1. menaati sakelar global `pesan.preferensi.notifikasi_push` untuk KEDUA
+ * 1. menaati sakelar global `v9.messages_preferences.push_notifications` untuk KEDUA
  *    kanal (web dan mobile) — tidak lagi bergantung pada kebiasaan pemanggil;
  * 2. meneruskan muatan yang sama ke Web Push (VAPID) dan mobile (Expo) dengan
  *    pemetaan rute per platform;
@@ -78,7 +78,7 @@ export async function kirimNotifikasi(input: NotifikasiInput): Promise<Notifikas
   try {
     const sql = getV9Sql();
     const pref = rowsFromResult<{ notifikasi_push: boolean }>(await sql`
-      SELECT notifikasi_push FROM pesan.preferensi WHERE user_id = ${input.userId}
+      SELECT push_notifications AS notifikasi_push FROM v9.messages_preferences WHERE user_id = ${input.userId}
     `);
     pushDiizinkan = pref[0]?.notifikasi_push ?? true;
   } catch {
