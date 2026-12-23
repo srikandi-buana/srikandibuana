@@ -106,6 +106,21 @@ mati = nol dampak fungsional.
   tipe `sensitive`; (b) `CLOUDINARY_*` dan `AI_*` **tidak ada** di daftar env Vercel sama
   sekali → fitur upload/AI bergantung pada fallback kode (register #12/#13 diperbarui).
 
+### Verifikasi deploy pasca-pembersihan (2026-12-23, merge PR #316)
+
+- Deploy `dpl_AzLFNtnDYqtpt5NpHnUa31bcppKN` (commit `4afbcad`) **READY + PROMOTED** (27,3 dtk),
+  alias produksi aktif; smoke `ok dbMs=40` + `/komunitas` 200 — **build & jalan normal tanpa
+  22 var di daftar env proyek** (klaim "bukti akhir" terpuasai untuk sisi aplikasi).
+- **Temuan jujur (koreksi lingkup):** daftar `build.env`/`env` deploy tersebut MASIH memuat
+  **nama** var Neon + hook `integrations` berjalan saat deploy, sementara `list_env_vars`
+  proyek tetap 14 var manual (var TIDAK kembali ke daftar). Kesimpulan: **integrasi Neon yang
+  masih tersambung menyuntik ulang store-nya ke tiap deploy** — penghapusan via API membersihkan
+  daftar env proyek, tapi **detach penuh hanya terjadi saat integrasi diputus**.
+- **Konsekuensi:** langkah dashboard (Settings → Integrations → Neon → Disconnect) naik dari
+  "opsional" menjadi **WAJIB untuk Opsi A penuh** (aksi user — di luar alat API connector).
+  Dampak aplikasi tetap nol (var tak dipakai kode — terbukti grep); risiko residual = warisan
+  nama var di deploy, bukan fungsional.
+
 ## 2. Review hak default (default privileges) — read-only
 
 ### Fakta
