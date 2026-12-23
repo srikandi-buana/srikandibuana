@@ -62,17 +62,17 @@ async function cariPesan(userId: string, percakapanId: string, kata: string) {
     diubah_pada: string | null; dihapus_pada: string | null; ditarik_pada: string | null;
     balas_ke_id: string | null;
   }>(await sql`
-    SELECT m.id, m.percakapan_id, m.pengirim_id,
+    SELECT m.id, m.thread_id AS percakapan_id, m.sender_id AS pengirim_id,
       COALESCE(person.full_name, akun.email) AS pengirim_nama,
-      m.jenis, m.isi, m.dibuat_pada::text AS dibuat_pada,
-      m.diubah_pada::text AS diubah_pada, m.dihapus_pada::text AS dihapus_pada,
-      m.ditarik_pada::text AS ditarik_pada, m.balas_ke_id::text AS balas_ke_id
-    FROM pesan.pesan AS m
-    INNER JOIN v9.user_accounts AS akun ON akun.id = m.pengirim_id
+      m.kind AS jenis, m.content AS isi, m.created_at::text AS dibuat_pada,
+      m.edited_at::text AS diubah_pada, m.deleted_at::text AS dihapus_pada,
+      m.withdrawn_at::text AS ditarik_pada, m.reply_to_id::text AS balas_ke_id
+    FROM v9.messages AS m
+    INNER JOIN v9.user_accounts AS akun ON akun.id = m.sender_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
-    WHERE m.percakapan_id = ${percakapanId}
-      AND m.isi ILIKE ${q} AND m.ditarik_pada IS NULL AND m.dihapus_pada IS NULL
-    ORDER BY m.dibuat_pada DESC, m.id DESC
+    WHERE m.thread_id = ${percakapanId}
+      AND m.content ILIKE ${q} AND m.withdrawn_at IS NULL AND m.deleted_at IS NULL
+    ORDER BY m.created_at DESC, m.id DESC
     LIMIT 30
   `);
   return {
@@ -109,10 +109,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!(await apakahPeserta(sql, id, identity.userId))) return jsonGagal(404, "Percakapan tidak ditemukan.");
 
   const perca = rowsFromResult<{ jenis: string }>(await sql`
-    SELECT jenis FROM pesan.percakapan WHERE id = ${id} LIMIT 1
+    SELECT kind AS jenis FROM v9.messages_threads WHERE id = ${id} LIMIT 1
   `);
   const saya = rowsFromResult<{ peran: string }>(await sql`
-    SELECT peran FROM pesan.peserta WHERE percakapan_id = ${id} AND user_id = ${identity.userId} LIMIT 1
+    SELECT role AS peran FROM v9.messages_participants WHERE thread_id = ${id} AND user_id = ${identity.userId} LIMIT 1
   `);
 
   const contentType = request.headers.get("content-type") ?? "";
@@ -125,7 +125,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     if (judul) {
       if (judul.length > 120) return jsonGagal(400, "Nama grup maksimal 120 karakter.");
-      await sql`UPDATE pesan.percakapan SET judul = ${judul}, diperbarui_pada = now() WHERE id = ${id}`;
+      await sql`UPDATE v9.messages_threads SET title = ${judul}, updated_at = now() WHERE id = ${id}`;
       await catatPeristiwaGrup(id, identity.userId, `Nama grup diubah menjadi "${judul}".`);
     }
     if (foto && typeof foto === "object" && "arrayBuffer" in foto) {
@@ -156,7 +156,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         )
       `;
       if (cloudinary.asset_id === null) await storeFileBlob(assetId, bytes);
-      await sql`UPDATE pesan.percakapan SET foto_asset_id = ${assetId}::uuid, diperbarui_pada = now() WHERE id = ${id}`;
+      await sql`UPDATE v9.messages_threads SET photo_asset_id = ${assetId}::uuid, updated_at = now() WHERE id = ${id}`;
       await catatPeristiwaGrup(id, identity.userId, "Foto grup diperbarui.");
     }
     return jsonSukses({ percakapan: await muatDetailPercakapan(identity.userId, id) });
@@ -172,12 +172,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   // Arsip / bisu — milik sendiri, berlaku untuk semua jenis percakapan.
   if (typeof body.arsip === "boolean" || typeof body.bisu === "boolean") {
     await sql`
-      UPDATE pesan.peserta SET
-        arsip_pada = CASE WHEN ${body.arsip === true} THEN COALESCE(arsip_pada, now())
-                          WHEN ${body.arsip === false} THEN NULL ELSE arsip_pada END,
-        bisu_pada = CASE WHEN ${body.bisu === true} THEN COALESCE(bisu_pada, now())
-                         WHEN ${body.bisu === false} THEN NULL ELSE bisu_pada END
-      WHERE percakapan_id = ${id} AND user_id = ${identity.userId}
+      UPDATE v9.messages_participants SET
+        archived_at = CASE WHEN ${body.arsip === true} THEN COALESCE(archived_at, now())
+                          WHEN ${body.arsip === false} THEN NULL ELSE archived_at END,
+        muted_at = CASE WHEN ${body.bisu === true} THEN COALESCE(muted_at, now())
+                         WHEN ${body.bisu === false} THEN NULL ELSE muted_at END
+      WHERE thread_id = ${id} AND user_id = ${identity.userId}
     `;
     return jsonSukses({ percakapan: await muatDetailPercakapan(identity.userId, id) });
   }
@@ -189,7 +189,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     const judul = body.judul.trim().slice(0, 120);
     if (!judul) return jsonGagal(400, "Nama grup wajib diisi.");
-    await sql`UPDATE pesan.percakapan SET judul = ${judul}, diperbarui_pada = now() WHERE id = ${id}`;
+    await sql`UPDATE v9.messages_threads SET title = ${judul}, updated_at = now() WHERE id = ${id}`;
     await catatPeristiwaGrup(id, identity.userId, `Nama grup diubah menjadi "${judul}".`);
     return jsonSukses({ percakapan: await muatDetailPercakapan(identity.userId, id) });
   }
@@ -206,7 +206,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (!(await apakahPeserta(sql, id, identity.userId))) return jsonGagal(404, "Percakapan tidak ditemukan.");
 
   const perca = rowsFromResult<{ jenis: string }>(await sql`
-    SELECT jenis FROM pesan.percakapan WHERE id = ${id} LIMIT 1
+    SELECT kind AS jenis FROM v9.messages_threads WHERE id = ${id} LIMIT 1
   `);
   if (perca[0]?.jenis !== "grup") {
     // DM tidak dapat "dihapus" — cukup arsipkan (riwayat pihak lain tetap).
@@ -215,30 +215,30 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   const namaSaya = rowsFromResult<{ nama: string }>(await sql`
     SELECT COALESCE(person.full_name, akun.email) AS nama
-    FROM pesan.peserta AS p
+    FROM v9.messages_participants AS p
     INNER JOIN v9.user_accounts AS akun ON akun.id = p.user_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
-    WHERE p.percakapan_id = ${id} AND p.user_id = ${identity.userId} LIMIT 1
+    WHERE p.thread_id = ${id} AND p.user_id = ${identity.userId} LIMIT 1
   `);
 
   await sql`
-    UPDATE pesan.peserta SET keluar_pada = now()
-    WHERE percakapan_id = ${id} AND user_id = ${identity.userId}
+    UPDATE v9.messages_participants SET left_at = now()
+    WHERE thread_id = ${id} AND user_id = ${identity.userId}
   `;
   await catatPeristiwaGrup(id, identity.userId, `${namaSaya[0]?.nama ?? "Anggota"} keluar dari grup.`);
 
   // Admin terakhir keluar → serahkan ke admin aktif tertua (otomatis, tanpa grup tanpa admin).
   const adminTersisa = rowsFromResult<{ jumlah: number }>(await sql`
-    SELECT count(*)::int AS jumlah FROM pesan.peserta
-    WHERE percakapan_id = ${id} AND peran = 'admin' AND keluar_pada IS NULL
+    SELECT count(*)::int AS jumlah FROM v9.messages_participants
+    WHERE thread_id = ${id} AND role = 'admin' AND left_at IS NULL
   `);
   if (Number(adminTersisa[0]?.jumlah ?? 0) === 0) {
     await sql`
-      UPDATE pesan.peserta SET peran = 'admin'
+      UPDATE v9.messages_participants SET role = 'admin'
       WHERE id = (
-        SELECT id FROM pesan.peserta
-        WHERE percakapan_id = ${id} AND keluar_pada IS NULL
-        ORDER BY bergabung_pada ASC LIMIT 1
+        SELECT id FROM v9.messages_participants
+        WHERE thread_id = ${id} AND left_at IS NULL
+        ORDER BY joined_at ASC LIMIT 1
       )
     `;
   }

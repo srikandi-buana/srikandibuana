@@ -21,18 +21,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const rows = rowsFromResult<{ jumlah: number }>(await sql`
-    INSERT INTO pesan.sembunyi (pesan_id, user_id)
+    INSERT INTO v9.messages_hidden (message_id, user_id)
     SELECT m.id, ${identity.userId}
-    FROM pesan.pesan AS m
-    WHERE m.percakapan_id = ${id}
+    FROM v9.messages AS m
+    WHERE m.thread_id = ${id}
       AND NOT EXISTS (
-        SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${identity.userId}
+        SELECT 1 FROM v9.messages_hidden AS sm WHERE sm.message_id = m.id AND sm.user_id = ${identity.userId}
       )
     RETURNING 1
   `);
   await sql`
-    UPDATE pesan.peserta SET terakhir_baca_pada = now()
-    WHERE percakapan_id = ${id} AND user_id = ${identity.userId}
+    UPDATE v9.messages_participants SET last_read_at = now()
+    WHERE thread_id = ${id} AND user_id = ${identity.userId}
   `;
   return jsonSukses({ disembunyikan: rows.length });
 }

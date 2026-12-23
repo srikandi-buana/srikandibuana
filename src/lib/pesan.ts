@@ -247,8 +247,8 @@ export async function simpanPreferensi(userId: string, nilai: Partial<Preferensi
 export async function apakahPeserta(sql: SqlV9, percakapanId: string, userId: string): Promise<boolean> {
   const rows = rowsFromResult<{ ada: boolean }>(await sql`
     SELECT EXISTS (
-      SELECT 1 FROM pesan.peserta
-      WHERE percakapan_id = ${percakapanId} AND user_id = ${userId} AND keluar_pada IS NULL
+      SELECT 1 FROM v9.messages_participants
+      WHERE thread_id = ${percakapanId} AND user_id = ${userId} AND left_at IS NULL
     ) AS ada
   `);
   return Boolean(rows[0]?.ada);
@@ -302,46 +302,46 @@ export async function muatKotakMasuk(
   const sql = getV9Sql();
   const rows = rowsFromResult<KotakRow>(await sql`
     SELECT
-      c.id, c.jenis, c.judul, c.foto_asset_id::text AS foto_asset_id,
+      c.id, c.kind AS jenis, c.title AS judul, c.photo_asset_id::text AS foto_asset_id,
       p_lawan.user_id::text AS lawan_user_id,
       COALESCE(person.full_name, akun.email) AS lawan_nama,
       profil.avatar_asset_id::text AS lawan_avatar,
       terakhir.isi AS pratinjau,
       terakhir.jenis AS pratinjau_jenis,
-      COALESCE(c.terakhir_pesan_pada, c.dibuat_pada) AS waktu,
+      COALESCE(c.last_message_at, c.created_at) AS waktu,
       terakhir.pengirim_id::text AS pengirim_terakhir,
       (
-        SELECT count(*)::int FROM pesan.pesan AS m
-        WHERE m.percakapan_id = c.id
-          AND m.pengirim_id <> ${userId}
-          AND m.dibuat_pada > COALESCE(saya.terakhir_baca_pada, ${KURSOR_EPOCH}::timestamptz)
-          AND m.ditarik_pada IS NULL
-          AND NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${userId})
+        SELECT count(*)::int FROM v9.messages AS m
+        WHERE m.thread_id = c.id
+          AND m.sender_id <> ${userId}
+          AND m.created_at > COALESCE(saya.last_read_at, ${KURSOR_EPOCH}::timestamptz)
+          AND m.withdrawn_at IS NULL
+          AND NOT EXISTS (SELECT 1 FROM v9.messages_hidden AS sm WHERE sm.message_id = m.id AND sm.user_id = ${userId})
       ) AS belum_baca,
-      saya.bisu_pada, saya.arsip_pada,
+      saya.muted_at AS bisu_pada, saya.archived_at AS arsip_pada,
       EXISTS (
-        SELECT 1 FROM pesan.peserta AS t
-        WHERE t.percakapan_id = c.id AND t.user_id <> ${userId}
-          AND t.keluar_pada IS NULL AND t.mengetik_pada > now() - interval '8 seconds'
+        SELECT 1 FROM v9.messages_participants AS t
+        WHERE t.thread_id = c.id AND t.user_id <> ${userId}
+          AND t.left_at IS NULL AND t.typing_at > now() - interval '8 seconds'
       ) AS mengetik
-    FROM pesan.percakapan AS c
-    INNER JOIN pesan.peserta AS saya
-      ON saya.percakapan_id = c.id AND saya.user_id = ${userId} AND saya.keluar_pada IS NULL
-    LEFT JOIN pesan.peserta AS p_lawan
-      ON p_lawan.percakapan_id = c.id AND p_lawan.user_id <> ${userId} AND p_lawan.keluar_pada IS NULL
+    FROM v9.messages_threads AS c
+    INNER JOIN v9.messages_participants AS saya
+      ON saya.thread_id = c.id AND saya.user_id = ${userId} AND saya.left_at IS NULL
+    LEFT JOIN v9.messages_participants AS p_lawan
+      ON p_lawan.thread_id = c.id AND p_lawan.user_id <> ${userId} AND p_lawan.left_at IS NULL
     LEFT JOIN v9.user_accounts AS akun ON akun.id = p_lawan.user_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
     LEFT JOIN v9.person_profiles AS profil ON profil.person_id = person.id
     LEFT JOIN LATERAL (
-      SELECT m.isi, m.jenis, m.pengirim_id
-      FROM pesan.pesan AS m
-      WHERE m.percakapan_id = c.id
-        AND NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${userId})
-      ORDER BY m.dibuat_pada DESC, m.id DESC
+      SELECT m.content AS isi, m.kind AS jenis, m.sender_id AS pengirim_id
+      FROM v9.messages AS m
+      WHERE m.thread_id = c.id
+        AND NOT EXISTS (SELECT 1 FROM v9.messages_hidden AS sm WHERE sm.message_id = m.id AND sm.user_id = ${userId})
+      ORDER BY m.created_at DESC, m.id DESC
       LIMIT 1
     ) AS terakhir ON true
-    WHERE c.terakhir_pesan_pada IS NOT NULL
-    ORDER BY COALESCE(c.terakhir_pesan_pada, c.dibuat_pada) DESC
+    WHERE c.last_message_at IS NOT NULL
+    ORDER BY COALESCE(c.last_message_at, c.created_at) DESC
     LIMIT 200
   `);
 
@@ -414,24 +414,24 @@ export async function hitungBelumBaca(userId: string): Promise<{
   const rows = rowsFromResult<{ percakapan: number; pesan: number; permintaan: number }>(await sql`
     SELECT
       (
-        SELECT count(*)::int FROM pesan.percakapan AS c
-        INNER JOIN pesan.peserta AS s ON s.percakapan_id = c.id AND s.user_id = ${userId}
-          AND s.keluar_pada IS NULL AND s.arsip_pada IS NULL
-        WHERE c.terakhir_pesan_pada IS NOT NULL
+        SELECT count(*)::int FROM v9.messages_threads AS c
+        INNER JOIN v9.messages_participants AS s ON s.thread_id = c.id AND s.user_id = ${userId}
+          AND s.left_at IS NULL AND s.archived_at IS NULL
+        WHERE c.last_message_at IS NOT NULL
           AND EXISTS (
-            SELECT 1 FROM pesan.pesan AS m
-            WHERE m.percakapan_id = c.id AND m.pengirim_id <> ${userId}
-              AND m.dibuat_pada > COALESCE(s.terakhir_baca_pada, ${KURSOR_EPOCH}::timestamptz)
-              AND m.ditarik_pada IS NULL
+            SELECT 1 FROM v9.messages AS m
+            WHERE m.thread_id = c.id AND m.sender_id <> ${userId}
+              AND m.created_at > COALESCE(s.last_read_at, ${KURSOR_EPOCH}::timestamptz)
+              AND m.withdrawn_at IS NULL
           )
       ) AS percakapan,
       (
-        SELECT count(*)::int FROM pesan.pesan AS m
-        INNER JOIN pesan.peserta AS s ON s.percakapan_id = m.percakapan_id AND s.user_id = ${userId}
-          AND s.keluar_pada IS NULL
-        WHERE m.pengirim_id <> ${userId}
-          AND m.dibuat_pada > COALESCE(s.terakhir_baca_pada, ${KURSOR_EPOCH}::timestamptz)
-          AND m.ditarik_pada IS NULL
+        SELECT count(*)::int FROM v9.messages AS m
+        INNER JOIN v9.messages_participants AS s ON s.thread_id = m.thread_id AND s.user_id = ${userId}
+          AND s.left_at IS NULL
+        WHERE m.sender_id <> ${userId}
+          AND m.created_at > COALESCE(s.last_read_at, ${KURSOR_EPOCH}::timestamptz)
+          AND m.withdrawn_at IS NULL
       ) AS pesan,
       (
         SELECT count(*)::int FROM pesan.permintaan
@@ -477,8 +477,8 @@ export async function muatDetailPercakapan(userId: string, percakapanId: string)
     foto_asset_id: string | null;
     dibuat_pada: string;
   }>(await sql`
-    SELECT id, jenis, judul, foto_asset_id::text AS foto_asset_id, dibuat_pada
-    FROM pesan.percakapan WHERE id = ${percakapanId} LIMIT 1
+    SELECT id, kind AS jenis, title AS judul, photo_asset_id::text AS foto_asset_id, created_at AS dibuat_pada
+    FROM v9.messages_threads WHERE id = ${percakapanId} LIMIT 1
   `);
   const c = perca[0];
   if (!c) return null;
@@ -497,16 +497,16 @@ export async function muatDetailPercakapan(userId: string, percakapanId: string)
       p.user_id::text AS user_id,
       COALESCE(person.full_name, akun.email) AS nama,
       profil.avatar_asset_id::text AS avatar,
-      p.peran,
-      p.keluar_pada::text AS keluar,
-      p.terakhir_baca_pada::text AS terakhir_baca_pada,
-      p.aktif_pada::text AS aktif_pada
-    FROM pesan.peserta AS p
+      p.role AS peran,
+      p.left_at::text AS keluar,
+      p.last_read_at::text AS terakhir_baca_pada,
+      p.active_at::text AS aktif_pada
+    FROM v9.messages_participants AS p
     INNER JOIN v9.user_accounts AS akun ON akun.id = p.user_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
     LEFT JOIN v9.person_profiles AS profil ON profil.person_id = person.id
-    WHERE p.percakapan_id = ${percakapanId}
-    ORDER BY p.bergabung_pada ASC
+    WHERE p.thread_id = ${percakapanId}
+    ORDER BY p.joined_at ASC
   `);
 
   const anggota: AnggotaPercakapan[] = anggotaRows.map((row) => ({
@@ -526,8 +526,8 @@ export async function muatDetailPercakapan(userId: string, percakapanId: string)
   `);
 
   const sayaRows = rowsFromResult<{ arsip_pada: string | null; bisu_pada: string | null; peran: string }>(await sql`
-    SELECT arsip_pada::text, bisu_pada::text, peran FROM pesan.peserta
-    WHERE percakapan_id = ${percakapanId} AND user_id = ${userId} LIMIT 1
+    SELECT archived_at::text AS arsip_pada, muted_at::text AS bisu_pada, role AS peran FROM v9.messages_participants
+    WHERE thread_id = ${percakapanId} AND user_id = ${userId} LIMIT 1
   `);
   const saya = sayaRows[0];
 
@@ -538,8 +538,8 @@ export async function muatDetailPercakapan(userId: string, percakapanId: string)
       const pref = await muatPreferensi(pihak.userId);
       const aktifSekarang = pihak.aktifPada ? Date.now() - Date.parse(pihak.aktifPada) < 45_000 : false;
       const mengetikRows = rowsFromResult<{ mengetik_pada: string | null }>(await sql`
-        SELECT mengetik_pada::text FROM pesan.peserta
-        WHERE percakapan_id = ${percakapanId} AND user_id = ${pihak.userId} LIMIT 1
+        SELECT typing_at::text AS mengetik_pada FROM v9.messages_participants
+        WHERE thread_id = ${percakapanId} AND user_id = ${pihak.userId} LIMIT 1
       `);
       lawan = {
         userId: pihak.userId,
@@ -599,28 +599,28 @@ export async function muatRiwayat(
 
   const rows = rowsFromResult<BarisPesan>(await sql`
     SELECT
-      m.id, m.percakapan_id, m.pengirim_id,
+      m.id, m.thread_id AS percakapan_id, m.sender_id AS pengirim_id,
       COALESCE(person.full_name, akun.email) AS pengirim_nama,
-      m.jenis, m.isi,
-      m.dibuat_pada::text AS dibuat_pada,
-      m.diubah_pada::text AS diubah_pada,
-      m.dihapus_pada::text AS dihapus_pada,
-      m.ditarik_pada::text AS ditarik_pada,
-      m.balas_ke_id::text AS balas_ke_id,
-      balas.isi AS balas_isi,
+      m.kind AS jenis, m.content AS isi,
+      m.created_at::text AS dibuat_pada,
+      m.edited_at::text AS diubah_pada,
+      m.deleted_at::text AS dihapus_pada,
+      m.withdrawn_at::text AS ditarik_pada,
+      m.reply_to_id::text AS balas_ke_id,
+      balas.content AS balas_isi,
       COALESCE(balas_person.full_name, balas_akun.email) AS balas_pengirim,
-      m.teruskan_dari_nama,
+      m.forwarded_from_name AS teruskan_dari_nama,
       EXISTS (SELECT 1 FROM pesan.pin AS pn WHERE pn.pesan_id = m.id) AS dipin
-    FROM pesan.pesan AS m
-    INNER JOIN v9.user_accounts AS akun ON akun.id = m.pengirim_id
+    FROM v9.messages AS m
+    INNER JOIN v9.user_accounts AS akun ON akun.id = m.sender_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
-    LEFT JOIN pesan.pesan AS balas ON balas.id = m.balas_ke_id
-    LEFT JOIN v9.user_accounts AS balas_akun ON balas_akun.id = balas.pengirim_id
+    LEFT JOIN v9.messages AS balas ON balas.id = m.reply_to_id
+    LEFT JOIN v9.user_accounts AS balas_akun ON balas_akun.id = balas.sender_id
     LEFT JOIN v9.people AS balas_person ON balas_person.id = balas_akun.person_id
-    WHERE m.percakapan_id = ${percakapanId}
-      AND NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${userId})
-      AND (m.dibuat_pada, m.id) < ((${kursor?.waktu ?? "9999-12-31T00:00:00Z"})::timestamptz, (${kursor?.id ?? "ffffffff-ffff-ffff-ffff-ffffffffffff"})::uuid)
-    ORDER BY m.dibuat_pada DESC, m.id DESC
+    WHERE m.thread_id = ${percakapanId}
+      AND NOT EXISTS (SELECT 1 FROM v9.messages_hidden AS sm WHERE sm.message_id = m.id AND sm.user_id = ${userId})
+      AND (m.created_at, m.id) < ((${kursor?.waktu ?? "9999-12-31T00:00:00Z"})::timestamptz, (${kursor?.id ?? "ffffffff-ffff-ffff-ffff-ffffffffffff"})::uuid)
+    ORDER BY m.created_at DESC, m.id DESC
     LIMIT ${batas + 1}
   `);
 
@@ -629,8 +629,8 @@ export async function muatRiwayat(
 
   const lampiranRows = rowsFromResult<{ pesan_id: string; asset_id: string; nama_berkas: string; mime_type: string; ukuran: number }>(
     await sql`
-      SELECT pesan_id::text, asset_id::text, nama_berkas, mime_type, ukuran
-      FROM pesan.lampiran WHERE pesan_id::text = ANY(string_to_array(${potong.map((r) => r.id).join(",")}, ','))
+      SELECT message_id::text AS pesan_id, asset_id::text, file_name AS nama_berkas, mime_type, size_bytes AS ukuran
+      FROM v9.messages_attachments WHERE message_id::text = ANY(string_to_array(${potong.map((r) => r.id).join(",")}, ','))
     `,
   );
   const lampiranPerPesan = new Map<string, LampiranPesan[]>();
@@ -669,8 +669,8 @@ export async function muatRiwayat(
 
   // Status baca pesan milik saya — dari terakhir_baca_pada peserta lain (agregat ringan).
   const pesertaRows = rowsFromResult<{ user_id: string; terakhir_baca_pada: string | null }>(await sql`
-    SELECT user_id::text, terakhir_baca_pada::text FROM pesan.peserta
-    WHERE percakapan_id = ${percakapanId} AND user_id <> ${userId} AND keluar_pada IS NULL
+    SELECT user_id::text, last_read_at::text AS terakhir_baca_pada FROM v9.messages_participants
+    WHERE thread_id = ${percakapanId} AND user_id <> ${userId} AND left_at IS NULL
   `);
   const lawanBaca = pesertaRows.map((p) => p.terakhir_baca_pada).filter(Boolean) as string[];
   const semuaSudahBaca = (waktu: string) =>
@@ -735,8 +735,8 @@ export async function muatPermintaan(userId: string): Promise<PermintaanPesanIte
       COALESCE(person.full_name, akun.email) AS pengirim_nama,
       profil.avatar_asset_id::text AS pengirim_avatar,
       r.status, r.dibuat_pada::text AS dibuat_pada,
-      (SELECT m.isi FROM pesan.pesan AS m WHERE m.percakapan_id = r.percakapan_id
-        ORDER BY m.dibuat_pada ASC LIMIT 1) AS pratinjau,
+      (SELECT m.content FROM v9.messages AS m WHERE m.thread_id = r.percakapan_id
+        ORDER BY m.created_at ASC LIMIT 1) AS pratinjau,
       EXISTS (
         SELECT 1 FROM v9.community_user_follows AS f
         WHERE f.follower_id = ${userId} AND f.followed_id = r.pengirim_id
@@ -777,10 +777,10 @@ export async function perbaruiDenyut(
 ): Promise<void> {
   const sql = getV9Sql();
   await sql`
-    UPDATE pesan.peserta
-    SET aktif_pada = now(),
-      mengetik_pada = CASE WHEN ${opsi.mengetik ?? false} THEN now() ELSE mengetik_pada END
-    WHERE percakapan_id = ${percakapanId} AND user_id = ${userId} AND keluar_pada IS NULL
+    UPDATE v9.messages_participants
+    SET active_at = now(),
+      typing_at = CASE WHEN ${opsi.mengetik ?? false} THEN now() ELSE typing_at END
+    WHERE thread_id = ${percakapanId} AND user_id = ${userId} AND left_at IS NULL
   `;
 }
 
@@ -798,13 +798,13 @@ export async function muatPinnedPercakapan(percakapanId: string): Promise<Pinned
   }>(await sql`
     SELECT
       m.id::text AS pesan_id,
-      m.isi,
+      m.content AS isi,
       COALESCE(person.full_name, akun.email) AS pengirim_nama,
       COALESCE(oleh_person.full_name, oleh_akun.email) AS oleh_nama,
-      m.dibuat_pada::text AS dibuat_pada
+      m.created_at::text AS dibuat_pada
     FROM pesan.pin AS p
-    INNER JOIN pesan.pesan AS m ON m.id = p.pesan_id
-    INNER JOIN v9.user_accounts AS akun ON akun.id = m.pengirim_id
+    INNER JOIN v9.messages AS m ON m.id = p.pesan_id
+    INNER JOIN v9.user_accounts AS akun ON akun.id = m.sender_id
     LEFT JOIN v9.people AS person ON person.id = akun.person_id
     INNER JOIN v9.user_accounts AS oleh_akun ON oleh_akun.id = p.oleh_id
     LEFT JOIN v9.people AS oleh_person ON oleh_person.id = oleh_akun.person_id
@@ -911,55 +911,55 @@ export async function pastikanPercakapanAsisten(
 
   const kunci = `asisten:${userId}`;
   const dibuat = rowsFromResult<{ id: string }>(await sql`
-    INSERT INTO pesan.percakapan (jenis, kunci_unik, dibuat_oleh)
+    INSERT INTO v9.messages_threads (kind, unique_key, created_by)
     SELECT 'pribadi', ${kunci}, ${botId}
-    WHERE NOT EXISTS (SELECT 1 FROM pesan.percakapan AS existing
-      WHERE existing.kunci_unik = ${kunci} AND existing.jenis = 'pribadi')
+    WHERE NOT EXISTS (SELECT 1 FROM v9.messages_threads AS existing
+      WHERE existing.unique_key = ${kunci} AND existing.kind = 'pribadi')
     RETURNING id
   `);
   let percakapanId = dibuat[0]?.id;
   const baru = Boolean(percakapanId);
   if (!percakapanId) {
     const lama = rowsFromResult<{ id: string }>(await sql`
-      SELECT id::text AS id FROM pesan.percakapan WHERE kunci_unik = ${kunci} AND jenis = 'pribadi' LIMIT 1
+      SELECT id::text AS id FROM v9.messages_threads WHERE unique_key = ${kunci} AND kind = 'pribadi' LIMIT 1
     `);
     percakapanId = lama[0]?.id;
   }
   if (!percakapanId) return null;
 
   await sql`
-    INSERT INTO pesan.peserta (percakapan_id, user_id)
+    INSERT INTO v9.messages_participants (thread_id, user_id)
     SELECT v.percakapan_id, v.user_id FROM (
       SELECT ${percakapanId}::uuid AS percakapan_id, ${userId}::uuid AS user_id
       UNION ALL
       SELECT ${percakapanId}::uuid, ${botId}::uuid
     ) AS v
-    WHERE NOT EXISTS (SELECT 1 FROM pesan.peserta AS existing
-      WHERE existing.percakapan_id = v.percakapan_id AND existing.user_id = v.user_id)
+    WHERE NOT EXISTS (SELECT 1 FROM v9.messages_participants AS existing
+      WHERE existing.thread_id = v.percakapan_id AND existing.user_id = v.user_id)
   `;
 
   // Sapaan pembuka — hanya saat percakapan baru atau masih kosong.
   const jumlah = rowsFromResult<{ jumlah: number }>(await sql`
-    SELECT count(*)::int AS jumlah FROM pesan.pesan WHERE percakapan_id = ${percakapanId}
+    SELECT count(*)::int AS jumlah FROM v9.messages WHERE thread_id = ${percakapanId}
   `);
   if (Number(jumlah[0]?.jumlah ?? 0) === 0) {
     const sapa = sapaanPertama().slice(0, 4000);
     const pesan = rowsFromResult<{ id: string }>(await sql`
-      INSERT INTO pesan.pesan (percakapan_id, pengirim_id, jenis, isi)
+      INSERT INTO v9.messages (thread_id, sender_id, kind, content)
       VALUES (${percakapanId}, ${botId}, 'teks', ${sapa})
       RETURNING id
     `);
     const pesanId = pesan[0]?.id;
     if (pesanId) {
       await sql`
-        INSERT INTO pesan.pembaca (pesan_id, user_id)
+        INSERT INTO v9.messages_reads (message_id, user_id)
         SELECT ${pesanId}::uuid, ${botId}::uuid
-        WHERE NOT EXISTS (SELECT 1 FROM pesan.pembaca AS existing
-          WHERE existing.pesan_id = ${pesanId}::uuid AND existing.user_id = ${botId}::uuid)
+        WHERE NOT EXISTS (SELECT 1 FROM v9.messages_reads AS existing
+          WHERE existing.message_id = ${pesanId}::uuid AND existing.user_id = ${botId}::uuid)
       `;
     }
     await sql`
-      UPDATE pesan.percakapan SET terakhir_pesan_pada = now(), diperbarui_pada = now()
+      UPDATE v9.messages_threads SET last_message_at = now(), updated_at = now()
       WHERE id = ${percakapanId}
     `;
     return { percakapanId, baru: true };

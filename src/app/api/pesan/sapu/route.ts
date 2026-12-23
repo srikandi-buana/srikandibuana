@@ -18,18 +18,18 @@ export async function POST(request: Request) {
 
   // 1. Kosongkan seluruh riwayat dari tampilan saya.
   const tersembunyi = rowsFromResult<{ jumlah: number }>(await sql`
-    INSERT INTO pesan.sembunyi (pesan_id, user_id)
+    INSERT INTO v9.messages_hidden (message_id, user_id)
     SELECT m.id, ${identity.userId}
-    FROM pesan.pesan AS m
-    INNER JOIN pesan.peserta AS p
-      ON p.percakapan_id = m.percakapan_id AND p.user_id = ${identity.userId} AND p.keluar_pada IS NULL
+    FROM v9.messages AS m
+    INNER JOIN v9.messages_participants AS p
+      ON p.thread_id = m.thread_id AND p.user_id = ${identity.userId} AND p.left_at IS NULL
     WHERE NOT EXISTS (
-      SELECT 1 FROM pesan.sembunyi AS sm WHERE sm.pesan_id = m.id AND sm.user_id = ${identity.userId}
+      SELECT 1 FROM v9.messages_hidden AS sm WHERE sm.message_id = m.id AND sm.user_id = ${identity.userId}
     )
     RETURNING 1
   `);
   await sql`
-    UPDATE pesan.peserta SET terakhir_baca_pada = now(), mengetik_pada = NULL
+    UPDATE v9.messages_participants SET last_read_at = now(), typing_at = NULL
     WHERE user_id = ${identity.userId}
   `;
 

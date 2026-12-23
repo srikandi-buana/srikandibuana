@@ -33,9 +33,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const rows = rowsFromResult<{ id: string; pengirim_id: string; dibuat_pada: string; jenis: string; dihapus_pada: string | null; ditarik_pada: string | null }>(
     await sql`
-      SELECT id, pengirim_id::text AS pengirim_id, dibuat_pada::text AS dibuat_pada, jenis,
-        dihapus_pada::text, ditarik_pada::text
-      FROM pesan.pesan WHERE id = ${pesanId} AND percakapan_id = ${id} LIMIT 1
+      SELECT id, sender_id::text AS pengirim_id, created_at::text AS dibuat_pada, kind AS jenis,
+        deleted_at::text AS dihapus_pada, withdrawn_at::text AS ditarik_pada
+      FROM v9.messages WHERE id = ${pesanId} AND thread_id = ${id} LIMIT 1
     `,
   );
   const pesan = rows[0];
@@ -48,8 +48,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   }
 
   await sql`
-    UPDATE pesan.pesan SET isi = ${isi}, diubah_pada = now()
-    WHERE id = ${pesanId} AND pengirim_id = ${identity.userId}
+    UPDATE v9.messages SET content = ${isi}, edited_at = now()
+    WHERE id = ${pesanId} AND sender_id = ${identity.userId}
   `;
   return jsonSukses({ diubah: true });
 }
@@ -72,8 +72,8 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   const rows = rowsFromResult<{ id: string; pengirim_id: string; dibuat_pada: string; jenis: string }>(
     await sql`
-      SELECT id, pengirim_id::text AS pengirim_id, dibuat_pada::text AS dibuat_pada, jenis
-      FROM pesan.pesan WHERE id = ${pesanId} AND percakapan_id = ${id} LIMIT 1
+      SELECT id, sender_id::text AS pengirim_id, created_at::text AS dibuat_pada, kind AS jenis
+      FROM v9.messages WHERE id = ${pesanId} AND thread_id = ${id} LIMIT 1
     `,
   );
   const pesan = rows[0];
@@ -82,10 +82,10 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
 
   if (body.mode === "hapus_saya") {
     await sql`
-      INSERT INTO pesan.sembunyi (pesan_id, user_id)
+      INSERT INTO v9.messages_hidden (message_id, user_id)
       SELECT ${pesanId}::uuid, ${identity.userId}::uuid
-      WHERE NOT EXISTS (SELECT 1 FROM pesan.sembunyi AS existing
-        WHERE existing.pesan_id = ${pesanId}::uuid AND existing.user_id = ${identity.userId}::uuid)
+      WHERE NOT EXISTS (SELECT 1 FROM v9.messages_hidden AS existing
+        WHERE existing.message_id = ${pesanId}::uuid AND existing.user_id = ${identity.userId}::uuid)
     `;
     return jsonSukses({ disembunyikan: true });
   }
@@ -93,6 +93,6 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
   if (Date.now() - Date.parse(pesan.dibuat_pada) > BATAS_TARIK_MS) {
     return jsonGagal(409, "Pesan hanya dapat ditarik dalam 24 jam pertama.");
   }
-  await sql`UPDATE pesan.pesan SET ditarik_pada = now(), isi = '' WHERE id = ${pesanId} AND pengirim_id = ${identity.userId}`;
+  await sql`UPDATE v9.messages SET withdrawn_at = now(), content = '' WHERE id = ${pesanId} AND sender_id = ${identity.userId}`;
   return jsonSukses({ ditarik: true });
 }
