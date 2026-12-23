@@ -187,3 +187,7 @@ Temuan yang mengubah rencana (jujur, mengikat untuk audit):
 7. **Deviasi dari rencana §5:** T2 = persetujuan "setuju deploy" (bukan template §8 penuh); T5/T6 dilewati (auto-deploy); T7 memakai jalur migrator deployment; T10 = laporan ini + PR. Rollback §6 tetap berlaku: kode dapat di-redeploy balik; data TIDAK dihapus (rename arsip tanpa DROP); restore backup = menghapus tulis pasca-migrasi (butuh persetujuan terpisah).
 
 Catatan DP tambahan: cadangan Dashboard/PITR (Pro), penghapusan skema `backup_pra_0122` setelah retensi, dan review ulang hak `v9_app` (default privileges) pada Fase berikutnya.
+
+### 11.1 Lanjutan — rilis Tahap C-7 (2026-12, izin eksplisit "merge")
+
+PR #310 (Tahap C-7 pesan rest — kode baca/tulis v9 langsung) di-merge ke main (`f746487`) setelah persetujuan eksplisit. **Tanpa migrasi DB** (paritas tetap 137=137; view `pesan.*` = lapisan kompatibilitas). Vercel auto-deploy `dpl_5nrDEbrpEaoaMPN7EjSCtFsVwjch` **READY + PROMOTED** (34 detik, alias `srikandibuana.vercel.app`, region sin1). Smoke read-only hijau: `/api/healthz` `ok dbMs=48` · `/` 200 (Komunitas 6, Anggota 3) · `/komunitas` 200 (Anggota 3, Moderator 1) · `/api/wilayah?level=provinces` 38 provinsi. Jalur tulis pesan (auth) tercakup `test:tahap-c-pesan-rest` 7/7 + `test:pesan-e2e` di CI-lokal; rollback kode = redeploy balik `dpl_C1Fheg1RNFQZ7YWojJYoTHRwheqM` (main `87d7a54`) bila perlu. **Tahap C TUNTAS** — sisa program §5 langkah 5 (arsip TANPA DROP).
