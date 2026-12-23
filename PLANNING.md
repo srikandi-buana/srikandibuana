@@ -127,7 +127,11 @@
 > per literal — kolom rest ber-nama sama tak tersentuh) — `test:tahap-c-pesan-trunk`
 > 7/7 + golden identik; **bug pra-ada 0129 `preferensi_view_write` (`NEW.updated_at`)
 > terbukti di main@5423030 & diperbaiki migrasi 0130**.
-> Tahap berikutnya: Tahap C sisa klaster (pesan rest — PR terpisah) / Fase 7 — menunggu arahan.
+> **Paket kesiapan deploy produksi ✅** — `docs/operasi/RENCANA-DEPLOY-PRODUKSI.md`
+> (audit read-only: ledger produksi = 0121, gap 9 migrasi 0122–0130; ≥35 situs ON CONFLICT
+> pada view di kode terdeploy → Opsi A jendela tunggal vs Opsi B dua-langkah; runbook rollback;
+> template persetujuan) + `smoke:produksi` (READ-ONLY). Eksekusi menunggu persetujuan eksplisit.
+> Tahap berikutnya: Tahap C sisa klaster (pesan rest — PR terpisah) / eksekusi deploy produksi (butuh izin eksplisit) / Fase 7 — menunggu arahan.
 > Antrian langkah 54–56 tetap di-pause.
 > Rencana 100 langkah V9.2 di bawah = konteks historis sampai keputusan arsitektur Fase 1.
 
