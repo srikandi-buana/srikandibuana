@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * e2e-stack — lingkungan e2e lokal (V10 §6.4-1): PostgreSQL asli (binari
- * embedded-postgres) + instalasi segar 127 migrasi (freshInstallSchema yang
+ * embedded-postgres) + instalasi segar rantai migrasi penuh (freshInstallSchema yang
  * sama dengan alur produksi) + server Next.js asli pada 0.0.0.0:3100.
  *
  * Bukan mock: seluruh tumpukan nyata — hanya berjalan di lingkungan uji lokal.

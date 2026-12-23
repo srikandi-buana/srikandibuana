@@ -55,7 +55,7 @@ Selama transisi, **tulisan tunggal-arah ke v9** + trigger cermin ke legacy (agar
 2. Dual-read parity (data sama) lulus     → test:mobile-dual-read
 3. Golden kontrak lulus (identik)         → test:mobile-golden-contract
 4. Alihkan baca endpoint → v9 (view lama tetap untuk rollback)
-5. Pantau N rilis tanpa baca legacy       → arsip schema lama (TANPA DROP)   [BERJALAN sejak f746487 — N=3, ledger: docs/operasi/PEMANTAUAN-LANGKAH-5.md]
+5. Pantau N rilis tanpa baca legacy       → arsip schema lama (TANPA DROP)   [TUNTAS 2026-12 — N=3 hijau; arsip 0132 dieksekusi: komunitas/pesan → arsip_v8_* TANPA DROP, kunci hanya-baca 28 view]
 ```
 
 Setiap langkah = PR terpisah dengan bukti uji; tidak ada langkah "sekalian" (larangan #9).

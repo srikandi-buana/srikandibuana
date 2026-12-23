@@ -54,6 +54,7 @@
     "test:tahap-c-pesan-trunk": "node scripts/test-tahap-c-pesan-trunk.mjs",
     "test:tahap-c-pesan-rest": "node scripts/test-tahap-c-pesan-rest.mjs",
     "verify:legacy-free": "node scripts/verify-legacy-free.mjs",
+    "test:arsip-schema-lama": "node scripts/test-arsip-schema-lama.mjs",
     "smoke:produksi": "node scripts/smoke-produksi.mjs",
     "test:notifikasi-serah-terima": "node scripts/test-notifikasi-serah-terima.mjs",
     "test:e2e-stack": "node scripts/e2e-stack.mjs",
