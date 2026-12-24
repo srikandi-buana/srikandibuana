@@ -297,9 +297,15 @@ export default async function HomePage() {
               <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-300">Agenda untuk Anda</div>
               <h2 className="font-display text-[28px] leading-tight text-white sm:text-[32px]">Kegiatan yang bisa Anda ikuti.</h2>
             </div>
-            <Link href="/kegiatan" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary-200 hover:text-white">
-              Semua agenda <ArrowRight size={14} />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/kegiatan" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary-200 hover:text-white">
+                Semua agenda <ArrowRight size={14} />
+              </Link>
+              {/* R3 (G1): dokumentasi kegiatan nyata — foto asli, bukan stok. */}
+              <Link href="/galeri" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary-200 hover:text-white">
+                Dokumentasi kegiatan <ArrowRight size={14} />
+              </Link>
+            </div>
           </div>
           {loaded.unavailable ? (
             <p className="text-[12px] text-primary-100">Agenda belum dapat dimuat. Silakan coba lagi nanti.</p>
@@ -371,6 +377,7 @@ export default async function HomePage() {
           <div className="flex items-center gap-2 md:justify-end">
             {settings.features.transparencyReport ? <Link href="/transparansi" className="sb-btn sb-btn-outline">Laporan keuangan <ArrowRight size={13} /></Link> : null}
             {settings.features.documents ? <Link href="/dokumen" className="sb-btn sb-btn-outline">Dokumen publik <ArrowRight size={13} /></Link> : null}
+            {settings.features.partnerships ? <Link href="/kemitraan" className="sb-btn sb-btn-outline">Ajukan kerja sama <ArrowRight size={13} /></Link> : null}
             {settings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary">Minat bergabung <ArrowRight size={13} /></Link> : null}
           </div>
         </div>

@@ -62,8 +62,8 @@
 |---|---|---|
 | R1 | Tautkan 3 klaim section pengenalan ke bukti (mis. "riwayat perubahan" → halaman transparansi/dokumen) atau lembutkan kalimat | copy redaksi |
 | R2 | Section "Program unggulan" dari data program (kandidat: `business.ts` programs) atau relabel jujur "Bidang & layanan" | keputusan user (data program publik?) |
-| R3 | Tambah tautan "Dokumentasi kegiatan" → `/galeri` pada section agenda | — (kecil) |
+| R3 | Tambah tautan "Dokumentasi kegiatan" → `/galeri` pada section agenda | **✅ DIKERJAKAN** 2026-12-24 (`test:beranda-cta`) |
 | R4 | Section artikel pilihan di beranda | **DP #E1** (editorial) |
 | R5 | Section mitra berizin publik (hanya yang memberi izin) | data izin mitra (user) |
-| R6 | CTA eksplisit "Ajukan kerja sama" → `/kemitraan` di beranda | — (kecil) |
+| R6 | CTA eksplisit "Ajukan kerja sama" → `/kemitraan` di beranda | **✅ DIKERJAKAN** 2026-12-24 — dijaga flag `features.partnerships` yg sama dgn halaman `/kemitraan` (`test:beranda-cta`) |
 | R7 | Section 3 `MODULES`: jadikan dari `settings`/data agar bisa dikelola pengurus (kini hardcoded) | keputusan kecil |

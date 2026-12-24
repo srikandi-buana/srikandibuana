@@ -89,6 +89,10 @@ if (MENYELURUH) {
     // Token verifikasi surat tak valid (64 hex nol) = halaman jujur, BUKAN 500.
     ["GET /verifikasi-surat/<token-tak-valid>", "/verifikasi-surat/" + "0".repeat(64), (r, t) => (r?.status === 200 || r?.status === 404) && !/internal server error/i.test(t)],
     ["GET /api/public-site/banner", "/api/public-site/banner", (r) => r?.status === 200 || r?.status === 404],
+    // Structured data (G6): beranda WAJIB memuat JSON-LD Organization; /produk
+    // memuat BreadcrumbList bila katalog aktif (404 = fitur mati, diterima jujur).
+    ["GET / memuat JSON-LD Organization", "/", (r, t) => r?.status === 200 && t.includes("application/ld+json") && t.includes('"Organization"')],
+    ["GET /produk memuat JSON-LD Breadcrumb (atau fitur mati)", "/produk", (r, t) => (r?.status === 404) || (r?.status === 200 && t.includes("application/ld+json") && t.includes("BreadcrumbList"))],
   ]) {
     const { res, ms, teks } = await ambil(path);
     catat(nama, uji(res, teks), `status ${res?.status ?? "-"} (${ms}ms)`);
