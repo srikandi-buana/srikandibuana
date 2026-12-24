@@ -1,6 +1,6 @@
 # KIT Eksekusi Migrasi 0133 + 0134 ke Neon Produksi (byte-exact, pola 0132)
 
-Status: **SIAP — MENUNGGU FRASA IZIN EKSPLISIT USER.** Disusun 2026-12-24 (Langkah 91).
+Status: **SUDAH DIEKSEKUSI DI PRODUKSI (2026-12-24 malam) via connector Supabase `execute_query` (role `postgres`=owner) — bukti lengkap di `docs/publik/REGISTER_EKSEKUSI_DOKUMEN.md` §F.** Dokumen ini dipertahankan sebagai jejak + prosedur ulang (idempoten). **Koreksi fakta: DB produksi = Supabase (`oscfapuuaeddqslahfme`), BUKAN Neon — rujukan "Neon" di bawah ini historical/keliru; jalur CI `migrasi-produksi.yml` tetap ada sbg cadangan (dgn catatan: koneksi runtime bukan pemilik tabel → DDL via CI butuh string owner SUPABASE, bukan Neon).** Disusun 2026-12-24 (Langkah 91), dieksekusi (Langkah 93).
 Eksekusi = **ADITIF, idempoten, tanpa DROP, tanpa backfill** (ADR-008 MIGRATE; aturan proteksi produksi V10 #1–#3 dilalui HANYA dgn izin eksplisit).
 
 ## Urutan yang DISARANKAN (jujur)

@@ -36,7 +36,7 @@
 | DG6 | Deteksi duplikat (sha256 sudah ada) | T2 | — **T2 DIKERJAKAN**: 409 jujur + `allow_duplicate` sadar, HANYA lingkup terlihat pengunggah (anti bocor §G) |
 | DG7 | Workflow review→approval→publish; publik tak langsung terbit | T3 | **T3 DIKERJAKAN di repo**: migrasi `0134` (menunggu/disetujui/ditolak/terbit + reviewed_by/at + review_note + published_at; NULLable tanpa backfill) · unggah publik → otomatis `menunggu` · `/api/files/[id]/review` (**pencipta≠pemverifikasi**, tolak wajib bercatatan, audit before/after) · badge/filter/panel aksi UI · **'terbit' = siap kanal publik, TIDAK membuka akses** (render publik = T8/#E8) |
 | DG8 | Izin baru `documents:review/approve/publish/manage_internal` + audit lengkap semua operasi | T3 | — **T3 DIKERJAKAN dgn DEVIASI SENGAJA**: namespace **`document_center:review/approve/publish`** (aditif: organization_admin+secretary=review; chair=approve+publish; super_admin wildcard; peran lain ditolak) — BUKAN `documents:*` karena namespace `documents:` SUDAH dipakai register sekretariat (chair `documents:publish`, wildcard `documents:*`) → domain tidak dicampur; `manage_internal` & audit unduh/hapus menyusul; matrix D1 diperbarui sengaja + uji positif/ditolak |
-| DG9 | UI search + filter (kategori/format/tahun) + nav 5 kategori + listing/detail lengkap | T4 | DG1–DG3 |
+| DG9 | UI search + filter (kategori/format/tahun) + nav 5 kategori + listing/detail lengkap | T4 | **T4 DIKERJAKAN di repo**: pencarian q (judul/nama/deskripsi/penerbit) + filter format & tahun (form GET, tanpa JS wajib) + nav kelas (T1/T3) dipertahankan antar-filter; listing kini menampilkan format+ukuran+tanggal+tahun+pemilik(nama)+penerbit+status akses; detail menampilkan info lengkap (format/ukuran/tanggal/pengunggah/penerbit/akses) + catatan jujur 'Riwayat versi menyusul (T5)'; modul MURNI `src/lib/dokumen-filter.ts` (filter SELALU setelah query berlingkup — anti bocor §G; validasi nilai URL → netral; nav TANPA Mitra #D3); **tanpa tabel/kolom baru** (§M) |
 | DG10 | Versioning + rollback utk berkas pusat | T5 | DG1 |
 | DG11 | Admin dashboard + bulk aman + histori audit | T6 | DG7–DG9 |
 | DG12 | Gallery/Media Center terpisah | T7 | DG2, DG9 |
@@ -77,3 +77,28 @@
 4. Klasifikasi ≠ akses — penegakan server-side; menu hanya cermin, bukan penjaga.
 5. Jangan klaim pemindaian malware bila tidak berjalan (AC4 = jujur).
 6. Setiap tahap: tes `scripts/test-*.mjs` + gate lengkap + verifikasi runtime pasca-merge.
+
+## E. Status migrasi produksi 0133/0134 — DITUNDA ATAS PERMINTAAN USER (2026-12-24)
+
+User: "saya cukup disini" (2026-12-24, setelah 4 run workflow migrasi gagal-aman). **Keputusan: eksekusi DIHENTIKAN; tidak ada tindak lanjut otomatis.**
+
+Fakta yang tercatat (jujur):
+- Kode T1+T2+T3 SUDAH merged & ter-deploy (PR #329 `b665b01`, #330 `259fde5`, #331 `c48318b`, #332 `3082d56`, #333 `2400308`) — aman dalam **mode kompatibilitas pra-migrasi** (probe `information_schema` + fallback jujur; terbukti auto-deploy aman).
+- Fitur yang BELUM aktif di produksi sampai migrasi masuk: pemilih kelas, filter/nav klasifikasi, badge "Belum terklasifikasi", alur review (0133/0134 belum dieksekusi). Halaman menampilkan catatan jujur "menunggu migrasi" — bukan kerusakan.
+- Riwayat 4 run `migrasi-produksi.yml` (semua GAGAL-AMAN sebelum menyentuh skema; `ON_ERROR_STOP`; idempoten; NOL perubahan data): `51620821326` (secret absen), `51621500633` (secret absen), `51622523708` (pra-cek OK via SUPABASE_DB_URL runtime → eksekusi SQL gagal — dugaan kuat: user runtime tak berhak DDL), `51623628872`+`51624588978` (setelah user memasang `MIGRASI_DB_URL` owner → tersambung ke DATABASE YANG SALAH: `relation "v9.schema_migrations" does not exist` — nama database di string owner ≠ milik `V9_DATABASE_URL`).
+- Klarifikasi penting utk user (tercatat): env Vercel aplikasi TIDAK pernah diminta diubah dan TIDAK tersentuh; secret GitHub Actions bersifat terpisah dan tidak dapat memengaruhi data produksi; workflow hanya berjalan bila dipicu manual.
+- Untuk melanjutkan kelak (pemicu: user berkata "lanjut migrasi"): betulkan segmen nama database pada secret `MIGRASI_DB_URL` agar sama dengan `V9_DATABASE_URL`, lalu dispatch `migrasi-produksi.yml` (0133 lalu 0134) — kit lengkap: `docs/operasi/KIT-MIGRASI-0133-0134.md`. Alternatif: tempel SQL kit di Neon SQL Editor.
+
+## F. EKSEKUSI 0133 + 0134 BERHASIL DI PRODUKSI (2026-12-24, malam) — MENUTUP §E
+
+Pemicu: user "lanjut migrasi". Jalur eksekusi FINAL (setelah 6 run CI gagal-aman yg semua tercatat di §E): **connector Supabase `execute_query`** (aktif di sesi; berjalan sebagai role `postgres` = PEMILIK). Izin user: delegasi eksplisit ("migrasi 0133 saya serahkan ke anda…", lalu "lanjut migrasi"). Eksekusi byte-exact dari berkas repo, ADITIF-idempoten, tanpa DROP/backfill.
+
+**KOREKSI FAKTA PENTING (jujur, menggantikan asumsi lama):** database produksi aplikasi = **Supabase** (project `srikandi-buana`, ref `oscfapuuaeddqslahfme`, host `db.…supabase.co`, region ap-southeast-1; `V9_DATABASE_URL` menunjuk ke sana; `SUPABASE_DB_URL` = secret GitHub yg nilainya sama — terbukti pra-cek pernah sukses + komentar workflow keep-supabase-awake). **BUKAN Neon** — arahan saya sebelumnya kepada user utk mengambil string "owner" dari dashboard Neon KELIRU (ingat proyek Neon = koneksi lama, konsisten dgn item register #4 "Disconnect Neon"). User sempat menempel secret `MIGRASI_DB_URL` berisi string Neon (klaster berbeda) — TIDAK berbahaya (workflow manual-saja) dan kini tidak diperlukan; boleh dihapus user kapan saja.
+
+**Bukti eksekusi (query verifikasi nyata, project oscfapuuaeddqslahfme, db `postgres`, user `postgres`):**
+- Pra-cek: ledger 138 baris berakhir `0132_arsip_skema_lama_tanpa_drop.sql`; `file_assets`=7; audit terakhir 2026-12-23; 0133/0134 belum ada → identitas produksi TERKONFIRMASI.
+- **0133**: dieksekusi sukses → 5 kolom (`description,document_class,document_date,publisher_label,title`) + 3 CHECK + index parsial + ledger `0133_document_center_classification.sql`=1; `terklasifikasi=0 / total=7` (tanpa backfill — sesuai #D1).
+- **0134**: dieksekusi sukses → 5 kolom (`published_at,review_note,review_status,reviewed_at,reviewed_by`) + 2 CHECK + index antrean + ledger=1; `dalam_review=0 / total=7`.
+- Aplikasi: `/api/healthz` = `ok dbMs=32 region=sin1`; `/app/berkas` tanpa login → redirect mulus ke `/masuk` (bukan 500). Kode T1–T3 (sudah ter-deploy) mem-probe kolom PER PERMINTAAN → **fitur klasifikasi (pilih kelas, filter nav, badge "Belum terklasifikasi") + alur review (publik → menunggu; setujui/tolak/terbitkan; pencipta≠pemverifikasi) AKTIF untuk akun berizin TANPA redeploy**.
+
+Kini mandat Document Center: **T1+T2+T3 merged, ter-deploy, DAN aktif penuh di produksi.** Sisa: T4–T8 (rancangan §7) + #E8 + DP lain. Kit CI (`migrasi-produksi.yml`) tetap tersimpan sbg jalur cadangan (kini dgn koreksi-diri + anotasi); secret `MIGRASI_DB_URL` (string Neon) boleh dihapus.

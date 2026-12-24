@@ -1,9 +1,16 @@
-import { Download, ShieldCheck, Trash2 } from "lucide-react";
+import { BookOpen, Download, Handshake, History, Leaf, ShieldCheck, Trash2 } from "lucide-react";
 import { Card, CardHeader, EmptyState, Notice, StatusBadge } from "@/components/ui";
 import {
-  AUDIENCE_LABEL, DATASET_INFO, daftarGrantAktifPortal, daftarGrantPortal,
+  AUDIENCE_LABEL, DATASET_INFO, aktivitasBerbagiPortal, daftarGrantAktifPortal, daftarGrantPortal,
   muatDatasetPortal, type PortalGrantRow,
 } from "@/lib/portal-datasets";
+
+const DATASET_ICON: Record<string, typeof Leaf> = { program: Leaf, statistik: BookOpen, katalog: Handshake };
+
+function tanggalID(value: string): string {
+  const date = new Date(value.length === 10 ? value + "T00:00:00" : value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+}
 import { buatGrantPortal, cabutGrantPortal } from "@/app/actions/portal-grants";
 
 function labelMasaBerlaku(grant: PortalGrantRow): string {
@@ -17,25 +24,76 @@ function labelMasaBerlaku(grant: PortalGrantRow): string {
 export async function PortalSharedData({ organizationId, audience }: { organizationId: string; audience: string }) {
   const grants = await daftarGrantAktifPortal(organizationId, audience);
   if (!grants.length) {
+    // Empty state INFORMATIF (arahan redesign §4D): ilustrasi, penjelasan,
+    // status akses, dan langkah berikutnya — tanpa data fiktif.
     return (
       <Card>
         <CardHeader
           title="Data yang dibagikan"
           subtitle="Hanya data dengan izin yang masih berlaku untuk penerimanya"
         />
-        <div className="p-5">
-          <EmptyState
-            title="Belum ada data yang dibagikan kepada Anda"
-            body="Organisasi belum memberikan izin berbagi data yang berlaku untuk jenis akun ini. Data program, kegiatan, anggota, atau produk tidak ditampilkan sebelum ada izin yang sah."
-          />
+        <div className="px-5 pb-6 pt-2 text-center">
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><Leaf size={28} /></div>
+          <h3 className="mt-4 text-[15px] font-bold text-ink">Belum ada data yang dibagikan kepada Anda</h3>
+          <p className="mx-auto mt-1.5 max-w-md text-[12px] leading-relaxed text-muted">
+            Organisasi belum memberikan izin berbagi data yang berlaku untuk jenis akun ini.
+            Data program, kegiatan, statistik, atau produk tidak pernah ditampilkan sebelum ada izin yang sah —
+            ini melindungi anggota dan organisasi.
+          </p>
+          <div className="mx-auto mt-4 grid max-w-md gap-1.5 rounded-[12px] border border-line bg-paper p-3 text-left text-[11px] text-ink2">
+            <div className="flex items-center justify-between"><span>Status akses Anda</span><strong>{AUDIENCE_LABEL[audience] ?? audience}</strong></div>
+            <div className="flex items-center justify-between"><span>Sumber data</span><strong>Registry izin organisasi</strong></div>
+            <div className="flex items-center justify-between"><span>Pencabutan izin</span><strong>Berlaku seketika</strong></div>
+          </div>
+          <p className="mx-auto mt-3 max-w-md text-[11.5px] leading-relaxed text-muted2">
+            Langkah berikutnya: hubungi administrator organisasi Srikandi Buana untuk mengajukan
+            izin berbagi data sesuai tujuan kerja sama Anda. Setelah izin diberikan, data akan
+            tampil di halaman ini beserta masa berlakunya.
+          </p>
         </div>
       </Card>
     );
   }
 
   const panel = await Promise.all(grants.map((grant) => muatDatasetPortal(grant.dataset, organizationId)));
+  const berlakuSampai = grants.some((grant) => !grant.valid_until)
+    ? "tanpa batas waktu"
+    : tanggalID([...grants.map((grant) => grant.valid_until as string)].sort().at(-1) as string);
   return (
     <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Card className="p-4">
+          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Dataset dibagikan</span><BookOpen size={15} className="text-primary-700" /></div>
+          <div className="mt-2 text-[24px] font-bold leading-none tabular-nums text-ink">{grants.length}</div>
+          <div className="mt-1 text-[10.5px] text-muted">Izin aktif untuk akun Anda</div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Masa berlaku s.d.</span><History size={15} className="text-primary-700" /></div>
+          <div className="mt-2 text-[14px] font-bold leading-tight text-ink">{berlakuSampai}</div>
+          <div className="mt-1 text-[10.5px] text-muted">Pencabutan berlaku seketika</div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Jenis akses</span><ShieldCheck size={15} className="text-primary-700" /></div>
+          <div className="mt-2 text-[14px] font-bold leading-tight text-ink">{AUDIENCE_LABEL[audience] ?? audience}</div>
+          <div className="mt-1 text-[10.5px] text-muted">Lingkup ditetapkan organisasi</div>
+        </Card>
+      </div>
+
+      <nav aria-label="Kategori informasi Anda" className="grid gap-2 sm:grid-cols-3">
+        {grants.map((grant) => {
+          const Ikon = DATASET_ICON[grant.dataset] ?? Leaf;
+          return (
+            <a key={grant.id} href={`#dataset-${grant.dataset}`} className="flex items-center gap-2.5 rounded-[13px] border border-line bg-white p-3 transition hover:border-[var(--sb-primary-300)] hover:shadow-[0_10px_24px_-20px_rgba(12,49,27,.5)]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><Ikon size={16} /></span>
+              <span className="min-w-0">
+                <span className="block truncate text-[12px] font-bold text-ink">{DATASET_INFO[grant.dataset]?.label ?? grant.dataset}</span>
+                <span className="block text-[10px] text-muted">Berlaku {labelMasaBerlaku(grant)}</span>
+              </span>
+            </a>
+          );
+        })}
+      </nav>
+
       <Card>
         <CardHeader
           title="Mandat akses Anda"
@@ -57,7 +115,8 @@ export async function PortalSharedData({ organizationId, audience }: { organizat
       </Card>
 
       {panel.map((isi) => (
-        <Card key={isi.dataset}>
+        <div key={isi.dataset} id={`dataset-${isi.dataset}`} className="scroll-mt-24">
+        <Card>
           <CardHeader title={isi.label} subtitle={isi.description} />
           {isi.baris.length ? (
             <div className="sb-scroll">
@@ -81,6 +140,7 @@ export async function PortalSharedData({ organizationId, audience }: { organizat
           )}
           <p className="px-4 pb-3 text-[11px] text-ink3">{isi.catatan}</p>
         </Card>
+        </div>
       ))}
     </div>
   );
@@ -92,8 +152,51 @@ export async function PortalSharedData({ organizationId, audience }: { organizat
  */
 export async function PortalGrantAdmin({ organizationId }: { organizationId: string }) {
   const grants = await daftarGrantPortal(organizationId);
+  const aktivitas = await aktivitasBerbagiPortal(organizationId, 5);
+  const jumlahAktif = grants.filter((grant) => grant.status === "active").length;
+  const jumlahDicabut = grants.length - jumlahAktif;
   return (
     <div className="space-y-4">
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Card className="p-4">
+          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Izin aktif</span><ShieldCheck size={15} className="text-primary-700" /></div>
+          <div className="mt-2 text-[24px] font-bold leading-none tabular-nums text-ink">{jumlahAktif}</div>
+          <div className="mt-1 text-[10.5px] text-muted">Grant berlaku untuk penerima</div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Dicabut</span><Trash2 size={15} className="text-muted2" /></div>
+          <div className="mt-2 text-[24px] font-bold leading-none tabular-nums text-ink">{jumlahDicabut}</div>
+          <div className="mt-1 text-[10.5px] text-muted">Riwayat izin yang dihentikan</div>
+        </Card>
+        <Card className="p-4">
+          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Dataset tersedia</span><BookOpen size={15} className="text-primary-700" /></div>
+          <div className="mt-2 text-[24px] font-bold leading-none tabular-nums text-ink">{Object.keys(DATASET_INFO).length}</div>
+          <div className="mt-1 text-[10.5px] text-muted">Program · Statistik · Katalog</div>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader title="Aktivitas berbagi terakhir" subtitle="Dari audit log organisasi — tanpa data simulasi" action={<History size={16} className="text-muted2" />} />
+        {aktivitas.length ? (
+          <ul className="divide-y divide-line">
+            {aktivitas.map((item, index) => (
+              <li key={index} className="flex items-start justify-between gap-3 px-4 py-2.5 text-[11.5px]">
+                <span className="min-w-0 text-ink2">
+                  <strong>{item.action === "portal_grant.created" ? "Izin diberikan" : "Izin dicabut"}</strong>
+                  {" · "}{item.dataset ? (DATASET_INFO[item.dataset as keyof typeof DATASET_INFO]?.label ?? item.dataset) : "dataset"}
+                  {item.audience ? ` → ${AUDIENCE_LABEL[item.audience] ?? item.audience}` : ""}
+                </span>
+                <span className="shrink-0 tabular-nums text-muted2">{new Date(item.occurred_at).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="px-4 pb-4">
+            <EmptyState compact title="Belum ada aktivitas berbagi tercatat" body="Pemberian dan pencabutan izin dataset akan tampil di sini beserta waktu pelaksanaannya." />
+          </div>
+        )}
+      </Card>
+
       <Card>
         <CardHeader
           title="Aturan berbagi data"

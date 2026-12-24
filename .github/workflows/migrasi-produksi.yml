@@ -21,6 +21,15 @@ on:
         options:
           - "0133_document_center_classification.sql"
           - "0134_document_review_workflow.sql"
+      koneksi:
+        description: "Sumber koneksi (default otomatis)"
+        required: false
+        default: "otomatis"
+        type: choice
+        options:
+          - "otomatis"
+          - "runtime"
+          - "owner"
 
 permissions:
   contents: read
@@ -41,6 +50,7 @@ jobs:
       # ke SUPABASE_DB_URL bila tidak dipasang. Nilai tak pernah dicetak.
       MIGRASI_DB_URL: ${{ secrets.MIGRASI_DB_URL }}
       MIGRASI: ${{ inputs.migrasi }}
+      PILIHAN_KONEKSI: ${{ inputs.koneksi }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,9 +64,46 @@ jobs:
           esac
           test -f "db/migrations/${MIGRASI}" || { echo "::error::Berkas tidak ada"; exit 1; }
           sha256sum "db/migrations/${MIGRASI}"
-          if [ -n "${MIGRASI_DB_URL}" ]; then
-            echo "::notice title=Koneksi terpilih::MIGRASI_DB_URL (role owner)"
+          if [ "${PILIHAN_KONEKSI}" = "runtime" ]; then
+            echo "::notice title=Koneksi terpilih::RUNTIME (dipaksa via input)"
+            KONEKSI="${SUPABASE_DB_URL}"
+          elif [ "${PILIHAN_KONEKSI}" = "owner" ]; then
+            echo "::notice title=Koneksi terpilih::OWNER apa adanya (dipaksa via input)"
             KONEKSI="${MIGRASI_DB_URL}"
+          elif [ -n "${MIGRASI_DB_URL}" ]; then
+            echo "::notice title=Koneksi terpilih::MIGRASI_DB_URL (role owner) + koreksi nama database otomatis"
+            KONEKSI="${MIGRASI_DB_URL}"
+            # Koreksi-diri (jalur 'lanjut migrasi' 2026-12-24): string owner dari
+            # dashboard Neon dapat menunjuk database default yang salah (terbukti:
+            # run 51624588978 — relation v9.schema_migrations tidak ada). Nama
+            # database yang BENAR ada pada koneksi runtime (SUPABASE_DB_URL —
+            # pra-cek pernah sukses melaluinya). Di sini segmen nama database URL
+            # owner DIGANTI dengan nama database dari URL runtime. Tidak ada nilai
+            # yang dicetak — hanya status cocok/tidak.
+            if [ -n "${SUPABASE_DB_URL}" ]; then
+              # Rakit-ulang koneksi dari DUA sumber (tanpa mencetak nilai apa pun):
+              #   userinfo (user:password)  <- MIGRASI_DB_URL  (role owner, berhak DDL)
+              #   host + database + query   <- SUPABASE_DB_URL (terbukti benar: pra-cek
+              #                                pernah sukses + aplikasi hidup di sana)
+              # Temuan beranotasi run 51627300330: mengoreksi nama database saja TIDAK
+              # cukup — string owner menunjuk HOST/klaster berbeda (v9 ada tp kosong).
+              USERINFO_OWNER=$(printf '%s' "${MIGRASI_DB_URL}" | sed -E 's#^[a-zA-Z]+://([^@]+)@.*#\1#')
+              HOSTPATH_RUNTIME=$(printf '%s' "${SUPABASE_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^@]+@(.*)$#\1#')
+              HOST_OWNER=$(printf '%s' "${MIGRASI_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^@]+@([^/?]+).*#\1#')
+              HOST_RUNTIME=$(printf '%s' "${SUPABASE_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^@]+@([^/?]+).*#\1#')
+              if [ -z "${USERINFO_OWNER}" ] || [ -z "${HOSTPATH_RUNTIME}" ]; then
+                echo "::error::Perakitan koneksi gagal ekstraksi (format secret tak terduga) — dibatalkan jujur."
+                exit 1
+              fi
+              if [ "${HOST_OWNER}" = "${HOST_RUNTIME}" ]; then
+                echo "::notice title=Host::host owner = host runtime (satu klaster)"
+              else
+                echo "::notice title=Host::host owner BERBEDA dari host runtime — memakai host+database runtime dgn kredensial owner (nilai tidak ditampilkan)"
+              fi
+              KONEKSI="postgres://${USERINFO_OWNER}@${HOSTPATH_RUNTIME}"
+            else
+              echo "::notice title=Nama database::SUPABASE_DB_URL tidak ada — string owner dipakai apa adanya"
+            fi
           elif [ -n "${SUPABASE_DB_URL}" ]; then
             echo "::notice title=Koneksi terpilih::SUPABASE_DB_URL (runtime user)"
             KONEKSI="${SUPABASE_DB_URL}"
@@ -84,7 +131,7 @@ jobs:
             "SELECT name FROM v9.schema_migrations WHERE name IN ('0133_document_center_classification.sql','0134_document_review_workflow.sql') ORDER BY name" 2>&1)
           KODE=$?
           set -e
-          BERSIH=$(printf '%s' "${HASIL}" | sed -E 's#postgres(ql)?://[^ ]*#[disamarkan]#g' | tail -c 1200)
+          BERSIH=$(printf '%s' "${HASIL}" | sed -E -e 's#postgres(ql)?://[^ ]*#[disamarkan]#g' -e 's#server at "[^"]*"#server "[disamarkan]"#g' -e 's#\([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\)#(IP disamarkan)#g' | tail -c 1200)
           echo "--- ledger sebelum:"
           printf '%s\n' "${BERSIH}"
           if [ "${KODE}" -ne 0 ]; then
@@ -100,7 +147,7 @@ jobs:
           KODE=$?
           set -e
           # Buang baris NOTICE yg wajar, cetak sisanya; URL apa pun disamarkan.
-          BERSIH=$(printf '%s' "${HASIL}" | sed -E 's#postgres(ql)?://[^ ]*#[disamarkan]#g' | tail -c 1800)
+          BERSIH=$(printf '%s' "${HASIL}" | sed -E -e 's#postgres(ql)?://[^ ]*#[disamarkan]#g' -e 's#server at "[^"]*"#server "[disamarkan]"#g' -e 's#\([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\)#(IP disamarkan)#g' | tail -c 1800)
           printf '%s\n' "${BERSIH}"
           if [ "${KODE}" -ne 0 ]; then
             ANOTASI=$(printf '%s' "${BERSIH}" | tr '\n' ' ' | tail -c 1200)

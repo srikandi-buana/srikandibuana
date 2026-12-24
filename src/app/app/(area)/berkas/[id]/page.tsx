@@ -7,22 +7,30 @@ import { can, requireIdentity } from "@/lib/session";
 import {
   documentClassLabel, fileAssetsHasDocumentCenterColumns,
 } from "@/lib/dokumen-center";
+import { mimeFormatLabel } from "@/lib/dokumen-filter";
 
 export const metadata: Metadata = { title: "Pratinjau Berkas" };
 
 interface FileRow {
   id: string;
   organization_id: string;
-  uploaded_by: string | null;
   scope_kind: "organization" | "field" | "self";
   scope_ref: string | null;
   file_name: string;
   mime_type: string;
   status: "active" | "revoked";
+  uploaded_by: string | null;
+  size_bytes?: number;
+  created_at?: string;
   // Kolom migrasi 0133 — NULL bila belum terklasifikasi / belum diterapkan.
   document_class?: string | null;
   title?: string | null;
   description?: string | null;
+  publisher_label?: string | null;
+}
+
+function sizeLabel(bytes: number) {
+  return bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MiB` : `${Math.ceil(bytes / 1024)} KiB`;
 }
 
 export default async function FilePreviewPage({ params }: { params: Promise<{ id: string }> }) {
@@ -39,7 +47,8 @@ export default async function FilePreviewPage({ params }: { params: Promise<{ id
     SELECT asset.id::text AS id, asset.organization_id::text AS organization_id,
       asset.uploaded_by::text AS uploaded_by, asset.scope_kind, asset.scope_ref,
       asset.file_name, asset.mime_type, asset.status,
-      asset.document_class, asset.title, asset.description
+      asset.size_bytes::int AS size_bytes, asset.created_at::text AS created_at,
+      asset.document_class, asset.title, asset.description, asset.publisher_label
     FROM v9.file_assets AS asset
     WHERE asset.id = ${id} AND asset.status = 'active'
       AND asset.organization_id = ${identity.organizationId}
@@ -48,7 +57,8 @@ export default async function FilePreviewPage({ params }: { params: Promise<{ id
     : await sql`
     SELECT asset.id::text AS id, asset.organization_id::text AS organization_id,
       asset.uploaded_by::text AS uploaded_by, asset.scope_kind, asset.scope_ref,
-      asset.file_name, asset.mime_type, asset.status
+      asset.file_name, asset.mime_type, asset.status,
+      asset.size_bytes::int AS size_bytes, asset.created_at::text AS created_at
     FROM v9.file_assets AS asset
     WHERE asset.id = ${id} AND asset.status = 'active'
       AND asset.organization_id = ${identity.organizationId}
@@ -56,6 +66,19 @@ export default async function FilePreviewPage({ params }: { params: Promise<{ id
   `;
   const file = rowsFromResult<FileRow>(result)[0];
   if (!file) notFound();
+
+  // Nama pengunggah (mandat §D "pemilik") — ringan, tanpa kolom baru.
+  let namaPengunggah: string | null = null;
+  if (file.uploaded_by) {
+    const namaRow = rowsFromResult<{ name: string }>(await sql`
+      SELECT COALESCE(person.full_name, account.email) AS name
+      FROM v9.user_accounts AS account
+      LEFT JOIN v9.people AS person ON person.id = account.person_id
+      WHERE account.id::text = ${file.uploaded_by}
+      LIMIT 1
+    `)[0];
+    namaPengunggah = namaRow?.name ?? null;
+  }
 
   const allowed = can(identity, "files:manage") ||
     (file.scope_kind === "self" && file.uploaded_by === identity.userId) ||
@@ -89,7 +112,15 @@ export default async function FilePreviewPage({ params }: { params: Promise<{ id
             <p className="mt-1 break-words text-[10.5px] text-muted2">Berkas: {file.file_name}</p>
           ) : null}
           {file.description ? <p className="mt-1 break-words text-[11px] leading-relaxed text-muted">{file.description}</p> : null}
-          <p className="mt-1.5 text-[10px] text-muted2">Klasifikasi adalah label; hak akses berkas ini tetap ditegakkan server berdasarkan akun, organisasi, dan lingkupnya.</p>
+          <dl className="mt-2 grid gap-x-4 gap-y-1 text-[10.5px] text-muted2 sm:grid-cols-2 lg:grid-cols-3">
+            <div><dt className="inline font-semibold text-ink2">Format:</dt> <dd className="inline">{mimeFormatLabel(file.mime_type)}</dd></div>
+            {typeof file.size_bytes === "number" ? <div><dt className="inline font-semibold text-ink2">Ukuran:</dt> <dd className="inline">{sizeLabel(file.size_bytes)}</dd></div> : null}
+            {file.created_at ? <div><dt className="inline font-semibold text-ink2">Tanggal:</dt> <dd className="inline">{new Date(file.created_at).toLocaleDateString("id-ID")} ({new Date(file.created_at).getFullYear()})</dd></div> : null}
+            {namaPengunggah ? <div><dt className="inline font-semibold text-ink2">Pengunggah:</dt> <dd className="inline">{namaPengunggah}</dd></div> : null}
+            {file.publisher_label ? <div><dt className="inline font-semibold text-ink2">Penerbit:</dt> <dd className="inline">{file.publisher_label}</dd></div> : null}
+            <div><dt className="inline font-semibold text-ink2">Akses:</dt> <dd className="inline">{file.scope_kind === "self" ? "Pribadi (pemilik akun)" : file.scope_kind === "field" ? "Bidang" : "Organisasi (sesuai hak)"}</dd></div>
+          </dl>
+          <p className="mt-1.5 text-[10px] text-muted2">Klasifikasi adalah label; hak akses berkas ini tetap ditegakkan server berdasarkan akun, organisasi, dan lingkupnya. Riwayat versi menyusul (T5).</p>
         </header>
       ) : null}
       <FilePreviewClient fileId={file.id} fileName={file.file_name} />
