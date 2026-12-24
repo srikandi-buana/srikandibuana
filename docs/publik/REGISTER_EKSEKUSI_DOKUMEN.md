@@ -12,7 +12,7 @@
 |---|---|---|
 | A | Audit dulu (jangan asumsi) | **✅ TUNTAS** — `DOKUMEN_CENTER_AUDIT.md` §1 (bukti per komponen) |
 | B | IA 4 kategori | **T1 DIKERJAKAN di repo** (menunggu merge): kolom `document_class` (0133, NULLable, tanpa backfill) + pilih kelas Publik/Anggota/Arsip Internal + badge "Belum terklasifikasi" + filter nav; kelas Mitra BELUM dapat dipilih (#D3/#E5). Klasifikasi = label; akses tetap scope+guard server |
-| C | File type policy | **T1 DIKERJAKAN di repo**: unggahan Pusat Berkas dokumen-saja PDF/DOCX/XLSX/PPTX DITEGAKKAN SERVER (`context=dokumen`; media ditolak dgn pesan "gambar/video → Galeri"); allowlist GLOBAL tak diubah (chat/profil/citra tetap butuh media). DOC/XLS/CSV/ZIP = T2 (#D5); malware scan = TIDAK ADA, tidak diklaim (#D2) |
+| C | File type policy | **T1+T2 DIKERJAKAN di repo**: dokumen-saja ditegakkan server (`context=dokumen`; media ditolak "gambar/video → Galeri"); sejak **T2** diterima DOC/XLS/PPT (OLE2), ODT/ODS/ODP, CSV (UTF-8 tanpa NUL) & ZIP — masing-masing dgn validator (magic bytes + **validasi struktur ZIP**: path traversal/absolut/NUL/executable/arsip bersarang/enkripsi/ZIP bomb/ZIP64, parser mandiri tanpa dependensi); allowlist GLOBAL tak diubah; **duplikat sha256** terdeteksi terbatas lingkup terlihat (anti bocor §G). Malware scan = **TIDAK ADA, tidak diklaim** (#D2=C — validasi struktur ≠ antivirus) |
 | D | UI | **RANCANGAN** (§6 dokumen rancangan) — T4 |
 | E | Upload & publication workflow | **RANCANGAN** (review/approval; publik tak langsung terbit) — T3 |
 | F | Versioning | **SEBAGIAN ADA** (sekretariat `revision_no`) + rancangan perluasan — T5 |
@@ -31,8 +31,8 @@
 | DG1 | Klasifikasi 4 kategori + metadata wajib (judul/deskripsi/penerbit/tahun/access policy eksplisit) | T1 | #D1 — **SEBAGIAN T1**: kelas+judul+deskripsi masuk; penerbit/tahun/access-policy-eksplisit menyusul T3/T5 (kolom `publisher_label`/`document_date` SUDAH disiapkan 0133) |
 | DG2 | Allowlist dokumen-saja; media ditolak dari Pusat Dokumen | T1 | #D8 — **T1 DIKERJAKAN** (server-side, + pesan jujur arah Galeri) |
 | DG3 | Magic bytes tipe baru (DOC/XLS/CSV/PPT/ODF) + batas ukuran konfigurabel | T2 | — |
-| DG4 | Validasi ZIP (path traversal, zip bomb, executable, arsip bersarang) | T2 | #D5 |
-| DG5 | Malware scan / penanganan file berbahaya | T2 | **#D2** |
+| DG4 | Validasi ZIP (path traversal, zip bomb, executable, arsip bersarang) | T2 | #D5 — **T2 DIKERJAKAN di repo** (`src/lib/zip-validation.ts` + `test:dokumen-t2`; ZIP64 ditolak jujur; arsip terenkripsi ditolak jujur) |
+| DG5 | Malware scan / penanganan file berbahaya | T2 | **#D2=C DIPUTUSKAN**: TIDAK ADA scanner, TIDAK diklaim; penanganan = allowlist ketat + magic bytes + validasi struktur ZIP + audit (`zip_validated`, `sha256`) |
 | DG6 | Deteksi duplikat (sha256 sudah ada) | T2 | — |
 | DG7 | Workflow review→approval→publish; publik tak langsung terbit | T3 | — |
 | DG8 | Izin baru `documents:review/approve/publish/manage_internal` + audit lengkap semua operasi | T3 | — |

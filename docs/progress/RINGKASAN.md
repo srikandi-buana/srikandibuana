@@ -145,3 +145,15 @@ Prasyarat: #328 (audit+rancangan) merged `0263413`; user "lanjut" = gerbang §M 
 5. Uji: `test:dokumen-klasifikasi` BARU (allowlist terima/tolak per MIME, kelas mitra ditunda, kontrak migrasi tanpa backfill, penegakan server, dua cabang query sama-sama berpagar lingkup) PASS; `verify-file-center-contract` (3 asersi) tetap PASS tanpa diubah; `verify-cloudinary-file-service` PASS; `test:core-shell-contract` penuh PASS; legacy-free 0; parity **139=139**.
 
 **Status mandat:** T1 = dikerjakan di repo (menunggu merge); migrasi 0133 ke produksi = butuh izin eksekusi eksplisit (pola byte-exact 0132). Berikutnya: T2 (magic bytes DOC/XLS/CSV/PPT/ODF + validasi ZIP + deteksi duplikat). Jangan klaim malware scan (tidak ada — #D2=C).
+
+## Langkah 90 — Document Center T2: validasi struktur ZIP + tipe dokumen baru + duplikat (2026-12-24)
+
+Prasyarat: T1 merged (#329 `b665b01`); user "lanjut" → T2 dikerjakan di repo (menunggu merge).
+
+1. **`src/lib/zip-validation.ts` BARU** — parser struktur ZIP **mandiri tanpa dependensi** (byte di memori): menolak path traversal (`..`), path absolut (`/`, drive), byte NUL pada nama, entri **executable** (exe/bat/cmd/com/scr/msi/dll/ps1/vbs/jar/hta/lnk), **arsip bersarang** (zip/rar/7z/tar/gz/iso/cab), entri **terenkripsi**, metode kompresi selain simpan/deflate, **ZIP bomb** (rasio >200 di atas 1 MiB; total ekstrak >64 MiB), arsip kosong/rusak, entri >200, **ZIP64 ditolak jujur**; ODF wajib punya entri `mimetype`.
+2. **Signature baru** (`verifyFileSignature`): **OLE2** 8-byte (DOC/XLS/PPT), magic ZIP/ODF, **CSV** = UTF-8 sah tanpa NUL. **Allowlist dokumen-saja diperluas SEIRING validatornya hadir** (#D5=A terealisasi): +DOC/XLS/PPT/ODT/ODS/ODP/CSV/ZIP. **OOXML (DOCX/XLSX/PPTX) ikut divalidasi struktur ZIP-nya** (memang kontainer ZIP). **Allowlist GLOBAL TIDAK berubah** — layanan bersama tetap menolak zip/doc/csv.
+3. **Duplikat**: sha256 (kolom sudah ada — **tanpa migrasi baru**, §M) — ditolak **409** dgn pesan jujur menyebut nama+tanggal berkas identik, **HANYA dicari di lingkup yang terlihat pengunggah** (anti bocor keberadaan dokumen privat, §G); `allow_duplicate=true` = izin sadar. Audit KINI mencatat `zip_validated` + `sha256`.
+4. **UI**: accept & teks jujur diperbarui ("validasi struktur, bukan antivirus" + "berkas identik terdeteksi sebagai duplikat").
+5. **Uji**: `test:dokumen-t2` BARU PASS (20+ kasus arsip jahat/wajar dirakit manual di uji); `test:dokumen-klasifikasi` DIPERBARUI SENGAJA (kontrak berubah by design: tipe baru kini diterima krn validator ada); kontrak lama (file-center/cloudinary/core-shell) tetap PASS; typecheck 0; legacy-free 0; parity tetap **139=139** (T2 memang tanpa migrasi); test:produk-publik PASS.
+6. **Jujur**: validasi struktur **≠ antivirus** — malware scan TIDAK ADA dan TIDAK diklaim (#D2=C). Berikutnya: **T3** (workflow review/approval — kelas publik tidak langsung terbit, izin baru `documents:review/approve/publish`, audit publish).
+

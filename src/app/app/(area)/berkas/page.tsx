@@ -138,7 +138,7 @@ export default async function FileManagerPage({
         lead="Pusat dokumen organisasi: simpan, klasifikasikan, temukan, buka, dan unduh dokumen sesuai lingkup kewenangan — gambar dan video dikelola terpisah melalui Galeri."
         image="/images/komunitas.jpg"
         imageAlt="Anggota organisasi mengelola catatan dan dokumen bersama"
-        facts={[`${files.length} berkas dapat diakses`, "Dokumen: PDF/DOCX/XLSX/PPTX", "Akses dibatasi per akun dan lingkup"]}
+        facts={[`${files.length} berkas dapat diakses`, "Dokumen: PDF/Office/ODF/CSV/ZIP", "Akses dibatasi per akun dan lingkup"]}
         badge={<Badge tone="neutral">Pusat dokumen</Badge>}
       />
 
@@ -170,8 +170,8 @@ export default async function FileManagerPage({
             <CardHeader title="Tambahkan dokumen" subtitle="Unggah dokumen ke ruang pribadi akun Anda, lalu pilih klasifikasinya." action={<UploadCloud size={17} className="text-primary-700" />} />
             <div className="p-4">
               <div className="rounded-[14px] border border-dashed border-[var(--sb-primary-200)] bg-[var(--sb-primary-50)] p-4 sm:p-5">
-                <FileUploadField name="asset_id" label="Pilih dokumen" scopeKind="self" category="document" accept=".pdf,.docx,.xlsx,.pptx" documentCenter refreshOnSuccess />
-                <p className="mt-2 text-[10px] text-muted2">Maksimal 3 MiB per berkas · dokumen PDF, DOCX, XLSX, atau PPTX. Gambar dan video dikelola melalui Galeri / Media Center. Kelas ZIP/DOC/XLS/CSV menyusul setelah validasi signature tersedia (T2).</p>
+                <FileUploadField name="asset_id" label="Pilih dokumen" scopeKind="self" category="document" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.odt,.ods,.odp,.zip" documentCenter refreshOnSuccess />
+                <p className="mt-2 text-[10px] text-muted2">Maksimal 3 MiB per berkas · PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ODT/ODS/ODP, CSV, atau ZIP. Gambar dan video dikelola melalui Galeri / Media Center. Setiap kontainer ZIP diperiksa strukturnya (path traversal, ZIP bomb, executable, arsip bersarang) — validasi struktur, bukan antivirus. Berkas identik (sha256) terdeteksi sebagai duplikat.</p>
               </div>
             </div>
           </Card>

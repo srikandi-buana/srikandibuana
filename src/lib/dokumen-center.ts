@@ -29,6 +29,25 @@ export const DOCUMENT_CLASS_LABELS: Record<string, string> = {
 
 export const DOCUMENT_CENTER_UNCLASSIFIED_LABEL = "Belum terklasifikasi";
 
+/**
+ * T2 mandat Document Center: MIME yang berupa kontainer ZIP — WAJIB lolos
+ * validasi struktur `validateZipArchive` (path traversal/ZIP bomb/executable/
+ * arsip bersarang) selain magic bytes. OOXML juga ZIP — ikut divalidasi.
+ */
+export const ZIP_CONTAINER_MIMES = new Set([
+  "application/zip",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/vnd.oasis.opendocument.text",
+  "application/vnd.oasis.opendocument.spreadsheet",
+  "application/vnd.oasis.opendocument.presentation",
+]);
+
+export function isOdfMime(mime: string): boolean {
+  return mime.startsWith("application/vnd.oasis.opendocument.");
+}
+
 export function normalizeDocumentClass(input: unknown): DocumentCenterSelectableClass | null {
   const value = String(input ?? "").trim();
   return (DOCUMENT_CENTER_SELECTABLE_CLASSES as readonly string[]).includes(value)
