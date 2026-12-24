@@ -36,6 +36,10 @@ jobs:
     timeout-minutes: 10
     env:
       SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      # Opsional: koneksi ber-role OWNER (Neon dashboard) bila user runtime
+      # V9_DATABASE_URL tidak berhak DDL (ALTER/CREATE INDEX). Jatuh balik
+      # ke SUPABASE_DB_URL bila tidak dipasang. Nilai tak pernah dicetak.
+      MIGRASI_DB_URL: ${{ secrets.MIGRASI_DB_URL }}
       MIGRASI: ${{ inputs.migrasi }}
     steps:
       - name: Checkout
@@ -50,10 +54,19 @@ jobs:
           esac
           test -f "db/migrations/${MIGRASI}" || { echo "::error::Berkas tidak ada"; exit 1; }
           sha256sum "db/migrations/${MIGRASI}"
-          if [ -z "${SUPABASE_DB_URL}" ]; then
-            echo "::error::Secret SUPABASE_DB_URL tidak terpasang — eksekusi dibatalkan jujur."
+          if [ -n "${MIGRASI_DB_URL}" ]; then
+            echo "Koneksi: memakai secret MIGRASI_DB_URL (role owner, disarankan utk DDL)."
+            KONEKSI="${MIGRASI_DB_URL}"
+          elif [ -n "${SUPABASE_DB_URL}" ]; then
+            echo "Koneksi: memakai secret SUPABASE_DB_URL (runtime user)."
+            KONEKSI="${SUPABASE_DB_URL}"
+          else
+            echo "::error::Tidak ada secret koneksi (MIGRASI_DB_URL/SUPABASE_DB_URL) — eksekusi dibatalkan jujur."
             exit 1
           fi
+          echo "KONEKSI<<EOF_K" >> "${GITHUB_ENV}"
+          echo "${KONEKSI}" >> "${GITHUB_ENV}"
+          echo "EOF_K" >> "${GITHUB_ENV}"
           if ! command -v psql >/dev/null 2>&1; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq --no-install-recommends postgresql-client
@@ -63,27 +76,38 @@ jobs:
         run: |
           set -euo pipefail
           echo "--- ledger sebelum:"
-          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+          psql "${KONEKSI}" -v ON_ERROR_STOP=1 -tAc \
             "SELECT name FROM v9.schema_migrations WHERE name IN ('0133_document_center_classification.sql','0134_document_review_workflow.sql') ORDER BY name"
 
       - name: Eksekusi byte-exact (idempoten, ON_ERROR_STOP)
         run: |
           set -euo pipefail
-          PGCONNECT_TIMEOUT=15 psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -f "db/migrations/${MIGRASI}"
+          set +e
+          HASIL=$(PGCONNECT_TIMEOUT=15 psql "${KONEKSI}" -v ON_ERROR_STOP=1 -f "db/migrations/${MIGRASI}" 2>&1)
+          KODE=$?
+          set -e
+          # Buang baris NOTICE yg wajar, cetak sisanya; URL apa pun disamarkan.
+          BERSIH=$(printf '%s' "${HASIL}" | sed -E 's#postgres(ql)?://[^ ]*#[disamarkan]#g' | tail -c 1800)
+          printf '%s\n' "${BERSIH}"
+          if [ "${KODE}" -ne 0 ]; then
+            ANOTASI=$(printf '%s' "${BERSIH}" | tr '\n' ' ' | tail -c 1200)
+            echo "::error title=Gagal eksekusi migrasi::${ANOTASI}"
+            exit "${KODE}"
+          fi
           echo "EKSEKUSI SELESAI: ${MIGRASI}"
 
       - name: Pasca-cek bukti (read-only)
         run: |
           set -euo pipefail
           echo "--- kolom baru pada v9.file_assets:"
-          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+          psql "${KONEKSI}" -v ON_ERROR_STOP=1 -tAc \
             "SELECT column_name FROM information_schema.columns WHERE table_schema='v9' AND table_name='file_assets' AND column_name IN ('document_class','title','description','publisher_label','document_date','review_status','reviewed_by','reviewed_at','review_note','published_at') ORDER BY 1"
           echo "--- ledger sesudah (013x):"
-          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+          psql "${KONEKSI}" -v ON_ERROR_STOP=1 -tAc \
             "SELECT name FROM v9.schema_migrations WHERE name LIKE '013%' ORDER BY name"
           echo "--- constraint baru:"
-          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+          psql "${KONEKSI}" -v ON_ERROR_STOP=1 -tAc \
             "SELECT conname FROM pg_constraint WHERE conname IN ('file_assets_document_class_check','file_assets_title_length_check','file_assets_description_length_check','file_assets_review_status_check','file_assets_review_note_length_check') ORDER BY 1"
           echo "--- tanpa backfill (harap 0/0/total utuh):"
-          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+          psql "${KONEKSI}" -v ON_ERROR_STOP=1 -tAc \
             "SELECT count(*) FILTER (WHERE document_class IS NOT NULL), count(*) FILTER (WHERE review_status IS NOT NULL), count(*) FROM v9.file_assets"
