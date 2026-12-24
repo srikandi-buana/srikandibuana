@@ -134,6 +134,24 @@ export function resourceTypeForMime(mimeType: string): "image" | "video" | "raw"
   return "raw";
 }
 
+/**
+ * Mandat Document Center T1 (#D1/#D8): allowlist KHUSUS unggahan Pusat Berkas —
+ * dokumen saja, dan HANYA tipe yang validasi magic bytes-nya sudah ada
+ * (PDF/DOCX/XLSX/PPTX — `verifyFileSignature`). DOC/XLS/CSV/PPT/ODT/ODS dan ZIP
+ * menyusul pada T2 (validasi signature + pemeriksaan ZIP) — jangan diterima
+ * sebelum Validator-nya ada (jangan percaya ekstensi pengguna, mandat §C).
+ * Gambar/video BUKAN jenis utama Pusat Dokumen — dikelola melalui Galeri.
+ */
+export function isAllowedDocumentCenterFile(file: File): boolean {
+  const allowed = new Set([
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ]);
+  return file.size > 0 && file.size <= MAX_FILE_BYTES && allowed.has(file.type);
+}
+
 export function isAllowedFile(file: File): boolean {
   const allowed = new Set([
     "application/pdf",

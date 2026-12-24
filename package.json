@@ -130,7 +130,8 @@
     "test:direktori": "node scripts/test-direktori-anggota.mjs",
     "verify:pesan": "node scripts/verify-pesan-contract.mjs",
     "test:pesan": "node scripts/test-pesan.mjs",
-    "test:pesan-e2e": "node scripts/test-pesan-e2e.mjs"
+    "test:pesan-e2e": "node scripts/test-pesan-e2e.mjs",
+    "test:dokumen-klasifikasi": "node scripts/test-dokumen-klasifikasi.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",
