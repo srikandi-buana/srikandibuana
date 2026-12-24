@@ -7,7 +7,8 @@ import {
   sanitizeStoredFileName, sha256Hex, storeFileBlob, uploadCloudinaryAsset, verifyFileSignature,
 } from "@/lib/cloudinary-files";
 import {
-  fileAssetsHasDocumentCenterColumns, isOdfMime, normalizeDocumentClass, ZIP_CONTAINER_MIMES,
+  fileAssetsHasDocumentCenterColumns, fileAssetsHasReviewColumns, isOdfMime,
+  normalizeDocumentClass, ZIP_CONTAINER_MIMES,
 } from "@/lib/dokumen-center";
 import { validateZipArchive } from "@/lib/zip-validation";
 import { isSameOrigin } from "@/lib/request-origin";
@@ -158,7 +159,48 @@ export async function POST(request: Request) {
     // SEBELUM migrasi 0133 diterapkan. Bila kolom klasifikasi belum ada, unggahan
     // tetap tersimpan TANPA kolom baru (jujur — bukan 500), lalu dicatat di audit.
     const documentColumnsReady = await fileAssetsHasDocumentCenterColumns(sql);
-    const inserted = documentColumnsReady
+    // T3 (mandat §E): dokumen kelas Publik TIDAK langsung terbit — status review
+    // awal 'menunggu' dicatat bila kolom 0134 sudah ada (kompatibilitas penerapan).
+    const reviewColumnsReady = documentColumnsReady && await fileAssetsHasReviewColumns(sql);
+    const initialReviewStatus = documentClass === "publik" ? "menunggu" : null;
+    const inserted = documentColumnsReady && reviewColumnsReady
+      ? await sql`
+      WITH asset AS (
+        INSERT INTO v9.file_assets (
+          id, organization_id, uploaded_by, category, scope_kind, scope_ref,
+          file_name, mime_type, size_bytes, sha256, cloudinary_asset_id,
+          cloudinary_public_id, cloudinary_resource_type, cloudinary_delivery_type,
+          cloudinary_version, cloudinary_format,
+          document_class, title, description, review_status
+        )
+        VALUES (
+          ${id}, ${identity.organizationId}, ${identity.userId}, ${category},
+          ${scope}, ${scope === "field" ? identity.field ?? null : null},
+          ${fileName}, ${submitted.type}, ${bytes.byteLength}, ${contentSha256},
+          ${cloudinary.asset_id}, ${cloudinary.public_id}, ${cloudinary.resource_type},
+          'authenticated', ${cloudinary.version}, ${cloudinary.format ?? null},
+          ${documentClass}, ${title}, ${description}, ${initialReviewStatus}
+        )
+        RETURNING id, file_name, mime_type, size_bytes, created_at
+      ),
+      audit AS (
+        INSERT INTO v9.audit_events (
+          organization_id, actor_user_id, action, entity_type, entity_id, after_state
+        )
+        SELECT ${identity.organizationId}, ${identity.userId}, 'file.uploaded',
+          'file_asset', asset.id::text,
+          jsonb_build_object('file_name', asset.file_name, 'mime_type', asset.mime_type,
+            'size_bytes', asset.size_bytes, 'scope_kind', ${scope}::text, 'category', ${category}::text,
+            'document_class', ${documentClass}::text, 'document_center', ${documentCenterContext}::boolean,
+            'zip_validated', ${zipValidated}::boolean, 'sha256', ${contentSha256}::text,
+            'review_status', ${initialReviewStatus}::text)
+        FROM asset
+        RETURNING id
+      )
+      SELECT asset.id::text AS id, asset.file_name, asset.mime_type, asset.size_bytes
+      FROM asset INNER JOIN audit ON true
+    `
+      : documentColumnsReady
       ? await sql`
       WITH asset AS (
         INSERT INTO v9.file_assets (
@@ -236,7 +278,10 @@ export async function POST(request: Request) {
       await storeFileBlob(id, bytes);
     }
 
-    return NextResponse.json({ ...row, message: "Berkas berhasil diunggah." }, {
+    const uploadedMessage = initialReviewStatus === "menunggu"
+      ? "Berkas tersimpan. Dokumen berklasifikasi Publik berstatus MENUNGGU REVIEW — tidak otomatis terbit hanya karena diunggah (mandat §E)."
+      : "Berkas berhasil diunggah.";
+    return NextResponse.json({ ...row, message: uploadedMessage }, {
       status: 201,
       headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
     });

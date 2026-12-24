@@ -132,7 +132,8 @@
     "test:pesan": "node scripts/test-pesan.mjs",
     "test:pesan-e2e": "node scripts/test-pesan-e2e.mjs",
     "test:dokumen-klasifikasi": "node scripts/test-dokumen-klasifikasi.mjs",
-    "test:dokumen-t2": "node scripts/test-dokumen-t2.mjs"
+    "test:dokumen-t2": "node scripts/test-dokumen-t2.mjs",
+    "test:dokumen-review": "node scripts/test-dokumen-review.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

@@ -48,6 +48,46 @@ export function isOdfMime(mime: string): boolean {
   return mime.startsWith("application/vnd.oasis.opendocument.");
 }
 
+/**
+ * T3 mandat Document Center (mandat §E): berkas document_class='publik' TIDAK
+ * langsung terbit hanya karena diunggah — wajib alur menunggu → disetujui →
+ * terbit (atau ditolak). "terbit" = SIAP untuk kanal publik; render publik dari
+ * file_assets BELUM ADA sampai T8/#E8 — status tidak membuka akses apa pun.
+ */
+export const DOCUMENT_REVIEW_STATUSES = ["menunggu", "disetujui", "ditolak", "terbit"] as const;
+export type DocumentReviewStatus = (typeof DOCUMENT_REVIEW_STATUSES)[number];
+
+export const DOCUMENT_REVIEW_STATUS_LABELS: Record<string, string> = {
+  menunggu: "Menunggu review",
+  disetujui: "Disetujui — siap diterbitkan",
+  ditolak: "Ditolak",
+  terbit: "Terbit — kanal publik menyusul (T8)",
+};
+
+export function reviewStatusLabel(value: string | null | undefined): string | null {
+  if (!value) return null;
+  return DOCUMENT_REVIEW_STATUS_LABELS[value] ?? null;
+}
+
+/** Probe keberadaan kolom migrasi 0134 (review workflow) — kompatibilitas penerapan. */
+export const fileAssetsHasReviewColumns = cache(
+  async (sql: ReturnType<typeof getV9Sql>): Promise<boolean> => {
+    try {
+      const result = await sql`
+        SELECT count(*)::int AS jumlah
+        FROM information_schema.columns
+        WHERE table_schema = 'v9'
+          AND table_name = 'file_assets'
+          AND column_name IN ('review_status', 'reviewed_by', 'reviewed_at', 'review_note', 'published_at')
+      `;
+      const row = rowsFromResult<{ jumlah: number }>(result)[0];
+      return (row?.jumlah ?? 0) === 5;
+    } catch {
+      return false;
+    }
+  },
+);
+
 export function normalizeDocumentClass(input: unknown): DocumentCenterSelectableClass | null {
   const value = String(input ?? "").trim();
   return (DOCUMENT_CENTER_SELECTABLE_CLASSES as readonly string[]).includes(value)

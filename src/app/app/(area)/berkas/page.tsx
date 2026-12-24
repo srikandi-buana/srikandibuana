@@ -5,10 +5,12 @@ import { Badge, Card, CardHeader, Notice } from "@/components/ui";
 import { AppBanner } from "@/components/dash-kit";
 import { FileUploadField } from "@/components/file-upload-field";
 import { FileShareButton } from "@/components/file-share-button";
+import { FileReviewActions } from "@/components/file-review-actions";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { can, requireIdentity } from "@/lib/session";
 import {
-  documentClassLabel, fileAssetsHasDocumentCenterColumns,
+  documentClassLabel, fileAssetsHasDocumentCenterColumns, fileAssetsHasReviewColumns,
+  reviewStatusLabel,
 } from "@/lib/dokumen-center";
 
 export const metadata: Metadata = { title: "Pusat Berkas" };
@@ -26,6 +28,8 @@ interface FileRow {
   document_class?: string | null;
   title?: string | null;
   description?: string | null;
+  // Kolom migrasi 0134 — NULL bila di luar alur review / belum diterapkan.
+  review_status?: string | null;
 }
 
 const KELAS_FILTERS = [
@@ -34,6 +38,7 @@ const KELAS_FILTERS = [
   { key: "anggota", label: "Anggota" },
   { key: "internal", label: "Arsip Internal" },
   { key: "belum", label: "Belum terklasifikasi" },
+  { key: "review", label: "Menunggu review" },
 ] as const;
 
 function sizeLabel(bytes: number) {
@@ -49,7 +54,41 @@ export default async function FileManagerPage({
   // Kompatibilitas penerapan: kolom klasifikasi (migrasi 0133) mungkin belum ada
   // di produksi sampai diterapkan dengan izin — mode lama tetap berjalan jujur.
   const documentColumnsReady = await fileAssetsHasDocumentCenterColumns(sql);
-  const semuaFiles = documentColumnsReady
+  const reviewColumnsReady = documentColumnsReady && await fileAssetsHasReviewColumns(sql);
+  const semuaFiles = documentColumnsReady && reviewColumnsReady
+    ? rowsFromResult<FileRow>(await sql`
+        SELECT asset.id::text AS id, asset.uploaded_by::text AS uploaded_by, asset.file_name,
+          COALESCE(asset.mime_type, 'application/octet-stream') AS mime_type,
+          asset.size_bytes::int AS size_bytes, asset.category, asset.scope_kind,
+          asset.created_at::text AS created_at,
+          asset.document_class, asset.title, asset.description, asset.review_status
+        FROM v9.file_assets AS asset
+        WHERE asset.organization_id = ${identity.organizationId}
+          AND asset.status = 'active'
+          AND (
+            asset.uploaded_by = ${identity.userId}
+            OR (${can(identity, "files:manage")} = true)
+            OR (asset.scope_kind = 'organization' AND ${can(identity, "files:read")} = true)
+            OR (asset.scope_kind = 'field' AND asset.scope_ref = ${identity.field ?? null})
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM v9.secretariat_document_files AS file
+            INNER JOIN v9.secretariat_documents AS document ON document.id = file.document_id
+            WHERE file.asset_id = asset.id
+              AND (
+                document.status <> 'final'
+                OR document.visibility <> 'publik'
+                OR file.revision_no <> (
+                  SELECT max(latest.revision_no)
+                  FROM v9.secretariat_document_files AS latest
+                  WHERE latest.document_id = file.document_id
+                )
+              )
+          )
+        ORDER BY asset.created_at DESC
+        LIMIT 200
+      `)
+    : documentColumnsReady
     ? rowsFromResult<FileRow>(await sql`
         SELECT asset.id::text AS id, asset.uploaded_by::text AS uploaded_by, asset.file_name,
           COALESCE(asset.mime_type, 'application/octet-stream') AS mime_type,
@@ -119,12 +158,16 @@ export default async function FileManagerPage({
   const kelas = documentColumnsReady && KELAS_FILTERS.some((item) => item.key === (kelasParam ?? ""))
     ? (kelasParam ?? "")
     : "";
-  const files = kelas === ""
-    ? semuaFiles
-    : semuaFiles.filter((file) => (kelas === "belum" ? !file.document_class : file.document_class === kelas));
+  const cocokKelas = (file: FileRow, key: string) =>
+    key === "belum" ? !file.document_class
+    : key === "review" ? file.review_status === "menunggu"
+    : file.document_class === key;
+  const files = kelas === "" ? semuaFiles : semuaFiles.filter((file) => cocokKelas(file, kelas));
   const kelasCount = (key: string) => key === ""
     ? semuaFiles.length
-    : semuaFiles.filter((file) => (key === "belum" ? !file.document_class : file.document_class === key)).length;
+    : semuaFiles.filter((file) => cocokKelas(file, key)).length;
+  // Filter "Menunggu review" hanya bermakna bila kolom review ada — jangan tampilkan yang kosong-nyata.
+  const kelasFilters = KELAS_FILTERS.filter((item) => item.key !== "review" || reviewColumnsReady);
 
   const totalBytes = files.reduce((sum, file) => sum + file.size_bytes, 0);
   const privateFiles = files.filter((file) => file.scope_kind === "self").length;
@@ -191,7 +234,7 @@ export default async function FileManagerPage({
         <CardHeader title="Daftar dokumen" subtitle={`${files.length} item yang dapat Anda akses · diurutkan dari unggahan terbaru`} action={<Badge tone="neutral">Penyimpanan privat</Badge>} />
         {documentColumnsReady ? (
           <nav aria-label="Filter klasifikasi dokumen" className="flex flex-wrap gap-1.5 border-b border-line px-3 py-2.5 sm:px-4">
-            {KELAS_FILTERS.map((item) => {
+            {kelasFilters.map((item) => {
               const active = kelas === item.key;
               return (
                 <Link key={item.key || "semua"} href={item.key ? `/app/berkas?kelas=${item.key}` : "/app/berkas"} aria-current={active ? "true" : undefined} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${active ? "border-[var(--sb-primary-300)] bg-[var(--sb-primary-50)] text-primary-800" : "border-line text-muted hover:border-[var(--sb-primary-200)] hover:text-ink2"}`}>
@@ -226,6 +269,11 @@ export default async function FileManagerPage({
                             {documentClassLabel(file.document_class)}
                           </Badge>
                         ) : null}
+                        {reviewStatusLabel(file.review_status) ? (
+                          <Badge tone={file.review_status === "ditolak" ? "danger" : file.review_status === "terbit" ? "success" : "warning"}>
+                            {reviewStatusLabel(file.review_status)}
+                          </Badge>
+                        ) : null}
                         <Badge tone="neutral">{file.category}</Badge>
                         <span>{sizeLabel(file.size_bytes)}</span>
                         <span>{new Date(file.created_at).toLocaleDateString("id-ID")}</span>
@@ -240,6 +288,12 @@ export default async function FileManagerPage({
                     ) : null}
                     {canShare ? <FileShareButton fileId={file.id} /> : null}
                   </div>
+                  {reviewColumnsReady && file.document_class === "publik" &&
+                   file.review_status && file.review_status !== "terbit" &&
+                   file.uploaded_by !== identity.userId &&
+                   can(identity, "document_center:review") ? (
+                    <FileReviewActions fileId={file.id} reviewStatus={file.review_status} />
+                  ) : null}
                 </article>
               );
             })}
