@@ -11,8 +11,8 @@
 | § | Bagian | Status |
 |---|---|---|
 | A | Audit dulu (jangan asumsi) | **✅ TUNTAS** — `DOKUMEN_CENTER_AUDIT.md` §1 (bukti per komponen) |
-| B | IA 4 kategori | **RANCANGAN** (audit §3) — menunggu persetujuan + #D1/#D3 |
-| C | File type policy | **SEBAGIAN ADA** (magic bytes+allowlist+sanitasi) + **RANCANGAN** (dokumen-saja, ZIP tervalidasi) — #D2/#D5 |
+| B | IA 4 kategori | **T1 DIKERJAKAN di repo** (menunggu merge): kolom `document_class` (0133, NULLable, tanpa backfill) + pilih kelas Publik/Anggota/Arsip Internal + badge "Belum terklasifikasi" + filter nav; kelas Mitra BELUM dapat dipilih (#D3/#E5). Klasifikasi = label; akses tetap scope+guard server |
+| C | File type policy | **T1 DIKERJAKAN di repo**: unggahan Pusat Berkas dokumen-saja PDF/DOCX/XLSX/PPTX DITEGAKKAN SERVER (`context=dokumen`; media ditolak dgn pesan "gambar/video → Galeri"); allowlist GLOBAL tak diubah (chat/profil/citra tetap butuh media). DOC/XLS/CSV/ZIP = T2 (#D5); malware scan = TIDAK ADA, tidak diklaim (#D2) |
 | D | UI | **RANCANGAN** (§6 dokumen rancangan) — T4 |
 | E | Upload & publication workflow | **RANCANGAN** (review/approval; publik tak langsung terbit) — T3 |
 | F | Versioning | **SEBAGIAN ADA** (sekretariat `revision_no`) + rancangan perluasan — T5 |
@@ -28,8 +28,8 @@
 
 | ID | Gap | Tahap | Prasyarat |
 |---|---|---|---|
-| DG1 | Klasifikasi 4 kategori + metadata wajib (judul/deskripsi/penerbit/tahun/access policy eksplisit) | T1 | #D1 |
-| DG2 | Allowlist dokumen-saja; media ditolak dari Pusat Dokumen | T1 | #D8 |
+| DG1 | Klasifikasi 4 kategori + metadata wajib (judul/deskripsi/penerbit/tahun/access policy eksplisit) | T1 | #D1 — **SEBAGIAN T1**: kelas+judul+deskripsi masuk; penerbit/tahun/access-policy-eksplisit menyusul T3/T5 (kolom `publisher_label`/`document_date` SUDAH disiapkan 0133) |
+| DG2 | Allowlist dokumen-saja; media ditolak dari Pusat Dokumen | T1 | #D8 — **T1 DIKERJAKAN** (server-side, + pesan jujur arah Galeri) |
 | DG3 | Magic bytes tipe baru (DOC/XLS/CSV/PPT/ODF) + batas ukuran konfigurabel | T2 | — |
 | DG4 | Validasi ZIP (path traversal, zip bomb, executable, arsip bersarang) | T2 | #D5 |
 | DG5 | Malware scan / penanganan file berbahaya | T2 | **#D2** |
@@ -44,9 +44,14 @@
 | DG14 | Dokumen Mitra (scope organisasi/proyek mitra) | menyusul | **#D3** + #E5 |
 | DG15 | Kebijakan retensi & penghapusan (arsip tanpa DROP) | menyusul | register retensi #2 |
 
-## C. DECISION PENDING (butuh user — rekomendasi disertakan)
+## C. KEPUTUSAN — #D1–#D8 **DIPUTUSKAN SEMUA = REKOMENDASI** (user membalas "lanjut", 2026-12-24, setelah tawaran "pakai rekomendasi")
 
-| ID | Keputusan | Opsi | Rekomendasi |
+> Gerbang §M DISETUJUI pada saat yang sama → eksekusi bertahap T1–T8 BOLEH berjalan di repo.
+> Batas tegas: "lanjut" = izin kerja repo/dokumen — BUKAN izin merge (tetap perlu frasa "merge"
+> eksplisit per PR) dan BUKAN izin ubah produksi (penerapan migrasi 0133 = prosedur byte-exact
+> dengan izin eksplisit, pola 0132).
+
+| ID | Keputusan | Opsi | Rekomendasi (= DIPUTUSKAN) |
 |---|---|---|---|
 | #D1 | Model klasifikasi | A kolom aditif di `file_assets` (NULLable, berkas lama "belum terklasifikasi") / B tabel `center_documents` baru | **A** (hindari duplikasi, sesuai §M) |
 | #D2 | Malware scan | A layanan eksternal / B ClamAV self-host (infra di luar Vercel — tak tersedia) / C jujur tanpa scanner + allowlist ketat + audit | **C** sementara (mandat: "sesuai konfigurasi"; jangan klaim ada) |
