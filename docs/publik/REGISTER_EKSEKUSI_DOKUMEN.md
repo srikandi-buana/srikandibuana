@@ -30,12 +30,12 @@
 |---|---|---|---|
 | DG1 | Klasifikasi 4 kategori + metadata wajib (judul/deskripsi/penerbit/tahun/access policy eksplisit) | T1 | #D1 — **SEBAGIAN T1**: kelas+judul+deskripsi masuk; penerbit/tahun/access-policy-eksplisit menyusul T3/T5 (kolom `publisher_label`/`document_date` SUDAH disiapkan 0133) |
 | DG2 | Allowlist dokumen-saja; media ditolak dari Pusat Dokumen | T1 | #D8 — **T1 DIKERJAKAN** (server-side, + pesan jujur arah Galeri) |
-| DG3 | Magic bytes tipe baru (DOC/XLS/CSV/PPT/ODF) + batas ukuran konfigurabel | T2 | — |
+| DG3 | Magic bytes tipe baru (DOC/XLS/CSV/PPT/ODF) + batas ukuran konfigurabel | T2 | **T2 DIKERJAKAN** (signature OLE2/ZIP/ODF/CSV; batas ukuran tetap 3 MiB — konfigurabel menyusul bila diperlukan) |
 | DG4 | Validasi ZIP (path traversal, zip bomb, executable, arsip bersarang) | T2 | #D5 — **T2 DIKERJAKAN di repo** (`src/lib/zip-validation.ts` + `test:dokumen-t2`; ZIP64 ditolak jujur; arsip terenkripsi ditolak jujur) |
 | DG5 | Malware scan / penanganan file berbahaya | T2 | **#D2=C DIPUTUSKAN**: TIDAK ADA scanner, TIDAK diklaim; penanganan = allowlist ketat + magic bytes + validasi struktur ZIP + audit (`zip_validated`, `sha256`) |
-| DG6 | Deteksi duplikat (sha256 sudah ada) | T2 | — |
-| DG7 | Workflow review→approval→publish; publik tak langsung terbit | T3 | — |
-| DG8 | Izin baru `documents:review/approve/publish/manage_internal` + audit lengkap semua operasi | T3 | — |
+| DG6 | Deteksi duplikat (sha256 sudah ada) | T2 | — **T2 DIKERJAKAN**: 409 jujur + `allow_duplicate` sadar, HANYA lingkup terlihat pengunggah (anti bocor §G) |
+| DG7 | Workflow review→approval→publish; publik tak langsung terbit | T3 | **T3 DIKERJAKAN di repo**: migrasi `0134` (menunggu/disetujui/ditolak/terbit + reviewed_by/at + review_note + published_at; NULLable tanpa backfill) · unggah publik → otomatis `menunggu` · `/api/files/[id]/review` (**pencipta≠pemverifikasi**, tolak wajib bercatatan, audit before/after) · badge/filter/panel aksi UI · **'terbit' = siap kanal publik, TIDAK membuka akses** (render publik = T8/#E8) |
+| DG8 | Izin baru `documents:review/approve/publish/manage_internal` + audit lengkap semua operasi | T3 | — **T3 DIKERJAKAN dgn DEVIASI SENGAJA**: namespace **`document_center:review/approve/publish`** (aditif: organization_admin+secretary=review; chair=approve+publish; super_admin wildcard; peran lain ditolak) — BUKAN `documents:*` karena namespace `documents:` SUDAH dipakai register sekretariat (chair `documents:publish`, wildcard `documents:*`) → domain tidak dicampur; `manage_internal` & audit unduh/hapus menyusul; matrix D1 diperbarui sengaja + uji positif/ditolak |
 | DG9 | UI search + filter (kategori/format/tahun) + nav 5 kategori + listing/detail lengkap | T4 | DG1–DG3 |
 | DG10 | Versioning + rollback utk berkas pusat | T5 | DG1 |
 | DG11 | Admin dashboard + bulk aman + histori audit | T6 | DG7–DG9 |

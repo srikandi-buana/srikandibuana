@@ -103,6 +103,11 @@ mitra + proyek; prasyarat data mitra/proyek yang saat ini belum punya konsep dok
 
 ## 7. Implementation plan (bertahap; tiap tahap = PR kecil + uji + gate; TANPA lompat tahap)
 
+> **Status implementasi (2026-12-24, diverifikasi terhadap kode & gate):**
+> **T1 DIKERJAKAN & merged** (#329 `b665b01`): migrasi `0133` (kolom klasifikasi NULLable, tanpa backfill), dokumen-saja server (`context=dokumen`, media→Galeri jujur), pilih kelas Publik/Anggota/Arsip Internal (Mitra tidak dirender, #D3), judul/deskripsi, badge "Belum terklasifikasi" + filter nav, kompatibilitas pra-migrasi (probe `information_schema` + fallback jujur — aman auto-deploy).
+> **T2 DIKERJAKAN & merged** (#330 `259fde5`): `src/lib/zip-validation.ts` (parser struktur ZIP mandiri tanpa dependensi: traversal/absolut/NUL/executable/arsip bersarang/enkripsi/ZIP bomb/ZIP64 ditolak jujur), signature OLE2/ZIP/ODF/CSV, allowlist dokumen diperluas SEIRING validator hadir (#D5=A), OOXML ikut divalidasi strukturnya, duplikat sha256 terbatas lingkup terlihat (anti bocor §G) + `allow_duplicate` sadar — **tanpa migrasi baru** (§M). **Malware scan TIDAK ADA dan TIDAK diklaim** (#D2=C).
+> **T3 DIKERJAKAN di repo (menunggu merge)**: migrasi `0134_document_review_workflow.sql` (aditif tanpa backfill; menunggu/disetujui/ditolak/terbit + reviewed_by/at + review_note wajib saat menolak + published_at); unggah kelas publik → otomatis `menunggu` (mandat §E: tidak langsung terbit); `/api/files/[id]/review` dgn **pencipta≠pemverifikasi** + audit before/after; UI badge/filter/panel aksi. **Deviasi sengaja dari §5**: izin baru = namespace **`document_center:review/approve/publish`** (organization_admin+secretary=review; chair=approve+publish; super_admin wildcard) — BUKAN `documents:*` krn namespace `documents:` SUDAH dipakai register sekretariat (temuan saat implementasi; domain tidak dicampur; matrix D1 diperbarui sengaja + uji positif/ditolak). **"terbit" = siap kanal publik, TIDAK membuka akses**; render publik dari `file_assets` tetap belum ada sampai T8/#E8 (asersi uji: `dokumen-data.ts` tak menyentuh `file_assets`).
+
 | Tahap | Isi | Prasyarat | Uji wajib |
 |---|---|---|---|
 | T0 | **Persetujuan dokumen ini + DP #D1–#D8** | user | — |

@@ -64,7 +64,7 @@ const MATRIX = {
   ],
   "organization_admin|null": [
     "organization:read", "organization:tasks:write", "secretariat:*", "documents:*",
-    "files:*", "cms:publish", "membership:activate", "member:self",
+    "files:*", "cms:publish", "document_center:review", "membership:activate", "member:self",
     "member:community:moderate", "approval:read", "field:read", "finance:read",
     "catalog:read", "portal:read",
   ],
@@ -73,10 +73,11 @@ const MATRIX = {
     "secretariat:read", "documents:read", "documents:publish", "finance:read",
     "finance:journal:approve", "finance:accounts:approve", "finance:budget:approve",
     "finance:period:close", "approval:read", "field:read", "files:upload",
-    "files:read", "files:share", "member:self", "catalog:read", "portal:read",
+    "files:read", "files:share", "document_center:approve", "document_center:publish", "member:self", "catalog:read", "portal:read",
   ],
   "secretary|null": [
-    "secretariat:*", "documents:*", "files:*", "cms:publish", "approval:read",
+    "secretariat:*", "documents:*", "files:*", "cms:publish", "document_center:review",
+    "approval:read",
     "field:read", "organization:read", "finance:read", "membership:activate",
     "member:community:moderate",
   ],
