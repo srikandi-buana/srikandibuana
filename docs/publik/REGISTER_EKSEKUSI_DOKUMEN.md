@@ -77,3 +77,14 @@
 4. Klasifikasi ≠ akses — penegakan server-side; menu hanya cermin, bukan penjaga.
 5. Jangan klaim pemindaian malware bila tidak berjalan (AC4 = jujur).
 6. Setiap tahap: tes `scripts/test-*.mjs` + gate lengkap + verifikasi runtime pasca-merge.
+
+## E. Status migrasi produksi 0133/0134 — DITUNDA ATAS PERMINTAAN USER (2026-12-24)
+
+User: "saya cukup disini" (2026-12-24, setelah 4 run workflow migrasi gagal-aman). **Keputusan: eksekusi DIHENTIKAN; tidak ada tindak lanjut otomatis.**
+
+Fakta yang tercatat (jujur):
+- Kode T1+T2+T3 SUDAH merged & ter-deploy (PR #329 `b665b01`, #330 `259fde5`, #331 `c48318b`, #332 `3082d56`, #333 `2400308`) — aman dalam **mode kompatibilitas pra-migrasi** (probe `information_schema` + fallback jujur; terbukti auto-deploy aman).
+- Fitur yang BELUM aktif di produksi sampai migrasi masuk: pemilih kelas, filter/nav klasifikasi, badge "Belum terklasifikasi", alur review (0133/0134 belum dieksekusi). Halaman menampilkan catatan jujur "menunggu migrasi" — bukan kerusakan.
+- Riwayat 4 run `migrasi-produksi.yml` (semua GAGAL-AMAN sebelum menyentuh skema; `ON_ERROR_STOP`; idempoten; NOL perubahan data): `51620821326` (secret absen), `51621500633` (secret absen), `51622523708` (pra-cek OK via SUPABASE_DB_URL runtime → eksekusi SQL gagal — dugaan kuat: user runtime tak berhak DDL), `51623628872`+`51624588978` (setelah user memasang `MIGRASI_DB_URL` owner → tersambung ke DATABASE YANG SALAH: `relation "v9.schema_migrations" does not exist` — nama database di string owner ≠ milik `V9_DATABASE_URL`).
+- Klarifikasi penting utk user (tercatat): env Vercel aplikasi TIDAK pernah diminta diubah dan TIDAK tersentuh; secret GitHub Actions bersifat terpisah dan tidak dapat memengaruhi data produksi; workflow hanya berjalan bila dipicu manual.
+- Untuk melanjutkan kelak (pemicu: user berkata "lanjut migrasi"): betulkan segmen nama database pada secret `MIGRASI_DB_URL` agar sama dengan `V9_DATABASE_URL`, lalu dispatch `migrasi-produksi.yml` (0133 lalu 0134) — kit lengkap: `docs/operasi/KIT-MIGRASI-0133-0134.md`. Alternatif: tempel SQL kit di Neon SQL Editor.
