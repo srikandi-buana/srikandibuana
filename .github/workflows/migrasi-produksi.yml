@@ -55,8 +55,34 @@ jobs:
           test -f "db/migrations/${MIGRASI}" || { echo "::error::Berkas tidak ada"; exit 1; }
           sha256sum "db/migrations/${MIGRASI}"
           if [ -n "${MIGRASI_DB_URL}" ]; then
-            echo "::notice title=Koneksi terpilih::MIGRASI_DB_URL (role owner)"
+            echo "::notice title=Koneksi terpilih::MIGRASI_DB_URL (role owner) + koreksi nama database otomatis"
             KONEKSI="${MIGRASI_DB_URL}"
+            # Koreksi-diri (jalur 'lanjut migrasi' 2026-12-24): string owner dari
+            # dashboard Neon dapat menunjuk database default yang salah (terbukti:
+            # run 51624588978 — relation v9.schema_migrations tidak ada). Nama
+            # database yang BENAR ada pada koneksi runtime (SUPABASE_DB_URL —
+            # pra-cek pernah sukses melaluinya). Di sini segmen nama database URL
+            # owner DIGANTI dengan nama database dari URL runtime. Tidak ada nilai
+            # yang dicetak — hanya status cocok/tidak.
+            if [ -n "${SUPABASE_DB_URL}" ]; then
+                DB_BENIH=$(printf '%s' "${SUPABASE_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^/]+/([^?]+).*#\1#')
+                DB_OWNER=$(printf '%s' "${MIGRASI_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^/]+/([^?]+).*#\1#')
+                if [ -n "${DB_BENIH}" ] && [ "${DB_BENIH}" != "${SUPABASE_DB_URL}" ]; then
+                    if [ "${DB_OWNER}" = "${DB_BENIH}" ]; then
+                        echo "::notice title=Nama database::string owner SUDAH sama dengan database aplikasi — dipakai apa adanya"
+                    else
+                        PROTO_HOST=$(printf '%s' "${MIGRASI_DB_URL}" | sed -E 's#^([a-zA-Z]+://[^/]+)/.*#\1#')
+                        QUERY=$(printf '%s' "${MIGRASI_DB_URL}" | sed -En 's#^[^?]*(\?.*)$#\1#p')
+                        KONEKSI="${PROTO_HOST}/${DB_BENIH}${QUERY}"
+                        echo "::notice title=Nama database::string owner menunjuk database berbeda — segmen nama database DIKOREKSI otomatis mengikuti database aplikasi (nilai tidak ditampilkan)"
+                    fi
+                else
+                    echo "::error::Nama database tidak dapat diekstrak dari SUPABASE_DB_URL — koreksi-diri dibatalkan jujur."
+                    exit 1
+                fi
+            else
+                echo "::notice title=Nama database::SUPABASE_DB_URL tidak ada — string owner dipakai apa adanya"
+            fi
           elif [ -n "${SUPABASE_DB_URL}" ]; then
             echo "::notice title=Koneksi terpilih::SUPABASE_DB_URL (runtime user)"
             KONEKSI="${SUPABASE_DB_URL}"
