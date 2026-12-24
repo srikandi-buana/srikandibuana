@@ -1,0 +1,74 @@
+# REGISTER_EKSEKUSI_DOKUMEN.md — Register Mandat "Document Center & Digital Archive Reconstruction" (`/app/berkas`)
+
+> V10 · 2026-12-24 · Register hidup. Bukti & gap:
+> `../v10/DOKUMEN_CENTER_AUDIT.md` · rancangan 9 bagian:
+> `../v10/DOKUMEN_CENTER_RANCANGAN.md`. Aturan §M: **implementasi hanya setelah audit +
+> rancangan disetujui user**; tanpa tabel/bucket/sistem duplikat; migrasi aditif 0122+;
+> setiap tahap = PR kecil + tes.
+
+## A. Status per bagian mandat
+
+| § | Bagian | Status |
+|---|---|---|
+| A | Audit dulu (jangan asumsi) | **✅ TUNTAS** — `DOKUMEN_CENTER_AUDIT.md` §1 (bukti per komponen) |
+| B | IA 4 kategori | **RANCANGAN** (audit §3) — menunggu persetujuan + #D1/#D3 |
+| C | File type policy | **SEBAGIAN ADA** (magic bytes+allowlist+sanitasi) + **RANCANGAN** (dokumen-saja, ZIP tervalidasi) — #D2/#D5 |
+| D | UI | **RANCANGAN** (§6 dokumen rancangan) — T4 |
+| E | Upload & publication workflow | **RANCANGAN** (review/approval; publik tak langsung terbit) — T3 |
+| F | Versioning | **SEBAGIAN ADA** (sekretariat `revision_no`) + rancangan perluasan — T5 |
+| G | Search & discovery | **RANCANGAN** — T4; anti-kebocoran = AC wajib |
+| H | Gallery separation | **RANCANGAN** — T7 (`/galeri` kini empty-state jujur) |
+| I | Security & authorization | **SEBAGIAN Kuat ADA** (server-side, private storage, token berumur+max_downloads, opaque 404) + matrix usulan (§5) + audit log dilengkapi |
+| J | Public document SEO | **RANCANGAN** — T8; terikat **#E8** (menunggu user) |
+| K | Admin document management | **RANCANGAN** — T6 |
+| L | AC 1–15 | **5/15 terpenuhi penuh kini** — test plan §9 |
+| M | Laporan 9 bagian | **✅ TUNTAS (dokumen ini + 2 pasangannya)** |
+
+## B. Gap register (bernomor; dikerjakan sesuai tahap §7 rancangan, hanya setelah T0)
+
+| ID | Gap | Tahap | Prasyarat |
+|---|---|---|---|
+| DG1 | Klasifikasi 4 kategori + metadata wajib (judul/deskripsi/penerbit/tahun/access policy eksplisit) | T1 | #D1 |
+| DG2 | Allowlist dokumen-saja; media ditolak dari Pusat Dokumen | T1 | #D8 |
+| DG3 | Magic bytes tipe baru (DOC/XLS/CSV/PPT/ODF) + batas ukuran konfigurabel | T2 | — |
+| DG4 | Validasi ZIP (path traversal, zip bomb, executable, arsip bersarang) | T2 | #D5 |
+| DG5 | Malware scan / penanganan file berbahaya | T2 | **#D2** |
+| DG6 | Deteksi duplikat (sha256 sudah ada) | T2 | — |
+| DG7 | Workflow review→approval→publish; publik tak langsung terbit | T3 | — |
+| DG8 | Izin baru `documents:review/approve/publish/manage_internal` + audit lengkap semua operasi | T3 | — |
+| DG9 | UI search + filter (kategori/format/tahun) + nav 5 kategori + listing/detail lengkap | T4 | DG1–DG3 |
+| DG10 | Versioning + rollback utk berkas pusat | T5 | DG1 |
+| DG11 | Admin dashboard + bulk aman + histori audit | T6 | DG7–DG9 |
+| DG12 | Gallery/Media Center terpisah | T7 | DG2, DG9 |
+| DG13 | Halaman detail dokumen publik ber-URL stabil + SEO + filter jenis berkas `/dokumen` | T8 | **#E8** |
+| DG14 | Dokumen Mitra (scope organisasi/proyek mitra) | menyusul | **#D3** + #E5 |
+| DG15 | Kebijakan retensi & penghapusan (arsip tanpa DROP) | menyusul | register retensi #2 |
+
+## C. DECISION PENDING (butuh user — rekomendasi disertakan)
+
+| ID | Keputusan | Opsi | Rekomendasi |
+|---|---|---|---|
+| #D1 | Model klasifikasi | A kolom aditif di `file_assets` (NULLable, berkas lama "belum terklasifikasi") / B tabel `center_documents` baru | **A** (hindari duplikasi, sesuai §M) |
+| #D2 | Malware scan | A layanan eksternal / B ClamAV self-host (infra di luar Vercel — tak tersedia) / C jujur tanpa scanner + allowlist ketat + audit | **C** sementara (mandat: "sesuai konfigurasi"; jangan klaim ada) |
+| #D3 | Dokumen Mitra | bangun sekarang (butuh data mitra/proyek) / tunda setelah #E5 Partner Workspace jelas | **tunda** sampai #E5 |
+| #D4 | Retensi & penghapusan | ikut register retensi dokumen #2 yang masih menunggu | gabung keputusan tsb |
+| #D5 | Dukungan ZIP | A dukung dgn validasi ketat (DG4) / B tolak ZIP dgn pesan jujur (mandat mencantumkan ZIP — perluasan menyusul) | **A bertahap**: jika T2 siap, jika belum B jujur |
+| #D6 | Penempatan domain | perluasan D6 (Sekretariat & Dokumen) / ADR domain baru Pusat Dokumen | **perluasan D6 + ADR catatan** (12 domain tetap) |
+| #D7 | Kebijakan berbagi tautan | durasi & max_downloads kini (sudah ada) — tetapkan nilai resmi + siapa boleh `files:share` | pertahankan mekanisme, tetapkan angka via user |
+| #D8 | Nasib berkas media lama di Pusat Berkas | A biarkan (layanan bersama; tak tampil sbg dokumen) / B migrasi kategori ke Gallery saat T7 | **A lalu B** (tanpa penghapusan) |
+
+## D. Hubungan dengan keputusan lain
+
+- **#E8 (menunggu user)** — kriteria konten dari user (PDF/Word/Excel/ZIP; gambar/video = galeri)
+  **sudah diadopsi** ke §C rancangan ini; T8 = eksekusi #E8 bila diputuskan A.
+- **#E5 Partner Workspace** — DG14/#D3 menunggu kejelasan ini.
+- Register retensi (#2 prioritas) — #D4 bergabung ke sana.
+
+## E. Aturan mengikat selama eksekusi nanti
+
+1. Tanpa persetujuan eksplisit: jangan ubah produksi / merge / deploy.
+2. Jangan hapus data; jangan migrasi destruktif (arsip, bukan DELETE); auth V9 tetap.
+3. Jangan membuat tabel/bucket duplikat; pakai `file_assets`/`secretariat_documents` yang ada.
+4. Klasifikasi ≠ akses — penegakan server-side; menu hanya cermin, bukan penjaga.
+5. Jangan klaim pemindaian malware bila tidak berjalan (AC4 = jujur).
+6. Setiap tahap: tes `scripts/test-*.mjs` + gate lengkap + verifikasi runtime pasca-merge.
