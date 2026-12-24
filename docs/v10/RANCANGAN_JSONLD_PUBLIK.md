@@ -33,6 +33,14 @@
 
 ### 2.2 `/produk` — `BreadcrumbList` (Beranda → Produk)
 
+> **KOREKSI (2026-12-24, pasca-merge #324/#325):** sejak **2026-12-09** `next.config.ts`
+> mengalihkan `/produk` dan `/produk/pemesanan` → `/app/produk` (area anggota); tamu
+> berakhir di `/masuk`. Jadi BreadcrumbList pada halaman listing **tidak pernah dirender
+> untuk publik** (kode ada, tapi halaman di-belakang redirect). **Yang tetap publik =
+> detail `/produk/[slug]` + QR** — di situlah JSON-LD Product benar-benar bekerja.
+> Konflik dengan mandat §4 (produk = pengalaman publik) dicatat sebagai **DECISION
+> PENDING #E7** di register — jangan diubah sepihak (keputusan produk 2026-12-09).
+
 ### 2.3 `/produk/[slug]` — `Product` + `BreadcrumbList` (Beranda → Produk → {nama})
 
 | Field schema.org | Sumber nyata | Aturan jujur |
