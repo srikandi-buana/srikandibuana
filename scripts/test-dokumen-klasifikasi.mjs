@@ -132,7 +132,8 @@ assert.match(page, /documentClassLabel\(file\.document_class\)/, "badge klasifik
 assert.ok(page.includes("Belum terklasifikasi"), "item NULL diberi badge 'Belum terklasifikasi' (#D1)");
 assert.ok(page.includes("Klasifikasi dokumen aktif setelah migrasi 0133 diterapkan"), "mode kompatibilitas pra-migrasi tampil jujur");
 assert.match(page, /allowlist|path traversal|ZIP bomb/, "halaman menyebutkan validasi arsip secara jujur");
-assert.match(page, /documentCenter refreshOnSuccess/, "form unggah memakai mode dokumen");
+assert.ok(page.includes("<DocumentUploadDialog />"), "halaman merender dialog unggah"); // formulir pindah ke dialog (redesign §3C), fungsi tetap
+assert.match(read("src/components/document-upload-dialog.tsx"), /documentCenter/, "form unggah (dialog) memakai mode dokumen");
 assert.ok(!/accept="\.pdf,\.jpg/.test(page), "accept lama yang mencampur media SUDAH diganti");
 assert.match(page, /asset\.uploaded_by = \$\{identity\.userId\}[\s\S]*?can\(identity, "files:manage"\)/, "filter kelas TIDAK mengubah klausul lingkup akses");
 // SETIAP query berkas (3 cabang daftar: 0133+0134 / 0133-saja / mode lama; +1 query

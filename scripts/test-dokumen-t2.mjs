@@ -169,9 +169,11 @@ assert.match(route, /409,\s*\)/, "duplikat ditolak 409 dgn pesan jujur");
 assert.ok(route.includes("'zip_validated', ${zipValidated}::boolean, 'sha256', ${contentSha256}::text"), "audit mencatat validasi arsip + sha256");
 assert.ok(!/CREATE TABLE/i.test(route), "tanpa tabel baru (§M)");
 const page = read("src/app/app/(area)/berkas/page.tsx");
-assert.ok(page.includes('accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.odt,.ods,.odp,.zip"'), "accept UI memuat tipe dokumen baru");
-assert.ok(page.includes("validasi struktur, bukan antivirus"), "UI jujur: validasi struktur ≠ antivirus");
-assert.ok(page.includes("terdeteksi sebagai duplikat"), "UI menyebut deteksi duplikat");
+const dialog = read("src/components/document-upload-dialog.tsx"); // formulir unggah pindah ke dialog (redesign §3C)
+assert.ok(page.includes("<DocumentUploadDialog />"), "halaman merender dialog unggah");
+assert.ok(dialog.includes('accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.odt,.ods,.odp,.zip"'), "accept UI memuat tipe dokumen baru");
+assert.ok(dialog.includes("validasi struktur, bukan antivirus"), "UI jujur: validasi struktur ≠ antivirus");
+assert.ok(dialog.includes("terdeteksi sebagai duplikat"), "UI menyebut deteksi duplikat");
 assert.ok(!page.includes("menyusul setelah validasi signature tersedia"), "teks 'menyusul (T2)' sudah diganti karena T2 hadir");
 
 console.log("OK test-dokumen-t2: validasi ZIP (traversal/absolut/NUL/executable/bersarang/enkripsi/bomb/kosong/rusak/berlebih/ZIP64/ODF) + signature OLE2/ZIP/CSV + allowlist baru tanpa mengubah global + duplikat terbukti.");

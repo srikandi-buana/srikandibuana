@@ -214,3 +214,28 @@ export async function muatDatasetPortal(
     catatan: `${rows.length} produk terpublikasi ditampilkan.`,
   };
 }
+
+export interface PortalActivityRow {
+  action: string;
+  occurred_at: string;
+  dataset: string | null;
+  audience: string | null;
+}
+
+/**
+ * Aktivitas berbagi terakhir — 100% dari audit_events (portal_grant.created /
+ * portal_grant.revoked). Tanpa simulasi; lingkup organisasi sendiri.
+ */
+export async function aktivitasBerbagiPortal(organizationId: string, batas = 5): Promise<PortalActivityRow[]> {
+  const sql = getV9Sql();
+  return rowsFromResult<PortalActivityRow>(await sql`
+    SELECT event.action, to_char(event.occurred_at, 'YYYY-MM-DD"T"HH24:MI') AS occurred_at,
+      COALESCE(event.after_state->>'dataset', event.before_state->>'dataset') AS dataset,
+      COALESCE(event.after_state->>'audience', event.before_state->>'audience') AS audience
+    FROM v9.audit_events AS event
+    WHERE event.organization_id = ${organizationId}
+      AND event.action IN ('portal_grant.created', 'portal_grant.revoked')
+    ORDER BY event.occurred_at DESC
+    LIMIT ${batas}
+  `);
+}

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Download, FileText, FolderOpen, Printer, HardDrive, ShieldCheck, UploadCloud, FileImage, FileSpreadsheet, File as FileIcon } from "lucide-react";
 import { Badge, Card, CardHeader, Notice } from "@/components/ui";
 import { AppBanner } from "@/components/dash-kit";
-import { FileUploadField } from "@/components/file-upload-field";
+import { DocumentUploadDialog } from "@/components/document-upload-dialog";
 import { FileShareButton } from "@/components/file-share-button";
 import { FileReviewActions } from "@/components/file-review-actions";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
@@ -202,10 +202,6 @@ export default async function FileManagerPage({
     return text ? `/app/berkas?${text}` : "/app/berkas";
   };
 
-  const totalBytes = files.reduce((sum, file) => sum + file.size_bytes, 0);
-  const privateFiles = files.filter((file) => file.scope_kind === "self").length;
-  const sharedFiles = files.filter((file) => file.scope_kind !== "self").length;
-
   return (
     <div className="space-y-5 pb-8">
       <AppBanner
@@ -222,51 +218,76 @@ export default async function FileManagerPage({
         <Notice tone="success" title="Berkas tersimpan">Berkas berhasil diunggah ke penyimpanan organisasi.</Notice>
       ) : null}
 
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Card className="p-4">
-          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Berkas tersedia</span><FileText size={16} className="text-primary-700" /></div>
-          <div className="mt-2 text-[26px] font-bold leading-none tabular-nums text-ink">{files.length}</div>
-          <div className="mt-1 text-[10.5px] text-muted">Terbaru · maksimum 200 item</div>
-        </Card>
-        <Card className="p-4">
-          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Ukuran total</span><HardDrive size={16} className="text-primary-700" /></div>
-          <div className="mt-2 text-[26px] font-bold leading-none tabular-nums text-ink">{(totalBytes / 1024 / 1024).toFixed(1)} <span className="text-[13px] font-semibold text-muted">MiB</span></div>
-          <div className="mt-1 text-[10.5px] text-muted">Akumulasi berkas dalam daftar</div>
-        </Card>
-        <Card className="p-4">
-          <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Lingkup akses</span><ShieldCheck size={16} className="text-primary-700" /></div>
-          <div className="mt-2 text-[26px] font-bold leading-none tabular-nums text-ink">{privateFiles} <span className="text-[13px] font-semibold text-muted">pribadi</span></div>
-          <div className="mt-1 text-[10.5px] text-muted">{sharedFiles} berkas bidang/organisasi</div>
-        </Card>
-      </div>
+      {(() => {
+        // Ringkasan OPERASIONAL dari data nyata (mandat: dilarang angka statis/simulasi).
+        const jumlahPublik = semuaFiles.filter((file) => file.document_class === "publik").length;
+        const jumlahMenunggu = reviewColumnsReady ? semuaFiles.filter((file) => file.review_status === "menunggu").length : 0;
+        const jumlahBelum = documentColumnsReady ? semuaFiles.filter((file) => !file.document_class).length : 0;
+        const totalUkuran = semuaFiles.reduce((sum, file) => sum + file.size_bytes, 0);
+        return (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Card className="p-4">
+              <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Total dokumen</span><FileText size={16} className="text-primary-700" /></div>
+              <div className="mt-2 text-[26px] font-bold leading-none tabular-nums text-ink">{semuaFiles.length}</div>
+              <div className="mt-1 text-[10.5px] text-muted">Dalam lingkup akses Anda · terbaru maks. 200</div>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Dokumen publik</span><ShieldCheck size={16} className="text-primary-700" /></div>
+              <div className="mt-2 text-[26px] font-bold leading-none tabular-nums text-ink">{jumlahPublik}</div>
+              <div className="mt-1 text-[10.5px] text-muted">{reviewColumnsReady ? `${jumlahMenunggu} menunggu review · ` : ""}tidak otomatis tampil ke publik</div>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Belum terklasifikasi</span><FolderOpen size={16} className="text-primary-700" /></div>
+              <div className="mt-2 text-[26px] font-bold leading-none tabular-nums text-ink">{documentColumnsReady ? jumlahBelum : "—"}</div>
+              <div className="mt-1 text-[10.5px] text-muted">{documentColumnsReady ? "Klasifikasi oleh pemilik berkas" : "Menunggu migrasi 0133"}</div>
+            </Card>
+            <Card className="p-4">
+              <div className="flex items-center justify-between"><span className="text-[10px] font-bold uppercase tracking-[.12em] text-muted2">Ukuran total</span><HardDrive size={16} className="text-primary-700" /></div>
+              <div className="mt-2 text-[26px] font-bold leading-none tabular-nums text-ink">{(totalUkuran / 1024 / 1024).toFixed(1)} <span className="text-[13px] font-semibold text-muted">MiB</span></div>
+              <div className="mt-1 text-[10.5px] text-muted">Akumulasi berkas dalam daftar</div>
+            </Card>
+          </div>
+        );
+      })()}
 
-      {can(identity, "files:upload") ? (
-        <div className="grid gap-4 lg:grid-cols-[1.2fr_.8fr]">
+      <div className="grid gap-4 lg:grid-cols-[270px_minmax(0,1fr)]">
+        <aside className="space-y-4">
           <Card>
-            <CardHeader title="Tambahkan dokumen" subtitle="Unggah dokumen ke ruang pribadi akun Anda, lalu pilih klasifikasinya." action={<UploadCloud size={17} className="text-primary-700" />} />
-            <div className="p-4">
-              <div className="rounded-[14px] border border-dashed border-[var(--sb-primary-200)] bg-[var(--sb-primary-50)] p-4 sm:p-5">
-                <FileUploadField name="asset_id" label="Pilih dokumen" scopeKind="self" category="document" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.odt,.ods,.odp,.zip" documentCenter refreshOnSuccess />
-                <p className="mt-2 text-[10px] text-muted2">Maksimal 3 MiB per berkas · PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ODT/ODS/ODP, CSV, atau ZIP. Gambar dan video dikelola melalui Galeri / Media Center. Setiap kontainer ZIP diperiksa strukturnya (path traversal, ZIP bomb, executable, arsip bersarang) — validasi struktur, bukan antivirus. Berkas identik (sha256) terdeteksi sebagai duplikat.</p>
-              </div>
-            </div>
+            <CardHeader title="Kategori dokumen" subtitle="Menurut klasifikasi — akses tetap dijaga server" />
+            <nav aria-label="Kategori dokumen" className="p-2">
+              {kelasFilters.map((item) => {
+                const active = kelas === item.key;
+                return (
+                  <Link key={item.key || "semua"} href={queryLink({ kelas: item.key })} aria-current={active ? "true" : undefined}
+                    className={`flex items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-[11.5px] font-semibold transition ${active ? "bg-[var(--sb-primary-50)] text-primary-800" : "text-ink2 hover:bg-paper"}`}>
+                    <span>{item.key === "" ? "Semua dokumen" : item.label}</span>
+                    <span className="rounded-full bg-paper px-2 py-0.5 text-[10px] tabular-nums text-muted2">{kelasCount(item.key)}</span>
+                  </Link>
+                );
+              })}
+            </nav>
           </Card>
           <Card className="p-4">
-            <div className="flex items-center gap-2 text-[12px] font-bold text-ink"><ShieldCheck size={16} className="text-primary-700" /> Perlindungan dokumen</div>
-            <p className="mt-2 text-[11px] leading-relaxed text-muted">Berkas disimpan secara privat. Tautan unduhan tidak membuka akses umum; sistem memeriksa akun, organisasi, serta lingkup berkas ketika diminta.</p>
-            <div className="mt-4 space-y-2 border-t border-line pt-3 text-[10.5px] text-muted2">
+            <div className="flex items-center gap-2 text-[12px] font-bold text-ink"><ShieldCheck size={16} className="text-primary-700" /> Info & keamanan</div>
+            <ul className="mt-2.5 space-y-1.5 text-[10.5px] leading-relaxed text-muted">
+              <li>✓ Akses berbasis akun, peran, dan lingkup — diperiksa server setiap permintaan.</li>
+              <li>✓ Tautan unduh memakai token dengan kedaluwarsa dan batas unduhan.</li>
+              <li>✓ Isi divalidasi (magic bytes, allowlist); kontainer ZIP diperiksa strukturnya — menahan path traversal dan ZIP bomb (validasi struktur, bukan antivirus).</li>
+              <li>✓ Unggahan dan keputusan review tercatat dalam audit.</li>
+            </ul>
+            <div className="mt-3 space-y-1.5 border-t border-line pt-2.5 text-[10px] text-muted2">
               <div className="flex items-center justify-between"><span>Ruang pribadi</span><Badge tone="neutral">Pemilik akun</Badge></div>
               <div className="flex items-center justify-between"><span>Ruang bidang</span><Badge tone="neutral">Anggota bidang</Badge></div>
               <div className="flex items-center justify-between"><span>Ruang organisasi</span><Badge tone="neutral">Hak pengelola</Badge></div>
             </div>
           </Card>
-        </div>
-      ) : null}
-
+        </aside>
+        <div className="min-w-0 space-y-4">
       <Card>
         <CardHeader title="Daftar dokumen" subtitle={filterAktif
           ? `${files.length} dari ${semuaFiles.length} berkas cocok dengan pencarian/filter · diurutkan dari unggahan terbaru`
-          : `${files.length} item yang dapat Anda akses · diurutkan dari unggahan terbaru`} action={<Badge tone="neutral">Penyimpanan privat</Badge>} />
+          : `${files.length} item yang dapat Anda akses · diurutkan dari unggahan terbaru`}
+          action={can(identity, "files:upload") ? <DocumentUploadDialog /> : <Badge tone="neutral">Penyimpanan privat</Badge>} />
         <form method="get" action="/app/berkas" className="flex flex-wrap items-end gap-2 border-b border-line px-3 py-2.5 sm:px-4">
           {filterState.kelas ? <input type="hidden" name="kelas" value={filterState.kelas} /> : null}
           <div className="min-w-[180px] flex-1">
@@ -289,25 +310,16 @@ export default async function FileManagerPage({
           <button type="submit" className="h-9 rounded-lg border border-[var(--sb-primary-300)] bg-[var(--sb-primary-50)] px-3 text-[11px] font-semibold text-primary-800 transition hover:bg-white">Terapkan</button>
           {filterAktif ? <Link href="/app/berkas" className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-[11px] font-semibold text-muted transition hover:text-ink2">Atur ulang</Link> : null}
         </form>
-        {documentColumnsReady ? (
-          <nav aria-label="Filter klasifikasi dokumen" className="flex flex-wrap gap-1.5 border-b border-line px-3 py-2.5 sm:px-4">
-            {kelasFilters.map((item) => {
-              const active = kelas === item.key;
-              return (
-                <Link key={item.key || "semua"} href={queryLink({ kelas: item.key })} aria-current={active ? "true" : undefined} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${active ? "border-[var(--sb-primary-300)] bg-[var(--sb-primary-50)] text-primary-800" : "border-line text-muted hover:border-[var(--sb-primary-200)] hover:text-ink2"}`}>
-                  {item.label}
-                  <span className="rounded-full bg-white px-1.5 text-[9.5px] tabular-nums text-muted2">{kelasCount(item.key)}</span>
-                </Link>
-              );
-            })}
-          </nav>
-        ) : (
+        {!documentColumnsReady ? (
           <div className="border-b border-line px-3 py-2.5 sm:px-4">
             <p className="text-[10.5px] text-muted2">Klasifikasi dokumen aktif setelah migrasi 0133 diterapkan dengan izin administrator — daftar berjalan dalam mode kompatibilitas.</p>
           </div>
-        )}
+        ) : null}
         {files.length ? (
           <div className="grid gap-2 p-3 sm:p-4">
+            <div className="hidden grid-cols-[minmax(0,2.2fr)_64px_minmax(0,1fr)_150px_70px_92px_minmax(0,1.1fr)] items-center gap-3 border-b border-line px-1 pb-2 text-[9.5px] font-bold uppercase tracking-[.1em] text-muted2 lg:grid" aria-hidden>
+              <span>Nama dokumen</span><span>Jenis</span><span>Pemilik</span><span>Klasifikasi</span><span>Ukuran</span><span>Tanggal</span><span>Akses & penerbit</span>
+            </div>
             {files.map((file) => {
               const canShare = file.uploaded_by === identity.userId || can(identity, "files:manage");
               const mimeType = file.mime_type || "application/octet-stream";
@@ -315,30 +327,51 @@ export default async function FileManagerPage({
               const ImageType = mimeType.startsWith("image/") ? FileImage : mimeType.includes("spreadsheet") ? FileSpreadsheet : FileIcon;
               return (
                 <article key={file.id} className="group flex min-w-0 flex-col gap-3 rounded-[13px] border border-line bg-white p-3 transition hover:border-[var(--sb-primary-200)] hover:shadow-[0_8px_24px_-20px_rgba(12,49,27,.45)] sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
-                  <div className="flex min-w-0 items-start gap-3">
-                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><ImageType size={18} /></div>
-                    <div className="min-w-0 flex-1">
-                      <div className="break-words text-[12px] font-semibold text-ink">{file.title || file.file_name}</div>
-                      {file.description ? <p className="mt-0.5 line-clamp-1 break-words text-[10.5px] text-muted">{file.description}</p> : null}
-                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted2">
-                        {documentColumnsReady ? (
-                          <Badge tone={file.document_class === "publik" ? "info" : file.document_class === "internal" ? "warning" : "neutral"}>
-                            {documentClassLabel(file.document_class)}
-                          </Badge>
-                        ) : null}
-                        {reviewStatusLabel(file.review_status) ? (
-                          <Badge tone={file.review_status === "ditolak" ? "danger" : file.review_status === "terbit" ? "success" : "warning"}>
-                            {reviewStatusLabel(file.review_status)}
-                          </Badge>
-                        ) : null}
-                        <Badge tone="neutral">{mimeFormatLabel(mimeType)}</Badge>
-                        <span>{sizeLabel(file.size_bytes)}</span>
-                        <span>{new Date(file.created_at).toLocaleDateString("id-ID")}</span>
-                        <span>{new Date(file.created_at).getFullYear()}</span>
-                        <span>{file.scope_kind === "self" ? "Pribadi" : file.scope_kind === "field" ? "Bidang" : "Organisasi"}</span>
-                        {namaPengunggah.get(file.uploaded_by) ? <span>Diunggah {namaPengunggah.get(file.uploaded_by)}</span> : null}
-                        {file.publisher_label ? <span>Penerbit {file.publisher_label}</span> : null}
+                  <div className="flex min-w-0 flex-1 flex-col gap-1 lg:grid lg:grid-cols-[minmax(0,2.2fr)_64px_minmax(0,1fr)_150px_70px_92px_minmax(0,1.1fr)] lg:items-center lg:gap-3">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><ImageType size={18} /></div>
+                      <div className="min-w-0 flex-1">
+                        <div className="break-words text-[12px] font-semibold text-ink">{file.title || file.file_name}</div>
+                        {file.description ? <p className="mt-0.5 line-clamp-1 break-words text-[10.5px] text-muted">{file.description}</p> : null}
+                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted2 lg:hidden">
+                          {documentColumnsReady ? (
+                            <Badge tone={file.document_class === "publik" ? "info" : file.document_class === "internal" ? "warning" : "neutral"}>
+                              {documentClassLabel(file.document_class)}
+                            </Badge>
+                          ) : null}
+                          {reviewStatusLabel(file.review_status) ? (
+                            <Badge tone={file.review_status === "ditolak" ? "danger" : file.review_status === "terbit" ? "success" : "warning"}>
+                              {reviewStatusLabel(file.review_status)}
+                            </Badge>
+                          ) : null}
+                          <Badge tone="neutral">{mimeFormatLabel(mimeType)}</Badge>
+                          <span>{sizeLabel(file.size_bytes)}</span>
+                          <span>{new Date(file.created_at).toLocaleDateString("id-ID")}</span>
+                          <span>{file.scope_kind === "self" ? "Pribadi" : file.scope_kind === "field" ? "Bidang" : "Organisasi"}</span>
+                          {namaPengunggah.get(file.uploaded_by) ? <span>Diunggah {namaPengunggah.get(file.uploaded_by)}</span> : null}
+                          {file.publisher_label ? <span>Penerbit {file.publisher_label}</span> : null}
+                        </div>
                       </div>
+                    </div>
+                    <div className="hidden lg:block"><Badge tone="neutral">{mimeFormatLabel(mimeType)}</Badge></div>
+                    <div className="hidden min-w-0 truncate text-[10.5px] text-muted lg:block">{namaPengunggah.get(file.uploaded_by) ?? "—"}</div>
+                    <div className="hidden flex-wrap gap-1 lg:flex">
+                      {documentColumnsReady ? (
+                        <Badge tone={file.document_class === "publik" ? "info" : file.document_class === "internal" ? "warning" : "neutral"}>
+                          {documentClassLabel(file.document_class)}
+                        </Badge>
+                      ) : null}
+                      {reviewStatusLabel(file.review_status) ? (
+                        <Badge tone={file.review_status === "ditolak" ? "danger" : file.review_status === "terbit" ? "success" : "warning"}>
+                          {reviewStatusLabel(file.review_status)}
+                        </Badge>
+                      ) : null}
+                    </div>
+                    <div className="hidden text-[10.5px] tabular-nums text-muted lg:block">{sizeLabel(file.size_bytes)}</div>
+                    <div className="hidden text-[10.5px] tabular-nums text-muted lg:block">{new Date(file.created_at).toLocaleDateString("id-ID")}</div>
+                    <div className="hidden min-w-0 text-[10.5px] text-muted lg:block">
+                      {file.scope_kind === "self" ? "Pribadi" : file.scope_kind === "field" ? "Bidang" : "Organisasi"}
+                      {file.publisher_label ? ` · ${file.publisher_label}` : ""}
                     </div>
                   </div>
                   <div className="flex items-center justify-end gap-1.5">
@@ -369,6 +402,8 @@ export default async function FileManagerPage({
           </div>
         )}
       </Card>
+        </div>
+      </div>
     </div>
   );
 }
