@@ -12,6 +12,10 @@ import {
   documentClassLabel, fileAssetsHasDocumentCenterColumns, fileAssetsHasReviewColumns,
   reviewStatusLabel,
 } from "@/lib/dokumen-center";
+import {
+  availableYears, filterDocuments, FORMAT_FILTER_OPTIONS, matchesKelas,
+  mimeFormatLabel, normalizeFilterState,
+} from "@/lib/dokumen-filter";
 
 export const metadata: Metadata = { title: "Pusat Berkas" };
 
@@ -28,6 +32,7 @@ interface FileRow {
   document_class?: string | null;
   title?: string | null;
   description?: string | null;
+  publisher_label?: string | null;
   // Kolom migrasi 0134 — NULL bila di luar alur review / belum diterapkan.
   review_status?: string | null;
 }
@@ -47,9 +52,9 @@ function sizeLabel(bytes: number) {
 
 export default async function FileManagerPage({
   searchParams,
-}: { searchParams: Promise<{ result?: string; kelas?: string }> }) {
+}: { searchParams: Promise<{ result?: string; kelas?: string; format?: string; tahun?: string; q?: string }> }) {
   const identity = await requireIdentity("files:read");
-  const { result: actionResult, kelas: kelasParam } = await searchParams;
+  const { result: actionResult, kelas: kelasParam, format: formatParam, tahun: tahunParam, q: qParam } = await searchParams;
   const sql = getV9Sql();
   // Kompatibilitas penerapan: kolom klasifikasi (migrasi 0133) mungkin belum ada
   // di produksi sampai diterapkan dengan izin — mode lama tetap berjalan jujur.
@@ -153,21 +158,49 @@ export default async function FileManagerPage({
         LIMIT 200
       `);
 
-  // Filter klasifikasi (T1) — DISARING SETELAH query lingkup, sehingga tak pernah
-  // melebarkan akses; 'belum' = document_class NULL (backfill jujur, #D1).
-  const kelas = documentColumnsReady && KELAS_FILTERS.some((item) => item.key === (kelasParam ?? ""))
-    ? (kelasParam ?? "")
-    : "";
-  const cocokKelas = (file: FileRow, key: string) =>
-    key === "belum" ? !file.document_class
-    : key === "review" ? file.review_status === "menunggu"
-    : file.document_class === key;
-  const files = kelas === "" ? semuaFiles : semuaFiles.filter((file) => cocokKelas(file, kelas));
+  // T4 (mandat §D §G): pencarian + filter kelas/format/tahun — SEMUA disaring
+  // SETELAH query berlingkup oleh modul murni teruji `dokumen-filter` — tidak
+  // pernah melebarkan akses atau membocorkan berkas di luar lingkup.
+  const filterState = normalizeFilterState(
+    { kelas: kelasParam, format: formatParam, tahun: tahunParam, q: qParam },
+    { documentColumnsReady, reviewColumnsReady },
+  );
+  const kelas = filterState.kelas;
+  const files = filterDocuments(semuaFiles, filterState);
   const kelasCount = (key: string) => key === ""
     ? semuaFiles.length
-    : semuaFiles.filter((file) => cocokKelas(file, key)).length;
+    : semuaFiles.filter((file) => matchesKelas(file, key)).length;
   // Filter "Menunggu review" hanya bermakna bila kolom review ada — jangan tampilkan yang kosong-nyata.
   const kelasFilters = KELAS_FILTERS.filter((item) => item.key !== "review" || reviewColumnsReady);
+  const tahunTersedia = availableYears(semuaFiles);
+  const filterAktif = !!(filterState.kelas || filterState.format || filterState.tahun || filterState.q);
+  // Nama pengunggah (mandat §D "pemilik") — satu query tambahan, tanpa kolom baru.
+  const uploaderIds = [...new Set(semuaFiles.map((file) => file.uploaded_by).filter(Boolean))];
+  const namaPengunggah = new Map<string, string>();
+  if (uploaderIds.length) {
+    const namaRows = rowsFromResult<{ id: string; name: string }>(await sql`
+      SELECT account.id::text AS id, COALESCE(person.full_name, account.email) AS name
+      FROM v9.user_accounts AS account
+      LEFT JOIN v9.people AS person ON person.id = account.person_id
+      WHERE account.id IN (
+        SELECT asset.uploaded_by FROM v9.file_assets AS asset
+        WHERE asset.organization_id = ${identity.organizationId}
+          AND asset.uploaded_by IS NOT NULL
+      )
+      LIMIT 1000
+    `);
+    for (const row of namaRows) namaPengunggah.set(row.id, row.name);
+  }
+  const queryLink = (overrides: Partial<{ kelas: string; format: string; tahun: string; q: string }>) => {
+    const next = { kelas: filterState.kelas, format: filterState.format, tahun: filterState.tahun, q: qParam ?? "", ...overrides };
+    const params = new URLSearchParams();
+    if (next.kelas) params.set("kelas", next.kelas);
+    if (next.format) params.set("format", next.format);
+    if (next.tahun) params.set("tahun", next.tahun);
+    if (next.q) params.set("q", String(next.q));
+    const text = params.toString();
+    return text ? `/app/berkas?${text}` : "/app/berkas";
+  };
 
   const totalBytes = files.reduce((sum, file) => sum + file.size_bytes, 0);
   const privateFiles = files.filter((file) => file.scope_kind === "self").length;
@@ -231,13 +264,37 @@ export default async function FileManagerPage({
       ) : null}
 
       <Card>
-        <CardHeader title="Daftar dokumen" subtitle={`${files.length} item yang dapat Anda akses · diurutkan dari unggahan terbaru`} action={<Badge tone="neutral">Penyimpanan privat</Badge>} />
+        <CardHeader title="Daftar dokumen" subtitle={filterAktif
+          ? `${files.length} dari ${semuaFiles.length} berkas cocok dengan pencarian/filter · diurutkan dari unggahan terbaru`
+          : `${files.length} item yang dapat Anda akses · diurutkan dari unggahan terbaru`} action={<Badge tone="neutral">Penyimpanan privat</Badge>} />
+        <form method="get" action="/app/berkas" className="flex flex-wrap items-end gap-2 border-b border-line px-3 py-2.5 sm:px-4">
+          {filterState.kelas ? <input type="hidden" name="kelas" value={filterState.kelas} /> : null}
+          <div className="min-w-[180px] flex-1">
+            <label htmlFor="cari-dokumen" className="mb-1 block text-[10px] font-semibold text-ink2">Cari dokumen</label>
+            <input id="cari-dokumen" type="search" name="q" defaultValue={qParam ?? ""} maxLength={100} placeholder="Judul, nama berkas, deskripsi, atau penerbit…" className="sb-input w-full text-[11px]" />
+          </div>
+          <div>
+            <label htmlFor="filter-format" className="mb-1 block text-[10px] font-semibold text-ink2">Format</label>
+            <select id="filter-format" name="format" defaultValue={filterState.format} className="sb-input text-[11px]">
+              {FORMAT_FILTER_OPTIONS.map((item) => <option key={item.key || "semua"} value={item.key}>{item.label}</option>)}
+            </select>
+          </div>
+          <div>
+            <label htmlFor="filter-tahun" className="mb-1 block text-[10px] font-semibold text-ink2">Tahun</label>
+            <select id="filter-tahun" name="tahun" defaultValue={filterState.tahun} className="sb-input text-[11px]">
+              <option value="">Semua tahun</option>
+              {tahunTersedia.map((tahun) => <option key={tahun} value={tahun}>{tahun}</option>)}
+            </select>
+          </div>
+          <button type="submit" className="h-9 rounded-lg border border-[var(--sb-primary-300)] bg-[var(--sb-primary-50)] px-3 text-[11px] font-semibold text-primary-800 transition hover:bg-white">Terapkan</button>
+          {filterAktif ? <Link href="/app/berkas" className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-[11px] font-semibold text-muted transition hover:text-ink2">Atur ulang</Link> : null}
+        </form>
         {documentColumnsReady ? (
           <nav aria-label="Filter klasifikasi dokumen" className="flex flex-wrap gap-1.5 border-b border-line px-3 py-2.5 sm:px-4">
             {kelasFilters.map((item) => {
               const active = kelas === item.key;
               return (
-                <Link key={item.key || "semua"} href={item.key ? `/app/berkas?kelas=${item.key}` : "/app/berkas"} aria-current={active ? "true" : undefined} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${active ? "border-[var(--sb-primary-300)] bg-[var(--sb-primary-50)] text-primary-800" : "border-line text-muted hover:border-[var(--sb-primary-200)] hover:text-ink2"}`}>
+                <Link key={item.key || "semua"} href={queryLink({ kelas: item.key })} aria-current={active ? "true" : undefined} className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] font-semibold transition ${active ? "border-[var(--sb-primary-300)] bg-[var(--sb-primary-50)] text-primary-800" : "border-line text-muted hover:border-[var(--sb-primary-200)] hover:text-ink2"}`}>
                   {item.label}
                   <span className="rounded-full bg-white px-1.5 text-[9.5px] tabular-nums text-muted2">{kelasCount(item.key)}</span>
                 </Link>
@@ -274,10 +331,13 @@ export default async function FileManagerPage({
                             {reviewStatusLabel(file.review_status)}
                           </Badge>
                         ) : null}
-                        <Badge tone="neutral">{file.category}</Badge>
+                        <Badge tone="neutral">{mimeFormatLabel(mimeType)}</Badge>
                         <span>{sizeLabel(file.size_bytes)}</span>
                         <span>{new Date(file.created_at).toLocaleDateString("id-ID")}</span>
+                        <span>{new Date(file.created_at).getFullYear()}</span>
                         <span>{file.scope_kind === "self" ? "Pribadi" : file.scope_kind === "field" ? "Bidang" : "Organisasi"}</span>
+                        {namaPengunggah.get(file.uploaded_by) ? <span>Diunggah {namaPengunggah.get(file.uploaded_by)}</span> : null}
+                        {file.publisher_label ? <span>Penerbit {file.publisher_label}</span> : null}
                       </div>
                     </div>
                   </div>
@@ -301,8 +361,11 @@ export default async function FileManagerPage({
         ) : (
           <div className="px-5 py-14 text-center">
             <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><FolderOpen size={25} /></div>
-            <h2 className="mt-4 text-[14px] font-semibold text-ink">Belum ada berkas</h2>
-            <p className="mx-auto mt-1 max-w-md text-[11.5px] leading-relaxed text-muted">Berkas yang Anda unggah atau lampiran yang dibagikan kepada lingkup Anda akan muncul di sini.</p>
+            <h2 className="mt-4 text-[14px] font-semibold text-ink">{filterAktif ? "Tidak ada dokumen yang cocok" : "Belum ada berkas"}</h2>
+            <p className="mx-auto mt-1 max-w-md text-[11.5px] leading-relaxed text-muted">{filterAktif
+              ? "Tidak ada berkas dalam lingkup akses Anda yang cocok dengan pencarian/filter ini. Berkas di luar lingkup Anda memang tidak pernah ditampilkan."
+              : "Berkas yang Anda unggah atau lampiran yang dibagikan kepada lingkup Anda akan muncul di sini."}</p>
+            {filterAktif ? <Link href="/app/berkas" className="mt-3 inline-flex h-9 items-center rounded-lg border border-line px-3 text-[11px] font-semibold text-ink2 transition hover:border-[var(--sb-primary-300)]">Atur ulang filter</Link> : null}
           </div>
         )}
       </Card>

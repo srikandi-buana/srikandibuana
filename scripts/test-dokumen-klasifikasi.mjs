@@ -135,10 +135,10 @@ assert.match(page, /allowlist|path traversal|ZIP bomb/, "halaman menyebutkan val
 assert.match(page, /documentCenter refreshOnSuccess/, "form unggah memakai mode dokumen");
 assert.ok(!/accept="\.pdf,\.jpg/.test(page), "accept lama yang mencampur media SUDAH diganti");
 assert.match(page, /asset\.uploaded_by = \$\{identity\.userId\}[\s\S]*?can\(identity, "files:manage"\)/, "filter kelas TIDAK mengubah klausul lingkup akses");
-// SETIAP cabang query (kini 3: 0133+0134 / 0133-saja / mode lama — T3 menambah
-// cabang review) WAJIB memuat pagar akses organisasi+lingkup yang SAMA.
+// SETIAP query berkas (3 cabang daftar: 0133+0134 / 0133-saja / mode lama; +1 query
+// nama pengunggah T4) WAJIB memuat pagar organisasi+lingkup yang SAMA.
 const scopeGuards = page.split("asset.organization_id = ${identity.organizationId}").length - 1;
-assert.ok(scopeGuards >= 2 && scopeGuards === 3, "SEMUA cabang query pra/pasca-migrasi wajib punya pagar organisasi+lingkup yang sama (kini 3 cabang)");
+assert.equal(scopeGuards, 4, "SEMUA query (3 cabang daftar + 1 nama pengunggah) wajib berpagar organisasi yang sama");
 
 const field = read("src/components/file-upload-field.tsx");
 assert.match(field, /documentCenter\?: boolean/, "props opsional — pemakai lama (sekretariat/studio) tak berubah");
