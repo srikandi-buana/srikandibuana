@@ -60,6 +60,7 @@
     "test:offline-queue": "node scripts/test-offline-queue.mjs",
     "test:public-jsonld": "node scripts/test-public-jsonld.mjs",
     "test:beranda-cta": "node scripts/test-beranda-cta.mjs",
+    "test:produk-publik": "node scripts/test-produk-publik.mjs",
     "test:arsip-schema-lama": "node scripts/test-arsip-schema-lama.mjs",
     "smoke:produksi": "node scripts/smoke-produksi.mjs",
     "test:notifikasi-serah-terima": "node scripts/test-notifikasi-serah-terima.mjs",

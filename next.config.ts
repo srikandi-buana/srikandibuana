@@ -18,12 +18,13 @@ const config: NextConfig = {
       { source: "/pendaftaran/keanggotaan", destination: "/pendaftaran?langkah=keanggotaan", permanent: true },
       { source: "/pendaftaran/komunitas", destination: "/pendaftaran?langkah=daftar", permanent: true },
       { source: "/pendaftaran/mitra", destination: "/pendaftaran?langkah=mitra", permanent: true },
-      // Ruang publik → lingkungan dashboard (2026-12-09): forum & produk pindah
-      // ke dashboard (layaknya Komunitas); dokumen publik ke lingkup pengurus.
-      // Detail produk /produk/[slug] + QR tetap publik untuk label ketertelusuran.
+      // Ruang publik → lingkungan dashboard (2026-12-09): forum & dokumen pindah ke
+      // dashboard; detail produk /produk/[slug] + QR tetap publik.
+      // Keputusan user 2026-12-24 (#E7 = A): redirect /produk & /produk/pemesanan
+      // DICABUT — etalase kembali publik sesuai mandat §4 (audit paparan: query hanya
+      // produk active+published, tanpa harga pokok/stok/catatan). Redirect /dokumen
+      // → /app/dokumen MASIH BERLAKU = keputusan terpisah (menunggu user, #E8).
       { source: "/dokumen", destination: "/app/dokumen", permanent: false },
-      { source: "/produk", destination: "/app/produk", permanent: false },
-      { source: "/produk/pemesanan", destination: "/app/produk", permanent: false },
     ];
   },
   async headers() {
