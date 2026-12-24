@@ -11,8 +11,15 @@ import { PublicDataUnavailable } from "@/components/public-data-unavailable";
 import { productQrDataUrl } from "@/lib/product-qr";
 import { ProductGallery, type ProductImageItem } from "@/components/product-gallery";
 import { ProductReviewForm } from "@/components/product-review-form";
+import { JsonLd } from "@/components/json-ld";
+import {
+  buildBreadcrumbJsonLd,
+  buildProductJsonLd,
+  jsonLdGraph,
+} from "@/lib/public-jsonld";
 
 export const dynamic = "force-dynamic";
+const SITE_ORIGIN = new URL(process.env.APP_URL || "https://srikandibuana.vercel.app").origin;
 
 interface PublicProduct {
   id: string;
@@ -196,8 +203,33 @@ export default async function ProductDetail({
   `;
   const ratingSummary = rowsFromResult<{ jumlah: number; rerata: string }>(ratingResult)[0] ?? { jumlah: 0, rerata: "0" };
 
+  // Structured data (G6) — cermin data yang SUDAH dirender di halaman ini.
+  // `offers` hanya bila harga NYATA > 0; tanpa availability/stok/sertifikasi;
+  // aggregateRating hanya dari ulasan published yang tampil di atas.
+  const productJsonLd = jsonLdGraph([
+    buildProductJsonLd({
+      origin: SITE_ORIGIN,
+      name: product.product_name,
+      description:
+        product.description ?? `Informasi produk ${product.product_name} dari KWT Srikandi Buana.`,
+      images: images.map((image) => image.image_path),
+      sku: product.reference_no,
+      category: product.category_label,
+      brandName: product.producer_label,
+      priceAmount: Number(product.selling_price),
+      ratingValue: Number(ratingSummary.rerata),
+      ratingCount: ratingSummary.jumlah,
+    }),
+    buildBreadcrumbJsonLd(SITE_ORIGIN, [
+      { name: "Beranda", path: "/" },
+      { name: "Produk", path: "/produk" },
+      { name: product.product_name, path: "/produk/" + product.slug },
+    ]),
+  ]);
+
   return (
     <div className="sb-shell py-10">
+      <JsonLd data={productJsonLd} />
       <nav className="mb-5 flex items-center gap-2 text-[12px] text-muted">
         <Link href="/produk" className="inline-flex items-center gap-1 hover:underline"><ArrowLeft size={13} /> Daftar produk</Link>
         <span>/</span>
