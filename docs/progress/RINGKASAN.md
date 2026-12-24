@@ -186,3 +186,12 @@ Pemicu: user "lanjut migrasi" (setelah sebelumnya "cukup disini"). Perjalanan: 6
 - Ditutup: register §E (ditunda) → §F (TEREKSEKUSI + bukti + koreksi Neon→Supabase). Kit doc diperbarui. Workflow CI `migrasi-produksi.yml` tetap sbg cadangan; secret `MIGRASI_DB_URL` (string Neon salah-klaster) tak berbahaya, boleh dihapus user.
 - Status mandat Document Center: **T1+T2+T3 merged + deploy + AKTIF PENUH**. Antrean berikutnya: **T4** (search/filter/nav UI lengkap), T5 versioning, T6 dashboard admin, T7 Gallery, T8 dokumen publik+SEO/#E8.
 
+## Langkah 94 — Document Center T4: pencarian + filter format/tahun + listing/detail lengkap (2026-12-24)
+
+Pemicu: "lanjut" (pasca 0133+0134 aktif di produksi). Dikerjakan di repo (menunggu merge), **tanpa tabel/kolom/migrasi baru** (§M):
+1. **`src/lib/dokumen-filter.ts` BARU** — modul MURNI teruji: `normalizeSearchQuery` (≤100, tanpa wildcard SQL), `matchesSearchQuery` (judul/nama/deskripsi/penerbit), `formatKeyForMime`+`mimeFormatLabel`, `availableYears`, `filterDocuments` (kelas+format+tahun+q), `normalizeFilterState` (nilai URL tak dikenal → netral; kelas 'mitra' tetap tak sah #D3/#E5).
+2. **`/app/berkas`**: form GET "Cari dokumen" (tanpa JS wajib) + filter Format + Tahun; nav kelas mempertahankan filter lain; subtitle "X dari Y cocok"; empty-state khusus ("Berkas di luar lingkup Anda memang tidak pernah ditampilkan" — anti bocor §G); listing menampilkan **format, ukuran, tanggal, tahun, pemilik (nama), penerbit, akses**. Filter SELALU setelah query berlingkup (asersi urutan).
+3. **Detail**: info lengkap + catatan jujur "Riwayat versi menyusul (T5)".
+4. **Uji BARU `test:dokumen-search` PASS**; asersi klasifikasi diperbarui sengaja (4 query berpagar organisasi); typecheck 0; legacy-free 0; parity tetap **140=140**; core-shell/file-center/cloudinary/produk-publik/access-matrix/dokumen-t2/dokumen-review PASS.
+5. Catatan proses: push sempat ditolak (non-fast-forward) krn branch memuat commit PR #334 → `pull --rebase`; commit T4 kini di atas rantai #334 (judul/body PR diperbarui). Berikutnya: **T5** versioning (migrasi baru 0135 aditif; jalur eksekusi produksi kini terbukti via connector Supabase).
+
