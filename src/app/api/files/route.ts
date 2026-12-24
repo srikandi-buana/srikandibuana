@@ -7,8 +7,9 @@ import {
   sanitizeStoredFileName, sha256Hex, storeFileBlob, uploadCloudinaryAsset, verifyFileSignature,
 } from "@/lib/cloudinary-files";
 import {
-  fileAssetsHasDocumentCenterColumns, normalizeDocumentClass,
+  fileAssetsHasDocumentCenterColumns, isOdfMime, normalizeDocumentClass, ZIP_CONTAINER_MIMES,
 } from "@/lib/dokumen-center";
+import { validateZipArchive } from "@/lib/zip-validation";
 import { isSameOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
@@ -72,7 +73,7 @@ export async function POST(request: Request) {
     if (documentCenterContext) {
       if (!isAllowedDocumentCenterFile(submitted)) {
         return fail(
-          "Pusat Dokumen hanya menerima PDF, DOCX, XLSX, dan PPTX (maks 3 MiB). Gambar dan video dikelola melalui Galeri / Media Center.",
+          "Pusat Dokumen hanya menerima dokumen: PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ODT/ODS/ODP, CSV, dan ZIP (maks 3 MiB). Gambar dan video dikelola melalui Galeri / Media Center.",
           400,
         );
       }
@@ -100,6 +101,46 @@ export async function POST(request: Request) {
     const description = documentCenterContext ? String(form.get("description") ?? "").trim().slice(0, 2000) || null : null;
     const bytes = await verifyFileSignature(submitted);
     if (bytes.byteLength > MAX_FILE_BYTES) return fail("Ukuran berkas melebihi 3 MiB.", 400);
+
+    // T2 mandat Document Center: setiap kontainer ZIP (ZIP/OOXML/ODF) wajib lolos
+    // validasi struktur — path traversal, ZIP bomb, executable, arsip bersarang.
+    // Validasi struktur ≠ antivirus; malware scan tidak tersedia (#D2=C, jujur).
+    let zipValidated = false;
+    if (documentCenterContext && ZIP_CONTAINER_MIMES.has(submitted.type)) {
+      const verdict = validateZipArchive(bytes, { requireOdfMimetype: isOdfMime(submitted.type) });
+      if (!verdict.ok) {
+        return fail(`Berkas tidak lolos validasi arsip: ${verdict.reason}.`, 400);
+      }
+      zipValidated = true;
+    }
+
+    // T2: deteksi duplikat (sha256) HANYA terhadap berkas yang memang terlihat oleh
+    // pengunggah (milik sendiri / lingkup organisasi / bidangnya) — tidak membocorkan
+    // keberadaan berkas privat akun lain (mandat §G). allow_duplicate=true = sadar.
+    const contentSha256 = sha256Hex(bytes);
+    if (documentCenterContext && String(form.get("allow_duplicate") ?? "") !== "true") {
+      const dupSql = getV9Sql();
+      const duplicate = rowsFromResult<{ file_name: string; created_at: string }>(await dupSql`
+        SELECT asset.file_name, asset.created_at::text AS created_at
+        FROM v9.file_assets AS asset
+        WHERE asset.organization_id = ${identity.organizationId}
+          AND asset.sha256 = ${contentSha256}
+          AND asset.status = 'active'
+          AND (
+            asset.uploaded_by = ${identity.userId}
+            OR asset.scope_kind = 'organization'
+            OR (asset.scope_kind = 'field' AND asset.scope_ref = ${identity.field ?? null})
+          )
+        ORDER BY asset.created_at DESC
+        LIMIT 1
+      `)[0];
+      if (duplicate) {
+        return fail(
+          `Berkas identik sudah ada di ruang Anda: "${duplicate.file_name}" (diunggah ${new Date(duplicate.created_at).toLocaleDateString("id-ID")}). Unggahan dibatalkan untuk menghindari duplikat — hapus berkas lama atau ulangi dengan izin duplikat bila memang disengaja.`,
+          409,
+        );
+      }
+    }
 
     const id = randomUUID();
     phase = "cloudinary_upload";
@@ -130,7 +171,7 @@ export async function POST(request: Request) {
         VALUES (
           ${id}, ${identity.organizationId}, ${identity.userId}, ${category},
           ${scope}, ${scope === "field" ? identity.field ?? null : null},
-          ${fileName}, ${submitted.type}, ${bytes.byteLength}, ${sha256Hex(bytes)},
+          ${fileName}, ${submitted.type}, ${bytes.byteLength}, ${contentSha256},
           ${cloudinary.asset_id}, ${cloudinary.public_id}, ${cloudinary.resource_type},
           'authenticated', ${cloudinary.version}, ${cloudinary.format ?? null},
           ${documentClass}, ${title}, ${description}
@@ -145,7 +186,8 @@ export async function POST(request: Request) {
           'file_asset', asset.id::text,
           jsonb_build_object('file_name', asset.file_name, 'mime_type', asset.mime_type,
             'size_bytes', asset.size_bytes, 'scope_kind', ${scope}::text, 'category', ${category}::text,
-            'document_class', ${documentClass}::text, 'document_center', ${documentCenterContext}::boolean)
+            'document_class', ${documentClass}::text, 'document_center', ${documentCenterContext}::boolean,
+            'zip_validated', ${zipValidated}::boolean, 'sha256', ${contentSha256}::text)
         FROM asset
         RETURNING id
       )
@@ -163,7 +205,7 @@ export async function POST(request: Request) {
         VALUES (
           ${id}, ${identity.organizationId}, ${identity.userId}, ${category},
           ${scope}, ${scope === "field" ? identity.field ?? null : null},
-          ${fileName}, ${submitted.type}, ${bytes.byteLength}, ${sha256Hex(bytes)},
+          ${fileName}, ${submitted.type}, ${bytes.byteLength}, ${contentSha256},
           ${cloudinary.asset_id}, ${cloudinary.public_id}, ${cloudinary.resource_type},
           'authenticated', ${cloudinary.version}, ${cloudinary.format ?? null}
         )
@@ -178,6 +220,7 @@ export async function POST(request: Request) {
           jsonb_build_object('file_name', asset.file_name, 'mime_type', asset.mime_type,
             'size_bytes', asset.size_bytes, 'scope_kind', ${scope}::text, 'category', ${category}::text,
             'document_center', ${documentCenterContext}::boolean,
+            'zip_validated', ${zipValidated}::boolean, 'sha256', ${contentSha256}::text,
             'document_center_columns', 'migrasi-0133-belum-diterapkan')
         FROM asset
         RETURNING id

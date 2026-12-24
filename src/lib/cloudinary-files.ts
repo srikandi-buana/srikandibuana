@@ -135,12 +135,14 @@ export function resourceTypeForMime(mimeType: string): "image" | "video" | "raw"
 }
 
 /**
- * Mandat Document Center T1 (#D1/#D8): allowlist KHUSUS unggahan Pusat Berkas —
- * dokumen saja, dan HANYA tipe yang validasi magic bytes-nya sudah ada
- * (PDF/DOCX/XLSX/PPTX — `verifyFileSignature`). DOC/XLS/CSV/PPT/ODT/ODS dan ZIP
- * menyusul pada T2 (validasi signature + pemeriksaan ZIP) — jangan diterima
- * sebelum Validator-nya ada (jangan percaya ekstensi pengguna, mandat §C).
+ * Mandat Document Center T1+T2 (#D1/#D5/#D8): allowlist KHUSUS unggahan Pusat
+ * Berkas — dokumen saja. Sejak T2, DOC/XLS/PPT (OLE2), ODT/ODS/ODP (kontainer
+ * ZIP), CSV (teks UTF-8) dan ZIP diterima karena VALIDATOR-nya sudah ada:
+ * `verifyFileSignature` (magic bytes) + `validateZipArchive` (struktur arsip,
+ * path traversal/ZIP bomb/executable/arsip bersarang) untuk semua kontainer ZIP.
+ * Validasi struktur ≠ antivirus — malware scan TIDAK ADA dan TIDAK diklaim (#D2=C).
  * Gambar/video BUKAN jenis utama Pusat Dokumen — dikelola melalui Galeri.
+ * Allowlist GLOBAL `isAllowedFile` SENGAJA tidak diperluas (layanan bersama).
  */
 export function isAllowedDocumentCenterFile(file: File): boolean {
   const allowed = new Set([
@@ -148,6 +150,15 @@ export function isAllowedDocumentCenterFile(file: File): boolean {
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
     "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+    "application/msword",
+    "application/vnd.ms-excel",
+    "application/vnd.ms-powerpoint",
+    "application/vnd.oasis.opendocument.text",
+    "application/vnd.oasis.opendocument.spreadsheet",
+    "application/vnd.oasis.opendocument.presentation",
+    "text/csv",
+    "application/csv",
+    "application/zip",
   ]);
   return file.size > 0 && file.size <= MAX_FILE_BYTES && allowed.has(file.type);
 }
@@ -166,6 +177,15 @@ export function isAllowedFile(file: File): boolean {
   return file.size > 0 && file.size <= MAX_FILE_BYTES && allowed.has(file.type);
 }
 
+function isValidUtf8(bytes: Buffer): boolean {
+  try {
+    new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function verifyFileSignature(file: File): Promise<Buffer> {
   const bytes = Buffer.from(await file.arrayBuffer());
   const mime = file.type;
@@ -175,6 +195,14 @@ export async function verifyFileSignature(file: File): Promise<Buffer> {
     (mime === "image/png" && bytes.subarray(0, 8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a]))) ||
     (mime === "image/webp" && bytes.subarray(0, 4).toString("ascii") === "RIFF" && bytes.subarray(8, 12).toString("ascii") === "WEBP") ||
     (mime.startsWith("application/vnd.openxmlformats-officedocument.") && bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) ||
+    // T2 Document Center: dokumen Office lawas = kontainer OLE2 (magic 8 byte).
+    ((mime === "application/msword" || mime === "application/vnd.ms-excel" || mime === "application/vnd.ms-powerpoint") &&
+      bytes.length >= 8 && bytes.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]))) ||
+    // T2: ZIP & ODF = kontainer ZIP (validasi struktur menyusul di validateZipArchive).
+    ((mime === "application/zip" || mime.startsWith("application/vnd.oasis.opendocument.")) &&
+      bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && (bytes[2] === 0x03 || bytes[2] === 0x05) && (bytes[3] === 0x04 || bytes[3] === 0x06)) ||
+    // T2: CSV = teks — tanpa byte NUL dan wajib UTF-8 sah (jali percaya ekstensi, mandat §C).
+    ((mime === "text/csv" || mime === "application/csv") && bytes.length > 0 && !bytes.includes(0) && isValidUtf8(bytes)) ||
     (mime === "video/mp4" && bytes.length >= 12 && bytes.subarray(4, 8).toString("ascii") === "ftyp");
   if (!valid) throw new Error("Isi berkas tidak cocok dengan format yang diizinkan.");
   return bytes;

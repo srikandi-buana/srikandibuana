@@ -121,7 +121,7 @@ export function FileUploadField({
         <p className="flex items-center gap-1.5 text-[10px] text-rose-700"><XCircle size={12} /> {message}</p>
       ) : null}
       <p className="text-[10px] text-muted2">{documentCenter
-        ? "Maksimal 3 MiB · dokumen PDF, DOCX, XLSX, atau PPTX · gambar & video dikelola melalui Galeri · disimpan privat."
+        ? "Maksimal 3 MiB · dokumen PDF, DOC/DOCX, XLS/XLSX, PPT/PPTX, ODT/ODS/ODP, CSV, atau ZIP · gambar & video melalui Galeri · kontainer ZIP divalidasi strukturnya · disimpan privat."
         : "Maksimal 3 MiB · PDF, gambar, Office, atau MP4 · disimpan privat di Cloudinary."}</p>
     </div>
   );

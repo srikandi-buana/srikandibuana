@@ -3,8 +3,10 @@
 // user via "lanjut" 2026-12-24).
 //
 // Membuktikan TANPA server:
-//   1. allowlist dokumen-saja Pusat Berkas = HANYA tipe yang magic bytes-nya
-//      sudah tervalidasi (PDF/DOCX/XLSX/PPTX); media & tipe lain DITOLAK;
+//   1. allowlist dokumen-saja Pusat Berkas; media & executable DITOLAK.
+//      (T2, menyusul di branch lain: DOC/XLS/PPT/ODF/CSV/ZIP KINI DITERIMA karena
+//      validator signature + validasi struktur ZIP sudah ada — #D5=A terealisasi.
+//      Kontrak diperbarui SENGAJA; yang tetap ditolak = media & executable.)
 //   2. kelas yang dapat dipilih T1 = publik/anggota/internal — 'mitra' TIDAK
 //      dapat dipilih sebelum ruang kerja mitra ditetapkan (#D3/#E5);
 //   3. migrasi 0133 aditif + NULLable + idempoten + self-registration + TANPA
@@ -53,12 +55,21 @@ function fakeFile(type, size = 1024) {
 const cloudinary = await importTsModule("src/lib/cloudinary-files.ts");
 const docs = await importTsModule("src/lib/dokumen-center.ts");
 
-// 1) Allowlist dokumen-saja — menerima 4 tipe tervalidasi signature; menolak sisanya.
+// 1) Allowlist dokumen-saja — T1 menerima 4 tipe awal; T2 MENAMBAH DOC/XLS/PPT/ODF/CSV/ZIP
+//    bersamaan dengan hadirnya validatornya (jangan diterima sebelum validator ada, #D5).
 const accepted = [
   "application/pdf",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "application/msword",
+  "application/vnd.ms-excel",
+  "application/vnd.ms-powerpoint",
+  "application/vnd.oasis.opendocument.text",
+  "application/vnd.oasis.opendocument.spreadsheet",
+  "application/vnd.oasis.opendocument.presentation",
+  "text/csv",
+  "application/zip",
 ];
 for (const mime of accepted) {
   assert.equal(cloudinary.isAllowedDocumentCenterFile(fakeFile(mime)), true, `dokumen harus diterima: ${mime}`);
@@ -66,12 +77,8 @@ for (const mime of accepted) {
 const rejected = [
   "image/jpeg", "image/png", "image/webp", "image/gif", // media = Galeri, bukan Pusat Dokumen
   "video/mp4", "video/quicktime",
-  "application/zip", // ZIP menyusul T2 (validasi arsip) — jangan diterima sebelum validator ada (#D5)
-  "application/msword", // DOC lawas menyusul T2
-  "application/vnd.ms-excel",
-  "text/csv",
-  "application/vnd.oasis.opendocument.text",
   "application/x-msdownload", // executable
+  "application/x-sh",
 ];
 for (const mime of rejected) {
   assert.equal(cloudinary.isAllowedDocumentCenterFile(fakeFile(mime)), false, `harus ditolak di Pusat Dokumen: ${mime}`);
@@ -124,6 +131,7 @@ const page = read("src/app/app/(area)/berkas/page.tsx");
 assert.match(page, /documentClassLabel\(file\.document_class\)/, "badge klasifikasi di daftar");
 assert.ok(page.includes("Belum terklasifikasi"), "item NULL diberi badge 'Belum terklasifikasi' (#D1)");
 assert.ok(page.includes("Klasifikasi dokumen aktif setelah migrasi 0133 diterapkan"), "mode kompatibilitas pra-migrasi tampil jujur");
+assert.match(page, /allowlist|path traversal|ZIP bomb/, "halaman menyebutkan validasi arsip secara jujur");
 assert.match(page, /documentCenter refreshOnSuccess/, "form unggah memakai mode dokumen");
 assert.ok(!/accept="\.pdf,\.jpg/.test(page), "accept lama yang mencampur media SUDAH diganti");
 assert.match(page, /asset\.uploaded_by = \$\{identity\.userId\}[\s\S]*?can\(identity, "files:manage"\)/, "filter kelas TIDAK mengubah klausul lingkup akses");
