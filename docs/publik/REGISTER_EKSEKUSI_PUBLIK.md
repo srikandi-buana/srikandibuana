@@ -27,12 +27,12 @@
 
 | ID | Gap | Prioritas | Prasyarat |
 |---|---|---|---|
-| G1 | Audit isi landing per 13-item (klaim=bukti, CTA per section, hero bukan slogan) | 1 | — (dokumen, boleh langsung pass 2) |
-| G2 | Audit field `PartnershipInquiryForm` ↔ daftar §6E + alur tindak lanjut terlihat pengaju | 1 | — |
+| G1 | Audit isi landing per 13-item (klaim=bukti, CTA per section, hero bukan slogan) | 1 | **✅ TUNTAS (audit)** 2026-12-24 — `LANDING_AUDIT_G1.md` (+koreksi: hero foto nyata ADA; 7 rekomendasi R1–R7 belum dikerjakan) |
+| G2 | Audit field `PartnershipInquiryForm` ↔ daftar §6E + alur tindak lanjut terlihat pengaju | 1 | **✅ TUNTAS (audit)** 2026-12-24 — `KEMITRAAN_FORM_AUDIT_G2.md` (5 dari 9 field ADA; gap jabatan/jenis/bidang/lampiran/lacak-status = K1–K6, butuh persetujuan field+migrasi aditif) |
 | G3 | Tampilkan program/mitra berizin + evidence & impact terstruktur di `/kemitraan` | 2 | data mitra berizin (user) |
 | G4 | Kolaborasi opportunities 8 kategori | 2 | **DP #E4** (validasi user) |
-| G5 | Product landing/hero + galeri + spesifikasi + origin/produsen terverifikasi tampil | 2 | audit D4 |
-| G6 | JSON-LD (Organization/Product/Article/BreadcrumbList) | 2 | — |
+| G5 | Product landing/hero + spesifikasi terstruktur + informasi produksi terverifikasi | 2 | **Dipersempit (koreksi 2026-12-24):** galeri (`business_product_images`+alt+caption), `origin_label`/`producer_label`/`farmer_story` tampil, ulasan+rating, QR **SUDAH ADA** — sisa gap mengecil (lihat `LANDING_AUDIT_G1.md` §0) |
+| G6 | JSON-LD (Organization/Product/Article/BreadcrumbList) | 2 | **✅ RANCANGAN siap-koding** 2026-12-24 — `RANCANGAN_JSONLD_PUBLIK.md` (AC1–AC7 + T1–T7 + gate §13 terpenuhi; eksekusi = menunggu "lanjut") |
 | G7 | Canonical + RSS + breadcrumb UI + halaman informasi editorial | 3 | — |
 | G8 | Editorial platform (tabel + 6 tahap + field lengkap + pencarian/kategori/terkait) | 2 | **DP #E1** + gate MERAH→KUNING |
 | G9 | Workflow CMS 6 tahap + peran editor/reviewer/approver | 2 | **DP #E2** |

@@ -126,8 +126,10 @@ mandat melarang mengarang.
   §7 = acceptance criteria modul ini.
 
 ### 5.7 Produk Native (§4) — perluasan tampilan, TANPA checkout
-Pertahankan model **RFQ/kontak manual** (sudah berjalan; sesuai larangan mandat). Tambahan
-bertahap: galeri foto (sumber `file_assets` — sudah dipakai galeri), spesifikasi terstruktur
+Pertahankan model **RFQ/kontak manual** (sudah berjalan; sesuai larangan mandat). **KOREKSI
+(2026-12-24, G1/G5):** galeri foto produk SUDAH ADA (`business_product_images` 0061 +
+`ProductGallery`, `alt_text`/`caption`), `origin_label`/`producer_label`/`farmer_story` sudah tampil,
+ulasan+rating+QR sudah ada — tambahan bertahap menyempit ke: spesifikasi terstruktur
 (kolom/atribut terkelola backoffice), tampil terverifikasi utk `origin_label`/`producer_label`
 (yang ADA di data), produk terkait (SUDAH ada), schema markup Product. **Checkout = DECISION
 PENDING #E6** — hanya setelah model bisnis, pembayaran, pengiriman, stok tervalidasi user.
