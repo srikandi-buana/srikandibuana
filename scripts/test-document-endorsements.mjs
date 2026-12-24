@@ -85,7 +85,8 @@ try {
     await db.exec(read('../db/migrations/' + migration));
   }
   await db.exec(`CREATE TABLE v9.role_assignments (
-    organization_id uuid NOT NULL, user_id uuid NOT NULL, role_key text NOT NULL, is_active boolean NOT NULL DEFAULT true
+    organization_id uuid NOT NULL, user_id uuid NOT NULL, role_key text NOT NULL, is_active boolean NOT NULL DEFAULT true,
+    valid_from timestamptz NOT NULL DEFAULT now(), valid_until timestamptz
   );`);
   await db.query('INSERT INTO v9.role_assignments VALUES($1,$2,\'secretary\',true),($1,$3,\'chair\',true),($1,$4,\'organization_admin\',true)', [org, secretary, chair, admin]);
 
