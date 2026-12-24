@@ -65,23 +65,28 @@ jobs:
             # owner DIGANTI dengan nama database dari URL runtime. Tidak ada nilai
             # yang dicetak — hanya status cocok/tidak.
             if [ -n "${SUPABASE_DB_URL}" ]; then
-                DB_BENIH=$(printf '%s' "${SUPABASE_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^/]+/([^?]+).*#\1#')
-                DB_OWNER=$(printf '%s' "${MIGRASI_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^/]+/([^?]+).*#\1#')
-                if [ -n "${DB_BENIH}" ] && [ "${DB_BENIH}" != "${SUPABASE_DB_URL}" ]; then
-                    if [ "${DB_OWNER}" = "${DB_BENIH}" ]; then
-                        echo "::notice title=Nama database::string owner SUDAH sama dengan database aplikasi — dipakai apa adanya"
-                    else
-                        PROTO_HOST=$(printf '%s' "${MIGRASI_DB_URL}" | sed -E 's#^([a-zA-Z]+://[^/]+)/.*#\1#')
-                        QUERY=$(printf '%s' "${MIGRASI_DB_URL}" | sed -En 's#^[^?]*(\?.*)$#\1#p')
-                        KONEKSI="${PROTO_HOST}/${DB_BENIH}${QUERY}"
-                        echo "::notice title=Nama database::string owner menunjuk database berbeda — segmen nama database DIKOREKSI otomatis mengikuti database aplikasi (nilai tidak ditampilkan)"
-                    fi
-                else
-                    echo "::error::Nama database tidak dapat diekstrak dari SUPABASE_DB_URL — koreksi-diri dibatalkan jujur."
-                    exit 1
-                fi
+              # Rakit-ulang koneksi dari DUA sumber (tanpa mencetak nilai apa pun):
+              #   userinfo (user:password)  <- MIGRASI_DB_URL  (role owner, berhak DDL)
+              #   host + database + query   <- SUPABASE_DB_URL (terbukti benar: pra-cek
+              #                                pernah sukses + aplikasi hidup di sana)
+              # Temuan beranotasi run 51627300330: mengoreksi nama database saja TIDAK
+              # cukup — string owner menunjuk HOST/klaster berbeda (v9 ada tp kosong).
+              USERINFO_OWNER=$(printf '%s' "${MIGRASI_DB_URL}" | sed -E 's#^[a-zA-Z]+://([^@]+)@.*#\1#')
+              HOSTPATH_RUNTIME=$(printf '%s' "${SUPABASE_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^@]+@(.*)$#\1#')
+              HOST_OWNER=$(printf '%s' "${MIGRASI_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^@]+@([^/?]+).*#\1#')
+              HOST_RUNTIME=$(printf '%s' "${SUPABASE_DB_URL}" | sed -E 's#^[a-zA-Z]+://[^@]+@([^/?]+).*#\1#')
+              if [ -z "${USERINFO_OWNER}" ] || [ -z "${HOSTPATH_RUNTIME}" ]; then
+                echo "::error::Perakitan koneksi gagal ekstraksi (format secret tak terduga) — dibatalkan jujur."
+                exit 1
+              fi
+              if [ "${HOST_OWNER}" = "${HOST_RUNTIME}" ]; then
+                echo "::notice title=Host::host owner = host runtime (satu klaster)"
+              else
+                echo "::notice title=Host::host owner BERBEDA dari host runtime — memakai host+database runtime dgn kredensial owner (nilai tidak ditampilkan)"
+              fi
+              KONEKSI="postgres://${USERINFO_OWNER}@${HOSTPATH_RUNTIME}"
             else
-                echo "::notice title=Nama database::SUPABASE_DB_URL tidak ada — string owner dipakai apa adanya"
+              echo "::notice title=Nama database::SUPABASE_DB_URL tidak ada — string owner dipakai apa adanya"
             fi
           elif [ -n "${SUPABASE_DB_URL}" ]; then
             echo "::notice title=Koneksi terpilih::SUPABASE_DB_URL (runtime user)"
