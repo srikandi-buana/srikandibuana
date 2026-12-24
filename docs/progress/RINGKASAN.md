@@ -175,3 +175,14 @@ Prasyarat: T2 merged (#330 `259fde5`); user "1, 2" = kerjakan T3 + pilihan migra
 - User menyatakan "saya bingung … saya cukup disini" → eksekusi DIHENTIKAN, tidak ada tindak lanjut otomatis. Kekhawatiran "mengubah env berjalan" dijernihkan: env Vercel tak pernah disentuh; secret Actions terpisah; workflow manual-saja.
 - Status mandat Document Center: T1+T2+T3 **merged & ter-deploy** (fitur aktif: dokumen-saja, validasi ZIP, duplikat; fitur nonaktif jujur: klasifikasi/review menunggu 0133/0134). Berikutnya bila user siap: "lanjut migrasi" (perbaiki nama DB di secret owner → dispatch 0133→0134), atau lanjut T4 (UI search/filter/nav) di repo tanpa menyentuh produksi.
 
+## Langkah 93 — Migrasi 0133+0134 TEREKSEKUSI di produksi via connector Supabase (2026-12-24)
+
+Pemicu: user "lanjut migrasi" (setelah sebelumnya "cukup disini"). Perjalanan: 6 run CI gagal-aman (secret absen ×2; runtime `must be owner of table file_assets` — terbukti via anotasi; string owner dari Neon = klaster salah — arahan sayalah yg keliru krn ingatan usang "DB produksi = Neon"). **Koreksi fakta: DB produksi = Supabase `oscfapuuaeddqslahfme` (db `postgres`)** — terverifikasi: pra-cek ledger 138→0132, file_assets=7, user koneksi = `postgres` (owner).
+
+**Eksekusi (izin delegasi eksplisit user; ADITIF-idempoten; byte-exact dari repo; via connector supabase `execute_query`):**
+- **0133 sukses + terverifikasi**: 5 kolom klasifikasi + 3 CHECK + index parsial + ledger=1; terklasifikasi 0/total 7 (tanpa backfill #D1).
+- **0134 sukses + terverifikasi**: 5 kolom review + 2 CHECK + index antrean + ledger=1; dalam_review 0/total 7.
+- **Aplikasi**: healthz `ok dbMs=32 sin1`; `/app/berkas` tanpa login → redirect `/masuk` (bukan 500). Karena kode T1–T3 ter-deploy mem-probe kolom per permintaan → **fitur klasifikasi + review KINI AKTIF di produksi tanpa redeploy**.
+- Ditutup: register §E (ditunda) → §F (TEREKSEKUSI + bukti + koreksi Neon→Supabase). Kit doc diperbarui. Workflow CI `migrasi-produksi.yml` tetap sbg cadangan; secret `MIGRASI_DB_URL` (string Neon salah-klaster) tak berbahaya, boleh dihapus user.
+- Status mandat Document Center: **T1+T2+T3 merged + deploy + AKTIF PENUH**. Antrean berikutnya: **T4** (search/filter/nav UI lengkap), T5 versioning, T6 dashboard admin, T7 Gallery, T8 dokumen publik+SEO/#E8.
+
