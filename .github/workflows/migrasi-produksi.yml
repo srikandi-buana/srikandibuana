@@ -1,0 +1,89 @@
+name: Migrasi Produksi (terjaga-ketat)
+
+# Eksekusi migrasi ADITIF produksi secara byte-exact dari berkas di repo —
+# dipicu MANUAL (workflow_dispatch) setelah izin eksplisit user tercatat.
+# Penjaga:
+#   * HANYA dua nama berkas yang diizinkan (choice input) — bukan SQL bebas.
+#   * Byte-exact dari commit yang di-checkout; SHA-256 dicetak (bukan secret).
+#   * ON_ERROR_STOP; idempoten by design (IF NOT EXISTS / ON CONFLICT DO NOTHING).
+#   * Tanpa DROP/DELETE/backfill (isi berkas sudah direview lewat PR).
+#   * Secret koneksi (SUPABASE_DB_URL = V9_DATABASE_URL produksi) TIDAK pernah dicetak.
+# Riwayat izin: 0133 didelegasikan eksplisit oleh user 2026-12-24
+# ("migrasi 0133 saya serahkan ke anda, saya tidak akan mengeksekusi manual").
+
+on:
+  workflow_dispatch:
+    inputs:
+      migrasi:
+        description: "Berkas migrasi yang diizinkan (choice)"
+        required: true
+        type: choice
+        options:
+          - "0133_document_center_classification.sql"
+          - "0134_document_review_workflow.sql"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrasi-produksi
+  cancel-in-progress: false
+
+jobs:
+  eksekusi:
+    name: Eksekusi migrasi aditif produksi
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      MIGRASI: ${{ inputs.migrasi }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Penjaga nama berkas + SHA-256 (bukan secret)
+        run: |
+          set -euo pipefail
+          case "${MIGRASI}" in
+            0133_document_center_classification.sql|0134_document_review_workflow.sql) ;;
+            *) echo "::error::Nama migrasi tidak diizinkan: ${MIGRASI}"; exit 1 ;;
+          esac
+          test -f "db/migrations/${MIGRASI}" || { echo "::error::Berkas tidak ada"; exit 1; }
+          sha256sum "db/migrations/${MIGRASI}"
+          if [ -z "${SUPABASE_DB_URL}" ]; then
+            echo "::error::Secret SUPABASE_DB_URL tidak terpasang — eksekusi dibatalkan jujur."
+            exit 1
+          fi
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq --no-install-recommends postgresql-client
+          fi
+
+      - name: Pra-cek (read-only)
+        run: |
+          set -euo pipefail
+          echo "--- ledger sebelum:"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT name FROM v9.schema_migrations WHERE name IN ('0133_document_center_classification.sql','0134_document_review_workflow.sql') ORDER BY name"
+
+      - name: Eksekusi byte-exact (idempoten, ON_ERROR_STOP)
+        run: |
+          set -euo pipefail
+          PGCONNECT_TIMEOUT=15 psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -f "db/migrations/${MIGRASI}"
+          echo "EKSEKUSI SELESAI: ${MIGRASI}"
+
+      - name: Pasca-cek bukti (read-only)
+        run: |
+          set -euo pipefail
+          echo "--- kolom baru pada v9.file_assets:"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT column_name FROM information_schema.columns WHERE table_schema='v9' AND table_name='file_assets' AND column_name IN ('document_class','title','description','publisher_label','document_date','review_status','reviewed_by','reviewed_at','review_note','published_at') ORDER BY 1"
+          echo "--- ledger sesudah (013x):"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT name FROM v9.schema_migrations WHERE name LIKE '013%' ORDER BY name"
+          echo "--- constraint baru:"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT conname FROM pg_constraint WHERE conname IN ('file_assets_document_class_check','file_assets_title_length_check','file_assets_description_length_check','file_assets_review_status_check','file_assets_review_note_length_check') ORDER BY 1"
+          echo "--- tanpa backfill (harap 0/0/total utuh):"
+          psql "${SUPABASE_DB_URL}" -v ON_ERROR_STOP=1 -tAc \
+            "SELECT count(*) FILTER (WHERE document_class IS NOT NULL), count(*) FILTER (WHERE review_status IS NOT NULL), count(*) FROM v9.file_assets"
