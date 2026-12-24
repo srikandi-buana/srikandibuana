@@ -47,6 +47,15 @@
 ## C. DECISION PENDING (butuh user — detail IA §7)
 
 #E1 penyimpanan artikel (A/B) + peran redaksi · #E2 workflow CMS 6 tahap (A/B) ·
+**#E7 (BARU 2026-12-24): konflik mandat §4 vs keputusan produk 2026-12-09** — mandat meminta
+"halaman Produk sebagai pengalaman publik tersendiri", tetapi `next.config.ts` sejak
+2026-12-09 mengalihkan `/produk` (+`/pemesanan`) → `/app/produk` (tamu → `/masuk`; hanya
+detail `/produk/[slug]` + QR yang publik). Opsi: **A)** cabut redirect → listing kembali
+publik (selaras mandat; perlu audit data yang tampil) / **B)** pertahankan di area anggota
++ sesuaikan ekspektasi mandat (produk publik = detail+QR; beranda tetap menampilkan
+section produk). **Rekomendasi: A** (mandat eksplisit; data etalase sudah dirancang publik
+— `publication_status`, copy "Produk yang ditampilkan telah diaktifkan dan disetujui
+pengurus") — tetapi **menunggu keputusan user** karena membatalkan keputusan produk lama. ·
 #E3 multilingual-ready (A/B; rekomendasi A) · #E4 validasi 8 kategori kolaborasi ·
 #E5 Partner Workspace (A/B) + lingkup MVP · #E6 checkout (rekomendasi: pertahankan
 RFQ) · §14-4 riset target pengunjung/mitra · identitas visual final (D10 §19 #1).

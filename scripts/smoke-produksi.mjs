@@ -89,10 +89,17 @@ if (MENYELURUH) {
     // Token verifikasi surat tak valid (64 hex nol) = halaman jujur, BUKAN 500.
     ["GET /verifikasi-surat/<token-tak-valid>", "/verifikasi-surat/" + "0".repeat(64), (r, t) => (r?.status === 200 || r?.status === 404) && !/internal server error/i.test(t)],
     ["GET /api/public-site/banner", "/api/public-site/banner", (r) => r?.status === 200 || r?.status === 404],
-    // Structured data (G6): beranda WAJIB memuat JSON-LD Organization; /produk
-    // memuat BreadcrumbList bila katalog aktif (404 = fitur mati, diterima jujur).
+    // Structured data (G6): beranda WAJIB memuat JSON-LD Organization.
     ["GET / memuat JSON-LD Organization", "/", (r, t) => r?.status === 200 && t.includes("application/ld+json") && t.includes('"Organization"')],
-    ["GET /produk memuat JSON-LD Breadcrumb (atau fitur mati)", "/produk", (r, t) => (r?.status === 404) || (r?.status === 200 && t.includes("application/ld+json") && t.includes("BreadcrumbList"))],
+    // /produk: SEJAK 2026-12-09 (next.config.ts) listing dialihkan ke /app/produk
+    // (area anggota) sehingga tamu berakhir di /masuk — perilaku SAH kini. Yang
+    // tetap publik = detail /produk/[slug] + QR. Diterima jujur sebagai:
+    // (a) 404 fitur mati, (b) 200 + BreadcrumbList (bila listing kembali publik),
+    // (c) pengalihan ke /masuk (perilaku kini) — semuanya BUKAN 500.
+    ["GET /produk (publik/detail-JSON-LD atau pengalihan /masuk)", "/produk", (r, t) =>
+      r?.status === 404 ||
+      (r?.status === 200 && t.includes("BreadcrumbList")) ||
+      (r?.status === 200 && /Masuk ke akun|Selamat datang kembali/i.test(t) && !/internal server error/i.test(t))],
   ]) {
     const { res, ms, teks } = await ambil(path);
     catat(nama, uji(res, teks), `status ${res?.status ?? "-"} (${ms}ms)`);
@@ -114,4 +121,13 @@ if (JSON_OUT) {
   console.log(`\n${gagal.length === 0 ? "PASS" : "GAGAL"} · smoke-produksi (${hasil.length - gagal.length}/${hasil.length} lolos)`);
   if (gagal.length > 0) console.log("Gagal: " + gagal.join(", "));
 }
-if (gagal.length > 0) process.exit(1);
+if (gagal.length > 0) {
+  if (process.env.GITHUB_ACTIONS === "true") {
+    // Anotasi langkah — terbaca lewat api.github.com meski log tak terunduh.
+    for (const nama of gagal) {
+      const detail = hasil.find((h) => h.nama === nama)?.detail ?? "";
+      console.log(`::error title=smoke-produksi::${nama}${detail ? ` — ${detail}` : ""}`);
+    }
+  }
+  process.exit(1);
+}
