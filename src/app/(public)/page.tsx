@@ -18,8 +18,15 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getIdentity } from "@/lib/session";
 import { MessagesSquare } from "lucide-react";
 import { loadStatistikKomunitas } from "@/lib/komunitas-feed";
+import { JsonLd } from "@/components/json-ld";
+import {
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+  jsonLdGraph,
+} from "@/lib/public-jsonld";
 
 export const dynamic = "force-dynamic";
+const SITE_ORIGIN = new URL(process.env.APP_URL || "https://srikandibuana.vercel.app").origin;
 export const metadata: Metadata = {
   title: "Beranda",
   alternates: { canonical: "/" },
@@ -168,8 +175,31 @@ export default async function HomePage() {
     statistikSosial = null;
   }
 
+  // Structured data (G6) — cermin data yang SUDAH tampil di halaman ini:
+  // identitas dari settings + baris organisasi DB; kontak hanya bila terisi;
+  // sameAs hanya tautan sosial yang TAMPIL di footer. Tanpa field karangan.
+  const legalName = organization?.legal_name ?? settings.identity.siteName;
+  const alternateName = organization?.short_name ?? settings.identity.siteName;
+  const sameAsSosial = settings.footer.showSocial
+    ? settings.socials.filter((social) => social.enabled).map((social) => social.href)
+    : [];
+  const berandaJsonLd = jsonLdGraph([
+    buildOrganizationJsonLd({
+      origin: SITE_ORIGIN,
+      legalName,
+      alternateName: alternateName !== legalName ? alternateName : null,
+      logoUrl: settings.identity.logoUrl || null,
+      address: organization?.address || settings.contact.address || null,
+      email: settings.contact.email || null,
+      telephone: settings.contact.phone || null,
+      sameAs: sameAsSosial,
+    }),
+    buildWebsiteJsonLd({ origin: SITE_ORIGIN, name: settings.identity.siteName }),
+  ]);
+
   return (
     <div className="bg-white">
+      <JsonLd data={berandaJsonLd} />
       <PublicHomeHero settings={settings} user={identity ? { name: identity.name, home: identity.home } : null} />
 
       <section hidden={!settings.home.capabilities} className="border-y border-line bg-white">

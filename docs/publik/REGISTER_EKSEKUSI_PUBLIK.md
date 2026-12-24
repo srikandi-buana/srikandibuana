@@ -32,7 +32,7 @@
 | G3 | Tampilkan program/mitra berizin + evidence & impact terstruktur di `/kemitraan` | 2 | data mitra berizin (user) |
 | G4 | Kolaborasi opportunities 8 kategori | 2 | **DP #E4** (validasi user) |
 | G5 | Product landing/hero + spesifikasi terstruktur + informasi produksi terverifikasi | 2 | **Dipersempit (koreksi 2026-12-24):** galeri (`business_product_images`+alt+caption), `origin_label`/`producer_label`/`farmer_story` tampil, ulasan+rating, QR **SUDAH ADA** — sisa gap mengecil (lihat `LANDING_AUDIT_G1.md` §0) |
-| G6 | JSON-LD (Organization/Product/Article/BreadcrumbList) | 2 | **✅ RANCANGAN siap-koding** 2026-12-24 — `RANCANGAN_JSONLD_PUBLIK.md` (AC1–AC7 + T1–T7 + gate §13 terpenuhi; eksekusi = menunggu "lanjut") |
+| G6 | JSON-LD (Organization/Product/Article/BreadcrumbList) | 2 | **✅ TUNTAS (repo)** 2026-12-24 — `public-jsonld.ts` + `JsonLd` terpasang di `/` (Organization+WebSite), `/produk` (Breadcrumb), `/produk/[slug]` (Product+Breadcrumb); `test:public-jsonld` PASS 9 pemeriksaan; verify-public-seo-metadata + traceability tetap hijau; Article menyusul editorial (DP #E1) |
 | G7 | Canonical + RSS + breadcrumb UI + halaman informasi editorial | 3 | — |
 | G8 | Editorial platform (tabel + 6 tahap + field lengkap + pencarian/kategori/terkait) | 2 | **DP #E1** + gate MERAH→KUNING |
 | G9 | Workflow CMS 6 tahap + peran editor/reviewer/approver | 2 | **DP #E2** |
