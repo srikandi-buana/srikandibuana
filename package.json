@@ -56,6 +56,7 @@
     "verify:legacy-free": "node scripts/verify-legacy-free.mjs",
     "test:d1-peran": "node scripts/test-d1-peran.mjs",
     "test:d1-rate-limit": "node scripts/test-d1-rate-limit.mjs",
+    "test:d6-ttd-deterministik": "node scripts/test-d6-ttd-deterministik.mjs",
     "test:arsip-schema-lama": "node scripts/test-arsip-schema-lama.mjs",
     "smoke:produksi": "node scripts/smoke-produksi.mjs",
     "test:notifikasi-serah-terima": "node scripts/test-notifikasi-serah-terima.mjs",

@@ -95,6 +95,8 @@ async function activeSigningRoles(sql: ReturnType<typeof getV9Sql>, organization
     CROSS JOIN request_context
     WHERE assignment.organization_id = ${organizationId} AND assignment.user_id = ${userId}
       AND assignment.is_active AND assignment.role_key IN ('chair', 'secretary')
+      AND assignment.valid_from <= now()
+      AND (assignment.valid_until IS NULL OR assignment.valid_until > now())
   `).map((row) => row.role_key);
 }
 
