@@ -53,12 +53,22 @@ sesuai mandat §4. Audit paparan tamu TERBUKTI: query hanya `status='active' AND
 publication_status='published'`, tanpa harga pokok/stok/catatan; pemesanan tetap alur
 informasional RFQ + anti-penipuan. Bukti render lokal (build nyata): `/produk` tamu = 200
 + BreadcrumbList + 2 blok ld+json; flag `productCatalogue` mati = 404 jujur (bukan
-redirect). Uji: `test:produk-publik` PASS 5 pemeriksaan. · **#E8 (BARU, menunggu user):**
-redirect 2026-12-09 JUGA mengenai `/dokumen` → `/app/dokumen` — CTA "Dokumen publik" di
-beranda berujung login bagi tamu; mandat §5/§6 menyinggung dokumen & evidence publik.
-Opsi: **A)** cabut → `/dokumen` kembali publik (selaras mandat §6D evidence) / **B)**
-pertahankan di lingkup pengurus. Rekomendasi: A, dengan audit isi dokumen publik (hanya
-yang memang untuk publik). ·
+redirect). Uji: `test:produk-publik` PASS 5 pemeriksaan. · **#E8 — MENUNGGU KEPUTUSAN USER (2026-12-24, eksplisit: "belum bisa memutuskan"):**
+redirect 2026-12-09 mengenai `/dokumen` → `/app/dokumen`. **Kriteria konten dari user
+(mengikat bila kelak A):** yang layak jadi dokumen publik = **berkas dokumen: PDF /
+Word / Excel / ZIP atau sejenisnya**; **gambar & video = domain halaman galeri** —
+bukan dokumen publik. **Audit kode 2026-12-24 (bukti utk keputusan nanti):**
+(a) query `/dokumen` SUDAH ketat — hanya `secretariat_documents` `status='final' AND
+visibility='publik'`; default skema = `internal` (CHECK: publik/internal/terbatas) →
+dokumen internal/terbatas tidak akan bocor; kategori terstruktur (laporan/SK/SOP/surat/
+notulen/publikasi). (b) **KEKHAWATIRAN USER TERVERIFIKASI:** query berkas
+(`secretariat_document_files`: `file_name`, `size_bytes`) **TIDAK memfilter jenis berkas**
+— gambar/video yang terlanjur diunggah sebagai berkas dokumen pada entri final+publik
+AKAN tampil. **Bila kelak diputuskan A, prasyarat mengikat:** (1) tambah allowlist jenis
+berkas dokumen (pdf/doc/docx/xls/xlsx/ppt/pptx/zip — tolak image/*, video/*, atau
+sebaliknya sesuai kriteria user), (2) audit data produksi dahulu: daftar entri
+final+public + jenis berkasnya, (3) baru cabut redirect + uji. Opsi tetap: A (cabut dgn
+prasyarat) / B (pertahankan di lingkup pengurus). ·
 #E3 multilingual-ready (A/B; rekomendasi A) · #E4 validasi 8 kategori kolaborasi ·
 #E5 Partner Workspace (A/B) + lingkup MVP · #E6 checkout (rekomendasi: pertahankan
 RFQ) · §14-4 riset target pengunjung/mitra · identitas visual final (D10 §19 #1).

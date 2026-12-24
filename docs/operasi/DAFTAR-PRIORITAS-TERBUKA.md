@@ -25,3 +25,4 @@
 `DECISION PENDING` = butuh keputusan/persetujuan eksplisit · `BLOCKED` = butuh sumber daya luar ·
 `Tertunda (wajar)` = penundaan sadar.
 | 16 | Mandat website publik + produk + editorial + portal mitra/NGO + Partner Workspace | Produk | **Pass 1 TUNTAS (dokumen)** 2026-12-24 — audit bukti + IA + register | `AUDIT_WEBSITE_PUBLIK_MANDAT.md` · `ARSITEKTUR_INFORMASI_PUBLIK.md` · `docs/publik/REGISTER_EKSEKUSI_PUBLIK.md` | Menunggu user: 8 DECISION PENDING (#E1–#E6 + riset pengunjung + identitas visual); 0 modul READY FOR CODING (gate §13) |
+| 17 | Mandat Document Center `/app/berkas` (rekonstruksi) | Produk | **Pass 1 TUNTAS (dokumen)** 2026-12-24 — audit bukti + gap A–L + rancangan 9 bagian + register DG1–DG15 | `DOKUMEN_CENTER_AUDIT.md` · `DOKUMEN_CENTER_RANCANGAN.md` · `REGISTER_EKSEKUSI_DOKUMEN.md` | Menunggu user: persetujuan audit+rancangan (§M) + DP #D1–#D8; eksekusi bertahap T1–T8 hanya setelah T0 |
