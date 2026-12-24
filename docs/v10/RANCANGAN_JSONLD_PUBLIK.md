@@ -33,13 +33,13 @@
 
 ### 2.2 `/produk` — `BreadcrumbList` (Beranda → Produk)
 
-> **KOREKSI (2026-12-24, pasca-merge #324/#325):** sejak **2026-12-09** `next.config.ts`
-> mengalihkan `/produk` dan `/produk/pemesanan` → `/app/produk` (area anggota); tamu
-> berakhir di `/masuk`. Jadi BreadcrumbList pada halaman listing **tidak pernah dirender
-> untuk publik** (kode ada, tapi halaman di-belakang redirect). **Yang tetap publik =
-> detail `/produk/[slug]` + QR** — di situlah JSON-LD Product benar-benar bekerja.
-> Konflik dengan mandat §4 (produk = pengalaman publik) dicatat sebagai **DECISION
-> PENDING #E7** di register — jangan diubah sepihak (keputusan produk 2026-12-09).
+> **KOREKSI (2026-12-24, pasca-merge #324/#325):** sempat — sejak **2026-12-09**
+> `next.config.ts` mengalihkan `/produk` dan `/produk/pemesanan` → `/app/produk` (tamu →
+> `/masuk`), sehingga BreadcrumbList listing tidak terender untuk publik; konflik dicatat
+> sebagai #E7. **DIPERBARUI (2026-12-24, #E7 = A diputuskan user):** redirect DICABUT —
+> listing `/produk` kembali publik; BreadcrumbList kini benar-benar terender untuk tamu
+> (dibuktikan render lokal build nyata: `/produk` = 200 + BreadcrumbList + 2 blok ld+json
+> saat flag `productCatalogue` menyala; 404 jujur bila flag mati).
 
 ### 2.3 `/produk/[slug]` — `Product` + `BreadcrumbList` (Beranda → Produk → {nama})
 

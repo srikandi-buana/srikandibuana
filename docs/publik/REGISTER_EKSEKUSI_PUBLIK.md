@@ -47,15 +47,18 @@
 ## C. DECISION PENDING (butuh user — detail IA §7)
 
 #E1 penyimpanan artikel (A/B) + peran redaksi · #E2 workflow CMS 6 tahap (A/B) ·
-**#E7 (BARU 2026-12-24): konflik mandat §4 vs keputusan produk 2026-12-09** — mandat meminta
-"halaman Produk sebagai pengalaman publik tersendiri", tetapi `next.config.ts` sejak
-2026-12-09 mengalihkan `/produk` (+`/pemesanan`) → `/app/produk` (tamu → `/masuk`; hanya
-detail `/produk/[slug]` + QR yang publik). Opsi: **A)** cabut redirect → listing kembali
-publik (selaras mandat; perlu audit data yang tampil) / **B)** pertahankan di area anggota
-+ sesuaikan ekspektasi mandat (produk publik = detail+QR; beranda tetap menampilkan
-section produk). **Rekomendasi: A** (mandat eksplisit; data etalase sudah dirancang publik
-— `publication_status`, copy "Produk yang ditampilkan telah diaktifkan dan disetujui
-pengurus") — tetapi **menunggu keputusan user** karena membatalkan keputusan produk lama. ·
+**#E7 ✅ DIPUTUSKAN = A (user, 2026-12-24) → DIKERJAKAN (repo):** redirect `/produk` &
+`/produk/pemesanan` → `/app/produk` DICABUT di `next.config.ts` — etalase publik kembali
+sesuai mandat §4. Audit paparan tamu TERBUKTI: query hanya `status='active' AND
+publication_status='published'`, tanpa harga pokok/stok/catatan; pemesanan tetap alur
+informasional RFQ + anti-penipuan. Bukti render lokal (build nyata): `/produk` tamu = 200
++ BreadcrumbList + 2 blok ld+json; flag `productCatalogue` mati = 404 jujur (bukan
+redirect). Uji: `test:produk-publik` PASS 5 pemeriksaan. · **#E8 (BARU, menunggu user):**
+redirect 2026-12-09 JUGA mengenai `/dokumen` → `/app/dokumen` — CTA "Dokumen publik" di
+beranda berujung login bagi tamu; mandat §5/§6 menyinggung dokumen & evidence publik.
+Opsi: **A)** cabut → `/dokumen` kembali publik (selaras mandat §6D evidence) / **B)**
+pertahankan di lingkup pengurus. Rekomendasi: A, dengan audit isi dokumen publik (hanya
+yang memang untuk publik). ·
 #E3 multilingual-ready (A/B; rekomendasi A) · #E4 validasi 8 kategori kolaborasi ·
 #E5 Partner Workspace (A/B) + lingkup MVP · #E6 checkout (rekomendasi: pertahankan
 RFQ) · §14-4 riset target pengunjung/mitra · identitas visual final (D10 §19 #1).
