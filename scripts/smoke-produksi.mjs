@@ -9,13 +9,15 @@
  *   npm run smoke:produksi -- --url https://<domain>
  *   PRODUKSI_URL=https://<domain> npm run smoke:produksi
  *   npm run smoke:produksi -- --url <url> --menyeluruh   (tambah cek GET publik lain)
+ *   npm run smoke:produksi -- --url <url> --menyeluruh --json   (keluaran JSON untuk pemantauan)
  *
- * Exit 0 = semua lolos; exit 1 = ada gagal (daftar lengkap dicetak).
+ * Exit 0 = semua lolos; exit 1 = ada gagal (daftar lengkap dicetak); exit 2 = tanpa target.
  */
 const argIdx = (nama) => process.argv.indexOf(nama);
 const argUrl = argIdx("--url") >= 0 ? process.argv[argIdx("--url") + 1] : null;
 const BASE = (argUrl ?? process.env.PRODUKSI_URL ?? "").replace(/\/$/, "");
 const MENYELURUH = argIdx("--menyeluruh") >= 0;
+const JSON_OUT = argIdx("--json") >= 0;
 
 if (!BASE) {
   console.error("smoke-produksi: butuh target. Pakai --url https://<domain> atau env PRODUKSI_URL.");
@@ -27,7 +29,7 @@ const gagal = [];
 const catat = (nama, lolos, detail) => {
   hasil.push({ nama, lolos, detail });
   if (!lolos) gagal.push(nama);
-  console.log(`${lolos ? "ok " : "GAGAL"} · ${nama}${detail ? ` — ${detail}` : ""}`);
+  if (!JSON_OUT) console.log(`${lolos ? "ok " : "GAGAL"} · ${nama}${detail ? ` — ${detail}` : ""}`);
 };
 
 async function ambil(pathname) {
@@ -44,7 +46,7 @@ async function ambil(pathname) {
   }
 }
 
-console.log(`smoke-produksi (READ-ONLY) → ${BASE}${MENYELURUH ? " [menyeluruh]" : ""}\n`);
+if (!JSON_OUT) console.log(`smoke-produksi (READ-ONLY) → ${BASE}${MENYELURUH ? " [menyeluruh]" : ""}\n`);
 
 // 1. Health probe DB (bentuk: "ok dbMs=… region=…")
 {
@@ -72,11 +74,20 @@ console.log(`smoke-produksi (READ-ONLY) → ${BASE}${MENYELURUH ? " [menyeluruh]
   catat("GET /api/wilayah?level=provinces", res?.status === 200 && jsonOk, `status ${res?.status ?? "-"} json=${jsonOk} (${ms}ms)`);
 }
 
-// 5+ (menyeluruh): cek GET publik lain — tetap read-only.
+// 5+ (menyeluruh): cek GET publik lain — tetap read-only. Mencakup halaman yang
+// harus tampil jujur walau input tak valid (bukan 500/blank).
 if (MENYELURUH) {
   for (const [nama, path, uji] of [
-    ["GET /gabung", "/gabung", (r, t) => r?.status === 200 && /<html/i.test(t)],
+    ["GET /gabung (atau pengalihan /masuk?mode=daftar)", "/gabung", (r, t) => r?.status === 200 && /<html/i.test(t)],
     ["GET /komunitas", "/komunitas", (r, t) => (r?.status === 200 || r?.status === 307) && t.length > 0],
+    // /forum membutuhkan login → pengalihan ke /masuk adalah perilaku sah; yang
+    // dicek: ada halaman HTML utuh, bukan 500/blank.
+    ["GET /forum (atau pengalihan /masuk)", "/forum", (r, t) => r?.status === 200 && /<html/i.test(t)],
+    // "Lupa sandi?" = sakelar klien pada /masuk (BUKAN rute /lupa-sandi — rute itu
+    // tidak ada di implementasi; ditegaskan lewat bukti fetch nyata 2026-12-24).
+    ["GET /masuk memuat affordance 'Lupa sandi?'", "/masuk", (r, t) => r?.status === 200 && /Lupa sandi/i.test(t)],
+    // Token verifikasi surat tak valid (64 hex nol) = halaman jujur, BUKAN 500.
+    ["GET /verifikasi-surat/<token-tak-valid>", "/verifikasi-surat/" + "0".repeat(64), (r, t) => (r?.status === 200 || r?.status === 404) && !/internal server error/i.test(t)],
     ["GET /api/public-site/banner", "/api/public-site/banner", (r) => r?.status === 200 || r?.status === 404],
   ]) {
     const { res, ms, teks } = await ambil(path);
@@ -84,8 +95,19 @@ if (MENYELURUH) {
   }
 }
 
-console.log(`\n${gagal.length === 0 ? "PASS" : "GAGAL"} · smoke-produksi (${hasil.length - gagal.length}/${hasil.length} lolos)`);
-if (gagal.length > 0) {
-  console.log("Gagal: " + gagal.join(", "));
-  process.exit(1);
+const ringkasan = {
+  target: BASE,
+  menyeluruh: MENYELURUH,
+  waktu: new Date().toISOString(),
+  lolos: hasil.length - gagal.length,
+  total: hasil.length,
+  gagal,
+  hasil,
+};
+if (JSON_OUT) {
+  console.log(JSON.stringify(ringkasan, null, 2));
+} else {
+  console.log(`\n${gagal.length === 0 ? "PASS" : "GAGAL"} · smoke-produksi (${hasil.length - gagal.length}/${hasil.length} lolos)`);
+  if (gagal.length > 0) console.log("Gagal: " + gagal.join(", "));
 }
+if (gagal.length > 0) process.exit(1);
