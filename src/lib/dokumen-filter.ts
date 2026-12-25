@@ -91,6 +91,16 @@ export interface DocumentFilterState {
   q: string;
 }
 
+export type DocumentView = "list" | "grid";
+
+/**
+ * Mode tampilan dikendalikan oleh URL, bukan tombol dekoratif atau state
+ * simulasi. Daftar tetap bawaan; nilai tak dikenal tidak pernah membuka grid.
+ */
+export function normalizeDocumentView(input: unknown): DocumentView {
+  return input === "grid" ? "grid" : "list";
+}
+
 export function matchesKelas(file: DocumentFileLike, key: string): boolean {
   if (key === "") return true;
   if (key === "belum") return !file.document_class;

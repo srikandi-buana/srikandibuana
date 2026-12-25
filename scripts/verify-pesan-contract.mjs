@@ -56,7 +56,7 @@ try {
   /* ===== Sapu bersih (kebersihan data pengguna) ===== */
   assert.ok(ada('src/app/api/pesan/sapu/route.ts'), 'Rute sapu bersih akun wajib');
   assert.ok(ada('src/app/api/pesan/[id]/bersihkan/route.ts'), 'Rute kosongkan riwayat wajib');
-  assert.match(read('src/lib/pesan.ts'), /pesan\.sembunyi/, 'Kotak masuk wajib menyaring pesan tersembunyi');
+  assert.match(read('src/lib/pesan.ts'), /v9\.messages_hidden/, 'Kotak masuk wajib menyaring pesan tersembunyi melalui skema v9 kanonik');
   assert.match(read('src/components/pesan/pesan-workspace.tsx'), /Hapus percakapan|Kosongkan riwayat saya/, 'Menu sapu bersih wajib tampil di chat');
   assert.match(read('src/components/pesan/pengaturan-pesan-client.tsx'), /Sapu bersih sekarang/, 'Tombol sapu bersih wajib di Pengaturan Pesan');
 
@@ -79,7 +79,8 @@ try {
   assert.ok(!/\$\{[^}]*\?\s*sql`/g.test(semuaSumberChat), "Fragmen sql bersarang DILARANG (tidak didukung runner db — pakai ekspresi inline)");
   assert.match(read('src/lib/pesan-kirim.ts'), /EMOJI_BOLEH/, 'Reaksi emoji wajib dibatasi daftar');
   assert.match(read('src/lib/pesan-kirim.ts'), /teruskan_dari_nama/, 'Penerusan wajib menyimpan jejak sumber');
-  assert.match(read('src/lib/pesan-kirim.ts'), /komunitas\.anggota_komunitas/, 'Grup komunitas wajib terikat keanggotaan komunitas');
+  assert.match(read('src/lib/pesan-kirim.ts'), /v9\.community_members/, 'Grup komunitas wajib terikat keanggotaan komunitas melalui skema v9 kanonik');
+  assert.match(read('src/lib/pesan-kirim.ts'), /if \(!anggota\[0\]\)/, 'Guard keanggotaan komunitas wajib tetap ditegakkan');
   assert.ok(ada('public/sw.js'), 'Service worker Web Push wajib');
   assert.match(read('src/lib/pesan-push.ts'), /setVapidDetails/, 'Push wajib memakai VAPID');
 
@@ -106,7 +107,7 @@ try {
 
   const libPesan = read('src/lib/pesan.ts');
   assert.match(libPesan, /apakahPeserta/, 'Pemeriksaan peserta wajib');
-  assert.match(libPesan, /pesan\.sembunyi/, 'Hapus-untuk-diriku wajib difilter di pembacaan');
+  assert.match(libPesan, /v9\.messages_hidden/, 'Hapus-untuk-diriku wajib difilter di pembacaan melalui skema v9 kanonik');
   const baca = read('src/app/api/pesan/[id]/baca/route.ts');
   assert.match(baca, /tandaBaca/, 'Read receipt wajib mengikuti preferensi tanda baca');
   const status = read('src/app/api/pesan/[id]/status/route.ts');

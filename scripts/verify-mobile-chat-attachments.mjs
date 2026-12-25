@@ -19,6 +19,6 @@ assert.match(downloadRoute, /authorization/);
 assert.match(server, /Lampiran gagal disimpan/);
 assert.match(server, /DELETE FROM v9\.file_blobs/);
 assert.equal(mobilePackage.dependencies["expo-file-system"], "~58.0.18");
-assert.equal(mobilePackage.dependencies["expo-sharing"], "~58.0.24");
+assert.equal(mobilePackage.dependencies["expo-sharing"], "~58.0.25");
 
 console.log("Mobile authenticated chat attachment preview/download contract: OK");

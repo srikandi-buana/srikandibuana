@@ -88,6 +88,12 @@ assert.deepEqual(
   "kelas 'mitra' belum sah (#D3/#E5) → netral; nilai ngawur → netral");
 assert.equal(f.normalizeFilterState({ kelas: "review" }, { documentColumnsReady: true, reviewColumnsReady: false }).kelas, "", "filter review netral bila kolom 0134 absen");
 
+// Mode tampilan adalah preferensi URL yang tervalidasi, bukan state palsu.
+assert.equal(f.normalizeDocumentView("grid"), "grid");
+assert.equal(f.normalizeDocumentView("list"), "list");
+assert.equal(f.normalizeDocumentView("grid "), "list", "nilai tak persis tidak mengaktifkan grid");
+assert.equal(f.normalizeDocumentView(undefined), "list", "bawaan tetap daftar");
+
 // --- 2: kontrak sumber ---
 const page = read("src/app/app/(area)/berkas/page.tsx");
 const guardIndex = page.indexOf("asset.organization_id = ${identity.organizationId}");
@@ -99,11 +105,18 @@ assert.ok(page.includes("namaPengunggah"), "listing menampilkan pemilik/pengungg
 assert.ok(page.includes("mimeFormatLabel(mimeType)"), "listing menampilkan format");
 assert.ok(page.includes("Penerbit"), "listing menampilkan penerbit bila ada");
 assert.ok(page.includes('name="q"'), "ada kotak pencarian (form GET — tanpa JS wajib)");
+assert.ok(page.includes('queryLink({ tampilan: "grid" })') && page.includes('queryLink({ tampilan: "list" })'), "grid/list adalah tautan URL nyata");
+assert.ok(page.includes('name="tampilan"'), "filter mempertahankan mode grid");
+assert.ok(page.includes('queryLink({ kelas: "", format: "", tahun: "", q: "", tampilan })'), "reset filter mempertahankan mode tampilan");
+assert.ok(page.includes("tampilanGrid ?"), "markup daftar dan kartu benar-benar berbeda");
 assert.ok(!/CREATE TABLE|ALTER TABLE/i.test(page), "T4 tanpa tabel/kolom baru (§M)");
 const detail = read("src/app/app/(area)/berkas/[id]/page.tsx");
 assert.ok(detail.includes("mimeFormatLabel(file.mime_type)"), "detail menampilkan format");
 assert.ok(detail.includes("Pengunggah:"), "detail menampilkan pengunggah");
 assert.ok(detail.includes("Riwayat versi menyusul (T5)"), "detail jujur: versi belum ada (T5)");
+assert.ok(detail.includes("if (!allowed) notFound();"), "guard akses tetap otoritatif untuk semua format");
+assert.ok(detail.includes("const previewSupported ="), "kemampuan preview ditentukan dari MIME nyata");
+assert.ok(detail.includes("Pratinjau inline tidak tersedia untuk format ini"), "format non-preview mendapat fallback jujur, bukan 404/palsu");
 const lib = read("src/lib/dokumen-filter.ts");
 assert.ok(!/from "@\/lib\/db"|getV9Sql/.test(lib), "modul filter MURNI — tanpa akses basis data");
 

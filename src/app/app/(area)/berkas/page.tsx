@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { Download, FileText, FolderOpen, Printer, HardDrive, ShieldCheck, UploadCloud, FileImage, FileSpreadsheet, File as FileIcon } from "lucide-react";
+import { Download, Eye, FileText, FolderOpen, Grid2X2, HardDrive, List, ShieldCheck, FileImage, FileSpreadsheet, File as FileIcon } from "lucide-react";
 import { Badge, Card, CardHeader, Notice } from "@/components/ui";
 import { AppBanner } from "@/components/dash-kit";
 import { DocumentUploadDialog } from "@/components/document-upload-dialog";
@@ -14,7 +14,7 @@ import {
 } from "@/lib/dokumen-center";
 import {
   availableYears, filterDocuments, FORMAT_FILTER_OPTIONS, matchesKelas,
-  mimeFormatLabel, normalizeFilterState,
+  mimeFormatLabel, normalizeDocumentView, normalizeFilterState,
 } from "@/lib/dokumen-filter";
 
 export const metadata: Metadata = { title: "Pusat Berkas" };
@@ -52,9 +52,9 @@ function sizeLabel(bytes: number) {
 
 export default async function FileManagerPage({
   searchParams,
-}: { searchParams: Promise<{ result?: string; kelas?: string; format?: string; tahun?: string; q?: string }> }) {
+}: { searchParams: Promise<{ result?: string; kelas?: string; format?: string; tahun?: string; q?: string; tampilan?: string }> }) {
   const identity = await requireIdentity("files:read");
-  const { result: actionResult, kelas: kelasParam, format: formatParam, tahun: tahunParam, q: qParam } = await searchParams;
+  const { result: actionResult, kelas: kelasParam, format: formatParam, tahun: tahunParam, q: qParam, tampilan: tampilanParam } = await searchParams;
   const sql = getV9Sql();
   // Kompatibilitas penerapan: kolom klasifikasi (migrasi 0133) mungkin belum ada
   // di produksi sampai diterapkan dengan izin — mode lama tetap berjalan jujur.
@@ -166,6 +166,8 @@ export default async function FileManagerPage({
     { documentColumnsReady, reviewColumnsReady },
   );
   const kelas = filterState.kelas;
+  const tampilan = normalizeDocumentView(tampilanParam);
+  const tampilanGrid = tampilan === "grid";
   const files = filterDocuments(semuaFiles, filterState);
   const kelasCount = (key: string) => key === ""
     ? semuaFiles.length
@@ -191,13 +193,14 @@ export default async function FileManagerPage({
     `);
     for (const row of namaRows) namaPengunggah.set(row.id, row.name);
   }
-  const queryLink = (overrides: Partial<{ kelas: string; format: string; tahun: string; q: string }>) => {
-    const next = { kelas: filterState.kelas, format: filterState.format, tahun: filterState.tahun, q: qParam ?? "", ...overrides };
+  const queryLink = (overrides: Partial<{ kelas: string; format: string; tahun: string; q: string; tampilan: string }>) => {
+    const next = { kelas: filterState.kelas, format: filterState.format, tahun: filterState.tahun, q: qParam ?? "", tampilan, ...overrides };
     const params = new URLSearchParams();
     if (next.kelas) params.set("kelas", next.kelas);
     if (next.format) params.set("format", next.format);
     if (next.tahun) params.set("tahun", next.tahun);
     if (next.q) params.set("q", String(next.q));
+    if (next.tampilan === "grid") params.set("tampilan", "grid");
     const text = params.toString();
     return text ? `/app/berkas?${text}` : "/app/berkas";
   };
@@ -214,8 +217,23 @@ export default async function FileManagerPage({
         badge={<Badge tone="neutral">Pusat dokumen</Badge>}
       />
 
-      {actionResult === "uploaded" ? (
-        <Notice tone="success" title="Berkas tersimpan">Berkas berhasil diunggah ke penyimpanan organisasi.</Notice>
+      {actionResult === "uploaded" || actionResult === "renamed" ? (
+        <Notice tone="success" title={actionResult === "renamed" ? "Judul dokumen diperbarui" : "Berkas tersimpan"}>
+          {actionResult === "renamed"
+            ? "Hanya judul metadata yang diperbarui. Nama berkas, isi, klasifikasi, dan hak akses tetap sama."
+            : "Berkas berhasil diunggah ke penyimpanan organisasi."}
+        </Notice>
+      ) : null}
+      {["invalid", "forbidden", "stale", "migration"].includes(actionResult ?? "") ? (
+        <Notice tone="danger" title="Perubahan tidak disimpan">
+          {actionResult === "forbidden"
+            ? "Anda tidak memiliki kewenangan untuk mengubah judul dokumen ini."
+            : actionResult === "migration"
+              ? "Pengubahan judul metadata menunggu migrasi 0133 diterapkan; nama berkas tidak diubah sebagai pengganti."
+              : actionResult === "stale"
+                ? "Berkas sudah berubah atau tidak dapat diubah dalam lingkup Anda. Muat ulang halaman."
+                : "Judul tidak valid. Gunakan 1–200 karakter dan coba lagi."}
+        </Notice>
       ) : null}
 
       {(() => {
@@ -288,7 +306,21 @@ export default async function FileManagerPage({
           ? `${files.length} dari ${semuaFiles.length} berkas cocok dengan pencarian/filter · diurutkan dari unggahan terbaru`
           : `${files.length} item yang dapat Anda akses · diurutkan dari unggahan terbaru`}
           action={can(identity, "files:upload") ? <DocumentUploadDialog /> : <Badge tone="neutral">Penyimpanan privat</Badge>} />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2 sm:px-4">
+          <nav aria-label="Tampilan dokumen" className="flex items-center gap-1">
+            <Link href={queryLink({ tampilan: "list" })} aria-current={!tampilanGrid ? "page" : undefined}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[10.5px] font-semibold ${!tampilanGrid ? "bg-[var(--sb-primary-50)] text-primary-800" : "text-muted hover:bg-paper hover:text-ink2"}`}>
+              <List size={13} /> Daftar
+            </Link>
+            <Link href={queryLink({ tampilan: "grid" })} aria-current={tampilanGrid ? "page" : undefined}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-[10.5px] font-semibold ${tampilanGrid ? "bg-[var(--sb-primary-50)] text-primary-800" : "text-muted hover:bg-paper hover:text-ink2"}`}>
+              <Grid2X2 size={13} /> Grid
+            </Link>
+          </nav>
+          <span className="text-[10px] text-muted2">{tampilanGrid ? "Kartu dokumen" : "Tabel dokumen"}</span>
+        </div>
         <form method="get" action="/app/berkas" className="flex flex-wrap items-end gap-2 border-b border-line px-3 py-2.5 sm:px-4">
+          {tampilanGrid ? <input type="hidden" name="tampilan" value="grid" /> : null}
           {filterState.kelas ? <input type="hidden" name="kelas" value={filterState.kelas} /> : null}
           <div className="min-w-[180px] flex-1">
             <label htmlFor="cari-dokumen" className="mb-1 block text-[10px] font-semibold text-ink2">Cari dokumen</label>
@@ -308,7 +340,7 @@ export default async function FileManagerPage({
             </select>
           </div>
           <button type="submit" className="h-9 rounded-lg border border-[var(--sb-primary-300)] bg-[var(--sb-primary-50)] px-3 text-[11px] font-semibold text-primary-800 transition hover:bg-white">Terapkan</button>
-          {filterAktif ? <Link href="/app/berkas" className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-[11px] font-semibold text-muted transition hover:text-ink2">Atur ulang</Link> : null}
+          {filterAktif ? <Link href={queryLink({ kelas: "", format: "", tahun: "", q: "", tampilan })} className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-[11px] font-semibold text-muted transition hover:text-ink2">Atur ulang</Link> : null}
         </form>
         {!documentColumnsReady ? (
           <div className="border-b border-line px-3 py-2.5 sm:px-4">
@@ -316,24 +348,32 @@ export default async function FileManagerPage({
           </div>
         ) : null}
         {files.length ? (
-          <div className="grid gap-2 p-3 sm:p-4">
-            <div className="hidden grid-cols-[minmax(0,2.2fr)_64px_minmax(0,1fr)_150px_70px_92px_minmax(0,1.1fr)] items-center gap-3 border-b border-line px-1 pb-2 text-[9.5px] font-bold uppercase tracking-[.1em] text-muted2 lg:grid" aria-hidden>
-              <span>Nama dokumen</span><span>Jenis</span><span>Pemilik</span><span>Klasifikasi</span><span>Ukuran</span><span>Tanggal</span><span>Akses & penerbit</span>
-            </div>
+          <div className={tampilanGrid ? "grid gap-3 p-3 sm:grid-cols-2 sm:p-4 xl:grid-cols-3" : "grid gap-2 p-3 sm:p-4"}>
+            {!tampilanGrid ? (
+              <div className="hidden grid-cols-[minmax(0,2.2fr)_64px_minmax(0,1fr)_150px_70px_92px_minmax(0,1.1fr)] items-center gap-3 border-b border-line px-1 pb-2 text-[9.5px] font-bold uppercase tracking-[.1em] text-muted2 lg:grid" aria-hidden>
+                <span>Nama dokumen</span><span>Jenis</span><span>Pemilik</span><span>Klasifikasi</span><span>Ukuran</span><span>Tanggal</span><span>Akses & penerbit</span>
+              </div>
+            ) : null}
             {files.map((file) => {
               const canShare = file.uploaded_by === identity.userId || can(identity, "files:manage");
               const mimeType = file.mime_type || "application/octet-stream";
-              const printable = mimeType === "application/pdf" || mimeType.startsWith("image/");
+              const canPreviewInline = mimeType === "application/pdf" || mimeType.startsWith("image/");
               const ImageType = mimeType.startsWith("image/") ? FileImage : mimeType.includes("spreadsheet") ? FileSpreadsheet : FileIcon;
               return (
-                <article key={file.id} className="group flex min-w-0 flex-col gap-3 rounded-[13px] border border-line bg-white p-3 transition hover:border-[var(--sb-primary-200)] hover:shadow-[0_8px_24px_-20px_rgba(12,49,27,.45)] sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
-                  <div className="flex min-w-0 flex-1 flex-col gap-1 lg:grid lg:grid-cols-[minmax(0,2.2fr)_64px_minmax(0,1fr)_150px_70px_92px_minmax(0,1.1fr)] lg:items-center lg:gap-3">
+                <article key={file.id} className={tampilanGrid
+                  ? "group flex h-full min-w-0 flex-col gap-3 rounded-[13px] border border-line bg-white p-3.5 transition hover:border-[var(--sb-primary-200)] hover:shadow-[0_8px_24px_-20px_rgba(12,49,27,.45)]"
+                  : "group flex min-w-0 flex-col gap-3 rounded-[13px] border border-line bg-white p-3 transition hover:border-[var(--sb-primary-200)] hover:shadow-[0_8px_24px_-20px_rgba(12,49,27,.45)] sm:flex-row sm:items-center sm:justify-between sm:p-3.5"}>
+                  <div className={tampilanGrid
+                    ? "flex min-w-0 flex-1 flex-col gap-2"
+                    : "flex min-w-0 flex-1 flex-col gap-1 lg:grid lg:grid-cols-[minmax(0,2.2fr)_64px_minmax(0,1fr)_150px_70px_92px_minmax(0,1.1fr)] lg:items-center lg:gap-3"}>
                     <div className="flex min-w-0 items-start gap-3">
                       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-[11px] bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><ImageType size={18} /></div>
                       <div className="min-w-0 flex-1">
                         <div className="break-words text-[12px] font-semibold text-ink">{file.title || file.file_name}</div>
                         {file.description ? <p className="mt-0.5 line-clamp-1 break-words text-[10.5px] text-muted">{file.description}</p> : null}
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted2 lg:hidden">
+                        <div className={tampilanGrid
+                          ? "mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted2"
+                          : "mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-muted2 lg:hidden"}>
                           {documentColumnsReady ? (
                             <Badge tone={file.document_class === "publik" ? "info" : file.document_class === "internal" ? "warning" : "neutral"}>
                               {documentClassLabel(file.document_class)}
@@ -353,9 +393,9 @@ export default async function FileManagerPage({
                         </div>
                       </div>
                     </div>
-                    <div className="hidden lg:block"><Badge tone="neutral">{mimeFormatLabel(mimeType)}</Badge></div>
-                    <div className="hidden min-w-0 truncate text-[10.5px] text-muted lg:block">{namaPengunggah.get(file.uploaded_by) ?? "—"}</div>
-                    <div className="hidden flex-wrap gap-1 lg:flex">
+                    <div className={tampilanGrid ? "hidden" : "hidden lg:block"}><Badge tone="neutral">{mimeFormatLabel(mimeType)}</Badge></div>
+                    <div className={tampilanGrid ? "hidden" : "hidden min-w-0 truncate text-[10.5px] text-muted lg:block"}>{namaPengunggah.get(file.uploaded_by) ?? "—"}</div>
+                    <div className={tampilanGrid ? "hidden" : "hidden flex-wrap gap-1 lg:flex"}>
                       {documentColumnsReady ? (
                         <Badge tone={file.document_class === "publik" ? "info" : file.document_class === "internal" ? "warning" : "neutral"}>
                           {documentClassLabel(file.document_class)}
@@ -367,18 +407,19 @@ export default async function FileManagerPage({
                         </Badge>
                       ) : null}
                     </div>
-                    <div className="hidden text-[10.5px] tabular-nums text-muted lg:block">{sizeLabel(file.size_bytes)}</div>
-                    <div className="hidden text-[10.5px] tabular-nums text-muted lg:block">{new Date(file.created_at).toLocaleDateString("id-ID")}</div>
-                    <div className="hidden min-w-0 text-[10.5px] text-muted lg:block">
+                    <div className={tampilanGrid ? "hidden" : "hidden text-[10.5px] tabular-nums text-muted lg:block"}>{sizeLabel(file.size_bytes)}</div>
+                    <div className={tampilanGrid ? "hidden" : "hidden text-[10.5px] tabular-nums text-muted lg:block"}>{new Date(file.created_at).toLocaleDateString("id-ID")}</div>
+                    <div className={tampilanGrid ? "hidden" : "hidden min-w-0 text-[10.5px] text-muted lg:block"}>
                       {file.scope_kind === "self" ? "Pribadi" : file.scope_kind === "field" ? "Bidang" : "Organisasi"}
                       {file.publisher_label ? ` · ${file.publisher_label}` : ""}
                     </div>
                   </div>
                   <div className="flex items-center justify-end gap-1.5">
                     <Link href={`/api/files/${file.id}`} aria-label={`Unduh ${file.file_name}`} title="Unduh" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:border-primary-300 hover:bg-[var(--sb-primary-50)] hover:text-primary-800"><Download size={14} /></Link>
-                    {printable ? (
-                      <Link href={`/app/berkas/${file.id}`} aria-label={`Buka atau cetak ${file.file_name}`} title="Buka / cetak" className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:border-primary-300 hover:bg-[var(--sb-primary-50)] hover:text-primary-800"><Printer size={14} /></Link>
-                    ) : null}
+                    <Link href={`/app/berkas/${file.id}`}
+                      aria-label={canPreviewInline ? `Buka pratinjau ${file.file_name}` : `Buka detail ${file.file_name}`}
+                      title={canPreviewInline ? "Buka pratinjau / cetak" : "Buka detail dokumen"}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-ink2 transition hover:border-primary-300 hover:bg-[var(--sb-primary-50)] hover:text-primary-800"><Eye size={14} /></Link>
                     {canShare ? <FileShareButton fileId={file.id} /> : null}
                   </div>
                   {reviewColumnsReady && file.document_class === "publik" &&
@@ -398,7 +439,7 @@ export default async function FileManagerPage({
             <p className="mx-auto mt-1 max-w-md text-[11.5px] leading-relaxed text-muted">{filterAktif
               ? "Tidak ada berkas dalam lingkup akses Anda yang cocok dengan pencarian/filter ini. Berkas di luar lingkup Anda memang tidak pernah ditampilkan."
               : "Berkas yang Anda unggah atau lampiran yang dibagikan kepada lingkup Anda akan muncul di sini."}</p>
-            {filterAktif ? <Link href="/app/berkas" className="mt-3 inline-flex h-9 items-center rounded-lg border border-line px-3 text-[11px] font-semibold text-ink2 transition hover:border-[var(--sb-primary-300)]">Atur ulang filter</Link> : null}
+            {filterAktif ? <Link href={queryLink({ kelas: "", format: "", tahun: "", q: "", tampilan })} className="mt-3 inline-flex h-9 items-center rounded-lg border border-line px-3 text-[11px] font-semibold text-ink2 transition hover:border-[var(--sb-primary-300)]">Atur ulang filter</Link> : null}
           </div>
         )}
       </Card>

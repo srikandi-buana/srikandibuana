@@ -36,7 +36,7 @@ const datasetsUrl = moduleUrl(read('../src/lib/portal-datasets.ts')
   .replace(quote('@/lib/db'), JSON.stringify(dbUrl))
   .replace(quote('@/lib/format'), JSON.stringify(formatUrl)));
 const { buatGrantPortal, cabutGrantPortal } = await import(actionsUrl);
-const { daftarGrantPortal, daftarGrantAktifPortal, muatDatasetPortal } = await import(datasetsUrl);
+const { daftarGrantPortal, daftarGrantAktifPortal, muatDatasetPortal, aktivitasBerbagiPortalUntukPenerima } = await import(datasetsUrl);
 
 /* ── skema nyata ────────────────────────────────────────────────────── */
 await db.exec('CREATE ROLE v9_app');
@@ -95,7 +95,13 @@ assert.equal(untukNgo.length, 1, 'NGO viewer melihat grant-nya');
 assert.equal(untukNgo[0].purpose, 'Pemantauan capaian program pendampingan');
 const untukPemerintah = await daftarGrantAktifPortal(org, 'government_viewer');
 assert.equal(untukPemerintah.length, 0, 'government_viewer TIDAK melihat grant NGO');
-console.log('ok · batas khalayak penerima');
+const aktivitasNgoAwal = await aktivitasBerbagiPortalUntukPenerima(org, 'ngo_viewer');
+assert.equal(aktivitasNgoAwal.length, 1, 'penerima NGO melihat kejadian grant-nya');
+assert.equal(aktivitasNgoAwal[0].audience, 'ngo_viewer');
+assert.ok(!('purpose' in aktivitasNgoAwal[0]), 'aktivitas tidak membuka purpose/internal metadata');
+assert.equal((await aktivitasBerbagiPortalUntukPenerima(org, 'government_viewer')).length, 0, 'penerima lain tidak melihat kejadian NGO');
+assert.equal((await aktivitasBerbagiPortalUntukPenerima(org, 'audience-tidak-dikenal')).length, 0, 'audience tak dikenal ditolak dengan aman');
+console.log('ok · batas khalayak penerima + aktivitas terisolasi per audiens');
 
 /* ── 4. batas masa berlaku: kedaluwarsa & belum mulai tidak disajikan */
 path = await redirectPath(() => buatGrantPortal(tautForm({ dataset: 'statistik', audience: 'government_viewer', purpose: 'Rekap kelembagaan tahunan', valid_from: '2026-01-01', valid_until: '2026-06-30' })));
@@ -139,7 +145,11 @@ assert.ok(path.endsWith('?result=revoked'), 'grant dicabut: ' + path);
 assert.equal((await daftarGrantAktifPortal(org, 'ngo_viewer')).length, 0, 'penerima langsung kehilangan akses');
 const auditCabut = (await db.query("SELECT count(*)::int AS total FROM v9.audit_events WHERE action='portal_grant.revoked' AND organization_id=$1", [org])).rows[0];
 assert.equal(auditCabut.total, 1, 'audit portal_grant.revoked tercatat');
-console.log('ok · pencabutan + audit + akses hilang seketika');
+const aktivitasNgoSetelahCabut = await aktivitasBerbagiPortalUntukPenerima(org, 'ngo_viewer');
+assert.equal(aktivitasNgoSetelahCabut.length, 2, 'riwayat pemberian dan pencabutan tetap tercatat untuk audiens yang sama');
+assert.deepEqual(aktivitasNgoSetelahCabut.map((item) => item.action).sort(), ['portal_grant.created', 'portal_grant.revoked']);
+assert.ok(aktivitasNgoSetelahCabut.every((item) => item.audience === 'ngo_viewer'), 'tidak ada kejadian audiens lain yang bocor');
+console.log('ok · pencabutan + audit + aktivitas audiens + akses hilang seketika');
 
 /* ── 9. validasi: tujuan kosong & masa berlaku terbalik ditolak ───── */
 scope.identity = { organizationId: org, userId: pengelola, name: 'Rina Admin', roleKey: 'organization_admin', permissions: ['organization:read'] };
