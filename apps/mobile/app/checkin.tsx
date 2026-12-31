@@ -150,7 +150,7 @@ export default function CheckinScreen() {
           {!loading && error ? <ErrorNotice message={error} onRetry={() => void muat()} /> : null}
           {!loading && !error && (payload?.checkins.length ?? 0) === 0 ? (
             <EmptyState
-              icon="compass"
+              icon="explore"
               title="Belum ada absensi"
               body="Tekan tombol di atas untuk melakukan check-in pertama Anda."
             />

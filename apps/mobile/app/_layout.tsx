@@ -125,7 +125,11 @@ export default function RootLayout() {
 
 const styles = StyleSheet.create({
   gate: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     zIndex: 100,
     elevation: 100,
     backgroundColor: theme.color.canvas,
