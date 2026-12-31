@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getIdentity, can } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
-import { fileAssetsHasReviewColumns } from "@/lib/dokumen-center";
+import {
+  fileAssetsHasDocumentCenterColumns, fileAssetsHasReviewColumns, reviewStatusLabel,
+} from "@/lib/dokumen-center";
 import { isSameOrigin } from "@/lib/request-origin";
 
 export const runtime = "nodejs";
@@ -68,15 +70,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
 
   const sql = getV9Sql();
-  const reviewColumnsReady = await fileAssetsHasReviewColumns(sql);
-  if (!reviewColumnsReady) {
-    return fail("Alur review aktif setelah migrasi 0134 diterapkan dengan izin administrator.", 503);
+  const [reviewColumnsReady, documentColumnsReady] = await Promise.all([
+    fileAssetsHasReviewColumns(sql), fileAssetsHasDocumentCenterColumns(sql),
+  ]);
+  if (!reviewColumnsReady || !documentColumnsReady) {
+    return fail("Alur review aktif setelah migrasi 0133/0134 diterapkan dengan izin administrator.", 503);
   }
 
   const asset = rowsFromResult<{
     uploaded_by: string | null; document_class: string | null; review_status: string | null;
+    title: string | null; file_name: string;
   }>(await sql`
-    SELECT asset.uploaded_by::text AS uploaded_by, asset.document_class, asset.review_status
+    SELECT asset.uploaded_by::text AS uploaded_by, asset.document_class, asset.review_status,
+      asset.title, asset.file_name
     FROM v9.file_assets AS asset
     WHERE asset.id = ${id} AND asset.organization_id = ${identity.organizationId}
       AND asset.status = 'active'
@@ -104,7 +110,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     toStatus = "terbit";
   }
 
-  const updated = rowsFromResult<{ review_status: string }>(await sql`
+  const updated = rowsFromResult<{
+    review_status: string; uploaded_by: string | null; title: string | null; file_name: string;
+  }>(await sql`
     WITH before_update AS (
       SELECT asset.review_status
       FROM v9.file_assets AS asset
@@ -118,7 +126,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           review_note = ${note || null},
           published_at = CASE WHEN ${toStatus}::text = 'terbit' THEN now() ELSE asset.published_at END
       WHERE asset.id = ${id} AND asset.organization_id = ${identity.organizationId}
-      RETURNING asset.id, asset.review_status
+      RETURNING asset.id, asset.review_status, asset.uploaded_by::text AS uploaded_by,
+        asset.title, asset.file_name
     ),
     audit AS (
       INSERT INTO v9.audit_events (
@@ -132,9 +141,30 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       FROM changed
       RETURNING id
     )
-    SELECT changed.review_status FROM changed INNER JOIN audit ON true
+    SELECT changed.review_status, changed.uploaded_by, changed.title, changed.file_name
+    FROM changed INNER JOIN audit ON true
   `)[0];
   if (!updated) return fail("Transisi review gagal dicatat.", 502);
+
+  // Notifikasi bersumber dari transisi yang baru saja diaudit. Pengunggah yang
+  // bukan pelaku diberi tahu; push gagal tidak pernah menggagalkan review.
+  const recipientId = updated.uploaded_by;
+  if (recipientId && recipientId !== identity.userId) {
+    void (async () => {
+      try {
+        const { kirimNotifikasi } = await import("@/lib/notifikasi");
+        await kirimNotifikasi({
+          userId: recipientId,
+          organizationId: identity.organizationId,
+          kind: "document_center.review_status",
+          judul: "Status review dokumen · Srikandi Buana",
+          isi: `Status "${updated.title || updated.file_name}" kini ${reviewStatusLabel(toStatus) ?? toStatus}.`,
+          url: `/app/berkas/${id}`,
+          routeMobile: "/notifications",
+        });
+      } catch { /* notifikasi tidak boleh menggagalkan transisi yang sudah tercatat */ }
+    })();
+  }
 
   return NextResponse.json({
     review_status: updated.review_status,

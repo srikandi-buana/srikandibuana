@@ -239,3 +239,32 @@ export async function aktivitasBerbagiPortal(organizationId: string, batas = 5):
     LIMIT ${batas}
   `);
 }
+
+/**
+ * Aktivitas khusus penerima — hanya kejadian grant yang menyentuh audiens
+ * yang sama. Ini tidak membuka dataset, purpose, identitas pelaku, atau grant
+ * milik khalayak lain; sumbernya tetap audit_events yang nyata.
+ */
+export async function aktivitasBerbagiPortalUntukPenerima(
+  organizationId: string,
+  audience: string,
+  batas = 5,
+): Promise<PortalActivityRow[]> {
+  if (!Object.prototype.hasOwnProperty.call(AUDIENCE_LABEL, audience)) return [];
+  const sql = getV9Sql();
+  return rowsFromResult<PortalActivityRow>(await sql`
+    SELECT event.action, to_char(event.occurred_at, 'YYYY-MM-DD"T"HH24:MI') AS occurred_at,
+      COALESCE(event.after_state->>'dataset', event.before_state->>'dataset') AS dataset,
+      COALESCE(event.after_state->>'audience', event.before_state->>'audience') AS audience
+    FROM v9.audit_events AS event
+    WHERE event.organization_id = ${organizationId}
+      AND event.action IN ('portal_grant.created', 'portal_grant.revoked')
+      AND event.entity_type = 'portal_dataset_grant'
+      AND (
+        event.after_state->>'audience' = ${audience}
+        OR event.before_state->>'audience' = ${audience}
+      )
+    ORDER BY event.occurred_at DESC
+    LIMIT ${batas}
+  `);
+}

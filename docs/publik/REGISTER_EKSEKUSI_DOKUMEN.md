@@ -102,3 +102,11 @@ Pemicu: user "lanjut migrasi". Jalur eksekusi FINAL (setelah 6 run CI gagal-aman
 - Aplikasi: `/api/healthz` = `ok dbMs=32 region=sin1`; `/app/berkas` tanpa login → redirect mulus ke `/masuk` (bukan 500). Kode T1–T3 (sudah ter-deploy) mem-probe kolom PER PERMINTAAN → **fitur klasifikasi (pilih kelas, filter nav, badge "Belum terklasifikasi") + alur review (publik → menunggu; setujui/tolak/terbitkan; pencipta≠pemverifikasi) AKTIF untuk akun berizin TANPA redeploy**.
 
 Kini mandat Document Center: **T1+T2+T3 merged, ter-deploy, DAN aktif penuh di produksi.** Sisa: T4–T8 (rancangan §7) + #E8 + DP lain. Kit CI (`migrasi-produksi.yml`) tetap tersimpan sbg jalur cadangan (kini dgn koreksi-diri + anotasi); secret `MIGRASI_DB_URL` (string Neon) boleh dihapus.
+
+## G. Redesign tahap 1 — status repo 2026-11-30 (BELUM merge/deploy)
+
+Perintah user `lanjut redesign` ditindaklanjuti bertahap, tanpa mengubah produksi/DB/izin:
+- **Pusat Berkas:** mode Daftar/Grid dikendalikan oleh URL (`normalizeDocumentView`, `?tampilan=grid`), filter/reset mempertahankan mode; detail semua format tetap melalui guard akses. PDF/gambar = pratinjau inline; format lain = metadata + unduhan dengan penjelasan jujur, bukan 404 atau pratinjau palsu. Dialog **Ubah judul** hanya mengubah metadata dengan guard owner/`files:manage` + audit; `file_name`/isi tidak disentuh.
+- **Portal Eksternal:** penerima mendapat kartu `Aktivitas akses Anda` dari `audit_events` yang difilter organisasi, jenis grant, dan audiensnya; tidak membuka purpose, aktor, dataset lain, atau isi data. Review dokumen mengirim notifikasi ke pengunggah yang bukan pelaku melalui `kirimNotifikasi`; delivery push belum diverifikasi.
+- **Bukti:** `test:dokumen-search`, `test:dokumen-rename`, `test:workspace-ui`, `test:portal-grants` (PGlite + isolasi audiens), seluruh gate mandat, parity 140=140, typecheck, dan `next build` lokal sukses. Render login-aware produksi dan QA perangkat belum diverifikasi.
+- **Belum dikerjakan:** delete/versioning; tidak ada tombol palsu untuk fitur tersebut. Rename judul metadata dan sumber notifikasi review sudah di repo. Tidak ada DDL, hapus data, atau pelebaran permission.

@@ -103,6 +103,11 @@ assert.match(route, /if \(asset\.document_class !== "publik"\)/, "alur review ha
 assert.match(route, /if \(fromStatus !== "menunggu"\) return fail\("Hanya dokumen berstatus menunggu/, "transisi menunggu→disetujui dijaga");
 assert.match(route, /if \(fromStatus !== "disetujui"\) return fail\("Hanya dokumen disetujui yang dapat diterbitkan/, "transisi disetujui→terbit dijaga");
 assert.ok(route.includes("berkas TIDAK otomatis tampil ke publik"), "pesan jujur: terbit ≠ tampil publik (kanal T8/#E8)");
+assert.ok(route.includes("kirimNotifikasi"), "notifikasi review memakai satu pintu existing");
+assert.ok(route.includes('kind: "document_center.review_status"'), "notifikasi berasal dari transisi review nyata");
+assert.ok(route.includes("fileAssetsHasDocumentCenterColumns"), "route review menjaga probe kolom metadata sebelum membaca title");
+assert.ok(route.includes("updated.title || updated.file_name"), "isi notifikasi memakai data baris review yang baru diperbarui");
+assert.ok(route.includes("recipientId && recipientId !== identity.userId"), "notifikasi hanya untuk pengunggah yang bukan pelaku");
 assert.match(route, /["']file\.document_approved["']/, "audit saat menyetujui");
 assert.match(route, /["']file\.document_rejected["']/, "audit saat menolak");
 assert.match(route, /["']file\.document_published["']/, "audit saat menerbitkan");

@@ -1,8 +1,9 @@
 import { BookOpen, Download, Handshake, History, Leaf, ShieldCheck, Trash2 } from "lucide-react";
 import { Card, CardHeader, EmptyState, Notice, StatusBadge } from "@/components/ui";
 import {
-  AUDIENCE_LABEL, DATASET_INFO, aktivitasBerbagiPortal, daftarGrantAktifPortal, daftarGrantPortal,
-  muatDatasetPortal, type PortalGrantRow,
+  AUDIENCE_LABEL, DATASET_INFO, aktivitasBerbagiPortal, aktivitasBerbagiPortalUntukPenerima,
+  daftarGrantAktifPortal, daftarGrantPortal, muatDatasetPortal,
+  type PortalActivityRow, type PortalGrantRow,
 } from "@/lib/portal-datasets";
 
 const DATASET_ICON: Record<string, typeof Leaf> = { program: Leaf, statistik: BookOpen, katalog: Handshake };
@@ -17,17 +18,51 @@ function labelMasaBerlaku(grant: PortalGrantRow): string {
   return `${grant.valid_from} s.d. ${grant.valid_until ?? "tanpa batas"}`;
 }
 
+function PortalRecipientActivity({ items }: { items: PortalActivityRow[] }) {
+  return (
+    <Card>
+      <CardHeader
+        title="Aktivitas akses Anda"
+        subtitle="Riwayat izin untuk khalayak Anda — bukan isi dataset; dari audit log, tanpa data simulasi"
+        action={<History size={16} className="text-muted2" />}
+      />
+      {items.length ? (
+        <ul className="divide-y divide-line">
+          {items.map((item, index) => (
+            <li key={`${item.action}-${item.occurred_at}-${index}`} className="flex items-start justify-between gap-3 px-4 py-2.5 text-[11.5px]">
+              <span className="min-w-0 text-ink2">
+                <strong>{item.action === "portal_grant.created" ? "Izin diberikan" : "Izin dicabut"}</strong>
+                {" · "}{item.dataset ? (DATASET_INFO[item.dataset as keyof typeof DATASET_INFO]?.label ?? item.dataset) : "dataset"}
+                {item.audience ? ` → ${AUDIENCE_LABEL[item.audience] ?? item.audience}` : ""}
+              </span>
+              <span className="shrink-0 tabular-nums text-muted2">{new Date(item.occurred_at).toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="px-4 pb-4">
+          <EmptyState compact title="Belum ada aktivitas untuk khalayak Anda" body="Pemberian dan pencabutan izin yang relevan dengan jenis akun Anda akan tampil di sini." />
+        </div>
+      )}
+    </Card>
+  );
+}
+
 /**
  * Panel data yang dibagikan untuk penerima eksternal — hanya dataset yang
  * di-grant untuk khalayak akun ini, masih aktif, dan dalam masa berlaku.
  */
 export async function PortalSharedData({ organizationId, audience }: { organizationId: string; audience: string }) {
-  const grants = await daftarGrantAktifPortal(organizationId, audience);
+  const [grants, aktivitasPenerima] = await Promise.all([
+    daftarGrantAktifPortal(organizationId, audience),
+    aktivitasBerbagiPortalUntukPenerima(organizationId, audience, 5),
+  ]);
   if (!grants.length) {
     // Empty state INFORMATIF (arahan redesign §4D): ilustrasi, penjelasan,
     // status akses, dan langkah berikutnya — tanpa data fiktif.
     return (
-      <Card>
+      <div className="space-y-4">
+        <Card>
         <CardHeader
           title="Data yang dibagikan"
           subtitle="Hanya data dengan izin yang masih berlaku untuk penerimanya"
@@ -51,7 +86,9 @@ export async function PortalSharedData({ organizationId, audience }: { organizat
             tampil di halaman ini beserta masa berlakunya.
           </p>
         </div>
-      </Card>
+        </Card>
+        <PortalRecipientActivity items={aktivitasPenerima} />
+      </div>
     );
   }
 
@@ -142,6 +179,7 @@ export async function PortalSharedData({ organizationId, audience }: { organizat
         </Card>
         </div>
       ))}
+      <PortalRecipientActivity items={aktivitasPenerima} />
     </div>
   );
 }

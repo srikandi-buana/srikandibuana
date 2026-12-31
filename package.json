@@ -135,6 +135,7 @@
     "test:dokumen-t2": "node scripts/test-dokumen-t2.mjs",
     "test:dokumen-review": "node scripts/test-dokumen-review.mjs",
     "test:dokumen-search": "node scripts/test-dokumen-search.mjs",
+    "test:dokumen-rename": "node scripts/test-dokumen-rename.mjs",
     "test:workspace-ui": "node scripts/test-workspace-ui.mjs"
   },
   "dependencies": {
