@@ -48,7 +48,7 @@ async function loadActiveTokens(userId: string): Promise<TokenRow[]> {
     WHERE user_id = ${userId}
       AND revoked_at IS NULL
       AND provider = 'expo'
-      AND COALESCE((SELECT notifikasi_push FROM pesan.preferensi WHERE user_id = ${userId}), true)
+      AND COALESCE((SELECT push_notifications FROM v9.messages_preferences WHERE user_id = ${userId}), true)
     ORDER BY last_seen_at DESC
     LIMIT 20
   `);

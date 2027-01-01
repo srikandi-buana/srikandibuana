@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { OfflineBanner } from "@/components/offline-banner";
 import {
   Bell, ChevronRight, Menu, Plus, X, Check, MessageCircle,
   Settings, Mail, FileText, ListChecks, BarChart3, Activity, Target,
@@ -533,6 +534,9 @@ export function AppShell({
           </div>
         </div>
       </header>
+
+      {/* Status offline/online + antrean sinkron yang jujur (UX §7.10, D5/D3). */}
+      <OfflineBanner />
 
       <div className="flex h-[calc(100dvh-68px)] min-h-0 overflow-hidden lg:h-[calc(100dvh-80px)]">
         {/* ── SIDEBAR — the app's own navigation. Deliberately carries NO second

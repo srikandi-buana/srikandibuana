@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublicSiteSettings } from "@/lib/public-site-settings";
-import { Building2 } from "lucide-react";
+import { Building2, Handshake, History, Users } from "lucide-react";
 import { Card, CardHeader, Notice, Badge } from "@/components/ui";
 import { PortalGrantAdmin, PortalSharedData } from "@/components/portal-sharing";
 import { APP_IDENTITY } from "@/config/app-identity";
@@ -112,14 +112,43 @@ export default async function PortalEksternal({ searchParams }: { searchParams: 
           ) : (
             <Card>
               <CardHeader
-                title="Data yang dibagikan"
-                subtitle="Hanya data dengan izin yang masih berlaku untuk penerimanya"
+                title="Ruang kerja portal eksternal"
+                subtitle="Anda melihat portal dari sisi platform — data bisnis organisasi tidak dibuka di sini"
               />
-              <div className="p-5">
-                <Notice tone="info" title="Pengelolaan berbagi data">
-                  Pengelolaan grant dataset Portal Eksternal dilakukan oleh Administrator Organisasi
-                  atau Ketua. Akun platform tidak membuka data bisnis organisasi.
-                </Notice>
+              <div className="px-5 pb-6 pt-1">
+                <div className="text-center">
+                  <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[var(--sb-primary-50)] text-[var(--sb-primary)]"><Handshake size={28} /></div>
+                  <h3 className="mt-4 text-[15px] font-bold text-ink">Portal aktif — pengelolaan di tingkat organisasi</h3>
+                  <p className="mx-auto mt-1.5 max-w-lg text-[12px] leading-relaxed text-muted">
+                    Portal Eksternal berjalan berbasis <strong>registry izin berbagi</strong>: Administrator Organisasi
+                    atau Ketua menentukan dataset mana yang boleh dilihat pemerintah, NGO, atau mitra —
+                    lengkap dengan tujuan dan masa berlaku. Sesuai prinsip pemisahan kewenangan, akun platform
+                    tidak membuka isi data bisnis organisasi.
+                  </p>
+                </div>
+                <ol className="mx-auto mt-5 grid max-w-2xl gap-2.5 sm:grid-cols-3">
+                  <li className="rounded-[13px] border border-line bg-paper p-3.5">
+                    <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-white text-[var(--sb-primary)]"><Users size={16} /></span>
+                    <p className="mt-2 text-[11.5px] font-bold text-ink">1 · Organisasi memberi izin</p>
+                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">Admin Organisasi/Ketua mendaftarkan grant: dataset, khalayak, tujuan, masa berlaku.</p>
+                  </li>
+                  <li className="rounded-[13px] border border-line bg-paper p-3.5">
+                    <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-white text-[var(--sb-primary)]"><Handshake size={16} /></span>
+                    <p className="mt-2 text-[11.5px] font-bold text-ink">2 · Penerima menjelajah</p>
+                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">Pemerintah, NGO, atau mitra hanya melihat dataset yang diizinkan untuknya.</p>
+                  </li>
+                  <li className="rounded-[13px] border border-line bg-paper p-3.5">
+                    <span className="grid h-9 w-9 place-items-center rounded-[10px] bg-white text-[var(--sb-primary)]"><History size={16} /></span>
+                    <p className="mt-2 text-[11.5px] font-bold text-ink">3 · Semua tercatat</p>
+                    <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">Pemberian dan pencabutan izin masuk audit log; pencabutan berlaku seketika.</p>
+                  </li>
+                </ol>
+                <div className="mx-auto mt-4 max-w-2xl">
+                  <Notice tone="info" title="Langkah berikutnya">
+                    Untuk mengelola atau meninjau izin berbagi, gunakan akun Administrator Organisasi atau Ketua.
+                    Status fitur portal ini sendiri diatur melalui Website Studio → setelan fitur.
+                  </Notice>
+                </div>
               </div>
             </Card>
           )}

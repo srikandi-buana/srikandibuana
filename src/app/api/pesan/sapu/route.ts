@@ -18,7 +18,7 @@ export async function POST(request: Request) {
 
   // 1. Kosongkan seluruh riwayat dari tampilan saya.
   const tersembunyi = rowsFromResult<{ jumlah: number }>(await sql`
-    INSERT INTO v9.messages_hidden (message_id, user_id)
+    INSERT INTO v9.messages_hidden (message_id,user_id)
     SELECT m.id, ${identity.userId}
     FROM v9.messages AS m
     INNER JOIN v9.messages_participants AS p
@@ -35,8 +35,8 @@ export async function POST(request: Request) {
 
   // 2. Buang langganan Web Push yang pernah gagal (perangkat mati/penolakan).
   const push = rowsFromResult<{ jumlah: number }>(await sql`
-    DELETE FROM pesan.langganan_push
-    WHERE user_id = ${identity.userId} AND gagal_terakhir IS NOT NULL
+    DELETE FROM v9.messages_push_subscriptions
+    WHERE user_id = ${identity.userId} AND failed_at IS NOT NULL
     RETURNING 1
   `);
 

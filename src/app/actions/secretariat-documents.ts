@@ -1,12 +1,12 @@
 "use server";
 
-import { createHash } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { can, requireIdentity } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { parseDocumentDistribution } from "@/lib/document-presentation";
 import { getSecretariatTemplate, type GeneratedDocumentContent } from "@/lib/secretariat-templates";
+import { canonicalJson, contentSha256Hex } from "@/lib/document-content-hash";
 
 const CATEGORIES = ["SK", "Laporan", "SOP", "Surat", "Notulen", "Publikasi"] as const;
 const VISIBILITIES = ["publik", "internal", "terbatas"] as const;
@@ -717,8 +717,10 @@ export async function saveGeneratedSecretariatDocument(formData: FormData): Prom
       fieldKey: resolvedSourceFieldKey,
     } : undefined,
   };
-  const contentJson = JSON.stringify(content);
-  const contentSha256 = createHash("sha256").update(contentJson).digest("hex");
+  // Serialisasi kanonik (kunci terurut) → hash deterministik, dapat direproduksi
+  // dari content_json walau jsonb mengurutkan ulang kunci (lihat document-content-hash).
+  const contentJson = canonicalJson(content);
+  const contentSha256 = contentSha256Hex(content);
   if (Buffer.byteLength(contentJson, "utf8") > 100000) {
     redirect(generatorPath("too-long"));
   }

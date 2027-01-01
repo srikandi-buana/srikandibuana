@@ -34,7 +34,7 @@ const LABEL_STATUS: Record<UserRow["status"], string> = {
 
 const WARNA_STATUS: Record<UserRow["status"], { bg: string; fg: string }> = {
   invited: { bg: theme.color.goldSoft, fg: theme.color.gold },
-  active: { bg: theme.color.successBg, fg: theme.color.success },
+  active: { bg: theme.color.primarySoft, fg: theme.color.success },
   suspended: { bg: theme.color.dangerBg, fg: theme.color.danger },
   disabled: { bg: theme.color.surfaceSoft, fg: theme.color.muted },
 };

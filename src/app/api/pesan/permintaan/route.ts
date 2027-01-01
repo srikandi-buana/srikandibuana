@@ -32,8 +32,8 @@ export async function POST(request: Request) {
 
   const sql = getV9Sql();
   const rows = rowsFromResult<{ id: string; percakapan_id: string; pengirim_id: string; status: string }>(await sql`
-    SELECT id, percakapan_id::text, pengirim_id::text, status FROM pesan.permintaan
-    WHERE id = ${String(body.permintaanId)} AND penerima_id = ${identity.userId}
+    SELECT id, thread_id::text AS percakapan_id, sender_id::text AS pengirim_id, status FROM v9.messages_requests
+    WHERE id = ${String(body.permintaanId)} AND recipient_id = ${identity.userId}
     LIMIT 1
   `);
   const permintaan = rows[0];
@@ -42,12 +42,12 @@ export async function POST(request: Request) {
 
   if (aksi === "terima") {
     await sql`
-      UPDATE pesan.permintaan SET status = 'diterima', diselesaikan_pada = now()
+      UPDATE v9.messages_requests SET status = 'diterima', resolved_at = now()
       WHERE id = ${permintaan.id}
     `;
   } else if (aksi === "tolak") {
     await sql`
-      UPDATE pesan.permintaan SET status = 'ditolak', diselesaikan_pada = now()
+      UPDATE v9.messages_requests SET status = 'ditolak', resolved_at = now()
       WHERE id = ${permintaan.id}
     `;
     // Sembunyikan percakapan dari kotak masuk penerima (riwayat pihak lain tetap).
@@ -57,14 +57,14 @@ export async function POST(request: Request) {
     `;
   } else {
     await sql`
-      UPDATE pesan.permintaan SET status = 'diblokir', diselesaikan_pada = now()
+      UPDATE v9.messages_requests SET status = 'diblokir', resolved_at = now()
       WHERE id = ${permintaan.id}
     `;
     await sql`
-      INSERT INTO pesan.blokir (pemblokir_id, diblokir_id)
+      INSERT INTO v9.messages_blocks (blocker_id,blocked_id)
       SELECT ${identity.userId}::uuid, ${permintaan.pengirim_id}::uuid
-      WHERE NOT EXISTS (SELECT 1 FROM pesan.blokir AS existing
-        WHERE existing.pemblokir_id = ${identity.userId}::uuid AND existing.diblokir_id = ${permintaan.pengirim_id}::uuid)
+      WHERE NOT EXISTS (SELECT 1 FROM v9.messages_blocks AS existing
+        WHERE existing.blocker_id = ${identity.userId}::uuid AND existing.blocked_id = ${permintaan.pengirim_id}::uuid)
     `;
     await sql`
       UPDATE v9.messages_participants SET archived_at = COALESCE(archived_at, now())

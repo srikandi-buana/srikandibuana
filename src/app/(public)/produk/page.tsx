@@ -8,6 +8,8 @@ import { Badge, Card, EmptyState, Notice } from "@/components/ui";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { loadPublicData } from "@/lib/public-data";
 import { PublicDataUnavailable } from "@/components/public-data-unavailable";
+import { JsonLd } from "@/components/json-ld";
+import { buildBreadcrumbJsonLd } from "@/lib/public-jsonld";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
   title: "Produk",
   description: "Produk pilihan anggota dan kelompok usaha Srikandi Buana.",
 };
+const SITE_ORIGIN = new URL(process.env.APP_URL || "https://srikandibuana.vercel.app").origin;
 
 interface PublicProduct {
   id: string;
@@ -101,6 +104,13 @@ export default async function ProdukPage({
 
   return (
     <div className="sb-shell py-12">
+      {/* Structured data (G6): breadcrumb konsisten dengan navigasi nyata. */}
+      <JsonLd
+        data={buildBreadcrumbJsonLd(SITE_ORIGIN, [
+          { name: "Beranda", path: "/" },
+          { name: "Produk", path: "/produk" },
+        ])}
+      />
       <div className="max-w-3xl">
         <div className="sb-label mb-2">Produk publik</div>
         <h1 className="font-display text-[34px] leading-tight font-semibold text-ink sm:text-[40px]">

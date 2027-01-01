@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { can, getIdentity } from "@/lib/session";
 import { getV9Sql, rowsFromResult } from "@/lib/db";
 import { getSecretariatTemplate, type GeneratedDocumentContent } from "@/lib/secretariat-templates";
+import { canonicalJson, contentSha256Hex } from "@/lib/document-content-hash";
 
 export const dynamic = "force-dynamic";
 const NO_STORE = { "Cache-Control": "no-store" } as const;
@@ -266,9 +267,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     groups,
     source: { kind: "letter", id, reference: source.reference_no },
   };
-  const contentJson = JSON.stringify(content);
+  const contentJson = canonicalJson(content);
   if (Buffer.byteLength(contentJson, "utf8") > 100_000) return fail(413, "Isi naskah terlalu besar.");
-  const contentSha256 = createHash("sha256").update(contentJson).digest("hex");
+  const contentSha256 = contentSha256Hex(content);
   const description = `Dibuat melalui Generator ${TEMPLATE.name}. Periksa isi dan hak penandatangan sebelum difinalkan.`;
 
   try {

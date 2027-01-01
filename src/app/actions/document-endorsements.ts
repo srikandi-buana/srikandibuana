@@ -58,7 +58,8 @@ export async function endorseSecretariatDocument(form: FormData): Promise<void> 
           AND EXISTS (SELECT 1 FROM v9.organizations WHERE id = document.organization_id AND status = 'active')
           AND NULLIF(btrim(document.number), '') IS NOT NULL
           AND EXISTS (SELECT 1 FROM v9.role_assignments WHERE organization_id = document.organization_id
-            AND user_id = ${identity.userId} AND role_key = 'secretary' AND is_active)
+            AND user_id = ${identity.userId} AND role_key = 'secretary' AND is_active
+            AND valid_from <= now() AND (valid_until IS NULL OR valid_until > now()))
         FOR UPDATE
       ), eligible AS MATERIALIZED (
         SELECT locked.id, generation.id AS generation_id, generation.revision_no, generation.content_sha256
@@ -98,7 +99,8 @@ export async function endorseSecretariatDocument(form: FormData): Promise<void> 
           AND EXISTS (SELECT 1 FROM v9.organizations WHERE id = document.organization_id AND status = 'active')
           AND NULLIF(btrim(document.number), '') IS NOT NULL
           AND EXISTS (SELECT 1 FROM v9.role_assignments WHERE organization_id = document.organization_id
-            AND user_id = ${identity.userId} AND role_key = 'chair' AND is_active)
+            AND user_id = ${identity.userId} AND role_key = 'chair' AND is_active
+            AND valid_from <= now() AND (valid_until IS NULL OR valid_until > now()))
         FOR UPDATE
       ), eligible AS MATERIALIZED (
         SELECT locked.id, generation.id AS generation_id, generation.revision_no, generation.content_sha256

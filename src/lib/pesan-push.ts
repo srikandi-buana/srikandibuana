@@ -29,14 +29,14 @@ export async function simpanLangganan(
   const sql = getV9Sql();
   await sql`
     WITH updated AS (
-      UPDATE pesan.langganan_push
-      SET user_id = ${userId}, p256dh = ${langganan.keys.p256dh}, auth = ${langganan.keys.auth}, gagal_terakhir = NULL
+      UPDATE v9.messages_push_subscriptions
+      SET user_id = ${userId}, p256dh = ${langganan.keys.p256dh}, auth = ${langganan.keys.auth}, failed_at = NULL
       WHERE endpoint = ${langganan.endpoint}
       RETURNING 1
     )
-    INSERT INTO pesan.langganan_push (user_id, endpoint, p256dh, auth)
+    INSERT INTO v9.messages_push_subscriptions (user_id,endpoint,p256dh,auth)
     SELECT ${userId}::uuid, ${langganan.endpoint}, ${langganan.keys.p256dh}, ${langganan.keys.auth}
-    WHERE NOT EXISTS (SELECT 1 FROM pesan.langganan_push AS existing
+    WHERE NOT EXISTS (SELECT 1 FROM v9.messages_push_subscriptions AS existing
       WHERE existing.endpoint = ${langganan.endpoint})
   `;
   return { ok: true };
@@ -44,7 +44,7 @@ export async function simpanLangganan(
 
 export async function hapusLangganan(userId: string, endpoint: string): Promise<void> {
   const sql = getV9Sql();
-  await sql`DELETE FROM pesan.langganan_push WHERE user_id = ${userId} AND endpoint = ${endpoint}`;
+  await sql`DELETE FROM v9.messages_push_subscriptions WHERE user_id = ${userId} AND endpoint = ${endpoint}`;
 }
 
 /** Kirim push ke semua perangkat pengguna (abaikan bila VAPID belum dikonfigurasi). */
@@ -57,7 +57,7 @@ export async function kirimPushKePengguna(
   if (!vapidTersedia()) return 0;
   const sql = getV9Sql();
   const langganan = rowsFromResult<{ id: string; endpoint: string; p256dh: string; auth: string }>(await sql`
-    SELECT id, endpoint, p256dh, auth FROM pesan.langganan_push WHERE user_id = ${userId}
+    SELECT id, endpoint, p256dh, auth FROM v9.messages_push_subscriptions WHERE user_id = ${userId}
   `);
   if (langganan.length === 0) return 0;
 
@@ -83,9 +83,9 @@ export async function kirimPushKePengguna(
       const kode = (e as { statusCode?: number }).statusCode ?? 0;
       if (kode === 404 || kode === 410) {
         // Langganan kedaluwarsa — bersihkan.
-        await sql`DELETE FROM pesan.langganan_push WHERE id = ${perangkat.id}`;
+        await sql`DELETE FROM v9.messages_push_subscriptions WHERE id = ${perangkat.id}`;
       } else {
-        await sql`UPDATE pesan.langganan_push SET gagal_terakhir = now() WHERE id = ${perangkat.id}`;
+        await sql`UPDATE v9.messages_push_subscriptions SET failed_at = now() WHERE id = ${perangkat.id}`;
       }
     }
   }

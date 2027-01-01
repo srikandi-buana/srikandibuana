@@ -1,0 +1,36 @@
+name: E2E Produksi (read-only)
+
+# Pemeriksaan e2e produksi BERKELANJUTAN — READ-ONLY (GET saja; tanpa kredensial,
+# tanpa tulis data). Konsisten dengan keep-supabase-awake.yml yang sudah menjadwalkan
+# ping produksi per jam. Gagal = run merah di Actions (bukan notifikasi hiasan).
+# Target dapat diganti lewat env PRODUKSI_URL bila domain berpindah.
+#
+# Keputusan & alternatif: docs/operasi/E2E-PRODUKSI-BERKELANJUTAN.md.
+
+on:
+  schedule:
+    # Tiap 6 jam, menit acak-off-peak (bukan menit 0).
+    - cron: "43 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-produksi
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Smoke produksi (READ-ONLY)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Smoke produksi menyeluruh (JSON untuk pemantauan)
+        run: node scripts/smoke-produksi.mjs --url "${PRODUKSI_URL:-https://srikandibuana.vercel.app}" --menyeluruh --json

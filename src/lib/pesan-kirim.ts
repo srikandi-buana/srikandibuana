@@ -52,7 +52,7 @@ export async function cariAtauBuatPribadi(userId: string, lawanId: string): Prom
       WHERE unique_key = ${kunci} AND kind = 'pribadi'
       RETURNING id
     ), inserted AS (
-      INSERT INTO v9.messages_threads (kind, unique_key, created_by)
+      INSERT INTO v9.messages_threads (kind,unique_key,created_by)
       SELECT 'pribadi', ${kunci}, ${userId}
       WHERE NOT EXISTS (SELECT 1 FROM v9.messages_threads AS existing
         WHERE existing.unique_key = ${kunci} AND existing.kind = 'pribadi')
@@ -68,7 +68,7 @@ export async function cariAtauBuatPribadi(userId: string, lawanId: string): Prom
     return lagi[0]?.id ?? null;
   }
   await sql`
-    INSERT INTO v9.messages_participants (thread_id, user_id, role)
+    INSERT INTO v9.messages_participants (thread_id,user_id,role)
     SELECT v.percakapan_id, v.user_id, v.peran FROM (
       SELECT ${percakapanId}::uuid AS percakapan_id, ${userId}::uuid AS user_id, 'anggota'::text AS peran
       UNION ALL
@@ -87,20 +87,20 @@ export async function buatGrup(userId: string, judul: string, anggota: string[])
   const sql = getV9Sql();
   const unik = [...new Set(anggota.filter((id) => id && id !== userId))].slice(0, 100);
   const dibuat = rowsFromResult<{ id: string }>(await sql`
-    INSERT INTO v9.messages_threads (kind, title, created_by)
+    INSERT INTO v9.messages_threads (kind,title,created_by)
     VALUES ('grup', ${bersih}, ${userId}) RETURNING id
   `);
   const percakapanId = dibuat[0]?.id;
   if (!percakapanId) return null;
   await sql`
-    INSERT INTO v9.messages_participants (thread_id, user_id, role)
+    INSERT INTO v9.messages_participants (thread_id,user_id,role)
     SELECT ${percakapanId}::uuid, ${userId}::uuid, 'admin'
     WHERE NOT EXISTS (SELECT 1 FROM v9.messages_participants AS existing
       WHERE existing.thread_id = ${percakapanId}::uuid AND existing.user_id = ${userId}::uuid)
   `;
   for (const anggotaId of unik) {
     await sql`
-      INSERT INTO v9.messages_participants (thread_id, user_id, role)
+      INSERT INTO v9.messages_participants (thread_id,user_id,role)
       SELECT ${percakapanId}::uuid, ${anggotaId}::uuid, 'anggota'
       WHERE NOT EXISTS (SELECT 1 FROM v9.messages_participants AS existing
         WHERE existing.thread_id = ${percakapanId}::uuid AND existing.user_id = ${anggotaId}::uuid)
@@ -172,9 +172,9 @@ export async function kirimPesan(input: {
     }
 
     const permintaan = rowsFromResult<{ status: string }>(await sql`
-      SELECT status FROM pesan.permintaan
-      WHERE percakapan_id = ${input.percakapanId}
-      ORDER BY dibuat_pada DESC LIMIT 1
+      SELECT status FROM v9.messages_requests
+      WHERE thread_id = ${input.percakapanId}
+      ORDER BY created_at DESC LIMIT 1
     `);
     const statusPermintaan = permintaan[0]?.status;
 
@@ -197,12 +197,12 @@ export async function kirimPesan(input: {
         // DM pertama: langsung aktif bila penerima mengikuti pengirim; selain itu jadi permintaan.
         if (await sudahMengikuti(sql, lawanId, input.userId)) {
           await sql`
-            INSERT INTO pesan.permintaan (percakapan_id, pengirim_id, penerima_id, status, diselesaikan_pada)
+            INSERT INTO v9.messages_requests (thread_id,sender_id,recipient_id,status,resolved_at)
             VALUES (${input.percakapanId}, ${input.userId}, ${lawanId}, 'diterima', now())
           `;
         } else {
           await sql`
-            INSERT INTO pesan.permintaan (percakapan_id, pengirim_id, penerima_id, status)
+            INSERT INTO v9.messages_requests (thread_id,sender_id,recipient_id,status)
             VALUES (${input.percakapanId}, ${input.userId}, ${lawanId}, 'menunggu')
           `;
           status = "permintaan";
@@ -270,7 +270,7 @@ export async function kirimPesan(input: {
   if (!pesanId) return { ok: false, kode: "tidak_ditemukan", pesan: "Gagal menyimpan pesan." };
 
   await sql`
-    INSERT INTO v9.messages_reads (message_id, user_id)
+    INSERT INTO v9.messages_reads (message_id,user_id)
     SELECT ${pesanId}::uuid, ${input.userId}::uuid
     WHERE NOT EXISTS (SELECT 1 FROM v9.messages_reads AS existing
       WHERE existing.message_id = ${pesanId}::uuid AND existing.user_id = ${input.userId}::uuid)
@@ -314,7 +314,7 @@ export async function kirimPesan(input: {
         await storeFileBlob(assetId, lamp.bytes);
       }
       await sql`
-        INSERT INTO v9.messages_attachments (message_id, asset_id, file_name, mime_type, size_bytes)
+        INSERT INTO v9.messages_attachments (message_id,asset_id,file_name,mime_type,size_bytes)
         VALUES (${pesanId}, ${assetId}::uuid, ${namaBerkas}, ${lamp.mime}, ${lamp.bytes.byteLength})
       `;
     } catch (cause) {
@@ -356,7 +356,7 @@ export async function kirimPesan(input: {
       const balasId = balas[0]?.id;
       if (balasId) {
         await sql`
-          INSERT INTO v9.messages_reads (message_id, user_id)
+          INSERT INTO v9.messages_reads (message_id,user_id)
           SELECT ${balasId}::uuid, ${botId}::uuid
           WHERE NOT EXISTS (SELECT 1 FROM v9.messages_reads AS existing
             WHERE existing.message_id = ${balasId}::uuid AND existing.user_id = ${botId}::uuid)
@@ -377,16 +377,16 @@ export async function kirimPesan(input: {
         const penerima = rowsFromResult<{ user_id: string; pratinjau: boolean; jenis: string; boleh: boolean }>(await sql`
           SELECT
             p.user_id::text AS user_id,
-            COALESCE(pref.pratinjau_pesan, true) AS pratinjau,
+            COALESCE(pref.message_previews, true) AS pratinjau,
             c.kind AS jenis,
             CASE
-              WHEN c.kind = 'pribadi' THEN COALESCE(pref.notifikasi_pesan, true)
-              WHEN c.kind = 'komunitas' THEN COALESCE(pref.notifikasi_grup, true)
-              ELSE COALESCE(pref.notifikasi_grup, true)
+              WHEN c.kind = 'pribadi' THEN COALESCE(pref.message_notifications, true)
+              WHEN c.kind = 'komunitas' THEN COALESCE(pref.group_notifications, true)
+              ELSE COALESCE(pref.group_notifications, true)
             END AS boleh
           FROM v9.messages_participants AS p
           INNER JOIN v9.messages_threads AS c ON c.id = p.thread_id
-          LEFT JOIN pesan.preferensi AS pref ON pref.user_id = p.user_id
+          LEFT JOIN v9.messages_preferences AS pref ON pref.user_id = p.user_id
           WHERE p.thread_id = ${input.percakapanId} AND p.user_id <> ${input.userId}
             AND p.left_at IS NULL
         `);
@@ -445,19 +445,19 @@ export async function gantiReaksi(
   `);
   if (!ada[0]) return { ok: false, pesan: "Pesan tidak ditemukan." };
   if (emoji === null) {
-    await sql`DELETE FROM pesan.reaksi WHERE pesan_id = ${pesanId} AND user_id = ${userId}`;
+    await sql`DELETE FROM v9.messages_reactions WHERE message_id = ${pesanId} AND user_id = ${userId}`;
   } else {
     if (!(EMOJI_BOLEH as readonly string[]).includes(emoji)) return { ok: false, pesan: "Emoji tidak didukung." };
     await sql`
       WITH updated AS (
-        UPDATE pesan.reaksi SET emoji = ${emoji}, dibuat_pada = now()
-        WHERE pesan_id = ${pesanId} AND user_id = ${userId}
+        UPDATE v9.messages_reactions SET emoji = ${emoji}, created_at = now()
+        WHERE message_id = ${pesanId} AND user_id = ${userId}
         RETURNING 1
       )
-      INSERT INTO pesan.reaksi (pesan_id, user_id, emoji)
+      INSERT INTO v9.messages_reactions (message_id,user_id,emoji)
       SELECT ${pesanId}::uuid, ${userId}::uuid, ${emoji}
-      WHERE NOT EXISTS (SELECT 1 FROM pesan.reaksi AS existing
-        WHERE existing.pesan_id = ${pesanId}::uuid AND existing.user_id = ${userId}::uuid)
+      WHERE NOT EXISTS (SELECT 1 FROM v9.messages_reactions AS existing
+        WHERE existing.message_id = ${pesanId}::uuid AND existing.user_id = ${userId}::uuid)
     `;
   }
   return { ok: true };
@@ -476,16 +476,16 @@ export async function sematkanPesan(
   `);
   if (!ada[0]) return { ok: false, pesan: "Pesan tidak ditemukan." };
   // Satu sematan per percakapan — sematan lama dilepas otomatis.
-  await sql`DELETE FROM pesan.pin WHERE percakapan_id = ${percakapanId}`;
+  await sql`DELETE FROM v9.messages_pins WHERE thread_id = ${percakapanId}`;
   await sql`
     WITH updated AS (
-      UPDATE pesan.pin SET dibuat_pada = now()
-      WHERE pesan_id = ${pesanId}
+      UPDATE v9.messages_pins SET created_at = now()
+      WHERE message_id = ${pesanId}
       RETURNING 1
     )
-    INSERT INTO pesan.pin (pesan_id, percakapan_id, oleh_id)
+    INSERT INTO v9.messages_pins (message_id,thread_id,pinned_by)
     SELECT ${pesanId}::uuid, ${percakapanId}::uuid, ${userId}::uuid
-    WHERE NOT EXISTS (SELECT 1 FROM pesan.pin AS existing WHERE existing.pesan_id = ${pesanId}::uuid)
+    WHERE NOT EXISTS (SELECT 1 FROM v9.messages_pins AS existing WHERE existing.message_id = ${pesanId}::uuid)
   `;
   return { ok: true };
 }
@@ -499,7 +499,7 @@ export async function lepasSematan(
   const sql = getV9Sql();
   if (!(await apakahPeserta(sql, percakapanId, userId))) return { ok: false, pesan: "Bukan peserta." };
   const pin = rowsFromResult<{ oleh_id: string }>(await sql`
-    SELECT oleh_id FROM pesan.pin WHERE pesan_id = ${pesanId} AND percakapan_id = ${percakapanId} LIMIT 1
+    SELECT pinned_by AS oleh_id FROM v9.messages_pins WHERE message_id = ${pesanId} AND thread_id = ${percakapanId} LIMIT 1
   `);
   if (!pin[0]) return { ok: true };
   const peran = rowsFromResult<{ peran: string }>(await sql`
@@ -508,7 +508,7 @@ export async function lepasSematan(
   if (pin[0].oleh_id !== userId && peran[0]?.peran !== "admin") {
     return { ok: false, pesan: "Hanya pemasang atau admin yang dapat melepas sematan." };
   }
-  await sql`DELETE FROM pesan.pin WHERE pesan_id = ${pesanId} AND percakapan_id = ${percakapanId}`;
+  await sql`DELETE FROM v9.messages_pins WHERE message_id = ${pesanId} AND thread_id = ${percakapanId}`;
   return { ok: true };
 }
 
@@ -572,7 +572,7 @@ export async function teruskanPesan(
 
   // Lampiran ikut dirujuk (aset sama, izin unduh mengikuti peserta percakapan tujuan).
   await sql`
-    INSERT INTO v9.messages_attachments (message_id, asset_id, file_name, mime_type, size_bytes)
+    INSERT INTO v9.messages_attachments (message_id,asset_id,file_name,mime_type,size_bytes)
     SELECT ${baruId}, l.asset_id, l.file_name, l.mime_type, l.size_bytes
     FROM v9.messages_attachments AS l WHERE l.message_id = ${sumber.id}
       AND NOT EXISTS (SELECT 1 FROM v9.messages_attachments AS existing
@@ -605,7 +605,7 @@ export async function cariAtauBuatKomunitas(userId: string): Promise<
       WHERE unique_key = 'komunitas' AND kind = 'komunitas'
       RETURNING id
     ), inserted AS (
-      INSERT INTO v9.messages_threads (kind, unique_key, title, created_by)
+      INSERT INTO v9.messages_threads (kind,unique_key,title,created_by)
       SELECT 'komunitas', 'komunitas', 'Grup Komunitas', ${userId}
       WHERE NOT EXISTS (SELECT 1 FROM v9.messages_threads AS existing
         WHERE existing.unique_key = 'komunitas' AND existing.kind = 'komunitas')
@@ -636,7 +636,7 @@ export async function sinkronAnggotaKomunitas(percakapanId: string): Promise<voi
       WHERE p.thread_id = ${percakapanId}::uuid AND p.user_id = ak.user_id
       RETURNING 1
     )
-    INSERT INTO v9.messages_participants (thread_id, user_id, role)
+    INSERT INTO v9.messages_participants (thread_id,user_id,role)
     SELECT ${percakapanId}::uuid, ak.user_id, CASE WHEN ak.role = 'pengelola' THEN 'admin' ELSE 'anggota' END
     FROM v9.community_members AS ak
     WHERE NOT EXISTS (SELECT 1 FROM v9.messages_participants AS p

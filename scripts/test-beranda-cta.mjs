@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 /**
- * test-beranda-cta.mjs — kontrak layout CTA beranda publik.
+ * test-beranda-cta.mjs — kontrak CTA beranda publik (rekomendasi R3 + R6 G1).
  *
- * CTA harus melipat dan bounds-nya berada pada element CTA sendiri, serta
- * setiap Link beranda punya tujuan href nyata (tanpa tombol dekoratif "#").
+ *  (a) R3: section agenda memuat tautan "Dokumentasi kegiatan" → /galeri;
+ *  (b) R6: beranda memuat CTA eksplisit "Ajukan kerja sama" → /kemitraan,
+ *      dijaga feature flag `settings.features.partnerships` (halaman kemitraan
+ *      sendiri notFound() bila flag mati — CTA tidak boleh menggantung);
+ *  (c) setiap CTA beranda punya tujuan href nyata (tanpa tombol dekoratif "#");
+ *  (d) kelompok CTA transparansi memiliki flex-wrap dan bounds pada markup
+ *      elementnya sendiri, sehingga tidak bergantung pada CSS tombol global.
  */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,14 +22,25 @@ const ok = (label) => {
 };
 
 const beranda = read("src/app/(public)/page.tsx");
-const hero = read("src/components/public-home-hero.tsx");
 
+// CTA harus melipat dan bounds-nya berada pada element CTA sendiri.
 assert.match(beranda, /<div className="flex min-w-0 flex-wrap items-center gap-2 sm:grid sm:grid-cols-2">/);
-assert.ok((beranda.match(/min-w-0 max-w-full !whitespace-normal/g) || []).length >= 3);
-assert.match(beranda, /<div className="sb-action-group mt-6 flex flex-wrap gap-2\.5">/);
-assert.match(hero, /<div className="sb-action-group mt-7 flex flex-wrap items-center gap-2\.5">/);
-ok("CTA beranda memiliki flex-wrap dan bounds pada markup element");
+assert.ok((beranda.match(/min-w-0 max-w-full !whitespace-normal/g) || []).length >= 4);
+ok("CTA transparansi beranda memiliki flex-wrap dan bounds pada markup element");
 
+// (a) R3
+assert.match(beranda, /href="\/galeri"[\s\S]{0,300}Dokumentasi kegiatan/);
+ok("R3: tautan 'Dokumentasi kegiatan' → /galeri ada di beranda");
+
+// (b) R6 — CTA + penjaga flag yang sama dengan halaman /kemitraan
+assert.match(beranda, /settings\.features\.partnerships \? <Link href="\/kemitraan"[^>]*>\s*\n?\s*Ajukan kerja sama/);
+ok("R6: CTA 'Ajukan kerja sama' → /kemitraan, dijaga flag features.partnerships");
+
+const kemitraan = read("src/app/(public)/kemitraan/page.tsx");
+assert.match(kemitraan, /features\.partnerships/);
+ok("R6 konsistensi: /kemitraan menjaga flag yang sama (CTA tak pernah menggantung)");
+
+// (c) tidak ada CTA dekoratif di beranda
 const hrefs = [...beranda.matchAll(/<Link\s+href="([^"]+)"/g)].map((m) => m[1]);
 assert.ok(hrefs.length >= 10, `CTA terdeteksi: ${hrefs.length}`);
 for (const href of hrefs) {

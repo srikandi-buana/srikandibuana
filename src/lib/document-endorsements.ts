@@ -177,6 +177,8 @@ export async function getDocumentSignatories(organizationId: string): Promise<Do
     LEFT JOIN v9.people AS person ON person.id = account.person_id
     WHERE assignment.organization_id = ${organizationId}
       AND assignment.is_active = true
+      AND assignment.valid_from <= now()
+      AND (assignment.valid_until IS NULL OR assignment.valid_until > now())
       AND assignment.role_key IN ('chair', 'secretary')
     ORDER BY assignment.role_key, assignment.assigned_at ASC, account.email ASC
   `;
@@ -195,6 +197,7 @@ export async function getActiveSigningRoles(organizationId: string, userId: stri
     SELECT role_key FROM v9.role_assignments
     WHERE organization_id = ${organizationId} AND user_id = ${userId}
       AND is_active = true AND role_key IN ('chair', 'secretary')
+      AND valid_from <= now() AND (valid_until IS NULL OR valid_until > now())
   `;
   return rowsFromResult<{ role_key: string }>(result).map((row) => row.role_key);
 }

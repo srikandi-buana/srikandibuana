@@ -18,8 +18,15 @@ import { getPublicSiteSettings } from "@/lib/public-site-settings";
 import { getIdentity } from "@/lib/session";
 import { MessagesSquare } from "lucide-react";
 import { loadStatistikKomunitas } from "@/lib/komunitas-feed";
+import { JsonLd } from "@/components/json-ld";
+import {
+  buildOrganizationJsonLd,
+  buildWebsiteJsonLd,
+  jsonLdGraph,
+} from "@/lib/public-jsonld";
 
 export const dynamic = "force-dynamic";
+const SITE_ORIGIN = new URL(process.env.APP_URL || "https://srikandibuana.vercel.app").origin;
 export const metadata: Metadata = {
   title: "Beranda",
   alternates: { canonical: "/" },
@@ -168,8 +175,31 @@ export default async function HomePage() {
     statistikSosial = null;
   }
 
+  // Structured data (G6) — cermin data yang SUDAH tampil di halaman ini:
+  // identitas dari settings + baris organisasi DB; kontak hanya bila terisi;
+  // sameAs hanya tautan sosial yang TAMPIL di footer. Tanpa field karangan.
+  const legalName = organization?.legal_name ?? settings.identity.siteName;
+  const alternateName = organization?.short_name ?? settings.identity.siteName;
+  const sameAsSosial = settings.footer.showSocial
+    ? settings.socials.filter((social) => social.enabled).map((social) => social.href)
+    : [];
+  const berandaJsonLd = jsonLdGraph([
+    buildOrganizationJsonLd({
+      origin: SITE_ORIGIN,
+      legalName,
+      alternateName: alternateName !== legalName ? alternateName : null,
+      logoUrl: settings.identity.logoUrl || null,
+      address: organization?.address || settings.contact.address || null,
+      email: settings.contact.email || null,
+      telephone: settings.contact.phone || null,
+      sameAs: sameAsSosial,
+    }),
+    buildWebsiteJsonLd({ origin: SITE_ORIGIN, name: settings.identity.siteName }),
+  ]);
+
   return (
     <div className="bg-white">
+      <JsonLd data={berandaJsonLd} />
       <PublicHomeHero settings={settings} user={identity ? { name: identity.name, home: identity.home } : null} />
 
       <section hidden={!settings.home.capabilities} className="border-y border-line bg-white">
@@ -267,9 +297,15 @@ export default async function HomePage() {
               <div className="mb-2 text-[11px] font-bold uppercase tracking-[0.16em] text-primary-300">Agenda untuk Anda</div>
               <h2 className="font-display text-[28px] leading-tight text-white sm:text-[32px]">Kegiatan yang bisa Anda ikuti.</h2>
             </div>
-            <Link href="/kegiatan" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary-200 hover:text-white">
-              Semua agenda <ArrowRight size={14} />
-            </Link>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/kegiatan" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary-200 hover:text-white">
+                Semua agenda <ArrowRight size={14} />
+              </Link>
+              {/* R3 (G1): dokumentasi kegiatan nyata — foto asli, bukan stok. */}
+              <Link href="/galeri" className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-primary-200 hover:text-white">
+                Dokumentasi kegiatan <ArrowRight size={14} />
+              </Link>
+            </div>
           </div>
           {loaded.unavailable ? (
             <p className="text-[12px] text-primary-100">Agenda belum dapat dimuat. Silakan coba lagi nanti.</p>
@@ -341,6 +377,7 @@ export default async function HomePage() {
           <div className="flex min-w-0 flex-wrap items-center gap-2 sm:grid sm:grid-cols-2">
             {settings.features.transparencyReport ? <Link href="/transparansi" className="sb-btn sb-btn-outline min-w-0 max-w-full !whitespace-normal">Laporan keuangan <ArrowRight size={13} /></Link> : null}
             {settings.features.documents ? <Link href="/dokumen" className="sb-btn sb-btn-outline min-w-0 max-w-full !whitespace-normal">Dokumen publik <ArrowRight size={13} /></Link> : null}
+            {settings.features.partnerships ? <Link href="/kemitraan" className="sb-btn sb-btn-outline min-w-0 max-w-full !whitespace-normal">Ajukan kerja sama <ArrowRight size={13} /></Link> : null}
             {settings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary min-w-0 max-w-full !whitespace-normal">Minat bergabung <ArrowRight size={13} /></Link> : null}
           </div>
         </div>

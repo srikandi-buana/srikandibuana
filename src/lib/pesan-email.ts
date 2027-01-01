@@ -5,7 +5,7 @@
  *
  * Aturan privasi: isi pesan TIDAK pernah disertakan secara default; bila
  * preferensi `pratinjau_pesan` aktif, hanya pratinjau singkat pesan terakhir
- * yang tampil. Dedupe per pengguna per hari (pesan.email_ringkasan.dedupe_key)
+ * yang tampil. Dedupe per pengguna per hari (v9.messages_email_digests.dedupe_key)
  * mencegah email ganda.
  */
 import nodemailer from "nodemailer";
@@ -50,10 +50,10 @@ export async function prosesEmailRingkasan(): Promise<{ antre: number; terkirim:
           AND m.withdrawn_at IS NULL
       ) AS percakapan,
       (
-        SELECT count(*)::int FROM pesan.permintaan AS r
-        WHERE r.penerima_id = akun.id AND r.status = 'menunggu'
+        SELECT count(*)::int FROM v9.messages_requests AS r
+        WHERE r.recipient_id = akun.id AND r.status = 'menunggu'
       ) AS permintaan,
-      pref.pratinjau_pesan,
+      pref.message_previews AS pratinjau_pesan,
       (
         SELECT left(m2.content, 120) FROM v9.messages AS m2
         INNER JOIN v9.messages_participants AS s2 ON s2.thread_id = m2.thread_id
@@ -72,10 +72,10 @@ export async function prosesEmailRingkasan(): Promise<{ antre: number; terkirim:
       ) AS sumber_nama
     FROM v9.user_accounts AS akun
     INNER JOIN v9.people AS person ON person.id = akun.person_id
-    INNER JOIN pesan.preferensi AS pref ON pref.user_id = akun.id
+    INNER JOIN v9.messages_preferences AS pref ON pref.user_id = akun.id
     WHERE akun.status = 'active'
       AND akun.email_verified_at IS NOT NULL
-      AND pref.email_ringkasan = true
+      AND pref.email_digest = true
   `);
 
   let antre = 0;
@@ -95,13 +95,13 @@ export async function prosesEmailRingkasan(): Promise<{ antre: number; terkirim:
     const dedupeKey = `ringkasan:${calon.user_id}:${hariIni}`;
     const dibuat = rowsFromResult<{ id: string; state: string }>(await sql`
       WITH updated AS (
-        UPDATE pesan.email_ringkasan SET state = pesan.email_ringkasan.state
+        UPDATE v9.messages_email_digests SET state = v9.messages_email_digests.state
         WHERE dedupe_key = ${dedupeKey}
         RETURNING id, state
       ), inserted AS (
-        INSERT INTO pesan.email_ringkasan (user_id, dedupe_key)
+        INSERT INTO v9.messages_email_digests (user_id,dedupe_key)
         SELECT ${calon.user_id}, ${dedupeKey}
-        WHERE NOT EXISTS (SELECT 1 FROM pesan.email_ringkasan AS existing
+        WHERE NOT EXISTS (SELECT 1 FROM v9.messages_email_digests AS existing
           WHERE existing.dedupe_key = ${dedupeKey})
         RETURNING id, state
       )
@@ -115,7 +115,7 @@ export async function prosesEmailRingkasan(): Promise<{ antre: number; terkirim:
     antre += 1;
     if (!bolehKirim) continue;
 
-    await sql`UPDATE pesan.email_ringkasan SET state = 'sending', attempts = attempts + 1 WHERE id = ${pekerjaan.id}`;
+    await sql`UPDATE v9.messages_email_digests SET state = 'sending', attempts = attempts + 1 WHERE id = ${pekerjaan.id}`;
     try {
       const pratinjauHtml =
         calon.pratinjau_pesan && calon.pratinjau_terakhir
@@ -160,11 +160,11 @@ export async function prosesEmailRingkasan(): Promise<{ antre: number; terkirim:
         from: { name: "Srikandi Buana", address: user },
         messageId: `<pesan-ringkasan-${pekerjaan.id}@${new URL(origin).hostname}>`,
       });
-      await sql`UPDATE pesan.email_ringkasan SET state = 'accepted', diproses_pada = now() WHERE id = ${pekerjaan.id}`;
+      await sql`UPDATE v9.messages_email_digests SET state = 'accepted', processed_at = now() WHERE id = ${pekerjaan.id}`;
       terkirim += 1;
     } catch {
       await sql`
-        UPDATE pesan.email_ringkasan
+        UPDATE v9.messages_email_digests
         SET state = CASE WHEN attempts >= 3 THEN 'failed' ELSE 'pending' END
         WHERE id = ${pekerjaan.id}
       `;

@@ -56,7 +56,8 @@ const ROLE_HOME: Record<string, string> = {
   partner_viewer: "/portal",
 };
 
-function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
+/** Diekspor untuk uji matrix peran otomatis (test:d1-peran) — jangan diubah tanpa uji positif+ditolak. */
+export function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
   switch (roleKey) {
     case "super_admin":
       // Super User (Pendiri): membuka semua fitur. Wildcard "*" hanya untuk
@@ -82,6 +83,10 @@ function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
       return [
         "organization:read", "organization:tasks:write",
         "secretariat:*", "documents:*", "files:*", "cms:publish",
+        // Mandat Document Center T3 (aditif): review antrean dokumen publik.
+        // Namespace TERPISAH dari "documents:*" (milik register sekretariat)
+        // agar kewenangan Pusat Dokumen tidak tercampur domain lain.
+        "document_center:review",
         "membership:activate", "member:self", "member:community:moderate",
         "approval:read", "field:read", "finance:read",
         "catalog:read", "portal:read",
@@ -92,6 +97,9 @@ function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
       return [
         "organization:read", "organization:tasks:write", "organization:team:approve",
         "secretariat:read", "documents:read", "documents:publish",
+        // Mandat Document Center T3 (aditif): Ketua = pemegang keputusan (P5).
+        // Pencipta≠pemverifikasi tetap ditegakkan di SQL untuk semua peran.
+        "document_center:approve", "document_center:publish",
         "finance:read", "finance:journal:approve", "finance:accounts:approve",
         "finance:budget:approve", "finance:period:close",
         "approval:read", "field:read",
@@ -101,6 +109,7 @@ function permissionsFor(roleKey: string, fieldKey: string | null): string[] {
     case "secretary":
       return [
         "secretariat:*", "documents:*", "files:*", "cms:publish",
+        "document_center:review",
         "approval:read", "field:read", "organization:read", "finance:read", "membership:activate",
         "member:community:moderate",
       ];

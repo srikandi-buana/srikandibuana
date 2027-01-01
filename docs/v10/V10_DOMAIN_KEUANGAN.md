@@ -61,7 +61,7 @@ Terhubung lintas domain: `business_order_payments` (D4, posting 0099), `audit_ev
 4 rute ekspor `/api/ekspor/*` (buku-besar, laporan-bulanan, laporan, neraca-saldo) — format CSV/XLSX/PDF dilindungi (Foundations §2). `/api/mobile/contributions` (GET riwayat + status) — kontrak mundur. Operasi kas = server actions (`finance*.ts`, `bank-reconciliation.ts`) dengan `requireIdentity`.
 
 ## 7. Mobile
-`contributions.tsx` (iuran: status, riwayat, kuitansi) — RETAIN; **REFACTOR Fase 5:** kontribusi kasir lapangan dengan **offline queue** (UX §7.10–11; aksi finansial tetap pessimistic + konfirmasi).
+`contributions.tsx` (iuran: status, riwayat, kuitansi) — RETAIN; **REFACTOR Fase 5:** kontribusi kasir lapangan dengan **offline queue** (UX §7.10–11; aksi finansial tetap pessimistic + konfirmasi) → ✅ (2026-12-24) fondasi antrean Pass 1 (`docs/v10/D5_D3_OFFLINE_QUEUE.md`): `contribution_draft` = draft lokal yang TIDAK PERNAH dikirim otomatis (`AUTO_SEND_KINDS.contribution_draft=false`, teruji), konfirmasi pengguna saat daring; integrasi layar kasir mobile = Pass 2 (repo mobile).i).
 
 ## 8. State model & validation
 Wajib 12 state; yang kritis: **conflict** (periode ditutup saat mengisi jurnal → tolak dengan alasan, jangan timpa), **validation** (nominal, akun, periode), **failed network** (aksi kasir = idempotent + retry aman; **tanpa optimistic** untuk uang — UX §7.6), **stale data** (laporan wajib menampilkan periode + waktu ekstraksi).

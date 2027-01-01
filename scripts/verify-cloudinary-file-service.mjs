@@ -73,7 +73,8 @@ assert.match(appAccess, /startsWith\("\/app\/berkas"\)/);
 
 assert.match(uploadField, /fetch\("\/api\/files"/);
 assert.match(uploadField, /name=\{name\}/);
-assert.match(manager, /FileUploadField/);
+assert.match(manager, /DocumentUploadDialog/); // unggah via dialog (redesign §3C) — formulir pindah komponen, fungsi tetap
+assert.match(read("../src/components/document-upload-dialog.tsx"), /FileUploadField/);
 assert.match(manager, /FileShareButton/);
 assert.ok(manager.includes("file.revision_no <>"));
 assert.match(manager, /\/api\/files\/\$\{file\.id\}/);
