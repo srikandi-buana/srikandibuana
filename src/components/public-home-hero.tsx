@@ -17,7 +17,7 @@ export function PublicHomeHero({
     ? `/api/public-site/banner/${hero.imageAssetId}`
     : hero.imageUrl || "/images/hero-pemanen.jpg";
   const actions = (
-    <div className="mt-7 flex flex-wrap items-center gap-2.5">
+    <div className="sb-action-group mt-7 flex flex-wrap items-center gap-2.5">
       {user ? (
         <Link href={user.home} className="sb-btn sb-btn-primary !min-h-11 !px-5 text-[12.5px] ring-1 ring-inset ring-white/20">
           Buka ruang kerja <ArrowRight size={15} />

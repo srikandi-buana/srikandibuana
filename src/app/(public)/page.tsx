@@ -329,8 +329,8 @@ export default async function HomePage() {
       </section>
 
       <section hidden={!settings.home.transparency} className="border-y border-line bg-[var(--sb-canvas)] py-[clamp(1.75rem,5vh,4rem)]">
-        <div className="sb-shell grid gap-5 md:grid-cols-3">
-          <div className="md:col-span-2">
+        <div className="sb-shell grid gap-5 lg:grid-cols-2 lg:items-end">
+          <div className="min-w-0">
             <div className="sb-label mb-2">Transparansi</div>
             <h2 className="font-display text-[25px] leading-tight text-ink">Informasi resmi yang bisa Anda percaya.</h2>
             <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-[var(--sb-muted)]">
@@ -338,10 +338,10 @@ export default async function HomePage() {
               Data pribadi anggota dan keuangan organisasi tetap terjaga kerahasiaannya.
             </p>
           </div>
-          <div className="flex items-center gap-2 md:justify-end">
-            {settings.features.transparencyReport ? <Link href="/transparansi" className="sb-btn sb-btn-outline">Laporan keuangan <ArrowRight size={13} /></Link> : null}
-            {settings.features.documents ? <Link href="/dokumen" className="sb-btn sb-btn-outline">Dokumen publik <ArrowRight size={13} /></Link> : null}
-            {settings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary">Minat bergabung <ArrowRight size={13} /></Link> : null}
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:grid sm:grid-cols-2">
+            {settings.features.transparencyReport ? <Link href="/transparansi" className="sb-btn sb-btn-outline min-w-0 max-w-full !whitespace-normal">Laporan keuangan <ArrowRight size={13} /></Link> : null}
+            {settings.features.documents ? <Link href="/dokumen" className="sb-btn sb-btn-outline min-w-0 max-w-full !whitespace-normal">Dokumen publik <ArrowRight size={13} /></Link> : null}
+            {settings.features.membershipInterest ? <Link href="/gabung" className="sb-btn sb-btn-primary min-w-0 max-w-full !whitespace-normal">Minat bergabung <ArrowRight size={13} /></Link> : null}
           </div>
         </div>
       </section>
@@ -405,7 +405,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2.5">
+          <div className="sb-action-group mt-6 flex flex-wrap gap-2.5">
             {identity ? (
               <>
                 <Link href="/forum" className="sb-btn sb-btn-primary min-h-11 px-5 text-[13px]">

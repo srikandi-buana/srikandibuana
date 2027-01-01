@@ -894,3 +894,17 @@ figure.sb-fig figcaption { margin-top: 0.25rem; text-align: center; font-size: 1
   [data-workspace-density] .sb-input:not(textarea),
   [data-workspace-density] .sb-btn { min-height: max(44px, var(--density-control-min)); }
 }
+
+/* Kelompok aksi publik harus melipat, bukan memotong tombol pada viewport
+   sempit. Class ini dipakai bersama utilitas flex/grid yang sudah ada. */
+.sb-action-group {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.sb-action-group > .sb-btn {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}

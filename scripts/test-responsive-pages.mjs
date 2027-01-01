@@ -5,7 +5,8 @@
 // seluruh halaman publik + /app pada lebar 320/768/1200 dan memeriksa:
 //   1. halaman dirender (status 200/404, bukan 500),
 //   2. meta viewport ada,
-//   3. tidak ada overflow horizontal pada dokumen,
+//   3. tidak ada overflow dokumen; CTA tidak keluar viewport, terklip ancestor,
+//      atau memiliki isi yang melebihi bounds tombol,
 //   4. tabel yang melebihi wadahnya punya wadah scroll (overflow-x),
 //   5. navigasi berlipat: tombol menu tampil di 320, sembunyi di 1200,
 //   6. tombol sentuh utama (form/nav) tidak lebih kecil dari 24px.
@@ -163,7 +164,7 @@ try {
         continue;
       }
       const report = await evaluateStable(() => {
-        const out = { viewport: false, overflow: 0, clippedTables: [], smallTaps: [] };
+        const out = { viewport: false, overflow: 0, clippedTables: [], clippedActions: [], smallTaps: [] };
         out.viewport = !!document.querySelector('meta[name="viewport"]');
         out.overflow = Math.max(0, document.documentElement.scrollWidth - window.innerWidth);
         for (const table of document.querySelectorAll('table')) {
@@ -173,6 +174,52 @@ try {
           const scrolls = ['auto', 'scroll'].includes(style.overflowX);
           if (table.scrollWidth > wrapper.clientWidth + 1 && !scrolls) {
             out.clippedTables.push((table.querySelector('caption')?.textContent || table.className || 'tabel').slice(0, 60));
+          }
+        }
+        for (const el of document.querySelectorAll('a.sb-btn, button.sb-btn')) {
+          const rect = el.getBoundingClientRect();
+          const style = getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden' || rect.width === 0 || rect.height === 0) continue;
+          if (el.closest('[aria-hidden="true"], [inert]')) continue;
+          let intentionalScroll = false;
+          let clippingAncestor = null;
+          for (let ancestor = el.parentElement; ancestor; ancestor = ancestor.parentElement) {
+            const ancestorStyle = getComputedStyle(ancestor);
+            const scrolls = ['auto', 'scroll'].includes(ancestorStyle.overflowX);
+            const clips = ['hidden', 'clip'].includes(ancestorStyle.overflowX);
+            if (!scrolls && !clips) continue;
+            const ancestorRect = ancestor.getBoundingClientRect();
+            const visibleLeft = ancestorRect.left + ancestor.clientLeft;
+            const visibleRight = visibleLeft + ancestor.clientWidth;
+            if (rect.left >= visibleLeft - 1 && rect.right <= visibleRight + 1) continue;
+            const table = el.closest('table');
+            const intentional = scrolls && (
+              (table && ancestor.contains(table)) ||
+              ancestor.matches('nav, [role="tablist"], [role="toolbar"], [data-allow-horizontal-scroll]')
+            );
+            if (intentional) {
+              intentionalScroll = true;
+              break;
+            }
+            const className = typeof ancestor.className === 'string' ? ancestor.className : '';
+            const shortClass = className.trim().split(/\s+/).filter(Boolean).slice(0, 2).join('.');
+            clippingAncestor = `${ancestor.tagName.toLowerCase()}${shortClass ? `.${shortClass}` : ''} (${ancestor.scrollWidth}/${ancestor.clientWidth}px)`;
+            break;
+          }
+          if (intentionalScroll) continue;
+          const parent = el.parentElement;
+          const parentStyle = parent ? getComputedStyle(parent) : null;
+          const parentOverflow = parent && parent.scrollWidth > parent.clientWidth + 1 && !['auto', 'scroll'].includes(parentStyle.overflowX);
+          const clippedByViewport = rect.left < -1 || rect.right > window.innerWidth + 1;
+          const contentOverflow = el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1;
+          if (clippedByViewport || clippingAncestor || parentOverflow || contentOverflow) {
+            const label = (el.textContent || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 48);
+            const details = [
+              clippingAncestor ? `terklip ${clippingAncestor}` : '',
+              parentOverflow ? `wadah ${parent.scrollWidth}/${parent.clientWidth}px` : '',
+              contentOverflow ? `isi ${el.scrollWidth}/${el.clientWidth}px` : '',
+            ].filter(Boolean).join(', ');
+            out.clippedActions.push(`${el.tagName.toLowerCase()}“${label}” [${Math.round(rect.left)},${Math.round(rect.right)}] viewport ${window.innerWidth}${details ? ` (${details})` : ''}`);
           }
         }
         for (const el of document.querySelectorAll('button, [role="button"], nav a')) {
@@ -188,6 +235,7 @@ try {
       if (!report.viewport) failures.push(`${width}px ${url}: meta viewport hilang`);
       if (report.overflow > 1) failures.push(`${width}px ${url}: overflow horizontal ${report.overflow}px`);
       for (const table of report.clippedTables) failures.push(`${width}px ${url}: tabel “${table}” melebihi wadah tanpa overflow-x`);
+      for (const action of report.clippedActions) failures.push(`${width}px ${url}: CTA terpotong ${action}`);
       for (const tap of report.smallTaps) touchWarnings.push(`${width}px ${url}: target sentuh ${tap}`);
     }
     console.log(`  ${width}px selesai.`);
@@ -233,7 +281,7 @@ try {
     for (const f of failures) console.error('  ' + f);
     process.exitCode = 1;
   } else {
-    console.log(`\nPASS test-responsive-pages: ${routes.length} rute × ${WIDTHS.join('/')}px — tanpa overflow horizontal, tabel terjaga, navigasi berlipat benar.`);
+    console.log(`\nPASS test-responsive-pages: ${routes.length} rute × ${WIDTHS.join('/')}px — tanpa overflow horizontal/CTA terpotong, tabel terjaga, navigasi berlipat benar.`);
   }
 } finally {
   next?.kill('SIGKILL');
